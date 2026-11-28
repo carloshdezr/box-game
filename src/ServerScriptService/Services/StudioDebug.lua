@@ -27,7 +27,7 @@ function StudioDebug.Start(playerData, training, combat)
 		elseif action == "Punch" and combat then
 			return combat.Punch(player)
 		elseif action == "Dodge" and combat then
-			return combat.Dodge(player)
+			return combat.Dodge(player, name)
 		elseif action == "Block" and combat then
 			return combat.Block(player, name == true)
 		elseif action == "Energy" and combat and type(value) == "number" then

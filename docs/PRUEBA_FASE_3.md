@@ -19,7 +19,12 @@ Esta parte cubre **controles, golpes, saco y energía**. La caminadora, las pesa
 
 1. **Entrar.** Dale Play y haz clic una vez en el visor. Abajo al centro aparece la barra verde **Energía 100 / 100** y, en PC, la línea de ayuda con los controles.
 2. **Cámara (cambio del 2026-11-28).** El cursor desaparece y queda un puntito blanco al centro. La cámara va **fija detrás del personaje** y gira con solo mover el mouse, sin clic derecho; el personaje siempre mira hacia donde apunta la cámara. Mover el mouse a la derecha gira a la derecha. La rueda acerca o aleja un poco. Pulsa **Ctrl**: aparece el cursor y el aviso «Cursor libre · Ctrl para volver a la cámara»; la cámara deja de girar. Ctrl otra vez y vuelve. Con el creador de apariencia o el panel de un minijuego abierto, el cursor se suelta solo. En celular la cámara sigue como antes.
-3. **Esquive (cambio).** Pulsa Espacio quieto: un paso corto (**unos 5 studs**) **hacia atrás**, agachando cabeza y torso como un «slip» de box, con los guantes arriba, y vuelve a la guardia. Camina con W, A, S o D y pulsa Espacio: el paso va **hacia donde te mueves**. Si pulsas Espacio muy seguido, solo sale uno cada casi un segundo. Nunca salta.
+3. **Esquive según la dirección (cambio).** La dirección es **relativa a la cámara** (en celular, la del joystick). El paso del cuerpo (unos 5 studs) va hacia el mismo lado que la inclinación, y al terminar vuelve a la guardia. Los guantes siempre quedan frente a la cara.
+   - **A + Espacio:** se agacha e inclina a la **izquierda** y da el paso a la izquierda.
+   - **D + Espacio:** lo mismo hacia la **derecha**.
+   - **S + Espacio, o quieto + Espacio:** **pull back**, se echa hacia atrás con la cabeza atrás y da el paso atrás.
+   - **W + Espacio:** **duck**, agachada profunda hacia adelante bajando la cabeza, con paso adelante.
+   - En diagonal (por ejemplo W + A) gana el lado que más pesa; si es exacto, gana el lateral. Si pulsas Espacio muy seguido, solo sale uno cada casi un segundo. Nunca salta.
 4. **Combo al aire (golpes rehechos).** Lejos del saco, da clics seguidos: debe salir **jab, jab, gancho, uppercut** y volver a empezar. Cada golpe tiene una pose de impacto clara (brazo extendido, hombro adelante, cadera girada) y vuelve rápido a la guardia. El brazo que no pega se queda cubriendo la cara. El uppercut ya **no lleva el brazo hacia atrás** antes de subir: carga con el guante bajo, por delante. Si esperas más de 0.8 s entre clics, vuelve a empezar desde el jab. Se oye un silbido en cada golpe. Un clic dado al final de un golpe se guarda y sale justo después (no se pierde).
 5. **Saco.** Ve a cualquiera de los dos sacos (tapete rojo). Ya **no hay que darle a E ni sale ninguna pantalla**: el letrero dice «Clic para golpear». Párate de frente al saco, pegado al tapete, y da clics. Cada golpe que conecta debe tener:
    - sonido de golpe (el gancho y el uppercut suenan más fuerte),
@@ -57,6 +62,12 @@ debug:Invoke("Dodge")
 debug:Invoke("Block", nil, true)    -- false para soltar
 debug:Invoke("Energy", nil, nil, 3) -- fija la energía (0 = agotado)
 ```
+
+## Resultado rápido de la IA — esquive por dirección (2026-11-28)
+
+- Teclas reales con Studio al frente: A → EsquiveIzq (5.1–5.2 studs a la izquierda), D → EsquiveDer (5.5–5.6 a la derecha), S → EsquiveAtras (5.1 atrás), W → EsquiveAbajo (5.2 adelante), quieto → EsquiveAtras (4.7 atrás). 7 de 7 pruebas correctas; el servidor guardó la dirección en cada una.
+- Primer intento: a veces A daba «atrás» porque se leía el movimiento del personaje, que llega un cuadro tarde. Ahora se lee directamente el control (teclas o joystick).
+- Capturas de cada dirección: `docs/referencias/fase3-esquive/cuatro-direcciones.jpg` (fila de arriba, de frente: izquierda, derecha, atrás; abajo: agachada de frente, atrás de lado, agachada de lado) y `atras-lado.jpg` (pull back con un poco más de inclinación). Sin errores en la consola. Stats sin tocar (F11/V11/S1/D2). Studio en Edit.
 
 ## Resultado rápido de la IA — ajustes del 2026-11-28 (tarde)
 

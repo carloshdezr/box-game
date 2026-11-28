@@ -179,6 +179,18 @@ local function setBlock(held)
 	Action:FireServer("Block", held)
 end
 
+local controlModule
+local function getControls()
+	if controlModule == nil then
+		local ok, module = pcall(function()
+			return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)):GetControls()
+		end)
+		controlModule = ok and module or false
+	end
+	return controlModule or nil
+end
+task.spawn(getControls)
+
 local function requestDodge()
 	if not canAct() then return end
 	local now = workspace:GetServerTimeNow()
@@ -189,11 +201,30 @@ local function requestDodge()
 	local attachment = root and root:FindFirstChild("RootAttachment")
 	if not root or not humanoid or not attachment then return end
 	nextDodge = now + Combat.DodgeCooldownSeconds
-	Action:FireServer("Dodge")
-	-- Paso rápido hacia donde te mueves; si estás quieto, hacia atrás.
-	local direction = humanoid.MoveDirection * Vector3.new(1, 0, 1)
-	if direction.Magnitude < 0.1 then direction = -root.CFrame.LookVector * Vector3.new(1, 0, 1) end
-	direction = direction.Unit
+	-- Dirección relativa a la cámara (teclado WASD o joystick en celular):
+	-- A = izquierda, D = derecha, W = agachada adelante, S o quieto = atrás.
+	local look = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	look = look.Magnitude > 0.01 and look.Unit or root.CFrame.LookVector
+	local right = look:Cross(Vector3.yAxis)
+	-- El control (teclas/joystick) responde al instante; MoveDirection llega un cuadro tarde.
+	local forward, side = 0, 0
+	local controls = getControls()
+	local vector = controls and controls:GetMoveVector()
+	if vector and vector.Magnitude >= 0.1 then
+		forward, side = -vector.Z, vector.X
+	else
+		local move = humanoid.MoveDirection * Vector3.new(1, 0, 1)
+		forward, side = move:Dot(look), move:Dot(right)
+	end
+	local name, direction = "EsquiveAtras", -look
+	if math.abs(forward) >= 0.1 or math.abs(side) >= 0.1 then
+		if math.abs(side) > math.abs(forward) then
+			name, direction = side < 0 and "EsquiveIzq" or "EsquiveDer", side < 0 and -right or right
+		elseif forward > 0 then
+			name, direction = "EsquiveAbajo", look
+		end
+	end
+	Action:FireServer("Dodge", name)
 	local push = Instance.new("LinearVelocity")
 	push.Attachment0 = attachment
 	push.ForceLimitMode = Enum.ForceLimitMode.PerAxis
@@ -203,7 +234,7 @@ local function requestDodge()
 	push.Parent = root
 	Debris:AddItem(push, Combat.DodgeSeconds)
 	local controller = controllers[player]
-	if controller then controller.anim.dodge(0) end
+	if controller then controller.anim.dodge(name, 0) end
 	localDodge = now
 end
 
@@ -329,8 +360,9 @@ RunService.PreSimulation:Connect(function(dt)
 			local dodge = character:GetAttribute("EsquiveInicio")
 			if dodge and dodge ~= controller.lastDodge then
 				controller.lastDodge = dodge
+				local name = character:GetAttribute("EsquiveDir") or "EsquiveAtras"
 				if not controller.isLocal or math.abs(dodge - localDodge) > 0.5 then
-					if now - dodge < Boxer.AnimationSeconds.Esquive then controller.anim.dodge(now - dodge) end
+					if now - dodge < (Boxer.AnimationSeconds[name] or 0.3) then controller.anim.dodge(name, now - dodge) end
 				end
 			end
 		end

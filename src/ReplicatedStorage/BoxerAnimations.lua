@@ -26,7 +26,7 @@ local function asset(name)
 end
 -- Devuelve un controlador:
 --  apply(mode, now, punch, elapsed, duration): pose en bucle y golpe aprobado por el servidor.
---  dodge(elapsed): reproduce el esquive una vez.
+--  dodge(name, elapsed): reproduce una vez el esquive de esa dirección.
 --  hitstop(seconds): congela el golpe actual unas centésimas al conectar.
 function Animations.Bind(character)
  local humanoid=character:FindFirstChildOfClass("Humanoid")
@@ -78,11 +78,14 @@ function Animations.Bind(character)
    frozenUntil=now+seconds
   end
  end
- function controller.dodge(elapsed)
-  local track=tracks.Esquive
-  if not track then return end
+ function controller.dodge(name,elapsed)
+  local track=tracks[name]
+  if not track or not Sequences.Dodges[name] then return end
+  for other in pairs(Sequences.Dodges) do
+   if other~=name and tracks[other] then tracks[other]:Stop(0.03) end
+  end
   track:Play(0.03)
-  track.TimePosition=math.clamp(elapsed,0,Config.AnimationSeconds.Esquive*0.9)
+  track.TimePosition=math.clamp(elapsed,0,Config.AnimationSeconds[name]*0.9)
  end
  function controller.destroy()
   for _,track in pairs(tracks) do track:Stop(0) track:Destroy() end

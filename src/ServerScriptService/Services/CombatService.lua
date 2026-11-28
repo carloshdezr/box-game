@@ -102,7 +102,9 @@ function Combat.Punch(player)
 	return true
 end
 
-function Combat.Dodge(player)
+local DODGES = { EsquiveIzq = true, EsquiveDer = true, EsquiveAtras = true, EsquiveAbajo = true }
+
+function Combat.Dodge(player, direction)
 	local ok, character = ready(player)
 	if not ok then return false end
 	local state = stateFor(player)
@@ -113,6 +115,7 @@ function Combat.Dodge(player)
 	state.blocking = false
 	spend(player, state, Config.DodgeCost, now)
 	-- Ventana de esquive para el combate de la Fase 4.
+	character:SetAttribute("EsquiveDir", DODGES[direction] and direction or "EsquiveAtras")
 	character:SetAttribute("EsquiveInicio", now)
 	return true
 end
@@ -138,7 +141,7 @@ end
 function Combat.Start()
 	Remotes.BoxerPunch.OnServerEvent:Connect(function(player) Combat.Punch(player) end)
 	Remotes.BoxerAction.OnServerEvent:Connect(function(player, action, value)
-		if action == "Dodge" then Combat.Dodge(player)
+		if action == "Dodge" then Combat.Dodge(player, value)
 		elseif action == "Block" then Combat.Block(player, value == true) end
 	end)
 	Players.PlayerRemoving:Connect(function(player) sessions[player] = nil end)

@@ -22,7 +22,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 15:38. Ajustes de la parte A tras la prueba del dueño: golpes más definidos (uppercut sin brazo atrás, giro de torso corregido, brazo libre cubriendo), esquive de ~5 studs con «slip», cámara de pelea en PC con Ctrl para soltar el cursor. Validado rápido en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
+[claude] · 2026-11-28 16:02. Esquive por dirección relativa a la cámara: izquierda, derecha, pull back (S o quieto) y duck (W), con paso en la misma dirección. Validado con teclas reales y capturas. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco
@@ -36,8 +36,9 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [x] Energía en servidor: golpes/esquive gastan, cansado (<20 %) más lento y gana menos, agotado 2 s en cero, se recupera al descansar; Stamina sube máximo y recuperación.
 - [x] Validación rápida IA en Studio (ver PRUEBA_FASE_3.md, resultado rápido).
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
+- [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [ ] Prueba manual del dueño: sensación de los golpes, celular real, dos clientes.
-- [ ] Subir animaciones Bloqueo y Esquive junto con las otras seis (Fase 7 / publicación).
+- [ ] Subir animaciones Bloqueo y los cuatro Esquive junto con las otras seis, once en total (Fase 7 / publicación).
 ### Parte B: pendiente
 - [ ] Caminadora con W y cinta de velocidad variable (te caes si te quedas atrás).
 - [ ] Pesas con clic por repetición y ritmo.

@@ -25,6 +25,19 @@ local function with(base,over)
  for k,v in pairs(over) do out[k]=v end
  return out
 end
+-- Esquive: baja/inclina rápido, sostiene y vuelve a guardia. Guantes cerrados frente a la cara.
+local function dodge(peak,shift)
+ local hold={}
+ for k,v in pairs(peak) do
+  local scaled={}
+  for i,n in ipairs(v) do scaled[i]=n*0.85 end
+  hold[k]=scaled
+ end
+ for _,t in ipairs({peak,hold}) do
+  t.LeftShoulder,t.RightShoulder,t.LeftElbow,t.RightElbow={52,-10,-10},{48,10,10},{130},{130}
+ end
+ return {frames={{0,{},0},{0.3,peak,shift,"Esquive"},{0.7,hold,shift*0.85},{1,{},0,"Guardia"}}}
+end
 -- {normalized time, overrides, vertical root shift, marker, easing}
 local clips={
  Guardia={loop=true,frames={
@@ -71,15 +84,18 @@ local clips={
   {0.8,{LeftShoulder=CoverL,LeftElbow={118}},0,"Guardia"},
   {1,{},0},
  }},
- -- Esquive: "slip" de box. Baja cabeza y torso con un ladeo, guantes en guardia cerrada.
- Esquive={frames={
-  {0,{},0},
-  {0.3,{Root={0,0,8},Waist={-30,0,10},Neck={18,0,0},LeftKnee={-50},RightKnee={-48},LeftHip={32},RightHip={34},
-    LeftAnkle={18},RightAnkle={16},LeftShoulder={58,-10,-10},RightShoulder={48,10,10},LeftElbow={130},RightElbow={130}},-0.6,"Esquive"},
-  {0.7,{Root={0,0,6},Waist={-26,0,8},Neck={16,0,0},LeftKnee={-44},RightKnee={-42},LeftHip={28},RightHip={30},
-    LeftAnkle={16},RightAnkle={14},LeftShoulder={58,-10,-10},RightShoulder={48,10,10},LeftElbow={130},RightElbow={130}},-0.5},
-  {1,{},0,"Guardia"},
- }},
+ -- Esquives (Espacio): la inclinación sigue la dirección del paso. Guantes siempre en guardia.
+ -- Root/Waist Z positivo inclina a la izquierda; negativo, a la derecha.
+ EsquiveIzq=dodge({Root={0,0,8},Waist={-24,0,14},Neck={14,0,6},LeftKnee={-46},RightKnee={-40},LeftHip={30},RightHip={26},
+  LeftAnkle={16},RightAnkle={14}},-0.5),
+ EsquiveDer=dodge({Root={0,0,-8},Waist={-24,0,-14},Neck={14,0,-6},LeftKnee={-40},RightKnee={-46},LeftHip={26},RightHip={30},
+  LeftAnkle={14},RightAnkle={16}},-0.5),
+ -- Pull back: se echa atrás, cabeza atrás, sin agacharse mucho.
+ EsquiveAtras=dodge({Root={-10,0,0},Waist={22,0,0},Neck={-18,0,0},LeftKnee={-18},RightKnee={-30},LeftHip={-4},RightHip={22},
+  LeftAnkle={6},RightAnkle={10}},-0.15),
+ -- Duck: agachada profunda hacia adelante, bajando la cabeza.
+ EsquiveAbajo=dodge({Root={8,0,0},Waist={-38,0,0},Neck={22,0,0},LeftKnee={-62},RightKnee={-60},LeftHip={42},RightHip={40},
+  LeftAnkle={22},RightAnkle={20}},-0.8),
  Bloqueo={loop=true,base=with(guard,{
   Waist={-12,0,0},Neck={14,0,0},
   LeftShoulder={68,-14,-26},RightShoulder={68,14,26},LeftElbow={138},RightElbow={138},
@@ -103,9 +119,10 @@ local clips={
   LeftHip={18,0,-5},RightHip={18,0,5},LeftKnee={-28},RightKnee={-28},LeftAnkle={10},RightAnkle={10},
  },frames={{0,{},-0.14},{0.45,{Waist={-35},Neck={18},LeftElbow={24},RightElbow={24}},-0.19},{1,{},-0.14}}},
 }
-Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Esquive"}
+Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
- if name=="Esquive" then return Enum.AnimationPriority.Action2 end
+ if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end
  return Settings.OneShot[name] and Enum.AnimationPriority.Action or Enum.AnimationPriority.Movement
 end
 function Sequences.Build(name)
