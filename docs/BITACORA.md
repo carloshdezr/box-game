@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-11-28 15:05 · [claude] · Diseño
+- Qué hice: anoté lo que pidió la persona dueña tras probar la Fase 2: controles en combo con clic izquierdo, Espacio para esquivar, sin salto, sensación de impacto. Cerré la Fase 2 como provisional y moví el aspecto a la Fase 7. A partir de aquí trabaja Claude Code.
+- Archivos tocados: `docs/DISENO_JUEGO.md`, `docs/ESTADO.md`, `docs/DECISIONES.md`, `docs/BITACORA.md`.
+- Cómo probarlo: leer la sección 7 del diseño.
+- Qué quedó mal o pendiente: la caminadora, las pesas y la pera siguen con los minijuegos de barra viejos; se rehacen en la Fase 3. Bloqueo con clic derecho por confirmar.
+- Siguiente paso recomendado: Fase 3, empezando por los controles de combo y esquive en el saco y la caminadora con W.
+
 ## 2026-11-28 03:34 · [codex] · Fase 2, Parte B provisional
 - Qué hice: git pull origin main sin novedades; seguí AGENTS y revisé estado, tres entradas, diseño, decisiones y grafo. Apliqué decisión del dueño: V2 provisional con picos, sin más búsquedas de catálogo. BoxerRig usa HumanoidDescription; guantes propios redondeados unidos a attachments de manos; cinco escalas del mismo cuerpo. Apariencia ampliada con opciones ya propuestas y registros existentes válidos. Reemplacé poses procedurales por seis KeyframeSequence con Animator, anticipación/impacto/recuperación, giro y desplazamiento de peso. Parte B implementada; modelo definitivo trasladado a Fase 7.
 - Archivos tocados: src/ReplicatedStorage/{BoxerRig,BoxerAnimations,BoxerKeyframes,Config/Appearance,Config/Physique,Config/Boxer,Config/BoxerCatalog}; Services/{BoxerService,StudioDebug}; clientes {Appearance,Boxer}; tools/{check-data.lua,prepare-animation-editor.lua}; docs/{ESTADO,DECISIONES,DISENO_JUEGO,PRUEBA_FASE_2,SUBIR_ANIMACIONES,ESTILO_BOXEADOR,BITACORA}; graphify-out.

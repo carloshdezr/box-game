@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Controles en combo, esquive y cambio a Claude Code
+- **Qué:** clic izquierdo es el único botón de golpe y encadena un combo automático (jab, jab, gancho, uppercut); Espacio es esquivar y se quita el salto. Clic derecho mantenido para bloquear queda como propuesta.
+- **Por qué:** la persona dueña no quiere que el jugador elija el golpe; quiere algo más directo y de acción.
+- **Qué:** cada golpe que conecta lleva sonido, temblor de cámara, pausa de impacto y reacción del objetivo.
+- **Por qué:** al dueño no le gustan los golpes; la sensación de impacto pesa más que la animación sola.
+- **Qué:** Fase 2 cerrada como provisional; aspecto del personaje y animaciones definitivas en la Fase 7.
+- **Qué:** desde ahora trabaja Claude Code (Codex se quedó sin tokens). Las reglas de AGENTS.md no cambian.
+
 ## 2026-11-28 · [codex] · V2 provisional funcional; modelo final en Fase 7
 - Decisión del dueño: usar V2 con picos como provisional y avanzar Parte B; no buscar más cuerpos, caras ni ropa. Modelo definitivo mandado a hacer o generado en 3D y acabado final pasan a Fase 7. El criterio de Fase 2 es funcionalidad y animaciones que el dueño vea bien.
 - Guantes: formas redondeadas propias, unidas mediante Weld al GripAttachment de cada mano y con escala limitada. Se evita la deformación de los guantes por capas y se garantiza que siguen los golpes. Ropa actual provisional; tenis problemáticos omitidos, pendientes de arte.

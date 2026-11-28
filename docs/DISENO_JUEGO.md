@@ -50,7 +50,7 @@ El gym no son minijuegos de "picarle al verde": tu personaje entrena de verdad y
 | Estación | Cómo se juega | Da |
 |---|---|---|
 | Caminadora | Te subes y **mantienes W para correr** (en celular, el joystick hacia adelante). La cinta cambia de velocidad (lento, rápido, sprint). Si vas más lento que la cinta te vas hacia atrás y, si llegas al borde, te caes y termina la ronda. Correr al ritmo de la cinta da Stamina; los sprints dan más pero gastan más energía. | Stamina |
-| Saco de box | **Clic (o botón) para golpear**. El personaje tira golpes con animación (jab y gancho alternados, uppercut con clic derecho o botón aparte). El saco se mueve con cada golpe. Cada golpe que conecta da stats; cada golpe gasta energía. Mientras más Velocidad, más rápido salen los golpes. | Fuerza y Velocidad |
+| Saco de box | **Clic izquierdo para golpear en combo automático** (jab → jab → gancho → uppercut), los mismos golpes del combate, con sonido, temblor y reacción del saco. El saco se mueve con cada golpe. Cada golpe que conecta da stats; cada golpe gasta energía. Mientras más Velocidad, más rápido salen los golpes. | Fuerza y Velocidad |
 | Pesas | **Clic por cada repetición**. El personaje levanta la mesa o la barra con animación. Hay que soltar el ritmo correcto: si das clic demasiado rápido la repetición sale mal y gasta energía sin dar nada. El peso sube con el rango. | Fuerza y Defensa |
 | Pera de velocidad | Golpes alternados **izquierda y derecha** (clic izquierdo/derecho o dos botones) siguiendo el ritmo de la pera, con animación de golpes rápidos. Mantener la racha da más. | Velocidad y Defensa |
 
@@ -61,12 +61,20 @@ El gym no son minijuegos de "picarle al verde": tu personaje entrena de verdad y
 
 ## 7. Combate
 
-### Movimientos (v1)
-- **Jab:** rápido, poco daño, gasta poca stamina.
+### Controles (decisión del dueño, 2026-11-28)
+- **Clic izquierdo = golpear, en combo automático.** El jugador no elige el golpe: cada clic sigue la cadena **jab → jab → gancho → uppercut**. Si tarda demasiado entre clics (provisional 0.8 s), el combo se reinicia. El último golpe del combo pega más fuerte pero deja un momento expuesto.
+- **Espacio = esquivar** (paso o agachada rápida hacia la dirección en la que te mueves, o hacia atrás). No hay salto en el juego. Esquivar gasta energía y tiene un tiempo de espera corto.
+- **Clic derecho mantenido = bloquear** (propuesta de Claude, pendiente de confirmar por el dueño): reduce mucho el daño y gasta energía poco a poco.
+- En celular: botón grande de golpe, botón de esquivar y botón de bloquear.
+
+### Golpes del combo
+- **Jab:** rápido, poco daño, gasta poca energía.
 - **Gancho:** daño medio, un poco más lento.
-- **Uppercut:** mucho daño, lento y gasta mucha stamina; si fallas quedas expuesto.
-- **Bloquear:** reduce mucho el daño mientras lo mantienes, pero gasta stamina poco a poco.
-- **Esquivar:** si esquivas justo antes de recibir el golpe, no te pega y tu siguiente golpe hace daño extra (contraataque). Aquí está la habilidad.
+- **Uppercut (cierre):** mucho daño, lento y gasta más energía; si fallas quedas expuesto.
+- **Esquive a tiempo:** si esquivas justo antes de recibir el golpe, no te pega y tu siguiente golpe hace daño extra (contraataque). Aquí está la habilidad.
+
+### Que los golpes se sientan bien
+Además de la animación, cada golpe que conecta lleva: sonido de impacto, pequeño temblor de cámara, pausa de impacto muy corta (unas centésimas), partículas o destello, y reacción del objetivo (el saco se balancea, el rival se echa atrás). Esto es lo que más hace que un golpe se sienta potente.
 
 ### Barras durante la pelea
 - **Vida:** si llega a cero, KO.
