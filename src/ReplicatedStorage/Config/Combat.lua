@@ -29,8 +29,8 @@ return {
 
 	-- Esquive (Espacio)
 	DodgeCooldownSeconds = 0.9,
-	DodgeSeconds = 0.22,
-	DodgeSpeed = 34,
+	DodgeSeconds = 0.18,
+	DodgeSpeed = 22, -- unos 5 studs en total
 
 	-- Velocidad al caminar según estado
 	WalkSpeed = { Normal = 16, Tired = 11, Blocking = 8, Exhausted = 5 },

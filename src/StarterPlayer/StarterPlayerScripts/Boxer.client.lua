@@ -232,10 +232,10 @@ local function corner(object)
 	c.Parent = object
 end
 local hint = Instance.new("TextLabel")
-hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(470, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
+hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(560, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
 hint.BackgroundColor3, hint.TextColor3, hint.Font, hint.TextSize = Theme.Background, Theme.Text, Theme.Font, 14
 hint.BackgroundTransparency = 0.25
-hint.Text, hint.Parent = "Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar", gui
+hint.Text, hint.Parent = "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor", gui
 hint.Visible = not Input.TouchEnabled
 corner(hint)
 

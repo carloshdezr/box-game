@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Cámara de pelea en PC
+- **Qué:** en PC la cámara es propia (Scriptable): fija detrás del personaje, mouse centrado, gira con solo mover el mouse, el personaje mira hacia la cámara; Ctrl suelta el cursor. En celular se deja la cámara estándar de Roblox. Pedido del dueño.
+- **Por qué:** con la cámara estándar, el clic derecho mantenido giraba la cámara y chocaba con el bloqueo. Hacer la cámara propia (en vez de forzar el shift-lock de Roblox) deja control total de distancia, altura y colisión con paredes, y servirá para el ring.
+- **Qué:** las poses de golpe se revisan midiendo dónde queda cada guante respecto al cuerpo, además de capturas.
+- **Por qué:** las capturas fallan si Studio no está al frente; los números permiten comprobar «brazo extendido al centro» y «guante cubriendo la cara» sin depender de la imagen.
+
 ## 2026-11-28 · [claude] · Fase 3A: combate y saco
 - **Qué:** bloqueo con clic derecho mantenido implementado (lo pidió el dueño en la orden de la Fase 3A; deja de ser propuesta).
 - **Qué:** el servidor decide el combo (qué golpe toca), su duración según Velocidad y cansancio, la energía y si el golpe conecta. El cliente solo pide y anima a partir de los atributos del personaje.

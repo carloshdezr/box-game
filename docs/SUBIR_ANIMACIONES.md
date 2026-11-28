@@ -17,7 +17,7 @@ En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:Reg
 | Box_Correr | Correr | 0.65 s | Sí | Movement | Apoyos alternos, brazos, cadera y rebote |
 | Box_Cansado | Cansado | 2.00 s | Sí | Movement | Torso inclinado y respiración |
 | Box_Bloqueo | Bloqueo | 1.40 s | Sí | Movement | Guantes cubriendo la cara, cabeza metida (Fase 3) |
-| Box_Esquive | Esquive | 0.24 s | No | Action2 | Agachada rápida con inclinación (Fase 3) |
+| Box_Esquive | Esquive | 0.30 s | No | Action2 | «Slip»: baja cabeza y torso con guantes en guardia (Fase 3) |
 
 Los golpes incluyen marcadores Anticipacion, Impacto y Guardia. Desde la Fase 3 gastan energía y dan stats en el saco; el juego acelera su reproducción según Velocidad, así que se suben con la duración base de esta tabla.
 

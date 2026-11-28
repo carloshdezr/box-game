@@ -17,6 +17,9 @@ local guard={
  LeftHip={-8,0,-4},RightHip={8,0,4},LeftKnee={-12,0,0},RightKnee={-10,0,0},
  LeftAnkle={7,0,0},RightAnkle={5,0,0},
 }
+local CoverL,CoverR={28,-10,-14},{24,10,14} -- hombros de la guardia que cubre la cara
+-- Cuando el torso gira, el guante que cubre se adelanta para seguir frente a la cara.
+local JabCoverR,TurnCoverL={40,35,0},{44,-35,0}
 local function with(base,over)
  local out=table.clone(base)
  for k,v in pairs(over) do out[k]=v end
@@ -28,44 +31,53 @@ local clips={
   {0,{},0},{0.25,{LeftKnee={-17},RightKnee={-15},Waist={-6,10}},-0.07},
   {0.5,{},0},{0.75,{LeftKnee={-15},RightKnee={-17},Waist={-4,6}},-0.06},{1,{},0},
  }},
- -- Golpes: anticipación clara, tramo rápido y lineal hasta el impacto, sobrepaso y vuelta a guardia.
- -- El 5.º campo "Linear" hace que el tramo hacia el siguiente cuadro sea seco, sin suavizado.
+ -- Golpes: anticipación corta, tramo seco ("Linear") hasta una pose de impacto clara
+ -- (brazo extendido, hombro adelante, cadera girada), sostén breve y regreso rápido a guardia.
+ -- Signos: Waist/Root Y positivo gira el torso a la izquierda (adelanta el hombro derecho);
+ -- negativo lo gira a la derecha (adelanta el hombro izquierdo). El brazo que no golpea
+ -- conserva siempre la guardia cubriendo la cara (CoverL / CoverR).
  Jab={frames={
   {0,{},0},
-  {0.2,{Root={0,-16},Waist={-4,-8},Neck={4,4},LeftShoulder={18,-16,-18},LeftElbow={128},RightElbow={118},
-    LeftKnee={-16},RightKnee={-14}},-0.08,"Anticipacion","Linear"},
-  {0.34,{Root={0,8},Waist={-11,26},Neck={2,-10},LeftShoulder={90,-4,-2},LeftElbow={2},RightShoulder={24,10,16},RightElbow={120},
-    LeftHip={-18},RightKnee={-18},RightAnkle={10}},-0.03,"Impacto"},
-  {0.46,{Root={0,9},Waist={-11,28},Neck={2,-10},LeftShoulder={94,-4,-2},LeftElbow={0},RightElbow={120},LeftHip={-18}},-0.02},
-  {0.74,{Root={0,-4},Waist={-6,10},LeftShoulder={46,-8,-10},LeftElbow={82}},-0.02},
-  {1,{},0,"Guardia"},
+  {0.16,{Root={0,4},Waist={-6,8},LeftShoulder={20,-8,-12},LeftElbow={118},
+    RightShoulder=CoverR,RightElbow={120},LeftKnee={-16},RightKnee={-14}},-0.06,"Anticipacion","Linear"},
+  {0.32,{Root={0,-10},Waist={-10,-20},Neck={0,18},LeftShoulder={112,0,-4},LeftElbow={0},
+    RightShoulder=JabCoverR,RightElbow={100},LeftHip={-16},RightKnee={-18},RightAnkle={12}},-0.03,"Impacto"},
+  {0.42,{Root={0,-11},Waist={-10,-22},Neck={0,20},LeftShoulder={113,0,-4},LeftElbow={0},
+    RightShoulder=JabCoverR,RightElbow={100},LeftHip={-16},RightKnee={-18},RightAnkle={12}},-0.03},
+  {0.7,{RightShoulder=CoverR,RightElbow={120}},0,"Guardia"},
+  {1,{},0},
  }},
  Gancho={frames={
   {0,{},0},
-  {0.24,{Root={0,16},Waist={-8,32},Neck={2,-8},RightShoulder={28,32,52},RightElbow={102},LeftShoulder={30,-10,-16},
-    RightKnee={-20},RightHip={14}},-0.12,"Anticipacion","Linear"},
-  {0.44,{Root={0,-30},Waist={-7,-42},Neck={0,16},RightShoulder={88,-52,72},RightElbow={86},LeftShoulder={28,-6,-18},
-    RightHip={20,-18},RightKnee={-20},RightAnkle={14},LeftKnee={-14}},-0.05,"Impacto"},
-  {0.56,{Root={0,-34},Waist={-6,-46},Neck={0,18},RightShoulder={90,-64,58},RightElbow={92},RightHip={20,-18}},-0.04},
-  {0.8,{Root={0,-14},Waist={-6,-6},RightShoulder={40,-10,22},RightElbow={110}},-0.03},
-  {1,{},0,"Guardia"},
+  {0.18,{Root={0,-6},Waist={-6,-16},Neck={0,10},RightShoulder={22,14,34},RightElbow={108},
+    LeftShoulder=CoverL,LeftElbow={118},RightKnee={-18}},-0.08,"Anticipacion","Linear"},
+  {0.4,{Root={0,10},Waist={-8,26},Neck={0,-24},RightShoulder={0,55,90},RightElbow={90},
+    LeftShoulder=TurnCoverL,LeftElbow={100},RightHip={16},RightKnee={-20},RightAnkle={14},LeftKnee={-14}},-0.05,"Impacto"},
+  {0.5,{Root={0,11},Waist={-8,29},Neck={0,-26},RightShoulder={0,60,90},RightElbow={92},
+    LeftShoulder=TurnCoverL,LeftElbow={100},RightHip={16},RightKnee={-20},RightAnkle={14}},-0.05},
+  {0.76,{LeftShoulder=CoverL,LeftElbow={118}},0,"Guardia"},
+  {1,{},0},
  }},
  Uppercut={frames={
   {0,{},0},
-  {0.3,{Root={0,16},Waist={-24,24},Neck={10,-6},RightShoulder={-18,12,12},RightElbow={62},LeftShoulder={34,-10,-16},
-    LeftKnee={-44},RightKnee={-40},LeftHip={22},RightHip={28},LeftAnkle={18},RightAnkle={16}},-0.3,"Anticipacion","Linear"},
-  {0.48,{Root={0,-28},Waist={14,-30},Neck={-8,10},RightShoulder={118,-6,14},RightElbow={78},
-    LeftKnee={-3},RightKnee={-2},RightHip={-8},RightAnkle={-16},LeftAnkle={-6}},0.14,"Impacto"},
-  {0.6,{Root={0,-32},Waist={12,-34},Neck={-8,10},RightShoulder={138,-10,10},RightElbow={72},RightAnkle={-16}},0.16},
-  {0.86,{Root={0,-16},Waist={-3,-6},RightShoulder={62,0,14},RightElbow={104}},-0.04},
-  {1,{},0,"Guardia"},
+  -- Carga: baja el peso y el guante derecho a la altura del pecho, por delante (nunca detrás).
+  {0.24,{Root={0,-8},Waist={-16,-12},Neck={6,8},RightShoulder={8,4,4},RightElbow={102},
+    LeftShoulder=CoverL,LeftElbow={118},LeftKnee={-40},RightKnee={-38},LeftHip={20},RightHip={24},
+    LeftAnkle={16},RightAnkle={14}},-0.24,"Anticipacion","Linear"},
+  {0.45,{Root={0,10},Waist={4,18},Neck={-6,-14},RightShoulder={66,0,8},RightElbow={86},
+    LeftShoulder=TurnCoverL,LeftElbow={100},LeftKnee={-6},RightKnee={-4},RightAnkle={-14}},0.08,"Impacto"},
+  {0.55,{Root={0,11},Waist={5,20},Neck={-6,-14},RightShoulder={70,0,8},RightElbow={84},
+    LeftShoulder=TurnCoverL,LeftElbow={100},RightAnkle={-14}},0.09},
+  {0.8,{LeftShoulder=CoverL,LeftElbow={118}},0,"Guardia"},
+  {1,{},0},
  }},
+ -- Esquive: "slip" de box. Baja cabeza y torso con un ladeo, guantes en guardia cerrada.
  Esquive={frames={
   {0,{},0},
-  {0.3,{Root={0,10},Waist={-26,16},Neck={12,0},LeftKnee={-48},RightKnee={-46},LeftHip={30},RightHip={32},
-    LeftAnkle={18},RightAnkle={16},LeftShoulder={40,-14,-24},RightShoulder={38,14,24},LeftElbow={128},RightElbow={128}},-0.5,"Esquive"},
-  {0.65,{Root={0,6},Waist={-20,10},Neck={10,0},LeftKnee={-36},RightKnee={-34},LeftHip={22},RightHip={24},
-    LeftAnkle={12},RightAnkle={12}},-0.34},
+  {0.3,{Root={0,0,8},Waist={-30,0,10},Neck={18,0,0},LeftKnee={-50},RightKnee={-48},LeftHip={32},RightHip={34},
+    LeftAnkle={18},RightAnkle={16},LeftShoulder={58,-10,-10},RightShoulder={48,10,10},LeftElbow={130},RightElbow={130}},-0.6,"Esquive"},
+  {0.7,{Root={0,0,6},Waist={-26,0,8},Neck={16,0,0},LeftKnee={-44},RightKnee={-42},LeftHip={28},RightHip={30},
+    LeftAnkle={16},RightAnkle={14},LeftShoulder={58,-10,-10},RightShoulder={48,10,10},LeftElbow={130},RightElbow={130}},-0.5},
   {1,{},0,"Guardia"},
  }},
  Bloqueo={loop=true,base=with(guard,{

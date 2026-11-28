@@ -11,26 +11,29 @@ Esta parte cubre **controles, golpes, saco y energía**. La caminadora, las pesa
 | Golpear (combo jab, jab, gancho, uppercut) | Clic izquierdo | Botón rojo GOLPE |
 | Bloquear | Mantener clic derecho | Mantener botón BLOQUEO |
 | Esquivar | Espacio | Botón ESQUIVA |
+| Mirar / girar | Mover el mouse (sin clic) | Arrastrar el dedo, como siempre |
+| Soltar el cursor para menús | Ctrl (otra vez Ctrl para volver) | — |
 | Saltar | Ya no existe | El botón de salto desaparece |
 
 ## Recorrido (unos 5 minutos)
 
-1. **Entrar.** Dale Play. Abajo al centro aparece la barra verde **Energía 100 / 100** y, en PC, la línea de ayuda con los controles.
-2. **Sin salto.** Pulsa Espacio quieto: el boxeador da un paso rápido **hacia atrás** agachándose. Camina con W, A, S o D y pulsa Espacio: el paso va **hacia donde te mueves**. Si pulsas Espacio muy seguido, solo sale uno cada casi un segundo. Nunca salta.
-3. **Combo al aire.** Lejos del saco, da clics seguidos: debe salir **jab, jab, gancho, uppercut** y volver a empezar. Si esperas más de 0.8 s entre clics, vuelve a empezar desde el jab. Se oye un silbido en cada golpe. Un clic dado al final de un golpe se guarda y sale justo después (no se pierde).
-4. **Saco.** Ve a cualquiera de los dos sacos (tapete rojo). Ya **no hay que darle a E ni sale ninguna pantalla**: el letrero dice «Clic para golpear». Párate de frente al saco, pegado al tapete, y da clics. Cada golpe que conecta debe tener:
+1. **Entrar.** Dale Play y haz clic una vez en el visor. Abajo al centro aparece la barra verde **Energía 100 / 100** y, en PC, la línea de ayuda con los controles.
+2. **Cámara (cambio del 2026-11-28).** El cursor desaparece y queda un puntito blanco al centro. La cámara va **fija detrás del personaje** y gira con solo mover el mouse, sin clic derecho; el personaje siempre mira hacia donde apunta la cámara. Mover el mouse a la derecha gira a la derecha. La rueda acerca o aleja un poco. Pulsa **Ctrl**: aparece el cursor y el aviso «Cursor libre · Ctrl para volver a la cámara»; la cámara deja de girar. Ctrl otra vez y vuelve. Con el creador de apariencia o el panel de un minijuego abierto, el cursor se suelta solo. En celular la cámara sigue como antes.
+3. **Esquive (cambio).** Pulsa Espacio quieto: un paso corto (**unos 5 studs**) **hacia atrás**, agachando cabeza y torso como un «slip» de box, con los guantes arriba, y vuelve a la guardia. Camina con W, A, S o D y pulsa Espacio: el paso va **hacia donde te mueves**. Si pulsas Espacio muy seguido, solo sale uno cada casi un segundo. Nunca salta.
+4. **Combo al aire (golpes rehechos).** Lejos del saco, da clics seguidos: debe salir **jab, jab, gancho, uppercut** y volver a empezar. Cada golpe tiene una pose de impacto clara (brazo extendido, hombro adelante, cadera girada) y vuelve rápido a la guardia. El brazo que no pega se queda cubriendo la cara. El uppercut ya **no lleva el brazo hacia atrás** antes de subir: carga con el guante bajo, por delante. Si esperas más de 0.8 s entre clics, vuelve a empezar desde el jab. Se oye un silbido en cada golpe. Un clic dado al final de un golpe se guarda y sale justo después (no se pierde).
+5. **Saco.** Ve a cualquiera de los dos sacos (tapete rojo). Ya **no hay que darle a E ni sale ninguna pantalla**: el letrero dice «Clic para golpear». Párate de frente al saco, pegado al tapete, y da clics. Cada golpe que conecta debe tener:
    - sonido de golpe (el gancho y el uppercut suenan más fuerte),
    - un destello amarillo con chispas donde pega el guante,
    - un temblor corto de cámara (mayor en el uppercut),
    - una pausa muy corta del golpe al pegar,
    - y el saco se **balancea** (el gancho lo empuja de lado, el uppercut hacia arriba) y luego se queda quieto solo.
-5. **Stats.** Sigue golpeando el saco. Cada golpe suma una fracción; cada pocos golpes aparece arriba de la barra **«+1 Fuerza»** o **«+1 Velocidad»** y sube en el panel. Si golpeas de espaldas o lejos del saco, no da nada.
-6. **Energía.** Cada golpe y cada esquive gastan energía. Cuando baja de 20 % la barra se pone amarilla: caminas más lento, pegas más lento y ganas menos. Si llega a cero: **«AGOTADO: descansa»**, barra roja, el boxeador se pone con las manos en las rodillas unos 2 s y no puede pegar ni esquivar. Deja de pegar un momento y la energía sube sola.
-7. **Bloqueo.** Mantén clic derecho: sube los guantes a la cara, camina más lento y la energía baja poco a poco. Mientras bloqueas no puedes pegar. Suelta y vuelve a la guardia. (Nota: en PC el clic derecho mantenido también gira la cámara; es normal por ahora).
-8. **Límites.** Si golpeas sin parar un buen rato aparece «Llegaste al máximo por minuto…»: ese minuto ya no da más. Al llegar al tope del rango (100 en Novato) aparece «Llegaste al máximo de tu rango, pelea para subir».
-9. **Otros aparatos.** Caminadora, pesas y pera siguen igual que antes (E y panel). Durante esas rondas, Espacio y los clics sirven para el minijuego, no para pegar ni esquivar.
-10. **Celular.** En el emulador o un teléfono: los tres botones redondos a la derecha funcionan igual (BLOQUEO hay que mantenerlo).
-11. **Dos jugadores (si puedes).** Con dos clientes, cada uno ve los golpes del otro, el destello y el saco moviéndose.
+6. **Stats.** Sigue golpeando el saco. Cada golpe suma una fracción; cada pocos golpes aparece arriba de la barra **«+1 Fuerza»** o **«+1 Velocidad»** y sube en el panel. Si golpeas de espaldas o lejos del saco, no da nada.
+7. **Energía.** Cada golpe y cada esquive gastan energía. Cuando baja de 20 % la barra se pone amarilla: caminas más lento, pegas más lento y ganas menos. Si llega a cero: **«AGOTADO: descansa»**, barra roja, el boxeador se pone con las manos en las rodillas unos 2 s y no puede pegar ni esquivar. Deja de pegar un momento y la energía sube sola.
+8. **Bloqueo.** Mantén clic derecho: sube los guantes a la cara, camina más lento y la energía baja poco a poco. Mientras bloqueas no puedes pegar. Suelta y vuelve a la guardia. El clic derecho ya no gira la cámara.
+9. **Límites.** Si golpeas sin parar un buen rato aparece «Llegaste al máximo por minuto…»: ese minuto ya no da más. Al llegar al tope del rango (100 en Novato) aparece «Llegaste al máximo de tu rango, pelea para subir».
+10. **Otros aparatos.** Caminadora, pesas y pera siguen igual que antes (E y panel). Durante esas rondas, Espacio y los clics sirven para el minijuego, no para pegar ni esquivar.
+11. **Celular.** En el emulador o un teléfono: los tres botones redondos a la derecha funcionan igual (BLOQUEO hay que mantenerlo).
+12. **Dos jugadores (si puedes).** Con dos clientes, cada uno ve los golpes del otro, el destello y el saco moviéndose.
 
 Anota en `docs/ESTADO.md` (o dímelo) qué se sintió bien y qué no: fuerza del temblor, tamaño del destello, sonidos, distancia del esquive, velocidad de los golpes, cuánto dura la energía.
 
@@ -38,6 +41,8 @@ Anota en `docs/ESTADO.md` (o dímelo) qué se sintió bien y qué no: fuerza del
 
 Todo está en `src/ReplicatedStorage/Config/Combat.lua` y `Config/Training.lua → Bag`:
 - Reinicio del combo: `ComboResetSeconds = 0.8`.
+- Cámara de PC: `Config/Camera.lua` (distancia, altura, sensibilidad, límites para mirar arriba/abajo).
+- Poses de los golpes: `src/ReplicatedStorage/BoxerKeyframes.lua`.
 - Esquive: `DodgeSpeed`, `DodgeSeconds`, `DodgeCooldownSeconds`, `DodgeCost`.
 - Energía: `EnergyBase`, `EnergyPerStamina`, `RegenPerSecond`, costos por golpe.
 - Sensación: `Feel` (temblor, pausa, empuje al saco, chispas, destello) y `Sounds` (IDs de sonido de la Creator Store; se pueden cambiar por otros).
@@ -53,7 +58,16 @@ debug:Invoke("Block", nil, true)    -- false para soltar
 debug:Invoke("Energy", nil, nil, 3) -- fija la energía (0 = agotado)
 ```
 
-## Resultado rápido de la IA — 2026-11-28
+## Resultado rápido de la IA — ajustes del 2026-11-28 (tarde)
+
+- Golpe raro encontrado: la **carga del uppercut** llevaba el brazo derecho detrás de la cadera (hombro en −18°). Además, en jab y gancho el torso giraba hacia el lado contrario, así que el jab salía en diagonal hacia afuera. Corregido.
+- Posición de los guantes medida en Studio en cada pose de impacto (respecto al cuerpo): el jab sale recto al centro, 2.3 studs adelante; el gancho cruza al frente a la altura de la cabeza; el uppercut termina frente a la barbilla; el guante que no pega queda frente a la cara en los tres (casi igual que en guardia). Las capturas salieron negras (Studio no estaba al frente), por eso se midió con números.
+- Esquive medido dos veces con Espacio real: 4.75 studs. La cabeza baja de 1.2 a 0.4 y los guantes quedan a la altura de la cara.
+- Cámara: Scriptable a ~11 studs, mouse centrado, personaje sin giro automático. Ctrl suelta y vuelve a fijar el cursor. El movimiento simulado del mouse no sirve para confirmar el sentido del giro: **confírmalo tú**.
+- Clics reales frente al saco con las poses nuevas: 4 de 4 golpes conectaron. Sin errores en la consola.
+- Stats dejados en F5/V6/S1/D2 (como estaban al empezar) y Studio en Edit.
+
+## Resultado rápido de la IA — 2026-11-28 (primera versión)
 
 Revisiones de menos de 2 minutos cada una en el lugar autorizado, con Rojo conectado:
 - Golpes por StudioDebug frente a Saco_1: jab, jab, gancho, uppercut en orden; 7 de 7 conectaron; el saco se desplazó ~1 stud y quedó quieto en menos de 1 s; energía 100 → 82.

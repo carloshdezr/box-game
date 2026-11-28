@@ -22,7 +22,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 15:16. Fase 3 parte A (golpes, saco y energía) implementada y sincronizada por Rojo; validaciones rápidas en Studio pasaron. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
+[claude] · 2026-11-28 15:38. Ajustes de la parte A tras la prueba del dueño: golpes más definidos (uppercut sin brazo atrás, giro de torso corregido, brazo libre cubriendo), esquive de ~5 studs con «slip», cámara de pelea en PC con Ctrl para soltar el cursor. Validado rápido en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco
@@ -35,6 +35,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [x] Saco libre (sin E ni pantallas): servidor valida distancia, orientación y ritmo; Fuerza/Velocidad en fracciones, máx. 10 por stat por minuto, tope del rango.
 - [x] Energía en servidor: golpes/esquive gastan, cansado (<20 %) más lento y gana menos, agotado 2 s en cero, se recupera al descansar; Stamina sube máximo y recuperación.
 - [x] Validación rápida IA en Studio (ver PRUEBA_FASE_3.md, resultado rápido).
+- [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [ ] Prueba manual del dueño: sensación de los golpes, celular real, dos clientes.
 - [ ] Subir animaciones Bloqueo y Esquive junto con las otras seis (Fase 7 / publicación).
 ### Parte B: pendiente
@@ -88,7 +89,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 
 ## Problemas conocidos
 - MCP de Roblox Studio para Claude Code: **configurado el 2026-11-28** para esta carpeta (alcance local, guardado en `C:\Users\Carlos\.claude.json`). Servidor `Roblox_Studio`, comando `cmd.exe /c C:\Users\Carlos\AppData\Local\Roblox\mcp.bat`. `claude mcp get Roblox_Studio` da «Connected». Toda sesión nueva de Claude Code abierta en esta carpeta ya trae las herramientas `mcp__Roblox_Studio__*`: no hay que volver a configurarlo. Si falla: Studio debe estar abierto y con el MCP activado en los ajustes del Asistente. Ojo: si se vuelve a añadir desde Git Bash, `/c` se convierte en `C:/`; usar PowerShell o editar el JSON a mano.
-- En PC, mantener clic derecho para bloquear también gira la cámara (comportamiento de la cámara estándar de Roblox).
+- Capturas de pantalla por MCP salen negras si la ventana de Studio no está al frente; en ese caso medir poses por números o pedir al dueño que traiga Studio al frente.
 - Resueltos los bloqueos de las 17:12: se usa StudioDebug para acceder a la sesión activa. Studio tenía DOS objetos llamados StarterPlayerScripts (un LocalScript antiguo vacío y el contenedor correcto); se retiró por MCP el duplicado antiguo y se sincronizaron las fuentes exactas del repo. StatsHUD ahora existe y funciona.
 - Asset 203785492 localizado en `Plugins/RojoManagedPlugin.rbxm`, `Sounds.Notification`. Es del plugin Rojo; no se encontró en propiedades/scripts del lugar ni en src. Plugin intacto según instrucción del dueño; sus avisos pueden seguir en Output.
 - Identidad resuelta: el dueño confirmó el único lugar autorizado, placeId `111090309292395`, universeId `10779249165`. El nombre visible es irrelevante; seleccionar el studio_id cuya entrada MCP tenga ese placeId. No usar otro ID ni un Place1 sin guardar.
