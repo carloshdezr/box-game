@@ -17,35 +17,62 @@ local guard={
  LeftHip={-8,0,-4},RightHip={8,0,4},LeftKnee={-12,0,0},RightKnee={-10,0,0},
  LeftAnkle={7,0,0},RightAnkle={5,0,0},
 }
--- {normalized time, overrides, vertical root shift, marker}
+local function with(base,over)
+ local out=table.clone(base)
+ for k,v in pairs(over) do out[k]=v end
+ return out
+end
+-- {normalized time, overrides, vertical root shift, marker, easing}
 local clips={
  Guardia={loop=true,frames={
   {0,{},0},{0.25,{LeftKnee={-17},RightKnee={-15},Waist={-6,10}},-0.07},
   {0.5,{},0},{0.75,{LeftKnee={-15},RightKnee={-17},Waist={-4,6}},-0.06},{1,{},0},
  }},
+ -- Golpes: anticipación clara, tramo rápido y lineal hasta el impacto, sobrepaso y vuelta a guardia.
+ -- El 5.º campo "Linear" hace que el tramo hacia el siguiente cuadro sea seco, sin suavizado.
  Jab={frames={
-  {0,{},0},{0.16,{Root={0,-18},Waist={-6,-2},LeftShoulder={18,-12,-15},LeftElbow={118}},-0.04,"Anticipacion"},
-  {0.34,{Root={0,2},Waist={-9,18},LeftShoulder={87,-5,-3},LeftElbow={8},RightElbow={116},LeftHip={-14}},-0.02,"Impacto"},
-  {0.44,{Root={0,4},Waist={-10,20},LeftShoulder={92,-5,-3},LeftElbow={5}},-0.01},
-  {0.7,{Root={0,-6},Waist={-6,12},LeftShoulder={50,-8,-9},LeftElbow={72}},-0.03},
+  {0,{},0},
+  {0.2,{Root={0,-16},Waist={-4,-8},Neck={4,4},LeftShoulder={18,-16,-18},LeftElbow={128},RightElbow={118},
+    LeftKnee={-16},RightKnee={-14}},-0.08,"Anticipacion","Linear"},
+  {0.34,{Root={0,8},Waist={-11,26},Neck={2,-10},LeftShoulder={90,-4,-2},LeftElbow={2},RightShoulder={24,10,16},RightElbow={120},
+    LeftHip={-18},RightKnee={-18},RightAnkle={10}},-0.03,"Impacto"},
+  {0.46,{Root={0,9},Waist={-11,28},Neck={2,-10},LeftShoulder={94,-4,-2},LeftElbow={0},RightElbow={120},LeftHip={-18}},-0.02},
+  {0.74,{Root={0,-4},Waist={-6,10},LeftShoulder={46,-8,-10},LeftElbow={82}},-0.02},
   {1,{},0,"Guardia"},
  }},
  Gancho={frames={
-  {0,{},0},{0.2,{Root={0,8},Waist={-8,22},RightShoulder={35,25,45},RightElbow={95}},-0.1,"Anticipacion"},
-  {0.42,{Root={0,-24},Waist={-5,-32},RightShoulder={85,-45,65},RightElbow={85},RightHip={18,-15}},-0.02,"Impacto"},
-  {0.55,{Root={0,-30},Waist={-4,-38},RightShoulder={90,-60,55},RightElbow={95}},0},
-  {0.78,{Root={0,-20},Waist={-5,-8},RightShoulder={42,-12,25},RightElbow={108}},-0.04},
+  {0,{},0},
+  {0.24,{Root={0,16},Waist={-8,32},Neck={2,-8},RightShoulder={28,32,52},RightElbow={102},LeftShoulder={30,-10,-16},
+    RightKnee={-20},RightHip={14}},-0.12,"Anticipacion","Linear"},
+  {0.44,{Root={0,-30},Waist={-7,-42},Neck={0,16},RightShoulder={88,-52,72},RightElbow={86},LeftShoulder={28,-6,-18},
+    RightHip={20,-18},RightKnee={-20},RightAnkle={14},LeftKnee={-14}},-0.05,"Impacto"},
+  {0.56,{Root={0,-34},Waist={-6,-46},Neck={0,18},RightShoulder={90,-64,58},RightElbow={92},RightHip={20,-18}},-0.04},
+  {0.8,{Root={0,-14},Waist={-6,-6},RightShoulder={40,-10,22},RightElbow={110}},-0.03},
   {1,{},0,"Guardia"},
  }},
  Uppercut={frames={
-  {0,{},0},{0.23,{Root={0,8},Waist={-18,18},RightShoulder={-10,10,10},RightElbow={60},
-    LeftKnee={-35},RightKnee={-30},LeftHip={15},RightHip={22}},-0.2,"Anticipacion"},
-  {0.45,{Root={0,-24},Waist={8,-25},RightShoulder={105,-5,15},RightElbow={85},
-    LeftKnee={-5},RightKnee={-4},RightHip={-5}},0.08,"Impacto"},
-  {0.58,{Root={0,-28},Waist={5,-30},RightShoulder={130,-10,10},RightElbow={75}},0.1},
-  {0.8,{Root={0,-18},Waist={-3,-5},RightShoulder={65,0,14},RightElbow={105}},-0.03},
+  {0,{},0},
+  {0.3,{Root={0,16},Waist={-24,24},Neck={10,-6},RightShoulder={-18,12,12},RightElbow={62},LeftShoulder={34,-10,-16},
+    LeftKnee={-44},RightKnee={-40},LeftHip={22},RightHip={28},LeftAnkle={18},RightAnkle={16}},-0.3,"Anticipacion","Linear"},
+  {0.48,{Root={0,-28},Waist={14,-30},Neck={-8,10},RightShoulder={118,-6,14},RightElbow={78},
+    LeftKnee={-3},RightKnee={-2},RightHip={-8},RightAnkle={-16},LeftAnkle={-6}},0.14,"Impacto"},
+  {0.6,{Root={0,-32},Waist={12,-34},Neck={-8,10},RightShoulder={138,-10,10},RightElbow={72},RightAnkle={-16}},0.16},
+  {0.86,{Root={0,-16},Waist={-3,-6},RightShoulder={62,0,14},RightElbow={104}},-0.04},
   {1,{},0,"Guardia"},
  }},
+ Esquive={frames={
+  {0,{},0},
+  {0.3,{Root={0,10},Waist={-26,16},Neck={12,0},LeftKnee={-48},RightKnee={-46},LeftHip={30},RightHip={32},
+    LeftAnkle={18},RightAnkle={16},LeftShoulder={40,-14,-24},RightShoulder={38,14,24},LeftElbow={128},RightElbow={128}},-0.5,"Esquive"},
+  {0.65,{Root={0,6},Waist={-20,10},Neck={10,0},LeftKnee={-36},RightKnee={-34},LeftHip={22},RightHip={24},
+    LeftAnkle={12},RightAnkle={12}},-0.34},
+  {1,{},0,"Guardia"},
+ }},
+ Bloqueo={loop=true,base=with(guard,{
+  Waist={-12,0,0},Neck={14,0,0},
+  LeftShoulder={68,-14,-26},RightShoulder={68,14,26},LeftElbow={138},RightElbow={138},
+  LeftKnee={-20},RightKnee={-18},LeftHip={-4,0,-4},RightHip={12,0,4},
+ }),frames={{0,{},-0.1},{0.5,{Waist={-14},LeftKnee={-23},RightKnee={-21}},-0.13},{1,{},-0.1}}},
  Correr={loop=true,base={
   Root={8,0,0},Waist={-5,0,0},Neck={-3,0,0},LeftElbow={75},RightElbow={75},
   LeftShoulder={-35,0,-5},RightShoulder={40,0,5},
@@ -64,12 +91,16 @@ local clips={
   LeftHip={18,0,-5},RightHip={18,0,5},LeftKnee={-28},RightKnee={-28},LeftAnkle={10},RightAnkle={10},
  },frames={{0,{},-0.14},{0.45,{Waist={-35},Neck={18},LeftElbow={24},RightElbow={24}},-0.19},{1,{},-0.14}}},
 }
-Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado"}
+Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Esquive"}
+function Sequences.Priority(name)
+ if name=="Esquive" then return Enum.AnimationPriority.Action2 end
+ return Settings.OneShot[name] and Enum.AnimationPriority.Action or Enum.AnimationPriority.Movement
+end
 function Sequences.Build(name)
  local clip=assert(clips[name],"Animación desconocida")
  local sequence=Instance.new("KeyframeSequence")
  sequence.Name,sequence.Loop=name,clip.loop or false
- sequence.Priority=Settings.PunchSeconds[name] and Enum.AnimationPriority.Action or Enum.AnimationPriority.Movement
+ sequence.Priority=Sequences.Priority(name)
  local duration=Settings.PunchSeconds[name] or Settings.AnimationSeconds[name]
  for _,frame in ipairs(clip.frames) do
   local keyframe=Instance.new("Keyframe")
@@ -81,7 +112,8 @@ function Sequences.Build(name)
    local a=frame[2][bone[3]] or (clip.base or guard)[bone[3]] or {}
    pose.CFrame=CFrame.Angles(math.rad(a[1] or 0),math.rad(a[2] or 0),math.rad(a[3] or 0))
    if bone[3]=="Root" then pose.CFrame=CFrame.new(0,frame[3] or 0,0)*pose.CFrame end
-   pose.EasingStyle,pose.EasingDirection=Enum.PoseEasingStyle.Cubic,Enum.PoseEasingDirection.InOut
+   pose.EasingStyle=frame[5]=="Linear" and Enum.PoseEasingStyle.Linear or Enum.PoseEasingStyle.Cubic
+   pose.EasingDirection=Enum.PoseEasingDirection.InOut
    pose.Weight=bone[2] and 1 or 0
    pose.Parent=bone[2] and poses[bone[2]] or keyframe
    poses[bone[1]]=pose

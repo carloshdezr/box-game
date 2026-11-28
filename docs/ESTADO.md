@@ -22,7 +22,25 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[codex] · 2026-11-28 03:32. Parte B provisional implementada, Rojo sincronizado. Dos revisiones Studio de 35 s y 61 s; seis tracks y físico/guantes comprobados. Guías PRUEBA_FASE_2.md y SUBIR_ANIMACIONES.md actualizadas.
+[claude] · 2026-11-28 15:16. Fase 3 parte A (golpes, saco y energía) implementada y sincronizada por Rojo; validaciones rápidas en Studio pasaron. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
+
+## Avance de Fase 3
+### Parte A: golpes y saco
+- [x] Clic izquierdo = combo automático jab, jab, gancho, uppercut; reinicio a los 0.8 s; un clic al final de un golpe se guarda. El uppercut deja 0.18 s expuesto.
+- [x] Espacio = esquive (hacia donde te mueves o hacia atrás), espera 0.9 s, gasta energía. Salto quitado.
+- [x] Clic derecho mantenido = bloqueo: guantes a la cara, camina lento, drena energía, no se puede pegar.
+- [x] Celular: botones GOLPE, ESQUIVA y BLOQUEO (mantener).
+- [x] Golpes con más anticipación y velocidad; KeyframeSequence nuevas Bloqueo y Esquive. Velocidad acelera los golpes.
+- [x] Al conectar: sonido, temblor de cámara, pausa de impacto, destello con chispas, saco que se balancea y se calma.
+- [x] Saco libre (sin E ni pantallas): servidor valida distancia, orientación y ritmo; Fuerza/Velocidad en fracciones, máx. 10 por stat por minuto, tope del rango.
+- [x] Energía en servidor: golpes/esquive gastan, cansado (<20 %) más lento y gana menos, agotado 2 s en cero, se recupera al descansar; Stamina sube máximo y recuperación.
+- [x] Validación rápida IA en Studio (ver PRUEBA_FASE_3.md, resultado rápido).
+- [ ] Prueba manual del dueño: sensación de los golpes, celular real, dos clientes.
+- [ ] Subir animaciones Bloqueo y Esquive junto con las otras seis (Fase 7 / publicación).
+### Parte B: pendiente
+- [ ] Caminadora con W y cinta de velocidad variable (te caes si te quedas atrás).
+- [ ] Pesas con clic por repetición y ritmo.
+- [ ] Pera con golpes izquierda/derecha.
 
 ## Fase 2 provisional: Parte B
 - [x] Dueño elige V2 provisional con picos; suspende búsqueda de cuerpos/caras/ropa. Decisión del 2026-11-28.
@@ -69,6 +87,8 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - [x] Dueño confirma panel y cierre de Fase 1 el 2026-11-26; prueba del aviso sin API Services trasladada a Fase 7. Guía conservada: `docs/PRUEBA_FASE_1.md`.
 
 ## Problemas conocidos
+- En esta PC, Claude Code no carga el MCP de Roblox para esta carpeta (está configurado solo para C:/Users/Carlos y Roblox-J2). Se usó StudioMCP.exe directo. Si se quiere usar como herramienta normal, añadir `Roblox_Studio` al proyecto en la configuración de Claude Code.
+- En PC, mantener clic derecho para bloquear también gira la cámara (comportamiento de la cámara estándar de Roblox).
 - Resueltos los bloqueos de las 17:12: se usa StudioDebug para acceder a la sesión activa. Studio tenía DOS objetos llamados StarterPlayerScripts (un LocalScript antiguo vacío y el contenedor correcto); se retiró por MCP el duplicado antiguo y se sincronizaron las fuentes exactas del repo. StatsHUD ahora existe y funciona.
 - Asset 203785492 localizado en `Plugins/RojoManagedPlugin.rbxm`, `Sounds.Notification`. Es del plugin Rojo; no se encontró en propiedades/scripts del lugar ni en src. Plugin intacto según instrucción del dueño; sus avisos pueden seguir en Output.
 - Identidad resuelta: el dueño confirmó el único lugar autorizado, placeId `111090309292395`, universeId `10779249165`. El nombre visible es irrelevante; seleccionar el studio_id cuya entrada MCP tenga ese placeId. No usar otro ID ni un Place1 sin guardar.
@@ -76,9 +96,8 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Dueño recorre docs/PRUEBA_FASE_2.md y confirma si los golpes se ven bien. Fase 2 sigue abierta hasta esa prueba manual. Para publicar animaciones: docs/SUBIR_ANIMACIONES.md. Modelo/ropa/calzado definitivos en Fase 7; no seguir buscando artículos. Studio quedó en Edit, con material de exportación en ServerStorage, sin guardar/publicar el lugar. No iniciar Fase 3 aún.
+Dueño recorre docs/PRUEBA_FASE_3.md y dice qué ajustar de la sensación (temblor, destello, sonido, esquive, energía). Después, Fase 3 parte B: caminadora, pesas y pera con el mismo sistema de energía. Studio quedó en Edit, sin guardar/publicar el lugar.
 
 ## Preguntas pendientes
-- Aprobación manual de los movimientos del personaje provisional; V2 ya fue elegido. Arte final no bloquea esta revisión funcional.
 - Jugadores por servidor (provisional 12).
 - Nombre definitivo del juego.

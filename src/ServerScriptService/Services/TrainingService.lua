@@ -43,7 +43,8 @@ end
 
 function Training.Begin(player, stationId)
 	local station = stations[stationId]
-	if not station or active[player] or station.Owner then return false end
+	-- Estaciones sin minijuego (el saco desde la Fase 3) no se reservan.
+	if not station or not Config.Stations[station.Kind] or active[player] or station.Owner then return false end
 	local now = workspace:GetServerTimeNow()
 	if now < (cooldown[player] or 0) then
 		if now >= (notices[player] or 0) then
@@ -112,7 +113,9 @@ end
 function Training.Start(dataService, gymStations, spawnCFrame)
 	playerData, stations = dataService, gymStations
 	for id, station in pairs(stations) do
-		station.Prompt.Triggered:Connect(function(player) Training.Begin(player, id) end)
+		if Config.Stations[station.Kind] then
+			station.Prompt.Triggered:Connect(function(player) Training.Begin(player, id) end)
+		end
 	end
 	Result.OnServerEvent:Connect(function(player, score) Training.Complete(player, score) end)
 	Cancel.OnServerEvent:Connect(Training.Cancel)

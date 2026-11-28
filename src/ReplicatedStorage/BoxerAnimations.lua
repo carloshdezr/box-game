@@ -24,6 +24,10 @@ local function asset(name)
  assets[name]=animation
  return animation
 end
+-- Devuelve un controlador:
+--  apply(mode, now, punch, elapsed, duration): pose en bucle y golpe aprobado por el servidor.
+--  dodge(elapsed): reproduce el esquive una vez.
+--  hitstop(seconds): congela el golpe actual unas centésimas al conectar.
 function Animations.Bind(character)
  local humanoid=character:FindFirstChildOfClass("Humanoid")
  local animator=humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
@@ -35,35 +39,55 @@ function Animations.Bind(character)
   if animation then
    local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
    if ok then
-    track.Looped=not Config.PunchSeconds[name]
-    track.Priority=Config.PunchSeconds[name] and Enum.AnimationPriority.Action or Enum.AnimationPriority.Movement
+    track.Looped=not Config.OneShot[name]
+    track.Priority=Sequences.Priority(name)
     tracks[name]=track
    else warn("BoxerAnimations",name,track) end
   end
  end
- local mode,lastPunch,activePunch
- local function apply(nextMode,now,punch,elapsed)
+ local mode,lastPunch,activePunch,activeSpeed,frozenUntil
+ local controller={}
+ function controller.apply(nextMode,now,punch,elapsed,duration)
   if nextMode~=mode then
    if tracks[mode] then tracks[mode]:Stop(Config.AnimationFadeSeconds) end
    mode=nextMode
    if tracks[mode] then tracks[mode]:Play(Config.AnimationFadeSeconds) end
   end
+  local base=Config.PunchSeconds[punch]
+  duration=duration or base
   local started=now-elapsed
-  if Config.PunchSeconds[punch] and elapsed>=0 and elapsed<Config.PunchSeconds[punch]
+  if base and elapsed>=0 and elapsed<duration
    and (not lastPunch or math.abs(started-lastPunch)>0.0001) then
    lastPunch=started
-   if activePunch then activePunch:Stop(Config.AnimationFadeSeconds) end
+   if activePunch then activePunch:Stop(0.05) end
    activePunch=tracks[punch]
    if activePunch then
-    activePunch:Play(Config.AnimationFadeSeconds)
-    activePunch.TimePosition=elapsed
+    activeSpeed=base/duration
+    activePunch:Play(0.04,1,activeSpeed)
+    activePunch.TimePosition=math.min(elapsed*activeSpeed,base*0.95)
    end
   end
+  if frozenUntil and now>=frozenUntil then
+   frozenUntil=nil
+   if activePunch and activePunch.IsPlaying then activePunch:AdjustSpeed(activeSpeed or 1) end
+  end
  end
- local function destroy()
+ function controller.hitstop(seconds,now)
+  if activePunch and activePunch.IsPlaying then
+   activePunch:AdjustSpeed(0)
+   frozenUntil=now+seconds
+  end
+ end
+ function controller.dodge(elapsed)
+  local track=tracks.Esquive
+  if not track then return end
+  track:Play(0.03)
+  track.TimePosition=math.clamp(elapsed,0,Config.AnimationSeconds.Esquive*0.9)
+ end
+ function controller.destroy()
   for _,track in pairs(tracks) do track:Stop(0) track:Destroy() end
   animator:Destroy()
  end
- return apply,destroy
+ return controller
 end
 return Animations

@@ -64,7 +64,7 @@ El gym no son minijuegos de "picarle al verde": tu personaje entrena de verdad y
 ### Controles (decisión del dueño, 2026-11-28)
 - **Clic izquierdo = golpear, en combo automático.** El jugador no elige el golpe: cada clic sigue la cadena **jab → jab → gancho → uppercut**. Si tarda demasiado entre clics (provisional 0.8 s), el combo se reinicia. El último golpe del combo pega más fuerte pero deja un momento expuesto.
 - **Espacio = esquivar** (paso o agachada rápida hacia la dirección en la que te mueves, o hacia atrás). No hay salto en el juego. Esquivar gasta energía y tiene un tiempo de espera corto.
-- **Clic derecho mantenido = bloquear** (propuesta de Claude, pendiente de confirmar por el dueño): reduce mucho el daño y gasta energía poco a poco.
+- **Clic derecho mantenido = bloquear** (confirmado por el dueño al pedir la Fase 3A, 2026-11-28): reduce mucho el daño y gasta energía poco a poco.
 - En celular: botón grande de golpe, botón de esquivar y botón de bloquear.
 
 ### Golpes del combo

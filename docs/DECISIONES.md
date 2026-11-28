@@ -1,5 +1,16 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Fase 3A: combate y saco
+- **Qué:** bloqueo con clic derecho mantenido implementado (lo pidió el dueño en la orden de la Fase 3A; deja de ser propuesta).
+- **Qué:** el servidor decide el combo (qué golpe toca), su duración según Velocidad y cansancio, la energía y si el golpe conecta. El cliente solo pide y anima a partir de los atributos del personaje.
+- **Por qué:** la lógica de golpes se reutilizará en el ring (Fase 4) y no debe poder trucarse desde el cliente.
+- **Qué:** los efectos (sonido, destello, temblor, pausa de impacto) los calcula cada cliente en el mismo instante que la animación, con la misma prueba de alcance que el servidor. El premio y el empuje al saco solo los da el servidor.
+- **Por qué:** sin esperar una respuesta del servidor, el impacto se siente a tiempo; si cliente y servidor no coinciden, solo cambia el efecto visual.
+- **Qué:** el esquive lo mueve el propio cliente (su personaje es suyo en física); el servidor cobra la energía, aplica la espera y guarda el momento del esquive para la Fase 4.
+- **Qué:** el saco da stats en fracciones por golpe (jab más Velocidad, uppercut más Fuerza), máximo 10 por stat por minuto, tope del rango. Ya no se reserva ni tiene rondas; varios pueden pegarle.
+- **Por qué:** el diseño pide que entrenar sea golpear de verdad, sin barras; las fracciones evitan subir un stat entero por golpe.
+- **Qué:** sonidos provisionales gratis de la Creator Store (IDs en Config/Combat), con respaldo a un sonido interno de Roblox si no cargan.
+
 ## 2026-11-28 · [claude] · Controles en combo, esquive y cambio a Claude Code
 - **Qué:** clic izquierdo es el único botón de golpe y encadena un combo automático (jab, jab, gancho, uppercut); Espacio es esquivar y se quita el salto. Clic derecho mantenido para bloquear queda como propuesta.
 - **Por qué:** la persona dueña no quiere que el jugador elija el golpe; quiere algo más directo y de acción.

@@ -3,26 +3,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rig = require(ReplicatedStorage.BoxerRig)
 local Config = require(ReplicatedStorage.Config.Boxer)
 local Stats = require(ReplicatedStorage.Config.Stats)
-local Punch = ReplicatedStorage.Remotes.BoxerPunch
 local Choose = ReplicatedStorage.Remotes.ChooseAppearance
 local Boxer = {}
 local dataService
 local sessions = {}
-
-function Boxer.Punch(player, request)
-	local state, character = sessions[player], player.Character
-	if not state or not character or not character:GetAttribute("Boxeador")
-		or player:GetAttribute("EstadoDatos") ~= "Listo" or not player:GetAttribute("AparienciaElegida")
-		or character.Humanoid.Health <= 0 or (request ~= "Primary" and request ~= "Uppercut") then return false end
-	local now = workspace:GetServerTimeNow()
-	if now < state.nextPunch then return false end
-	local name = request == "Uppercut" and "Uppercut" or (state.hook and "Gancho" or "Jab")
-	if request == "Primary" then state.hook = not state.hook end
-	state.nextPunch = now + Config.PunchSeconds[name]
-	character:SetAttribute("Golpe", name)
-	character:SetAttribute("GolpeInicio", now)
-	return true
-end
 
 function Boxer.Start(service, spawnCFrame)
 	dataService = service
@@ -93,7 +77,6 @@ function Boxer.Start(service, spawnCFrame)
 			Choose:FireClient(player, false)
 		end
 	end)
-	Punch.OnServerEvent:Connect(Boxer.Punch)
 end
 
 return Boxer

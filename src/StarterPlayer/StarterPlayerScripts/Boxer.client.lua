@@ -1,13 +1,110 @@
+-- Controles de boxeo (Fase 3): clic izquierdo = combo, clic derecho mantenido = bloquear,
+-- Espacio = esquivar, sin salto. El servidor aprueba cada acción; aquí solo se pide y se muestra.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+local ContentProvider = game:GetService("ContentProvider")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 local player = Players.LocalPlayer
 local Animations = require(ReplicatedStorage:WaitForChild("BoxerAnimations"))
+local Shared = require(ReplicatedStorage:WaitForChild("BoxerCombat"))
 local Theme = require(ReplicatedStorage.Config.Theme)
-local Punch = ReplicatedStorage.Remotes.BoxerPunch
+local Combat = require(ReplicatedStorage.Config.Combat)
+local Boxer = require(ReplicatedStorage.Config.Boxer)
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Punch = Remotes:WaitForChild("BoxerPunch")
+local Action = Remotes:WaitForChild("BoxerAction")
 local controllers = {}
 
+---------------------------------------------------------------- sonidos
+local sounds = {}
+local function template(name, id, volume)
+	local sound = Instance.new("Sound")
+	sound.Name, sound.SoundId, sound.Volume = name, id, volume
+	sound.RollOffMinDistance, sound.RollOffMaxDistance = 8, 80
+	sounds[name] = sound
+end
+template("Hit", Combat.Sounds.Hit, Combat.Sounds.HitVolume)
+template("Heavy", Combat.Sounds.Heavy, Combat.Sounds.HeavyVolume)
+template("Whoosh", Combat.Sounds.Whoosh, Combat.Sounds.WhooshVolume)
+task.spawn(function()
+	local list = {}
+	for _, sound in pairs(sounds) do table.insert(list, sound) end
+	pcall(function() ContentProvider:PreloadAsync(list) end)
+	for name, sound in pairs(sounds) do
+		if not sound.IsLoaded and name ~= "Whoosh" then sound.SoundId = Combat.Sounds.Fallback end
+	end
+end)
+
+local function playAt(name, position, pitch)
+	local base = sounds[name]
+	if not base then return end
+	local holder = Instance.new("Attachment")
+	holder.WorldPosition, holder.Parent = position, workspace.Terrain
+	local sound = base:Clone()
+	sound.PlaybackSpeed = (pitch or 1) * (0.94 + math.random() * 0.12)
+	sound.Parent = holder
+	sound:Play()
+	Debris:AddItem(holder, 2)
+end
+
+---------------------------------------------------------------- efectos de impacto
+local shake = { strength = 0, ends = 0 }
+RunService:BindToRenderStep("BoxerShake", Enum.RenderPriority.Camera.Value + 1, function()
+	local now = os.clock()
+	if now >= shake.ends then return end
+	local left = (shake.ends - now) / Combat.Feel.ShakeSeconds
+	local amount = math.rad(shake.strength * left)
+	local camera = workspace.CurrentCamera
+	camera.CFrame = camera.CFrame * CFrame.Angles((math.random() - 0.5) * 2 * amount, (math.random() - 0.5) * 2 * amount, 0)
+end)
+
+local function burst(point, from, feel)
+	local holder = Instance.new("Attachment")
+	holder.Parent = workspace.Terrain
+	holder.WorldCFrame = CFrame.lookAt(point, point + from)
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	emitter.Color = ColorSequence.new(Color3.new(1, 1, 1), Combat.Feel.FlashColor)
+	emitter.LightEmission, emitter.Rate = 1, 0
+	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
+	emitter.Lifetime = NumberRange.new(0.12, 0.28)
+	emitter.Speed = NumberRange.new(14, 26)
+	emitter.SpreadAngle = Vector2.new(65, 65)
+	emitter.Drag = 6
+	emitter.EmissionDirection = Enum.NormalId.Front
+	emitter.Parent = holder
+	emitter:Emit(feel.Particles)
+	local flash = Instance.new("Part")
+	flash.Shape, flash.Material, flash.Color = Enum.PartType.Ball, Enum.Material.Neon, Combat.Feel.FlashColor
+	flash.Anchored, flash.CanCollide, flash.CanQuery, flash.CanTouch, flash.CastShadow = true, false, false, false, false
+	flash.Size, flash.Transparency, flash.Position = Vector3.one * 0.6, 0.15, point
+	flash.Parent = workspace.Terrain
+	TweenService:Create(flash, TweenInfo.new(Combat.Feel.FlashSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Size = Vector3.one * feel.Flash, Transparency = 1 }):Play()
+	Debris:AddItem(flash, Combat.Feel.FlashSeconds + 0.05)
+	Debris:AddItem(holder, 0.6)
+end
+
+local function impact(controller, name, now)
+	local character = controller.character
+	local feel = Combat.Feel[name]
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local target, point = Shared.FindTarget(character)
+	if not target or not root or not feel then return end
+	playAt("Hit", point, feel.Pitch)
+	if name == "Uppercut" or name == "Gancho" then playAt("Heavy", point, feel.Pitch) end
+	burst(point, root.Position - point, feel)
+	if controller.isLocal then
+		shake.strength, shake.ends = feel.Shake, os.clock() + Combat.Feel.ShakeSeconds
+		controller.anim.hitstop(feel.Hitstop, now)
+	end
+end
+
+---------------------------------------------------------------- personajes visibles
 local function track(other)
 	local function added(character)
 		local function disableDefault(item)
@@ -19,19 +116,22 @@ local function track(other)
 		task.spawn(function()
 			local humanoid = character:WaitForChild("Humanoid", 10)
 			if not humanoid or not character.Parent or other.Character ~= character then return end
-			-- Character parts can arrive after CharacterAdded on a remote client.
-			for _, name in ipairs({ "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Head" }) do
+			-- Las partes pueden llegar después de CharacterAdded en un cliente remoto.
+			for _, name in ipairs({ "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Head", "HumanoidRootPart" }) do
 				if not character:WaitForChild(name, 10) then return end
 			end
-			local apply, destroy = Animations.Bind(character)
-			if other.Character ~= character then destroy() return end
-			controllers[other] = { character = character, humanoid = humanoid, apply = apply, destroy = destroy }
-			if other == player then workspace.CurrentCamera.CameraSubject = humanoid end
+			local anim = Animations.Bind(character)
+			if other.Character ~= character then anim.destroy() return end
+			controllers[other] = { character = character, humanoid = humanoid, anim = anim, isLocal = other == player }
+			if other == player then
+				workspace.CurrentCamera.CameraSubject = humanoid
+				humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+			end
 		end)
 	end
 	other.CharacterAdded:Connect(added)
 	other.CharacterRemoving:Connect(function()
-		if controllers[other] then controllers[other].destroy() end
+		if controllers[other] then controllers[other].anim.destroy() end
 		controllers[other] = nil
 	end)
 	if other.Character then added(other.Character) end
@@ -40,6 +140,161 @@ Players.PlayerAdded:Connect(track)
 Players.PlayerRemoving:Connect(function(other) controllers[other] = nil end)
 for _, other in ipairs(Players:GetPlayers()) do track(other) end
 
+---------------------------------------------------------------- entrada
+local pending = { awaiting = false, awaitingSince = 0, queued = false, next = 0, lastStart = nil }
+local blockHeld, nextDodge, localDodge = false, 0, 0
+
+local function minigameOpen()
+	local training = player.PlayerGui:FindFirstChild("TrainingHUD")
+	local panel = training and training:FindFirstChild("Round")
+	return panel ~= nil and panel.Visible
+end
+local function canAct()
+	local character = player.Character
+	return player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
+		and not character:GetAttribute("Agotado") and not minigameOpen()
+end
+
+local function sendPunch()
+	pending.awaiting, pending.awaitingSince, pending.queued = true, workspace:GetServerTimeNow(), false
+	Punch:FireServer("Primary")
+end
+local function requestPunch()
+	if not canAct() or blockHeld then return end
+	local now = workspace:GetServerTimeNow()
+	local character = player.Character
+	local duration = character:GetAttribute("GolpeDuracion") or 0.4
+	if pending.awaiting then pending.queued = true return end
+	if now >= pending.next - Combat.ServerToleranceSeconds then
+		sendPunch()
+	elseif pending.next - now <= duration * Combat.InputBufferFraction then
+		pending.queued = true
+	end
+end
+
+local function setBlock(held)
+	if held and not canAct() then held = false end
+	if held == blockHeld then return end
+	blockHeld = held
+	Action:FireServer("Block", held)
+end
+
+local function requestDodge()
+	if not canAct() then return end
+	local now = workspace:GetServerTimeNow()
+	if now < nextDodge or (player:GetAttribute("Energia") or 0) < Combat.DodgeCost then return end
+	local character = player.Character
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local attachment = root and root:FindFirstChild("RootAttachment")
+	if not root or not humanoid or not attachment then return end
+	nextDodge = now + Combat.DodgeCooldownSeconds
+	Action:FireServer("Dodge")
+	-- Paso rápido hacia donde te mueves; si estás quieto, hacia atrás.
+	local direction = humanoid.MoveDirection * Vector3.new(1, 0, 1)
+	if direction.Magnitude < 0.1 then direction = -root.CFrame.LookVector * Vector3.new(1, 0, 1) end
+	direction = direction.Unit
+	local push = Instance.new("LinearVelocity")
+	push.Attachment0 = attachment
+	push.ForceLimitMode = Enum.ForceLimitMode.PerAxis
+	push.MaxAxesForce = Vector3.new(1, 0, 1) * 1e5
+	push.VectorVelocity = direction * Combat.DodgeSpeed
+	push.RelativeTo = Enum.ActuatorRelativeTo.World
+	push.Parent = root
+	Debris:AddItem(push, Combat.DodgeSeconds)
+	local controller = controllers[player]
+	if controller then controller.anim.dodge(0) end
+	localDodge = now
+end
+
+Input.InputBegan:Connect(function(input, processed)
+	if processed or Input:GetFocusedTextBox() then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then requestPunch() end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then setBlock(true) end
+end)
+Input.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then setBlock(false) end
+end)
+Input.WindowFocusReleased:Connect(function() setBlock(false) end)
+-- Espacio ya no salta: esquiva. Prioridad sobre el salto, pero debajo de los minijuegos.
+ContextActionService:BindActionAtPriority("BoxerDodge", function(_, state)
+	if minigameOpen() then return Enum.ContextActionResult.Pass end
+	if state == Enum.UserInputState.Begin then requestDodge() end
+	return Enum.ContextActionResult.Sink
+end, false, Enum.ContextActionPriority.Default.Value + 50, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+
+---------------------------------------------------------------- interfaz
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.Parent = "BoxerControls", false, player:WaitForChild("PlayerGui")
+local function corner(object)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, Theme.CornerRadius)
+	c.Parent = object
+end
+local hint = Instance.new("TextLabel")
+hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(470, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
+hint.BackgroundColor3, hint.TextColor3, hint.Font, hint.TextSize = Theme.Background, Theme.Text, Theme.Font, 14
+hint.BackgroundTransparency = 0.25
+hint.Text, hint.Parent = "Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar", gui
+hint.Visible = not Input.TouchEnabled
+corner(hint)
+
+local bar = Instance.new("Frame")
+bar.Name, bar.AnchorPoint = "Energia", Vector2.new(0.5, 1)
+bar.Size, bar.Position = UDim2.fromOffset(260, 16), UDim2.new(0.5, 0, 1, Input.TouchEnabled and -14 or -48)
+bar.BackgroundColor3, bar.BorderSizePixel, bar.Parent = Theme.Muted, 0, gui
+corner(bar)
+local fill = Instance.new("Frame")
+fill.Name, fill.Size, fill.BorderSizePixel = "Relleno", UDim2.fromScale(1, 1), 0
+fill.BackgroundColor3, fill.Parent = Theme.Success, bar
+corner(fill)
+local barText = Instance.new("TextLabel")
+barText.Size, barText.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+barText.Font, barText.TextSize, barText.TextColor3 = Theme.TitleFont, 12, Theme.Text
+barText.TextStrokeTransparency, barText.Parent = 0.4, bar
+local gain = Instance.new("TextLabel")
+gain.AnchorPoint, gain.Size, gain.Position = Vector2.new(0.5, 1), UDim2.fromOffset(260, 26), UDim2.new(0.5, 0, 0, -4)
+gain.BackgroundTransparency, gain.Font, gain.TextSize, gain.TextColor3 = 1, Theme.TitleFont, 18, Theme.Accent
+gain.TextStrokeTransparency, gain.Text, gain.Parent = 0.3, "", bar
+
+local gainVersion = 0
+for _, stat in ipairs({ "Fuerza", "Velocidad", "Stamina", "Defensa" }) do
+	local last = player:GetAttribute(stat)
+	player:GetAttributeChangedSignal(stat):Connect(function()
+		local value = player:GetAttribute(stat)
+		if type(value) == "number" and type(last) == "number" and value > last then
+			gainVersion += 1
+			local version = gainVersion
+			gain.Text = "+" .. tostring(math.floor(value - last + 0.5)) .. " " .. stat
+			task.delay(1.2, function() if version == gainVersion then gain.Text = "" end end)
+		end
+		last = value
+	end)
+end
+
+local function touchButton(name, text, size, position, color)
+	local button = Instance.new("TextButton")
+	button.Name, button.Text, button.AutoButtonColor = name, text, true
+	button.Size, button.Position, button.AnchorPoint = UDim2.fromOffset(size, size), position, Vector2.new(1, 1)
+	button.BackgroundColor3, button.TextColor3, button.Font, button.TextSize = color, Theme.Text, Theme.TitleFont, 15
+	button.BackgroundTransparency, button.Visible, button.Parent = 0.15, Input.TouchEnabled, gui
+	local c = Instance.new("UICorner")
+	c.CornerRadius, c.Parent = UDim.new(1, 0), button
+	return button
+end
+local hitButton = touchButton("Golpear", "GOLPE", 96, UDim2.new(1, -24, 1, -40), Theme.Gym.Saco)
+local dodgeButton = touchButton("Esquivar", "ESQUIVA", 66, UDim2.new(1, -132, 1, -40), Theme.Muted)
+local blockButton = touchButton("Bloquear", "BLOQUEO", 66, UDim2.new(1, -40, 1, -146), Theme.Gym.Pesas)
+hitButton.Activated:Connect(requestPunch)
+dodgeButton.Activated:Connect(requestDodge)
+blockButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then setBlock(true) end
+end)
+blockButton.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then setBlock(false) end
+end)
+
+---------------------------------------------------------------- ciclo por cuadro
 RunService.PreSimulation:Connect(function(dt)
 	local now = workspace:GetServerTimeNow()
 	for _, controller in pairs(controllers) do
@@ -48,40 +303,53 @@ RunService.PreSimulation:Connect(function(dt)
 			local root = character:FindFirstChild("HumanoidRootPart")
 			local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
-			local mode = character:GetAttribute("PoseDebug") or (moving and "Correr" or "Guardia")
-			controller.apply(mode, now, character:GetAttribute("Golpe"), now-(character:GetAttribute("GolpeInicio") or 0), dt)
+			local mode = character:GetAttribute("PoseDebug")
+				or (character:GetAttribute("Agotado") and "Cansado")
+				or (character:GetAttribute("Bloqueando") and "Bloqueo")
+				or (moving and "Correr" or "Guardia")
+			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
+			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]
+			controller.anim.apply(mode, now, punch, now - start, duration)
+			-- Golpe nuevo: programa el impacto y el silbido.
+			if punch and start ~= controller.lastStart and now - start < (duration or 0) then
+				controller.lastStart = start
+				controller.impactAt = start + duration * (Boxer.ImpactFraction[punch] or 0.4)
+				controller.impactName = punch
+				if root then playAt("Whoosh", root.Position, 1.1) end
+				if controller.isLocal then
+					pending.awaiting, pending.lastStart = false, start
+					pending.next = start + duration + (punch == "Uppercut" and Combat.UppercutExposedSeconds or 0)
+				end
+			end
+			if controller.impactAt and now >= controller.impactAt then
+				controller.impactAt = nil
+				impact(controller, controller.impactName, now)
+			end
+			-- Esquive de otros jugadores (el propio ya se reprodujo al pulsar).
+			local dodge = character:GetAttribute("EsquiveInicio")
+			if dodge and dodge ~= controller.lastDodge then
+				controller.lastDodge = dodge
+				if not controller.isLocal or math.abs(dodge - localDodge) > 0.5 then
+					if now - dodge < Boxer.AnimationSeconds.Esquive then controller.anim.dodge(now - dodge) end
+				end
+			end
 		end
 	end
-end)
-
-local function request(action)
-	if not player:GetAttribute("AparienciaElegida") then return end
-	local training = player.PlayerGui:FindFirstChild("TrainingHUD")
-	-- Existing minigames own their inputs until Phase 3.
-	if training then
-		local panel = training:FindFirstChild("Round")
-		if panel and panel.Visible then return end
+	-- Clic guardado durante el golpe anterior: sale en cuanto se pueda.
+	if pending.awaiting and now - pending.awaitingSince > 0.6 then pending.awaiting = false end
+	if pending.queued and not pending.awaiting and now >= pending.next - Combat.ServerToleranceSeconds then
+		if canAct() and not blockHeld then sendPunch() else pending.queued = false end
 	end
-	Punch:FireServer(action)
-end
-Input.InputBegan:Connect(function(input, processed)
-	if processed or Input:GetFocusedTextBox() then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then request("Primary") end
-	if input.UserInputType == Enum.UserInputType.MouseButton2 then request("Uppercut") end
+	if blockHeld and not canAct() then setBlock(false) end
+	-- Barra de energía
+	local energy, maximum = player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax")
+	if energy and maximum and maximum > 0 then
+		local ratio = math.clamp(energy / maximum, 0, 1)
+		fill.Size = UDim2.fromScale(ratio, 1)
+		local character = player.Character
+		local exhausted = character and character:GetAttribute("Agotado")
+		fill.BackgroundColor3 = exhausted and Theme.Warning or ratio < Combat.TiredFraction and Theme.Accent or Theme.Success
+		barText.Text = exhausted and "AGOTADO: descansa" or ("Energía " .. math.floor(energy) .. " / " .. math.floor(maximum))
+	end
+	bar.Visible = not minigameOpen()
 end)
-
-local gui = Instance.new("ScreenGui")
-gui.Name, gui.ResetOnSpawn, gui.Parent = "BoxerControls", false, player:WaitForChild("PlayerGui")
-local hint = Instance.new("TextLabel")
-hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(360, 36), UDim2.new(0.5, 0, 1, -12), Vector2.new(0.5, 1)
-hint.BackgroundColor3, hint.TextColor3, hint.Font, hint.TextSize = Theme.Background, Theme.Text, Theme.Font, Theme.TextSize
-hint.Text, hint.Parent = "Clic: jab / gancho · Clic derecho: uppercut", gui
-hint.Visible = not Input.TouchEnabled
-for index, definition in ipairs({ { "Golpear", "Primary" }, { "Uppercut", "Uppercut" } }) do
-	local button = Instance.new("TextButton")
-	button.Name, button.Text = definition[1], definition[1]
-	button.Size, button.Position = UDim2.fromOffset(110, Theme.ButtonHeight), UDim2.new(1, -125, 0.45, (index-1)*60)
-	button.BackgroundColor3, button.TextColor3, button.Font, button.TextSize = Theme.Background, Theme.Text, Theme.Font, Theme.TextSize
-	button.Visible, button.Parent = Input.TouchEnabled, gui
-	button.Activated:Connect(function() request(definition[2]) end)
-end

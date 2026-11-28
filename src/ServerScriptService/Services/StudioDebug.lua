@@ -7,7 +7,7 @@ local Players = game:GetService("Players")
 
 local StudioDebug = {}
 
-function StudioDebug.Start(playerData, training, boxer)
+function StudioDebug.Start(playerData, training, combat)
 	if not RunService:IsStudio() then
 		return
 	end
@@ -24,8 +24,14 @@ function StudioDebug.Start(playerData, training, boxer)
 			return playerData.GetSnapshot(player)
 		elseif action == "ChooseAppearance" then
 			return playerData.SetAppearance(player, value)
-		elseif action == "Punch" and boxer then
-			return boxer.Punch(player, name)
+		elseif action == "Punch" and combat then
+			return combat.Punch(player)
+		elseif action == "Dodge" and combat then
+			return combat.Dodge(player)
+		elseif action == "Block" and combat then
+			return combat.Block(player, name == true)
+		elseif action == "Energy" and combat and type(value) == "number" then
+			return combat.SetEnergy(player, value)
 		elseif action == "Pose" and player.Character then
 			if name ~= nil and name ~= "Cansado" and name ~= "Correr" then return false end
 			player.Character:SetAttribute("PoseDebug", name)

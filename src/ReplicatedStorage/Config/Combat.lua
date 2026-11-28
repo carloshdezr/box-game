@@ -1,0 +1,62 @@
+-- Balance de golpes, esquive, bloqueo y energía (Fase 3). Valores provisionales.
+return {
+	-- Clic izquierdo: el jugador no elige el golpe, sigue esta cadena.
+	Combo = { "Jab", "Jab", "Gancho", "Uppercut" },
+	ComboResetSeconds = 0.8, -- si pasa más tiempo entre golpes, vuelve al jab
+	UppercutExposedSeconds = 0.18, -- el cierre deja un momento sin poder pegar
+	InputBufferFraction = 0.45, -- un clic en el último tramo del golpe se guarda para el siguiente
+	ServerToleranceSeconds = 0.08, -- margen de red al validar el siguiente golpe
+
+	-- Velocidad: duración = base * max(MinSpeedFactor, 1 / (1 + Velocidad / SpeedDivisor))
+	SpeedDivisor = 250,
+	MinSpeedFactor = 0.6,
+
+	-- Energía
+	EnergyBase = 100,
+	EnergyPerStamina = 0.5, -- Stamina 100 -> 150 de energía máxima
+	RegenPerSecond = 22,
+	RegenPerStamina = 0.05,
+	RegenDelaySeconds = 0.8, -- se recupera solo si dejas de gastar
+	TiredFraction = 0.2, -- por debajo de esto estás cansado
+	TiredPunchSlowdown = 1.4, -- cansado, los golpes tardan 40 % más
+	TiredRewardMultiplier = 0.35,
+	ExhaustedSeconds = 2, -- energía en cero: manos en las rodillas
+	ExhaustedRecoverFraction = 0.3,
+	PunchCost = { Jab = 4, Gancho = 6, Uppercut = 10 },
+	DodgeCost = 12,
+	BlockCostPerSecond = 8,
+	TickSeconds = 0.1,
+
+	-- Esquive (Espacio)
+	DodgeCooldownSeconds = 0.9,
+	DodgeSeconds = 0.22,
+	DodgeSpeed = 34,
+
+	-- Velocidad al caminar según estado
+	WalkSpeed = { Normal = 16, Tired = 11, Blocking = 8, Exhausted = 5 },
+
+	-- Alcance contra un objetivo (saco): distancia del centro del personaje a la superficie
+	Reach = 3.4,
+	ServerReachTolerance = 1.5,
+	FacingDot = 0.35,
+
+	-- Sensación del impacto (solo visual, cliente)
+	Feel = {
+		Jab = { Shake = 0.5, Hitstop = 0.045, Impulse = 7, Particles = 8, Flash = 1.6, Pitch = 1.1 },
+		Gancho = { Shake = 0.9, Hitstop = 0.06, Impulse = 10, Particles = 12, Flash = 2.1, Pitch = 0.95 },
+		Uppercut = { Shake = 1.5, Hitstop = 0.09, Impulse = 13, Particles = 18, Flash = 2.8, Pitch = 0.85 },
+		ShakeSeconds = 0.16,
+		FlashSeconds = 0.12,
+		FlashColor = Color3.fromRGB(255, 236, 170),
+	},
+	-- Sonidos de la Creator Store (gratis). Se pueden cambiar por IDs propios.
+	Sounds = {
+		Hit = "rbxassetid://76331731390583", -- boxing gloves hitting a punching bag
+		Heavy = "rbxassetid://82235785832022", -- Heavy punch impact
+		Whoosh = "rbxassetid://123796710194563", -- Whoosh Swinging Sound
+		Fallback = "rbxasset://sounds/action_jump_land.mp3",
+		HitVolume = 0.9,
+		HeavyVolume = 0.55,
+		WhooshVolume = 0.25,
+	},
+}

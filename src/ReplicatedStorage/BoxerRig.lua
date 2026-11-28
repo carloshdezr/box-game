@@ -91,6 +91,9 @@ function Rig.Create(data)
  if not ok then error("No se pudo crear el boxeador: "..tostring(model)) end
  model.Name,model.PrimaryPart="Boxeador",model.HumanoidRootPart
  model.Humanoid.WalkSpeed=Settings.WalkSpeed
+ -- No hay salto en el juego: Espacio es esquivar.
+ model.Humanoid.UseJumpPower=false
+ model.Humanoid.JumpHeight=0
  model.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
  -- Suppress Roblox's default idle/run controller: it would blend over boxing.
  local animate=Instance.new("LocalScript")

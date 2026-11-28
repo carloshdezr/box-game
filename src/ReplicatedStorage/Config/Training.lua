@@ -1,4 +1,4 @@
--- Balance inicial aprobado el 2026-11-26. No hay ascensos ni combate en Fase 2.
+-- Balance inicial aprobado el 2026-11-26. Desde la Fase 3 el saco no usa ronda ni panel.
 return {
 	StationOrder = { "Saco", "Caminadora", "Pesas", "Pera" },
 	Copies = 2,
@@ -9,9 +9,23 @@ return {
 	CheckSeconds = 0.5,
 	PromptHoldSeconds = 0.25,
 	NoticeSeconds = 4,
+	-- Saco libre (Fase 3): cada golpe que conecta suma una fracción; al juntar 1 entero sube el stat.
+	Bag = {
+		Rewards = {
+			Jab = { Fuerza = 0.1, Velocidad = 0.15 },
+			Gancho = { Fuerza = 0.15, Velocidad = 0.1 },
+			Uppercut = { Fuerza = 0.3, Velocidad = 0.1 },
+		},
+		MaxPerMinute = 10, -- máximo por stat en cada minuto
+		NoticeSeconds = 8,
+		LimitMessage = "Llegaste al máximo por minuto: descansa o entrena otra cosa",
+		MaxSwingDegrees = 35,
+		MaxTwistDegrees = 25,
+		DampingTorque = 900,
+		Density = 0.6,
+	},
+	-- Minijuegos antiguos: se rehacen en la Fase 3, parte B.
 	Stations = {
-		Saco = { Duration = 20, Rewards = { Fuerza = 4, Velocidad = 4 },
-			BeatSeconds = 1.2, HitWindow = 0.28 },
 		Caminadora = { Duration = 20, Rewards = { Stamina = 4 },
 			RisePerSecond = 0.65, FallPerSecond = 0.4, ZoneMin = 0.4, ZoneMax = 0.65, InitialLevel = 0.3 },
 		Pesas = { Duration = 20, Rewards = { Fuerza = 4, Defensa = 4 },
