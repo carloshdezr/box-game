@@ -22,13 +22,13 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 16:02. Esquive por dirección relativa a la cámara: izquierda, derecha, pull back (S o quieto) y duck (W), con paso en la misma dirección. Validado con teclas reales y capturas. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
+[claude] · 2026-11-28 16:24. Guardia con barra propia: cubrirse recupera energía (más lento), los golpes bloqueados bajan la barra y hacen chip; en cero, guardia rota con tambaleo y 3 s sin cubrirse. StudioDebug «Hit» simula golpes. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco
 - [x] Clic izquierdo = combo automático jab, jab, gancho, uppercut; reinicio a los 0.8 s; un clic al final de un golpe se guarda. El uppercut deja 0.18 s expuesto.
 - [x] Espacio = esquive (hacia donde te mueves o hacia atrás), espera 0.9 s, gasta energía. Salto quitado.
-- [x] Clic derecho mantenido = bloqueo: guantes a la cara, camina lento, drena energía, no se puede pegar.
+- [x] Clic derecho mantenido = guardia: guantes a la cara, camina lento, no se puede pegar; recupera energía (40 %). Barra de guardia que baja con golpes bloqueados (chip de daño), se rellena sola y en cero se rompe (tambaleo 1.5 s, 3 s sin cubrirse). Cambio del dueño el 2026-11-28.
 - [x] Celular: botones GOLPE, ESQUIVA y BLOQUEO (mantener).
 - [x] Golpes con más anticipación y velocidad; KeyframeSequence nuevas Bloqueo y Esquive. Velocidad acelera los golpes.
 - [x] Al conectar: sonido, temblor de cámara, pausa de impacto, destello con chispas, saco que se balancea y se calma.
@@ -38,7 +38,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [ ] Prueba manual del dueño: sensación de los golpes, celular real, dos clientes.
-- [ ] Subir animaciones Bloqueo y los cuatro Esquive junto con las otras seis, once en total (Fase 7 / publicación).
+- [ ] Subir animaciones Bloqueo, Tambaleo y los cuatro Esquive junto con las otras seis, doce en total (Fase 7 / publicación).
 ### Parte B: pendiente
 - [ ] Caminadora con W y cinta de velocidad variable (te caes si te quedas atrás).
 - [ ] Pesas con clic por repetición y ritmo.

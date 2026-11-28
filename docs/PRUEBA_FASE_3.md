@@ -34,7 +34,10 @@ Esta parte cubre **controles, golpes, saco y energía**. La caminadora, las pesa
    - y el saco se **balancea** (el gancho lo empuja de lado, el uppercut hacia arriba) y luego se queda quieto solo.
 6. **Stats.** Sigue golpeando el saco. Cada golpe suma una fracción; cada pocos golpes aparece arriba de la barra **«+1 Fuerza»** o **«+1 Velocidad»** y sube en el panel. Si golpeas de espaldas o lejos del saco, no da nada.
 7. **Energía.** Cada golpe y cada esquive gastan energía. Cuando baja de 20 % la barra se pone amarilla: caminas más lento, pegas más lento y ganas menos. Si llega a cero: **«AGOTADO: descansa»**, barra roja, el boxeador se pone con las manos en las rodillas unos 2 s y no puede pegar ni esquivar. Deja de pegar un momento y la energía sube sola.
-8. **Bloqueo.** Mantén clic derecho: sube los guantes a la cara, camina más lento y la energía baja poco a poco. Mientras bloqueas no puedes pegar. Suelta y vuelve a la guardia. El clic derecho ya no gira la cámara.
+8. **Guardia (cambio).** Mantén clic derecho: sube los guantes a la cara y camina más lento. Mientras te cubres **no puedes pegar** y la energía **se recupera**, pero más lento que quieto. Encima de la barra de energía hay una **barra azul de Guardia**. Como en el gym nadie te pega, pide a la IA que simule golpes (comandos abajo); en la Fase 4 lo hará el rival:
+   - cada golpe bloqueado baja la barra (el uppercut mucho más que el jab), suena un golpe agudo con chispas azules y quita un poco de vida;
+   - al soltar el clic, la barra se rellena sola;
+   - si llega a cero: **«¡GUARDIA ROTA!»** sobre la cabeza, sonido fuerte, destello naranja, el boxeador se tambalea con los brazos abiertos (~1.5 s, casi sin moverse ni pegar) y la barra se pone roja con la cuenta «GUARDIA ROTA 2.3 s». Durante ~3 s no puedes cubrirte; si mantienes el clic derecho, te cubres solo al terminar.
 9. **Límites.** Si golpeas sin parar un buen rato aparece «Llegaste al máximo por minuto…»: ese minuto ya no da más. Al llegar al tope del rango (100 en Novato) aparece «Llegaste al máximo de tu rango, pelea para subir».
 10. **Otros aparatos.** Caminadora, pesas y pera siguen igual que antes (E y panel). Durante esas rondas, Espacio y los clics sirven para el minijuego, no para pegar ni esquivar.
 11. **Celular.** En el emulador o un teléfono: los tres botones redondos a la derecha funcionan igual (BLOQUEO hay que mantenerlo).
@@ -61,7 +64,16 @@ debug:Invoke("Punch")               -- siguiente golpe del combo
 debug:Invoke("Dodge")
 debug:Invoke("Block", nil, true)    -- false para soltar
 debug:Invoke("Energy", nil, nil, 3) -- fija la energía (0 = agotado)
+debug:Invoke("Hit", nil, "Uppercut") -- simula un golpe recibido: "Jab", "Gancho" o "Uppercut"
+debug:Invoke("Heal")                -- vida al máximo
 ```
+
+## Resultado rápido de la IA — guardia con barra y ruptura (2026-11-28)
+
+- Energía: quieto recupera 22/s; cubriéndose, 8.6/s. Golpear cubriéndose: rechazado.
+- Golpes simulados con StudioDebug: jab bloqueado → guardia 100 → 88, vida 100 → 99 (chip); uppercut → 53; uppercut + gancho → **Roto**: guardia 0, tambaleo, velocidad 3; cubrirse y golpear rechazados. A 1.7 s sigue sin poder cubrirse; a 3.2 s ya puede. Golpe sin cubrirse: Limpio, 8 de vida. La guardia se rellena de 43 a 95 en 2 s.
+- Aviso «¡GUARDIA ROTA!» comprobado en el cliente. Se corrigió que se perdiera si llegaban varios golpes en el mismo instante (ahora tiene su propio atributo).
+- Capturas en `docs/referencias/fase3-guardia/`: barra azul, barra roja «GUARDIA ROTA» y pose de tambaleo. Sin errores en la consola. Stats sin tocar (F14/V13/S1/D2). Studio en Edit.
 
 ## Resultado rápido de la IA — esquive por dirección (2026-11-28)
 

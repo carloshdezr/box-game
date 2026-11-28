@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Guardia con barra propia y ruptura
+- **Qué:** cubrirse ya no gasta energía: la recupera, al 40 % del ritmo de estar quieto. Mientras te cubres no puedes golpear. Hay una barra de guardia aparte (100) que baja con cada golpe bloqueado (jab 12, gancho 20, uppercut 35) y se rellena sola (25/s, tras 1 s) cuando no te cubres. Los golpes bloqueados hacen el 20 % de su daño (chip). En cero se rompe: tambaleo 1.5 s a velocidad 3 y 3 s sin poder cubrirse. Pedido del dueño.
+- **Por qué:** cubrirse debe servir para descansar, pero no para ser invencible: el chip y la ruptura castigan a quien solo se cubre y premian a quien rompe la guardia con golpes fuertes.
+- **Qué:** el servidor decide el resultado de cada golpe recibido (Esquivado, Bloqueado, Roto o Limpio) en `CombatService.ReceiveHit`, que se reutiliza en el ring de la Fase 4. En el gym la vida no baja de 1 (sin KO fuera del ring). StudioDebug «Hit» simula golpes recibidos.
+- **Qué:** daño por golpe provisional (jab 5, gancho 8, uppercut 14 sobre vida 100) y ventana de esquive de 0.3 s, para la Fase 4.
+
 ## 2026-11-28 · [claude] · Cámara de pelea en PC
 - **Qué:** en PC la cámara es propia (Scriptable): fija detrás del personaje, mouse centrado, gira con solo mover el mouse, el personaje mira hacia la cámara; Ctrl suelta el cursor. En celular se deja la cámara estándar de Roblox. Pedido del dueño.
 - **Por qué:** con la cámara estándar, el clic derecho mantenido giraba la cámara y chocaba con el bloqueo. Hacer la cámara propia (en vez de forzar el shift-lock de Roblox) deja control total de distancia, altura y colisión con paredes, y servirá para el ring.

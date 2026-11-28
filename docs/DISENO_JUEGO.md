@@ -64,7 +64,12 @@ El gym no son minijuegos de "picarle al verde": tu personaje entrena de verdad y
 ### Controles (decisión del dueño, 2026-11-28)
 - **Clic izquierdo = golpear, en combo automático.** El jugador no elige el golpe: cada clic sigue la cadena **jab → jab → gancho → uppercut**. Si tarda demasiado entre clics (provisional 0.8 s), el combo se reinicia. El último golpe del combo pega más fuerte pero deja un momento expuesto.
 - **Espacio = esquivar** (paso o agachada rápida hacia la dirección en la que te mueves, o hacia atrás). No hay salto en el juego. Esquivar gasta energía y tiene un tiempo de espera corto.
-- **Clic derecho mantenido = bloquear** (confirmado por el dueño al pedir la Fase 3A, 2026-11-28): reduce mucho el daño y gasta energía poco a poco.
+- **Clic derecho mantenido = cubrirse (guardia)** (confirmado por el dueño, 2026-11-28; reglas cambiadas el mismo día):
+  - Mientras te cubres **no puedes golpear** y la energía **se recupera**, pero más lento que estando quieto sin hacer nada.
+  - Hay una **barra de guardia** aparte. Cada golpe bloqueado la baja (el uppercut mucho más que el jab) y se rellena sola cuando no te cubres.
+  - Un golpe bloqueado hace **un poco de daño (chip)**, para que cubrirse no sea invencible.
+  - Si la barra llega a cero, **la guardia se rompe**: tambaleo con los brazos abiertos (~1.5 s, casi sin poder moverse) y no puedes volver a cubrirte durante ~3 s, con sonido y aviso de «guardia rota».
+  - El servidor controla la barra; todos los valores están en `Config/Combat.lua`.
 - En celular: botón grande de golpe, botón de esquivar y botón de bloquear.
 
 ### Golpes del combo
@@ -78,7 +83,8 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 
 ### Barras durante la pelea
 - **Vida:** si llega a cero, KO.
-- **Stamina:** cada golpe gasta. Con la stamina vacía pegas más lento y más débil. Se recupera si no atacas.
+- **Stamina:** cada golpe gasta. Con la stamina vacía pegas más lento y más débil. Se recupera si no atacas (también, más lento, mientras te cubres).
+- **Guardia:** baja con cada golpe bloqueado; en cero se rompe (ver controles).
 
 ### Rondas
 - 3 rounds de 60 segundos (provisional).

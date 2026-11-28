@@ -1,4 +1,4 @@
--- Golpes en combo, esquive, bloqueo y energía. El servidor decide todo; el cliente solo pide.
+-- Golpes en combo, esquive, guardia (bloqueo) y energía. El servidor decide todo; el cliente solo pide.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -6,15 +6,18 @@ local Config = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
 local Shared = require(ReplicatedStorage.BoxerCombat)
 local Remotes = ReplicatedStorage.Remotes
+local Guard = Config.Guard
 local Combat = {}
 local sessions = {}
 local impactHandlers = {}
+local DODGES = { EsquiveIzq = true, EsquiveDer = true, EsquiveAtras = true, EsquiveAbajo = true }
 
 local function stateFor(player)
 	local state = sessions[player]
 	if not state then
 		state = { combo = 0, nextPunch = 0, lastPunchEnd = 0, energy = nil, lastSpend = 0,
-			exhaustedUntil = 0, blocking = false, nextDodge = 0 }
+			exhaustedUntil = 0, blocking = false, nextDodge = 0, lastDodge = -math.huge,
+			guard = Guard.Max, lastGuardHit = 0, staggerUntil = 0, blockLockedUntil = 0 }
 		sessions[player] = state
 	end
 	return state
@@ -35,20 +38,26 @@ end
 local function publish(player, state, now)
 	local maximum = maxEnergy(player)
 	state.energy = math.clamp(state.energy or maximum, 0, maximum)
+	state.guard = math.clamp(state.guard, 0, Guard.Max)
 	local character = player.Character
 	local exhausted = now < state.exhaustedUntil
+	local staggered = now < state.staggerUntil
 	local tired = state.energy < maximum * Config.TiredFraction
 	player:SetAttribute("EnergiaMax", maximum)
 	player:SetAttribute("Energia", math.floor(state.energy * 10 + 0.5) / 10)
+	player:SetAttribute("GuardiaMax", Guard.Max)
+	player:SetAttribute("Guardia", math.floor(state.guard * 10 + 0.5) / 10)
+	player:SetAttribute("GuardiaBloqueadaHasta", now < state.blockLockedUntil and state.blockLockedUntil or nil)
 	if character then
 		character:SetAttribute("Agotado", exhausted or nil)
 		character:SetAttribute("Cansado", (tired and not exhausted) or nil)
 		character:SetAttribute("Bloqueando", state.blocking or nil)
+		character:SetAttribute("GuardiaRota", staggered or nil)
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
 			local speeds = Config.WalkSpeed
-			humanoid.WalkSpeed = exhausted and speeds.Exhausted or state.blocking and speeds.Blocking
-				or tired and speeds.Tired or speeds.Normal
+			humanoid.WalkSpeed = staggered and Guard.StaggerWalkSpeed or exhausted and speeds.Exhausted
+				or state.blocking and speeds.Blocking or tired and speeds.Tired or speeds.Normal
 		end
 	end
 end
@@ -79,7 +88,7 @@ function Combat.Punch(player)
 	if not ok then return false end
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
-	if now < state.exhaustedUntil or state.blocking then return false end
+	if now < state.exhaustedUntil or now < state.staggerUntil or state.blocking then return false end
 	if now < state.nextPunch - Config.ServerToleranceSeconds then return false end
 	if now - state.lastPunchEnd > Config.ComboResetSeconds then state.combo = 0 end
 	state.combo = state.combo % #Config.Combo + 1
@@ -102,19 +111,17 @@ function Combat.Punch(player)
 	return true
 end
 
-local DODGES = { EsquiveIzq = true, EsquiveDer = true, EsquiveAtras = true, EsquiveAbajo = true }
-
 function Combat.Dodge(player, direction)
 	local ok, character = ready(player)
 	if not ok then return false end
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
-	if now < state.exhaustedUntil or now < state.nextDodge - Config.ServerToleranceSeconds then return false end
+	if now < state.exhaustedUntil or now < state.staggerUntil or now < state.nextDodge - Config.ServerToleranceSeconds then return false end
 	if (state.energy or maxEnergy(player)) < Config.DodgeCost then return false end
 	state.nextDodge = now + Config.DodgeCooldownSeconds
+	state.lastDodge = now
 	state.blocking = false
 	spend(player, state, Config.DodgeCost, now)
-	-- Ventana de esquive para el combate de la Fase 4.
 	character:SetAttribute("EsquiveDir", DODGES[direction] and direction or "EsquiveAtras")
 	character:SetAttribute("EsquiveInicio", now)
 	return true
@@ -124,9 +131,46 @@ function Combat.Block(player, held)
 	local ok = ready(player)
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
-	state.blocking = ok and held == true and now >= state.exhaustedUntil and (state.energy or 1) > 0
+	state.blocking = ok and held == true and now >= state.exhaustedUntil and now >= state.staggerUntil
+		and now >= state.blockLockedUntil
 	publish(player, state, now)
 	return state.blocking
+end
+
+-- Golpe recibido (rival de la Fase 4 o StudioDebug). Devuelve "Esquivado", "Bloqueado", "Roto" o "Limpio".
+function Combat.ReceiveHit(player, punch)
+	local ok, character = ready(player)
+	if not ok or not Config.PunchDamage[punch] then return nil end
+	local state = stateFor(player)
+	local now = workspace:GetServerTimeNow()
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local result, damage
+	if now - state.lastDodge <= Config.DodgeWindowSeconds then
+		result, damage = "Esquivado", 0
+	elseif state.blocking then
+		state.guard -= Guard.Damage[punch]
+		state.lastGuardHit = now
+		damage = Config.PunchDamage[punch] * Guard.ChipFraction
+		result = "Bloqueado"
+		if state.guard <= 0 then
+			-- Guardia rota: tambaleo sin poder moverse bien y sin poder cubrirse un rato.
+			result, state.guard, state.blocking = "Roto", 0, false
+			state.staggerUntil = now + Guard.BreakStaggerSeconds
+			state.blockLockedUntil = now + Guard.BreakLockoutSeconds
+			character:SetAttribute("GuardiaRotaInicio", now)
+		end
+	else
+		result, damage = "Limpio", Config.PunchDamage[punch]
+	end
+	if damage > 0 then
+		-- Sin KO fuera del ring hasta la Fase 4: en el gym la vida no baja de MinGymHealth.
+		humanoid.Health = math.max(Config.MinGymHealth, humanoid.Health - damage)
+	end
+	character:SetAttribute("GolpeRecibido", punch)
+	character:SetAttribute("GolpeRecibidoTipo", result)
+	character:SetAttribute("GolpeRecibidoInicio", now)
+	publish(player, state, now)
+	return result
 end
 
 function Combat.SetEnergy(player, value)
@@ -149,6 +193,7 @@ function Combat.Start()
 		player.CharacterAdded:Connect(function()
 			local state = stateFor(player)
 			state.blocking, state.exhaustedUntil, state.combo = false, 0, 0
+			state.staggerUntil, state.blockLockedUntil, state.guard = 0, 0, Guard.Max
 			state.energy = maxEnergy(player)
 			task.defer(publish, player, state, workspace:GetServerTimeNow())
 		end)
@@ -169,13 +214,17 @@ function Combat.Start()
 		for player, state in pairs(sessions) do
 			if player.Parent == Players and state.energy then
 				local maximum = maxEnergy(player)
-				local before = state.energy
-				local wasExhausted = state.exhausted
-				if state.blocking then
-					if not ready(player) then state.blocking = false
-					else spend(player, state, Config.BlockCostPerSecond * step, now) end
-				elseif now - state.lastSpend >= Config.RegenDelaySeconds and state.energy < maximum then
-					state.energy = math.min(maximum, state.energy + Shared.Regen(player:GetAttribute("Stamina")) * step)
+				local before, beforeGuard = state.energy, state.guard
+				local wasExhausted, wasStaggered, wasLocked = state.exhausted, state.staggered, state.locked
+				if state.blocking and not ready(player) then state.blocking = false end
+				-- Cubrirse recupera energía, pero más lento que descansar sin hacer nada.
+				if now - state.lastSpend >= Config.RegenDelaySeconds and state.energy < maximum then
+					local rate = Shared.Regen(player:GetAttribute("Stamina")) * (state.blocking and Guard.EnergyRegenMultiplier or 1)
+					state.energy = math.min(maximum, state.energy + rate * step)
+				end
+				-- La guardia se rellena sola cuando no te cubres.
+				if not state.blocking and now >= state.staggerUntil and now - state.lastGuardHit >= Guard.RegenDelaySeconds then
+					state.guard = math.min(Guard.Max, state.guard + Guard.RegenPerSecond * step)
 				end
 				-- Agotado dura al menos ExhaustedSeconds y hasta recuperar un poco de energía.
 				if now >= state.exhaustedUntil and state.exhaustedUntil > 0 and state.energy < maximum * Config.ExhaustedRecoverFraction
@@ -183,7 +232,12 @@ function Combat.Start()
 					state.exhaustedUntil = now + Config.TickSeconds
 				end
 				state.exhausted = now < state.exhaustedUntil
-				if state.energy ~= before or state.exhausted ~= wasExhausted then publish(player, state, now) end
+				state.staggered = now < state.staggerUntil
+				state.locked = now < state.blockLockedUntil
+				if state.energy ~= before or state.guard ~= beforeGuard or state.exhausted ~= wasExhausted
+					or state.staggered ~= wasStaggered or state.locked ~= wasLocked then
+					publish(player, state, now)
+				end
 			end
 		end
 	end)

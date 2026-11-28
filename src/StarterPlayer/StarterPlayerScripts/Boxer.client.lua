@@ -62,13 +62,14 @@ RunService:BindToRenderStep("BoxerShake", Enum.RenderPriority.Camera.Value + 1, 
 	camera.CFrame = camera.CFrame * CFrame.Angles((math.random() - 0.5) * 2 * amount, (math.random() - 0.5) * 2 * amount, 0)
 end)
 
-local function burst(point, from, feel)
+local function burst(point, from, feel, color)
 	local holder = Instance.new("Attachment")
 	holder.Parent = workspace.Terrain
 	holder.WorldCFrame = CFrame.lookAt(point, point + from)
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	emitter.Color = ColorSequence.new(Color3.new(1, 1, 1), Combat.Feel.FlashColor)
+	color = color or Combat.Feel.FlashColor
+	emitter.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
 	emitter.LightEmission, emitter.Rate = 1, 0
 	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
 	emitter.Lifetime = NumberRange.new(0.12, 0.28)
@@ -79,7 +80,7 @@ local function burst(point, from, feel)
 	emitter.Parent = holder
 	emitter:Emit(feel.Particles)
 	local flash = Instance.new("Part")
-	flash.Shape, flash.Material, flash.Color = Enum.PartType.Ball, Enum.Material.Neon, Combat.Feel.FlashColor
+	flash.Shape, flash.Material, flash.Color = Enum.PartType.Ball, Enum.Material.Neon, color
 	flash.Anchored, flash.CanCollide, flash.CanQuery, flash.CanTouch, flash.CastShadow = true, false, false, false, false
 	flash.Size, flash.Transparency, flash.Position = Vector3.one * 0.6, 0.15, point
 	flash.Parent = workspace.Terrain
@@ -101,6 +102,48 @@ local function impact(controller, name, now)
 	if controller.isLocal then
 		shake.strength, shake.ends = feel.Shake, os.clock() + Combat.Feel.ShakeSeconds
 		controller.anim.hitstop(feel.Hitstop, now)
+	end
+end
+
+-- Golpe recibido (bloqueado, guardia rota, limpio o esquivado). Lo decide el servidor.
+local function popup(character, text, color, seconds)
+	local head = character:FindFirstChild("Head")
+	if not head then return end
+	local board = Instance.new("BillboardGui")
+	board.Size, board.StudsOffset, board.AlwaysOnTop = UDim2.fromOffset(220, 44), Vector3.new(0, 2.6, 0), true
+	board.Adornee, board.Parent = head, head
+	local label = Instance.new("TextLabel")
+	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	label.Font, label.TextScaled, label.Text = Enum.Font.GothamBlack, true, text
+	label.TextColor3, label.TextStrokeTransparency, label.Parent = color, 0, board
+	TweenService:Create(board, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ StudsOffset = Vector3.new(0, 3.6, 0) }):Play()
+	Debris:AddItem(board, seconds)
+end
+local function received(controller, punch, kind)
+	local character = controller.character
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local feel = Combat.Feel[punch] or Combat.Feel.Jab
+	if not root then return end
+	local point = root.Position + root.CFrame.LookVector * 1.4 + Vector3.new(0, 0.9, 0)
+	local outward = root.CFrame.LookVector
+	if kind == "Esquivado" then
+		playAt("Whoosh", root.Position, 1.3)
+	elseif kind == "Bloqueado" then
+		playAt("Hit", point, 1.45)
+		burst(point, outward, { Particles = math.ceil(feel.Particles / 2), Flash = feel.Flash * 0.6 }, Combat.Feel.BlockColor)
+		if controller.isLocal then shake.strength, shake.ends = Combat.Feel.BlockShake, os.clock() + Combat.Feel.ShakeSeconds end
+	elseif kind == "Roto" then
+		playAt("Heavy", point, 0.6)
+		playAt("Hit", point, 0.75)
+		burst(point, outward, { Particles = 26, Flash = 3.4 }, Combat.Feel.BreakColor)
+		popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5)
+		if controller.isLocal then shake.strength, shake.ends = Combat.Feel.BreakShake, os.clock() + Combat.Feel.ShakeSeconds * 2 end
+	else
+		playAt("Hit", point, feel.Pitch)
+		playAt("Heavy", point, feel.Pitch)
+		burst(point, outward, feel)
+		if controller.isLocal then shake.strength, shake.ends = feel.Shake, os.clock() + Combat.Feel.ShakeSeconds end
 	end
 end
 
@@ -152,7 +195,7 @@ end
 local function canAct()
 	local character = player.Character
 	return player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
-		and not character:GetAttribute("Agotado") and not minigameOpen()
+		and not character:GetAttribute("Agotado") and not character:GetAttribute("GuardiaRota") and not minigameOpen()
 end
 
 local function sendPunch()
@@ -172,11 +215,21 @@ local function requestPunch()
 	end
 end
 
-local function setBlock(held)
-	if held and not canAct() then held = false end
+-- blockInput = el jugador mantiene el botón; blockHeld = lo que se pidió al servidor.
+-- Si la guardia está rota o estás agotado, se espera y se cubre en cuanto se pueda.
+local blockInput = false
+local function syncBlock()
+	local locked = player:GetAttribute("GuardiaBloqueadaHasta")
+	local character = player.Character
+	local held = blockInput and canAct() and not (locked and locked > workspace:GetServerTimeNow())
+		and not (character and character:GetAttribute("GuardiaRota"))
 	if held == blockHeld then return end
 	blockHeld = held
 	Action:FireServer("Block", held)
+end
+local function setBlock(held)
+	blockInput = held
+	syncBlock()
 end
 
 local controlModule
@@ -283,8 +336,21 @@ local barText = Instance.new("TextLabel")
 barText.Size, barText.BackgroundTransparency = UDim2.fromScale(1, 1), 1
 barText.Font, barText.TextSize, barText.TextColor3 = Theme.TitleFont, 12, Theme.Text
 barText.TextStrokeTransparency, barText.Parent = 0.4, bar
+local guardBar = Instance.new("Frame")
+guardBar.Name, guardBar.AnchorPoint = "Guardia", Vector2.new(0.5, 1)
+guardBar.Size, guardBar.Position = UDim2.fromOffset(180, 12), UDim2.new(0.5, 0, 0, -6)
+guardBar.BackgroundColor3, guardBar.BorderSizePixel, guardBar.Parent = Theme.Muted, 0, bar
+corner(guardBar)
+local guardFill = Instance.new("Frame")
+guardFill.Name, guardFill.Size, guardFill.BorderSizePixel = "Relleno", UDim2.fromScale(1, 1), 0
+guardFill.BackgroundColor3, guardFill.Parent = Combat.Feel.BlockColor, guardBar
+corner(guardFill)
+local guardText = Instance.new("TextLabel")
+guardText.Size, guardText.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+guardText.Font, guardText.TextSize, guardText.TextColor3 = Theme.TitleFont, 10, Theme.Text
+guardText.TextStrokeTransparency, guardText.Parent = 0.4, guardBar
 local gain = Instance.new("TextLabel")
-gain.AnchorPoint, gain.Size, gain.Position = Vector2.new(0.5, 1), UDim2.fromOffset(260, 26), UDim2.new(0.5, 0, 0, -4)
+gain.AnchorPoint, gain.Size, gain.Position = Vector2.new(0.5, 1), UDim2.fromOffset(260, 26), UDim2.new(0.5, 0, 0, -22)
 gain.BackgroundTransparency, gain.Font, gain.TextSize, gain.TextColor3 = 1, Theme.TitleFont, 18, Theme.Accent
 gain.TextStrokeTransparency, gain.Text, gain.Parent = 0.3, "", bar
 
@@ -335,6 +401,7 @@ RunService.PreSimulation:Connect(function(dt)
 			local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
 			local mode = character:GetAttribute("PoseDebug")
+				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				or (character:GetAttribute("Agotado") and "Cansado")
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or "Guardia")
@@ -356,6 +423,20 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.impactAt = nil
 				impact(controller, controller.impactName, now)
 			end
+			local hitAt = character:GetAttribute("GolpeRecibidoInicio")
+			if hitAt and hitAt ~= controller.lastHit then
+				controller.lastHit = hitAt
+				local kind = character:GetAttribute("GolpeRecibidoTipo")
+				if now - hitAt < 0.5 and kind ~= "Roto" then
+					received(controller, character:GetAttribute("GolpeRecibido"), kind)
+				end
+			end
+			-- La ruptura tiene su propio atributo para no perderse si llegan varios golpes juntos.
+			local brokenAt = character:GetAttribute("GuardiaRotaInicio")
+			if brokenAt and brokenAt ~= controller.lastBreak then
+				controller.lastBreak = brokenAt
+				if now - brokenAt < 1 then received(controller, "Uppercut", "Roto") end
+			end
 			-- Esquive de otros jugadores (el propio ya se reprodujo al pulsar).
 			local dodge = character:GetAttribute("EsquiveInicio")
 			if dodge and dodge ~= controller.lastDodge then
@@ -372,7 +453,7 @@ RunService.PreSimulation:Connect(function(dt)
 	if pending.queued and not pending.awaiting and now >= pending.next - Combat.ServerToleranceSeconds then
 		if canAct() and not blockHeld then sendPunch() else pending.queued = false end
 	end
-	if blockHeld and not canAct() then setBlock(false) end
+	syncBlock()
 	-- Barra de energía
 	local energy, maximum = player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax")
 	if energy and maximum and maximum > 0 then
@@ -382,6 +463,19 @@ RunService.PreSimulation:Connect(function(dt)
 		local exhausted = character and character:GetAttribute("Agotado")
 		fill.BackgroundColor3 = exhausted and Theme.Warning or ratio < Combat.TiredFraction and Theme.Accent or Theme.Success
 		barText.Text = exhausted and "AGOTADO: descansa" or ("Energía " .. math.floor(energy) .. " / " .. math.floor(maximum))
+	end
+	-- Barra de guardia
+	local guard, guardMax = player:GetAttribute("Guardia"), player:GetAttribute("GuardiaMax")
+	if guard and guardMax and guardMax > 0 then
+		guardFill.Size = UDim2.fromScale(math.clamp(guard / guardMax, 0, 1), 1)
+		local locked = player:GetAttribute("GuardiaBloqueadaHasta")
+		if locked and locked > now then
+			guardFill.BackgroundColor3 = Combat.Feel.BreakColor
+			guardText.Text = string.format("GUARDIA ROTA %.1f s", locked - now)
+		else
+			guardFill.BackgroundColor3 = Combat.Feel.BlockColor
+			guardText.Text = "Guardia " .. math.floor(guard)
+		end
 	end
 	bar.Visible = not minigameOpen()
 end)

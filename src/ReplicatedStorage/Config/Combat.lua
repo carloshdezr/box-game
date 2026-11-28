@@ -24,8 +24,24 @@ return {
 	ExhaustedRecoverFraction = 0.3,
 	PunchCost = { Jab = 4, Gancho = 6, Uppercut = 10 },
 	DodgeCost = 12,
-	BlockCostPerSecond = 8,
 	TickSeconds = 0.1,
+
+	-- Guardia (clic derecho mantenido). La controla el servidor.
+	Guard = {
+		Max = 100,
+		Damage = { Jab = 12, Gancho = 20, Uppercut = 35 }, -- cuánto baja la barra cada golpe bloqueado
+		RegenPerSecond = 25, -- se rellena sola cuando no te cubres
+		RegenDelaySeconds = 1, -- espera tras el último golpe bloqueado
+		EnergyRegenMultiplier = 0.4, -- cubrirse recupera energía al 40 % de lo que recupera estar quieto
+		ChipFraction = 0.2, -- un golpe bloqueado hace el 20 % de su daño (chip)
+		BreakStaggerSeconds = 1.5, -- guardia rota: tambaleo
+		BreakLockoutSeconds = 3, -- sin poder volver a cubrirse
+		StaggerWalkSpeed = 3,
+	},
+	-- Daño de cada golpe limpio (vida 100). Lo usarán el ring (Fase 4) y el chip de la guardia.
+	PunchDamage = { Jab = 5, Gancho = 8, Uppercut = 14 },
+	MinGymHealth = 1, -- fuera del ring nadie queda KO
+	DodgeWindowSeconds = 0.3, -- tras esquivar, los golpes no te tocan
 
 	-- Esquive (Espacio)
 	DodgeCooldownSeconds = 0.9,
@@ -48,6 +64,10 @@ return {
 		ShakeSeconds = 0.16,
 		FlashSeconds = 0.12,
 		FlashColor = Color3.fromRGB(255, 236, 170),
+		BlockColor = Color3.fromRGB(150, 200, 255),
+		BreakColor = Color3.fromRGB(255, 110, 80),
+		BlockShake = 0.35,
+		BreakShake = 1.8,
 	},
 	-- Sonidos de la Creator Store (gratis). Se pueden cambiar por IDs propios.
 	Sounds = {

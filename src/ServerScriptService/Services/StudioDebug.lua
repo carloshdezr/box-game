@@ -30,6 +30,12 @@ function StudioDebug.Start(playerData, training, combat)
 			return combat.Dodge(player, name)
 		elseif action == "Block" and combat then
 			return combat.Block(player, name == true)
+		elseif action == "Hit" and combat then
+			-- Simula un golpe recibido (jab, gancho o uppercut) para probar guardia y ruptura.
+			return combat.ReceiveHit(player, name or "Jab")
+		elseif action == "Heal" and player.Character then
+			player.Character.Humanoid.Health = player.Character.Humanoid.MaxHealth
+			return true
 		elseif action == "Energy" and combat and type(value) == "number" then
 			return combat.SetEnergy(player, value)
 		elseif action == "Pose" and player.Character then
