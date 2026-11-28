@@ -82,7 +82,8 @@ function Gym.Build()
 					part(model, "Barandal", Vector3.new(0.4, 3, 0.4), center + Vector3.new(x, 2, -3), color)
 				end
 				part(model, "Consola", Vector3.new(6, 1, 1), center + Vector3.new(0, 3.8, -3), palette.Trim)
-				for z = -2, 3, 2 do part(model, "Raya", Vector3.new(4.7, 0.05, 0.2), center + Vector3.new(0, 1.43, z), color) end
+				-- Rayas que el cliente desplaza para que se vea correr la cinta.
+				for i = 0, 4 do part(model, "Raya", Vector3.new(4.7, 0.05, 0.25), center + Vector3.new(0, 1.43, -3.2 + i * 1.6), color) end
 			elseif kind == "Pesas" then
 				part(model, "Banco", Vector3.new(3, 1, 6), center + Vector3.new(0, 2, 1), color)
 				for _, x in ipairs({-4, 4}) do

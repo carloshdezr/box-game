@@ -106,6 +106,18 @@ local clips={
   {0.5,{Waist={14,0,-10},Neck={-16,0,8},LeftShoulder={24,0,-58},RightShoulder={14,0,80}},-0.18},
   {1,{Waist={14,0,10},Neck={-16,0,-8},LeftShoulder={14,0,-80},RightShoulder={24,0,58}},-0.12},
  }},
+ -- Tropiezo al caerse de la caminadora: brazos al aire, cae hacia atrás y queda sentado.
+ Tropiezo={frames={
+  {0,{},0},
+  {0.18,{Root={20,0,0},Waist={18,0,0},Neck={-20,0,0},LeftShoulder={160,0,-40},RightShoulder={150,0,40},
+    LeftElbow={20},RightElbow={30},LeftHip={-45},RightHip={10},LeftKnee={-30},RightKnee={-10}},0.1},
+  {0.45,{Root={45,0,8},Waist={20,0,-6},Neck={-25,0,0},LeftShoulder={120,0,-70},RightShoulder={170,0,60},
+    LeftElbow={10},RightElbow={15},LeftHip={60},RightHip={45},LeftKnee={-20},RightKnee={-35}},-0.6},
+  {0.75,{Root={20,0,0},Waist={10,0,0},Neck={-10,0,0},LeftShoulder={-30,0,-20},RightShoulder={-30,0,20},
+    LeftElbow={10},RightElbow={10},LeftHip={85},RightHip={85},LeftKnee={-10},RightKnee={-15}},-1.6},
+  {1,{Root={20,0,0},Waist={6,0,0},Neck={-6,0,0},LeftShoulder={-30,0,-20},RightShoulder={-30,0,20},
+    LeftElbow={10},RightElbow={10},LeftHip={85},RightHip={85},LeftKnee={-10},RightKnee={-15}},-1.6},
+ }},
  Bloqueo={loop=true,base=with(guard,{
   Waist={-12,0,0},Neck={14,0,0},
   LeftShoulder={68,-14,-26},RightShoulder={68,14,26},LeftElbow={138},RightElbow={138},
@@ -129,7 +141,7 @@ local clips={
   LeftHip={18,0,-5},RightHip={18,0,5},LeftKnee={-28},RightKnee={-28},LeftAnkle={10},RightAnkle={10},
  },frames={{0,{},-0.14},{0.45,{Waist={-35},Neck={18},LeftElbow={24},RightElbow={24}},-0.19},{1,{},-0.14}}},
 }
-Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end

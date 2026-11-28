@@ -10,4 +10,8 @@ return {
 	MinPitch = -30,
 	MaxPitch = 55,
 	DegreesPerPixel = 0.3, -- se multiplica por la sensibilidad del menú de Roblox
+	-- Caminadora: cámara fija de lado (desde el centro del gym), un poco hacia atrás.
+	TreadmillSide = 10,
+	TreadmillHeight = 2.2,
+	TreadmillAhead = 3.5,
 }

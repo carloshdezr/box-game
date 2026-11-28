@@ -196,6 +196,7 @@ local function canAct()
 	local character = player.Character
 	return player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
 		and not character:GetAttribute("Agotado") and not character:GetAttribute("GuardiaRota") and not minigameOpen()
+		and not player:GetAttribute("Caminadora")
 end
 
 local function sendPunch()
@@ -232,17 +233,15 @@ local function setBlock(held)
 	syncBlock()
 end
 
-local controlModule
+-- Módulo de control de Roblox, si está en PlayerScripts (en este lugar a veces no está;
+-- entonces se usa MoveDirection). Nunca espera: el esquive debe salir al instante.
 local function getControls()
-	if controlModule == nil then
-		local ok, module = pcall(function()
-			return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)):GetControls()
-		end)
-		controlModule = ok and module or false
-	end
-	return controlModule or nil
+	local scripts = player:FindFirstChild("PlayerScripts")
+	local module = scripts and scripts:FindFirstChild("PlayerModule")
+	if not module then return nil end
+	local ok, controls = pcall(function() return require(module):GetControls() end)
+	return ok and controls or nil
 end
-task.spawn(getControls)
 
 local function requestDodge()
 	if not canAct() then return end
@@ -263,8 +262,12 @@ local function requestDodge()
 	local forward, side = 0, 0
 	local controls = getControls()
 	local vector = controls and controls:GetMoveVector()
+	local keyForward = (Input:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (Input:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
+	local keySide = (Input:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (Input:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
 	if vector and vector.Magnitude >= 0.1 then
 		forward, side = -vector.Z, vector.X
+	elseif keyForward ~= 0 or keySide ~= 0 then
+		forward, side = keyForward, keySide
 	else
 		local move = humanoid.MoveDirection * Vector3.new(1, 0, 1)
 		forward, side = move:Dot(look), move:Dot(right)
@@ -400,14 +403,17 @@ RunService.PreSimulation:Connect(function(dt)
 			local root = character:FindFirstChild("HumanoidRootPart")
 			local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
-			local mode = character:GetAttribute("PoseDebug")
+			local beltPose = character:GetAttribute("PoseCinta")
+			local mode = character:GetAttribute("PoseDebug") or beltPose
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				or (character:GetAttribute("Agotado") and "Cansado")
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or "Guardia")
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
 			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]
-			controller.anim.apply(mode, now, punch, now - start, duration)
+			-- En la caminadora, la animación de correr va al ritmo de la cinta.
+			local modeSpeed = beltPose == "Correr" and math.clamp((character:GetAttribute("CintaVel") or 12) / 12, 0.6, 1.8) or 1
+			controller.anim.apply(mode, now, punch, now - start, duration, modeSpeed)
 			-- Golpe nuevo: programa el impacto y el silbido.
 			if punch and start ~= controller.lastStart and now - start < (duration or 0) then
 				controller.lastStart = start

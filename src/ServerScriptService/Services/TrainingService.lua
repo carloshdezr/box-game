@@ -45,6 +45,8 @@ function Training.Begin(player, stationId)
 	local station = stations[stationId]
 	-- Estaciones sin minijuego (el saco desde la Fase 3) no se reservan.
 	if not station or not Config.Stations[station.Kind] or active[player] or station.Owner then return false end
+	-- Ocupado en otro aparato (por ejemplo, la caminadora).
+	if player:GetAttribute("TrainingStation") then return false end
 	local now = workspace:GetServerTimeNow()
 	if now < (cooldown[player] or 0) then
 		if now >= (notices[player] or 0) then

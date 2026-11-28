@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Caminadora: el servidor mueve al corredor
+- **Qué:** al subirte, el servidor ancla al personaje y lo coloca cada cuadro sobre la cinta según su posición (`u`), que avanza con la velocidad de la cinta menos tu velocidad corriendo. El cliente solo avisa «corriendo sí/no» (W, flecha arriba o joystick hacia adelante). El servidor decide tramos, caída, energía y Stamina.
+- **Por qué:** así la caída, lo que se gana y el tope por minuto no dependen del cliente, y no hay física rara del personaje contra una cinta en movimiento. La cinta es solo visual (rayas que mueve cada cliente).
+- **Qué:** tu velocidad corriendo depende de la Stamina (16.5 + 0.015 por punto, ~18 con Stamina 100) y el sprint va a 18: con Stamina baja el sprint te arrastra, pero se aguanta si no sueltas W. Stamina por segundo según el tramo (0.1/0.18/0.35), máximo 10 por minuto.
+- **Qué:** el cliente no usa el PlayerModule de Roblox para leer el control, porque en este lugar no está dentro de PlayerScripts (está en StarterPlayer). Se leen las teclas directamente y, en celular, MoveDirection respecto a la cámara.
+
 ## 2026-11-28 · [claude] · Guardia con barra propia y ruptura
 - **Qué:** cubrirse ya no gasta energía: la recupera, al 40 % del ritmo de estar quieto. Mientras te cubres no puedes golpear. Hay una barra de guardia aparte (100) que baja con cada golpe bloqueado (jab 12, gancho 20, uppercut 35) y se rellena sola (25/s, tras 1 s) cuando no te cubres. Los golpes bloqueados hacen el 20 % de su daño (chip). En cero se rompe: tambaleo 1.5 s a velocidad 3 y 3 s sin poder cubrirse. Pedido del dueño.
 - **Por qué:** cubrirse debe servir para descansar, pero no para ser invencible: el chip y la ruptura castigan a quien solo se cubre y premian a quien rompe la guardia con golpes fuertes.

@@ -25,7 +25,7 @@ local function asset(name)
  return animation
 end
 -- Devuelve un controlador:
---  apply(mode, now, punch, elapsed, duration): pose en bucle y golpe aprobado por el servidor.
+--  apply(mode, now, punch, elapsed, duration, modeSpeed): pose en bucle y golpe aprobado por el servidor.
 --  dodge(name, elapsed): reproduce una vez el esquive de esa dirección.
 --  hitstop(seconds): congela el golpe actual unas centésimas al conectar.
 function Animations.Bind(character)
@@ -47,12 +47,15 @@ function Animations.Bind(character)
  end
  local mode,lastPunch,activePunch,activeSpeed,frozenUntil
  local controller={}
- function controller.apply(nextMode,now,punch,elapsed,duration)
+ function controller.apply(nextMode,now,punch,elapsed,duration,modeSpeed)
   if nextMode~=mode then
    if tracks[mode] then tracks[mode]:Stop(Config.AnimationFadeSeconds) end
    mode=nextMode
    if tracks[mode] then tracks[mode]:Play(Config.AnimationFadeSeconds) end
   end
+  -- Velocidad de la pose en bucle (por ejemplo, correr más rápido en la caminadora).
+  local track=tracks[mode]
+  if track and track.IsPlaying and math.abs(track.Speed-(modeSpeed or 1))>0.02 then track:AdjustSpeed(modeSpeed or 1) end
   local base=Config.PunchSeconds[punch]
   duration=duration or base
   local started=now-elapsed

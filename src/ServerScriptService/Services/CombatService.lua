@@ -173,6 +173,15 @@ function Combat.ReceiveHit(player, punch)
 	return result
 end
 
+-- Gasto de energía de otros aparatos (caminadora). Devuelve la energía restante y si quedó agotado.
+function Combat.SpendEnergy(player, amount)
+	local state = stateFor(player)
+	local now = workspace:GetServerTimeNow()
+	if state.energy == nil then state.energy = maxEnergy(player) end
+	spend(player, state, amount, now)
+	return state.energy, now < state.exhaustedUntil
+end
+
 function Combat.SetEnergy(player, value)
 	local state = stateFor(player)
 	state.energy = value

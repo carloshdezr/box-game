@@ -22,10 +22,10 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 16:24. Guardia con barra propia: cubrirse recupera energía (más lento), los golpes bloqueados bajan la barra y hacen chip; en cero, guardia rota con tambaleo y 3 s sin cubrirse. StudioDebug «Hit» simula golpes. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md.
+[claude] · 2026-11-28 16:48. Parte A cerrada (aprobada por el dueño). Parte B: caminadora hecha (E para subirse, W para correr, tramos lento/rápido/sprint, te caes si te quedas atrás, Stamina por tiempo corriendo, energía). Validada en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, sección Parte B.
 
 ## Avance de Fase 3
-### Parte A: golpes y saco
+### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
 - [x] Clic izquierdo = combo automático jab, jab, gancho, uppercut; reinicio a los 0.8 s; un clic al final de un golpe se guarda. El uppercut deja 0.18 s expuesto.
 - [x] Espacio = esquive (hacia donde te mueves o hacia atrás), espera 0.9 s, gasta energía. Salto quitado.
 - [x] Clic derecho mantenido = guardia: guantes a la cara, camina lento, no se puede pegar; recupera energía (40 %). Barra de guardia que baja con golpes bloqueados (chip de daño), se rellena sola y en cero se rompe (tambaleo 1.5 s, 3 s sin cubrirse). Cambio del dueño el 2026-11-28.
@@ -37,10 +37,11 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [x] Validación rápida IA en Studio (ver PRUEBA_FASE_3.md, resultado rápido).
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
-- [ ] Prueba manual del dueño: sensación de los golpes, celular real, dos clientes.
-- [ ] Subir animaciones Bloqueo, Tambaleo y los cuatro Esquive junto con las otras seis, doce en total (Fase 7 / publicación).
-### Parte B: pendiente
-- [ ] Caminadora con W y cinta de velocidad variable (te caes si te quedas atrás).
+- [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
+- [ ] Subir animaciones Bloqueo, Tambaleo, Tropiezo y los cuatro Esquive junto con las otras seis, trece en total (Fase 7 / publicación).
+### Parte B: caminadora, pesas y pera
+- [x] Caminadora (2026-11-28): E para subirse, W/joystick para correr, tramos LENTO/RÁPIDO/SPRINT con letrero, rayas, motor y pitido; te arrastra si vas lento o sueltas W y te caes con tropiezo; Stamina por tiempo corriendo (máx. 10/min, tope del rango); energía según tramo, en cero te bajas; cámara fija de lado. Validación rápida IA hecha.
+- [ ] Prueba manual del dueño de la caminadora.
 - [ ] Pesas con clic por repetición y ritmo.
 - [ ] Pera con golpes izquierda/derecha.
 
@@ -90,6 +91,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 
 ## Problemas conocidos
 - MCP de Roblox Studio para Claude Code: **configurado el 2026-11-28** para esta carpeta (alcance local, guardado en `C:\Users\Carlos\.claude.json`). Servidor `Roblox_Studio`, comando `cmd.exe /c C:\Users\Carlos\AppData\Local\Roblox\mcp.bat`. `claude mcp get Roblox_Studio` da «Connected». Toda sesión nueva de Claude Code abierta en esta carpeta ya trae las herramientas `mcp__Roblox_Studio__*`: no hay que volver a configurarlo. Si falla: Studio debe estar abierto y con el MCP activado en los ajustes del Asistente. Ojo: si se vuelve a añadir desde Git Bash, `/c` se convierte en `C:/`; usar PowerShell o editar el JSON a mano.
+- En este lugar el PlayerModule de Roblox aparece en StarterPlayer y no en PlayerScripts; el código del cliente no depende de él (lee teclas y MoveDirection). No cargar otra copia: duplicaría los controles.
 - Capturas de pantalla por MCP salen negras si la ventana de Studio no está al frente; en ese caso medir poses por números o pedir al dueño que traiga Studio al frente.
 - Resueltos los bloqueos de las 17:12: se usa StudioDebug para acceder a la sesión activa. Studio tenía DOS objetos llamados StarterPlayerScripts (un LocalScript antiguo vacío y el contenedor correcto); se retiró por MCP el duplicado antiguo y se sincronizaron las fuentes exactas del repo. StatsHUD ahora existe y funciona.
 - Asset 203785492 localizado en `Plugins/RojoManagedPlugin.rbxm`, `Sounds.Notification`. Es del plugin Rojo; no se encontró en propiedades/scripts del lugar ni en src. Plugin intacto según instrucción del dueño; sus avisos pueden seguir en Output.
@@ -98,7 +100,9 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Dueño recorre docs/PRUEBA_FASE_3.md y dice qué ajustar de la sensación (temblor, destello, sonido, esquive, energía). Después, Fase 3 parte B: caminadora, pesas y pera con el mismo sistema de energía. Studio quedó en Edit, sin guardar/publicar el lugar.
+Dueño prueba la caminadora (PRUEBA_FASE_3.md, Parte B). Después: pesas y pera.
+
+Studio quedó en Edit, sin guardar/publicar el lugar.
 
 ## Preguntas pendientes
 - Jugadores por servidor (provisional 12).

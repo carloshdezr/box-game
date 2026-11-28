@@ -75,6 +75,21 @@ local function step()
 		yaw = math.atan2(-look.X, -look.Z)
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
+	-- En la caminadora: cámara fija de lado, sin girar al personaje (lo mueve el servidor).
+	local stationId = player:GetAttribute("Caminadora")
+	local gym = stationId and workspace:FindFirstChild("GymFromRepo")
+	local belt = gym and gym:FindFirstChild(stationId) and gym[stationId]:FindFirstChild("Cinta")
+	if belt then
+		Input.MouseBehavior, Input.MouseIconEnabled = Enum.MouseBehavior.Default, true
+		dot.Visible, label.Visible = false, false
+		local target = Vector3.new(belt.Position.X, root.Position.Y + 0.5, belt.Position.Z)
+		local eye = target + Vector3.new(Config.TreadmillSide, Config.TreadmillHeight, Config.TreadmillAhead)
+		camera.CFrame = CFrame.lookAt(eye, target)
+		camera.Focus = CFrame.new(target)
+		-- Al bajarte, la cámara de pelea vuelve mirando hacia el frente de la cinta.
+		yaw, pitch = 0, math.rad(Config.StartPitch)
+		return
+	end
 	Input.MouseBehavior = locked and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
 	Input.MouseIconEnabled = not locked
 	hint.Enabled = true

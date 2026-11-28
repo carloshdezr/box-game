@@ -24,10 +24,40 @@ return {
 		DampingTorque = 900,
 		Density = 0.6,
 	},
-	-- Minijuegos antiguos: se rehacen en la Fase 3, parte B.
+	-- Caminadora (Fase 3B): te subes, mantienes W y la cinta cambia de velocidad por tramos.
+	Treadmill = {
+		BeltLength = 8, -- largo de la cinta en studs
+		StartPosition = 2.6, -- dónde te deja al subir, medido desde el frente
+		FrontLimit = 1.8, -- no puedes pasar de aquí hacia el frente (deja ver al corredor)
+		EdgePosition = 7.6, -- si llegas aquí, te caes por detrás
+		RunSpeedBase = 16.5, -- tu velocidad máxima corriendo, studs/s
+		RunSpeedPerStamina = 0.015, -- Stamina 100 -> 18, igual que el sprint
+		TiredRunMultiplier = 0.8,
+		Segments = {
+			Lento = { Label = "LENTO", Speed = 8, Min = 5, Max = 8, Cost = 2, Stamina = 0.1, Weight = 30 },
+			Rapido = { Label = "RÁPIDO", Speed = 13, Min = 4, Max = 7, Cost = 4, Stamina = 0.18, Weight = 45 },
+			Sprint = { Label = "SPRINT", Speed = 18, Min = 2.5, Max = 3.5, Cost = 9, Stamina = 0.35, Weight = 25 },
+		},
+		FirstSegment = "Lento",
+		WarmupSeconds = 4, -- primer tramo
+		MaxPerMinute = 10, -- Stamina máxima por minuto
+		TiredRewardMultiplier = 0.35,
+		TumbleSeconds = 1.3, -- duración del tropiezo al caerte
+		LandingDistance = 2.5, -- dónde caes, detrás de la cinta
+		Sounds = {
+			Motor = "rbxassetid://131642848588419", -- treadmill-flinty
+			Beep = "rbxassetid://140006631574809", -- Button beep
+			Trip = "rbxasset://sounds/ouch.ogg",
+		},
+		Messages = {
+			Fell = "¡Te caíste de la caminadora!",
+			Tired = "Te cansaste: descansa y vuelve a subir",
+			Left = "Te bajaste de la caminadora",
+			Busy = "Ya estás entrenando en otro aparato",
+		},
+	},
+	-- Minijuegos antiguos: pesas y pera se rehacen en la Fase 3, parte B.
 	Stations = {
-		Caminadora = { Duration = 20, Rewards = { Stamina = 4 },
-			RisePerSecond = 0.65, FallPerSecond = 0.4, ZoneMin = 0.4, ZoneMax = 0.65, InitialLevel = 0.3 },
 		Pesas = { Duration = 20, Rewards = { Fuerza = 4, Defensa = 4 },
 			FirstRepSeconds = 2.4, RepAcceleration = 0.12, MinRepSeconds = 1, Target = 0.75, Window = 0.2 },
 		Pera = { Duration = 20, Rewards = { Velocidad = 4, Defensa = 4 },
