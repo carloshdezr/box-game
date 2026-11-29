@@ -1,6 +1,7 @@
--- Aparatos de repetición con ritmo (Fase 3C), lado del cliente: clic = repetición o salto,
--- Q/E = peso o velocidad, Espacio = bajarte; dibuja la barra, las mancuernas y la cuerda en las
--- manos de cada jugador. El servidor decide si la repetición sale bien y lo que se gana.
+-- Aparatos de repetición con ritmo (Fase 3C) y pera, lado del cliente: clic = repetición o salto
+-- (en la pera, clic izquierdo = mano izquierda y clic derecho = mano derecha), Q/E = peso o velocidad,
+-- Espacio = bajarte; dibuja la barra, las mancuernas, la cuerda y el mazo en las manos de cada jugador,
+-- hace rebotar la pera y suena el golpe. El servidor decide si la repetición sale bien y lo que se gana.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -9,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Input = game:GetService("UserInputService")
 local Training = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Training"))
 local Theme = require(ReplicatedStorage.Config:WaitForChild("Theme"))
+local Combat = require(ReplicatedStorage.Config:WaitForChild("Combat"))
 local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ApparatusInput")
 local Config = Training.Apparatus
 local player = Players.LocalPlayer
@@ -16,14 +18,25 @@ local player = Players.LocalPlayer
 local function onApparatus()
 	return player:GetAttribute("Aparato") ~= nil
 end
-local function action()
-	Remote:FireServer("Action", workspace:GetServerTimeNow())
+local function stationKind(stationId)
+	local gym = workspace:FindFirstChild("GymFromRepo")
+	local model = stationId and gym and gym:FindFirstChild(stationId)
+	return model and model:GetAttribute("StationType"), model
+end
+local function onSpeedBag()
+	return stationKind(player:GetAttribute("Aparato")) == "Pera"
+end
+local function action(hand)
+	Remote:FireServer("Action", workspace:GetServerTimeNow(), hand)
 end
 
 ---------------------------------------------------------------- entrada
 Input.InputBegan:Connect(function(input, processed)
 	if processed or not onApparatus() or Input:GetFocusedTextBox() then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then action() end
+	local pera = onSpeedBag()
+	-- En la pera: clic izquierdo = mano izquierda, clic derecho = mano derecha (solo aquí).
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then action(pera and "Izq" or nil)
+	elseif input.UserInputType == Enum.UserInputType.MouseButton2 and pera then action("Der") end
 end)
 ContextActionService:BindActionAtPriority("ApparatusKeys", function(_, state, input)
 	if not onApparatus() then return Enum.ContextActionResult.Pass end
@@ -53,11 +66,21 @@ local function levelButton(name, text, x, delta)
 end
 levelButton("Bajar", "−", -132, -1)
 levelButton("Subir", "+", -40, 1)
+-- En la pera, GOLPE es la mano izquierda y este botón la derecha.
+local rightButton = Instance.new("TextButton")
+rightButton.Name, rightButton.Text, rightButton.Visible = "ManoDerecha", "DER", false
+rightButton.AnchorPoint, rightButton.Size, rightButton.Position = Vector2.new(1, 1), UDim2.fromOffset(96, 96), UDim2.new(1, -24, 1, -250)
+rightButton.BackgroundColor3, rightButton.BackgroundTransparency = Theme.Gym.Pera, 0.15
+rightButton.TextColor3, rightButton.Font, rightButton.TextSize = Theme.Text, Theme.TitleFont, 20
+local rightCorner = Instance.new("UICorner")
+rightCorner.CornerRadius, rightCorner.Parent = UDim.new(1, 0), rightButton
+rightButton.Activated:Connect(function() if onSpeedBag() then action("Der") end end)
+rightButton.Parent = gui
 task.spawn(function()
 	local controls = player.PlayerGui:WaitForChild("BoxerControls", 20)
 	if not controls then return end
 	local hit, dodge = controls:WaitForChild("Golpear", 5), controls:WaitForChild("Esquivar", 5)
-	if hit then hit.Activated:Connect(function() if onApparatus() then action() end end) end
+	if hit then hit.Activated:Connect(function() if onApparatus() then action(onSpeedBag() and "Izq" or nil) end end) end
 	if dodge then dodge.Activated:Connect(function() if onApparatus() then Remote:FireServer("Leave") end end) end
 end)
 
@@ -92,8 +115,49 @@ local function build(kind)
 		set.parts.sideL = newPart(Theme.Gym.CuerdaSaltar)
 		set.parts.bottom = newPart(Theme.Gym.CuerdaSaltar)
 		set.parts.sideR = newPart(Theme.Gym.CuerdaSaltar)
+	elseif kind == "Mazo" then
+		set.parts.handle = newPart(Theme.Gym.Trim)
+		set.parts.head = newPart(Theme.Gym.Metal)
+		set.parts.head.Material = Enum.Material.Metal
 	end
 	return set
+end
+
+---------------------------------------------------------------- golpes que suenan (pera, llanta)
+local sounds = {}
+for name, id in pairs({ Hit = Combat.Sounds.Hit, Heavy = Combat.Sounds.Heavy }) do
+	local sound = Instance.new("Sound")
+	sound.SoundId, sound.Volume = id, name == "Hit" and 0.5 or 0.7
+	sound.RollOffMinDistance, sound.RollOffMaxDistance = 6, 60
+	sounds[name] = sound
+end
+local function playAt(name, part, pitch)
+	local sound = sounds[name]:Clone()
+	sound.PlaybackSpeed = pitch * (0.95 + math.random() * 0.1)
+	sound.Parent = part
+	sound:Play()
+	sound.Ended:Once(function() sound:Destroy() end)
+end
+local bumps = {} -- pieza -> hora del último golpe (la pera o la llanta se mueven un momento)
+local rest = {}
+local lastAnim = {}
+local function watchHits(other, character)
+	local started = character:GetAttribute("AparatoAnimInicio")
+	if not started or lastAnim[character] == started then return end
+	lastAnim[character] = started
+	local kind, model = stationKind(other:GetAttribute("Aparato"))
+	local definition = kind and Config.Stations[kind]
+	local anim = character:GetAttribute("AparatoAnim")
+	if not definition or not definition.HitPart or not model then return end
+	local isHit = anim == definition.Rep or (definition.Hits and (anim == definition.Hits.Izq or anim == definition.Hits.Der))
+	if not isHit then return end
+	local part = model:FindFirstChild(definition.HitPart)
+	local delay = (character:GetAttribute("AparatoAnimDuracion") or 1) * definition.HitFraction
+	task.delay(math.max(0, started + delay - workspace:GetServerTimeNow()), function()
+		if not part or not part.Parent then return end
+		bumps[part] = os.clock()
+		if kind == "Llanta" then playAt("Heavy", part, 0.7) else playAt("Hit", part, 1.6) end
+	end)
 end
 local function clear(character)
 	local set = props[character]
@@ -108,6 +172,7 @@ RunService.RenderStepped:Connect(function()
 	if on ~= wasOn then
 		wasOn = on
 		gui.Enabled = on and Input.TouchEnabled
+		rightButton.Visible = on and onSpeedBag()
 		-- En el aparato, E cambia el peso: se apagan los avisos de otros aparatos.
 		if not player:GetAttribute("Caminadora") then ProximityPromptService.Enabled = not on end
 	end
@@ -155,10 +220,62 @@ RunService.RenderStepped:Connect(function()
 				beam(set.parts.sideL, a, bottomL, 0.1)
 				beam(set.parts.bottom, bottomL, bottomR, 0.1)
 				beam(set.parts.sideR, b, bottomR, 0.1)
+			elseif kind == "Mazo" then
+				-- El mango sigue la línea de los antebrazos y sale de las manos; la cabeza va al final.
+				local lowerL, lowerR = character:FindFirstChild("LeftLowerArm"), character:FindFirstChild("RightLowerArm")
+				local mid = (a + b) / 2
+				local elbows = lowerL and lowerR and (lowerL.Position + lowerR.Position) / 2 or (mid - root.CFrame.LookVector)
+				local forearm = (mid - elbows).Magnitude > 0.05 and (mid - elbows).Unit or root.CFrame.LookVector
+				-- Con los brazos hacia abajo, el mazo se inclina hacia adelante (hacia la llanta).
+				local direction = (forearm + root.CFrame.LookVector * 1.2 * math.max(0, -forearm.Y)).Unit
+				local tip = mid + direction * 3
+				-- La cabeza del mazo no atraviesa la llanta: queda apoyada encima.
+				local _, model = stationKind(other:GetAttribute("Aparato"))
+				local tire = model and model:FindFirstChild("Llanta")
+				if tire then
+					local top = tire.Position.Y + tire.Size.X / 2 + 0.42
+					local flat = (tip - tire.Position) * Vector3.new(1, 0, 1)
+					if flat.Magnitude < tire.Size.Y / 2 + 0.3 and tip.Y < top then tip = Vector3.new(tip.X, top, tip.Z) end
+					direction = (tip - mid).Unit
+				end
+				beam(set.parts.handle, mid - direction * 0.4, tip, 0.3)
+				set.parts.head.Size = Vector3.new(1.6, 0.85, 0.85)
+				set.parts.head.CFrame = CFrame.lookAt(tip, tip + direction) -- la cabeza queda atravesada al mango
 			end
 		end
+		if character then watchHits(other, character) end
 	end
 	for character in pairs(props) do
 		if not seen[character] then clear(character) end
+	end
+	-- Pera: rebota al ritmo que marca el servidor; la llanta da un salto corto con cada mazazo.
+	local gym = workspace:FindFirstChild("GymFromRepo")
+	if gym then
+		for _, model in ipairs(gym:GetChildren()) do
+			local kind = model:GetAttribute("StationType")
+			if kind == "Pera" or kind == "Llanta" then
+				local part = model:FindFirstChild(kind == "Pera" and "Pera" or "Llanta")
+				if part then
+					rest[part] = rest[part] or part.CFrame
+					local start, cycle = model:GetAttribute("RitmoInicio"), model:GetAttribute("RitmoPeriodo")
+					if kind == "Pera" then
+						-- Va hacia la tabla y regresa en cada rebote; más fuerte justo después de un golpe.
+						local swing = 0
+						if start and cycle and now > start then
+							local phase = ((now - start) / cycle) % 1
+							local hit = bumps[part] and math.clamp(1 - (os.clock() - bumps[part]) / 0.5, 0, 1) or 0
+							swing = math.sin(phase * math.pi) * (0.25 + 0.45 * hit)
+						end
+						local top = part.Size.Y / 2
+						part.CFrame = rest[part] * CFrame.new(0, top, 0) * CFrame.Angles(math.rad(swing * 55), 0, 0) * CFrame.new(0, -top, 0)
+					else
+						local lift = 0
+						local t = bumps[part] and os.clock() - bumps[part]
+						if t and t < 0.35 then lift = math.sin(t / 0.35 * math.pi) * 0.25 * (1 - t / 0.35) end
+						part.CFrame = rest[part] + Vector3.new(0, lift, 0)
+					end
+				end
+			end
+		end
 	end
 end)

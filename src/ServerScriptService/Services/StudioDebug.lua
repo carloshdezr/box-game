@@ -7,7 +7,7 @@ local Players = game:GetService("Players")
 
 local StudioDebug = {}
 
-function StudioDebug.Start(playerData, training, combat, treadmill, apparatus)
+function StudioDebug.Start(playerData, combat, treadmill, apparatus)
 	if not RunService:IsStudio() then
 		return
 	end
@@ -20,6 +20,9 @@ function StudioDebug.Start(playerData, training, combat, treadmill, apparatus)
 		end
 		if action == "SetStat" then
 			return playerData.SetStat(player, name, value)
+		elseif action == "SetRank" then
+			-- Cambia tu rango para probar los candados: "Novato", "Amateur" o "Semi-pro" (se guarda).
+			return playerData.SetRank(player, name)
 		elseif action == "Snapshot" then
 			return playerData.GetSnapshot(player)
 		elseif action == "ChooseAppearance" then
@@ -46,7 +49,8 @@ function StudioDebug.Start(playerData, training, combat, treadmill, apparatus)
 		elseif action == "ApparatusStart" and apparatus then
 			return apparatus.Begin(player, name)
 		elseif action == "ApparatusAction" and apparatus then
-			return apparatus.Action(player, value)
+			-- value = hora del clic (servidor); name = mano en la pera ("Izq" o "Der").
+			return apparatus.Action(player, value, name)
 		elseif action == "ApparatusLevel" and apparatus then
 			return apparatus.SetLevel(player, value)
 		elseif action == "ApparatusLeave" and apparatus then
@@ -90,13 +94,6 @@ function StudioDebug.Start(playerData, training, combat, treadmill, apparatus)
 			end
 			if not target then return false end
 			player.Character:PivotTo(CFrame.new(target))
-			return true
-		elseif action == "TrainingStart" and training then
-			return training.Begin(player, name)
-		elseif action == "TrainingFinish" and training then
-			return training.Complete(player, value)
-		elseif action == "TrainingCancel" and training then
-			training.Cancel(player)
 			return true
 		end
 		return false, "AccionDesconocida"

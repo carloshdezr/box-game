@@ -1,10 +1,64 @@
-# Prueba manual — Fase 3: gym jugable (parte A aprobada; zonas, partes B y C por probar)
+# Prueba manual — Fase 3: gym jugable (parte A aprobada; zonas, partes B y C y segunda tanda por probar)
 
 Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Rojo; tú no corres comandos. No guardes ni publiques el lugar para esta prueba.
 
 **Parte A (golpes, esquive, guardia, saco, energía y cámara): aprobada por el dueño el 2026-11-28.** La guía de la parte A queda abajo como referencia.
 
-**Parte B:** caminadora. **Parte C:** press de banca, mancuernas y cuerda para saltar. La pera sigue con el minijuego viejo (es Amateur y se rehace con el control izquierda/derecha).
+**Parte B:** caminadora. **Parte C:** press de banca, mancuernas y cuerda para saltar. **Segunda tanda:** las 9 estaciones de Amateur y Semi-pro y los candados por rango.
+
+## Segunda tanda — 9 estaciones de Amateur y Semi-pro (unos 8 minutos)
+
+Las estaciones de Amateur y Semi-pro tienen, debajo del letrero, un **letrero chico con su rango**: «🔒 AMATEUR» si tu rango no alcanza y «✔ AMATEUR» si sí. Para probarlas cambia tu rango desde la barra de comandos de Studio (con el juego en Play, contexto **Server**):
+
+```lua
+game.ServerScriptService.StudioDebug:Invoke("SetRank", nil, "Semi-pro")  -- también "Amateur" o "Novato"
+```
+
+El rango **se guarda**. Al terminar vuelve a Novato con la misma línea y `"Novato"` (si tienes algún stat arriba de 100 se recorta a 100).
+
+1. **Candado:** siendo Novato, acércate a la sentadilla: el aviso dice «🔒 Amateur» en vez de «Usar»; al pulsar F sale «🔒 Se desbloquea en Amateur» y no te subes. La banca sí te deja. Lo mismo en la pera, la bicicleta, el saco doble y la cuerda de esquive (en estas dos últimas el aviso sale al golpear el saco o al entrar a la cuerda).
+2. **Fuerza (F para subirte, clic por repetición, Q/E peso, Espacio te bajas):**
+   - **Sentadilla** (Amateur): barra en los hombros, bajas hasta los muslos horizontales. Fuerza y Stamina.
+   - **Dominadas** (Amateur): quedas colgado de la barra y subes la barbilla. Q/E = lastre. Fuerza y Defensa.
+   - **Peso muerto** (Semi-pro): barra en las manos, bajas a la barra del piso con la espalda recta. Fuerza.
+   - **Abdominales** (Semi-pro): acostado en la colchoneta, encogimiento con los brazos cruzados. **Tu peso máximo depende de tu Defensa.**
+   - **Llanta con mazo** (Semi-pro): cada clic es un **mazazo**: subes el mazo y lo bajas contra la llanta, que da un saltito y suena. Q/E = intensidad.
+   - En todas: clic antes de terminar = repetición mala; más peso que tu máximo (letrero junto al aparato) = esfuerzo fallido.
+3. **Bicicleta** (Amateur, cardio): F para subirte, **mantén W para pedalear**, Q/E = resistencia (letrero junto a la bici con tu máximo, que depende de tu Stamina). Con más resistencia que tu máximo pedaleas lento, gastas más energía, no ganas nada y sale «¡Mucha resistencia! Baja con Q». Espacio te bajas.
+4. **Pera de velocidad** (Amateur, zona de box): F para subirte. La pera rebota sola a un ritmo. **Clic izquierdo = mano izquierda, clic derecho = mano derecha** (solo en esta estación); pega en cada rebote alternando manos. Cada golpe a tiempo suma racha («Racha ×3» sobre tu cabeza); misma mano dos veces o fuera de ritmo = «¡Racha perdida!». Q/E = ritmo más lento o más rápido. En celular: GOLPE = izquierda y el botón DER = derecha.
+5. **Saco doble** (Semi-pro, zona de box, sin F): golpéalo con el combo; el saco se va y **regresa rápido hacia tu cara**. Esquiva con Espacio justo cuando regresa: Defensa extra y sube la racha. Si te pega (sale el efecto de golpe), pierdes la racha. Mientras el saco está fuera, los golpes no cuentan.
+6. **Cuerda de esquive** (Semi-pro, zona de box, sin F): una cuerda a la altura de la cabeza entre dos postes. Camina a lo largo de ella y **pásala de un lado al otro por debajo con un esquive (A/D + Espacio)**. Cada pasada buena da Defensa y racha; hay que ir avanzando (esquivar en el mismo lugar no cuenta). Si la cruzas caminando sin esquivar, la cuerda se sacude, te pega y pierdes la racha.
+7. Cada estación tiene su animación; dime cuáles se ven raras.
+
+### Valores fáciles de ajustar (segunda tanda)
+`src/ReplicatedStorage/Config/Training.lua`:
+- `RequiredRank`: qué rango pide cada estación.
+- `Apparatus.Stations`: peso por nivel, stat que marca el máximo (`LimitStat`, `MaxLevelBase`, `PerLevel`), stats por repetición, tiempos y energía de cada aparato de fuerza. Para la pera: ritmo (`PeriodBase`, `PeriodPerLevel`), margen (`Window`) y racha.
+- `Bike`: resistencia máxima según Stamina, Stamina y energía por segundo, velocidad del pedaleo.
+- `BoxDrills`: saco doble (`ReturnSeconds`, margen del esquive `DodgeEarly`/`DodgeLate`, stats por golpe y por esquive) y cuerda de esquive (ancho, cuánto hay que avanzar, stats), racha y máximo por minuto.
+
+### Comandos de prueba para la IA (segunda tanda)
+```lua
+local debug = game.ServerScriptService.StudioDebug
+debug:Invoke("SetRank", nil, "Semi-pro")                 -- se guarda; volver a "Novato" al terminar
+debug:Invoke("Goto", nil, "Sentadilla_1")                 -- Dominadas_1, PesoMuerto_1, Abdominales_1, Llanta_1, Pera_1...
+debug:Invoke("ApparatusStart", nil, "Sentadilla_1")       -- aparatos de fuerza y pera
+debug:Invoke("ApparatusAction", nil, "Izq", horaDelClic)  -- pera: mano y hora de servidor del clic
+debug:Invoke("TreadmillStart", nil, "Bicicleta_1")        -- bicicleta (TreadmillRun / TreadmillLevel / TreadmillLeave)
+debug:Invoke("Punch") ; debug:Invoke("Dodge", nil, "EsquiveIzq")  -- saco doble y cuerda de esquive
+```
+
+### Resultado rápido de la IA — segunda tanda (2026-11-28)
+- Se construyen las 14 estaciones (36 en total) sin errores; ya no quedan lugares grises de reserva.
+- Candados: como Novato, sentadilla y bicicleta rechazadas con «🔒 Se desbloquea en Amateur»; la banca sí. El aviso de F dice «🔒 Amateur» y el letrero chico «🔒 AMATEUR» (captura `docs/referencias/fase3-gym/candado-rango.jpg`). Con Semi-pro, la sentadilla abre.
+- Fuerza: sentadilla con repetición buena, rápida (fallo) y con peso 10 sobre máximo 4 (fallo); letrero «PESO 10 · 150 kg / Tu máximo: 4». Abdominales con máximo 2 (Defensa 2). Llanta: mazazo aceptado, el mazo del soporte se oculta al subirte y vuelve al bajarte.
+- Poses congeladas y capturadas de sentadilla, peso muerto, dominadas (colgado y arriba), abdominales, llanta (preparación, impacto con el mazo apoyado en la llanta), pera y bicicleta (`estaciones-poses.jpg`).
+- Pera: 5 golpes al ritmo (Izq, Der, Der, Izq, Der): racha 1, 2, se corta en la Der repetida, luego 1, 2; fuera de ritmo corta la racha. La pera oscila de 2° a 13° al ritmo.
+- Bicicleta: pedaleando nivel 1 (velocidad de pedaleo 0.86); en resistencia 10 sobre máximo 3 pedalea a 0.45 y la energía baja de 103 a 84 en 1.5 s; sin W vuelve a la pose quieta; al bajarte quedas de pie y sin anclar.
+- Saco doble: golpe → el saco regresa a los 0.55 s; esquive a tiempo = «Esquivado» y racha 1; sin esquivar = «Pego», racha 0 y efecto de golpe sin quitar vida. En el cliente el saco se aleja 1.6 studs, regresa 1.6 hacia ti a los 0.58 s y se calma.
+- Cuerda de esquive: pasada con esquive = racha 1; volver sin avanzar no suma; cruzarla sin esquivar = racha 0 y la cuerda se sacude.
+- Capturas de las zonas: `estaciones-box.jpg` y `estaciones-fuerza.jpg`. Sin errores en la consola. Rango vuelto a Novato y stats sin cambios (F30/V28/S8/D2). Studio en Edit.
+- No probado por la IA: clics reales del mouse en la pera y esquives reales en el saco doble y la cuerda (se probaron con los comandos de arriba), celular y dos jugadores.
 
 ## Zonas y gym grande (unos 3 minutos)
 
@@ -15,11 +69,11 @@ Al dar Play apareces en la **recepción** (al sur, junto a la entrada). Delante 
 3. Cruza el arco caminando: un poco después de pasarlo, **«Zona de box»** aparece con fundido arriba y se desvanece; el personaje **sube los guantes** a la guardia (animación corta, sin cambio de golpe); la cámara pasa **suavemente en ~0.5 s** a la fija detrás y el mouse se fija al centro **solo cuando la cámara llega**; la luz se pone **un poco más cálida** y sube el **sonido de box** (golpes al saco y cuerdas) mientras el murmullo del gym baja. Clic = combo, clic derecho = bloquear, **Espacio = esquivar** (ya no salta).
 4. Sal por el arco: tienes que alejarte unos pasos (unos 3 studs) para salir. El personaje **baja los guantes**, la cámara vuelve suave a la normal, la luz y el sonido regresan poco a poco, y vuelve el salto.
 5. Camina pegado a la orilla del arco (un paso adentro, un paso afuera): **no debe cambiar de modo a cada paso**.
-6. Mira el gym: 3 sacos, 3 peras, 3 caminadoras, 3 cuerdas, 3 bancas y 3 mancuernas funcionando; el espacio del ring marcado en la zona de box; y lugares grises con **candado** («🔒 Saco doble · Semi-pro», «🔒 Bicicleta · Amateur»…). Detalles: espejos, bancas, bebederos, ventiladores, tapetes para estirar.
+6. Mira el gym: las 14 estaciones (2 o 3 de cada una); el espacio del ring marcado en la zona de box; las de Amateur y Semi-pro con su letrero de rango (ver «Segunda tanda»). Detalles: espejos, bancas, bebederos, ventiladores, tapetes para estirar.
 7. Prueba una estación de cada zona (saco, caminadora, banca): deben funcionar igual que antes.
 
 ### Valores fáciles de ajustar (zonas)
-`src/ReplicatedStorage/Config/Gym.lua`: tamaño del edificio, rectángulos de cada zona, zona de pelea, arcos y altura de las paredes del box (`BoxArches`, `BoxWallHeight`), margen para entrar y salir (`EnterMargin` 1.5, `ExitMargin` 3), aviso y su fundido, duración de la transición de la cámara (`CameraBlendSeconds` 0.5), ambiente (`Ambience`: tinte, volúmenes, sonidos y tiempo de fundido), altura del salto, ring y estaciones con candado. Mezcla de los guantes: `Config/Boxer.lua → GuardBlendSeconds`. `Config/Training.lua → Layout`: fila y columnas (una por copia) de cada estación.
+`src/ReplicatedStorage/Config/Gym.lua`: tamaño del edificio, rectángulos de cada zona, zona de pelea, arcos y altura de las paredes del box (`BoxArches`, `BoxWallHeight`), margen para entrar y salir (`EnterMargin` 1.5, `ExitMargin` 3), aviso y su fundido, duración de la transición de la cámara (`CameraBlendSeconds` 0.5), ambiente (`Ambience`: tinte, volúmenes, sonidos y tiempo de fundido), altura del salto y ring. El rango que pide cada estación: `Config/Training.lua → RequiredRank`. Mezcla de los guantes: `Config/Boxer.lua → GuardBlendSeconds`. `Config/Training.lua → Layout`: fila y columnas (una por copia) de cada estación.
 
 ### Comandos de prueba para la IA (zonas)
 ```lua

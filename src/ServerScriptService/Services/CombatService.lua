@@ -81,6 +81,12 @@ function Combat.IsTired(player)
 	return state ~= nil and state.energy ~= nil and state.energy < maxEnergy(player) * Config.TiredFraction
 end
 
+-- Hora (de servidor) del último esquive aprobado: lo usan el saco doble y la cuerda de esquive.
+function Combat.LastDodge(player)
+	local state = sessions[player]
+	return state and state.lastDodge or -math.huge
+end
+
 -- Otros servicios (saco, más adelante el ring) reciben cada impacto aquí.
 function Combat.OnImpact(handler)
 	table.insert(impactHandlers, handler)

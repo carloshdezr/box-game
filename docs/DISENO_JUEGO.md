@@ -61,8 +61,8 @@ El gym tiene **14 estaciones** en **3 zonas** y se desbloquean por rango. Las de
 | Amateur | Dominadas | Fuerza | Repetición con ritmo | Fuerza y Defensa |
 | Amateur | Bicicleta | Cardio | Correr (W + Q/E) | Stamina |
 | Semi-pro | Peso muerto | Fuerza | Repetición con ritmo | Fuerza |
-| Semi-pro | Saco doble | Boxeo | Ritmo izquierda/derecha | Velocidad y Defensa |
-| Semi-pro | Cuerda de esquive | Boxeo | Ritmo izquierda/derecha (esquivar la cuerda) | Defensa |
+| Semi-pro | Saco doble | Boxeo | Combo de golpes + esquive cuando regresa | Velocidad y Defensa |
+| Semi-pro | Cuerda de esquive | Boxeo | Esquive de lado (A/D + Espacio) por debajo de la cuerda | Defensa |
 | Semi-pro | Llanta con mazo | Fuerza | Repetición con ritmo | Fuerza y Stamina |
 | Semi-pro | Abdominales | Fuerza | Repetición con ritmo | Defensa |
 
@@ -70,10 +70,11 @@ El gym tiene **14 estaciones** en **3 zonas** y se desbloquean por rango. Las de
 El gym es un **edificio grande generado desde el repo** (unos 260 × 200 studs; medidas en `Config/Gym.lua`):
 - **Entrada y recepción** al sur: mostrador, bancas, plantas y agua. Ahí apareces.
 - Tres zonas separadas por **pasillos y muros bajos** con aberturas, cada una con su **letrero grande** (sobre la entrada de la zona y en la pared del fondo) y su piso:
-  - **Zona de box** (oeste, piso de madera): saco pesado ×3, pera ×3, saco doble ×2 🔒, cuerda de esquive ×2 🔒 y el **espacio del ring** (marcado en el piso con esquinas y letrero, para la Fase 4). Espejo para sombra, bancas, agua y ventiladores.
+  - **Zona de box** (oeste, piso de madera): saco pesado ×3, pera ×3, saco doble ×2, cuerda de esquive ×2 y el **espacio del ring** (marcado en el piso con esquinas y letrero, para la Fase 4). Espejo para sombra, bancas, agua y ventiladores.
   - **Zona de cardio** (centro): caminadora ×3, cuerda para saltar ×3, bicicleta ×3 🔒, tapetes para estirar, ventiladores y agua.
   - **Zona de fuerza** (este, piso de hule): press de banca ×3, mancuernas ×3, peso muerto ×2 🔒, llanta con mazo ×2 🔒, sentadilla ×2 🔒, dominadas ×2 🔒, abdominales ×2 🔒; espejo grande, discos y agua.
-- Hay 2 o 3 de cada aparato para que no haya fila. Las estaciones que todavía no existen tienen su lugar reservado: un tapete gris con letrero **«🔒 Nombre · Rango»**.
+- Hay 2 o 3 de cada aparato para que no haya fila.
+- **Candados por rango** (segunda tanda, 2026-11-28): las estaciones de Amateur y Semi-pro llevan un letrero chico con su rango («🔒 AMATEUR» si tu rango no alcanza, «✔ AMATEUR» si sí; el aviso de F también dice «🔒 Amateur»). El servidor no deja usarlas sin ese rango y avisa **«🔒 Se desbloquea en Amateur»**. El rango que pide cada una está en `Config/Training.lua → RequiredRank`.
 
 **Dos modos de juego según la zona:**
 - **Zona de gym (fuerza, cardio, pasillos y recepción):** movimiento normal de Roblox, **Espacio = saltar**, cámara normal (girar con clic derecho). Sin golpes, sin esquive y sin bloqueo.
@@ -86,7 +87,7 @@ Todas las estaciones usan uno de estos cuatro controles. Para una estación nuev
 1. **Combo de golpes** (saco pesado): clic izquierdo = jab, jab, gancho, uppercut, igual que en el combate.
 2. **Correr (W + Q/E)** (caminadora, bicicleta): mantienes W; Q/E cambian el nivel; si vas más lento que la máquina, te caes.
 3. **Repetición con ritmo** (banca, mancuernas, sentadilla, dominadas, peso muerto, llanta, abdominales, cuerda para saltar): clic izquierdo = una repetición con su animación. Si das clic antes de terminar la anterior, sale mal y gasta energía sin dar nada. En las de pesas eliges el **peso con Q/E** (se ve en un letrero junto al aparato) y el peso máximo depende de tu Fuerza: si pones más, sale una animación de esfuerzo fallido. En la cuerda para saltar das clic al ritmo de la cuerda; si fallas, te tropiezas y pierdes la racha; Q/E cambia la velocidad de la cuerda.
-4. **Ritmo izquierda/derecha** (pera, saco doble, cuerda de esquive): golpes o esquives alternados siguiendo el ritmo del aparato; mantener la racha da más.
+4. **Ritmo izquierda/derecha** (pera): golpes alternados siguiendo el ritmo del aparato; mantener la racha da más. El saco doble y la cuerda de esquive usan los controles del **modo pelea** (combo y esquive), sin subirse con F (decisión del dueño, 2026-11-28).
 
 En todas: te subes con **F**, **Espacio** te baja, cámara normal en tercera persona, sin barras ni pantallas arriba, la misma barra de energía, y el servidor controla el ritmo, lo que se gana, el máximo por minuto y el tope del rango.
 
@@ -98,7 +99,15 @@ En todas: te subes con **F**, **Espacio** te baja, cámara normal en tercera per
 | Press de banca | Te acuestas en el banco (F). Clic = una repetición subiendo la barra. Q/E eligen el peso (1-10, letrero junto al banco). Tu peso máximo depende de tu Fuerza; si pones más, esfuerzo fallido. Clic antes de terminar = repetición mala. | Fuerza |
 | Mancuernas | De pie con una mancuerna en cada mano (F). Clic = un curl con las dos. Mismo sistema de peso y ritmo que la banca. | Fuerza |
 | Cuerda para saltar | De pie con la cuerda (F). La cuerda gira sola; clic justo cuando pasa por los pies = salto. Si saltas a destiempo o no saltas, te tropiezas y pierdes la racha. Q/E cambian la velocidad de la cuerda (más rápida, más ganancia). La racha da un extra. | Stamina y Velocidad |
-| Pera de velocidad (Amateur) | Pendiente: hoy sigue con el minijuego viejo. Golpes alternados **izquierda y derecha** siguiendo el ritmo de la pera. | Velocidad y Defensa |
+| Pera de velocidad (Amateur) | Te subes (F). La pera rebota sola a un ritmo. **Clic izquierdo = mano izquierda, clic derecho = mano derecha** (solo en esta estación); pega en cada rebote alternando manos. Alternar al ritmo mantiene una racha que da más; misma mano o fuera de ritmo corta la racha. Q/E = ritmo. En celular: GOLPE = izquierda, DER = derecha. | Velocidad y Defensa |
+| Sentadilla (Amateur) | Repetición con ritmo: barra en los hombros, bajas y subes. Q/E = peso; máximo según Fuerza. | Fuerza y Stamina |
+| Dominadas (Amateur) | Repetición con ritmo: colgado de la barra, subes la barbilla. Q/E = lastre; máximo según Fuerza. | Fuerza y Defensa |
+| Bicicleta (Amateur) | Igual que la caminadora: F para subirte, **mantén W para pedalear**, Q/E = resistencia (1-10, letrero con tu máximo). La resistencia máxima depende de tu Stamina; con más, pedaleas lento, gastas más y no ganas. | Stamina |
+| Peso muerto (Semi-pro) | Repetición con ritmo: de la barra en el piso a de pie, espalda recta. Q/E = peso; máximo según Fuerza. | Fuerza |
+| Abdominales (Semi-pro) | Repetición con ritmo: encogimiento acostado en la colchoneta. Q/E = peso (disco en el pecho); **máximo según Defensa**. | Defensa |
+| Llanta con mazo (Semi-pro) | Repetición con ritmo: **cada clic es un mazazo** a la llanta (la llanta salta y suena). Q/E = intensidad; máximo según Fuerza. | Fuerza y Stamina |
+| Saco doble (Semi-pro) | Sin F, en modo pelea: lo golpeas con el combo y **regresa rápido hacia ti**. Si esquivas con Espacio justo cuando regresa, ganas Defensa extra y sube la racha; si te pega, pierdes la racha. Mientras está fuera, los golpes no cuentan. | Velocidad (golpes) y Defensa (esquives) |
+| Cuerda de esquive (Semi-pro) | Sin F, en modo pelea: una cuerda a la altura de la cabeza. Avanzas a lo largo de ella pasándola de un lado al otro **por debajo con un esquive (A/D + Espacio)**. Cada pasada buena da Defensa y racha (hay que ir avanzando); cruzarla sin esquivar = te pega y pierdes la racha. | Defensa |
 
 - El saco y la pera usan el **mismo sistema de golpes que el combate** (mismas animaciones y la misma velocidad según tus stats). Así entrenar también es practicar para pelear, y el código se reutiliza en el ring.
 - Todo se puede jugar con teclado y mouse, y con botones en celular.

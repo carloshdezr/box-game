@@ -22,45 +22,45 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 19:50. Cambio suave entre zonas: la zona de box es un cuarto con dos arcos «ZONA DE BOX», zona de transición, cámara con transición de 0.5 s, subir/bajar guantes, luz cálida y ambiente de box, aviso con fundido. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, «Zonas y gym grande», Parte B y Parte C.
+[claude] · 2026-11-28 22:40. Segunda tanda: las 9 estaciones de Amateur y Semi-pro (sentadilla, dominadas, peso muerto, abdominales, llanta con mazo, bicicleta, pera izquierda/derecha, saco doble y cuerda de esquive) con su animación, candados por rango reales y `SetRank` en StudioDebug. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, «Segunda tanda», «Zonas y gym grande», Parte B y Parte C.
 
 ## Mapa del gym
-Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las estaciones que faltan tienen su lugar reservado con **candado y el rango que piden**. Captura: `docs/referencias/fase3-gym/gym-aerea.jpg`.
+Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas; las de Amateur y Semi-pro tienen un **letrero de rango** («🔒 AMATEUR» si no te alcanza) y el servidor no deja usarlas sin ese rango. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses, candado-rango).
 
 ```
                           FONDO (norte)
   ┌───────────────────────┬─────────────────┬────────────────────────┐
   │ ZONA DE BOX (madera)  │ CARDIO          │ FUERZA (hule)          │
-  │ [ RING Fase 4 ]       │ Caminadora ✔×3  │ Banca ✔×3   🔒P.muerto×2│
-  │ Saco pesado ✔×3       │ Cuerda salt ✔×3 │ Mancuern ✔×3 🔒Llanta×2 │
-  │ Pera ×3 (viejo)       │ 🔒Bicicleta ×3  │ 🔒Sentad.×2 🔒Dominad.×2│
-  │ 🔒S.doble×2 🔒C.esq×2 │ tapetes estirar │ 🔒Abdominales ×2        │
+  │ [ RING Fase 4 ]       │ Caminadora ×3   │ Banca ×3    P.muerto S×2│
+  │ Saco pesado ×3        │ Cuerda salt ×3  │ Mancuern ×3 Llanta S×2  │
+  │ Pera A×3              │ Bicicleta A×3   │ Sentad. A×2 Dominad. A×2│
+  │ S.doble S×2 C.esq S×2 │ tapetes estirar │ Abdominales S×2         │
   │ bancas · agua         │ agua            │ espejo · discos · agua │
   ├── ARCO «ZONA DE BOX» ─┴──── abertura ───┴────── abertura ────────┤
   │                        PASILLO                                   │
   │  RECEPCIÓN: mostrador · bancas · agua · plantas   (apareces aquí) │
   └─────────────────────────── ENTRADA (sur) ────────────────────────┘
-  ✔ = funciona · 🔒 = lugar reservado con candado (Amateur o Semi-pro)
+  A = pide Amateur · S = pide Semi-pro (sin letra = Novato)
 ```
 
 | Zona | Estación | Rango | Control | Da | Copias | Estado |
 |---|---|---|---|---|---|---|
 | Box | Saco pesado | Novato | Combo de golpes | Fuerza, Velocidad | 3 | Hecha (parte A) |
-| Box | Pera de velocidad | Amateur | Ritmo izq./der. | Velocidad, Defensa | 3 | Minijuego viejo, sin candado |
-| Box | Saco doble | Semi-pro | Ritmo izq./der. | Velocidad, Defensa | 2 | Candado (lugar reservado) |
-| Box | Cuerda de esquive | Semi-pro | Ritmo izq./der. | Defensa | 2 | Candado (lugar reservado) |
+| Box | Pera de velocidad | Amateur | Ritmo izq./der. (clic izq. / clic der.) | Velocidad, Defensa | 3 | Hecha (2ª tanda) |
+| Box | Saco doble | Semi-pro | Combo + esquive al regreso | Velocidad, Defensa | 2 | Hecha (2ª tanda) |
+| Box | Cuerda de esquive | Semi-pro | Esquive de lado (A/D + Espacio) | Defensa | 2 | Hecha (2ª tanda) |
 | Cardio | Caminadora | Novato | Correr (W + Q/E) | Stamina | 3 | Hecha (parte B) |
 | Cardio | Cuerda para saltar | Novato | Repetición con ritmo | Stamina, Velocidad | 3 | Hecha (parte C) |
-| Cardio | Bicicleta | Amateur | Correr (W + Q/E) | Stamina | 3 | Candado (lugar reservado) |
+| Cardio | Bicicleta | Amateur | Correr (W + Q/E) | Stamina | 3 | Hecha (2ª tanda) |
 | Fuerza | Press de banca | Novato | Repetición con ritmo | Fuerza | 3 | Hecha (parte C) |
 | Fuerza | Mancuernas | Novato | Repetición con ritmo | Fuerza | 3 | Hecha (parte C) |
-| Fuerza | Sentadilla | Amateur | Repetición con ritmo | Fuerza, Stamina | 2 | Candado (lugar reservado) |
-| Fuerza | Dominadas | Amateur | Repetición con ritmo | Fuerza, Defensa | 2 | Candado (lugar reservado) |
-| Fuerza | Peso muerto | Semi-pro | Repetición con ritmo | Fuerza | 2 | Candado (lugar reservado) |
-| Fuerza | Llanta con mazo | Semi-pro | Repetición con ritmo | Fuerza, Stamina | 2 | Candado (lugar reservado) |
-| Fuerza | Abdominales | Semi-pro | Repetición con ritmo | Defensa | 2 | Candado (lugar reservado) |
+| Fuerza | Sentadilla | Amateur | Repetición con ritmo | Fuerza, Stamina | 2 | Hecha (2ª tanda) |
+| Fuerza | Dominadas | Amateur | Repetición con ritmo | Fuerza, Defensa | 2 | Hecha (2ª tanda) |
+| Fuerza | Peso muerto | Semi-pro | Repetición con ritmo | Fuerza | 2 | Hecha (2ª tanda) |
+| Fuerza | Llanta con mazo | Semi-pro | Repetición con ritmo (cada clic un mazazo) | Fuerza, Stamina | 2 | Hecha (2ª tanda) |
+| Fuerza | Abdominales | Semi-pro | Repetición con ritmo (máximo según Defensa) | Defensa | 2 | Hecha (2ª tanda) |
 
-Posiciones en el código: estaciones que funcionan en `Config/Training.lua → Layout` (fila y una columna por copia); lugares con candado, ring y zonas en `Config/Gym.lua`. Todas las estaciones miran al norte.
+Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y una columna por copia) y rango que pide cada una en `RequiredRank`; ring y zonas en `Config/Gym.lua`. Todas las estaciones miran al norte.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -76,17 +76,17 @@ Posiciones en el código: estaciones que funcionan en `Config/Training.lua → L
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir las animaciones del boxeador antes de publicar: veinticinco en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
+- [ ] Subir las animaciones del boxeador antes de publicar: cuarenta y cinco en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.
 - [x] Pesas viejas quitadas (minijuego de barra) y reemplazadas por la parte C.
-- [ ] Pera con golpes izquierda/derecha (Amateur, control «ritmo izquierda/derecha»).
+- [x] Pera con golpes izquierda/derecha (Amateur): clic izquierdo = mano izquierda, clic derecho = mano derecha, alternar al ritmo mantiene la racha. Minijuego viejo quitado (2ª tanda, 2026-11-28).
 ### Zonas y gym grande (cambio del dueño, 2026-11-28)
 - [x] Zona de gym (fuerza, cardio, pasillos, recepción): movimiento normal, Espacio = saltar, cámara normal; sin golpes, esquive ni bloqueo. Animación nueva `Parado` (relajado).
 - [x] Zona de box: modo pelea al entrar (combo, Espacio = esquivar, bloqueo, cámara fija), aviso «Zona de box» y guardia; al salir todo vuelve a normal.
 - [x] Servidor: ZoneService publica la zona; CombatService rechaza golpes, esquives y bloqueo fuera de la zona de box; sin salto en la zona de box; la guardia se suelta al salir.
-- [x] Gym grande desde el repo: recepción, 3 zonas con pasillos, muros bajos y letreros grandes, 3 copias de cada estación que funciona, ring reservado y marcado, 17 lugares con candado, espejos, bancas, bebederos, ventiladores y tapetes. Las 5 estaciones nuevas y la pera movidas sin romperse.
+- [x] Gym grande desde el repo: recepción, 3 zonas con pasillos, muros bajos y letreros grandes, 3 copias de cada estación que funciona, ring reservado y marcado, 17 lugares con candado (reemplazados por las estaciones reales en la 2ª tanda), espejos, bancas, bebederos, ventiladores y tapetes. Las 5 estaciones nuevas y la pera movidas sin romperse.
 - [x] Validación rápida IA con captura aérea (ver PRUEBA_FASE_3.md, «Zonas y gym grande»).
 - [x] Cambio suave (2026-11-28, pedido del dueño): cuarto de box con arcos «ZONA DE BOX» como únicas entradas, zona de transición (entrar 1.5 studs adentro, salir 3 afuera), cámara con transición de 0.5 s y mouse fijo al terminar, animaciones SubirGuardia/BajarGuardia mezcladas, luz cálida y sonido de box con fundido, aviso con fundido. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de las zonas y el gym grande.
@@ -96,8 +96,9 @@ Posiciones en el código: estaciones que funcionan en `Config/Training.lua → L
 - [x] Cuerda para saltar: la cuerda gira sola; clic cuando pasa por los pies = salto; a destiempo o sin saltar = tropiezo y pierdes la racha; Q/E = velocidad de la cuerda; racha da extra: Stamina y Velocidad.
 - [x] Validación rápida IA (ver PRUEBA_FASE_3.md, Parte C).
 - [ ] Prueba manual del dueño de la parte C.
-- [x] Candados de estaciones de Amateur y Semi-pro en el gym: lugares reservados con «🔒 Nombre · Rango» (2026-11-28, con el gym grande). La pera (Amateur) sigue sin candado hasta rehacerla.
-- [ ] Resto de estaciones del gym completo (Amateur y Semi-pro) reutilizando los 4 controles.
+- [x] Candados por rango reales (2ª tanda, 2026-11-28): las estaciones de Amateur y Semi-pro solo se usan con ese rango o más; si no, «🔒 Se desbloquea en Amateur». Letrero de rango por estación (🔒/✔ según tu rango) y aviso de F con candado. StudioDebug `SetRank` para probar.
+- [x] Resto de estaciones del gym completo (2ª tanda, 2026-11-28): sentadilla, dominadas, peso muerto, abdominales y llanta con mazo (repetición con ritmo), bicicleta (correr con W + Q/E), pera, saco doble y cuerda de esquive (zona de box), cada una con su animación. Validación rápida IA hecha (PRUEBA_FASE_3.md, «Segunda tanda»).
+- [ ] Prueba manual del dueño de la segunda tanda.
 
 ## Fase 2 provisional: Parte B
 - [x] Dueño elige V2 provisional con picos; suspende búsqueda de cuerpos/caras/ropa. Decisión del 2026-11-28.
@@ -144,7 +145,8 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - [x] Dueño confirma panel y cierre de Fase 1 el 2026-11-26; prueba del aviso sin API Services trasladada a Fase 7. Guía conservada: `docs/PRUEBA_FASE_1.md`.
 
 ## Problemas conocidos
-- `tools/check-training.lua` (prueba local vieja) usa la estación «Pesas», que ya no existe; además no hay intérprete Lua en esta PC. Actualizarla o retirarla cuando se pueda correr.
+>>>END
+
 - MCP de Roblox Studio para Claude Code: **configurado el 2026-11-28** para esta carpeta (alcance local, guardado en `C:\Users\Carlos\.claude.json`). Servidor `Roblox_Studio`, comando `cmd.exe /c C:\Users\Carlos\AppData\Local\Roblox\mcp.bat`. `claude mcp get Roblox_Studio` da «Connected». Toda sesión nueva de Claude Code abierta en esta carpeta ya trae las herramientas `mcp__Roblox_Studio__*`: no hay que volver a configurarlo. Si falla: Studio debe estar abierto y con el MCP activado en los ajustes del Asistente. Ojo: si se vuelve a añadir desde Git Bash, `/c` se convierte en `C:/`; usar PowerShell o editar el JSON a mano.
 - En este lugar el PlayerModule de Roblox aparece en StarterPlayer y no en PlayerScripts; el código del cliente no depende de él (lee teclas y MoveDirection). No cargar otra copia: duplicaría los controles.
 - Capturas de pantalla por MCP salen negras si la ventana de Studio no está al frente; en ese caso medir poses por números o pedir al dueño que traiga Studio al frente.

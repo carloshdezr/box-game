@@ -1,5 +1,27 @@
 # Bitácora
 
+## 2026-11-28 22:40 · [claude] · Segunda tanda: 9 estaciones de Amateur y Semi-pro y candados por rango
+- Qué hice: construí las 9 estaciones que faltaban en sus lugares reservados.
+  - **Repetición con ritmo** (ApparatusService ampliado): sentadilla, dominadas (colgado de la barra), peso muerto, abdominales (acostado; máximo según Defensa) y llanta con mazo (cada clic es un mazazo; el mazo se dibuja en las manos, se apoya encima de la llanta y la llanta salta y suena). Nuevos tipos de colocación (banco, colchoneta, colgado, de pie con distancia), stat que marca el máximo por estación y piezas que se ocultan al tomarlas.
+  - **Bicicleta** (TreadmillService): W para pedalear y Q/E resistencia; el máximo depende de la Stamina y con resistencia de más pedaleas lento, gastas más y no ganas.
+  - **Pera de velocidad**: clic izquierdo = mano izquierda y clic derecho = mano derecha (solo ahí); rebota a un ritmo del servidor y alternar a tiempo mantiene la racha; fallar solo corta la racha. La pera se mueve al ritmo. Botón DER en celular.
+  - **Saco doble y cuerda de esquive** (nuevo BoxDrillsService, sin F, modo pelea): el saco doble regresa a los 0.55 s del golpe y esquivarlo da Defensa y racha; si te pega, efecto de golpe sin quitar vida y racha a 0. La cuerda de esquive cuenta las pasadas de un lado al otro con esquive (hay que avanzar); cruzarla sin esquivar te pega y se sacude. CombatService.LastDodge.
+  - **Animaciones:** 20 KeyframeSequence nuevas (45 en total).
+  - **Candados por rango reales:** `RequiredRank` en Config/Training, módulo compartido `Ranks`, rechazo en el servidor con «🔒 Se desbloquea en Amateur», letrero de rango 🔒/✔ por estación y aviso de F con candado (nuevo Stations.client, que también mueve el saco doble y la cuerda y muestra «Racha ×n» / «¡Racha perdida!»). StudioDebug `SetRank` (se guarda; al bajar recorta los stats al tope).
+  - **Limpieza:** quité el minijuego viejo de la pera y el sistema de rondas (TrainingService solo coloca en la recepción; Training.client solo muestra avisos), los remotos TrainingResult/TrainingCancel y tools/check-training.lua. Ya no hay lugares grises de reserva (Config/Gym → Locked quitado).
+- Archivos tocados: nuevos ReplicatedStorage/Ranks.lua, Services/BoxDrillsService.lua, StarterPlayerScripts/Stations.client.lua; cambiados Config/{Training,Boxer,Gym,Stats,Theme}.lua, BoxerKeyframes, Services/{ApparatusService,TreadmillService,GymService,CombatService,PlayerDataService,TrainingService,StudioDebug}, Main, clientes {Apparatus,Boxer,Training}; borrados Remotes/{TrainingResult,TrainingCancel}.model.json y tools/check-training.lua; docs/{DISENO_JUEGO,DECISIONES,ESTADO,PRUEBA_FASE_3,SUBIR_ANIMACIONES,BITACORA}; docs/referencias/fase3-gym/{estaciones-box,estaciones-fuerza,estaciones-poses,candado-rango}.jpg; graphify-out.
+- Cómo probarlo: PRUEBA_FASE_3.md, «Segunda tanda». Revisiones con Studio al frente:
+  - Candados como Novato, en el servidor y en el cliente.
+  - Las estaciones de fuerza: buena, rápida, pesada, letreros y mazo.
+  - Pera 5 golpes con alternancia y fuera de ritmo.
+  - Bicicleta: pedaleo, resistencia de más, bajar.
+  - Saco doble: esquivado y te pega, más el movimiento del saco en el cliente.
+  - Cuerda de esquive: pasada buena, sin avanzar, sin esquivar.
+  - Poses congeladas y capturas de cada estación.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente: clics reales del mouse en la pera y esquives reales en el saco doble y la cuerda sin probar (se probó con StudioDebug). La llanta se ve grande para un personaje bajito y el pedaleo se ve poco desde lejos. Hay algunas revisiones que pasaron de 2 minutos (varias capturas por estación). Celular y dos jugadores sin probar. Ahora son cuarenta y cinco animaciones que subir. Rango vuelto a Novato y stats sin cambios (F30/V28/S8/D2); Studio en Edit.
+- Siguiente paso recomendado: dueño prueba la segunda tanda con `SetRank` (y las zonas, la caminadora y la parte C si aún no); ajustar animaciones o valores que no le gusten.
+
 ## 2026-11-28 19:50 · [claude] · Cambio suave entre la zona de gym y la de box
 - Qué hice: el dueño sentía brusco el cambio. La zona de box ahora es un cuarto con paredes de 12 studs y dos arcos de entrada (pilares amarillos, dintel y letrero rojo «ZONA DE BOX» por los dos lados): uno desde el pasillo de la recepción y otro desde el pasillo entre box y cardio. ZoneService con zona de transición: entras 1.5 studs después de pasar el arco y sales solo al alejarte 3 studs; revisión cada 0.1 s. FightCamera con transición: de la cámara normal a la fija en 0.5 s (el mouse se fija al centro al terminar) y de la fija a una normal detrás a la distancia que tenías antes, luego sigue la cámara de Roblox. Nuevas KeyframeSequence SubirGuardia y BajarGuardia que solo mueven torso y brazos (las piernas siguen con la pose de abajo, usando peso 0 en las demás articulaciones) y mezcla de 0.4 s entre Parado y Guardia. Nuevo Ambience.client: tinte cálido (ColorCorrection) y sonido de box (golpes de saco sueltos y siseos de cuerda en series) que suben dentro, murmullo del gym que baja, todo con fundido de 1.2 s. Aviso «Zona de box» con fundido de entrada y salida.
 - Archivos tocados: nuevo StarterPlayerScripts/Ambience.client.lua; cambiados Config/{Gym,Boxer}.lua, BoxerKeyframes, BoxerAnimations, Services/{GymService,ZoneService}, clientes {Boxer,FightCamera}; docs/{DISENO_JUEGO,DECISIONES,ESTADO,PRUEBA_FASE_3,SUBIR_ANIMACIONES,BITACORA}; docs/referencias/fase3-gym/arco-zona-box.jpg; graphify-out.

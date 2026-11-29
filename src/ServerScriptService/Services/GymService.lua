@@ -218,24 +218,6 @@ function Gym.Build()
 	end
 	sign(decor, "RingFuturo", Vector3.new(ring.X, 4, ring.Z + half + 1), "ESPACIO PARA EL RING\nPróximamente", palette.Dark, 18)
 
-	---------------------------------------------------------------- estaciones bloqueadas (todavía no existen)
-	local locked = Instance.new("Folder")
-	locked.Name = "Bloqueadas"
-	locked.Parent = root
-	for _, info in ipairs(Building.Locked) do
-		for copy, x in ipairs(info.Cols) do
-			local model = Instance.new("Model")
-			model.Name = info.Name .. "_" .. copy
-			model:SetAttribute("Zone", info.Zone)
-			model:SetAttribute("RangoRequerido", info.Rank)
-			model.Parent = locked
-			local center = Vector3.new(x, 0, info.Row)
-			local mat = part(model, "Tapete", Vector3.new(12, 0.2, 15), center + Vector3.new(0, 0.65, 0), palette.Locked)
-			mat.Transparency = 0.35
-			sign(model, "Candado", center + Vector3.new(0, 5, -3), "🔒 " .. info.Name .. "\n" .. info.Rank, palette.Locked, 9, 3)
-		end
-	end
-
 	---------------------------------------------------------------- estaciones que funcionan
 	local stations = {}
 	for _, kind in ipairs(Config.StationOrder) do
@@ -290,11 +272,92 @@ function Gym.Build()
 				for i = 0, 1 do
 					part(model, "CuerdaColgada", Vector3.new(0.15, 3, 0.15), center + Vector3.new(4.2 + i * 0.6, 5, -3.6), color)
 				end
-			else
-				part(model, "Poste", Vector3.new(0.7, 6, 0.7), center + Vector3.new(0, 3.6, 0), palette.Dark)
-				local ball = part(model, "Pera", Vector3.new(2.3, 3, 2.3), center + Vector3.new(0, 6, 0), color)
+			elseif kind == "Pera" then
+				-- Plataforma en un poste y la pera colgada a la altura de la cara.
+				part(model, "Poste", Vector3.new(0.8, 8, 0.8), center + Vector3.new(0, 4.7, -3.6), palette.Dark)
+				part(model, "Brazo", Vector3.new(0.6, 0.6, 2.4), center + Vector3.new(0, 7.3, -2.6), palette.Dark)
+				part(model, "Plataforma", Vector3.new(4, 0.4, 3.4), center + Vector3.new(0, 6.8, -1.6), palette.Trim)
+				part(model, "Giro", Vector3.new(0.3, 0.4, 0.3), center + Vector3.new(0, 6.4, -1.2), palette.Metal)
+				local ball = part(model, "Pera", Vector3.new(1.4, 1.9, 1.4), center + Vector3.new(0, 5.25, -1.2), color)
 				ball.Shape = Enum.PartType.Ball
-				part(model, "Base", Vector3.new(4, 0.5, 4), center + Vector3.new(0, 1, 0), palette.Trim)
+				ball.CanCollide = false
+			elseif kind == "Bicicleta" then
+				-- Bicicleta fija: asiento atrás, manubrio y consola al frente, rueda de inercia.
+				part(model, "Base", Vector3.new(2.4, 0.5, 6), center + Vector3.new(0, 1, 0), palette.Dark)
+				part(model, "PosteAsiento", Vector3.new(0.5, 2.2, 0.5), center + Vector3.new(0, 2.3, 1.4), palette.Metal, Enum.Material.Metal)
+				part(model, "Asiento", Vector3.new(1.4, 0.35, 1.8), center + Vector3.new(0, 3.5, 1.4), palette.Dark)
+				part(model, "PosteManubrio", Vector3.new(0.5, 3.4, 0.5), center + Vector3.new(0, 2.9, -1.7), palette.Metal, Enum.Material.Metal)
+				part(model, "Manubrio", Vector3.new(2.6, 0.3, 0.4), center + Vector3.new(0, 4.6, -1.5), color)
+				part(model, "Consola", Vector3.new(1.6, 0.8, 0.4), center + Vector3.new(0, 5.0, -1.9), palette.Trim)
+				local wheel = part(model, "Rueda", Vector3.new(0.5, 2.6, 2.6), center + Vector3.new(0, 2.4, -2.6), color)
+				wheel.Shape = Enum.PartType.Cylinder
+				part(model, "Pedales", Vector3.new(2.2, 0.3, 0.3), center + Vector3.new(0, 1.9, -0.2), palette.Metal, Enum.Material.Metal)
+			elseif kind == "Sentadilla" then
+				-- Rack con la barra a la altura de los hombros.
+				for _, x in ipairs({ -3.4, 3.4 }) do
+					part(model, "Soporte", Vector3.new(0.5, 7.5, 0.5), center + Vector3.new(x, 4.5, -0.6), palette.Dark)
+					part(model, "Disco", Vector3.new(0.6, 2.6, 2.6), center + Vector3.new(x * 1.18, 5.6, -0.6), color).Shape = Enum.PartType.Cylinder
+				end
+				part(model, "Barra", Vector3.new(10, 0.35, 0.35), center + Vector3.new(0, 5.6, -0.6), palette.Trim)
+			elseif kind == "PesoMuerto" then
+				-- Plataforma de madera y la barra en el piso.
+				part(model, "Plataforma", Vector3.new(9, 0.2, 7), center + Vector3.new(0, 0.85, -0.5), palette.FloorBox, Enum.Material.WoodPlanks)
+				for _, x in ipairs({ -4, 4 }) do
+					part(model, "Disco", Vector3.new(0.7, 2.8, 2.8), center + Vector3.new(x, 2.35, -1), color).Shape = Enum.PartType.Cylinder
+				end
+				part(model, "Barra", Vector3.new(10, 0.35, 0.35), center + Vector3.new(0, 2.35, -1), palette.Trim)
+			elseif kind == "Dominadas" then
+				-- Marco con barra fija arriba.
+				for _, x in ipairs({ -3.4, 3.4 }) do
+					part(model, "Soporte", Vector3.new(0.6, 10.5, 0.6), center + Vector3.new(x, 6, -1), palette.Dark)
+				end
+				part(model, "BarraFija", Vector3.new(7.4, 0.35, 0.35), center + Vector3.new(0, 10.6, -1), palette.Trim)
+			elseif kind == "Abdominales" then
+				-- Colchoneta en el piso y un disco para sujetar en el pecho.
+				part(model, "Colchoneta", Vector3.new(3.6, 0.3, 7), center + Vector3.new(0, 0.9, 0), color)
+				local plate = part(model, "DiscoSuelto", Vector3.new(0.4, 1.6, 1.6), center + Vector3.new(2.6, 1, -2.4), palette.Dark)
+				plate.Shape = Enum.PartType.Cylinder
+				plate.CFrame = CFrame.new(plate.Position) * CFrame.Angles(0, 0, math.rad(90))
+			elseif kind == "Llanta" then
+				-- Llanta grande acostada y el mazo apoyado en ella.
+				local tire = part(model, "Llanta", Vector3.new(1.2, 5, 5), center + Vector3.new(0, 1.35, -1.8), palette.Rubber)
+				tire.Shape = Enum.PartType.Cylinder
+				tire.CFrame = CFrame.new(tire.Position) * CFrame.Angles(0, 0, math.rad(90))
+				local handle = part(model, "MazoMango", Vector3.new(0.25, 3.4, 0.25), center + Vector3.new(3.6, 2.3, 1), palette.Metal, Enum.Material.Wood)
+				handle.CFrame = CFrame.new(handle.Position) * CFrame.Angles(0, 0, math.rad(-15))
+				part(model, "MazoCabeza", Vector3.new(1.2, 0.7, 0.7), center + Vector3.new(3.15, 0.95 + 0.35, 1), palette.Dark)
+			elseif kind == "SacoDoble" then
+				-- Saco doble: pelota a la altura de la cara con cuerdas elásticas al techo del marco y al piso.
+				for _, x in ipairs({ -3, 3 }) do
+					part(model, "Soporte", Vector3.new(0.5, 10, 0.5), center + Vector3.new(x, 5.7, -1.4), palette.Dark)
+				end
+				part(model, "Travesano", Vector3.new(6.5, 0.5, 0.5), center + Vector3.new(0, 10.6, -1.4), palette.Dark)
+				part(model, "AnclaArriba", Vector3.new(0.5, 0.3, 0.5), center + Vector3.new(0, 10.25, -1.4), palette.Metal)
+				part(model, "AnclaPiso", Vector3.new(0.8, 0.3, 0.8), center + Vector3.new(0, 0.9, -1.4), palette.Metal)
+				local ball = part(model, "SacoDoble", Vector3.new(1.5, 1.5, 1.5), center + Vector3.new(0, 5.3, -1.4), color)
+				ball.Shape = Enum.PartType.Ball
+				ball.CanCollide = false
+				for _, name in ipairs({ "CuerdaArriba", "CuerdaAbajo" }) do
+					local cord = part(model, name, Vector3.new(0.12, 0.12, 1), ball.Position - origin, palette.Dark)
+					cord.CanCollide = false
+				end
+			elseif kind == "CuerdaEsquive" then
+				-- Cuerda de norte a sur a la altura de la cabeza, entre dos postes.
+				for _, z in ipairs({ -7, 7 }) do
+					part(model, "Poste", Vector3.new(0.6, 6.4, 0.6), center + Vector3.new(0, 3.9, z), palette.Dark)
+				end
+				local rope = part(model, "CuerdaCabeza", Vector3.new(0.18, 0.18, 14), center + Vector3.new(0, 5.6, 0), color)
+				rope.CanCollide = false
+				-- Marcas en el piso a los dos lados de la cuerda (el camino para esquivar).
+				for _, x in ipairs({ -1.6, 1.6 }) do
+					part(model, "Marca", Vector3.new(0.25, 0.05, 13), center + Vector3.new(x, 0.78, 0), palette.Trim)
+				end
+			end
+			-- Candado por rango: letrero chico con el rango que pide (cada cliente lo marca como suyo o no).
+			local required = Config.RequiredRank[kind]
+			if required then
+				model:SetAttribute("RangoRequerido", required)
+				sign(model, "Rango", center + Vector3.new(0, 8.7, -4), "🔒 " .. string.upper(required), palette.Locked, 6, 1.3)
 			end
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.Name, prompt.ActionText, prompt.ObjectText = "Entrenar", "Entrenar", display

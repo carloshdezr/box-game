@@ -63,15 +63,4 @@ return {
 	},
 	-- Ring de la Fase 4 (espacio reservado y marcado).
 	Ring = { X = -85, Z = -72, Size = 28 },
-	-- Estaciones del gym completo que todavía no existen: se ven con candado y el rango que piden.
-	Locked = {
-		{ Name = "Saco doble", Rank = "Semi-pro", Zone = "Box", Row = 14, Cols = { -112, -98 } },
-		{ Name = "Cuerda de esquive", Rank = "Semi-pro", Zone = "Box", Row = 14, Cols = { -72, -58 } },
-		{ Name = "Bicicleta", Rank = "Amateur", Zone = "Cardio", Row = -22, Cols = { -16, 0, 16 } },
-		{ Name = "Peso muerto", Rank = "Semi-pro", Zone = "Fuerza", Row = -78, Cols = { 106, 122 } },
-		{ Name = "Llanta con mazo", Rank = "Semi-pro", Zone = "Fuerza", Row = -50, Cols = { 106, 122 } },
-		{ Name = "Sentadilla", Rank = "Amateur", Zone = "Fuerza", Row = -22, Cols = { 54, 70 } },
-		{ Name = "Dominadas", Rank = "Amateur", Zone = "Fuerza", Row = -22, Cols = { 106, 122 } },
-		{ Name = "Abdominales", Rank = "Semi-pro", Zone = "Fuerza", Row = 6, Cols = { 54, 70 } },
-	},
 }

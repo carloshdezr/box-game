@@ -16,6 +16,8 @@ local Theme = require(ReplicatedStorage.Config.Theme)
 local Combat = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
 local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
+local Training = require(ReplicatedStorage.Config:WaitForChild("Training"))
+local Ranks = require(ReplicatedStorage:WaitForChild("Ranks"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Punch = Remotes:WaitForChild("BoxerPunch")
 local Action = Remotes:WaitForChild("BoxerAction")
@@ -98,6 +100,12 @@ local function impact(controller, name, now)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	local target, point = Shared.FindTarget(character)
 	if not target or not root or not feel then return end
+	-- Saco doble: si está fuera (regresando) o tu rango no alcanza, el golpe no conecta.
+	local away = target:GetAttribute("VueltaEn")
+	local serverNow = workspace:GetServerTimeNow()
+	if away and away > serverNow and serverNow - (target:GetAttribute("GolpeInicio") or 0) > 0.15 then return end
+	local owner = Players:GetPlayerFromCharacter(character)
+	if owner and not Ranks.AtLeast(owner:GetAttribute("Rango"), target:GetAttribute("RangoRequerido")) then return end
 	playAt("Hit", point, feel.Pitch)
 	if name == "Uppercut" or name == "Gancho" then playAt("Heavy", point, feel.Pitch) end
 	burst(point, root.Position - point, feel)
@@ -442,7 +450,8 @@ RunService.PreSimulation:Connect(function(dt)
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
 			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]
 			-- En la caminadora, la animación de correr va al ritmo de la cinta.
-			local modeSpeed = beltPose == "Correr" and math.clamp((character:GetAttribute("CintaVel") or 12) / 12, 0.6, 1.8) or 1
+			local modeSpeed = beltPose == "Correr" and math.clamp((character:GetAttribute("CintaVel") or 12) / 12, 0.6, 1.8)
+				or beltPose == "Pedalear" and (character:GetAttribute("PedaleoVel") or 1) or 1
 			controller.anim.apply(mode, now, punch, now - start, duration, modeSpeed)
 			-- Golpe nuevo: programa el impacto y el silbido.
 			if punch and start ~= controller.lastStart and now - start < (duration or 0) then
@@ -549,12 +558,15 @@ RunService.PreSimulation:Connect(function(dt)
 			TweenService:Create(zoneNotice, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 		end
 	end
-	local apparatus = player:GetAttribute("Aparato")
-	local apparatusModel = apparatus and workspace:FindFirstChild("GymFromRepo") and workspace.GymFromRepo:FindFirstChild(apparatus)
-	local isRope = apparatusModel and apparatusModel:GetAttribute("StationType") == "CuerdaSaltar"
-	hint.Text = player:GetAttribute("Caminadora") and "W: correr · Q / E: velocidad de la cinta · Espacio: bajarte"
-		or (apparatus and isRope and "Clic cuando la cuerda pase por los pies · Q / E: velocidad · Espacio: bajarte")
-		or (apparatus and "Clic: una repetición (espera a que termine) · Q / E: peso · Espacio: bajarte")
+	-- Ayuda de teclas según la estación (Config/Training.lua → Hint).
+	local gymModel = workspace:FindFirstChild("GymFromRepo")
+	local stationId = player:GetAttribute("Aparato") or player:GetAttribute("Caminadora")
+	local stationModel = stationId and gymModel and gymModel:FindFirstChild(stationId)
+	local kind = stationModel and stationModel:GetAttribute("StationType")
+	local apparatusConfig = kind and Training.Apparatus.Stations[kind]
+	hint.Text = (kind == "Caminadora" and Training.Treadmill.Hint)
+		or (kind == "Bicicleta" and Training.Bike.Hint)
+		or (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
 		or (boxing and "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor")
 		or "Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear"
 end)

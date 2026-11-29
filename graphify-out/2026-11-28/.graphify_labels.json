@@ -22,7 +22,7 @@
   "20": "BagService.lua",
   "21": "CombatService.lua",
   "22": "Prueba manual — Fase 3: gym jugable (parte A aprobada; zonas, partes B y C por probar)",
-  "23": "Subir las veintitrés animaciones del boxeador",
+  "23": "Subir las veinticinco animaciones del boxeador",
   "24": "Prueba manual — Fase 2 provisional y KeyframeSequence",
   "25": "Prueba de Fase 1 — cerrada el 2026-11-26",
   "26": "Guía histórica — gym anterior (2026-11-26)",
@@ -32,5 +32,5 @@
   "30": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_gymservice_lua",
   "31": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua",
   "32": "ApparatusService.lua",
-  "33": "ZoneService.lua"
+  "33": "check-training.lua"
 }

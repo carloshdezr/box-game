@@ -1,4 +1,4 @@
-# Subir las veinticinco animaciones del boxeador
+# Subir las cuarenta y cinco animaciones del boxeador
 
 Para **placeId 111090309292395**, universeId 10779249165. No hace falta subir nada para probar en Studio. La persona dueña realiza la publicación de animaciones; la IA no publicó assets ni guardó/publicó el lugar.
 
@@ -6,7 +6,7 @@ Para **placeId 111090309292395**, universeId 10779249165. No hace falta subir na
 
 La fuente está en `src/ReplicatedStorage/BoxerKeyframes.lua`: construye KeyframeSequence reales con jerarquía R15, poses, tiempos, easing y marcadores. `BoxerAnimations.lua` usa Animator/AnimationTrack; ya no escribe Transform de articulaciones en cada frame.
 
-En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:RegisterKeyframeSequence. Esos IDs temporales **solo sirven en Studio**. En juego publicado se necesitan los veinticinco IDs de `Config/Boxer.lua → AnimationIds`; actualmente son 0. No publicar el juego con esos ceros.
+En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:RegisterKeyframeSequence. Esos IDs temporales **solo sirven en Studio**. En juego publicado se necesitan los cuarenta y cinco IDs de `Config/Boxer.lua → AnimationIds`; actualmente son 0. No publicar el juego con esos ceros.
 
 | Nombre sugerido | Clave de Config | Duración | Loop | Prioridad | Contenido |
 |---|---|---:|---|---|---|
@@ -31,6 +31,26 @@ En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:Reg
 | Box_CuerdaPose | CuerdaPose | 1.60 s | Sí | Movement | De pie con las manijas de la cuerda (Fase 3C) |
 | Box_Salto | Salto | 0.32 s | No | Action | Salto de cuerda (Fase 3C) |
 | Box_TropiezoCuerda | TropiezoCuerda | 1.00 s | No | Action | Se enreda con la cuerda (Fase 3C) |
+| Box_SentadillaPose | SentadillaPose | 1.60 s | Sí | Movement | De pie con la barra en los hombros (2ª tanda) |
+| Box_Sentadilla | Sentadilla | 1.00 s | No | Action | Sentadilla hasta los muslos horizontales (2ª tanda) |
+| Box_SentadillaFallo | SentadillaFallo | 1.30 s | No | Action | Se atora abajo y tiembla (2ª tanda) |
+| Box_PesoMuertoPose | PesoMuertoPose | 1.60 s | Sí | Movement | De pie con la barra en los muslos (2ª tanda) |
+| Box_PesoMuerto | PesoMuerto | 1.00 s | No | Action | Baja la barra al piso con la espalda recta y sube (2ª tanda) |
+| Box_PesoMuertoFallo | PesoMuertoFallo | 1.30 s | No | Action | No logra levantar la barra (2ª tanda) |
+| Box_DominadasPose | DominadasPose | 1.60 s | Sí | Movement | Colgado de la barra con los brazos estirados (2ª tanda) |
+| Box_Dominada | Dominada | 1.00 s | No | Action | Sube la barbilla a la barra (2ª tanda) |
+| Box_DominadaFallo | DominadaFallo | 1.20 s | No | Action | Se queda a medio camino y baja (2ª tanda) |
+| Box_AbdominalesPose | AbdominalesPose | 1.60 s | Sí | Movement | Acostado, rodillas dobladas, brazos cruzados (2ª tanda) |
+| Box_Abdominal | Abdominal | 1.00 s | No | Action | Encogimiento (2ª tanda) |
+| Box_AbdominalFallo | AbdominalFallo | 1.00 s | No | Action | Encogimiento a medias que tiembla (2ª tanda) |
+| Box_LlantaPose | LlantaPose | 1.60 s | Sí | Movement | De pie con el mazo en las manos (2ª tanda) |
+| Box_Mazazo | Mazazo | 1.00 s | No | Action | Sube el mazo y lo baja contra la llanta (2ª tanda) |
+| Box_MazazoFallo | MazazoFallo | 1.20 s | No | Action | Sube el mazo y pierde el equilibrio (2ª tanda) |
+| Box_PeraPose | PeraPose | 1.20 s | Sí | Movement | Guantes arriba frente a la pera (2ª tanda) |
+| Box_PeraIzq | PeraIzq | 0.26 s | No | Action | Golpe circular corto con la izquierda (2ª tanda) |
+| Box_PeraDer | PeraDer | 0.26 s | No | Action | Golpe circular corto con la derecha (2ª tanda) |
+| Box_BiciPose | BiciPose | 1.60 s | Sí | Movement | Sentado en la bicicleta, manos en el manubrio (2ª tanda) |
+| Box_Pedalear | Pedalear | 0.80 s | Sí | Movement | Pedaleo (2ª tanda) |
 | Box_EsquiveIzq | EsquiveIzq | 0.30 s | No | Action2 | «Slip» a la izquierda con guantes en guardia (Fase 3) |
 | Box_EsquiveDer | EsquiveDer | 0.30 s | No | Action2 | «Slip» a la derecha con guantes en guardia (Fase 3) |
 | Box_EsquiveAtras | EsquiveAtras | 0.30 s | No | Action2 | «Pull back»: torso y cabeza atrás (Fase 3) |
@@ -45,7 +65,7 @@ Los golpes incluyen marcadores Anticipacion, Impacto y Guardia. Desde la Fase 3 
 3. Abre el menú **⋯** del editor y carga una de las animaciones guardadas del rig (Guardia, Jab, etc.). Comprueba que aparecen los keyframes. Si el editor no reconoce AnimSaves en tu versión de Studio, detente y pide a la IA adaptar el enlace; no recrees la animación a mano ni subas una vacía.
 4. Reproduce y revisa el movimiento. Conserva Loop y prioridad de la tabla. El dueño debe aprobar el aspecto antes de dar la fase por cerrada.
 5. En **⋯ → Publish to Roblox**, usa el nombre sugerido. En **Creator** elige al propietario de la experiencia; si la experiencia es de un grupo, elige ese grupo. Publica la animación y copia su asset ID.
-6. Repite para las veinticinco y pásame los IDs con sus nombres. La IA los escribe en `Config/Boxer.lua`, sincroniza con Rojo y comprueba la carga. No necesitas editar archivos ni ejecutar comandos.
+6. Repite para las cuarenta y cinco y pásame los IDs con sus nombres. La IA los escribe en `Config/Boxer.lua`, sincroniza con Rojo y comprueba la carga. No necesitas editar archivos ni ejecutar comandos.
 7. Retira el rig de exportación de Workspace al terminar. La carpeta de ServerStorage es material de edición generado, no contenido del juego. La IA también puede limpiar/regenerar esos objetos.
 
 Subir una animación no publica el lugar. No cambies el propietario ni permisos del juego para este paso. Las secuencias deben estar disponibles para esta experiencia bajo su propietario/permisos de Roblox.

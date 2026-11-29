@@ -193,6 +193,23 @@ function Service.SetStat(player, name, value)
 	return true
 end
 
+-- Cambia el rango (por ahora solo lo usa StudioDebug para probar los candados; en la Fase 5 lo usarán
+-- las peleas). Si bajas de rango, los stats se recortan al tope del nuevo rango para que el guardado
+-- siga siendo válido.
+function Service.SetRank(player, rank)
+	local session = sessions[player]
+	if not session or not session.loaded or session.finishing or closing
+		or player:GetAttribute("EstadoDatos") ~= "Listo" or not Stats.RankCaps[rank] then
+		return false
+	end
+	session.data.Rango = rank
+	for _, name in ipairs(Stats.Names) do
+		session.data[name] = math.min(session.data[name], Stats.RankCaps[rank])
+	end
+	publish(player, session.data)
+	return true
+end
+
 function Service.Start()
 	if started then return end
 	started = true

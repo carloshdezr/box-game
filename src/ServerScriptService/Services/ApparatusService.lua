@@ -1,4 +1,5 @@
--- Aparatos de "repetición con ritmo" (Fase 3C): press de banca, mancuernas y cuerda para saltar.
+-- Aparatos de "repetición con ritmo" (Fase 3C): press de banca, mancuernas, sentadilla, dominadas,
+-- peso muerto, abdominales, llanta con mazo, cuerda para saltar y pera de velocidad (izquierda/derecha).
 -- Te subes con F, clic = una repetición (o un salto), Q/E = peso o velocidad, Espacio = bajarte.
 -- El servidor ancla al personaje, decide el ritmo, si la repetición sale bien y lo que se gana.
 local Players = game:GetService("Players")
@@ -7,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Training = require(ReplicatedStorage.Config.Training)
 local Stats = require(ReplicatedStorage.Config.Stats)
 local Theme = require(ReplicatedStorage.Config.Theme)
+local Ranks = require(ReplicatedStorage.Ranks)
 local Remotes = ReplicatedStorage.Remotes
 local Config = Training.Apparatus
 local Apparatus = {}
@@ -17,10 +19,11 @@ local function notify(player, message)
 	if player.Parent == Players then Remotes.TrainingState:FireClient(player, "Notice", message) end
 end
 
+-- Peso máximo que aguantas según tu stat (Fuerza en casi todos; Defensa en abdominales).
 local function maxLevel(definition, player)
 	if definition.Type ~= "Rep" then return definition.MaxLevel end
-	local fuerza = player:GetAttribute("Fuerza") or 1
-	return math.clamp(definition.MaxLevelBase + math.floor(fuerza / definition.FuerzaPerLevel), definition.MinLevel, definition.MaxLevel)
+	local stat = player:GetAttribute(definition.LimitStat or "Fuerza") or 1
+	return math.clamp(definition.MaxLevelBase + math.floor(stat / definition.PerLevel), definition.MinLevel, definition.MaxLevel)
 end
 
 local function period(definition, level)
@@ -37,10 +40,12 @@ local function updateSign(machine, player)
 	end
 	if definition.Type == "Rep" then
 		local limit = maxLevel(definition, player)
-		machine.sign.Text = string.format("%s %d · %d kg\nTu máximo: %d", definition.SignTitle, level, level * definition.KgPerLevel, limit)
+		local weight = definition.KgPerLevel and string.format(" · %d kg", level * definition.KgPerLevel) or ""
+		machine.sign.Text = string.format("%s %d%s\nTu máximo: %d", definition.SignTitle, level, weight, limit)
 		machine.sign.TextColor3 = level > limit and Theme.Warning or Theme.Success
 	else
-		machine.sign.Text = string.format("%s %d\n%.2f s por vuelta", definition.SignTitle, level, period(definition, level))
+		machine.sign.Text = string.format("%s %d\n%.2f s %s", definition.SignTitle, level, period(definition, level),
+			definition.Alternate and "por golpe" or "por vuelta")
 		machine.sign.TextColor3 = level >= 4 and Theme.Accent or Theme.Success
 	end
 end
@@ -51,20 +56,41 @@ local function play(character, name, duration)
 	character:SetAttribute("AparatoAnimInicio", workspace:GetServerTimeNow())
 end
 
--- Dónde se coloca el personaje: acostado en el banco o de pie en el centro del tapete.
+-- Ritmo del aparato (cuerda o pera): en el personaje (para dibujar la cuerda) y en el modelo (pera).
+local function publishRhythm(machine, character, start)
+	local p = period(machine.definition, machine.level)
+	character:SetAttribute("CuerdaInicio", start)
+	character:SetAttribute("CuerdaPeriodo", p)
+	machine.station.Model:SetAttribute("RitmoInicio", start)
+	machine.station.Model:SetAttribute("RitmoPeriodo", p)
+end
+
+-- Dónde se coloca el personaje: acostado en el banco o en la colchoneta, colgado de la barra o de pie.
 local function placeCFrame(machine, character)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character.HumanoidRootPart
 	local model = machine.station.Model
-	if machine.definition.Lying then
-		local bench = model:FindFirstChild("Banco")
-		local position = bench.Position + Vector3.new(0, bench.Size.Y / 2 + root.Size.Z / 2 + 0.35, 0.6)
-		-- Boca arriba, con la cabeza hacia la barra (frente del aparato).
+	local place = machine.definition.Place
+	if place == "Bench" or place == "Floor" then
+		local support = model:FindFirstChild(place == "Bench" and "Banco" or "Colchoneta")
+		local lift = place == "Bench" and 0.35 or 0.15
+		local position = support.Position + Vector3.new(0, support.Size.Y / 2 + root.Size.Z / 2 + lift, 0.6)
+		-- Boca arriba, con la cabeza hacia el frente del aparato (norte).
 		return CFrame.lookAt(position, position + Vector3.yAxis, -Vector3.zAxis)
+	end
+	if place == "Hang" then
+		-- Colgado: los brazos estirados hacia arriba llegan a la barra.
+		local bar = model:FindFirstChild("BarraFija")
+		local upper, lower, hand = character:FindFirstChild("LeftUpperArm"), character:FindFirstChild("LeftLowerArm"), character:FindFirstChild("LeftHand")
+		local reach = (upper and lower and hand) and (upper.Size.Y + lower.Size.Y + hand.Size.Y * 0.6) or 2.6
+		local shoulder = upper and (upper.Position.Y + upper.Size.Y / 2 - root.Position.Y) or 1.1
+		local position = Vector3.new(bar.Position.X, bar.Position.Y - reach - shoulder, bar.Position.Z + 0.2)
+		return CFrame.lookAt(position, position - Vector3.zAxis)
 	end
 	local mat = model:FindFirstChild("Tapete")
 	local floor = mat.Position.Y + mat.Size.Y / 2
-	local position = Vector3.new(mat.Position.X, floor + humanoid.HipHeight + root.Size.Y / 2, mat.Position.Z + 1)
+	local offset = machine.definition.StandOffset or 1
+	local position = Vector3.new(mat.Position.X, floor + humanoid.HipHeight + root.Size.Y / 2, mat.Position.Z + offset)
 	return CFrame.lookAt(position, position - Vector3.zAxis)
 end
 
@@ -79,8 +105,8 @@ local function standUpCFrame(machine, character)
 end
 
 local function setRackVisible(machine, visible)
-	-- La barra del rack desaparece mientras la tienes en las manos.
-	for _, name in ipairs({ "Barra", "Disco" }) do
+	-- La barra del rack (o el mazo) desaparece mientras la tienes en las manos.
+	for _, name in ipairs(machine.definition.HideParts or {}) do
 		for _, item in ipairs(machine.station.Model:GetChildren()) do
 			if item.Name == name and item:IsA("BasePart") then item.Transparency = visible and 0 or 1 end
 		end
@@ -94,10 +120,12 @@ local function finish(player, message)
 	local machine, character = session.machine, session.character
 	machine.owner, machine.level = nil, nil
 	updateSign(machine, player)
-	if machine.definition.Lying then setRackVisible(machine, true) end
+	setRackVisible(machine, true)
 	local model = machine.station.Model
 	model:SetAttribute("Occupied", false)
 	model:SetAttribute("OccupiedBy", nil)
+	model:SetAttribute("RitmoInicio", nil)
+	model:SetAttribute("RitmoPeriodo", nil)
 	machine.station.Label.Text = (Training.DisplayNames[machine.station.Kind] or machine.station.Kind) .. "\nLIBRE"
 	if machine.station.Prompt then machine.station.Prompt.Enabled = true end
 	player:SetAttribute("TrainingStation", nil)
@@ -165,6 +193,9 @@ function Apparatus.Begin(player, stationId)
 	if player:GetAttribute("TrainingStation") then notify(player, Config.Messages.Busy) return false end
 	if character:GetAttribute("Agotado") then notify(player, Config.Messages.Tired) return false end
 	if (root.Position - machine.station.Host.Position).Magnitude > Training.PromptDistance + 2 then return false end
+	-- Candado por rango.
+	local required = Ranks.Required(machine.station.Kind)
+	if not Ranks.AtLeast(player:GetAttribute("Rango"), required) then notify(player, Ranks.LockMessage(required)) return false end
 	local definition = machine.definition
 	local now = workspace:GetServerTimeNow()
 	machine.owner = player
@@ -182,15 +213,22 @@ function Apparatus.Begin(player, stationId)
 	character:PivotTo(placeCFrame(machine, character))
 	character:SetAttribute("PoseAparato", definition.Pose)
 	character:SetAttribute("PropAparato", definition.Prop)
-	if definition.Lying then setRackVisible(machine, false) end
+	setRackVisible(machine, false)
 	if definition.Type == "Rhythm" then
 		sessions[player].ropeStart = now + definition.LeadIn
-		character:SetAttribute("CuerdaInicio", sessions[player].ropeStart)
-		character:SetAttribute("CuerdaPeriodo", period(definition, machine.level))
+		publishRhythm(machine, character, sessions[player].ropeStart)
 		character:SetAttribute("AparatoRacha", 0)
 	end
 	updateSign(machine, player)
 	return true
+end
+
+local function softMiss(player, session, cost)
+	-- Pera: fallar solo corta la racha (la pera sigue rebotando al mismo ritmo).
+	if session.streak > 0 then notify(player, Config.Messages.LostRhythm) end
+	session.streak, session.lastHand = 0, nil
+	session.character:SetAttribute("AparatoRacha", 0)
+	if cost then spendOrStop(player, cost) end
 end
 
 local function trip(player, session, now)
@@ -201,14 +239,15 @@ local function trip(player, session, now)
 	-- La cuerda vuelve a girar tras un momento; las vueltas se cuentan desde ahí.
 	session.ropeStart = now + definition.LeadIn
 	session.usedIndex = 0
-	character:SetAttribute("CuerdaInicio", session.ropeStart)
+	publishRhythm(session.machine, character, session.ropeStart)
 	notify(player, Config.Messages.Tripped)
 	spendOrStop(player, definition.BadCost)
 end
 
--- Clic: una repetición (Rep) o un salto (Rhythm). En la cuerda, el cliente manda la hora de servidor
--- en que dio clic; se acepta solo si es de hace menos de LatencySeconds.
-function Apparatus.Action(player, clickTime)
+-- Clic: una repetición (Rep), un salto o un golpe a la pera (Rhythm). En los de ritmo, el cliente manda la
+-- hora de servidor en que dio clic; se acepta solo si es de hace menos de LatencySeconds. En la pera
+-- también manda la mano ("Izq" o "Der"), que debe alternar.
+function Apparatus.Action(player, clickTime, hand)
 	local session = sessions[player]
 	if not session then return false end
 	local machine, character = session.machine, session.character
@@ -239,23 +278,34 @@ function Apparatus.Action(player, clickTime)
 		reward(player, definition.Stats, level, tired)
 		return true
 	end
-	-- Cuerda para saltar
+	-- Cuerda para saltar y pera
+	if definition.Alternate and hand ~= "Izq" and hand ~= "Der" then return false end
 	if type(clickTime) ~= "number" or clickTime ~= clickTime then clickTime = now end
 	clickTime = math.clamp(clickTime, now - definition.LatencySeconds, now)
 	if now < session.ropeStart or now < session.busyUntil then return false end
 	local p = period(definition, level)
 	local index = math.floor((clickTime - session.ropeStart) / p + 0.5)
 	local bottom = session.ropeStart + index * p
-	if index >= 1 and index > session.usedIndex and math.abs(clickTime - bottom) <= definition.Window then
+	local rightHand = not definition.Alternate or hand ~= session.lastHand
+	if index >= 1 and index > session.usedIndex and math.abs(clickTime - bottom) <= definition.Window and rightHand then
 		session.usedIndex = index
 		session.streak += 1
+		session.lastHand = hand
 		session.busyUntil = now + definition.JumpSeconds * 0.6
 		character:SetAttribute("AparatoRacha", session.streak)
-		play(character, definition.Rep, definition.JumpSeconds)
+		play(character, definition.Hits and definition.Hits[hand] or definition.Rep, definition.JumpSeconds)
 		if spendOrStop(player, definition.EnergyPerLevel * level) then return false end
 		local bonus = 1 + math.min(session.streak, definition.StreakBonusMax) * definition.StreakBonus
 		reward(player, definition.Stats, level * bonus, tired)
 		return true
+	end
+	if definition.SoftMiss then
+		-- Golpe fuera de ritmo o con la misma mano: sale el golpe, pero sin ganancia y sin racha.
+		if index >= 1 and math.abs(clickTime - bottom) <= p / 2 then session.usedIndex = math.max(index, session.usedIndex) end
+		session.busyUntil = now + definition.JumpSeconds * 0.6
+		play(character, definition.Hits[hand], definition.JumpSeconds)
+		softMiss(player, session, definition.BadCost)
+		return false
 	end
 	trip(player, session, now)
 	return false
@@ -279,8 +329,8 @@ function Apparatus.ChangeLevel(player, delta)
 			session.ropeStart = now - phase * newPeriod
 			session.usedIndex = math.floor(phase + 0.5)
 		end
-		session.character:SetAttribute("CuerdaInicio", session.ropeStart)
-		session.character:SetAttribute("CuerdaPeriodo", newPeriod)
+		machine.level = level
+		publishRhythm(machine, session.character, session.ropeStart)
 	end
 	machine.level = level
 	updateSign(machine, player)
@@ -330,8 +380,8 @@ function Apparatus.Start(dataService, combatService, stations)
 			station.Prompt.Triggered:Connect(function(player) Apparatus.Begin(player, id) end)
 		end
 	end
-	Remotes.ApparatusInput.OnServerEvent:Connect(function(player, action, value)
-		if action == "Action" then Apparatus.Action(player, value)
+	Remotes.ApparatusInput.OnServerEvent:Connect(function(player, action, value, hand)
+		if action == "Action" then Apparatus.Action(player, value, hand)
 		elseif action == "Level" then Apparatus.ChangeLevel(player, value)
 		elseif action == "Leave" then Apparatus.Leave(player) end
 	end)
@@ -352,7 +402,12 @@ function Apparatus.Start(dataService, combatService, stations)
 				local p = period(definition, session.machine.level)
 				local missed = session.usedIndex + 1
 				if now > session.ropeStart + missed * p + definition.Window + definition.LatencySeconds then
-					trip(player, session, now)
+					if definition.SoftMiss then
+						session.usedIndex = missed
+						if session.streak > 0 then softMiss(player, session) end
+					else
+						trip(player, session, now)
+					end
 				end
 			end
 		end

@@ -48,6 +48,42 @@ local rope = with(standing, { LeftKnee = {-6}, RightKnee = {-6}, LeftHip = {3,0,
  LeftShoulder = {10,0,-28}, RightShoulder = {10,0,28}, LeftElbow = {50}, RightElbow = {50} })
 local benchUp = { LeftShoulder = {90,0,-10}, RightShoulder = {90,0,10}, LeftElbow = {0}, RightElbow = {0} }
 local curlUp = { LeftShoulder = {12,0,-12}, RightShoulder = {12,0,12}, LeftElbow = {140}, RightElbow = {140} }
+-- Segunda tanda de estaciones (2026-11-28).
+-- Sentadilla: barra delante de los hombros, bajar hasta los muslos horizontales.
+local squat = with(standing, { LeftShoulder = {70,0,-55}, RightShoulder = {70,0,55}, LeftElbow = {115}, RightElbow = {115},
+ LeftHip = {0,0,-8}, RightHip = {0,0,8}, LeftKnee = {-4}, RightKnee = {-4} })
+local squatDown = { LeftHip = {82,0,-10}, RightHip = {82,0,10}, LeftKnee = {-98}, RightKnee = {-98},
+ LeftAnkle = {18}, RightAnkle = {18}, Waist = {-24} }
+local squatStuck = { LeftHip = {62,0,-10}, RightHip = {62,0,10}, LeftKnee = {-72}, RightKnee = {-72},
+ LeftAnkle = {14}, RightAnkle = {14}, Waist = {-28}, Neck = {-8} }
+-- Peso muerto: de pie con la barra en los muslos; baja con la espalda recta hasta el piso.
+local deadlift = with(standing, { LeftShoulder = {0,0,-10}, RightShoulder = {0,0,10}, LeftElbow = {0}, RightElbow = {0} })
+local deadDown = { Waist = {-52}, Neck = {32}, LeftHip = {46,0,-8}, RightHip = {46,0,8}, LeftKnee = {-52}, RightKnee = {-52},
+ LeftAnkle = {12}, RightAnkle = {12}, LeftShoulder = {62,0,-10}, RightShoulder = {62,0,10} }
+local deadStuck = with(deadDown, { Waist = {-44}, Neck = {38}, LeftShoulder = {54,0,-10}, RightShoulder = {54,0,10} })
+-- Dominadas: colgado con los brazos estirados; sube hasta la barbilla en la barra.
+local hang = with(standing, { Root = {0,0,0}, LeftShoulder = {175,0,-12}, RightShoulder = {175,0,12}, LeftElbow = {0}, RightElbow = {0},
+ LeftHip = {10,0,-3}, RightHip = {10,0,3}, LeftKnee = {-25}, RightKnee = {-25}, LeftAnkle = {10}, RightAnkle = {10} })
+local pullUp = { LeftShoulder = {95,0,-35}, RightShoulder = {95,0,35}, LeftElbow = {140}, RightElbow = {140}, Neck = {-8},
+ LeftHip = {25,0,-3}, RightHip = {25,0,3}, LeftKnee = {-40}, RightKnee = {-40} }
+local pullHalf = { LeftShoulder = {135,0,-25}, RightShoulder = {135,0,25}, LeftElbow = {75}, RightElbow = {75}, Neck = {-6},
+ LeftKnee = {-35}, RightKnee = {-35} }
+-- Abdominales: acostado en la colchoneta, rodillas dobladas y brazos cruzados en el pecho.
+local abs = with(lying, { LeftHip = {50,0,-4}, RightHip = {50,0,4}, LeftKnee = {-100}, RightKnee = {-100},
+ LeftAnkle = {20}, RightAnkle = {20}, LeftShoulder = {35,0,35}, RightShoulder = {35,0,-35}, LeftElbow = {120}, RightElbow = {120} })
+-- Llanta con mazo: el mazo con las dos manos; arriba de la cabeza y abajo contra la llanta.
+local tire = with(standing, { LeftShoulder = {35,0,25}, RightShoulder = {35,0,-25}, LeftElbow = {35}, RightElbow = {35},
+ Waist = {-6}, LeftHip = {-4,0,-10}, RightHip = {4,0,10}, LeftKnee = {-14}, RightKnee = {-14} })
+local windUp = { LeftShoulder = {165,0,10}, RightShoulder = {165,0,-10}, LeftElbow = {40}, RightElbow = {40}, Waist = {14}, Neck = {-6} }
+local strike = { LeftShoulder = {62,0,20}, RightShoulder = {62,0,-20}, LeftElbow = {5}, RightElbow = {5}, Waist = {-30}, Neck = {18},
+ LeftKnee = {-24}, RightKnee = {-24}, LeftHip = {24,0,-10}, RightHip = {24,0,10} }
+-- Pera de velocidad: guantes arriba frente a la cara; cada golpe es un círculo corto hacia la pera.
+local speedBag = with(guard, { Root = {0,0,0}, Waist = {-4,0,0}, Neck = {0,0,0}, LeftShoulder = {55,-6,-18}, RightShoulder = {55,6,18},
+ LeftElbow = {125}, RightElbow = {125} })
+-- Bicicleta: sentado, inclinado al manubrio.
+local bike = { Root = {0,0,0}, Waist = {-28,0,0}, Neck = {22,0,0}, LeftShoulder = {62,0,-10}, RightShoulder = {62,0,10},
+ LeftElbow = {25}, RightElbow = {25}, LeftHip = {85,0,-4}, RightHip = {85,0,4}, LeftKnee = {-85}, RightKnee = {-85},
+ LeftAnkle = {10}, RightAnkle = {10} }
 -- Brazos de la guardia y relajados (para subir/bajar los guantes).
 local upperBody={Waist=true,Neck=true,LeftShoulder=true,RightShoulder=true,LeftElbow=true,RightElbow=true}
 local guardArms={Waist=guard.Waist,Neck=guard.Neck,LeftShoulder=guard.LeftShoulder,RightShoulder=guard.RightShoulder,
@@ -212,8 +248,40 @@ local clips={
   LeftShoulder={22,0,-8},RightShoulder={22,0,8},LeftElbow={20},RightElbow={20},
   LeftHip={18,0,-5},RightHip={18,0,5},LeftKnee={-28},RightKnee={-28},LeftAnkle={10},RightAnkle={10},
  },frames={{0,{},-0.14},{0.45,{Waist={-35},Neck={18},LeftElbow={24},RightElbow={24}},-0.19},{1,{},-0.14}}},
+ -- Segunda tanda de estaciones: pose en bucle, repetición y esfuerzo fallido de cada una.
+ SentadillaPose={loop=true,base=squat,frames={{0,{},0},{0.5,{LeftKnee={-8},RightKnee={-8}},-0.04},{1,{},0}}},
+ Sentadilla={base=squat,frames={{0,{},0},{0.45,squatDown,-1.25,"Abajo"},{0.58,squatDown,-1.25},{1,{},0}}},
+ SentadillaFallo={base=squat,frames={{0,{},0},{0.3,squatDown,-1.25},{0.45,squatStuck,-0.9},{0.58,squatDown,-1.15},
+  {0.72,squatStuck,-0.9},{1,{},0}}},
+ PesoMuertoPose={loop=true,base=deadlift,frames={{0,{},0},{0.5,{Waist={-5}},-0.02},{1,{},0}}},
+ PesoMuerto={base=deadlift,frames={{0,{},0},{0.42,deadDown,-0.7,"Abajo"},{0.55,deadDown,-0.7},{1,{},0}}},
+ PesoMuertoFallo={base=deadlift,frames={{0,{},0},{0.3,deadDown,-0.7},{0.45,deadStuck,-0.62},{0.6,deadDown,-0.7},
+  {0.75,deadStuck,-0.62},{1,{},0}}},
+ DominadasPose={loop=true,base=hang,frames={{0,{},0},{0.5,{LeftKnee={-30},RightKnee={-30}},0.02},{1,{},0}}},
+ Dominada={base=hang,frames={{0,{},0},{0.45,pullUp,1.5,"Arriba"},{0.58,pullUp,1.5},{1,{},0}}},
+ DominadaFallo={base=hang,frames={{0,{},0},{0.35,pullHalf,0.7},{0.5,with(pullHalf,{LeftElbow={62},RightElbow={68}}),0.58},
+  {0.65,pullHalf,0.7},{1,{},0}}},
+ AbdominalesPose={loop=true,base=abs,frames={{0,{},0},{0.5,{Waist={-3}},0},{1,{},0}}},
+ Abdominal={base=abs,frames={{0,{},0},{0.45,{Waist={-48},Neck={-15}},0,"Arriba"},{0.58,{Waist={-48},Neck={-15}},0},{1,{},0}}},
+ AbdominalFallo={base=abs,frames={{0,{},0},{0.3,{Waist={-26},Neck={-10}},0},{0.45,{Waist={-20},Neck={-8}},0},
+  {0.6,{Waist={-27},Neck={-10}},0},{0.8,{Waist={-4}},0},{1,{},0}}},
+ LlantaPose={loop=true,base=tire,frames={{0,{},0},{0.5,{Waist={-8}},-0.02},{1,{},0}}},
+ Mazazo={base=tire,frames={{0,{},0},{0.38,windUp,0.05,"Arriba"},{0.56,strike,-0.35,"Impacto","Linear"},{0.7,strike,-0.3},{1,{},0}}},
+ MazazoFallo={base=tire,frames={{0,{},0},{0.4,windUp,0.05},{0.6,{LeftShoulder={125,0,10},RightShoulder={125,0,-10},LeftElbow={50},RightElbow={50},
+  Waist={20},Neck={-12},LeftKnee={-24},RightKnee={-8}},-0.1},{0.8,{Waist={6},LeftKnee={-20}},-0.05},{1,{},0}}},
+ PeraPose={loop=true,base=speedBag,frames={{0,{},0},{0.5,{LeftKnee={-16},RightKnee={-16}},-0.05},{1,{},0}}},
+ PeraIzq={base=speedBag,frames={{0,{},0},{0.45,{LeftShoulder={102,-4,-10},LeftElbow={55},Waist={-4,-8}},0,"Impacto","Linear"},{1,{},0}}},
+ PeraDer={base=speedBag,frames={{0,{},0},{0.45,{RightShoulder={102,4,10},RightElbow={55},Waist={-4,8}},0,"Impacto","Linear"},{1,{},0}}},
+ BiciPose={loop=true,base=bike,frames={{0,{},0},{0.5,{Waist={-30}},0},{1,{},0}}},
+ Pedalear={loop=true,base=bike,frames={
+  {0,{LeftHip={105,0,-4},LeftKnee={-118},RightHip={60,0,4},RightKnee={-45}},0},
+  {0.25,{LeftHip={88,0,-4},LeftKnee={-72},RightHip={82,0,4},RightKnee={-100}},0.02},
+  {0.5,{LeftHip={60,0,-4},LeftKnee={-45},RightHip={105,0,4},RightKnee={-118}},0},
+  {0.75,{LeftHip={82,0,-4},LeftKnee={-100},RightHip={88,0,4},RightKnee={-72}},0.02},
+  {1,{LeftHip={105,0,-4},LeftKnee={-118},RightHip={60,0,4},RightKnee={-45}},0},
+ }},
 }
-Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end
