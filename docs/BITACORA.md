@@ -1,5 +1,35 @@
 # Bitácora
 
+## 2026-11-29 03:00 · [claude] · Guardia, esquives laterales, golpes recibidos y KO de Mixamo; combo con manos alternadas
+- Qué hice:
+  - **Archivos:** copié a `docs/referencias/mixamo/` las 8 animaciones nuevas de Mixamo (Adobe): guardia_idle, gancho_atras, uppercut_atras, esquive_izquierda, esquive_derecha (pasos laterales), golpe_recibido_fuerte, golpe_recibido_ligero y noqueado_espalda.
+  - **Conversión:** las convertí con tools/mixamo y las 8 salieron bien.
+    - La guardia cierra el ciclo perfecto (primer y último cuadro iguales).
+    - Los pasos laterales mueven la cadera 0.4 studs a la izquierda y 0.5 a la derecha.
+    - El KO cae entre 1.0 y 2.2 s y queda tendido.
+  - **Opción nueva del convertidor `--guardia`:** el principio y el final de cada animación se mezclan con la postura de la guardia de Mixamo (5 cuadros los golpes, 3–4 los esquives y reacciones), así todas arrancan y terminan igual.
+    - `--sin-retorno` para el KO: la cadera no vuelve y el final no se mezcla.
+  - **Guardia:** la de Mixamo reemplaza a la hecha a mano (`CapturedClips.Guardia`, 2.2 s en bucle).
+  - **Combo con manos alternadas:** jab (izq.) → recto (der.) → gancho (izq.) → uppercut (der.).
+    - El gancho y el uppercut de derecha se ven más fuertes (gira todo el cuerpo).
+    - Elegí la combinación clásica 1-2-3-6. El gancho de derecha queda guardado como `GanchoDer` para cambiarlo en Config/Boxer.lua.
+  - **Esquives:** Espacio + A = paso lateral a la izquierda; Espacio + D = paso a la derecha (0.45 s).
+  - **Golpes recibidos:** con un golpe limpio el cuerpo reacciona. `GolpeFuerte` si es el contragolpe justo después de que el otro esquivó (CombatService marca `GolpeRecibidoFuerte`); si no, `GolpeLigero`. Funciona igual con el NPC y con el saco doble.
+  - **KO:** la caída de Mixamo se reproduce una vez y se queda en el último cuadro (`HoldLast`).
+  - **Studio:** actualicé las 14 copias para verlas en el Editor de animación (`BoxeadorAnimacion` → AnimSaves).
+- Archivos tocados: docs/referencias/mixamo/*.fbx (8 nuevos), tools/mixamo/convertir_r15.py, src/ReplicatedStorage/CapturedAnimations/*.lua (14), BoxerKeyframes, BoxerAnimations, Config/{Boxer,Combat}.lua, Services/{CombatService,FightService}, Boxer.client; docs/{BITACORA,ESTADO,DECISIONES,SUBIR_ANIMACIONES}.md; graphify-out.
+- Cómo probarlo: en el ring, «Pelear contra NPC»: combo de 4 clics, Espacio con A, D, S o W, y dejar que te pegue. Revisión de la IA:
+  - Poses capturadas de guardia, pasos laterales, golpes recibidos, KO y las dos manos de gancho y uppercut.
+  - Contra el NPC: 8 golpes recibidos «Limpio» (reacción ligera) y el contragolpe tras esquivar «Limpio+fuerte».
+  - KO del jugador: la caída llega al final y se queda quieta (velocidad 0) durante el conteo.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente:
+  - Los pasos laterales son sutiles a la vista (el desplazamiento real lo da el esquive, de unos 4 studs).
+  - No hay bloqueo de boxeo en Mixamo: sigue el hecho a mano.
+  - No se probó con mouse y teclado reales.
+  - Son cincuenta animaciones que subir.
+- Siguiente paso recomendado: Carlos pelea contra el NPC y dice qué se siente raro.
+
 ## 2026-11-29 01:45 · [claude] · Animaciones de Mixamo convertidas a R15: combo y esquives
 - Qué hice:
   - **Archivos:** copié a `docs/referencias/mixamo/` las seis animaciones que bajó Carlos de **Mixamo (Adobe)**, en FBX sin skin a 30 fps: jab_adelante, recto_atras, gancho_adelante, uppercut_adelante, esquive_1 y esquive_2.

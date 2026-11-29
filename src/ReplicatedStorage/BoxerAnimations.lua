@@ -39,7 +39,7 @@ function Animations.Bind(character)
   if animation then
    local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
    if ok then
-    track.Looped=not Config.OneShot[name]
+    track.Looped=not Config.OneShot[name] and not (Config.HoldLast and Config.HoldLast[name])
     track.Priority=Sequences.Priority(name)
     tracks[name]=track
    else warn("BoxerAnimations",name,track) end
@@ -56,11 +56,14 @@ function Animations.Bind(character)
    if nextMode=="KO" then fade=0.45 end
    if tracks[mode] then tracks[mode]:Stop(fade) end
    mode=nextMode
-   if tracks[mode] then tracks[mode]:Play(fade) end
+   if tracks[mode] then tracks[mode]:Play(fade,1,1) end
   end
   -- Velocidad de la pose en bucle (por ejemplo, correr más rápido en la caminadora).
   local track=tracks[mode]
-  if track and track.IsPlaying and math.abs(track.Speed-(modeSpeed or 1))>0.02 then track:AdjustSpeed(modeSpeed or 1) end
+  if track and track.IsPlaying and Config.HoldLast and Config.HoldLast[mode] then
+   -- Se queda en el último cuadro (por ejemplo, tendido tras el KO).
+   if track.Speed>0 and track.TimePosition>=track.Length-0.06 then track:AdjustSpeed(0) end
+  elseif track and track.IsPlaying and math.abs(track.Speed-(modeSpeed or 1))>0.02 then track:AdjustSpeed(modeSpeed or 1) end
   local base=Config.PunchSeconds[punch]
   duration=duration or base
   local started=now-elapsed
@@ -106,6 +109,12 @@ function Animations.Bind(character)
   local speed=(duration and duration>0) and base/duration or 1
   track:Play(0.05,1,speed)
   track.TimePosition=math.clamp(elapsed*speed,0,base*0.95)
+ end
+ -- Reacción a un golpe recibido (ligero o fuerte), encima de lo que esté haciendo.
+ function controller.react(name)
+  local track=tracks[name]
+  if not track then return end
+  track:Play(0.05,1,(Config.AnimationSeconds[name] and track.Length>0) and track.Length/Config.AnimationSeconds[name] or 1)
  end
  function controller.destroy()
   for _,track in pairs(tracks) do track:Stop(0) track:Destroy() end

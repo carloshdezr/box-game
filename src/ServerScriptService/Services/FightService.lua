@@ -276,7 +276,7 @@ local function onImpact(attacker, character, punch)
 	local damage = cleanDamage(attacker, defender, punch)
 	local counter = now <= (fight.counterUntil[attacker] or 0)
 	if counter then damage *= Config.CounterMultiplier end
-	local result, dealt = combat.ReceiveHit(defender, punch, damage)
+	local result, dealt = combat.ReceiveHit(defender, punch, damage, counter)
 	if not result then return end
 	if result == "Esquivado" then
 		-- Esquive a tiempo: el que esquivó tiene un contraataque con daño extra.

@@ -1,7 +1,7 @@
 -- Balance de golpes, esquive, bloqueo y energía (Fase 3). Valores provisionales.
 return {
 	-- Clic izquierdo: el jugador no elige el golpe, sigue esta cadena.
-	Combo = { "Jab", "Recto", "Gancho", "Uppercut" }, -- animaciones de Mixamo (2026-11-29)
+	Combo = { "Jab", "Recto", "Gancho", "Uppercut" }, -- izq., der., izq., der. (Mixamo, 2026-11-29)
 	ComboResetSeconds = 0.8, -- si pasa más tiempo entre golpes, vuelve al jab
 	UppercutExposedSeconds = 0.18, -- el cierre deja un momento sin poder pegar
 	InputBufferFraction = 0.45, -- un clic en el último tramo del golpe se guarda para el siguiente

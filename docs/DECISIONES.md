@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-11-29 · [claude] · Todo arranca en la guardia de Mixamo; combo con manos alternadas
+- **Qué:**
+  - La guardia es la de Mixamo. Cada animación capturada se mezcla con esa postura al principio y al final, así el torso ya no gira de golpe al empezar un golpe.
+  - Combo: jab (izq.), recto (der.), gancho (izq.), uppercut (der.), la combinación clásica 1-2-3-6. El gancho y el uppercut de derecha se ven más fuertes que los de izquierda; el gancho de derecha queda disponible (`GanchoDer`).
+  - Golpe recibido: reacción ligera con un golpe normal y fuerte con el contragolpe tras esquivar.
+  - El KO se queda en el último cuadro de la caída.
+  - Espacio + A/D = pasos laterales de Mixamo, porque Mixamo no tiene «slip» de cabeza.
+
 ## 2026-11-29 · [claude] · Animaciones reales de Mixamo convertidas a R15 en el repo
 - **Qué:** los golpes y esquives salen de animaciones de Mixamo (Adobe) bajadas por Carlos. Blender, sin ventana, lee el FBX y un script de Python convierte cada cuadro a las 15 articulaciones R15 del boxeador. El resultado se guarda en el repo como datos (`src/ReplicatedStorage/CapturedAnimations`), y `BoxerKeyframes` lo arma como KeyframeSequence igual que las hechas a mano. Así sirven para el modelo definitivo, que es R15 con las mismas articulaciones, y se pueden volver a convertir si cambia el rig.
 - **Qué (combo):** jab (izquierda), recto (derecha), gancho (izquierda), uppercut (izquierda). Antes era jab, jab, gancho y uppercut de derecha. Lo pidió Carlos con esas cuatro animaciones.

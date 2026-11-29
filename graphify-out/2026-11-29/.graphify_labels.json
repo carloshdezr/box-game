@@ -22,7 +22,7 @@
   "20": "BoxDrillsService.lua",
   "21": "CombatService.lua",
   "22": "Prueba manual — Fase 3: gym jugable (cerrada el 2026-11-28 por el dueño)",
-  "23": "Subir las cuarenta y siete animaciones del boxeador",
+  "23": "Subir las cuarenta y ocho animaciones del boxeador",
   "24": "Prueba manual — Fase 2 provisional y KeyframeSequence",
   "25": "Prueba de Fase 1 — cerrada el 2026-11-26",
   "26": "Guía histórica — gym anterior (2026-11-26)",
@@ -33,5 +33,13 @@
   "31": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua",
   "32": "ApparatusService.lua",
   "33": "BagService.lua",
-  "34": "Prueba manual — Fase 4: combate contra NPC"
+  "34": "Prueba manual — Fase 4: combate contra NPC",
+  "35": "convertir_r15.py",
+  "36": "exportar_huesos.py",
+  "37": "EsquiveAbajo.lua",
+  "38": "EsquiveAtras.lua",
+  "39": "Gancho.lua",
+  "40": "Jab.lua",
+  "41": "Recto.lua",
+  "42": "Uppercut.lua"
 }

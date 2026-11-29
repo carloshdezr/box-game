@@ -286,6 +286,10 @@ local clips={
  KO={loop=true,base={Root={88,0,0},Waist={4,0,0},Neck={-12,0,8},LeftShoulder={25,0,-75},RightShoulder={15,0,60},
   LeftElbow={25},RightElbow={40},LeftHip={8,0,-6},RightHip={30,0,6},LeftKnee={-10},RightKnee={-45},LeftAnkle={0},RightAnkle={10}},
   frames={{0,{},-2.2},{0.5,{Waist={6,0,0},Neck={-14,0,8}},-2.2},{1,{},-2.2}}},
+ -- Golpes recibidos (respaldo hecho a mano; el juego usa las capturas de Mixamo).
+ GolpeLigero={frames={{0,{},0},{0.25,{Waist={14,8,0},Neck={-18,10,0}},-0.05},{1,{},0}}},
+ GolpeFuerte={frames={{0,{},0},{0.2,{Root={-8,0,0},Waist={24,14,0},Neck={-30,16,0},LeftShoulder={40,0,-40},RightShoulder={40,0,40}},-0.1},
+  {0.55,{Waist={10,6,0},Neck={-10,6,0}},-0.05},{1,{},0}}},
  Celebrar={loop=true,base=with(standing,{LeftShoulder={168,0,-25},RightShoulder={168,0,25},LeftElbow={15},RightElbow={15},Neck={-10,0,0}}),
   frames={{0,{},0},{0.5,{LeftShoulder={160,0,-35},RightShoulder={160,0,35},LeftKnee={-14},RightKnee={-14}},-0.12},{1,{},0}}},
  BiciPose={loop=true,base=bike,frames={{0,{},0},{0.5,{Waist={-30}},0},{1,{},0}}},
@@ -297,7 +301,7 @@ local clips={
   {1,{LeftHip={105,0,-4},LeftKnee={-118},RightHip={60,0,4},RightKnee={-45}},0},
  }},
 }
-Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","GolpeLigero","GolpeFuerte","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end
@@ -313,7 +317,7 @@ local function captured(name)
 end
 local function buildCaptured(name,data)
  local sequence=Instance.new("KeyframeSequence")
- sequence.Name,sequence.Loop=name,not Settings.OneShot[name]
+ sequence.Name,sequence.Loop=name,not Settings.OneShot[name] and not (Settings.HoldLast and Settings.HoldLast[name])
  sequence.Priority=Sequences.Priority(name)
  -- Se estira o encoge a la duración del juego (los golpes se aceleran luego con la Velocidad).
  local duration=Settings.PunchSeconds[name] or Settings.AnimationSeconds[name] or data.Length

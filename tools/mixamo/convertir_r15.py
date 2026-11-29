@@ -86,6 +86,20 @@ def convert(data):
     return out
 
 
+def slerp(q1, q2, t):
+    q1, q2 = np.array(q1), np.array(q2)
+    d = float(np.dot(q1, q2))
+    if d < 0:
+        q2, d = -q2, -d
+    if d > 0.9995:
+        q = q1 + t * (q2 - q1)
+        return q / np.linalg.norm(q)
+    th = math.acos(d)
+    return (math.sin((1 - t) * th) * q1 + math.sin(t * th) * q2) / math.sin(th)
+
+def option(name, default=None):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
 def hand_reach(data, side):
     # Qué tan adelante (hacia -Z, a donde mira) está la mano respecto al pecho, en metros.
     values = []
@@ -107,6 +121,12 @@ if __name__ == "__main__":
     data = json.load(open(sys.argv[1]))
     name = sys.argv[2]
     frames = convert(data)
+    # --guardia huesos.json: el principio y el final se mezclan con la postura de la guardia (primer cuadro de
+    # esa animación), para que todo arranque y termine en la misma postura. --mezcla N = cuadros de mezcla.
+    # --sin-retorno: la cadera no vuelve al punto de partida y el final no se mezcla (caída del KO).
+    guard = convert(json.load(open(option("--guardia"))))[0]["joints"] if "--guardia" in sys.argv else None
+    blend = int(option("--mezcla", "5"))
+    keep_end = "--sin-retorno" in sys.argv
     if "--analizar" in sys.argv:
         left, right = hand_reach(data, "Left"), hand_reach(data, "Right")
         lh, rh = hand_height(data, "Left"), hand_height(data, "Right")
@@ -128,10 +148,20 @@ if __name__ == "__main__":
     for i in range(a, b + 1):
         f = frames[i]
         k = (i - a) / max(b - a, 1)
-        offset = f["hip"] - start_hip - (end_hip - start_hip) * k
+        offset = f["hip"] - start_hip - (0 if keep_end else 1) * (end_hip - start_hip) * k
+        # Peso de la guardia: 1 en el primer/último cuadro y 0 a partir de `blend` cuadros (curva suave).
+        weight = 0.0
+        if guard is not None:
+            from_start = (i - a) / blend
+            from_end = (b - i) / blend if not keep_end else 99
+            x = min(from_start, from_end)
+            if x < 1:
+                weight = 1 - x * x * (3 - 2 * x)
         parts = []
         for joint in JOINTS:
             q = f["joints"][joint]
+            if weight > 0:
+                q = slerp(q, guard[joint], weight)
             parts.append(f"{joint}={{{q[0]:.4f},{q[1]:.4f},{q[2]:.4f},{q[3]:.4f}}}")
         parts.append(f"Offset={{{offset[0]:.3f},{offset[1]:.3f},{offset[2]:.3f}}}")
         lines.append(tab * 2 + "{" + f"{(i - a) / fps:.4f}," + "{" + ",".join(parts) + "}},")

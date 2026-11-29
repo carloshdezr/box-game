@@ -176,7 +176,7 @@ end
 -- Golpe recibido (rival del ring o StudioDebug). Devuelve "Esquivado", "Bloqueado", "Roto" o "Limpio" y el
 -- daño hecho. `damage` = daño de un golpe limpio ya calculado con los stats (ring); sin él, el de Config.
 -- En el ring (atributo EnPelea) la vida es el atributo Vida que lleva FightService: aquí no se toca el Humanoid.
-function Combat.ReceiveHit(player, punch, cleanDamage)
+function Combat.ReceiveHit(player, punch, cleanDamage, strong)
 	local ok, character = ready(player)
 	if not ok or not Config.PunchDamage[punch] then return nil end
 	local state = stateFor(player)
@@ -207,6 +207,8 @@ function Combat.ReceiveHit(player, punch, cleanDamage)
 	end
 	character:SetAttribute("GolpeRecibido", punch)
 	character:SetAttribute("GolpeRecibidoTipo", result)
+	-- Fuerte = contragolpe justo después de que el otro esquivó (reacción grande); si no, ligera.
+	character:SetAttribute("GolpeRecibidoFuerte", (strong and result == "Limpio") or nil)
 	character:SetAttribute("GolpeRecibidoInicio", now)
 	publish(player, state, now)
 	return result, damage

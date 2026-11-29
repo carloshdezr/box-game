@@ -151,6 +151,8 @@ local function received(controller, punch, kind)
 		playAt("Hit", point, feel.Pitch)
 		playAt("Heavy", point, feel.Pitch)
 		burst(point, outward, feel)
+		-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
+		controller.anim.react(character:GetAttribute("GolpeRecibidoFuerte") and "GolpeFuerte" or "GolpeLigero")
 		if controller.isLocal then shake.strength, shake.ends = feel.Shake, os.clock() + Combat.Feel.ShakeSeconds end
 	end
 end

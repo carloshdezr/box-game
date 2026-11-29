@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Training.lua": {
-    "mtime": 1795934987.6181457,
-    "seen": 1795935242.5378933,
-    "ast_hash": "07570fa600583f0ad1cb0afd23dadb6d",
+    "mtime": 1795939631.507081,
+    "seen": 1795939779.2013464,
+    "ast_hash": "0870ecfa8e29e3e66debf8b05cbbecbe",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Remotes/TrainingState.model.json": {
@@ -108,9 +108,9 @@
     "semantic_hash": "4c5cb38fbd8995c8d3dc57d709555321"
   },
   "src/ReplicatedStorage/BoxerAnimations.lua": {
-    "mtime": 1795935529.7829978,
-    "seen": 1795935943.0893142,
-    "ast_hash": "3d1b19f24b487cec10c937629e6196e8",
+    "mtime": 1795939711.4844131,
+    "seen": 1795939779.2013233,
+    "ast_hash": "eb3a965510a66f1a8662fd3f58de4f25",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerRig.lua": {
@@ -126,9 +126,9 @@
     "semantic_hash": "919ee892840201d4ae99991646b3bc82"
   },
   "src/ReplicatedStorage/Config/Boxer.lua": {
-    "mtime": 1795935529.7819912,
-    "seen": 1795935943.0893223,
-    "ast_hash": "dd4a70256b025a7782876d2eb4968e9e",
+    "mtime": 1795939711.4844131,
+    "seen": 1795939779.2013361,
+    "ast_hash": "f8ec4b173572229ff00f90d2522a9800",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Physique.lua": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerKeyframes.lua": {
-    "mtime": 1795935529.7819912,
-    "seen": 1795935943.0893192,
-    "ast_hash": "3b72ac8a51946d26cb897dc35e74b979",
+    "mtime": 1795939631.508631,
+    "seen": 1795939779.2013273,
+    "ast_hash": "72b85c62ff37945239af0c467f026f80",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/BoxerCatalog.lua": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Combat.lua": {
-    "mtime": 1795935032.3924358,
-    "seen": 1795935242.537878,
-    "ast_hash": "3c9a0b2526c37eb32b2a994bce3564be",
+    "mtime": 1795939631.507081,
+    "seen": 1795939779.2013388,
+    "ast_hash": "10ff432c7e6ad66e082fd42c22a4b8e9",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Remotes/BoxerAction.model.json": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/BagService.lua": {
-    "mtime": 1795903703.044471,
-    "seen": 1795904166.8282635,
-    "ast_hash": "6a14ab5bde28d7a5e410563dbd83a9b0",
+    "mtime": 1795939631.507081,
+    "seen": 1795939779.201356,
+    "ast_hash": "ac153b64df357a9712a5438525b47ec2",
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/CombatService.lua": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "docs/BITACORA.md": {
-    "mtime": 1795935940.833361,
-    "seen": 1795935943.0893679,
-    "ast_hash": "aa22b9825f0e450c301a8e81a7abd40e",
+    "mtime": 1795939776.7761815,
+    "seen": 1795939779.2013834,
+    "ast_hash": "fd73060cee5e47725377a0f8d5b9c96b",
     "semantic_hash": ""
   },
   "docs/CUERPOS_FASE_2.md": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
-    "mtime": 1795935940.8318505,
-    "seen": 1795935943.0893693,
-    "ast_hash": "a2abc318ad7cdf3ca6104013ef69acdb",
+    "mtime": 1795939776.7777221,
+    "seen": 1795939779.2013848,
+    "ast_hash": "eda33edb9aeb649266106d2573305f1e",
     "semantic_hash": ""
   },
   "docs/DISENO_JUEGO.md": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "docs/ESTADO.md": {
-    "mtime": 1795935940.83084,
-    "seen": 1795935943.0893707,
-    "ast_hash": "dac87f9b52630ff0f8bb0460c072c3b3",
+    "mtime": 1795939776.778737,
+    "seen": 1795939779.2013865,
+    "ast_hash": "fa01eec3e89feb0c06fd424449b5292a",
     "semantic_hash": ""
   },
   "docs/ESTILO_BOXEADOR.md": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "docs/SUBIR_ANIMACIONES.md": {
-    "mtime": 1795935940.8318505,
-    "seen": 1795935943.0893762,
-    "ast_hash": "b99236eab51f2c081e96d28492860482",
+    "mtime": 1795939776.778737,
+    "seen": 1795939779.201392,
+    "ast_hash": "6a52316d7abae364ec718d5bd9720191",
     "semantic_hash": ""
   },
   "docs/referencias/estilo-final/comparacion.html": {
@@ -621,6 +621,78 @@
     "mtime": 1795935867.866085,
     "seen": 1795935943.0894039,
     "ast_hash": "531cc310719cc545b50ba5ef7a54f89b",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/CapturedAnimations/EsquiveAbajo.lua": {
+    "mtime": 1795939610.3199651,
+    "seen": 1795939779.2013302,
+    "ast_hash": "74f09460f0d65fa42585bd55dbf1679a",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/CapturedAnimations/EsquiveAtras.lua": {
+    "mtime": 1795939610.104327,
+    "seen": 1795939779.201331,
+    "ast_hash": "3a8bc4a6cde574521dc37686575a8cca",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/CapturedAnimations/Gancho.lua": {
+    "mtime": 1795939609.6666267,
+    "seen": 1795939779.2013319,
+    "ast_hash": "51546b58c47c8bd85497e2c6c5ed3c29",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/CapturedAnimations/Jab.lua": {
+    "mtime": 1795939470.2729895,
+    "seen": 1795939779.2013326,
+    "ast_hash": "7ae17555b2964354ccea8c49430c2026",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/CapturedAnimations/Recto.lua": {
+    "mtime": 1795939609.4341772,
+    "seen": 1795939779.2013333,
+    "ast_hash": "1802fdf62542a9f45b6b48bf982ac562",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/CapturedAnimations/Uppercut.lua": {
+    "mtime": 1795939609.886821,
+    "seen": 1795939779.201334,
+    "ast_hash": "4d82b1272d814dee10ddcc8bdb9579c1",
+    "semantic_hash": ""
+  },
+  "tools/mixamo/convertir_r15.py": {
+    "mtime": 1795939443.7110586,
+    "seen": 1795939779.2013783,
+    "ast_hash": "6e63d32cad4ff398e517bb2b69da9cd8",
+    "semantic_hash": ""
+  },
+  "tools/mixamo/exportar_huesos.py": {
+    "mtime": 1795939304.1199863,
+    "seen": 1795939779.201379,
+    "ast_hash": "f113442b5397ffdce801f3389d20ca18",
+    "semantic_hash": ""
+  },
+  "docs/referencias/videos/boxeo-guardia.mp4": {
+    "mtime": 1795937659.4059174,
+    "seen": 1795939779.2014217,
+    "ast_hash": "0e2bcce56cc535592242b93409de361f",
+    "semantic_hash": ""
+  },
+  "docs/referencias/videos/boxeo-jab.mp4": {
+    "mtime": 1795937660.7823727,
+    "seen": 1795939779.2014227,
+    "ast_hash": "6327cde569ea9a5324eb98a003f1488a",
+    "semantic_hash": ""
+  },
+  "docs/referencias/videos/boxeo-recto-derecha.mp4": {
+    "mtime": 1795937661.5394528,
+    "seen": 1795939779.2014234,
+    "ast_hash": "e5c1179dee1045f157e8a831f33724e6",
+    "semantic_hash": ""
+  },
+  "docs/referencias/videos/boxeo-sombra-gym.mp4": {
+    "mtime": 1795937514.982255,
+    "seen": 1795939779.201424,
+    "ast_hash": "cadc652c6dc7d79ad343b7284f19b96a",
     "semantic_hash": ""
   }
 }

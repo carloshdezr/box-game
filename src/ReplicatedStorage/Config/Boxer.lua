@@ -4,26 +4,34 @@ return {
 	-- Duración base de cada golpe con Velocidad 1; Config/Combat la acorta según Velocidad.
 	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62 },
 	-- Momento del impacto dentro del golpe (coincide con el cuadro "Impacto").
-	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.6 },
-	AnimationSeconds = { Guardia = 1.2, Parado = 2.4, SubirGuardia = 0.45, BajarGuardia = 0.4, Correr = 0.65, Cansado = 2, Bloqueo = 1.4, Tambaleo = 0.75, Tropiezo = 1.3,
+	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.54 },
+	AnimationSeconds = { Guardia = 2.2, Parado = 2.4, SubirGuardia = 0.45, BajarGuardia = 0.4, Correr = 0.65, Cansado = 2, Bloqueo = 1.4, Tambaleo = 0.75, Tropiezo = 1.3,
 		BancaPose = 1.6, Banca = 1, BancaFallo = 1.1, MancuernasPose = 1.6, Mancuernas = 1, MancuernasFallo = 1,
 		CuerdaPose = 1.6, Salto = 0.32, TropiezoCuerda = 1,
 		SentadillaPose = 1.6, Sentadilla = 1, SentadillaFallo = 1.3, PesoMuertoPose = 1.6, PesoMuerto = 1, PesoMuertoFallo = 1.3,
 		DominadasPose = 1.6, Dominada = 1, DominadaFallo = 1.2, AbdominalesPose = 1.6, Abdominal = 1, AbdominalFallo = 1,
 		LlantaPose = 1.6, Mazazo = 1, MazazoFallo = 1.2, PeraPose = 1.2, PeraIzq = 0.26, PeraDer = 0.26,
-		BiciPose = 1.6, Pedalear = 0.8, KO = 2, Celebrar = 0.8,
-		EsquiveIzq = 0.3, EsquiveDer = 0.3, EsquiveAtras = 0.3, EsquiveAbajo = 0.3 },
+		BiciPose = 1.6, Pedalear = 0.8, KO = 1.87, Celebrar = 0.8,
+		EsquiveIzq = 0.45, EsquiveDer = 0.45, EsquiveAtras = 0.3, EsquiveAbajo = 0.3,
+		GolpeLigero = 0.6, GolpeFuerte = 1.2 },
 	-- Animaciones que se reproducen una vez (las demás son poses en bucle).
 	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Gancho = true, Uppercut = true, Tropiezo = true,
 		Banca = true, BancaFallo = true, Mancuernas = true, MancuernasFallo = true, Salto = true, TropiezoCuerda = true,
 		Sentadilla = true, SentadillaFallo = true, PesoMuerto = true, PesoMuertoFallo = true, Dominada = true, DominadaFallo = true,
 		Abdominal = true, AbdominalFallo = true, Mazazo = true, MazazoFallo = true, PeraIzq = true, PeraDer = true,
-		EsquiveIzq = true, EsquiveDer = true, EsquiveAtras = true, EsquiveAbajo = true },
+		EsquiveIzq = true, EsquiveDer = true, EsquiveAtras = true, EsquiveAbajo = true, GolpeLigero = true, GolpeFuerte = true },
 	-- Animaciones capturadas de Mixamo y convertidas a R15 (src/ReplicatedStorage/CapturedAnimations,
 	-- herramienta tools/mixamo). Si una animación no está aquí, se usa la hecha a mano (BoxerKeyframes).
-	-- Combo: jab (izquierda), recto (derecha), gancho (izquierda) y uppercut (izquierda). Esquives: atrás y agachada.
-	CapturedClips = { Jab = "Jab", Recto = "Recto", Gancho = "Gancho", Uppercut = "Uppercut",
-		EsquiveAtras = "EsquiveAtras", EsquiveAbajo = "EsquiveAbajo" },
+	-- Guardia, combo, esquives, golpes recibidos y KO de Mixamo (todas arrancan y terminan en la guardia).
+	-- Combo con manos alternadas: jab (izq.), recto (der.), gancho (izq.), uppercut (der.).
+	-- Para cambiar la mano de un golpe, cambia el archivo: Gancho = "Gancho" (izquierda) o "GanchoDer" (derecha).
+	CapturedClips = { Guardia = "Guardia", Jab = "Jab", Recto = "Recto", Gancho = "Gancho", Uppercut = "UppercutDer",
+		EsquiveAtras = "EsquiveAtras", EsquiveAbajo = "EsquiveAbajo", EsquiveIzq = "EsquiveIzq", EsquiveDer = "EsquiveDer",
+		GolpeLigero = "GolpeLigero", GolpeFuerte = "GolpeFuerte", KO = "KO",
+		-- Solo para comparar en pruebas (no están en el combo):
+		GanchoIzq = "Gancho", GanchoDer = "GanchoDer", UppercutIzq = "Uppercut", UppercutDer = "UppercutDer" },
+	-- Poses que se quedan en su último cuadro en vez de repetirse (la caída del KO).
+	HoldLast = { KO = true },
 	AppearanceRetrySeconds = 2,
 	AnimationFadeSeconds = 0.08,
 	PunchFadeSeconds = 0.07, -- mezcla de la guardia al golpe (la postura de Mixamo es más de perfil)
@@ -33,6 +41,6 @@ return {
 		CuerdaPose = 0, Salto = 0, TropiezoCuerda = 0,
 		SentadillaPose = 0, Sentadilla = 0, SentadillaFallo = 0, PesoMuertoPose = 0, PesoMuerto = 0, PesoMuertoFallo = 0,
 		DominadasPose = 0, Dominada = 0, DominadaFallo = 0, AbdominalesPose = 0, Abdominal = 0, AbdominalFallo = 0,
-		LlantaPose = 0, Mazazo = 0, MazazoFallo = 0, PeraPose = 0, PeraIzq = 0, PeraDer = 0, BiciPose = 0, Pedalear = 0, KO = 0, Celebrar = 0,
+		LlantaPose = 0, Mazazo = 0, MazazoFallo = 0, PeraPose = 0, PeraIzq = 0, PeraDer = 0, BiciPose = 0, Pedalear = 0, KO = 0, Celebrar = 0, GolpeLigero = 0, GolpeFuerte = 0,
 		EsquiveIzq = 0, EsquiveDer = 0, EsquiveAtras = 0, EsquiveAbajo = 0 },
 }
