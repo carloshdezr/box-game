@@ -1,5 +1,4 @@
 -- Estaciones, lado del cliente (solo visual):
---  · Candados: el letrero chico de rango y el aviso de F muestran «🔒 Amateur» si tu rango no alcanza.
 --  · Saco doble: se aleja con el golpe y regresa rápido hacia ti (a la hora que marca el servidor).
 --  · Cuerda de esquive: se sacude cuando te pega.
 --  · Rachas: «Racha ×n» y «¡Racha perdida!» sobre tu personaje.
@@ -11,42 +10,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Training = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Training"))
 local Theme = require(ReplicatedStorage.Config:WaitForChild("Theme"))
 local Combat = require(ReplicatedStorage.Config:WaitForChild("Combat"))
-local Ranks = require(ReplicatedStorage:WaitForChild("Ranks"))
 local DoubleEnd = Training.BoxDrills.DoubleEnd
 local player = Players.LocalPlayer
-
----------------------------------------------------------------- candados por rango
-local prompts = {} -- prompt -> texto original
-local function refreshLocks()
-	local gym = workspace:FindFirstChild("GymFromRepo")
-	if not gym then return end
-	local rank = player:GetAttribute("Rango")
-	for _, model in ipairs(gym:GetChildren()) do
-		local required = model:GetAttribute("RangoRequerido")
-		if required then
-			local open = Ranks.AtLeast(rank, required)
-			local badge = model:FindFirstChild("Rango")
-			local label = badge and badge:FindFirstChild("Label", true)
-			if label then
-				label.Text = (open and "✔ " or "🔒 ") .. string.upper(required)
-				label.TextColor3 = open and Theme.Success or Theme.Text
-			end
-			local host = model:FindFirstChild("Uso")
-			local prompt = host and host:FindFirstChildOfClass("ProximityPrompt")
-			if prompt then
-				if not prompts[prompt] then prompts[prompt] = prompt.ActionText end
-				prompt.ActionText = open and prompts[prompt] or ("🔒 " .. required)
-			end
-		end
-	end
-end
-player:GetAttributeChangedSignal("Rango"):Connect(refreshLocks)
-task.spawn(function()
-	while true do
-		refreshLocks()
-		task.wait(2)
-	end
-end)
 
 ---------------------------------------------------------------- sonido y avisos
 local whoosh = Instance.new("Sound")

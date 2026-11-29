@@ -1,7 +1,7 @@
 # Estado actual del proyecto
 
 ## Fase actual
-Fase 3: gym jugable. Desde el 2026-11-28 el proyecto se trabaja con Claude Code (Codex sin tokens).
+Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Desde el 2026-11-28 el proyecto se trabaja con Claude Code (Codex sin tokens).
 
 ## Checklist de fases
 Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba manual de la persona dueña anotada aquí.
@@ -9,7 +9,7 @@ Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba
 - [x] **Fase 0: idea y diseño.** Criterio: `DISENO_JUEGO.md` completo. Hecho el 2026-11-26.
 - [x] **Fase 1: datos y stats.** Criterio: un jugador entra, ve sus 4 stats y su rango, y al salir y volver siguen igual. Cerrada el 2026-11-26: persistencia validada en Studio y dueño confirma que el panel se ve bien y autoriza cierre.
 - [x] **Fase 2: boxeador provisional funcional y animaciones.** Cerrada el 2026-11-28 como provisional: funciona, pero al dueño no le gusta el aspecto del personaje ni de los golpes. El aspecto va a la Fase 7; los controles y la sensación de los golpes se rehacen en la Fase 3. Criterio: todos entran con el personaje provisional V2, apariencia elegida guardada, guantes unidos a las manos y diferencia clara Flaco/Bestia; guardia, jab, gancho, uppercut, correr y cansado son KeyframeSequence funcionales que el dueño confirma que se ven bien. No exige el modelo definitivo ni el acabado de arte.
-- [ ] **Fase 3: gym jugable.** Criterio: controles nuevos (clic izquierdo = combo automático jab, jab, gancho, uppercut; Espacio = esquivar; sin salto) con sonido, temblor y reacción al impacto; zona de box con modo pelea y zona de gym con movimiento normal (cambio del dueño del 2026-11-28); caminadora con W y cinta que cambia de velocidad (te caes si te quedas atrás); saco con clic y golpes animados que mueven el saco; pesas con clic por repetición y ritmo; pera con golpes izquierda/derecha; barra de energía que se gasta y se recupera; stats suben según lo que haces, con límites del servidor y sin pasar el tope del rango. Se reutiliza el gym, la ocupación y el control de premios hechos antes.
+- [x] **Fase 3: gym jugable.** Cerrada el 2026-11-28 por el dueño, tras sus ajustes: sin candados por rango (el rango sube el peso o la intensidad máxima) y guardia que vuelve sola tras esquivar. Los ajustes visuales quedan para la Fase 7 (ver «Pendientes para la Fase 7»). Criterio: controles nuevos (clic izquierdo = combo automático jab, jab, gancho, uppercut; Espacio = esquivar; sin salto) con sonido, temblor y reacción al impacto; zona de box con modo pelea y zona de gym con movimiento normal (cambio del dueño del 2026-11-28); caminadora con W y cinta que cambia de velocidad (te caes si te quedas atrás); saco con clic y golpes animados que mueven el saco; pesas con clic por repetición y ritmo; pera con golpes izquierda/derecha; barra de energía que se gasta y se recupera; stats suben según lo que haces, con límites del servidor y sin pasar el tope del rango. Se reutiliza el gym, la ocupación y el control de premios hechos antes.
 - [ ] **Fase 4: combate contra NPC.** Criterio: en el ring puedes pelear 3 rounds contra un NPC con jab, gancho, uppercut, bloquear y esquivar, usando los mismos golpes del saco; las barras de vida y stamina funcionan y la pelea termina con un ganador.
 - [ ] **Fase 5: rangos y rivales.** Criterio: ganar peleas da puntos de rango; subes de Novato a Amateur y a Semi-pro; cada rango tiene su rival NPC, su tope de stats y equipo de gym mejor.
 - [ ] **Fase 6: PvP 1 contra 1.** Criterio: dos jugadores reales pueden retarse y pelear en el ring con las mismas reglas, y el ganador recibe puntos de rango si son de rangos parecidos.
@@ -18,14 +18,20 @@ Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba
 
 Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, monedas y tienda.
 
+## Pendientes para la Fase 7 (arte), anotados al cerrar la Fase 3
+- Llanta con mazo: la llanta se ve grande para un personaje bajito; el mazo es una pieza simple que se apoya encima de la llanta en el impacto.
+- Bicicleta: el pedaleo casi no se ve de lejos (piernas cortas del personaje); revisar la pose sentada.
+- Pera: queda a la altura de la frente en personajes bajitos; revisar la altura.
+- Animaciones de todas las estaciones (cuarenta y cinco KeyframeSequence provisionales; ver SUBIR_ANIMACIONES.md) y probar en celular.
+
 ## Checklist adicional de Fase 8 (prepublicación)
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 22:40. Segunda tanda: las 9 estaciones de Amateur y Semi-pro (sentadilla, dominadas, peso muerto, abdominales, llanta con mazo, bicicleta, pera izquierda/derecha, saco doble y cuerda de esquive) con su animación, candados por rango reales y `SetRank` en StudioDebug. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, «Segunda tanda», «Zonas y gym grande», Parte B y Parte C.
+[claude] · 2026-11-28 23:30. Ajustes del dueño y cierre de la Fase 3: sin candados por rango (el rango sube el peso o la intensidad máxima de los aparatos) y guardia que vuelve sola tras esquivar. Validado en Studio. Sigue la Fase 4 (combate contra NPC).
 
 ## Mapa del gym
-Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas; las de Amateur y Semi-pro tienen un **letrero de rango** («🔒 AMATEUR» si no te alcanza) y el servidor no deja usarlas sin ese rango. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses, candado-rango).
+Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
 
 ```
                           FONDO (norte)
@@ -40,10 +46,10 @@ Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al su
   │                        PASILLO                                   │
   │  RECEPCIÓN: mostrador · bancas · agua · plantas   (apareces aquí) │
   └─────────────────────────── ENTRADA (sur) ────────────────────────┘
-  A = pide Amateur · S = pide Semi-pro (sin letra = Novato)
+  A / S = estación pensada para Amateur / Semi-pro (todas se usan desde Novato)
 ```
 
-| Zona | Estación | Rango | Control | Da | Copias | Estado |
+| Zona | Estación | Pensada para | Control | Da | Copias | Estado |
 |---|---|---|---|---|---|---|
 | Box | Saco pesado | Novato | Combo de golpes | Fuerza, Velocidad | 3 | Hecha (parte A) |
 | Box | Pera de velocidad | Amateur | Ritmo izq./der. (clic izq. / clic der.) | Velocidad, Defensa | 3 | Hecha (2ª tanda) |
@@ -60,7 +66,7 @@ Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al su
 | Fuerza | Llanta con mazo | Semi-pro | Repetición con ritmo (cada clic un mazazo) | Fuerza, Stamina | 2 | Hecha (2ª tanda) |
 | Fuerza | Abdominales | Semi-pro | Repetición con ritmo (máximo según Defensa) | Defensa | 2 | Hecha (2ª tanda) |
 
-Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y una columna por copia) y rango que pide cada una en `RequiredRank`; ring y zonas en `Config/Gym.lua`. Todas las estaciones miran al norte.
+Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y una columna por copia), nivel máximo por rango en `RankMaxLevel`; ring y zonas en `Config/Gym.lua`. Todas las estaciones miran al norte.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -96,7 +102,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [x] Cuerda para saltar: la cuerda gira sola; clic cuando pasa por los pies = salto; a destiempo o sin saltar = tropiezo y pierdes la racha; Q/E = velocidad de la cuerda; racha da extra: Stamina y Velocidad.
 - [x] Validación rápida IA (ver PRUEBA_FASE_3.md, Parte C).
 - [ ] Prueba manual del dueño de la parte C.
-- [x] Candados por rango reales (2ª tanda, 2026-11-28): las estaciones de Amateur y Semi-pro solo se usan con ese rango o más; si no, «🔒 Se desbloquea en Amateur». Letrero de rango por estación (🔒/✔ según tu rango) y aviso de F con candado. StudioDebug `SetRank` para probar.
+- [x] ~~Candados por rango reales (2ª tanda)~~ — quitados por el dueño el mismo día; el rango sube el nivel máximo de los aparatos: las estaciones de Amateur y Semi-pro solo se usan con ese rango o más; si no, «🔒 Se desbloquea en Amateur». Letrero de rango por estación (🔒/✔ según tu rango) y aviso de F con candado. StudioDebug `SetRank` para probar.
 - [x] Resto de estaciones del gym completo (2ª tanda, 2026-11-28): sentadilla, dominadas, peso muerto, abdominales y llanta con mazo (repetición con ritmo), bicicleta (correr con W + Q/E), pera, saco doble y cuerda de esquive (zona de box), cada una con su animación. Validación rápida IA hecha (PRUEBA_FASE_3.md, «Segunda tanda»).
 - [ ] Prueba manual del dueño de la segunda tanda.
 

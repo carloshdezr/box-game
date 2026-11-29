@@ -353,12 +353,6 @@ function Gym.Build()
 					part(model, "Marca", Vector3.new(0.25, 0.05, 13), center + Vector3.new(x, 0.78, 0), palette.Trim)
 				end
 			end
-			-- Candado por rango: letrero chico con el rango que pide (cada cliente lo marca como suyo o no).
-			local required = Config.RequiredRank[kind]
-			if required then
-				model:SetAttribute("RangoRequerido", required)
-				sign(model, "Rango", center + Vector3.new(0, 8.7, -4), "🔒 " .. string.upper(required), palette.Locked, 6, 1.3)
-			end
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.Name, prompt.ActionText, prompt.ObjectText = "Entrenar", "Entrenar", display
 			prompt.KeyboardKeyCode = Enum.KeyCode.E

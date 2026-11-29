@@ -1,4 +1,4 @@
-# Prueba manual — Fase 3: gym jugable (parte A aprobada; zonas, partes B y C y segunda tanda por probar)
+# Prueba manual — Fase 3: gym jugable (cerrada el 2026-11-28 por el dueño)
 
 Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Rojo; tú no corres comandos. No guardes ni publiques el lugar para esta prueba.
 
@@ -6,9 +6,20 @@ Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Ro
 
 **Parte B:** caminadora. **Parte C:** press de banca, mancuernas y cuerda para saltar. **Segunda tanda:** las 9 estaciones de Amateur y Semi-pro y los candados por rango.
 
-## Segunda tanda — 9 estaciones de Amateur y Semi-pro (unos 8 minutos)
+## Ajustes del dueño antes de cerrar la Fase 3 (2026-11-28)
 
-Las estaciones de Amateur y Semi-pro tienen, debajo del letrero, un **letrero chico con su rango**: «🔒 AMATEUR» si tu rango no alcanza y «✔ AMATEUR» si sí. Para probarlas cambia tu rango desde la barra de comandos de Studio (con el juego en Play, contexto **Server**):
+1. **Sin candados:** siendo Novato puedes usar todas las estaciones (sentadilla, pera, bicicleta, saco doble, cuerda de esquive…). Ya no hay letreros «🔒».
+2. **El rango sube el peso máximo:** en el letrero junto a un aparato de fuerza sale «Tu máximo: N (Fuerza)» o «Tu máximo: N (Novato)», según qué te limite. En Novato el máximo es 6 aunque tengas mucha Fuerza; en Amateur 8 y en Semi-pro 10. Igual en la resistencia de la bicicleta y la intensidad de la llanta.
+3. **Guardia tras esquivar:** en la zona de box mantén el clic derecho (guardia) y pulsa Espacio para esquivar. Al terminar el esquive vuelves solo a la guardia, sin soltar el clic derecho.
+
+### Resultado rápido de la IA — ajustes (2026-11-28)
+- Peso muerto siendo Novato: se sube. Con Fuerza 38, «Tu máximo: 4 (Fuerza)». Con Fuerza 100 de prueba, «Tu máximo: 6 (Novato)». En Semi-pro, «Tu máximo: 9 (Fuerza)». La bicicleta se sube siendo Novato.
+- Guardia: bloqueando, esquive, y 0.5 s después vuelve a contar como bloqueando sin soltar; al soltar, deja de bloquear.
+- Stats y rango restaurados (Semi-pro, F38). No probado por la IA: la misma prueba con el clic derecho y Espacio reales.
+
+## Segunda tanda — 9 estaciones nuevas (unos 8 minutos)
+
+Para ver cómo cambia el peso máximo con el rango, cámbialo desde la barra de comandos de Studio (con el juego en Play, contexto **Server**):
 
 ```lua
 game.ServerScriptService.StudioDebug:Invoke("SetRank", nil, "Semi-pro")  -- también "Amateur" o "Novato"
@@ -16,7 +27,7 @@ game.ServerScriptService.StudioDebug:Invoke("SetRank", nil, "Semi-pro")  -- tamb
 
 El rango **se guarda**. Al terminar vuelve a Novato con la misma línea y `"Novato"` (si tienes algún stat arriba de 100 se recorta a 100).
 
-1. **Candado:** siendo Novato, acércate a la sentadilla: el aviso dice «🔒 Amateur» en vez de «Usar»; al pulsar F sale «🔒 Se desbloquea en Amateur» y no te subes. La banca sí te deja. Lo mismo en la pera, la bicicleta, el saco doble y la cuerda de esquive (en estas dos últimas el aviso sale al golpear el saco o al entrar a la cuerda).
+1. ~~Candado~~ (quitado por el dueño: todas las estaciones se usan desde Novato).
 2. **Fuerza (F para subirte, clic por repetición, Q/E peso, Espacio te bajas):**
    - **Sentadilla** (Amateur): barra en los hombros, bajas hasta los muslos horizontales. Fuerza y Stamina.
    - **Dominadas** (Amateur): quedas colgado de la barra y subes la barbilla. Q/E = lastre. Fuerza y Defensa.
@@ -50,7 +61,7 @@ debug:Invoke("Punch") ; debug:Invoke("Dodge", nil, "EsquiveIzq")  -- saco doble 
 
 ### Resultado rápido de la IA — segunda tanda (2026-11-28)
 - Se construyen las 14 estaciones (36 en total) sin errores; ya no quedan lugares grises de reserva.
-- Candados: como Novato, sentadilla y bicicleta rechazadas con «🔒 Se desbloquea en Amateur»; la banca sí. El aviso de F dice «🔒 Amateur» y el letrero chico «🔒 AMATEUR» (captura `docs/referencias/fase3-gym/candado-rango.jpg`). Con Semi-pro, la sentadilla abre.
+- (Histórico, candados quitados después) Candados: como Novato, sentadilla y bicicleta rechazadas con «🔒 Se desbloquea en Amateur»; la banca sí. El aviso de F dice «🔒 Amateur» y el letrero chico «🔒 AMATEUR». Con Semi-pro, la sentadilla abre.
 - Fuerza: sentadilla con repetición buena, rápida (fallo) y con peso 10 sobre máximo 4 (fallo); letrero «PESO 10 · 150 kg / Tu máximo: 4». Abdominales con máximo 2 (Defensa 2). Llanta: mazazo aceptado, el mazo del soporte se oculta al subirte y vuelve al bajarte.
 - Poses congeladas y capturadas de sentadilla, peso muerto, dominadas (colgado y arriba), abdominales, llanta (preparación, impacto con el mazo apoyado en la llanta), pera y bicicleta (`estaciones-poses.jpg`).
 - Pera: 5 golpes al ritmo (Izq, Der, Der, Izq, Der): racha 1, 2, se corta en la Der repetida, luego 1, 2; fuera de ritmo corta la racha. La pera oscila de 2° a 13° al ritmo.

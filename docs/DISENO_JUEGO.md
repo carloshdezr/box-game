@@ -47,7 +47,7 @@ El gym no son minijuegos de "picarle al verde": tu personaje entrena de verdad y
 - Lo que más rinde es entrenar con ritmo sin agotarte, no machacar el botón.
 
 ### Gym completo (decisión del dueño, 2026-11-28)
-El gym tiene **14 estaciones** en **3 zonas** y se desbloquean por rango. Las de un rango más alto se ven en el gym **con candado y el rango que piden** (por ejemplo «🔒 Amateur»).
+El gym tiene **14 estaciones** en **3 zonas**. **Todas se pueden usar desde Novato** (ajuste del dueño del 2026-11-28: se quitaron los candados). La columna «Rango» de la tabla queda como referencia de dificultad. El rango sube el **tope de stats** y el **peso, la intensidad o la resistencia máxima** de los aparatos (ver sección 8).
 
 | Rango | Estación | Zona | Control | Da |
 |---|---|---|---|---|
@@ -71,10 +71,10 @@ El gym es un **edificio grande generado desde el repo** (unos 260 × 200 studs; 
 - **Entrada y recepción** al sur: mostrador, bancas, plantas y agua. Ahí apareces.
 - Tres zonas separadas por **pasillos y muros bajos** con aberturas, cada una con su **letrero grande** (sobre la entrada de la zona y en la pared del fondo) y su piso:
   - **Zona de box** (oeste, piso de madera): saco pesado ×3, pera ×3, saco doble ×2, cuerda de esquive ×2 y el **espacio del ring** (marcado en el piso con esquinas y letrero, para la Fase 4). Espejo para sombra, bancas, agua y ventiladores.
-  - **Zona de cardio** (centro): caminadora ×3, cuerda para saltar ×3, bicicleta ×3 🔒, tapetes para estirar, ventiladores y agua.
-  - **Zona de fuerza** (este, piso de hule): press de banca ×3, mancuernas ×3, peso muerto ×2 🔒, llanta con mazo ×2 🔒, sentadilla ×2 🔒, dominadas ×2 🔒, abdominales ×2 🔒; espejo grande, discos y agua.
+  - **Zona de cardio** (centro): caminadora ×3, cuerda para saltar ×3, bicicleta ×3, tapetes para estirar, ventiladores y agua.
+  - **Zona de fuerza** (este, piso de hule): press de banca ×3, mancuernas ×3, peso muerto ×2, llanta con mazo ×2, sentadilla ×2, dominadas ×2, abdominales ×2; espejo grande, discos y agua.
 - Hay 2 o 3 de cada aparato para que no haya fila.
-- **Candados por rango** (segunda tanda, 2026-11-28): las estaciones de Amateur y Semi-pro llevan un letrero chico con su rango («🔒 AMATEUR» si tu rango no alcanza, «✔ AMATEUR» si sí; el aviso de F también dice «🔒 Amateur»). El servidor no deja usarlas sin ese rango y avisa **«🔒 Se desbloquea en Amateur»**. El rango que pide cada una está en `Config/Training.lua → RequiredRank`.
+- **Sin candados** (ajuste del dueño, 2026-11-28): todas las estaciones se usan desde Novato. Tu peso máximo en un aparato es lo menor entre lo que permite tu stat y lo que permite tu rango. En el letrero junto al aparato sale, por ejemplo, «Tu máximo: 6 (Novato)» o «Tu máximo: 4 (Fuerza)», según cuál de los dos te limite.
 
 **Dos modos de juego según la zona:**
 - **Zona de gym (fuerza, cardio, pasillos y recepción):** movimiento normal de Roblox, **Espacio = saltar**, cámara normal (girar con clic derecho). Sin golpes, sin esquive y sin bloqueo.
@@ -163,7 +163,12 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 | Campeón mundial | Puntos de rango |
 
 - Ganar da puntos de rango; perder quita unos pocos (nunca te baja del rango por debajo de cierto punto, para que no frustre).
-- Cada rango tiene un tope de stats.
+- Cada rango tiene un tope de stats (Novato 100, Amateur 250, Semi-pro 500).
+- **El rango también sube el peso, la intensidad o la resistencia máxima de los aparatos** (ajuste del dueño, 2026-11-28). No hay estaciones bloqueadas por rango.
+  - Nivel máximo por rango: Novato 6, Amateur 8, Semi-pro 10. Aplica al peso de los aparatos de fuerza, a la intensidad de la llanta y a la resistencia de la bicicleta.
+  - Valores en `Config/Training.lua → RankMaxLevel`.
+  - Además sigue el límite por stat de cada aparato; vale lo menor de los dos.
+  - Ejemplo: en Novato la banca llega como mucho al peso 6 aunque tengas mucha Fuerza; en Semi-pro, hasta el 10.
 - En la v1 solo se construyen los primeros 3 rangos (Novato, Amateur, Semi-pro). Los demás se agregan después con el mismo sistema.
 
 ## 9. NPC y PvP

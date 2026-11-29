@@ -129,19 +129,27 @@ function Combat.Dodge(player, direction)
 	if (state.energy or maxEnergy(player)) < Config.DodgeCost then return false end
 	state.nextDodge = now + Config.DodgeCooldownSeconds
 	state.lastDodge = now
+	-- Si mantiene el clic derecho, la guardia vuelve sola al terminar el esquive (ver el ciclo de abajo).
 	state.blocking = false
+	state.blockResumeAt = now + Config.DodgeBlockResumeSeconds
 	spend(player, state, Config.DodgeCost, now)
 	character:SetAttribute("EsquiveDir", DODGES[direction] and direction or "EsquiveAtras")
 	character:SetAttribute("EsquiveInicio", now)
 	return true
 end
 
+-- held = el jugador mantiene el botón de guardia. Se recuerda (wantBlock) para volver a cubrirse solo
+-- en cuanto se pueda: al terminar un esquive, al salir de agotado o cuando termina la guardia rota.
+local function canBlock(player, state, now)
+	return (ready(player) and now >= state.exhaustedUntil and now >= state.staggerUntil
+		and now >= state.blockLockedUntil and now >= (state.blockResumeAt or 0)) and true or false
+end
+
 function Combat.Block(player, held)
-	local ok = ready(player)
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
-	state.blocking = ok and held == true and now >= state.exhaustedUntil and now >= state.staggerUntil
-		and now >= state.blockLockedUntil
+	state.wantBlock = (held == true and ready(player)) and true or false
+	state.blocking = state.wantBlock and canBlock(player, state, now)
 	publish(player, state, now)
 	return state.blocking
 end
@@ -232,9 +240,11 @@ function Combat.Start()
 		for player, state in pairs(sessions) do
 			if player.Parent == Players and state.energy then
 				local maximum = maxEnergy(player)
-				local before, beforeGuard = state.energy, state.guard
+				local before, beforeGuard, wasBlocking = state.energy, state.guard, state.blocking
 				local wasExhausted, wasStaggered, wasLocked = state.exhausted, state.staggered, state.locked
-				if state.blocking and not ready(player) then state.blocking = false end
+				if state.blocking and not ready(player) then state.blocking, state.wantBlock = false, false end
+				-- Guardia mantenida: vuelve sola cuando ya se puede (por ejemplo, al terminar el esquive).
+				if state.wantBlock and not state.blocking and canBlock(player, state, now) then state.blocking = true end
 				-- Cubrirse recupera energía, pero más lento que descansar sin hacer nada.
 				if now - state.lastSpend >= Config.RegenDelaySeconds and state.energy < maximum then
 					local rate = Shared.Regen(player:GetAttribute("Stamina")) * (state.blocking and Guard.EnergyRegenMultiplier or 1)
@@ -253,7 +263,7 @@ function Combat.Start()
 				state.staggered = now < state.staggerUntil
 				state.locked = now < state.blockLockedUntil
 				if state.energy ~= before or state.guard ~= beforeGuard or state.exhausted ~= wasExhausted
-					or state.staggered ~= wasStaggered or state.locked ~= wasLocked then
+					or state.staggered ~= wasStaggered or state.locked ~= wasLocked or state.blocking ~= wasBlocking then
 					publish(player, state, now)
 				end
 			end

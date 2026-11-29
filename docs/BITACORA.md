@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-11-28 23:30 · [claude] · Ajustes del dueño y cierre de la Fase 3
+- Qué hice: quité los candados por rango. Todas las estaciones se usan desde Novato, sin letreros «🔒». El rango ahora sube el nivel máximo de peso, intensidad o resistencia: Novato 6, Amateur 8, Semi-pro 10 (`Config/Training.lua → RankMaxLevel`, módulo `Ranks`). Aplica a los aparatos de fuerza, la llanta y la bicicleta. Vale lo menor entre ese tope y el límite por stat, y el letrero dice cuál te limita. Guardia que vuelve sola tras esquivar: CombatService recuerda que mantienes el clic derecho (`wantBlock`) y te vuelve a cubrir a los 0.3 s del esquive (`DodgeBlockResumeSeconds`); el ciclo del servidor ahora publica los cambios de guardia. Bug encontrado al probar y arreglado: `maxLevel` devuelve dos valores y rompía un `math.min`. Cerré la Fase 3 en ESTADO con los pendientes visuales para la Fase 7.
+- Archivos tocados: ReplicatedStorage/Ranks.lua, Config/{Training,Combat}.lua, Services/{ApparatusService,TreadmillService,BoxDrillsService,GymService,CombatService}, clientes {Boxer,Stations}; docs/{DISENO_JUEGO,DECISIONES,ESTADO,PRUEBA_FASE_3,BITACORA}; se borró docs/referencias/fase3-gym/candado-rango.jpg.
+- Cómo probarlo: PRUEBA_FASE_3.md, «Ajustes del dueño antes de cerrar la Fase 3». Revisión en Studio: peso muerto y bicicleta siendo Novato; el letrero cambia de «(Fuerza)» a «(Novato)» con Fuerza 100 de prueba; con guardia y esquive, vuelve a bloquear sin soltar.
+- Qué quedó mal o pendiente: la guardia tras esquivar se probó con StudioDebug, no con el clic derecho y Espacio reales. Rango y stats del dueño restaurados (Semi-pro, F38/V32/S10/D5).
+- Siguiente paso recomendado: Fase 4 (combate contra NPC).
+
 ## 2026-11-28 22:40 · [claude] · Segunda tanda: 9 estaciones de Amateur y Semi-pro y candados por rango
 - Qué hice: construí las 9 estaciones que faltaban en sus lugares reservados.
   - **Repetición con ritmo** (ApparatusService ampliado): sentadilla, dominadas (colgado de la barra), peso muerto, abdominales (acostado; máximo según Defensa) y llanta con mazo (cada clic es un mazazo; el mazo se dibuja en las manos, se apoya encima de la llanta y la llanta salta y suena). Nuevos tipos de colocación (banco, colchoneta, colgado, de pie con distancia), stat que marca el máximo por estación y piezas que se ocultan al tomarlas.

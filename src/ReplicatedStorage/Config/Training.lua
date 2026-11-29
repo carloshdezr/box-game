@@ -24,11 +24,9 @@ return {
 		Mancuernas = "Mancuernas", CuerdaSaltar = "Cuerda para saltar", Bicicleta = "Bicicleta", Sentadilla = "Sentadilla",
 		PesoMuerto = "Peso muerto", Dominadas = "Dominadas", Abdominales = "Abdominales", Llanta = "Llanta con mazo",
 		SacoDoble = "Saco doble", CuerdaEsquive = "Cuerda de esquive" },
-	-- Candados: estas estaciones se usan solo con ese rango o más (las demás son de Novato).
-	RequiredRank = { Pera = "Amateur", Sentadilla = "Amateur", Dominadas = "Amateur", Bicicleta = "Amateur",
-		PesoMuerto = "Semi-pro", SacoDoble = "Semi-pro", CuerdaEsquive = "Semi-pro", Llanta = "Semi-pro",
-		Abdominales = "Semi-pro" },
-	LockNoticeSeconds = 3,
+	-- Sin candados: todas las estaciones se usan desde Novato. El rango sube el peso, la intensidad o la
+	-- resistencia máxima de los aparatos (además del límite por stat de cada uno).
+	RankMaxLevel = { Novato = 6, Amateur = 8, ["Semi-pro"] = 10 },
 	PromptDistance = 9,
 	PromptHoldSeconds = 0.25,
 	NoticeSeconds = 4,

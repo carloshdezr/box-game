@@ -27,7 +27,9 @@ end
 -- Resistencia máxima que mueves en la bicicleta según tu Stamina.
 local function bikeMax(player)
 	local stamina = player and player:GetAttribute("Stamina") or 1
-	return math.clamp(Bike.MaxLevelBase + math.floor(stamina / Bike.StaminaPerLevel), Bike.MinLevel, Bike.MaxLevel)
+	local byStat = math.clamp(Bike.MaxLevelBase + math.floor(stamina / Bike.StaminaPerLevel), Bike.MinLevel, Bike.MaxLevel)
+	-- El rango también limita la resistencia (Config/Training.lua → RankMaxLevel).
+	return math.min(byStat, Ranks.LevelCap(player and player:GetAttribute("Rango")))
 end
 
 -- La velocidad solo se muestra en el letrero de la consola, como en un gym real.
@@ -167,9 +169,6 @@ function Treadmill.Begin(player, stationId)
 	if player:GetAttribute("TrainingStation") then notify(player, Config.Messages.Busy) return false end
 	if character:GetAttribute("Agotado") then notify(player, Config.Messages.Tired) return false end
 	if (root.Position - machine.station.Host.Position).Magnitude > Training.PromptDistance + 2 then return false end
-	-- Candado por rango.
-	local required = Ranks.Required(machine.station.Kind)
-	if not Ranks.AtLeast(player:GetAttribute("Rango"), required) then notify(player, Ranks.LockMessage(required)) return false end
 	local now = workspace:GetServerTimeNow()
 	machine.owner = player
 	sessions[player] = { machine = machine, character = character, u = Config.StartPosition, running = false,

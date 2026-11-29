@@ -1,4 +1,4 @@
--- Zona de box, estaciones de Semi-pro que se usan con el modo pelea (sin F):
+-- Zona de box, estaciones que se usan con el modo pelea (sin F):
 --  · Saco doble: golpeas con el combo y el saco regresa rápido hacia ti. Si esquivas (Espacio) cuando
 --    regresa, ganas Defensa extra y sube la racha; si te pega, pierdes la racha.
 --  · Cuerda de esquive: cuerda a la altura de la cabeza. Avanzas a lo largo de ella pasándola de un lado
@@ -13,7 +13,6 @@ local Stats = require(ReplicatedStorage.Config.Stats)
 local CombatConfig = require(ReplicatedStorage.Config.Combat)
 local Building = require(ReplicatedStorage.Config.Gym)
 local Shared = require(ReplicatedStorage.BoxerCombat)
-local Ranks = require(ReplicatedStorage.Ranks)
 local Config = Training.BoxDrills
 local Drills = {}
 local playerData, combat
@@ -122,11 +121,6 @@ local function impact(player, character, punch, tired)
 	local target = Shared.FindTarget(character, CombatConfig.ServerReachTolerance)
 	local bag = target and bags[target]
 	if not bag then return end
-	local required = Ranks.Required("SacoDoble")
-	if not Ranks.CanUse(player, "SacoDoble") then
-		notify(player, Ranks.LockMessage(required), Training.LockNoticeSeconds)
-		return
-	end
 	local now = workspace:GetServerTimeNow()
 	if now < bag.busyUntil then return end -- el saco está fuera: este golpe no conecta
 	local root = character:FindFirstChild("HumanoidRootPart")
@@ -150,7 +144,6 @@ local function setupBag(station)
 	if not ball then return end
 	CollectionService:AddTag(ball, Shared.TargetTag)
 	ball:SetAttribute("SacoDoble", true)
-	ball:SetAttribute("RangoRequerido", Ranks.Required("SacoDoble"))
 	bags[ball] = { station = station, ball = ball, busyUntil = 0, version = 0 }
 	station.Label.Text = "SACO DOBLE\nGolpea y esquiva"
 	if station.Prompt then station.Prompt:Destroy() station.Prompt = nil end
@@ -181,10 +174,6 @@ local function watchRope(player, now)
 		end
 	end
 	if not found then state.rope = nil return end
-	if not Ranks.CanUse(player, "CuerdaEsquive") then
-		notify(player, Ranks.LockMessage(Ranks.Required("CuerdaEsquive")), Training.LockNoticeSeconds)
-		return
-	end
 	local side = lateral > SlipRope.DeadZone and 1 or lateral < -SlipRope.DeadZone and -1 or 0
 	if side == 0 then return end
 	if not state.rope or state.rope.rope ~= found then

@@ -17,7 +17,6 @@ local Combat = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
 local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
 local Training = require(ReplicatedStorage.Config:WaitForChild("Training"))
-local Ranks = require(ReplicatedStorage:WaitForChild("Ranks"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Punch = Remotes:WaitForChild("BoxerPunch")
 local Action = Remotes:WaitForChild("BoxerAction")
@@ -100,12 +99,10 @@ local function impact(controller, name, now)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	local target, point = Shared.FindTarget(character)
 	if not target or not root or not feel then return end
-	-- Saco doble: si está fuera (regresando) o tu rango no alcanza, el golpe no conecta.
+	-- Saco doble: si está fuera (regresando), el golpe no conecta.
 	local away = target:GetAttribute("VueltaEn")
 	local serverNow = workspace:GetServerTimeNow()
 	if away and away > serverNow and serverNow - (target:GetAttribute("GolpeInicio") or 0) > 0.15 then return end
-	local owner = Players:GetPlayerFromCharacter(character)
-	if owner and not Ranks.AtLeast(owner:GetAttribute("Rango"), target:GetAttribute("RangoRequerido")) then return end
 	playAt("Hit", point, feel.Pitch)
 	if name == "Uppercut" or name == "Gancho" then playAt("Heavy", point, feel.Pitch) end
 	burst(point, root.Position - point, feel)

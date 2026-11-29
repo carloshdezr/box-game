@@ -19,11 +19,15 @@ local function notify(player, message)
 	if player.Parent == Players then Remotes.TrainingState:FireClient(player, "Notice", message) end
 end
 
--- Peso máximo que aguantas según tu stat (Fuerza en casi todos; Defensa en abdominales).
+-- Peso máximo que aguantas: lo que permite tu stat (Fuerza en casi todos; Defensa en abdominales) y,
+-- encima, lo que permite tu rango. Devuelve también qué lo limita ("stat" o "rango").
 local function maxLevel(definition, player)
 	if definition.Type ~= "Rep" then return definition.MaxLevel end
 	local stat = player:GetAttribute(definition.LimitStat or "Fuerza") or 1
-	return math.clamp(definition.MaxLevelBase + math.floor(stat / definition.PerLevel), definition.MinLevel, definition.MaxLevel)
+	local byStat = math.clamp(definition.MaxLevelBase + math.floor(stat / definition.PerLevel), definition.MinLevel, definition.MaxLevel)
+	local byRank = Ranks.LevelCap(player:GetAttribute("Rango"))
+	if byRank < byStat then return byRank, "rango" end
+	return byStat, "stat"
 end
 
 local function period(definition, level)
@@ -39,9 +43,10 @@ local function updateSign(machine, player)
 		return
 	end
 	if definition.Type == "Rep" then
-		local limit = maxLevel(definition, player)
+		local limit, reason = maxLevel(definition, player)
 		local weight = definition.KgPerLevel and string.format(" · %d kg", level * definition.KgPerLevel) or ""
-		machine.sign.Text = string.format("%s %d%s\nTu máximo: %d", definition.SignTitle, level, weight, limit)
+		local why = reason == "rango" and (player:GetAttribute("Rango") or "rango") or (definition.LimitStat or "Fuerza")
+		machine.sign.Text = string.format("%s %d%s\nTu máximo: %d (%s)", definition.SignTitle, level, weight, limit, why)
 		machine.sign.TextColor3 = level > limit and Theme.Warning or Theme.Success
 	else
 		machine.sign.Text = string.format("%s %d\n%.2f s %s", definition.SignTitle, level, period(definition, level),
@@ -193,13 +198,10 @@ function Apparatus.Begin(player, stationId)
 	if player:GetAttribute("TrainingStation") then notify(player, Config.Messages.Busy) return false end
 	if character:GetAttribute("Agotado") then notify(player, Config.Messages.Tired) return false end
 	if (root.Position - machine.station.Host.Position).Magnitude > Training.PromptDistance + 2 then return false end
-	-- Candado por rango.
-	local required = Ranks.Required(machine.station.Kind)
-	if not Ranks.AtLeast(player:GetAttribute("Rango"), required) then notify(player, Ranks.LockMessage(required)) return false end
 	local definition = machine.definition
 	local now = workspace:GetServerTimeNow()
 	machine.owner = player
-	machine.level = math.min(definition.StartLevel, maxLevel(definition, player))
+	machine.level = math.min(definition.StartLevel, (maxLevel(definition, player)))
 	sessions[player] = { machine = machine, character = character, busyUntil = 0, streak = 0, nextLevelChange = 0,
 		usedIndex = 0 }
 	local model = machine.station.Model
