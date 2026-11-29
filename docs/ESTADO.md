@@ -28,7 +28,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-29 01:10. Fase 4 hecha y validada en Studio: ring en la zona de box, pelea de 3 rounds contra un NPC que usa el mismo sistema de combate que el jugador, HUD, campana, descanso en las esquinas, KO con conteo o decisión, pantalla de resultado. Falta la prueba manual del dueño: docs/PRUEBA_FASE_4.md.
+[claude] · 2026-11-29 01:10. Fase 4 hecha y validada en Studio: ring en la zona de box, pelea de 3 rounds contra un NPC que usa el mismo sistema de combate que el jugador, HUD, campana, descanso en las esquinas, KO con conteo o decisión, pantalla de resultado. Falta la prueba manual del dueño: docs/PRUEBA_FASE_4.md. · 2026-11-29 00:40: video de Pexels recortado en clips (guardia, jab, recto de derecha) en docs/referencias/videos/ para sacar animaciones reales con Live Animation Creator; esperando que Carlos pruebe los clips en Studio.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).

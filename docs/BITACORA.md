@@ -1,5 +1,25 @@
 # Bitácora
 
+## 2026-11-29 00:40 · [claude] · Video de boxeo para animaciones reales (Live Animation Creator)
+- Qué hice:
+  - **Video:** copié a `docs/referencias/videos/boxeo-sombra-gym.mp4` el video que bajó Carlos.
+    - Origen: **Pexels**, video 5596532, del usuario **Rene S Manzanero**; licencia Pexels (uso libre).
+    - Es un boxeador haciendo sombra en un gym: 30 s, 1280×720, 30 fps, cámara fija, cuerpo completo, de perfil y con contraluz de la ventana.
+  - **Lo revisé cuadro por cuadro:** solo hay **jab**, **recto de derecha** (cross) y **guardia**. No hay gancho ni uppercut. En 4.5–5.6 s y 14.5–15.6 s baja las manos y camina.
+  - **Con ffmpeg recorté** clips de menos de 15 s, sin audio:
+    - `boxeo-guardia.mp4` (27.3–30.45 s): guardia, de frente a la cámara.
+    - `boxeo-jab.mp4` (16.5–27.2 s): jabs con la mano de adelante.
+    - `boxeo-recto-derecha.mp4` (9.8–14.4 s): cinco rectos de derecha seguidos.
+  - **En Studio** (lugar de pruebas, en Edit, sin guardar) dejé el personaje de prueba `Workspace.BoxeadorAnimacion`: el boxeador R15 del juego, con Animator, anclado y seleccionado.
+  - Confirmé en la documentación oficial (Animation capture, actualizada el 2026-11-24) los pasos y requisitos de Live Animation Creator: video de menos de 15 s, una sola persona, bien iluminada, cámara estable.
+- Archivos tocados: docs/referencias/videos/{boxeo-sombra-gym,boxeo-guardia,boxeo-jab,boxeo-recto-derecha}.mp4; docs/{BITACORA,ESTADO}.md.
+- Cómo probarlo: Carlos sube cada clip en Avatar > Clip Editor > ⋯ > Import > Live Animation Creator con el personaje seleccionado (pasos en la conversación).
+- Qué quedó mal o pendiente:
+  - La toma no es ideal: es de perfil, con contraluz, y en el jab el brazo que pega queda del lado lejano de la cámara. La guardia y el recto tienen más probabilidad de salir bien.
+  - Gancho y uppercut no salen de este video: falta otro video o Mixamo + Blender.
+  - Limpiar las animaciones y conectarlas al combo queda para cuando Carlos confirme qué clip quedó bien.
+- Siguiente paso recomendado: Carlos prueba los tres clips en Live Animation Creator y avisa cuáles quedaron bien.
+
 ## 2026-11-29 01:10 · [claude] · Fase 4: ring y combate contra NPC
 - Qué hice:
   - **Ring** construido por el nuevo FightService: plataforma, lona, cuerdas, 4 esquinas con banquito, escalones con rampa invisible en la esquina roja, luces y letrero. «Pelear contra NPC» sale en la esquina.
