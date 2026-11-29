@@ -34,6 +34,7 @@ return {
 	Bag = {
 		Rewards = {
 			Jab = { Fuerza = 0.1, Velocidad = 0.15 },
+			Recto = { Fuerza = 0.13, Velocidad = 0.12 },
 			Gancho = { Fuerza = 0.15, Velocidad = 0.1 },
 			Uppercut = { Fuerza = 0.3, Velocidad = 0.1 },
 		},

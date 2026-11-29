@@ -42,15 +42,15 @@
     "semantic_hash": "ed28329377050e70d170e50c47769932"
   },
   "src/ServerScriptService/Main.server.lua": {
-    "mtime": 1795928388.3674507,
-    "seen": 1795929825.3695998,
-    "ast_hash": "18a41b4f2dda1fa9381ecbd5b5e2f362",
+    "mtime": 1795935512.8677073,
+    "seen": 1795935943.0893414,
+    "ast_hash": "8ff2a937afc61762bf7371b7d29eb1b7",
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/GymService.lua": {
-    "mtime": 1795935010.9627395,
-    "seen": 1795935242.5379186,
-    "ast_hash": "752dcd3b9a9e896110ad54eb7b61936e",
+    "mtime": 1795935512.8686838,
+    "seen": 1795935943.0893474,
+    "ast_hash": "28a6968fb49ef915379c74a366891608",
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/PlayerDataSchema.lua": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/StudioDebug.lua": {
-    "mtime": 1795928399.9919102,
-    "seen": 1795929825.3696163,
-    "ast_hash": "7cb0462a3f88fcc44319ba3331866add",
+    "mtime": 1795935512.8692005,
+    "seen": 1795935943.089351,
+    "ast_hash": "764d0e56e06f7a14c18adf790de0b962",
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/TrainingService.lua": {
@@ -108,9 +108,9 @@
     "semantic_hash": "4c5cb38fbd8995c8d3dc57d709555321"
   },
   "src/ReplicatedStorage/BoxerAnimations.lua": {
-    "mtime": 1795920250.4920785,
-    "seen": 1795920680.192906,
-    "ast_hash": "4ca92189e1caa10cd1a46ca57fb74ef2",
+    "mtime": 1795935529.7829978,
+    "seen": 1795935943.0893142,
+    "ast_hash": "3d1b19f24b487cec10c937629e6196e8",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerRig.lua": {
@@ -126,9 +126,9 @@
     "semantic_hash": "919ee892840201d4ae99991646b3bc82"
   },
   "src/ReplicatedStorage/Config/Boxer.lua": {
-    "mtime": 1795928522.679067,
-    "seen": 1795929825.3695374,
-    "ast_hash": "e3210e74528cb354509416157c55a248",
+    "mtime": 1795935529.7819912,
+    "seen": 1795935943.0893223,
+    "ast_hash": "dd4a70256b025a7782876d2eb4968e9e",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Physique.lua": {
@@ -162,15 +162,15 @@
     "semantic_hash": "35c92226a90a7721d0075b825097ed06"
   },
   "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua": {
-    "mtime": 1795935010.9627395,
-    "seen": 1795935242.537935,
-    "ast_hash": "33eb9f6adc9fcb9df3e7ba80e575b5de",
+    "mtime": 1795935541.8234987,
+    "seen": 1795935943.0893567,
+    "ast_hash": "dd95cbbaf8e7964532157bdb7b79f4cb",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerKeyframes.lua": {
-    "mtime": 1795929264.944199,
-    "seen": 1795929825.3695302,
-    "ast_hash": "b14c13fb5975f740d8d91e412ef82508",
+    "mtime": 1795935529.7819912,
+    "seen": 1795935943.0893192,
+    "ast_hash": "3b72ac8a51946d26cb897dc35e74b979",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/BoxerCatalog.lua": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/CombatService.lua": {
-    "mtime": 1795935137.1891122,
-    "seen": 1795935242.5379171,
-    "ast_hash": "b16d60b8cd641fd26d5f95574ee83f6f",
+    "mtime": 1795935366.6482375,
+    "seen": 1795935943.0893457,
+    "ast_hash": "06f985dce736c1898f5c75a45acb8e76",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "docs/BITACORA.md": {
-    "mtime": 1795935236.8621004,
-    "seen": 1795935242.537957,
-    "ast_hash": "278ee8283e350b4a3e77e83f402ac49c",
+    "mtime": 1795935940.833361,
+    "seen": 1795935943.0893679,
+    "ast_hash": "aa22b9825f0e450c301a8e81a7abd40e",
     "semantic_hash": ""
   },
   "docs/CUERPOS_FASE_2.md": {
@@ -246,21 +246,21 @@
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
-    "mtime": 1795935198.2209127,
-    "seen": 1795935242.53796,
-    "ast_hash": "f6dd9e921817fef8e3358357a87cbe25",
+    "mtime": 1795935940.8318505,
+    "seen": 1795935943.0893693,
+    "ast_hash": "a2abc318ad7cdf3ca6104013ef69acdb",
     "semantic_hash": ""
   },
   "docs/DISENO_JUEGO.md": {
-    "mtime": 1795935198.210853,
-    "seen": 1795935242.5379612,
-    "ast_hash": "0cf6cdd04b382ef5d72fc881a8b2f29b",
+    "mtime": 1795935940.8318505,
+    "seen": 1795935943.08937,
+    "ast_hash": "921e635be635a27a1a85ced52d74907e",
     "semantic_hash": ""
   },
   "docs/ESTADO.md": {
-    "mtime": 1795935236.8525105,
-    "seen": 1795935242.5379627,
-    "ast_hash": "655be002a46082a80176db2a2d30424a",
+    "mtime": 1795935940.83084,
+    "seen": 1795935943.0893707,
+    "ast_hash": "dac87f9b52630ff0f8bb0460c072c3b3",
     "semantic_hash": ""
   },
   "docs/ESTILO_BOXEADOR.md": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "docs/SUBIR_ANIMACIONES.md": {
-    "mtime": 1795929794.8834956,
-    "seen": 1795929825.3696647,
-    "ast_hash": "7762ca81ceb0ae6aaf87bb0f9ddc10c3",
+    "mtime": 1795935940.8318505,
+    "seen": 1795935943.0893762,
+    "ast_hash": "b99236eab51f2c081e96d28492860482",
     "semantic_hash": ""
   },
   "docs/referencias/estilo-final/comparacion.html": {
@@ -567,6 +567,60 @@
     "mtime": 1795929642.8028045,
     "seen": 1795929825.3697093,
     "ast_hash": "1a5a0da5b5ccd96222c5ef8f005cd6ac",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/Config/Fight.lua": {
+    "mtime": 1795935702.379819,
+    "seen": 1795935943.0893266,
+    "ast_hash": "51f60a99b3d1e3407b6581211a3f16b3",
+    "semantic_hash": ""
+  },
+  "src/ServerScriptService/Services/FightService.lua": {
+    "mtime": 1795935702.3808265,
+    "seen": 1795935943.0893464,
+    "ast_hash": "273887db18a365f3f388bebf758e1b3e",
+    "semantic_hash": ""
+  },
+  "src/ServerScriptService/Services/NpcBrain.lua": {
+    "mtime": 1795935501.9573715,
+    "seen": 1795935943.089348,
+    "ast_hash": "a26aae4fa61cdd228f13e500f48ca604",
+    "semantic_hash": ""
+  },
+  "src/StarterPlayer/StarterPlayerScripts/FightHUD.client.lua": {
+    "mtime": 1795935790.3991525,
+    "seen": 1795935943.089358,
+    "ast_hash": "a3294511911ef1bf8f4b8dfa0e8f2e7e",
+    "semantic_hash": ""
+  },
+  "docs/PRUEBA_FASE_4.md": {
+    "mtime": 1795935900.3222136,
+    "seen": 1795935943.0893748,
+    "ast_hash": "516953fa7876bf3438c455cf0417769a",
+    "semantic_hash": ""
+  },
+  "docs/referencias/fase4-ring/ko-conteo.jpg": {
+    "mtime": 1795935867.723261,
+    "seen": 1795935943.089402,
+    "ast_hash": "4566cda254bc3bf8d7a5b4956d9b73ca",
+    "semantic_hash": ""
+  },
+  "docs/referencias/fase4-ring/pelea-hud.jpg": {
+    "mtime": 1795935867.9255302,
+    "seen": 1795935943.0894027,
+    "ast_hash": "917afa19aa675c5538c3cc0638b6a691",
+    "semantic_hash": ""
+  },
+  "docs/referencias/fase4-ring/resultado.jpg": {
+    "mtime": 1795935867.9017577,
+    "seen": 1795935943.0894034,
+    "ast_hash": "56dcd388db56307891bab9443a890297",
+    "semantic_hash": ""
+  },
+  "docs/referencias/fase4-ring/ring.jpg": {
+    "mtime": 1795935867.866085,
+    "seen": 1795935943.0894039,
+    "ast_hash": "531cc310719cc545b50ba5ef7a54f89b",
     "semantic_hash": ""
   }
 }

@@ -111,6 +111,16 @@ local clips={
   {0.7,{RightShoulder=CoverR,RightElbow={120}},0,"Guardia"},
   {1,{},0},
  }},
+ -- Recto de derecha (respaldo hecho a mano; el juego usa la captura de Mixamo, ver Config/Boxer.lua).
+ Recto={frames={
+  {0,{},0},
+  {0.2,{Root={0,-6},Waist={-6,-10},RightShoulder={24,8,12},RightElbow={118},LeftShoulder=CoverL,LeftElbow={118}},-0.06,"Anticipacion","Linear"},
+  {0.4,{Root={0,12},Waist={-10,24},Neck={0,-20},RightShoulder={110,0,6},RightElbow={0},LeftShoulder=TurnCoverL,LeftElbow={100},
+    RightHip={16},RightKnee={-20},RightAnkle={14}},-0.03,"Impacto"},
+  {0.5,{Root={0,12},Waist={-10,25},Neck={0,-21},RightShoulder={111,0,6},RightElbow={0},LeftShoulder=TurnCoverL,LeftElbow={100}},-0.03},
+  {0.75,{LeftShoulder=CoverL,LeftElbow={118}},0,"Guardia"},
+  {1,{},0},
+ }},
  Gancho={frames={
   {0,{},0},
   {0.18,{Root={0,-6},Waist={-6,-16},Neck={0,10},RightShoulder={22,14,34},RightElbow={108},
@@ -287,13 +297,63 @@ local clips={
   {1,{LeftHip={105,0,-4},LeftKnee={-118},RightHip={60,0,4},RightKnee={-45}},0},
  }},
 }
-Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end
  return Settings.OneShot[name] and Enum.AnimationPriority.Action or Enum.AnimationPriority.Movement
 end
+-- Animaciones capturadas (Mixamo convertido a R15, carpeta CapturedAnimations). Config/Boxer.lua →
+-- CapturedClips dice qué animación del juego usa cuál captura; si no hay, se usa el clip hecho a mano.
+local capturedFolder=script.Parent:FindFirstChild("CapturedAnimations")
+local function captured(name)
+ local source=Settings.CapturedClips and Settings.CapturedClips[name]
+ local module=source and capturedFolder and capturedFolder:FindFirstChild(source)
+ return module and require(module)
+end
+local function buildCaptured(name,data)
+ local sequence=Instance.new("KeyframeSequence")
+ sequence.Name,sequence.Loop=name,not Settings.OneShot[name]
+ sequence.Priority=Sequences.Priority(name)
+ -- Se estira o encoge a la duración del juego (los golpes se aceleran luego con la Velocidad).
+ local duration=Settings.PunchSeconds[name] or Settings.AnimationSeconds[name] or data.Length
+ local impact=Settings.ImpactFraction[name]
+ local marked=false
+ for _,frame in ipairs(data.Frames) do
+  local keyframe=Instance.new("Keyframe")
+  local fraction=frame[1]/data.Length
+  keyframe.Time=fraction*duration
+  keyframe.Name="Pose"
+  local poses={}
+  for _,bone in ipairs(hierarchy) do
+   local pose=Instance.new("Pose")
+   pose.Name=bone[1]
+   local q=bone[3] and frame[2][bone[3]]
+   if q then
+    pose.CFrame=CFrame.new(0,0,0,q[2],q[3],q[4],q[1])
+    if bone[3]=="Root" and frame[2].Offset then
+     local o=frame[2].Offset
+     pose.CFrame=CFrame.new(o[1],o[2],o[3])*pose.CFrame
+    end
+   end
+   pose.EasingStyle=Enum.PoseEasingStyle.Linear
+   pose.Weight=bone[2] and 1 or 0
+   pose.Parent=bone[2] and poses[bone[2]] or keyframe
+   poses[bone[1]]=pose
+  end
+  if impact and not marked and fraction>=impact then
+   marked=true
+   local marker=Instance.new("KeyframeMarker")
+   marker.Name="Impacto"
+   marker.Parent=keyframe
+  end
+  sequence:AddKeyframe(keyframe)
+ end
+ return sequence
+end
 function Sequences.Build(name)
+ local data=captured(name)
+ if data then return buildCaptured(name,data) end
  local clip=assert(clips[name],"Animación desconocida")
  local sequence=Instance.new("KeyframeSequence")
  sequence.Name,sequence.Loop=name,clip.loop or false

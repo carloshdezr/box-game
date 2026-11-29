@@ -2,9 +2,9 @@ return {
 	RespawnSeconds = 3,
 	WalkSpeed = 16,
 	-- Duración base de cada golpe con Velocidad 1; Config/Combat la acorta según Velocidad.
-	PunchSeconds = { Jab = 0.4, Gancho = 0.52, Uppercut = 0.62 },
+	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62 },
 	-- Momento del impacto dentro del golpe (coincide con el cuadro "Impacto").
-	ImpactFraction = { Jab = 0.32, Gancho = 0.4, Uppercut = 0.45 },
+	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.6 },
 	AnimationSeconds = { Guardia = 1.2, Parado = 2.4, SubirGuardia = 0.45, BajarGuardia = 0.4, Correr = 0.65, Cansado = 2, Bloqueo = 1.4, Tambaleo = 0.75, Tropiezo = 1.3,
 		BancaPose = 1.6, Banca = 1, BancaFallo = 1.1, MancuernasPose = 1.6, Mancuernas = 1, MancuernasFallo = 1,
 		CuerdaPose = 1.6, Salto = 0.32, TropiezoCuerda = 1,
@@ -14,15 +14,21 @@ return {
 		BiciPose = 1.6, Pedalear = 0.8, KO = 2, Celebrar = 0.8,
 		EsquiveIzq = 0.3, EsquiveDer = 0.3, EsquiveAtras = 0.3, EsquiveAbajo = 0.3 },
 	-- Animaciones que se reproducen una vez (las demás son poses en bucle).
-	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Gancho = true, Uppercut = true, Tropiezo = true,
+	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Gancho = true, Uppercut = true, Tropiezo = true,
 		Banca = true, BancaFallo = true, Mancuernas = true, MancuernasFallo = true, Salto = true, TropiezoCuerda = true,
 		Sentadilla = true, SentadillaFallo = true, PesoMuerto = true, PesoMuertoFallo = true, Dominada = true, DominadaFallo = true,
 		Abdominal = true, AbdominalFallo = true, Mazazo = true, MazazoFallo = true, PeraIzq = true, PeraDer = true,
 		EsquiveIzq = true, EsquiveDer = true, EsquiveAtras = true, EsquiveAbajo = true },
+	-- Animaciones capturadas de Mixamo y convertidas a R15 (src/ReplicatedStorage/CapturedAnimations,
+	-- herramienta tools/mixamo). Si una animación no está aquí, se usa la hecha a mano (BoxerKeyframes).
+	-- Combo: jab (izquierda), recto (derecha), gancho (izquierda) y uppercut (izquierda). Esquives: atrás y agachada.
+	CapturedClips = { Jab = "Jab", Recto = "Recto", Gancho = "Gancho", Uppercut = "Uppercut",
+		EsquiveAtras = "EsquiveAtras", EsquiveAbajo = "EsquiveAbajo" },
 	AppearanceRetrySeconds = 2,
 	AnimationFadeSeconds = 0.08,
+	PunchFadeSeconds = 0.07, -- mezcla de la guardia al golpe (la postura de Mixamo es más de perfil)
 	GuardBlendSeconds = 0.4, -- mezcla entre Parado y Guardia al entrar/salir de la zona de box
-	AnimationIds = { Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
+	AnimationIds = { Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Recto = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
 		BancaPose = 0, Banca = 0, BancaFallo = 0, MancuernasPose = 0, Mancuernas = 0, MancuernasFallo = 0,
 		CuerdaPose = 0, Salto = 0, TropiezoCuerda = 0,
 		SentadillaPose = 0, Sentadilla = 0, SentadillaFallo = 0, PesoMuertoPose = 0, PesoMuerto = 0, PesoMuertoFallo = 0,

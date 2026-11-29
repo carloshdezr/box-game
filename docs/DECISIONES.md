@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-11-29 · [claude] · Animaciones reales de Mixamo convertidas a R15 en el repo
+- **Qué:** los golpes y esquives salen de animaciones de Mixamo (Adobe) bajadas por Carlos. Blender, sin ventana, lee el FBX y un script de Python convierte cada cuadro a las 15 articulaciones R15 del boxeador. El resultado se guarda en el repo como datos (`src/ReplicatedStorage/CapturedAnimations`), y `BoxerKeyframes` lo arma como KeyframeSequence igual que las hechas a mano. Así sirven para el modelo definitivo, que es R15 con las mismas articulaciones, y se pueden volver a convertir si cambia el rig.
+- **Qué (combo):** jab (izquierda), recto (derecha), gancho (izquierda), uppercut (izquierda). Antes era jab, jab, gancho y uppercut de derecha. Lo pidió Carlos con esas cuatro animaciones.
+- **Por qué no Live Animation Creator:** con Mixamo el movimiento es limpio, no depende de la toma (de perfil, con contraluz) y no hay que hacer nada a mano en Blender.
+- **Limpieza:**
+  - Se recorta a un golpe: preparación → impacto → guardia.
+  - Se estira a la duración del juego.
+  - La cadera acompaña el golpe, pero sin deriva: termina donde empezó.
+  - El marcador «Impacto» se pone donde la mano llega más adelante.
+
 ## 2026-11-29 · [claude] · Fase 4: pelea contra NPC con el mismo sistema que el jugador
 - **Qué:** `CombatService` trabaja con «peleadores»: un jugador o el modelo del NPC, que lleva los mismos atributos de stats, energía y guardia. El NPC usa `Punch`, `Dodge` y `Block`, y `NpcBrain` solo decide cuándo apretarlos. Así, al quitar los NPC o al hacer PvP (Fase 6) no hay que rehacer el combate. El esquive del NPC usa el mismo empujón que el cliente le da al jugador.
 - **Qué (ring):** `FightService` construye el ring y lleva la pelea. La vida del ring es el atributo `Vida` (100), no la del Humanoid, para que el KO no mate al personaje (no hay muerte ni reaparición). Mientras dura la pelea, unas paredes invisibles cierran el ring y nadie más entra. Entre rounds, en la presentación y en el KO, el atributo `PeleaPausa` impide pelear.

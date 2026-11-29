@@ -71,7 +71,7 @@ function Animations.Bind(character)
    activePunch=tracks[punch]
    if activePunch then
     activeSpeed=base/duration
-    activePunch:Play(0.04,1,activeSpeed)
+    activePunch:Play(Config.PunchFadeSeconds or 0.04,1,activeSpeed)
     activePunch.TimePosition=math.min(elapsed*activeSpeed,base*0.95)
    end
   end

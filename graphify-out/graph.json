@@ -352,6 +352,30 @@
       "source_location": "L9"
     },
     {
+      "id": "src_replicatedstorage_boxerkeyframes_buildcaptured",
+      "label": "buildCaptured()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "BoxerCombat.lua",
+      "file_type": "code",
+      "norm_label": "buildcaptured()",
+      "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
+      "source_location": "L314"
+    },
+    {
+      "id": "src_replicatedstorage_boxerkeyframes_captured",
+      "label": "captured()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "BoxerCombat.lua",
+      "file_type": "code",
+      "norm_label": "captured()",
+      "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
+      "source_location": "L309"
+    },
+    {
       "id": "src_replicatedstorage_boxerkeyframes_dodge",
       "label": "dodge()",
       "_callable": true,
@@ -373,7 +397,7 @@
       "file_type": "code",
       "norm_label": "sequences.build()",
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L296"
+      "source_location": "L354"
     },
     {
       "id": "src_replicatedstorage_boxerkeyframes_sequences_export",
@@ -385,7 +409,7 @@
       "file_type": "code",
       "norm_label": "sequences.export()",
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L328"
+      "source_location": "L388"
     },
     {
       "id": "src_replicatedstorage_boxerkeyframes_sequences_priority",
@@ -397,7 +421,7 @@
       "file_type": "code",
       "norm_label": "sequences.priority()",
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L292"
+      "source_location": "L302"
     },
     {
       "id": "src_replicatedstorage_boxerkeyframes_with",
@@ -520,18 +544,6 @@
       "source_location": "L12"
     },
     {
-      "id": "src_serverscriptservice_services_boxerservice_boxer_start",
-      "label": "Boxer.Start()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "BoxerRig.lua",
-      "file_type": "code",
-      "norm_label": "boxer.start()",
-      "source_file": "src/ServerScriptService/Services/BoxerService.lua",
-      "source_location": "L11"
-    },
-    {
       "id": "src_serverscriptservice_services_gymservice_gym_build",
       "label": "Gym.Build()",
       "_callable": true,
@@ -542,18 +554,6 @@
       "norm_label": "gym.build()",
       "source_file": "src/ServerScriptService/Services/GymService.lua",
       "source_location": "L9"
-    },
-    {
-      "id": "src_serverscriptservice_services_trainingservice_training_start",
-      "label": "Training.Start()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "BoxerRig.lua",
-      "file_type": "code",
-      "norm_label": "training.start()",
-      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
-      "source_location": "L6"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_appearance_client_label",
@@ -614,18 +614,6 @@
       "norm_label": "updatepreview()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Appearance.client.lua",
       "source_location": "L46"
-    },
-    {
-      "id": "src_starterplayer_starterplayerscripts_boxer_client_track",
-      "label": "track()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "BoxerRig.lua",
-      "file_type": "code",
-      "norm_label": "track()",
-      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L159"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_ambience_client_play",
@@ -1216,6 +1204,18 @@
       "source_location": "L56"
     },
     {
+      "id": "src_serverscriptservice_services_boxerservice_boxer_start",
+      "label": "Boxer.Start()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "CombatService.lua",
+      "file_type": "code",
+      "norm_label": "boxer.start()",
+      "source_file": "src/ServerScriptService/Services/BoxerService.lua",
+      "source_location": "L11"
+    },
+    {
       "id": "src_serverscriptservice_services_combatservice_canblock",
       "label": "canBlock()",
       "_callable": true,
@@ -1478,6 +1478,30 @@
       "norm_label": "statefor()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
       "source_location": "L18"
+    },
+    {
+      "id": "src_serverscriptservice_services_trainingservice_training_start",
+      "label": "Training.Start()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "CombatService.lua",
+      "file_type": "code",
+      "norm_label": "training.start()",
+      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_starterplayer_starterplayerscripts_boxer_client_track",
+      "label": "track()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "CombatService.lua",
+      "file_type": "code",
+      "norm_label": "track()",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L159"
     },
     {
       "id": "src_serverscriptservice_services_fightservice_bell",
@@ -1957,7 +1981,7 @@
       "file_type": "code",
       "norm_label": "bag.start()",
       "source_file": "src/ServerScriptService/Services/BagService.lua",
-      "source_location": "L111"
+      "source_location": "L112"
     },
     {
       "id": "src_serverscriptservice_services_bagservice_impact",
@@ -2102,6 +2126,114 @@
       "norm_label": "brain:step()",
       "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
       "source_location": "L77"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_convert",
+      "label": "convert()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "convert()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L72"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_hand_height",
+      "label": "hand_height()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "hand_height()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L98"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_hand_reach",
+      "label": "hand_reach()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "hand_reach()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L89"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_matrix_to_quat",
+      "label": "matrix_to_quat()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "matrix_to_quat()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L39"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_quat_to_matrix",
+      "label": "quat_to_matrix()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "quat_to_matrix()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L32"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_roblox",
+      "label": "roblox()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "roblox()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L60"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_rot_z",
+      "label": "rot_z()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "rot_z()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L56"
+    },
+    {
+      "id": "tools_mixamo_convertir_r15_tpose",
+      "label": "tpose()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "tpose()",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L64"
+    },
+    {
+      "id": "tools_mixamo_exportar_huesos_pack",
+      "label": "pack()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "exportar_huesos.py",
+      "file_type": "code",
+      "norm_label": "pack()",
+      "source_file": "tools/mixamo/exportar_huesos.py",
+      "source_location": "L16"
     },
     {
       "id": "src_replicatedstorage_ranks_ranks_index",
@@ -2849,17 +2981,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_serverscriptservice_main_server",
-      "label": "Main.server.lua",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "BoxerRig.lua",
-      "file_type": "code",
-      "norm_label": "main.server.lua",
-      "source_file": "src/ServerScriptService/Main.server.lua",
-      "source_location": "L1"
-    },
-    {
       "id": "src_serverscriptservice_services_boxerservice",
       "label": "BoxerService.lua",
       "_origin": "ast",
@@ -2879,17 +3000,6 @@
       "file_type": "code",
       "norm_label": "gymservice.lua",
       "source_file": "src/ServerScriptService/Services/GymService.lua",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_serverscriptservice_services_trainingservice",
-      "label": "TrainingService.lua",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "BoxerRig.lua",
-      "file_type": "code",
-      "norm_label": "trainingservice.lua",
-      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
       "source_location": "L1"
     },
     {
@@ -3295,7 +3405,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 16:10 \u00b7 [claude] \u00b7 estructura inicial",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L253"
+      "source_location": "L309"
     },
     {
       "id": "docs_bitacora_2026_11_26_16_30_claude_dise\u00f1o",
@@ -3307,7 +3417,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 16:30 \u00b7 [claude] \u00b7 diseno",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L246"
+      "source_location": "L302"
     },
     {
       "id": "docs_bitacora_2026_11_26_16_36_claude_dise\u00f1o",
@@ -3319,7 +3429,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 16:36 \u00b7 [claude] \u00b7 diseno",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L239"
+      "source_location": "L295"
     },
     {
       "id": "docs_bitacora_2026_11_26_16_43_codex_fase_1",
@@ -3331,7 +3441,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 16:43 \u00b7 [codex] \u00b7 fase 1",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L232"
+      "source_location": "L288"
     },
     {
       "id": "docs_bitacora_2026_11_26_16_53_codex_fase_1",
@@ -3343,7 +3453,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 16:53 \u00b7 [codex] \u00b7 fase 1",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L225"
+      "source_location": "L281"
     },
     {
       "id": "docs_bitacora_2026_11_26_17_00_codex_fase_1",
@@ -3355,7 +3465,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 17:00 \u00b7 [codex] \u00b7 fase 1",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L218"
+      "source_location": "L274"
     },
     {
       "id": "docs_bitacora_2026_11_26_17_05_codex_fase_1",
@@ -3367,7 +3477,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 17:05 \u00b7 [codex] \u00b7 fase 1",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L211"
+      "source_location": "L267"
     },
     {
       "id": "docs_bitacora_2026_11_26_17_12_codex_fase_1",
@@ -3379,7 +3489,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 17:12 \u00b7 [codex] \u00b7 fase 1",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L204"
+      "source_location": "L260"
     },
     {
       "id": "docs_bitacora_2026_11_26_17_20_claude_fase_1",
@@ -3391,7 +3501,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 17:20 \u00b7 [claude] \u00b7 fase 1",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L197"
+      "source_location": "L253"
     },
     {
       "id": "docs_bitacora_2026_11_26_17_22_codex_fase_1",
@@ -3403,7 +3513,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 17:22 \u00b7 [codex] \u00b7 fase 1",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L183"
+      "source_location": "L239"
     },
     {
       "id": "docs_bitacora_2026_11_26_17_25_claude_reglas",
@@ -3415,7 +3525,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 17:25 \u00b7 [claude] \u00b7 reglas",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L190"
+      "source_location": "L246"
     },
     {
       "id": "docs_bitacora_2026_11_26_17_48_codex_fase_2",
@@ -3427,7 +3537,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 17:48 \u00b7 [codex] \u00b7 fase 2",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L176"
+      "source_location": "L232"
     },
     {
       "id": "docs_bitacora_2026_11_28_02_20_claude_dise\u00f1o",
@@ -3439,7 +3549,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 02:20 \u00b7 [claude] \u00b7 diseno",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L169"
+      "source_location": "L225"
     },
     {
       "id": "docs_bitacora_2026_11_28_02_32_codex_fase_2",
@@ -3451,7 +3561,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 02:32 \u00b7 [codex] \u00b7 fase 2",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L162"
+      "source_location": "L218"
     },
     {
       "id": "docs_bitacora_2026_11_28_02_45_claude_dise\u00f1o",
@@ -3463,7 +3573,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 02:45 \u00b7 [claude] \u00b7 diseno",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L155"
+      "source_location": "L211"
     },
     {
       "id": "docs_bitacora_2026_11_28_02_53_codex_fase_2_parte_a",
@@ -3475,7 +3585,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 02:53 \u00b7 [codex] \u00b7 fase 2, parte a",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L148"
+      "source_location": "L204"
     },
     {
       "id": "docs_bitacora_2026_11_28_03_05_claude_dise\u00f1o",
@@ -3487,7 +3597,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 03:05 \u00b7 [claude] \u00b7 diseno",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L141"
+      "source_location": "L197"
     },
     {
       "id": "docs_bitacora_2026_11_28_03_16_codex_fase_2",
@@ -3499,7 +3609,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 03:16 \u00b7 [codex] \u00b7 fase 2",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L134"
+      "source_location": "L190"
     },
     {
       "id": "docs_bitacora_2026_11_28_03_34_codex_fase_2_parte_b_provisional",
@@ -3511,7 +3621,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 03:34 \u00b7 [codex] \u00b7 fase 2, parte b provisional",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L127"
+      "source_location": "L183"
     },
     {
       "id": "docs_bitacora_2026_11_28_15_05_claude_dise\u00f1o",
@@ -3523,7 +3633,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 15:05 \u00b7 [claude] \u00b7 diseno",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L120"
+      "source_location": "L176"
     },
     {
       "id": "docs_bitacora_2026_11_28_15_16_claude_fase_3_parte_a_golpes_y_saco",
@@ -3535,7 +3645,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 15:16 \u00b7 [claude] \u00b7 fase 3, parte a (golpes y saco)",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L113"
+      "source_location": "L169"
     },
     {
       "id": "docs_bitacora_2026_11_28_15_38_claude_fase_3_parte_a_ajustes_tras_la_prueba_del_due\u00f1o",
@@ -3547,7 +3657,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 15:38 \u00b7 [claude] \u00b7 fase 3, parte a (ajustes tras la prueba del dueno)",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L106"
+      "source_location": "L162"
     },
     {
       "id": "docs_bitacora_2026_11_28_16_02_claude_fase_3_parte_a_esquive_por_direcci\u00f3n",
@@ -3559,7 +3669,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 16:02 \u00b7 [claude] \u00b7 fase 3, parte a (esquive por direccion)",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L99"
+      "source_location": "L155"
     },
     {
       "id": "docs_bitacora_2026_11_28_16_24_claude_fase_3_parte_a_guardia_con_barra_y_ruptura",
@@ -3571,7 +3681,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 16:24 \u00b7 [claude] \u00b7 fase 3, parte a (guardia con barra y ruptura)",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L92"
+      "source_location": "L148"
     },
     {
       "id": "docs_bitacora_2026_11_28_16_48_claude_fase_3_parte_b_caminadora",
@@ -3583,7 +3693,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 16:48 \u00b7 [claude] \u00b7 fase 3, parte b (caminadora)",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L85"
+      "source_location": "L141"
     },
     {
       "id": "docs_bitacora_2026_11_28_17_24_claude_fase_3_parte_b_caminadora_con_niveles",
@@ -3595,7 +3705,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 17:24 \u00b7 [claude] \u00b7 fase 3, parte b (caminadora con niveles)",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L78"
+      "source_location": "L134"
     },
     {
       "id": "docs_bitacora_2026_11_28_17_44_claude_fase_3_parte_c_repetici\u00f3n_con_ritmo_y_cuerda_dise\u00f1o_del_gym_completo",
@@ -3607,7 +3717,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 17:44 \u00b7 [claude] \u00b7 fase 3, parte c (repeticion con ritmo y cuerda) + diseno del gym completo",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L71"
+      "source_location": "L127"
     },
     {
       "id": "docs_bitacora_2026_11_28_19_25_claude_zonas_separadas_gym_box_y_gym_grande",
@@ -3619,7 +3729,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 19:25 \u00b7 [claude] \u00b7 zonas separadas (gym / box) y gym grande",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L64"
+      "source_location": "L120"
     },
     {
       "id": "docs_bitacora_2026_11_28_19_50_claude_cambio_suave_entre_la_zona_de_gym_y_la_de_box",
@@ -3631,7 +3741,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 19:50 \u00b7 [claude] \u00b7 cambio suave entre la zona de gym y la de box",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L57"
+      "source_location": "L113"
     },
     {
       "id": "docs_bitacora_2026_11_28_22_40_claude_segunda_tanda_9_estaciones_de_amateur_y_semi_pro_y_candados_por_rango",
@@ -3643,7 +3753,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 22:40 \u00b7 [claude] \u00b7 segunda tanda: 9 estaciones de amateur y semi-pro y candados por rango",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L35"
+      "source_location": "L91"
     },
     {
       "id": "docs_bitacora_2026_11_28_23_30_claude_ajustes_del_due\u00f1o_y_cierre_de_la_fase_3",
@@ -3655,7 +3765,19 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 23:30 \u00b7 [claude] \u00b7 ajustes del dueno y cierre de la fase 3",
       "source_file": "docs/BITACORA.md",
-      "source_location": "L28"
+      "source_location": "L84"
+    },
+    {
+      "id": "docs_bitacora_2026_11_29_00_40_claude_video_de_boxeo_para_animaciones_reales_live_animation_creator",
+      "label": "2026-11-29 00:40 \u00b7 [claude] \u00b7 Video de boxeo para animaciones reales (Live Animation Creator)",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "Bit\u00e1cora",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2026-11-29 00:40 \u00b7 [claude] \u00b7 video de boxeo para animaciones reales (live animation creator)",
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L39"
     },
     {
       "id": "docs_bitacora_2026_11_29_01_10_claude_fase_4_ring_y_combate_contra_npc",
@@ -3666,6 +3788,18 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2026-11-29 01:10 \u00b7 [claude] \u00b7 fase 4: ring y combate contra npc",
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L59"
+    },
+    {
+      "id": "docs_bitacora_2026_11_29_01_45_claude_animaciones_de_mixamo_convertidas_a_r15_combo_y_esquives",
+      "label": "2026-11-29 01:45 \u00b7 [claude] \u00b7 Animaciones de Mixamo convertidas a R15: combo y esquives",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "Bit\u00e1cora",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2026-11-29 01:45 \u00b7 [claude] \u00b7 animaciones de mixamo convertidas a r15: combo y esquives",
       "source_file": "docs/BITACORA.md",
       "source_location": "L3"
     },
@@ -3943,7 +4077,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [claude] \u00b7 commits directos a main",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L196"
+      "source_location": "L206"
     },
     {
       "id": "docs_decisiones_2026_11_26_claude_dise\u00f1o_del_juego",
@@ -3955,7 +4089,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [claude] \u00b7 diseno del juego",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L182"
+      "source_location": "L192"
     },
     {
       "id": "docs_decisiones_2026_11_26_claude_estructura_del_repo",
@@ -3967,7 +4101,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [claude] \u00b7 estructura del repo",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L172"
+      "source_location": "L182"
     },
     {
       "id": "docs_decisiones_2026_11_26_claude_fase_1_hud_y_pruebas_desde_mcp",
@@ -3979,7 +4113,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [claude] \u00b7 fase 1: hud y pruebas desde mcp",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L144"
+      "source_location": "L154"
     },
     {
       "id": "docs_decisiones_2026_11_26_claude_modo_pr\u00e1ctica_y_forgegui",
@@ -3991,7 +4125,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [claude] \u00b7 modo practica y forgegui",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L166"
+      "source_location": "L176"
     },
     {
       "id": "docs_decisiones_2026_11_26_codex_datos_y_stats_de_fase_1",
@@ -4003,7 +4137,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [codex] \u00b7 datos y stats de fase 1",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L156"
+      "source_location": "L166"
     },
     {
       "id": "docs_decisiones_2026_11_26_codex_espera_por_candado_de_otra_sesi\u00f3n",
@@ -4015,7 +4149,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [codex] \u00b7 espera por candado de otra sesion",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L151"
+      "source_location": "L161"
     },
     {
       "id": "docs_decisiones_2026_11_26_codex_fase_1_cerrada_y_gym_de_fase_2",
@@ -4027,7 +4161,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-26 \u00b7 [codex] \u00b7 fase 1 cerrada y gym de fase 2",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L133"
+      "source_location": "L143"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_cambio_suave_entre_zonas",
@@ -4039,7 +4173,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 cambio suave entre zonas",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L26"
+      "source_location": "L36"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_caminadora_el_jugador_elige_la_velocidad",
@@ -4051,7 +4185,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 caminadora: el jugador elige la velocidad",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L43"
+      "source_location": "L53"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_caminadora_el_servidor_mueve_al_corredor",
@@ -4063,7 +4197,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 caminadora: el servidor mueve al corredor",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L48"
+      "source_location": "L58"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_controles_en_combo_esquive_y_cambio_a_claude_code",
@@ -4075,7 +4209,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 controles en combo, esquive y cambio a claude code",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L77"
+      "source_location": "L87"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_c\u00e1mara_de_pelea_en_pc",
@@ -4087,7 +4221,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 camara de pelea en pc",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L60"
+      "source_location": "L70"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_estilo_final_del_boxeador_roblox_con_toque_anime",
@@ -4099,7 +4233,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 estilo final del boxeador: roblox con toque anime",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L99"
+      "source_location": "L109"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_fase_3a_combate_y_saco",
@@ -4111,7 +4245,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 fase 3a: combate y saco",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L66"
+      "source_location": "L76"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_guardia_con_barra_propia_y_ruptura",
@@ -4123,7 +4257,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 guardia con barra propia y ruptura",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L54"
+      "source_location": "L64"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_gym_completo_14_estaciones_3_zonas_4_tipos_de_control",
@@ -4135,7 +4269,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 gym completo: 14 estaciones, 3 zonas, 4 tipos de control",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L36"
+      "source_location": "L46"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_gym_jugable_y_boxeador_propio",
@@ -4147,7 +4281,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 gym jugable y boxeador propio",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L124"
+      "source_location": "L134"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_personaje_de_malla_y_animaciones_de_verdad",
@@ -4159,7 +4293,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 personaje de malla y animaciones de verdad",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L110"
+      "source_location": "L120"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_segunda_tanda_9_estaciones_y_candados_por_rango",
@@ -4171,7 +4305,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 segunda tanda: 9 estaciones y candados por rango",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L21"
+      "source_location": "L31"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_sin_candados_por_rango_guardia_que_vuelve_tras_esquivar",
@@ -4183,7 +4317,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 sin candados por rango; guardia que vuelve tras esquivar",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L17"
+      "source_location": "L27"
     },
     {
       "id": "docs_decisiones_2026_11_28_claude_zonas_separadas_gym_box_y_gym_grande",
@@ -4195,7 +4329,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [claude] \u00b7 zonas separadas (gym / box) y gym grande",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L30"
+      "source_location": "L40"
     },
     {
       "id": "docs_decisiones_2026_11_28_codex_comparaci\u00f3n_del_estilo_definitivo_sin_parte_b",
@@ -4207,7 +4341,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [codex] \u00b7 comparacion del estilo definitivo, sin parte b",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L93"
+      "source_location": "L103"
     },
     {
       "id": "docs_decisiones_2026_11_28_codex_fase_2_dividida_y_comparaci\u00f3n_de_cat\u00e1logo",
@@ -4219,7 +4353,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [codex] \u00b7 fase 2 dividida y comparacion de catalogo",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L103"
+      "source_location": "L113"
     },
     {
       "id": "docs_decisiones_2026_11_28_codex_implementaci\u00f3n_del_boxeador_fase_2",
@@ -4231,7 +4365,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [codex] \u00b7 implementacion del boxeador (fase 2)",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L116"
+      "source_location": "L126"
     },
     {
       "id": "docs_decisiones_2026_11_28_codex_v2_provisional_funcional_modelo_final_en_fase_7",
@@ -4243,7 +4377,19 @@
       "node_kind": "heading",
       "norm_label": "2026-11-28 \u00b7 [codex] \u00b7 v2 provisional funcional; modelo final en fase 7",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L85"
+      "source_location": "L95"
+    },
+    {
+      "id": "docs_decisiones_2026_11_29_claude_animaciones_reales_de_mixamo_convertidas_a_r15_en_el_repo",
+      "label": "2026-11-29 \u00b7 [claude] \u00b7 Animaciones reales de Mixamo convertidas a R15 en el repo",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "Decisiones",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2026-11-29 \u00b7 [claude] \u00b7 animaciones reales de mixamo convertidas a r15 en el repo",
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L3"
     },
     {
       "id": "docs_decisiones_2026_11_29_claude_fase_4_pelea_contra_npc_con_el_mismo_sistema_que_el_jugador",
@@ -4255,7 +4401,7 @@
       "node_kind": "heading",
       "norm_label": "2026-11-29 \u00b7 [claude] \u00b7 fase 4: pelea contra npc con el mismo sistema que el jugador",
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L3"
+      "source_location": "L13"
     },
     {
       "id": "docs_decisiones_decisiones",
@@ -4380,6 +4526,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_serverscriptservice_main_server",
+      "label": "Main.server.lua",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "CombatService.lua",
+      "file_type": "code",
+      "norm_label": "main.server.lua",
+      "source_file": "src/ServerScriptService/Main.server.lua",
+      "source_location": "L1"
+    },
+    {
       "id": "src_serverscriptservice_services_combatservice",
       "label": "CombatService.lua",
       "_origin": "ast",
@@ -4388,6 +4545,17 @@
       "file_type": "code",
       "norm_label": "combatservice.lua",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_serverscriptservice_services_trainingservice",
+      "label": "TrainingService.lua",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "CombatService.lua",
+      "file_type": "code",
+      "norm_label": "trainingservice.lua",
+      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
       "source_location": "L1"
     },
     {
@@ -4755,7 +4923,7 @@
       "label": "SUBIR_ANIMACIONES.md",
       "_origin": "ast",
       "community": 23,
-      "community_name": "Subir las cuarenta y siete animaciones del boxeador",
+      "community_name": "Subir las cuarenta y ocho animaciones del boxeador",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "subir_animaciones.md",
@@ -4767,46 +4935,46 @@
       "label": "Estado de esta entrega",
       "_origin": "ast",
       "community": 23,
-      "community_name": "Subir las cuarenta y siete animaciones del boxeador",
+      "community_name": "Subir las cuarenta y ocho animaciones del boxeador",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "estado de esta entrega",
       "source_file": "docs/SUBIR_ANIMACIONES.md",
-      "source_location": "L75"
+      "source_location": "L78"
     },
     {
       "id": "docs_subir_animaciones_pasos_en_studio_sin_terminal",
       "label": "Pasos en Studio, sin terminal",
       "_origin": "ast",
       "community": 23,
-      "community_name": "Subir las cuarenta y siete animaciones del boxeador",
+      "community_name": "Subir las cuarenta y ocho animaciones del boxeador",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "pasos en studio, sin terminal",
       "source_file": "docs/SUBIR_ANIMACIONES.md",
-      "source_location": "L63"
+      "source_location": "L66"
     },
     {
       "id": "docs_subir_animaciones_qu\u00e9_est\u00e1_preparado",
       "label": "Qu\u00e9 est\u00e1 preparado",
       "_origin": "ast",
       "community": 23,
-      "community_name": "Subir las cuarenta y siete animaciones del boxeador",
+      "community_name": "Subir las cuarenta y ocho animaciones del boxeador",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "que esta preparado",
       "source_file": "docs/SUBIR_ANIMACIONES.md",
-      "source_location": "L5"
+      "source_location": "L7"
     },
     {
-      "id": "docs_subir_animaciones_subir_las_cuarenta_y_siete_animaciones_del_boxeador",
-      "label": "Subir las cuarenta y siete animaciones del boxeador",
+      "id": "docs_subir_animaciones_subir_las_cuarenta_y_ocho_animaciones_del_boxeador",
+      "label": "Subir las cuarenta y ocho animaciones del boxeador",
       "_origin": "ast",
       "community": 23,
-      "community_name": "Subir las cuarenta y siete animaciones del boxeador",
+      "community_name": "Subir las cuarenta y ocho animaciones del boxeador",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "subir las cuarenta y siete animaciones del boxeador",
+      "norm_label": "subir las cuarenta y ocho animaciones del boxeador",
       "source_file": "docs/SUBIR_ANIMACIONES.md",
       "source_location": "L1"
     },
@@ -5093,6 +5261,61 @@
       "source_location": "L30"
     },
     {
+      "id": "tools_mixamo_convertir_r15",
+      "label": "convertir_r15.py",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "convertir_r15.py",
+      "file_type": "code",
+      "norm_label": "convertir_r15.py",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "tools_mixamo_exportar_huesos",
+      "label": "exportar_huesos.py",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "exportar_huesos.py",
+      "file_type": "code",
+      "norm_label": "exportar_huesos.py",
+      "source_file": "tools/mixamo/exportar_huesos.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_replicatedstorage_capturedanimations_esquiveabajo",
+      "label": "EsquiveAbajo.lua",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "EsquiveAbajo.lua",
+      "file_type": "code",
+      "norm_label": "esquiveabajo.lua",
+      "source_file": "src/ReplicatedStorage/CapturedAnimations/EsquiveAbajo.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_replicatedstorage_capturedanimations_esquiveatras",
+      "label": "EsquiveAtras.lua",
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "EsquiveAtras.lua",
+      "file_type": "code",
+      "norm_label": "esquiveatras.lua",
+      "source_file": "src/ReplicatedStorage/CapturedAnimations/EsquiveAtras.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_replicatedstorage_capturedanimations_gancho",
+      "label": "Gancho.lua",
+      "_origin": "ast",
+      "community": 39,
+      "community_name": "Gancho.lua",
+      "file_type": "code",
+      "norm_label": "gancho.lua",
+      "source_file": "src/ReplicatedStorage/CapturedAnimations/Gancho.lua",
+      "source_location": "L1"
+    },
+    {
       "id": "agents",
       "label": "AGENTS.md",
       "_origin": "ast",
@@ -5258,7 +5481,7 @@
       "node_kind": "heading",
       "norm_label": "avance de fase 1",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L147"
+      "source_location": "L149"
     },
     {
       "id": "docs_estado_avance_de_fase_2_boxeador_y_animaciones",
@@ -5270,7 +5493,7 @@
       "node_kind": "heading",
       "norm_label": "avance de fase 2: boxeador y animaciones",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L128"
+      "source_location": "L130"
     },
     {
       "id": "docs_estado_avance_de_fase_3",
@@ -5282,7 +5505,7 @@
       "node_kind": "heading",
       "norm_label": "avance de fase 3",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L80"
+      "source_location": "L82"
     },
     {
       "id": "docs_estado_avance_de_fase_4_combate_contra_npc",
@@ -5306,7 +5529,7 @@
       "node_kind": "heading",
       "norm_label": "base ya hecha (version anterior del gym, se reutiliza en la fase 3)",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L138"
+      "source_location": "L140"
     },
     {
       "id": "docs_estado_checklist_adicional_de_fase_8_prepublicaci\u00f3n",
@@ -5354,7 +5577,7 @@
       "node_kind": "heading",
       "norm_label": "fase 2 provisional: parte b",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L118"
+      "source_location": "L120"
     },
     {
       "id": "docs_estado_fase_actual",
@@ -5390,7 +5613,7 @@
       "node_kind": "heading",
       "norm_label": "parte a: golpes y saco \u2014 cerrada el 2026-11-28 (aprobada por el dueno: golpes, esquive, guardia con ruptura y camara)",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L81"
+      "source_location": "L83"
     },
     {
       "id": "docs_estado_parte_b_caminadora_pesas_y_pera",
@@ -5402,7 +5625,7 @@
       "node_kind": "heading",
       "norm_label": "parte b: caminadora, pesas y pera",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L95"
+      "source_location": "L97"
     },
     {
       "id": "docs_estado_parte_c_repetici\u00f3n_con_ritmo_y_cuerda_para_saltar",
@@ -5414,7 +5637,7 @@
       "node_kind": "heading",
       "norm_label": "parte c: repeticion con ritmo y cuerda para saltar",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L108"
+      "source_location": "L110"
     },
     {
       "id": "docs_estado_pendientes_para_la_fase_7_arte_anotados_al_cerrar_la_fase_3",
@@ -5438,7 +5661,7 @@
       "node_kind": "heading",
       "norm_label": "preguntas pendientes",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L177"
+      "source_location": "L179"
     },
     {
       "id": "docs_estado_problemas_conocidos",
@@ -5450,7 +5673,7 @@
       "node_kind": "heading",
       "norm_label": "problemas conocidos",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L162"
+      "source_location": "L164"
     },
     {
       "id": "docs_estado_siguiente_paso",
@@ -5462,7 +5685,7 @@
       "node_kind": "heading",
       "norm_label": "siguiente paso",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L174"
+      "source_location": "L176"
     },
     {
       "id": "docs_estado_zonas_y_gym_grande_cambio_del_due\u00f1o_2026_11_28",
@@ -5474,7 +5697,7 @@
       "node_kind": "heading",
       "norm_label": "zonas y gym grande (cambio del dueno, 2026-11-28)",
       "source_file": "docs/ESTADO.md",
-      "source_location": "L100"
+      "source_location": "L102"
     },
     {
       "id": "docs_estado_\u00faltimo_en_trabajar",
@@ -5522,6 +5745,39 @@
       "node_kind": "heading",
       "norm_label": "juego nuevo de roblox",
       "source_file": "README.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_replicatedstorage_capturedanimations_jab",
+      "label": "Jab.lua",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "Jab.lua",
+      "file_type": "code",
+      "norm_label": "jab.lua",
+      "source_file": "src/ReplicatedStorage/CapturedAnimations/Jab.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_replicatedstorage_capturedanimations_recto",
+      "label": "Recto.lua",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "Recto.lua",
+      "file_type": "code",
+      "norm_label": "recto.lua",
+      "source_file": "src/ReplicatedStorage/CapturedAnimations/Recto.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_replicatedstorage_capturedanimations_uppercut",
+      "label": "Uppercut.lua",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "Uppercut.lua",
+      "file_type": "code",
+      "norm_label": "uppercut.lua",
+      "source_file": "src/ReplicatedStorage/CapturedAnimations/Uppercut.lua",
       "source_location": "L1"
     },
     {
@@ -5844,6 +6100,42 @@
       "weight": 1.0
     },
     {
+      "source": "src_replicatedstorage_boxerkeyframes_buildcaptured",
+      "target": "src_replicatedstorage_boxerkeyframes_sequences_priority",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
+      "source_location": "L317",
+      "weight": 1.0
+    },
+    {
+      "source": "src_replicatedstorage_boxerkeyframes_sequences_build",
+      "target": "src_replicatedstorage_boxerkeyframes_captured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
+      "source_location": "L355",
+      "weight": 1.0
+    },
+    {
+      "source": "src_replicatedstorage_boxerkeyframes_sequences_build",
+      "target": "src_replicatedstorage_boxerkeyframes_buildcaptured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
+      "source_location": "L356",
+      "weight": 1.0
+    },
+    {
       "source": "src_replicatedstorage_boxerkeyframes_sequences_build",
       "target": "src_replicatedstorage_boxerkeyframes_sequences_priority",
       "relation": "calls",
@@ -5852,7 +6144,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L300",
+      "source_location": "L360",
       "weight": 1.0
     },
     {
@@ -5864,7 +6156,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L333",
+      "source_location": "L393",
       "weight": 1.0
     },
     {
@@ -6476,7 +6768,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/BagService.lua",
-      "source_location": "L114",
+      "source_location": "L115",
       "weight": 1.0
     },
     {
@@ -6488,7 +6780,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/BagService.lua",
-      "source_location": "L108",
+      "source_location": "L109",
       "weight": 1.0
     },
     {
@@ -8424,6 +8716,90 @@
       "weight": 1.0
     },
     {
+      "source": "tools_mixamo_convertir_r15_convert",
+      "target": "tools_mixamo_convertir_r15_roblox",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L73",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15_convert",
+      "target": "tools_mixamo_convertir_r15_tpose",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L74",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15_convert",
+      "target": "tools_mixamo_convertir_r15_matrix_to_quat",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L83",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15_hand_height",
+      "target": "tools_mixamo_convertir_r15_roblox",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15_hand_reach",
+      "target": "tools_mixamo_convertir_r15_roblox",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L93",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15_roblox",
+      "target": "tools_mixamo_convertir_r15_quat_to_matrix",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L62",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15_tpose",
+      "target": "tools_mixamo_convertir_r15_rot_z",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L67",
+      "weight": 1.0
+    },
+    {
       "source": "src_replicatedstorage_boxeranimations",
       "target": "script_parent_config_boxer",
       "relation": "imports",
@@ -9564,18 +9940,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_15_38_claude_fase_3_parte_a_ajustes_tras_la_prueba_del_due\u00f1o",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L106",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_15_16_claude_fase_3_parte_a_golpes_y_saco",
+      "target": "docs_bitacora_2026_11_28_19_50_claude_cambio_suave_entre_la_zona_de_gym_y_la_de_box",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9586,7 +9951,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_15_05_claude_dise\u00f1o",
+      "target": "docs_bitacora_2026_11_28_19_25_claude_zonas_separadas_gym_box_y_gym_grande",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9597,7 +9962,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_03_34_codex_fase_2_parte_b_provisional",
+      "target": "docs_bitacora_2026_11_28_17_44_claude_fase_3_parte_c_repetici\u00f3n_con_ritmo_y_cuerda_dise\u00f1o_del_gym_completo",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9608,7 +9973,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_03_16_codex_fase_2",
+      "target": "docs_bitacora_2026_11_28_17_24_claude_fase_3_parte_b_caminadora_con_niveles",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9619,7 +9984,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_03_05_claude_dise\u00f1o",
+      "target": "docs_bitacora_2026_11_28_16_48_claude_fase_3_parte_b_caminadora",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9630,7 +9995,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_02_53_codex_fase_2_parte_a",
+      "target": "docs_bitacora_2026_11_28_16_24_claude_fase_3_parte_a_guardia_con_barra_y_ruptura",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9641,7 +10006,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_02_45_claude_dise\u00f1o",
+      "target": "docs_bitacora_2026_11_28_16_02_claude_fase_3_parte_a_esquive_por_direcci\u00f3n",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9652,7 +10017,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_02_32_codex_fase_2",
+      "target": "docs_bitacora_2026_11_28_15_38_claude_fase_3_parte_a_ajustes_tras_la_prueba_del_due\u00f1o",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9663,7 +10028,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_02_20_claude_dise\u00f1o",
+      "target": "docs_bitacora_2026_11_28_15_16_claude_fase_3_parte_a_golpes_y_saco",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9674,7 +10039,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_17_48_codex_fase_2",
+      "target": "docs_bitacora_2026_11_28_15_05_claude_dise\u00f1o",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9685,7 +10050,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_17_22_codex_fase_1",
+      "target": "docs_bitacora_2026_11_28_03_34_codex_fase_2_parte_b_provisional",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9696,7 +10061,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_17_25_claude_reglas",
+      "target": "docs_bitacora_2026_11_28_03_16_codex_fase_2",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9707,7 +10072,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_17_20_claude_fase_1",
+      "target": "docs_bitacora_2026_11_28_03_05_claude_dise\u00f1o",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9718,7 +10083,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_17_12_codex_fase_1",
+      "target": "docs_bitacora_2026_11_28_02_53_codex_fase_2_parte_a",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9729,7 +10094,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_17_05_codex_fase_1",
+      "target": "docs_bitacora_2026_11_28_02_45_claude_dise\u00f1o",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9740,7 +10105,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_17_00_codex_fase_1",
+      "target": "docs_bitacora_2026_11_28_02_32_codex_fase_2",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9751,7 +10116,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_16_53_codex_fase_1",
+      "target": "docs_bitacora_2026_11_28_02_20_claude_dise\u00f1o",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9762,7 +10127,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_16_43_codex_fase_1",
+      "target": "docs_bitacora_2026_11_26_17_48_codex_fase_2",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9773,7 +10138,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_16_36_claude_dise\u00f1o",
+      "target": "docs_bitacora_2026_11_26_17_22_codex_fase_1",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9784,7 +10149,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_16_30_claude_dise\u00f1o",
+      "target": "docs_bitacora_2026_11_26_17_25_claude_reglas",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9795,7 +10160,7 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_26_16_10_claude_estructura_inicial",
+      "target": "docs_bitacora_2026_11_26_17_20_claude_fase_1",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9806,18 +10171,73 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_23_30_claude_ajustes_del_due\u00f1o_y_cierre_de_la_fase_3",
+      "target": "docs_bitacora_2026_11_26_17_12_codex_fase_1",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/BITACORA.md",
-      "source_location": "L28",
+      "source_location": "L260",
       "weight": 1.0
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_29_01_10_claude_fase_4_ring_y_combate_contra_npc",
+      "target": "docs_bitacora_2026_11_26_17_05_codex_fase_1",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L267",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_26_17_00_codex_fase_1",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L274",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_26_16_53_codex_fase_1",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L281",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_26_16_43_codex_fase_1",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L288",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_26_16_36_claude_dise\u00f1o",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L295",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_29_01_45_claude_animaciones_de_mixamo_convertidas_a_r15_combo_y_esquives",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9828,90 +10248,68 @@
     },
     {
       "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_26_16_30_claude_dise\u00f1o",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L302",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_26_16_10_claude_estructura_inicial",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L309",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_29_00_40_claude_video_de_boxeo_para_animaciones_reales_live_animation_creator",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_29_01_10_claude_fase_4_ring_y_combate_contra_npc",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L59",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
+      "target": "docs_bitacora_2026_11_28_23_30_claude_ajustes_del_due\u00f1o_y_cierre_de_la_fase_3",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/BITACORA.md",
+      "source_location": "L84",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_bitacora_bit\u00e1cora",
       "target": "docs_bitacora_2026_11_28_22_40_claude_segunda_tanda_9_estaciones_de_amateur_y_semi_pro_y_candados_por_rango",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/BITACORA.md",
-      "source_location": "L35",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_19_50_claude_cambio_suave_entre_la_zona_de_gym_y_la_de_box",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L57",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_19_25_claude_zonas_separadas_gym_box_y_gym_grande",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L64",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_17_44_claude_fase_3_parte_c_repetici\u00f3n_con_ritmo_y_cuerda_dise\u00f1o_del_gym_completo",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L71",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_17_24_claude_fase_3_parte_b_caminadora_con_niveles",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L78",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_16_48_claude_fase_3_parte_b_caminadora",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L85",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_16_24_claude_fase_3_parte_a_guardia_con_barra_y_ruptura",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L92",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_bitacora_bit\u00e1cora",
-      "target": "docs_bitacora_2026_11_28_16_02_claude_fase_3_parte_a_esquive_por_direcci\u00f3n",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/BITACORA.md",
-      "source_location": "L99",
+      "source_location": "L91",
       "weight": 1.0
     },
     {
@@ -10037,7 +10435,7 @@
     },
     {
       "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_codex_fase_2_dividida_y_comparaci\u00f3n_de_cat\u00e1logo",
+      "target": "docs_decisiones_2026_11_28_codex_comparaci\u00f3n_del_estilo_definitivo_sin_parte_b",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10048,13 +10446,35 @@
     },
     {
       "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_28_claude_estilo_final_del_boxeador_roblox_con_toque_anime",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L109",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_28_codex_fase_2_dividida_y_comparaci\u00f3n_de_cat\u00e1logo",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L113",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
       "target": "docs_decisiones_2026_11_28_claude_personaje_de_malla_y_animaciones_de_verdad",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L110",
+      "source_location": "L120",
       "weight": 1.0
     },
     {
@@ -10065,139 +10485,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L116",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_claude_gym_jugable_y_boxeador_propio",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L124",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_codex_fase_1_cerrada_y_gym_de_fase_2",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L133",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_claude_fase_1_hud_y_pruebas_desde_mcp",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L144",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_codex_espera_por_candado_de_otra_sesi\u00f3n",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L151",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_codex_datos_y_stats_de_fase_1",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L156",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_claude_modo_pr\u00e1ctica_y_forgegui",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L166",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_claude_sin_candados_por_rango_guardia_que_vuelve_tras_esquivar",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L17",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_claude_estructura_del_repo",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L172",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_claude_dise\u00f1o_del_juego",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L182",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_26_claude_commits_directos_a_main",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L196",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_claude_segunda_tanda_9_estaciones_y_candados_por_rango",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L21",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_claude_cambio_suave_entre_zonas",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L26",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -10208,23 +10496,144 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L3",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
       "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_claude_zonas_separadas_gym_box_y_gym_grande",
+      "target": "docs_decisiones_2026_11_28_claude_gym_jugable_y_boxeador_propio",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L30",
+      "source_location": "L134",
       "weight": 1.0
     },
     {
       "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_claude_gym_completo_14_estaciones_3_zonas_4_tipos_de_control",
+      "target": "docs_decisiones_2026_11_26_codex_fase_1_cerrada_y_gym_de_fase_2",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L143",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_26_claude_fase_1_hud_y_pruebas_desde_mcp",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L154",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_26_codex_espera_por_candado_de_otra_sesi\u00f3n",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L161",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_26_codex_datos_y_stats_de_fase_1",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L166",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_26_claude_modo_pr\u00e1ctica_y_forgegui",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L176",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_26_claude_estructura_del_repo",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L182",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_26_claude_dise\u00f1o_del_juego",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L192",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_26_claude_commits_directos_a_main",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L206",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_28_claude_sin_candados_por_rango_guardia_que_vuelve_tras_esquivar",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_29_claude_animaciones_reales_de_mixamo_convertidas_a_r15_en_el_repo",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_28_claude_segunda_tanda_9_estaciones_y_candados_por_rango",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_28_claude_cambio_suave_entre_zonas",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10235,13 +10644,35 @@
     },
     {
       "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_28_claude_zonas_separadas_gym_box_y_gym_grande",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
+      "target": "docs_decisiones_2026_11_28_claude_gym_completo_14_estaciones_3_zonas_4_tipos_de_control",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/DECISIONES.md",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_decisiones_decisiones",
       "target": "docs_decisiones_2026_11_28_claude_caminadora_el_jugador_elige_la_velocidad",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L43",
+      "source_location": "L53",
       "weight": 1.0
     },
     {
@@ -10252,7 +10683,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L48",
+      "source_location": "L58",
       "weight": 1.0
     },
     {
@@ -10263,7 +10694,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L54",
+      "source_location": "L64",
       "weight": 1.0
     },
     {
@@ -10274,7 +10705,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L60",
+      "source_location": "L70",
       "weight": 1.0
     },
     {
@@ -10285,7 +10716,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L66",
+      "source_location": "L76",
       "weight": 1.0
     },
     {
@@ -10296,7 +10727,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L77",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
@@ -10307,29 +10738,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/DECISIONES.md",
-      "source_location": "L85",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_codex_comparaci\u00f3n_del_estilo_definitivo_sin_parte_b",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L93",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_decisiones_decisiones",
-      "target": "docs_decisiones_2026_11_28_claude_estilo_final_del_boxeador_roblox_con_toque_anime",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/DECISIONES.md",
-      "source_location": "L99",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -10659,7 +11068,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L100",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -10670,7 +11079,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L108",
+      "source_location": "L110",
       "weight": 1.0
     },
     {
@@ -10681,7 +11090,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L81",
+      "source_location": "L83",
       "weight": 1.0
     },
     {
@@ -10692,7 +11101,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L95",
+      "source_location": "L97",
       "weight": 1.0
     },
     {
@@ -10703,7 +11112,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L118",
+      "source_location": "L120",
       "weight": 1.0
     },
     {
@@ -10714,7 +11123,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L128",
+      "source_location": "L130",
       "weight": 1.0
     },
     {
@@ -10725,7 +11134,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L138",
+      "source_location": "L140",
       "weight": 1.0
     },
     {
@@ -10736,7 +11145,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L147",
+      "source_location": "L149",
       "weight": 1.0
     },
     {
@@ -10747,7 +11156,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L162",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -10758,7 +11167,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L174",
+      "source_location": "L176",
       "weight": 1.0
     },
     {
@@ -10769,7 +11178,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L177",
+      "source_location": "L179",
       "weight": 1.0
     },
     {
@@ -10857,7 +11266,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/ESTADO.md",
-      "source_location": "L80",
+      "source_location": "L82",
       "weight": 1.0
     },
     {
@@ -11401,7 +11810,7 @@
     },
     {
       "source": "docs_subir_animaciones",
-      "target": "docs_subir_animaciones_subir_las_cuarenta_y_siete_animaciones_del_boxeador",
+      "target": "docs_subir_animaciones_subir_las_cuarenta_y_ocho_animaciones_del_boxeador",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11411,36 +11820,36 @@
       "weight": 1.0
     },
     {
-      "source": "docs_subir_animaciones_subir_las_cuarenta_y_siete_animaciones_del_boxeador",
-      "target": "docs_subir_animaciones_qu\u00e9_est\u00e1_preparado",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/SUBIR_ANIMACIONES.md",
-      "source_location": "L5",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_subir_animaciones_subir_las_cuarenta_y_siete_animaciones_del_boxeador",
+      "source": "docs_subir_animaciones_subir_las_cuarenta_y_ocho_animaciones_del_boxeador",
       "target": "docs_subir_animaciones_pasos_en_studio_sin_terminal",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SUBIR_ANIMACIONES.md",
-      "source_location": "L63",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
-      "source": "docs_subir_animaciones_subir_las_cuarenta_y_siete_animaciones_del_boxeador",
+      "source": "docs_subir_animaciones_subir_las_cuarenta_y_ocho_animaciones_del_boxeador",
+      "target": "docs_subir_animaciones_qu\u00e9_est\u00e1_preparado",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/SUBIR_ANIMACIONES.md",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_subir_animaciones_subir_las_cuarenta_y_ocho_animaciones_del_boxeador",
       "target": "docs_subir_animaciones_estado_de_esta_entrega",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SUBIR_ANIMACIONES.md",
-      "source_location": "L75",
+      "source_location": "L78",
       "weight": 1.0
     },
     {
@@ -11572,7 +11981,29 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L292",
+      "source_location": "L302",
+      "weight": 1.0
+    },
+    {
+      "source": "src_replicatedstorage_boxerkeyframes",
+      "target": "src_replicatedstorage_boxerkeyframes_captured",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
+      "source_location": "L309",
+      "weight": 1.0
+    },
+    {
+      "source": "src_replicatedstorage_boxerkeyframes",
+      "target": "src_replicatedstorage_boxerkeyframes_buildcaptured",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
+      "source_location": "L314",
       "weight": 1.0
     },
     {
@@ -11583,7 +12014,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L296",
+      "source_location": "L354",
       "weight": 1.0
     },
     {
@@ -11594,7 +12025,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ReplicatedStorage/BoxerKeyframes.lua",
-      "source_location": "L328",
+      "source_location": "L388",
       "weight": 1.0
     },
     {
@@ -11946,7 +12377,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/ServerScriptService/Services/BagService.lua",
-      "source_location": "L111",
+      "source_location": "L112",
       "weight": 1.0
     },
     {
@@ -13908,6 +14339,105 @@
       "weight": 1.0
     },
     {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_quat_to_matrix",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_matrix_to_quat",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_rot_z",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L56",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_roblox",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L60",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_tpose",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L64",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_convert",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L72",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_hand_reach",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L89",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_convertir_r15",
+      "target": "tools_mixamo_convertir_r15_hand_height",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/convertir_r15.py",
+      "source_location": "L98",
+      "weight": 1.0
+    },
+    {
+      "source": "tools_mixamo_exportar_huesos",
+      "target": "tools_mixamo_exportar_huesos_pack",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tools/mixamo/exportar_huesos.py",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
       "source": "tools_find_plugin_asset_rationale_1",
       "target": "tools_find_plugin_asset",
       "relation": "rationale_for",
@@ -14181,5 +14711,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "5608314f830b2a1a4479e8cee5b2b15190c8011b"
+  "built_at_commit": "8428adf3530362a272b954f7659036ebe872a7bd"
 }

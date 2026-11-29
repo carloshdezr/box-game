@@ -1,5 +1,41 @@
 # Bitácora
 
+## 2026-11-29 01:45 · [claude] · Animaciones de Mixamo convertidas a R15: combo y esquives
+- Qué hice:
+  - **Archivos:** copié a `docs/referencias/mixamo/` las seis animaciones que bajó Carlos de **Mixamo (Adobe)**, en FBX sin skin a 30 fps: jab_adelante, recto_atras, gancho_adelante, uppercut_adelante, esquive_1 y esquive_2.
+    - Al verlas: **esquive_1 retrocede** (la cadera va ~0.9 studs atrás y se agacha a los 0.3 s).
+    - **esquive_2 avanza** (1.7 studs adelante, con dos agachadas).
+  - **Blender:** está instalado (5.1.1, `C:\Program Files\Blender Foundation\Blender 5.1`); la carpeta Worker_v03_Blender de Descargas es otra cosa.
+    - Lo uso sin abrir ventana con `tools/mixamo/exportar_huesos.py`, que guarda la orientación de cada hueso cuadro por cuadro.
+  - **Conversión a R15:** `tools/mixamo/convertir_r15.py` pasa de huesos de Mixamo a las 15 articulaciones R15.
+    - Cambia de ejes (Blender Z arriba → Roblox Y arriba) y corrige la T-pose de Mixamo contra el reposo de R15.
+    - Usa los datos del rig sacados de Studio: las uniones no tienen rotación propia.
+    - La cadera conserva su movimiento, pero termina donde empezó, para que no se deslice.
+    - Cada animación se recortó a un solo golpe (preparación → impacto → guardia), con el impacto medido por la posición de la mano.
+  - **Resultado:** `src/ReplicatedStorage/CapturedAnimations/{Jab,Recto,Gancho,Uppercut,EsquiveAtras,EsquiveAbajo}.lua`.
+    - BoxerKeyframes las arma como KeyframeSequence (duración del juego, marcador «Impacto»).
+    - `Config/Boxer.lua → CapturedClips` dice cuál usar; sin captura se usa la animación hecha a mano.
+  - **Combo nuevo:** jab (izquierda) → recto (derecha) → gancho (izquierda) → uppercut (izquierda).
+    - «Recto» se agregó a costos, daño, guardia, sensación y premios del saco.
+    - El gancho ahora empuja el saco hacia la derecha.
+    - Impacto: Jab 0.37, Recto 0.58, Gancho 0.47, Uppercut 0.6.
+    - Mezcla guardia→golpe de 0.07 s.
+  - **Esquives:** pull back (S) ← esquive_1 (cuadros 0–15) y agachada adelante (W) ← esquive_2 (cuadros 0–18).
+  - **Studio:** dejé las seis animaciones para verlas en el Editor de animación, guardadas dentro de `BoxeadorAnimacion` (AnimSaves) y en ServerStorage.RBX_ANIMSAVES. Es la sesión de Edit, sin guardar el lugar.
+- Archivos tocados: nuevos docs/referencias/mixamo/*.fbx, tools/mixamo/{exportar_huesos,convertir_r15}.py, src/ReplicatedStorage/CapturedAnimations/*.lua; cambiados BoxerKeyframes, BoxerAnimations, Config/{Boxer,Combat,Training}.lua, Services/BagService; docs/{BITACORA,ESTADO,DECISIONES,SUBIR_ANIMACIONES}.md; graphify-out.
+- Cómo probarlo: en Play, zona de box, clic cuatro veces (jab, recto, gancho, uppercut), y Espacio con S o con W para los esquives. En Edit: Avatar > Clip Editor con `BoxeadorAnimacion` seleccionado > ⋯ > Load > Mixamo_Jab… Revisión de la IA:
+  - Poses congeladas y capturadas de las seis.
+  - El jab sale con la mano izquierda y el pie izquierdo adelante (medido).
+  - Combo contra el saco: Jab → Recto → Gancho → Uppercut, 4 de 4 golpes conectados.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente:
+  - La guardia sigue siendo la hecha a mano y es más de frente que la postura de Mixamo; al empezar cada golpe el torso gira rápido (mezcla de 0.07 s). Bajar de Mixamo una guardia («Boxing Idle») lo arreglaría.
+  - Faltan de Mixamo: esquive a la izquierda y a la derecha, golpe recibido, noqueado y bloqueo.
+  - Gancho y uppercut son de izquierda (como venían); el combo pega dos veces seguidas con la izquierda.
+  - No se probó con el mouse real ni en el ring contra el NPC (usa las mismas animaciones).
+  - Son cuarenta y ocho animaciones que subir (nueva: Recto).
+- Siguiente paso recomendado: Carlos revisa el combo y los esquives en Play o en el Editor de animación; bajar de Mixamo la guardia y los movimientos que faltan y convertirlos igual.
+
 ## 2026-11-29 00:40 · [claude] · Video de boxeo para animaciones reales (Live Animation Creator)
 - Qué hice:
   - **Video:** copié a `docs/referencias/videos/boxeo-sombra-gym.mp4` el video que bajó Carlos.

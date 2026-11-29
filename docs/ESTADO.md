@@ -28,7 +28,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-29 01:10. Fase 4 hecha y validada en Studio: ring en la zona de box, pelea de 3 rounds contra un NPC que usa el mismo sistema de combate que el jugador, HUD, campana, descanso en las esquinas, KO con conteo o decisión, pantalla de resultado. Falta la prueba manual del dueño: docs/PRUEBA_FASE_4.md. · 2026-11-29 00:40: video de Pexels recortado en clips (guardia, jab, recto de derecha) en docs/referencias/videos/ para sacar animaciones reales con Live Animation Creator; esperando que Carlos pruebe los clips en Studio.
+[claude] · 2026-11-29 01:45. Animaciones de Mixamo convertidas a R15 (tools/mixamo + CapturedAnimations): combo jab → recto → gancho → uppercut y esquives atrás/agachada. Validado en Studio. Pendiente: que Carlos las revise, bajar de Mixamo la guardia, los esquives izquierda/derecha, golpe recibido, noqueado y bloqueo. Fase 4: falta la prueba manual del dueño (docs/PRUEBA_FASE_4.md).
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -76,6 +76,8 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [x] HUD (FightHUD.client): vida y energía de los dos, nombre del rival, round y tiempo, letreros (ROUND, ¡PELEA!, DESCANSO, conteo, ¡CONTRAATAQUE!) y resultado. Animaciones nuevas `KO` y `Celebrar` (cuarenta y siete en total).
 - [x] Validación rápida IA (PRUEBA_FASE_4.md).
 - [ ] Prueba manual del dueño (pelea completa a mano, dificultad y daño).
+- [x] Animaciones reales (2026-11-29): jab, recto, gancho, uppercut y esquives atrás/agachada salen de Mixamo convertido a R15 (tools/mixamo, CapturedAnimations). Combo nuevo: jab → recto → gancho → uppercut.
+- [ ] Bajar de Mixamo y convertir: guardia (para que la postura combine), esquive izquierda y derecha, golpe recibido, noqueado y bloqueo.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -91,7 +93,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir las animaciones del boxeador antes de publicar: cuarenta y siete en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
+- [ ] Subir las animaciones del boxeador antes de publicar: cuarenta y ocho en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.

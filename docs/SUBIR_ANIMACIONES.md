@@ -1,4 +1,6 @@
-# Subir las cuarenta y siete animaciones del boxeador
+# Subir las cuarenta y ocho animaciones del boxeador
+
+Nota (2026-11-29): Jab, Recto, Gancho, Uppercut, EsquiveAtras y EsquiveAbajo ahora se arman con capturas de Mixamo convertidas a R15 (`src/ReplicatedStorage/CapturedAnimations`). Se suben igual que las demás.
 
 Para **placeId 111090309292395**, universeId 10779249165. No hace falta subir nada para probar en Studio. La persona dueña realiza la publicación de animaciones; la IA no publicó assets ni guardó/publicó el lugar.
 
@@ -6,7 +8,7 @@ Para **placeId 111090309292395**, universeId 10779249165. No hace falta subir na
 
 La fuente está en `src/ReplicatedStorage/BoxerKeyframes.lua`: construye KeyframeSequence reales con jerarquía R15, poses, tiempos, easing y marcadores. `BoxerAnimations.lua` usa Animator/AnimationTrack; ya no escribe Transform de articulaciones en cada frame.
 
-En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:RegisterKeyframeSequence. Esos IDs temporales **solo sirven en Studio**. En juego publicado se necesitan los cuarenta y siete IDs de `Config/Boxer.lua → AnimationIds`; actualmente son 0. No publicar el juego con esos ceros.
+En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:RegisterKeyframeSequence. Esos IDs temporales **solo sirven en Studio**. En juego publicado se necesitan los cuarenta y ocho IDs de `Config/Boxer.lua → AnimationIds`; actualmente son 0. No publicar el juego con esos ceros.
 
 | Nombre sugerido | Clave de Config | Duración | Loop | Prioridad | Contenido |
 |---|---|---:|---|---|---|
@@ -15,6 +17,7 @@ En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:Reg
 | Box_SubirGuardia | SubirGuardia | 0.45 s | No | Action | Sube los guantes a la guardia al entrar a la zona de box; solo torso y brazos (2026-11-28) |
 | Box_BajarGuardia | BajarGuardia | 0.40 s | No | Action | Baja los guantes al salir de la zona de box; solo torso y brazos (2026-11-28) |
 | Box_Jab | Jab | 0.40 s | No | Action | Preparación, extensión izquierda, retorno |
+| Box_Recto | Recto | 0.48 s | No | Action | Recto de derecha (captura de Mixamo, 2026-11-29) |
 | Box_Gancho | Gancho | 0.52 s | No | Action | Carga derecha, giro de cadera/torso y arco |
 | Box_Uppercut | Uppercut | 0.62 s | No | Action | Baja el peso, empuje ascendente y recuperación |
 | Box_Correr | Correr | 0.65 s | Sí | Movement | Apoyos alternos, brazos, cadera y rebote |
@@ -67,7 +70,7 @@ Los golpes incluyen marcadores Anticipacion, Impacto y Guardia. Desde la Fase 3 
 3. Abre el menú **⋯** del editor y carga una de las animaciones guardadas del rig (Guardia, Jab, etc.). Comprueba que aparecen los keyframes. Si el editor no reconoce AnimSaves en tu versión de Studio, detente y pide a la IA adaptar el enlace; no recrees la animación a mano ni subas una vacía.
 4. Reproduce y revisa el movimiento. Conserva Loop y prioridad de la tabla. El dueño debe aprobar el aspecto antes de dar la fase por cerrada.
 5. En **⋯ → Publish to Roblox**, usa el nombre sugerido. En **Creator** elige al propietario de la experiencia; si la experiencia es de un grupo, elige ese grupo. Publica la animación y copia su asset ID.
-6. Repite para las cuarenta y siete y pásame los IDs con sus nombres. La IA los escribe en `Config/Boxer.lua`, sincroniza con Rojo y comprueba la carga. No necesitas editar archivos ni ejecutar comandos.
+6. Repite para las cuarenta y ocho y pásame los IDs con sus nombres. La IA los escribe en `Config/Boxer.lua`, sincroniza con Rojo y comprueba la carga. No necesitas editar archivos ni ejecutar comandos.
 7. Retira el rig de exportación de Workspace al terminar. La carpeta de ServerStorage es material de edición generado, no contenido del juego. La IA también puede limpiar/regenerar esos objetos.
 
 Subir una animación no publica el lugar. No cambies el propietario ni permisos del juego para este paso. Las secuencias deben estar disponibles para esta experiencia bajo su propietario/permisos de Roblox.

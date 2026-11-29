@@ -1,7 +1,7 @@
 -- Balance de golpes, esquive, bloqueo y energía (Fase 3). Valores provisionales.
 return {
 	-- Clic izquierdo: el jugador no elige el golpe, sigue esta cadena.
-	Combo = { "Jab", "Jab", "Gancho", "Uppercut" },
+	Combo = { "Jab", "Recto", "Gancho", "Uppercut" }, -- animaciones de Mixamo (2026-11-29)
 	ComboResetSeconds = 0.8, -- si pasa más tiempo entre golpes, vuelve al jab
 	UppercutExposedSeconds = 0.18, -- el cierre deja un momento sin poder pegar
 	InputBufferFraction = 0.45, -- un clic en el último tramo del golpe se guarda para el siguiente
@@ -22,14 +22,14 @@ return {
 	TiredRewardMultiplier = 0.35,
 	ExhaustedSeconds = 2, -- energía en cero: manos en las rodillas
 	ExhaustedRecoverFraction = 0.3,
-	PunchCost = { Jab = 4, Gancho = 6, Uppercut = 10 },
+	PunchCost = { Jab = 4, Recto = 5, Gancho = 6, Uppercut = 10 },
 	DodgeCost = 12,
 	TickSeconds = 0.1,
 
 	-- Guardia (clic derecho mantenido). La controla el servidor.
 	Guard = {
 		Max = 100,
-		Damage = { Jab = 12, Gancho = 20, Uppercut = 35 }, -- cuánto baja la barra cada golpe bloqueado
+		Damage = { Jab = 12, Recto = 16, Gancho = 20, Uppercut = 35 }, -- cuánto baja la barra cada golpe bloqueado
 		RegenPerSecond = 25, -- se rellena sola cuando no te cubres
 		RegenDelaySeconds = 1, -- espera tras el último golpe bloqueado
 		EnergyRegenMultiplier = 0.4, -- cubrirse recupera energía al 40 % de lo que recupera estar quieto
@@ -39,7 +39,7 @@ return {
 		StaggerWalkSpeed = 3,
 	},
 	-- Daño de cada golpe limpio (vida 100). Lo usarán el ring (Fase 4) y el chip de la guardia.
-	PunchDamage = { Jab = 5, Gancho = 8, Uppercut = 14 },
+	PunchDamage = { Jab = 5, Recto = 6.5, Gancho = 8, Uppercut = 14 },
 	MinGymHealth = 1, -- fuera del ring nadie queda KO
 	DodgeWindowSeconds = 0.3, -- tras esquivar, los golpes no te tocan
 
@@ -60,6 +60,7 @@ return {
 	-- Sensación del impacto (solo visual, cliente)
 	Feel = {
 		Jab = { Shake = 0.5, Hitstop = 0.045, Impulse = 7, Particles = 8, Flash = 1.6, Pitch = 1.1 },
+		Recto = { Shake = 0.7, Hitstop = 0.05, Impulse = 9, Particles = 10, Flash = 1.9, Pitch = 1.0 },
 		Gancho = { Shake = 0.9, Hitstop = 0.06, Impulse = 10, Particles = 12, Flash = 2.1, Pitch = 0.95 },
 		Uppercut = { Shake = 1.5, Hitstop = 0.09, Impulse = 13, Particles = 18, Flash = 2.8, Pitch = 0.85 },
 		ShakeSeconds = 0.16,

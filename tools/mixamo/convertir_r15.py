@@ -1,0 +1,139 @@
+# Convierte los huesos de Mixamo (JSON de exportar_huesos.py) a las 15 articulaciones R15 del boxeador.
+# Uso: python convertir_r15.py huesos.json nombre [--analizar] [--desde N --hasta M] > salida
+#
+# Idea: en cada cuadro se toma la orientación en el mundo de cada hueso de Mixamo y se calcula qué
+# orientación debe tener la pieza R15 correspondiente (constante K medida en la T-pose de Mixamo contra
+# la T-pose equivalente de R15). Luego cada articulación = orientación del padre⁻¹ × orientación del hijo
+# (las uniones del rig R15 no tienen rotación propia; se comprobó en Studio). La cadera conserva su
+# movimiento pero termina donde empezó (sin deriva), para que el personaje no se deslice.
+import json, math, sys
+import numpy as np
+
+# Blender (Z arriba, el personaje mira a -Y) -> Roblox (Y arriba, el personaje mira a -Z).
+P = np.array([[-1.0, 0, 0], [0, 0, 1.0], [0, 1.0, 0]])
+# Pieza R15 <- hueso de Mixamo.
+PARTS = {
+    "LowerTorso": "mixamorig:Hips", "UpperTorso": "mixamorig:Spine2", "Head": "mixamorig:Head",
+    "LeftUpperArm": "mixamorig:LeftArm", "LeftLowerArm": "mixamorig:LeftForeArm", "LeftHand": "mixamorig:LeftHand",
+    "RightUpperArm": "mixamorig:RightArm", "RightLowerArm": "mixamorig:RightForeArm", "RightHand": "mixamorig:RightHand",
+    "LeftUpperLeg": "mixamorig:LeftUpLeg", "LeftLowerLeg": "mixamorig:LeftLeg", "LeftFoot": "mixamorig:LeftFoot",
+    "RightUpperLeg": "mixamorig:RightUpLeg", "RightLowerLeg": "mixamorig:RightLeg", "RightFoot": "mixamorig:RightFoot",
+}
+# Articulación R15: (padre, hijo).
+JOINTS = {
+    "Root": ("HumanoidRootPart", "LowerTorso"), "Waist": ("LowerTorso", "UpperTorso"), "Neck": ("UpperTorso", "Head"),
+    "LeftShoulder": ("UpperTorso", "LeftUpperArm"), "LeftElbow": ("LeftUpperArm", "LeftLowerArm"), "LeftWrist": ("LeftLowerArm", "LeftHand"),
+    "RightShoulder": ("UpperTorso", "RightUpperArm"), "RightElbow": ("RightUpperArm", "RightLowerArm"), "RightWrist": ("RightLowerArm", "RightHand"),
+    "LeftHip": ("LowerTorso", "LeftUpperLeg"), "LeftKnee": ("LeftUpperLeg", "LeftLowerLeg"), "LeftAnkle": ("LeftLowerLeg", "LeftFoot"),
+    "RightHip": ("LowerTorso", "RightUpperLeg"), "RightKnee": ("RightUpperLeg", "RightLowerLeg"), "RightAnkle": ("RightLowerLeg", "RightFoot"),
+}
+HIP_SCALE = 1.84  # studs por metro: cadera-pie del boxeador (1.76 studs) / la de Mixamo (0.956 m)
+
+def quat_to_matrix(w, x, y, z):
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ])
+
+def matrix_to_quat(m):
+    t = m[0, 0] + m[1, 1] + m[2, 2]
+    if t > 0:
+        s = math.sqrt(t + 1) * 2
+        w, x, y, z = 0.25 * s, (m[2, 1] - m[1, 2]) / s, (m[0, 2] - m[2, 0]) / s, (m[1, 0] - m[0, 1]) / s
+    elif m[0, 0] > m[1, 1] and m[0, 0] > m[2, 2]:
+        s = math.sqrt(1 + m[0, 0] - m[1, 1] - m[2, 2]) * 2
+        w, x, y, z = (m[2, 1] - m[1, 2]) / s, 0.25 * s, (m[0, 1] + m[1, 0]) / s, (m[0, 2] + m[2, 0]) / s
+    elif m[1, 1] > m[2, 2]:
+        s = math.sqrt(1 + m[1, 1] - m[0, 0] - m[2, 2]) * 2
+        w, x, y, z = (m[0, 2] - m[2, 0]) / s, (m[0, 1] + m[1, 0]) / s, 0.25 * s, (m[1, 2] + m[2, 1]) / s
+    else:
+        s = math.sqrt(1 + m[2, 2] - m[0, 0] - m[1, 1]) * 2
+        w, x, y, z = (m[1, 0] - m[0, 1]) / s, (m[0, 2] + m[2, 0]) / s, (m[1, 2] + m[2, 1]) / s, 0.25 * s
+    q = np.array([w, x, y, z])
+    return q / np.linalg.norm(q)
+
+def rot_z(deg):
+    a = math.radians(deg)
+    return np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]])
+
+def roblox(entry):
+    w, x, y, z, tx, ty, tz = entry
+    return P @ quat_to_matrix(w, x, y, z) @ P.T, P @ np.array([tx, ty, tz])
+
+def tpose(part):
+    # Orientación de cada pieza R15 en la T-pose: todas como en reposo salvo los brazos, levantados a los lados.
+    if part.startswith("Left") and ("Arm" in part or "Hand" in part):
+        return rot_z(-90)
+    if part.startswith("Right") and ("Arm" in part or "Hand" in part):
+        return rot_z(90)
+    return np.eye(3)
+
+def convert(data):
+    rest = {name: roblox(entry) for name, entry in data["rest"].items()}
+    K = {part: rest[bone][0].T @ tpose(part) for part, bone in PARTS.items()}
+    hip_rest = rest["mixamorig:Hips"][1]
+    out = []
+    for frame in data["frames"]:
+        world = {"HumanoidRootPart": np.eye(3)}
+        for part, bone in PARTS.items():
+            world[part] = roblox(frame[bone])[0] @ K[part]
+        joints = {}
+        for joint, (parent, child) in JOINTS.items():
+            joints[joint] = matrix_to_quat(world[parent].T @ world[child])
+        hip = roblox(frame["mixamorig:Hips"])[1]
+        out.append({"joints": joints, "hip": (hip - hip_rest) * HIP_SCALE, "world": world, "hipRaw": hip})
+    return out
+
+
+def hand_reach(data, side):
+    # Qué tan adelante (hacia -Z, a donde mira) está la mano respecto al pecho, en metros.
+    values = []
+    for frame in data["frames"]:
+        hand = roblox(frame["mixamorig:" + side + "Hand"])[1]
+        chest = roblox(frame["mixamorig:Spine2"])[1]
+        values.append(float(-(hand - chest)[2]))
+    return values
+
+def hand_height(data, side):
+    values = []
+    for frame in data["frames"]:
+        hand = roblox(frame["mixamorig:" + side + "Hand"])[1]
+        chest = roblox(frame["mixamorig:Spine2"])[1]
+        values.append(float((hand - chest)[1]))
+    return values
+
+if __name__ == "__main__":
+    data = json.load(open(sys.argv[1]))
+    name = sys.argv[2]
+    frames = convert(data)
+    if "--analizar" in sys.argv:
+        left, right = hand_reach(data, "Left"), hand_reach(data, "Right")
+        lh, rh = hand_height(data, "Left"), hand_height(data, "Right")
+        for i, f in enumerate(frames):
+            h = f["hip"]
+            print(f"{i:3d} t={i / data['fps']:.2f} izq={left[i]:+.2f}/{lh[i]:+.2f} der={right[i]:+.2f}/{rh[i]:+.2f} cadera=({h[0]:+.2f},{h[1]:+.2f},{h[2]:+.2f})")
+        sys.exit()
+    a = int(sys.argv[sys.argv.index("--desde") + 1]) if "--desde" in sys.argv else 0
+    b = int(sys.argv[sys.argv.index("--hasta") + 1]) if "--hasta" in sys.argv else len(frames) - 1
+    fps = data["fps"]
+    lines = [f"-- {name}: capturada de Mixamo (Adobe) y convertida a R15 con tools/mixamo/convertir_r15.py.",
+             f"-- Cuadros {a}-{b} del original a {fps:g} fps. Cada cuadro: tiempo (s) y, por articulación, cuaternión",
+             "-- {w, x, y, z}; Offset = movimiento de la cadera en studs (vuelve a 0 al final). No editar a mano.",
+             "return {", f'\tName = "{name}",', f"\tLength = {(b - a) / fps:.4f},", "\tFrames = {"]
+    # Cadera: se conserva el movimiento (el cuerpo acompaña el golpe), relativo al primer cuadro y con la
+    # deriva quitada para que el último cuadro vuelva al punto de partida (así no se desliza).
+    start_hip, end_hip = frames[a]["hip"], frames[b]["hip"]
+    tab = chr(9)
+    for i in range(a, b + 1):
+        f = frames[i]
+        k = (i - a) / max(b - a, 1)
+        offset = f["hip"] - start_hip - (end_hip - start_hip) * k
+        parts = []
+        for joint in JOINTS:
+            q = f["joints"][joint]
+            parts.append(f"{joint}={{{q[0]:.4f},{q[1]:.4f},{q[2]:.4f},{q[3]:.4f}}}")
+        parts.append(f"Offset={{{offset[0]:.3f},{offset[1]:.3f},{offset[2]:.3f}}}")
+        lines.append(tab * 2 + "{" + f"{(i - a) / fps:.4f}," + "{" + ",".join(parts) + "}},")
+    lines += [tab + "},", "}"]
+    sys.stdout.write("\n".join(lines) + "\n")
