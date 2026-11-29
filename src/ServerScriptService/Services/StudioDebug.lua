@@ -58,7 +58,7 @@ function StudioDebug.Start(playerData, training, combat, treadmill, apparatus)
 		elseif action == "Energy" and combat and type(value) == "number" then
 			return combat.SetEnergy(player, value)
 		elseif action == "Pose" and player.Character then
-			if name ~= nil and name ~= "Cansado" and name ~= "Correr" then return false end
+			if name ~= nil and name ~= "Cansado" and name ~= "Correr" and name ~= "Parado" and name ~= "Guardia" then return false end
 			player.Character:SetAttribute("PoseDebug", name)
 			return true
 		elseif action == "Physique" and player.Character then
@@ -73,6 +73,23 @@ function StudioDebug.Start(playerData, training, combat, treadmill, apparatus)
 				for _, stat in ipairs(config.Stats) do data[stat] = chosen.Minimum end
 			end
 			require(game.ReplicatedStorage.BoxerRig).Scale(player.Character, data)
+			return true
+		elseif action == "Goto" and player.Character then
+			-- Lleva al jugador frente a una estación (p. ej. "Saco_2") o al centro de una zona ("Box").
+			local gym = workspace:FindFirstChild("GymFromRepo")
+			local model = gym and gym:FindFirstChild(name or "")
+			local building = require(game.ReplicatedStorage.Config.Gym)
+			local zone = building.Zones[name or ""]
+			local target
+			if model and model:FindFirstChild("Uso") then
+				target = model.Uso.Position + Vector3.new(0, 1, 3)
+			elseif zone then
+				target = building.Origin + Vector3.new((zone.MinX + zone.MaxX) / 2, 4, zone.MaxZ - 8)
+			elseif typeof(value) == "Vector3" then
+				target = building.Origin + value
+			end
+			if not target then return false end
+			player.Character:PivotTo(CFrame.new(target))
 			return true
 		elseif action == "TrainingStart" and training then
 			return training.Begin(player, name)

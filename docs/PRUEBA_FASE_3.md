@@ -1,4 +1,4 @@
-# Prueba manual — Fase 3: gym jugable (parte A aprobada; partes B y C por probar)
+# Prueba manual — Fase 3: gym jugable (parte A aprobada; zonas, partes B y C por probar)
 
 Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Rojo; tú no corres comandos. No guardes ni publiques el lugar para esta prueba.
 
@@ -6,21 +6,50 @@ Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Ro
 
 **Parte B:** caminadora. **Parte C:** press de banca, mancuernas y cuerda para saltar. La pera sigue con el minijuego viejo (es Amateur y se rehace con el control izquierda/derecha).
 
+## Zonas y gym grande (unos 3 minutos)
+
+Al dar Play apareces en la **recepción** (al sur, junto a la entrada). Delante hay tres zonas con letreros grandes: **ZONA DE BOX** (izquierda, piso de madera), **CARDIO** (centro) y **FUERZA** (derecha, piso oscuro de hule).
+
+1. En la recepción y en los pasillos: camina con WASD, **Espacio salta**, la cámara es la normal de Roblox (**gira con clic derecho**) y el personaje está parado relajado. Clic izquierdo no golpea y clic derecho no bloquea. Abajo dice «Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear».
+2. Entra a la **zona de box** por la abertura del muro bajo: aparece **«Zona de box»** arriba, el personaje se pone **en guardia**, la cámara se fija detrás (mouse centrado), clic = combo, clic derecho = bloquear, **Espacio = esquivar** (ya no salta) y aparece la barra de guardia.
+3. Sal de la zona: vuelve la cámara normal, el salto y la pose relajada.
+4. Mira el gym: 3 sacos, 3 peras, 3 caminadoras, 3 cuerdas, 3 bancas y 3 mancuernas funcionando; el espacio del ring marcado en la zona de box; y lugares grises con **candado** («🔒 Saco doble · Semi-pro», «🔒 Bicicleta · Amateur»…). Detalles: espejos, bancas, bebederos, ventiladores, tapetes para estirar.
+5. Prueba una estación de cada zona (saco, caminadora, banca): deben funcionar igual que antes.
+
+### Valores fáciles de ajustar (zonas)
+`src/ReplicatedStorage/Config/Gym.lua`: tamaño del edificio, rectángulos de cada zona, zona de pelea, aviso al entrar, altura del salto, ring y estaciones con candado. `Config/Training.lua → Layout`: fila y columnas (una por copia) de cada estación.
+
+### Comandos de prueba para la IA (zonas)
+```lua
+local debug = game.ServerScriptService.StudioDebug
+debug:Invoke("Goto", nil, "Box")        -- también "Cardio", "Fuerza", "Recepcion" o una estación: "Saco_2", "Banca_3"
+debug:Invoke("Goto", nil, nil, Vector3.new(-85, 4, 40))  -- posición relativa al origen del gym
+```
+
+### Resultado rápido de la IA — zonas y gym grande (2026-11-28)
+- Gym nuevo sin errores al cargar: 308 piezas, 18 estaciones que funcionan (3 de cada una) y 17 lugares con candado. Apareces en la recepción (zona «Recepcion», salto 7.2).
+- Servidor: en cardio, golpe, esquive y bloqueo rechazados; en la zona de box, 4 de 4 golpes y bloqueo aceptados, salto 0; al pasar a fuerza la guardia se soltó sola y volvió el salto.
+- Teclado real: en cardio Espacio saltó (subió unos 7 studs), cámara normal y mouse libre; en la zona de box Espacio esquivó, cámara fija con mouse centrado, aviso «Zona de box» visible y ayuda de pelea.
+- Estaciones en su lugar nuevo: el saco se balancea al golpearlo; caminadora, banca, mancuernas y cuerda se suben y responden; la pera abre su minijuego viejo.
+- Capturas en `docs/referencias/fase3-gym/`: vista aérea, zona de box en perspectiva y modo pelea en guardia.
+- Stats sin cambios (F27/V25/S7/D2). Studio en Edit. Sin errores en la consola.
+- No probado por la IA: cruzar a la zona caminando y ver el aviso en pantalla (se comprobó por atributos), celular y dos jugadores.
+
 ## Parte C — Press de banca, mancuernas y cuerda para saltar (unos 5 minutos)
 
 Las tres usan el mismo sistema: te subes con **F** («Usar»), **Espacio** te baja, cámara normal en tercera persona (gira con el mouse), sin barras arriba y con la misma barra de energía. En celular: GOLPE = repetición o salto, − y + = peso o velocidad, ESQUIVA = bajarte. La línea de ayuda de abajo explica los controles del aparato. Mientras estás en un aparato, E y Q no activan otros aparatos.
 
-**Press de banca** (zona de fuerza, al fondo a la derecha)
+**Press de banca** (zona de fuerza, fila del fondo)
 1. Mantén F junto al banco: el boxeador se acuesta boca arriba con la barra en las manos (la barra del rack desaparece mientras la tienes). Junto al banco hay un letrero: **«PESO 1 · 10 kg / Tu máximo: N»**.
 2. **Clic** = una repetición: sube la barra hasta estirar los brazos y la baja al pecho. Cada repetición buena gasta un poco de energía y suma Fuerza (más con más peso).
 3. Da **clic antes de que termine** la repetición: sale mal («¡Muy rápido!…»), gasta energía y no da nada.
 4. **E sube y Q baja el peso** (1 a 10). Tu máximo depende de tu Fuerza (Fuerza 26 → 3; Fuerza 100 → 9). Si pones más que tu máximo, el letrero se pone rojo y al dar clic sale el **esfuerzo fallido** (la barra se queda a medio camino temblando y cae) con «¡Demasiado peso!…».
 5. **Espacio** te levanta del banco y la barra vuelve al rack.
 
-**Mancuernas** (zona de fuerza, en medio a la derecha)
+**Mancuernas** (zona de fuerza, segunda fila)
 6. Igual que la banca, pero de pie frente al rack y el espejo: clic = un curl con las dos mancuernas (amarillas, en las manos). Mismo peso con Q/E, mismo máximo según Fuerza, mismo esfuerzo fallido.
 
-**Cuerda para saltar** (zona de cardio, en medio a la izquierda)
+**Cuerda para saltar** (zona de cardio, segunda fila)
 7. Mantén F en la colchoneta: el boxeador toma la cuerda y, tras un momento, la cuerda empieza a girar sola (pasa por encima de la cabeza y por debajo de los pies). Letrero: **«VELOCIDAD 1 · 0.98 s por vuelta»**.
 8. **Clic justo cuando la cuerda pasa por los pies** = salto. Cada salto bueno suma Stamina y Velocidad, y la racha da un extra.
 9. Si das clic a destiempo, o no saltas cuando pasa la cuerda, **te enredas** (tropiezo, «¡Te enredaste con la cuerda!»), pierdes la racha y la cuerda vuelve a empezar tras un momento.

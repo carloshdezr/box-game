@@ -39,5 +39,16 @@ return {
 		Mancuernas = Color3.fromRGB(150, 120, 225),
 		CuerdaSaltar = Color3.fromRGB(240, 120, 175),
 		Pera = Color3.fromRGB(239, 159, 72),
+		-- Edificio grande (zonas)
+		FloorHall = Color3.fromRGB(231, 224, 206),
+		FloorBox = Color3.fromRGB(196, 150, 104),
+		FloorCardio = Color3.fromRGB(176, 196, 214),
+		FloorFuerza = Color3.fromRGB(52, 56, 62), -- piso de hule
+		LowWall = Color3.fromRGB(70, 150, 160),
+		Locked = Color3.fromRGB(120, 124, 135),
+		Mirror = Color3.fromRGB(200, 225, 235),
+		Metal = Color3.fromRGB(170, 176, 186),
+		Water = Color3.fromRGB(90, 180, 255),
+		Plant = Color3.fromRGB(70, 160, 90),
 	},
 }

@@ -9,7 +9,7 @@ Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba
 - [x] **Fase 0: idea y diseño.** Criterio: `DISENO_JUEGO.md` completo. Hecho el 2026-11-26.
 - [x] **Fase 1: datos y stats.** Criterio: un jugador entra, ve sus 4 stats y su rango, y al salir y volver siguen igual. Cerrada el 2026-11-26: persistencia validada en Studio y dueño confirma que el panel se ve bien y autoriza cierre.
 - [x] **Fase 2: boxeador provisional funcional y animaciones.** Cerrada el 2026-11-28 como provisional: funciona, pero al dueño no le gusta el aspecto del personaje ni de los golpes. El aspecto va a la Fase 7; los controles y la sensación de los golpes se rehacen en la Fase 3. Criterio: todos entran con el personaje provisional V2, apariencia elegida guardada, guantes unidos a las manos y diferencia clara Flaco/Bestia; guardia, jab, gancho, uppercut, correr y cansado son KeyframeSequence funcionales que el dueño confirma que se ven bien. No exige el modelo definitivo ni el acabado de arte.
-- [ ] **Fase 3: gym jugable.** Criterio: controles nuevos (clic izquierdo = combo automático jab, jab, gancho, uppercut; Espacio = esquivar; sin salto) con sonido, temblor y reacción al impacto; caminadora con W y cinta que cambia de velocidad (te caes si te quedas atrás); saco con clic y golpes animados que mueven el saco; pesas con clic por repetición y ritmo; pera con golpes izquierda/derecha; barra de energía que se gasta y se recupera; stats suben según lo que haces, con límites del servidor y sin pasar el tope del rango. Se reutiliza el gym, la ocupación y el control de premios hechos antes.
+- [ ] **Fase 3: gym jugable.** Criterio: controles nuevos (clic izquierdo = combo automático jab, jab, gancho, uppercut; Espacio = esquivar; sin salto) con sonido, temblor y reacción al impacto; zona de box con modo pelea y zona de gym con movimiento normal (cambio del dueño del 2026-11-28); caminadora con W y cinta que cambia de velocidad (te caes si te quedas atrás); saco con clic y golpes animados que mueven el saco; pesas con clic por repetición y ritmo; pera con golpes izquierda/derecha; barra de energía que se gasta y se recupera; stats suben según lo que haces, con límites del servidor y sin pasar el tope del rango. Se reutiliza el gym, la ocupación y el control de premios hechos antes.
 - [ ] **Fase 4: combate contra NPC.** Criterio: en el ring puedes pelear 3 rounds contra un NPC con jab, gancho, uppercut, bloquear y esquivar, usando los mismos golpes del saco; las barras de vida y stamina funcionan y la pelea termina con un ganador.
 - [ ] **Fase 5: rangos y rivales.** Criterio: ganar peleas da puntos de rango; subes de Novato a Amateur y a Semi-pro; cada rango tiene su rival NPC, su tope de stats y equipo de gym mejor.
 - [ ] **Fase 6: PvP 1 contra 1.** Criterio: dos jugadores reales pueden retarse y pelear en el ring con las mismas reglas, y el ganador recibe puntos de rango si son de rangos parecidos.
@@ -22,45 +22,45 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 17:44. Gym completo definido (14 estaciones, 3 zonas, 4 tipos de control; diseño en DISENO_JUEGO sección 6). Parte C hecha: repetición con ritmo (press de banca, mancuernas) y cuerda para saltar; quitado el minijuego viejo de las pesas. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, Parte C.
+[claude] · 2026-11-28 19:25. Zonas separadas (gym normal con salto / box con modo pelea, el servidor rechaza golpes fuera de la zona de box) y gym grande generado desde el repo (recepción, 3 zonas, 2-3 copias por aparato, ring reservado, candados). Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, «Zonas y gym grande», Parte B y Parte C.
 
 ## Mapa del gym
-Gym de 92 × 88 studs con la entrada al frente (sur) y el ring en el centro. Cada estación tiene dos copias. Las estaciones de un rango mayor se verán **con candado y el rango que piden** («🔒 Amateur», «🔒 Semi-pro»); el candado todavía no está construido (pendiente).
+Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las estaciones que faltan tienen su lugar reservado con **candado y el rango que piden**. Captura: `docs/referencias/fase3-gym/gym-aerea.jpg`.
 
 ```
-                 FONDO (norte)
-  ┌──────────────────────────────────────────────┐
-  │ BOXEO              RING (Fase 4)      FUERZA │
-  │ Saco pesado ✔                   Press banca ✔│
-  │ 🔒 Saco doble (S)               🔒 Peso muerto (S)
-  │ 🔒 Cuerda esquive (S)           🔒 Sentadilla (A)
-  │                                 🔒 Dominadas (A)
-  │ CARDIO                          Mancuernas ✔ │
-  │ Cuerda saltar ✔                 🔒 Llanta (S) │
-  │ Caminadora ✔                    🔒 Abdominales (S)
-  │ 🔒 Bicicleta (A)            BOXEO: Pera (A)* │
-  └──────────────── ENTRADA (sur) ───────────────┘
-  ✔ = hecha · (A) = Amateur · (S) = Semi-pro · * hoy la pera está sin candado y con el minijuego viejo
+                          FONDO (norte)
+  ┌───────────────────────┬─────────────────┬────────────────────────┐
+  │ ZONA DE BOX (madera)  │ CARDIO          │ FUERZA (hule)          │
+  │ [ RING Fase 4 ]       │ Caminadora ✔×3  │ Banca ✔×3   🔒P.muerto×2│
+  │ Saco pesado ✔×3       │ Cuerda salt ✔×3 │ Mancuern ✔×3 🔒Llanta×2 │
+  │ Pera ×3 (viejo)       │ 🔒Bicicleta ×3  │ 🔒Sentad.×2 🔒Dominad.×2│
+  │ 🔒S.doble×2 🔒C.esq×2 │ tapetes estirar │ 🔒Abdominales ×2        │
+  │ bancas · agua         │ agua            │ espejo · discos · agua │
+  ├──── abertura ─────────┴──── abertura ───┴────── abertura ────────┤
+  │                        PASILLO                                   │
+  │  RECEPCIÓN: mostrador · bancas · agua · plantas   (apareces aquí) │
+  └─────────────────────────── ENTRADA (sur) ────────────────────────┘
+  ✔ = funciona · 🔒 = lugar reservado con candado (Amateur o Semi-pro)
 ```
 
-| Zona | Estación | Rango | Control | Da | Estado |
-|---|---|---|---|---|---|
-| Boxeo | Saco pesado | Novato | Combo de golpes | Fuerza, Velocidad | Hecha (parte A) |
-| Boxeo | Pera de velocidad | Amateur | Ritmo izq./der. | Velocidad, Defensa | Minijuego viejo, sin candado |
-| Boxeo | Saco doble | Semi-pro | Ritmo izq./der. | Velocidad, Defensa | Pendiente |
-| Boxeo | Cuerda de esquive | Semi-pro | Ritmo izq./der. | Defensa | Pendiente |
-| Cardio | Caminadora | Novato | Correr (W + Q/E) | Stamina | Hecha (parte B) |
-| Cardio | Cuerda para saltar | Novato | Repetición con ritmo | Stamina, Velocidad | Hecha (parte C) |
-| Cardio | Bicicleta | Amateur | Correr (W + Q/E) | Stamina | Pendiente |
-| Fuerza | Press de banca | Novato | Repetición con ritmo | Fuerza | Hecha (parte C) |
-| Fuerza | Mancuernas | Novato | Repetición con ritmo | Fuerza | Hecha (parte C) |
-| Fuerza | Sentadilla | Amateur | Repetición con ritmo | Fuerza, Stamina | Pendiente |
-| Fuerza | Dominadas | Amateur | Repetición con ritmo | Fuerza, Defensa | Pendiente |
-| Fuerza | Peso muerto | Semi-pro | Repetición con ritmo | Fuerza | Pendiente |
-| Fuerza | Llanta con mazo | Semi-pro | Repetición con ritmo | Fuerza, Stamina | Pendiente |
-| Fuerza | Abdominales | Semi-pro | Repetición con ritmo | Defensa | Pendiente |
+| Zona | Estación | Rango | Control | Da | Copias | Estado |
+|---|---|---|---|---|---|---|
+| Box | Saco pesado | Novato | Combo de golpes | Fuerza, Velocidad | 3 | Hecha (parte A) |
+| Box | Pera de velocidad | Amateur | Ritmo izq./der. | Velocidad, Defensa | 3 | Minijuego viejo, sin candado |
+| Box | Saco doble | Semi-pro | Ritmo izq./der. | Velocidad, Defensa | 2 | Candado (lugar reservado) |
+| Box | Cuerda de esquive | Semi-pro | Ritmo izq./der. | Defensa | 2 | Candado (lugar reservado) |
+| Cardio | Caminadora | Novato | Correr (W + Q/E) | Stamina | 3 | Hecha (parte B) |
+| Cardio | Cuerda para saltar | Novato | Repetición con ritmo | Stamina, Velocidad | 3 | Hecha (parte C) |
+| Cardio | Bicicleta | Amateur | Correr (W + Q/E) | Stamina | 3 | Candado (lugar reservado) |
+| Fuerza | Press de banca | Novato | Repetición con ritmo | Fuerza | 3 | Hecha (parte C) |
+| Fuerza | Mancuernas | Novato | Repetición con ritmo | Fuerza | 3 | Hecha (parte C) |
+| Fuerza | Sentadilla | Amateur | Repetición con ritmo | Fuerza, Stamina | 2 | Candado (lugar reservado) |
+| Fuerza | Dominadas | Amateur | Repetición con ritmo | Fuerza, Defensa | 2 | Candado (lugar reservado) |
+| Fuerza | Peso muerto | Semi-pro | Repetición con ritmo | Fuerza | 2 | Candado (lugar reservado) |
+| Fuerza | Llanta con mazo | Semi-pro | Repetición con ritmo | Fuerza, Stamina | 2 | Candado (lugar reservado) |
+| Fuerza | Abdominales | Semi-pro | Repetición con ritmo | Defensa | 2 | Candado (lugar reservado) |
 
-Distribución actual en el código (`Config/Training.lua → Layout`): izquierda = saco pesado (fondo), cuerda para saltar (medio) y caminadora (frente); derecha = press de banca (fondo), mancuernas (medio) y pera (frente); ring al centro. Las estaciones bloqueadas se agregarán con su candado al construir cada rango.
+Posiciones en el código: estaciones que funcionan en `Config/Training.lua → Layout` (fila y una columna por copia); lugares con candado, ring y zonas en `Config/Gym.lua`. Todas las estaciones miran al norte.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -76,19 +76,26 @@ Distribución actual en el código (`Config/Training.lua → Layout`): izquierda
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir las animaciones del boxeador antes de publicar: veintidós en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
+- [ ] Subir las animaciones del boxeador antes de publicar: veintitrés en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.
 - [x] Pesas viejas quitadas (minijuego de barra) y reemplazadas por la parte C.
 - [ ] Pera con golpes izquierda/derecha (Amateur, control «ritmo izquierda/derecha»).
+### Zonas y gym grande (cambio del dueño, 2026-11-28)
+- [x] Zona de gym (fuerza, cardio, pasillos, recepción): movimiento normal, Espacio = saltar, cámara normal; sin golpes, esquive ni bloqueo. Animación nueva `Parado` (relajado).
+- [x] Zona de box: modo pelea al entrar (combo, Espacio = esquivar, bloqueo, cámara fija), aviso «Zona de box» y guardia; al salir todo vuelve a normal.
+- [x] Servidor: ZoneService publica la zona; CombatService rechaza golpes, esquives y bloqueo fuera de la zona de box; sin salto en la zona de box; la guardia se suelta al salir.
+- [x] Gym grande desde el repo: recepción, 3 zonas con pasillos, muros bajos y letreros grandes, 3 copias de cada estación que funciona, ring reservado y marcado, 17 lugares con candado, espejos, bancas, bebederos, ventiladores y tapetes. Las 5 estaciones nuevas y la pera movidas sin romperse.
+- [x] Validación rápida IA con captura aérea (ver PRUEBA_FASE_3.md, «Zonas y gym grande»).
+- [ ] Prueba manual del dueño de las zonas y el gym grande.
 ### Parte C: repetición con ritmo y cuerda para saltar
 - [x] Sistema de repetición con ritmo (ApparatusService): F para subirse, clic = repetición con animación, clic antes de terminar = repetición mala (gasta energía, no da nada), Q/E = peso (letrero junto al aparato con el peso y tu máximo), peso máximo según Fuerza (si pones más, esfuerzo fallido), Espacio para bajarte, cámara normal, misma energía; el servidor controla ritmo, ganancia, máximo por minuto y tope del rango.
 - [x] Press de banca (acostado, barra en las manos) y mancuernas (curl con las dos manos): Fuerza.
 - [x] Cuerda para saltar: la cuerda gira sola; clic cuando pasa por los pies = salto; a destiempo o sin saltar = tropiezo y pierdes la racha; Q/E = velocidad de la cuerda; racha da extra: Stamina y Velocidad.
 - [x] Validación rápida IA (ver PRUEBA_FASE_3.md, Parte C).
 - [ ] Prueba manual del dueño de la parte C.
-- [ ] Candados de estaciones de Amateur y Semi-pro en el gym (se ven bloqueadas con el rango que piden).
+- [x] Candados de estaciones de Amateur y Semi-pro en el gym: lugares reservados con «🔒 Nombre · Rango» (2026-11-28, con el gym grande). La pera (Amateur) sigue sin candado hasta rehacerla.
 - [ ] Resto de estaciones del gym completo (Amateur y Semi-pro) reutilizando los 4 controles.
 
 ## Fase 2 provisional: Parte B
@@ -147,7 +154,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Dueño prueba la parte C (PRUEBA_FASE_3.md). Después: candados por rango en el gym y el control «ritmo izquierda/derecha» (pera). Studio quedó en Edit, sin guardar/publicar el lugar.
+Dueño prueba las zonas y el gym grande, la caminadora y la parte C (PRUEBA_FASE_3.md). Después: el control «ritmo izquierda/derecha» (pera) y las estaciones de Amateur/Semi-pro en sus lugares reservados. Studio quedó en Edit, sin guardar/publicar el lugar.
 
 ## Preguntas pendientes
 - Jugadores por servidor (provisional 12).

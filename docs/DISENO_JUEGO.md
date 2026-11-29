@@ -66,6 +66,20 @@ El gym tiene **14 estaciones** en **3 zonas** y se desbloquean por rango. Las de
 | Semi-pro | Llanta con mazo | Fuerza | Repetición con ritmo | Fuerza y Stamina |
 | Semi-pro | Abdominales | Fuerza | Repetición con ritmo | Defensa |
 
+### Edificio y zonas (cambio del dueño, 2026-11-28)
+El gym es un **edificio grande generado desde el repo** (unos 260 × 200 studs; medidas en `Config/Gym.lua`):
+- **Entrada y recepción** al sur: mostrador, bancas, plantas y agua. Ahí apareces.
+- Tres zonas separadas por **pasillos y muros bajos** con aberturas, cada una con su **letrero grande** (sobre la entrada de la zona y en la pared del fondo) y su piso:
+  - **Zona de box** (oeste, piso de madera): saco pesado ×3, pera ×3, saco doble ×2 🔒, cuerda de esquive ×2 🔒 y el **espacio del ring** (marcado en el piso con esquinas y letrero, para la Fase 4). Espejo para sombra, bancas, agua y ventiladores.
+  - **Zona de cardio** (centro): caminadora ×3, cuerda para saltar ×3, bicicleta ×3 🔒, tapetes para estirar, ventiladores y agua.
+  - **Zona de fuerza** (este, piso de hule): press de banca ×3, mancuernas ×3, peso muerto ×2 🔒, llanta con mazo ×2 🔒, sentadilla ×2 🔒, dominadas ×2 🔒, abdominales ×2 🔒; espejo grande, discos y agua.
+- Hay 2 o 3 de cada aparato para que no haya fila. Las estaciones que todavía no existen tienen su lugar reservado: un tapete gris con letrero **«🔒 Nombre · Rango»**.
+
+**Dos modos de juego según la zona:**
+- **Zona de gym (fuerza, cardio, pasillos y recepción):** movimiento normal de Roblox, **Espacio = saltar**, cámara normal (girar con clic derecho). Sin golpes, sin esquive y sin bloqueo.
+- **Zona de box:** al entrar se activa el **modo pelea**: combo con clic izquierdo, **Espacio = esquivar**, clic derecho = bloquear y cámara fija detrás. Sale un aviso corto «Zona de box» y el personaje se pone en guardia. Al salir vuelve todo a normal (cámara, salto, pose relajada).
+- El **servidor** sabe en qué zona está cada jugador (atributo `Zona`) y rechaza golpes, esquives y bloqueo fuera de la zona de box. También quita el salto en la zona de box.
+
 ### Los 4 tipos de control (el código se reutiliza)
 Todas las estaciones usan uno de estos cuatro controles. Para una estación nueva solo cambian la animación, los valores y los stats en `Config/Training.lua`.
 1. **Combo de golpes** (saco pesado): clic izquierdo = jab, jab, gancho, uppercut, igual que en el combate.
@@ -94,7 +108,8 @@ En todas: te subes con **F**, **Espacio** te baja, cámara normal en tercera per
 
 ### Controles (decisión del dueño, 2026-11-28)
 - **Clic izquierdo = golpear, en combo automático.** El jugador no elige el golpe: cada clic sigue la cadena **jab → jab → gancho → uppercut**. Si tarda demasiado entre clics (provisional 0.8 s), el combo se reinicia. El último golpe del combo pega más fuerte pero deja un momento expuesto.
-- **Espacio = esquivar** (paso o agachada rápida hacia la dirección en la que te mueves, o hacia atrás). No hay salto en el juego. Esquivar gasta energía y tiene un tiempo de espera corto.
+- **Solo en la zona de box** (cambio del dueño, 2026-11-28; ver sección 6 «Edificio y zonas»). En el resto del gym se camina y se salta normal.
+- **Espacio = esquivar** (paso o agachada rápida hacia la dirección en la que te mueves, o hacia atrás). En la zona de box no hay salto. Esquivar gasta energía y tiene un tiempo de espera corto.
 - **Clic derecho mantenido = cubrirse (guardia)** (confirmado por el dueño, 2026-11-28; reglas cambiadas el mismo día):
   - Mientras te cubres **no puedes golpear** y la energía **se recupera**, pero más lento que estando quieto sin hacer nada.
   - Hay una **barra de guardia** aparte. Cada golpe bloqueado la baja (el uppercut mucho más que el jab) y se rellena sola cuando no te cubres.

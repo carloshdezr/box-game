@@ -1,5 +1,6 @@
--- Controles de boxeo (Fase 3): clic izquierdo = combo, clic derecho mantenido = bloquear,
--- Espacio = esquivar, sin salto. El servidor aprueba cada acción; aquí solo se pide y se muestra.
+-- Controles de boxeo (Fase 3): solo en la zona de box (modo pelea) clic izquierdo = combo,
+-- clic derecho mantenido = bloquear y Espacio = esquivar, sin salto. En el resto del gym se camina
+-- y se salta como en Roblox normal. El servidor aprueba cada acción; aquí solo se pide y se muestra.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,6 +15,7 @@ local Shared = require(ReplicatedStorage:WaitForChild("BoxerCombat"))
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Combat = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
+local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Punch = Remotes:WaitForChild("BoxerPunch")
 local Action = Remotes:WaitForChild("BoxerAction")
@@ -167,8 +169,8 @@ local function track(other)
 			if other.Character ~= character then anim.destroy() return end
 			controllers[other] = { character = character, humanoid = humanoid, anim = anim, isLocal = other == player }
 			if other == player then
+				-- El salto lo controla el servidor según la zona (JumpHeight 0 en la zona de box).
 				workspace.CurrentCamera.CameraSubject = humanoid
-				humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
 			end
 		end)
 	end
@@ -192,9 +194,13 @@ local function minigameOpen()
 	local panel = training and training:FindFirstChild("Round")
 	return panel ~= nil and panel.Visible
 end
+-- Modo pelea: solo dentro de la zona de box (lo decide el servidor con el atributo Zona).
+local function inBox()
+	return player:GetAttribute("Zona") == Gym.CombatZone
+end
 local function canAct()
 	local character = player.Character
-	return player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
+	return inBox() and player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
 		and not character:GetAttribute("Agotado") and not character:GetAttribute("GuardiaRota") and not minigameOpen()
 		and not player:GetAttribute("Caminadora") and not player:GetAttribute("Aparato")
 end
@@ -303,9 +309,10 @@ Input.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton2 then setBlock(false) end
 end)
 Input.WindowFocusReleased:Connect(function() setBlock(false) end)
--- Espacio ya no salta: esquiva. Prioridad sobre el salto, pero debajo de los minijuegos.
+-- En la zona de box Espacio no salta: esquiva. Prioridad sobre el salto, debajo de los minijuegos.
+-- Fuera de la zona de box se deja pasar y Espacio salta normal.
 ContextActionService:BindActionAtPriority("BoxerDodge", function(_, state)
-	if minigameOpen() then return Enum.ContextActionResult.Pass end
+	if minigameOpen() or not inBox() then return Enum.ContextActionResult.Pass end
 	if state == Enum.UserInputState.Begin then requestDodge() end
 	return Enum.ContextActionResult.Sink
 end, false, Enum.ContextActionPriority.Default.Value + 50, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
@@ -357,6 +364,15 @@ gain.AnchorPoint, gain.Size, gain.Position = Vector2.new(0.5, 1), UDim2.fromOffs
 gain.BackgroundTransparency, gain.Font, gain.TextSize, gain.TextColor3 = 1, Theme.TitleFont, 18, Theme.Accent
 gain.TextStrokeTransparency, gain.Text, gain.Parent = 0.3, "", bar
 
+-- Aviso de zona ("Zona de box") arriba al centro.
+local zoneNotice = Instance.new("TextLabel")
+zoneNotice.Name, zoneNotice.AnchorPoint = "AvisoZona", Vector2.new(0.5, 0)
+zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(420, 54), UDim2.new(0.5, 0, 0, 70)
+zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Enum.Font.GothamBlack, 40
+zoneNotice.TextColor3, zoneNotice.TextStrokeColor3 = Theme.Accent, Color3.new(0, 0, 0)
+zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
+local wasBoxing, zoneVersion = false, 0
+
 local gainVersion = 0
 for _, stat in ipairs({ "Fuerza", "Velocidad", "Stamina", "Defensa" }) do
 	local last = player:GetAttribute(stat)
@@ -404,11 +420,13 @@ RunService.PreSimulation:Connect(function(dt)
 			local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
 			local beltPose = character:GetAttribute("PoseCinta")
+			-- Fuera de la zona de box el personaje camina y está parado normal; dentro, en guardia.
+			local fighting = character:GetAttribute("ModoPelea")
 			local mode = character:GetAttribute("PoseDebug") or beltPose or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				or (character:GetAttribute("Agotado") and "Cansado")
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
-				or (moving and "Correr" or "Guardia")
+				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
 			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]
 			-- En la caminadora, la animación de correr va al ritmo de la cinta.
@@ -493,11 +511,37 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 	end
 	bar.Visible = not minigameOpen()
+	local boxing = inBox()
+	local station = player:GetAttribute("Aparato") or player:GetAttribute("Caminadora")
+	guardBar.Visible = boxing
+	hitButton.Visible = Input.TouchEnabled and (boxing or player:GetAttribute("Aparato") ~= nil)
+	dodgeButton.Visible = Input.TouchEnabled and (boxing or station ~= nil)
+	blockButton.Visible = Input.TouchEnabled and boxing and not station
+	hitButton.Text = player:GetAttribute("Aparato") and "REPETIR" or "GOLPE"
+	dodgeButton.Text = station and "BAJAR" or "ESQUIVA"
+	-- Aviso corto al entrar a la zona de box.
+	if boxing ~= wasBoxing then
+		wasBoxing = boxing
+		if boxing then
+			zoneVersion += 1
+			local version = zoneVersion
+			zoneNotice.Text, zoneNotice.TextTransparency, zoneNotice.TextStrokeTransparency = Gym.EnterMessage, 0, 0.2
+			zoneNotice.Visible = true
+			task.delay(Gym.EnterMessageSeconds, function()
+				if version ~= zoneVersion then return end
+				TweenService:Create(zoneNotice, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			end)
+		else
+			zoneVersion += 1
+			zoneNotice.Visible = false
+		end
+	end
 	local apparatus = player:GetAttribute("Aparato")
 	local apparatusModel = apparatus and workspace:FindFirstChild("GymFromRepo") and workspace.GymFromRepo:FindFirstChild(apparatus)
 	local isRope = apparatusModel and apparatusModel:GetAttribute("StationType") == "CuerdaSaltar"
 	hint.Text = player:GetAttribute("Caminadora") and "W: correr · Q / E: velocidad de la cinta · Espacio: bajarte"
 		or (apparatus and isRope and "Clic cuando la cuerda pase por los pies · Q / E: velocidad · Espacio: bajarte")
 		or (apparatus and "Clic: una repetición (espera a que termine) · Q / E: peso · Espacio: bajarte")
-		or "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor"
+		or (boxing and "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor")
+		or "Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear"
 end)

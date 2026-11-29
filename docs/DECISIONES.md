@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Zonas separadas (gym / box) y gym grande
+- **Qué:** el modo pelea (combo, esquive con Espacio, bloqueo, cámara fija) solo existe en la **zona de box**. En la zona de gym (fuerza, cardio, pasillos, recepción) el movimiento es el normal de Roblox, con salto y cámara normal. Al entrar a la zona de box sale «Zona de box» y el personaje se pone en guardia; fuera de ella está parado relajado (nueva animación `Parado`). Pedido del dueño.
+- **Qué (servidor):** `ZoneService` calcula la zona de cada jugador con rectángulos de `Config/Gym.lua` y publica `Zona` (jugador) y `ModoPelea` (personaje); quita el salto (JumpHeight 0) en la zona de box y suelta la guardia al salir. `CombatService` rechaza golpes, esquives y bloqueo fuera de la zona de box.
+- **Qué (gym):** edificio grande generado desde el repo con recepción, tres zonas separadas por pasillos y muros bajos, letreros grandes, pisos distintos (madera en box, hule en fuerza), 2 o 3 copias por aparato (`Config/Training.lua → Layout`: fila y columnas), ring reservado y marcado, y lugares reservados con candado para las estaciones que faltan (`Config/Gym.lua → Locked`). Todas las estaciones siguen mirando al norte, así los servicios de la caminadora, aparatos y saco no cambian.
+- **Por qué:** que el gym se sienta como un gym (caminar, saltar, mirar) y que pelear sea algo que eliges al entrar al área de box; que no haya filas; y que se vea desde ya lo que se desbloquea con los rangos.
+
 ## 2026-11-28 · [claude] · Gym completo: 14 estaciones, 3 zonas, 4 tipos de control
 - **Qué:** el gym tiene 14 estaciones desbloqueadas por rango. Novato: saco pesado, caminadora, cuerda para saltar, press de banca, mancuernas. Amateur: pera de velocidad, sentadilla, dominadas, bicicleta. Semi-pro: peso muerto, saco doble, cuerda de esquive, llanta con mazo, abdominales. Zonas de boxeo, cardio y fuerza; las bloqueadas se ven con candado y el rango que piden. Pedido del dueño.
 - **Qué (stats):** banca, mancuernas y peso muerto = Fuerza; sentadilla y llanta = Fuerza y Stamina; dominadas = Fuerza y Defensa; abdominales y cuerda de esquive = Defensa; pera y saco doble = Velocidad y Defensa; cuerda para saltar = Stamina y Velocidad; bicicleta = Stamina; saco pesado = Fuerza y Velocidad; caminadora = Stamina.

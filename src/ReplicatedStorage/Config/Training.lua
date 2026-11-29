@@ -1,19 +1,18 @@
 -- Balance inicial aprobado el 2026-11-26. Desde la Fase 3 el saco no usa ronda ni panel.
 return {
 	StationOrder = { "Saco", "Caminadora", "Banca", "Pera", "Mancuernas", "CuerdaSaltar" },
-	-- Dónde va cada estación (centro de la columna y fila; hay dos copias separadas 14 studs).
-	-- Izquierda: boxeo al fondo y cardio al frente. Derecha: fuerza. Centro: ring.
+	-- Dónde va cada estación dentro del edificio (Config/Gym.lua): fila (z) y una columna (x) por copia.
+	-- Zona de box al oeste, cardio al centro y fuerza al este; recepción y entrada al sur.
 	Layout = {
-		Saco = { Col = -28, Row = -25, Zone = "Boxeo" },
-		CuerdaSaltar = { Col = -28, Row = -6, Zone = "Cardio" },
-		Caminadora = { Col = -28, Row = 12, Zone = "Cardio" },
-		Banca = { Col = 28, Row = -25, Zone = "Fuerza" },
-		Mancuernas = { Col = 28, Row = -6, Zone = "Fuerza" },
-		Pera = { Col = 28, Row = 12, Zone = "Boxeo" },
+		Saco = { Zone = "Box", Row = -36, Cols = { -105, -85, -65 } },
+		Pera = { Zone = "Box", Row = -12, Cols = { -105, -85, -65 } },
+		Caminadora = { Zone = "Cardio", Row = -78, Cols = { -16, 0, 16 } },
+		CuerdaSaltar = { Zone = "Cardio", Row = -50, Cols = { -16, 0, 16 } },
+		Banca = { Zone = "Fuerza", Row = -78, Cols = { 54, 70, 86 } },
+		Mancuernas = { Zone = "Fuerza", Row = -50, Cols = { 54, 70, 86 } },
 	},
 	DisplayNames = { Saco = "Saco pesado", Caminadora = "Caminadora", Banca = "Press de banca", Pera = "Pera",
 		Mancuernas = "Mancuernas", CuerdaSaltar = "Cuerda para saltar" },
-	Copies = 2,
 	CooldownSeconds = 5,
 	ResultGraceSeconds = 5,
 	PromptDistance = 9,

@@ -11,7 +11,7 @@
   "9": "Game.lua",
   "10": "Persistence.lua",
   "11": "StudioDebug.lua",
-  "12": "BoxerCombat.lua",
+  "12": "BoxerKeyframes.lua",
   "13": "BoxerRig.lua",
   "14": "Camera.lua",
   "15": "prepare-animation-editor.lua",
@@ -21,8 +21,8 @@
   "19": "Decisiones",
   "20": "BagService.lua",
   "21": "CombatService.lua",
-  "22": "Prueba manual — Fase 3: gym jugable (parte A aprobada, parte B en curso)",
-  "23": "Subir las trece animaciones del boxeador",
+  "22": "Prueba manual — Fase 3: gym jugable (parte A aprobada; partes B y C por probar)",
+  "23": "Subir las veintidós animaciones del boxeador",
   "24": "Prueba manual — Fase 2 provisional y KeyframeSequence",
   "25": "Prueba de Fase 1 — cerrada el 2026-11-26",
   "26": "Guía histórica — gym anterior (2026-11-26)",
@@ -30,5 +30,6 @@
   "28": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_stats_lua",
   "29": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
   "30": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_gymservice_lua",
-  "31": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua"
+  "31": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua",
+  "32": "ApparatusService.lua"
 }

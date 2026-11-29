@@ -183,13 +183,19 @@ local clips={
   {0.75,{Root={8,-5},Waist={-5,8},LeftHip={5},RightHip={0},LeftKnee={-20},RightKnee={-65},
    LeftShoulder={0,0,-5},RightShoulder={0,0,5}},0.1},{1,{},0},
  }},
+ -- Parado (fuera de la zona de box): de pie, relajado, brazos abajo.
+ Parado={loop=true,base={
+  Root={0,0,0},Waist={0,0,0},Neck={0,0,0},
+  LeftShoulder={2,0,-7},RightShoulder={2,0,7},LeftElbow={14},RightElbow={14},
+  LeftHip={0,0,-2},RightHip={0,0,2},LeftKnee={-3},RightKnee={-3},LeftAnkle={2},RightAnkle={2},
+ },frames={{0,{},0},{0.5,{Waist={-2},Neck={2},LeftElbow={17},RightElbow={17}},-0.02},{1,{},0}}},
  Cansado={loop=true,base={
   Root={0,0,0},Waist={-32,0,0},Neck={15,0,0},
   LeftShoulder={22,0,-8},RightShoulder={22,0,8},LeftElbow={20},RightElbow={20},
   LeftHip={18,0,-5},RightHip={18,0,5},LeftKnee={-28},RightKnee={-28},LeftAnkle={10},RightAnkle={10},
  },frames={{0,{},-0.14},{0.45,{Waist={-35},Neck={18},LeftElbow={24},RightElbow={24}},-0.19},{1,{},-0.14}}},
 }
-Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Parado","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end

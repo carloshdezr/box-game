@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
 local Shared = require(ReplicatedStorage.BoxerCombat)
+local Building = require(ReplicatedStorage.Config.Gym)
 local Remotes = ReplicatedStorage.Remotes
 local Guard = Config.Guard
 local Combat = {}
@@ -32,7 +33,9 @@ local function ready(player)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	return character and humanoid and humanoid.Health > 0 and character:GetAttribute("Boxeador")
 		and player:GetAttribute("EstadoDatos") == "Listo" and player:GetAttribute("AparienciaElegida")
-		and not player:GetAttribute("TrainingStation"), character
+		and not player:GetAttribute("TrainingStation")
+		-- Modo pelea solo en la zona de box (ZoneService publica la zona).
+		and player:GetAttribute("Zona") == Building.CombatZone, character
 end
 
 local function publish(player, state, now)

@@ -1,11 +1,13 @@
--- Cámara de pelea (PC): fija detrás del personaje, el mouse queda centrado y la cámara gira
+-- Cámara de pelea (PC), solo en la zona de box: fija detrás del personaje, el mouse queda centrado y la cámara gira
 -- solo con moverlo. El personaje mira hacia donde apunta la cámara. Ctrl suelta el cursor
 -- para usar menús (y Ctrl otra vez lo vuelve a fijar). En celular se deja la cámara normal.
+-- Fuera de la zona de box vuelve la cámara normal de Roblox (girar con clic derecho).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Camera"))
+local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
@@ -58,6 +60,7 @@ local function step()
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- CamaraLibreDebug: solo para capturas de prueba en Studio.
 	local alive = root and humanoid and humanoid.Health > 0 and not player:GetAttribute("CamaraLibreDebug")
+		and player:GetAttribute("Zona") == Gym.CombatZone
 	local locked = alive and not freed and not menuOpen()
 	if not alive then
 		if active then
