@@ -196,7 +196,7 @@ local function canAct()
 	local character = player.Character
 	return player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
 		and not character:GetAttribute("Agotado") and not character:GetAttribute("GuardiaRota") and not minigameOpen()
-		and not player:GetAttribute("Caminadora")
+		and not player:GetAttribute("Caminadora") and not player:GetAttribute("Aparato")
 end
 
 local function sendPunch()
@@ -404,7 +404,7 @@ RunService.PreSimulation:Connect(function(dt)
 			local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
 			local beltPose = character:GetAttribute("PoseCinta")
-			local mode = character:GetAttribute("PoseDebug") or beltPose
+			local mode = character:GetAttribute("PoseDebug") or beltPose or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				or (character:GetAttribute("Agotado") and "Cansado")
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
@@ -428,6 +428,15 @@ RunService.PreSimulation:Connect(function(dt)
 			if controller.impactAt and now >= controller.impactAt then
 				controller.impactAt = nil
 				impact(controller, controller.impactName, now)
+			end
+			-- Animación de aparato (repetición, salto o esfuerzo fallido) aprobada por el servidor.
+			local onceAt = character:GetAttribute("AparatoAnimInicio")
+			if onceAt and onceAt ~= controller.lastOnce then
+				controller.lastOnce = onceAt
+				local onceDuration = character:GetAttribute("AparatoAnimDuracion") or 1
+				if now - onceAt < onceDuration then
+					controller.anim.playOnce(character:GetAttribute("AparatoAnim"), now - onceAt, onceDuration)
+				end
 			end
 			local hitAt = character:GetAttribute("GolpeRecibidoInicio")
 			if hitAt and hitAt ~= controller.lastHit then
@@ -484,6 +493,11 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 	end
 	bar.Visible = not minigameOpen()
+	local apparatus = player:GetAttribute("Aparato")
+	local apparatusModel = apparatus and workspace:FindFirstChild("GymFromRepo") and workspace.GymFromRepo:FindFirstChild(apparatus)
+	local isRope = apparatusModel and apparatusModel:GetAttribute("StationType") == "CuerdaSaltar"
 	hint.Text = player:GetAttribute("Caminadora") and "W: correr · Q / E: velocidad de la cinta · Espacio: bajarte"
+		or (apparatus and isRope and "Clic cuando la cuerda pase por los pies · Q / E: velocidad · Espacio: bajarte")
+		or (apparatus and "Clic: una repetición (espera a que termine) · Q / E: peso · Espacio: bajarte")
 		or "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor"
 end)

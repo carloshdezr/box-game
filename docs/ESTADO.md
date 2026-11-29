@@ -22,7 +22,45 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 17:24. Caminadora con niveles 1-10 que elige el jugador (Q/E, − y + en celular), velocidad solo en el letrero de la consola, subirse con F, cámara normal, sin tramos ni panel; tu límite depende de la Stamina. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, Parte B.
+[claude] · 2026-11-28 17:44. Gym completo definido (14 estaciones, 3 zonas, 4 tipos de control; diseño en DISENO_JUEGO sección 6). Parte C hecha: repetición con ritmo (press de banca, mancuernas) y cuerda para saltar; quitado el minijuego viejo de las pesas. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, Parte C.
+
+## Mapa del gym
+Gym de 92 × 88 studs con la entrada al frente (sur) y el ring en el centro. Cada estación tiene dos copias. Las estaciones de un rango mayor se verán **con candado y el rango que piden** («🔒 Amateur», «🔒 Semi-pro»); el candado todavía no está construido (pendiente).
+
+```
+                 FONDO (norte)
+  ┌──────────────────────────────────────────────┐
+  │ BOXEO              RING (Fase 4)      FUERZA │
+  │ Saco pesado ✔                   Press banca ✔│
+  │ 🔒 Saco doble (S)               🔒 Peso muerto (S)
+  │ 🔒 Cuerda esquive (S)           🔒 Sentadilla (A)
+  │                                 🔒 Dominadas (A)
+  │ CARDIO                          Mancuernas ✔ │
+  │ Cuerda saltar ✔                 🔒 Llanta (S) │
+  │ Caminadora ✔                    🔒 Abdominales (S)
+  │ 🔒 Bicicleta (A)            BOXEO: Pera (A)* │
+  └──────────────── ENTRADA (sur) ───────────────┘
+  ✔ = hecha · (A) = Amateur · (S) = Semi-pro · * hoy la pera está sin candado y con el minijuego viejo
+```
+
+| Zona | Estación | Rango | Control | Da | Estado |
+|---|---|---|---|---|---|
+| Boxeo | Saco pesado | Novato | Combo de golpes | Fuerza, Velocidad | Hecha (parte A) |
+| Boxeo | Pera de velocidad | Amateur | Ritmo izq./der. | Velocidad, Defensa | Minijuego viejo, sin candado |
+| Boxeo | Saco doble | Semi-pro | Ritmo izq./der. | Velocidad, Defensa | Pendiente |
+| Boxeo | Cuerda de esquive | Semi-pro | Ritmo izq./der. | Defensa | Pendiente |
+| Cardio | Caminadora | Novato | Correr (W + Q/E) | Stamina | Hecha (parte B) |
+| Cardio | Cuerda para saltar | Novato | Repetición con ritmo | Stamina, Velocidad | Hecha (parte C) |
+| Cardio | Bicicleta | Amateur | Correr (W + Q/E) | Stamina | Pendiente |
+| Fuerza | Press de banca | Novato | Repetición con ritmo | Fuerza | Hecha (parte C) |
+| Fuerza | Mancuernas | Novato | Repetición con ritmo | Fuerza | Hecha (parte C) |
+| Fuerza | Sentadilla | Amateur | Repetición con ritmo | Fuerza, Stamina | Pendiente |
+| Fuerza | Dominadas | Amateur | Repetición con ritmo | Fuerza, Defensa | Pendiente |
+| Fuerza | Peso muerto | Semi-pro | Repetición con ritmo | Fuerza | Pendiente |
+| Fuerza | Llanta con mazo | Semi-pro | Repetición con ritmo | Fuerza, Stamina | Pendiente |
+| Fuerza | Abdominales | Semi-pro | Repetición con ritmo | Defensa | Pendiente |
+
+Distribución actual en el código (`Config/Training.lua → Layout`): izquierda = saco pesado (fondo), cuerda para saltar (medio) y caminadora (frente); derecha = press de banca (fondo), mancuernas (medio) y pera (frente); ring al centro. Las estaciones bloqueadas se agregarán con su candado al construir cada rango.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -38,12 +76,20 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir animaciones Bloqueo, Tambaleo, Tropiezo y los cuatro Esquive junto con las otras seis, trece en total (Fase 7 / publicación).
+- [ ] Subir las animaciones del boxeador antes de publicar: veintidós en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.
-- [ ] Pesas con clic por repetición y ritmo.
-- [ ] Pera con golpes izquierda/derecha.
+- [x] Pesas viejas quitadas (minijuego de barra) y reemplazadas por la parte C.
+- [ ] Pera con golpes izquierda/derecha (Amateur, control «ritmo izquierda/derecha»).
+### Parte C: repetición con ritmo y cuerda para saltar
+- [x] Sistema de repetición con ritmo (ApparatusService): F para subirse, clic = repetición con animación, clic antes de terminar = repetición mala (gasta energía, no da nada), Q/E = peso (letrero junto al aparato con el peso y tu máximo), peso máximo según Fuerza (si pones más, esfuerzo fallido), Espacio para bajarte, cámara normal, misma energía; el servidor controla ritmo, ganancia, máximo por minuto y tope del rango.
+- [x] Press de banca (acostado, barra en las manos) y mancuernas (curl con las dos manos): Fuerza.
+- [x] Cuerda para saltar: la cuerda gira sola; clic cuando pasa por los pies = salto; a destiempo o sin saltar = tropiezo y pierdes la racha; Q/E = velocidad de la cuerda; racha da extra: Stamina y Velocidad.
+- [x] Validación rápida IA (ver PRUEBA_FASE_3.md, Parte C).
+- [ ] Prueba manual del dueño de la parte C.
+- [ ] Candados de estaciones de Amateur y Semi-pro en el gym (se ven bloqueadas con el rango que piden).
+- [ ] Resto de estaciones del gym completo (Amateur y Semi-pro) reutilizando los 4 controles.
 
 ## Fase 2 provisional: Parte B
 - [x] Dueño elige V2 provisional con picos; suspende búsqueda de cuerpos/caras/ropa. Decisión del 2026-11-28.
@@ -90,6 +136,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - [x] Dueño confirma panel y cierre de Fase 1 el 2026-11-26; prueba del aviso sin API Services trasladada a Fase 7. Guía conservada: `docs/PRUEBA_FASE_1.md`.
 
 ## Problemas conocidos
+- `tools/check-training.lua` (prueba local vieja) usa la estación «Pesas», que ya no existe; además no hay intérprete Lua en esta PC. Actualizarla o retirarla cuando se pueda correr.
 - MCP de Roblox Studio para Claude Code: **configurado el 2026-11-28** para esta carpeta (alcance local, guardado en `C:\Users\Carlos\.claude.json`). Servidor `Roblox_Studio`, comando `cmd.exe /c C:\Users\Carlos\AppData\Local\Roblox\mcp.bat`. `claude mcp get Roblox_Studio` da «Connected». Toda sesión nueva de Claude Code abierta en esta carpeta ya trae las herramientas `mcp__Roblox_Studio__*`: no hay que volver a configurarlo. Si falla: Studio debe estar abierto y con el MCP activado en los ajustes del Asistente. Ojo: si se vuelve a añadir desde Git Bash, `/c` se convierte en `C:/`; usar PowerShell o editar el JSON a mano.
 - En este lugar el PlayerModule de Roblox aparece en StarterPlayer y no en PlayerScripts; el código del cliente no depende de él (lee teclas y MoveDirection). No cargar otra copia: duplicaría los controles.
 - Capturas de pantalla por MCP salen negras si la ventana de Studio no está al frente; en ese caso medir poses por números o pedir al dueño que traiga Studio al frente.
@@ -100,9 +147,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Dueño prueba la caminadora (PRUEBA_FASE_3.md, Parte B). Después: pesas y pera.
-
-Studio quedó en Edit, sin guardar/publicar el lugar.
+Dueño prueba la parte C (PRUEBA_FASE_3.md). Después: candados por rango en el gym y el control «ritmo izquierda/derecha» (pera). Studio quedó en Edit, sin guardar/publicar el lugar.
 
 ## Preguntas pendientes
 - Jugadores por servidor (provisional 12).

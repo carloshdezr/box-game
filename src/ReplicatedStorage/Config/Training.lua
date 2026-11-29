@@ -1,6 +1,18 @@
 -- Balance inicial aprobado el 2026-11-26. Desde la Fase 3 el saco no usa ronda ni panel.
 return {
-	StationOrder = { "Saco", "Caminadora", "Pesas", "Pera" },
+	StationOrder = { "Saco", "Caminadora", "Banca", "Pera", "Mancuernas", "CuerdaSaltar" },
+	-- Dónde va cada estación (centro de la columna y fila; hay dos copias separadas 14 studs).
+	-- Izquierda: boxeo al fondo y cardio al frente. Derecha: fuerza. Centro: ring.
+	Layout = {
+		Saco = { Col = -28, Row = -25, Zone = "Boxeo" },
+		CuerdaSaltar = { Col = -28, Row = -6, Zone = "Cardio" },
+		Caminadora = { Col = -28, Row = 12, Zone = "Cardio" },
+		Banca = { Col = 28, Row = -25, Zone = "Fuerza" },
+		Mancuernas = { Col = 28, Row = -6, Zone = "Fuerza" },
+		Pera = { Col = 28, Row = 12, Zone = "Boxeo" },
+	},
+	DisplayNames = { Saco = "Saco pesado", Caminadora = "Caminadora", Banca = "Press de banca", Pera = "Pera",
+		Mancuernas = "Mancuernas", CuerdaSaltar = "Cuerda para saltar" },
 	Copies = 2,
 	CooldownSeconds = 5,
 	ResultGraceSeconds = 5,
@@ -64,10 +76,66 @@ return {
 			Busy = "Ya estás entrenando en otro aparato",
 		},
 	},
-	-- Minijuegos antiguos: pesas y pera se rehacen en la Fase 3, parte B.
+	-- Aparatos de "repetición con ritmo" (Fase 3C). Te subes con F, clic = una repetición,
+	-- Q/E = peso o velocidad, Espacio = bajarte. Para una estación nueva: copia una entrada,
+	-- cambia animaciones, valores y stats.
+	Apparatus = {
+		PromptKey = Enum.KeyCode.F,
+		MaxPerMinute = 10, -- máximo por stat por minuto, sumando todos estos aparatos
+		TiredRewardMultiplier = 0.35,
+		NoticeSeconds = 6,
+		Stations = {
+			Banca = {
+				Type = "Rep", -- clic = una repetición
+				Pose = "BancaPose", Rep = "Banca", Fail = "BancaFallo", Prop = "Barra",
+				Lying = true, -- acostado en el banco
+				Stats = { Fuerza = 0.05 }, -- por repetición buena, por nivel de peso
+				MinLevel = 1, MaxLevel = 10, StartLevel = 1, KgPerLevel = 10,
+				-- Peso máximo que aguantas: 2 + Fuerza / 14 (Fuerza 26 -> 3, Fuerza 100 -> 9).
+				MaxLevelBase = 2, FuerzaPerLevel = 14,
+				RepSecondsBase = 0.9, RepSecondsPerLevel = 0.05, -- más peso, repetición más lenta
+				FailSeconds = 1.1,
+				EnergyBase = 1, EnergyPerLevel = 0.6, BadCost = 2, FailCost = 3,
+				SignTitle = "PESO",
+			},
+			Mancuernas = {
+				Type = "Rep",
+				Pose = "MancuernasPose", Rep = "Mancuernas", Fail = "MancuernasFallo", Prop = "Mancuernas",
+				Stats = { Fuerza = 0.04 },
+				MinLevel = 1, MaxLevel = 10, StartLevel = 1, KgPerLevel = 4,
+				MaxLevelBase = 2, FuerzaPerLevel = 14,
+				RepSecondsBase = 0.8, RepSecondsPerLevel = 0.04,
+				FailSeconds = 1.0,
+				EnergyBase = 0.8, EnergyPerLevel = 0.5, BadCost = 2, FailCost = 3,
+				SignTitle = "PESO",
+			},
+			CuerdaSaltar = {
+				Type = "Rhythm", -- clic cuando la cuerda pasa por los pies
+				Pose = "CuerdaPose", Rep = "Salto", Fail = "TropiezoCuerda", Prop = "Cuerda",
+				Stats = { Stamina = 0.04, Velocidad = 0.04 }, -- por salto bueno, por nivel
+				StreakBonus = 0.05, StreakBonusMax = 10, -- +5 % por salto seguido, hasta +50 %
+				MinLevel = 1, MaxLevel = 5, StartLevel = 1,
+				PeriodBase = 1.1, PeriodPerLevel = 0.12, -- vuelta de la cuerda: nivel 1 = 0.98 s, nivel 5 = 0.5 s
+				Window = 0.16, -- margen alrededor del momento justo
+				LatencySeconds = 0.35, -- cuánto tiempo atrás se acepta la hora del clic que manda el cliente
+				LeadIn = 1.2, -- segundos antes de la primera vuelta y tras un tropiezo
+				JumpSeconds = 0.32, FailSeconds = 1.0,
+				EnergyPerLevel = 0.5, BadCost = 2,
+				RopeRadius = 2.6,
+				SignTitle = "VELOCIDAD",
+			},
+		},
+		Messages = {
+			TooFast = "¡Muy rápido! Espera a terminar la repetición",
+			TooHeavy = "¡Demasiado peso! Baja con Q",
+			Tripped = "¡Te enredaste con la cuerda!",
+			Tired = "Te cansaste: descansa y vuelve",
+			Left = "Te bajaste del aparato",
+			Busy = "Ya estás entrenando en otro aparato",
+		},
+	},
+	-- Minijuego antiguo de la pera (Amateur): se rehace con el control izquierda/derecha.
 	Stations = {
-		Pesas = { Duration = 20, Rewards = { Fuerza = 4, Defensa = 4 },
-			FirstRepSeconds = 2.4, RepAcceleration = 0.12, MinRepSeconds = 1, Target = 0.75, Window = 0.2 },
 		Pera = { Duration = 20, Rewards = { Velocidad = 4, Defensa = 4 },
 			BeatSeconds = 0.65, HitWindow = 0.18 },
 	},

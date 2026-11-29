@@ -46,13 +46,44 @@ El gym no son minijuegos de "picarle al verde": tu personaje entrena de verdad y
 - El stat **Stamina** sube tu energía máxima y qué tan rápido se recupera. Así entrenar caminadora te deja entrenar más tiempo lo demás.
 - Lo que más rinde es entrenar con ritmo sin agotarte, no machacar el botón.
 
-### Estaciones
+### Gym completo (decisión del dueño, 2026-11-28)
+El gym tiene **14 estaciones** en **3 zonas** y se desbloquean por rango. Las de un rango más alto se ven en el gym **con candado y el rango que piden** (por ejemplo «🔒 Amateur»).
+
+| Rango | Estación | Zona | Control | Da |
+|---|---|---|---|---|
+| Novato | Saco pesado | Boxeo | Combo de golpes | Fuerza y Velocidad |
+| Novato | Caminadora | Cardio | Correr (W + Q/E) | Stamina |
+| Novato | Cuerda para saltar | Cardio | Repetición con ritmo (al ritmo de la cuerda) | Stamina y Velocidad |
+| Novato | Press de banca | Fuerza | Repetición con ritmo | Fuerza |
+| Novato | Mancuernas | Fuerza | Repetición con ritmo | Fuerza |
+| Amateur | Pera de velocidad | Boxeo | Ritmo izquierda/derecha | Velocidad y Defensa |
+| Amateur | Sentadilla | Fuerza | Repetición con ritmo | Fuerza y Stamina |
+| Amateur | Dominadas | Fuerza | Repetición con ritmo | Fuerza y Defensa |
+| Amateur | Bicicleta | Cardio | Correr (W + Q/E) | Stamina |
+| Semi-pro | Peso muerto | Fuerza | Repetición con ritmo | Fuerza |
+| Semi-pro | Saco doble | Boxeo | Ritmo izquierda/derecha | Velocidad y Defensa |
+| Semi-pro | Cuerda de esquive | Boxeo | Ritmo izquierda/derecha (esquivar la cuerda) | Defensa |
+| Semi-pro | Llanta con mazo | Fuerza | Repetición con ritmo | Fuerza y Stamina |
+| Semi-pro | Abdominales | Fuerza | Repetición con ritmo | Defensa |
+
+### Los 4 tipos de control (el código se reutiliza)
+Todas las estaciones usan uno de estos cuatro controles. Para una estación nueva solo cambian la animación, los valores y los stats en `Config/Training.lua`.
+1. **Combo de golpes** (saco pesado): clic izquierdo = jab, jab, gancho, uppercut, igual que en el combate.
+2. **Correr (W + Q/E)** (caminadora, bicicleta): mantienes W; Q/E cambian el nivel; si vas más lento que la máquina, te caes.
+3. **Repetición con ritmo** (banca, mancuernas, sentadilla, dominadas, peso muerto, llanta, abdominales, cuerda para saltar): clic izquierdo = una repetición con su animación. Si das clic antes de terminar la anterior, sale mal y gasta energía sin dar nada. En las de pesas eliges el **peso con Q/E** (se ve en un letrero junto al aparato) y el peso máximo depende de tu Fuerza: si pones más, sale una animación de esfuerzo fallido. En la cuerda para saltar das clic al ritmo de la cuerda; si fallas, te tropiezas y pierdes la racha; Q/E cambia la velocidad de la cuerda.
+4. **Ritmo izquierda/derecha** (pera, saco doble, cuerda de esquive): golpes o esquives alternados siguiendo el ritmo del aparato; mantener la racha da más.
+
+En todas: te subes con **F**, **Espacio** te baja, cámara normal en tercera persona, sin barras ni pantallas arriba, la misma barra de energía, y el servidor controla el ritmo, lo que se gana, el máximo por minuto y el tope del rango.
+
+### Detalle de las estaciones ya hechas
 | Estación | Cómo se juega | Da |
 |---|---|---|
-| Caminadora | Te subes (tecla **F**) y **mantienes W para correr** (en celular, el joystick hacia adelante), con la cámara normal. **Tú eliges la velocidad de la cinta: Q baja y E sube** (en celular, botones − y +), en niveles del 1 al 10. La velocidad solo se ve en el letrero de la consola, como en un gym real. A más nivel, más Stamina por segundo y más gasto de energía. Lo más rápido que puedes correr depende de tu Stamina: si pones la cinta más rápida de lo que aguantas (o sueltas W), te arrastra hacia atrás y al llegar al borde te caes con un tropiezo y termina la sesión. Así no se gana de más poniendo el máximo desde el inicio. (Cambio del dueño, 2026-11-28: antes había tramos automáticos lento/rápido/sprint.) | Stamina |
-| Saco de box | **Clic izquierdo para golpear en combo automático** (jab → jab → gancho → uppercut), los mismos golpes del combate, con sonido, temblor y reacción del saco. El saco se mueve con cada golpe. Cada golpe que conecta da stats; cada golpe gasta energía. Mientras más Velocidad, más rápido salen los golpes. | Fuerza y Velocidad |
-| Pesas | **Clic por cada repetición**. El personaje levanta la mesa o la barra con animación. Hay que soltar el ritmo correcto: si das clic demasiado rápido la repetición sale mal y gasta energía sin dar nada. El peso sube con el rango. | Fuerza y Defensa |
-| Pera de velocidad | Golpes alternados **izquierda y derecha** (clic izquierdo/derecho o dos botones) siguiendo el ritmo de la pera, con animación de golpes rápidos. Mantener la racha da más. | Velocidad y Defensa |
+| Caminadora | Te subes (tecla **F**) y **mantienes W para correr** (en celular, el joystick hacia adelante), con la cámara normal. **Tú eliges la velocidad de la cinta: Q baja y E sube** (en celular, botones − y +), en niveles del 1 al 10. La velocidad solo se ve en el letrero de la consola, como en un gym real. A más nivel, más Stamina por segundo y más gasto de energía. Lo más rápido que puedes correr depende de tu Stamina: si pones la cinta más rápida de lo que aguantas (o sueltas W), te arrastra hacia atrás y al llegar al borde te caes con un tropiezo y termina la sesión. | Stamina |
+| Saco pesado | **Clic izquierdo para golpear en combo automático** (jab → jab → gancho → uppercut), los mismos golpes del combate, con sonido, temblor y reacción del saco. Cada golpe que conecta da stats y gasta energía. Mientras más Velocidad, más rápido salen los golpes. | Fuerza y Velocidad |
+| Press de banca | Te acuestas en el banco (F). Clic = una repetición subiendo la barra. Q/E eligen el peso (1-10, letrero junto al banco). Tu peso máximo depende de tu Fuerza; si pones más, esfuerzo fallido. Clic antes de terminar = repetición mala. | Fuerza |
+| Mancuernas | De pie con una mancuerna en cada mano (F). Clic = un curl con las dos. Mismo sistema de peso y ritmo que la banca. | Fuerza |
+| Cuerda para saltar | De pie con la cuerda (F). La cuerda gira sola; clic justo cuando pasa por los pies = salto. Si saltas a destiempo o no saltas, te tropiezas y pierdes la racha. Q/E cambian la velocidad de la cuerda (más rápida, más ganancia). La racha da un extra. | Stamina y Velocidad |
+| Pera de velocidad (Amateur) | Pendiente: hoy sigue con el minijuego viejo. Golpes alternados **izquierda y derecha** siguiendo el ritmo de la pera. | Velocidad y Defensa |
 
 - El saco y la pera usan el **mismo sistema de golpes que el combate** (mismas animaciones y la misma velocidad según tus stats). Así entrenar también es practicar para pelear, y el código se reutiliza en el ring.
 - Todo se puede jugar con teclado y mouse, y con botones en celular.

@@ -101,21 +101,9 @@ local function press()
 			round.combo = 0
 			feedback.Text = "Fuera de tiempo: espera el centro"
 		end
-	elseif round.Kind == "Pesas" then
-		round.holdStarted = workspace:GetServerTimeNow()
 	end
 end
-local function release()
-	local round = current
-	if not round or round.sent or round.Kind ~= "Pesas" or not round.holdStarted then return end
-	local phase = math.clamp((workspace:GetServerTimeNow() - round.holdStarted) / round.repSeconds, 0, 1)
-	local quality = math.clamp(1 - math.abs(phase - round.cfg.Target) / round.cfg.Window, 0, 1)
-	round.points = round.points + quality * round.repSeconds
-	round.reps = round.reps + 1
-	round.repSeconds = math.max(round.cfg.MinRepSeconds, round.cfg.FirstRepSeconds - round.reps * round.cfg.RepAcceleration)
-	round.holdStarted = nil
-	feedback.Text = quality > 0 and "¡Buena repetición! La siguiente es más rápida" or "Suelta cuando la barra esté en verde"
-end
+local function release() end -- (el minijuego de pesas se quitó en la Fase 3C)
 local function held(source, value)
 	local before = keyboardHeld or touchHeld
 	if source == "Keyboard" then keyboardHeld = value else touchHeld = value end
@@ -148,10 +136,6 @@ State.OnClientEvent:Connect(function(kind, payload)
 		instruction.Text = "Mantén ESPACIO o el botón para subir; suelta para bajar. Quédate en verde."
 		action.Text = "MANTENER / SOLTAR"
 		target.Position, target.Size = UDim2.fromScale(cfg.ZoneMin, 0), UDim2.fromScale(cfg.ZoneMax - cfg.ZoneMin, 1)
-	elseif payload.Kind == "Pesas" then
-		instruction.Text = "Mantén ESPACIO o el botón; SUELTA en la zona verde. Cada repetición acelera."
-		action.Text = "MANTÉN Y SUELTA"
-		target.Position, target.Size = UDim2.fromScale(cfg.Target - cfg.Window / 2, 0), UDim2.fromScale(cfg.Window, 1)
 	else
 		instruction.Text = "Pulsa ESPACIO o GOLPE cuando el marcador cruce el centro verde."
 		action.Text = "GOLPE"
@@ -178,9 +162,6 @@ RunService.RenderStepped:Connect(function()
 		position = round.level
 		if position >= cfg.ZoneMin and position <= cfg.ZoneMax then round.points = round.points + dt end
 		feedback.Text = position >= cfg.ZoneMin and position <= cfg.ZoneMax and "¡Sigue en verde!" or "Ajusta el ritmo"
-	elseif round.Kind == "Pesas" then
-		position = round.holdStarted and math.clamp((now - round.holdStarted) / round.repSeconds, 0, 1) or 0
-		if position >= 1 then release() end
 	else
 		position = ((elapsed / cfg.BeatSeconds + 0.5) % 1)
 		local beat = math.floor(elapsed / cfg.BeatSeconds + 0.5)

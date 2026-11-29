@@ -89,7 +89,7 @@ local function step()
 	-- ahí lo coloca el servidor sobre la cinta y la cámara solo gira alrededor.
 	humanoid.AutoRotate = false
 	local position = root.Position
-	if not player:GetAttribute("Caminadora") then
+	if not player:GetAttribute("Caminadora") and not player:GetAttribute("Aparato") then
 		root.CFrame = CFrame.new(position) * CFrame.Angles(0, yaw, 0)
 	end
 	-- Cámara detrás, un poco arriba, sin atravesar paredes.

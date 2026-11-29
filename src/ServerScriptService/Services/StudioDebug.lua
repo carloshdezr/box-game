@@ -7,7 +7,7 @@ local Players = game:GetService("Players")
 
 local StudioDebug = {}
 
-function StudioDebug.Start(playerData, training, combat, treadmill)
+function StudioDebug.Start(playerData, training, combat, treadmill, apparatus)
 	if not RunService:IsStudio() then
 		return
 	end
@@ -42,6 +42,15 @@ function StudioDebug.Start(playerData, training, combat, treadmill)
 			return treadmill.SetLevel(player, value)
 		elseif action == "TreadmillLeave" and treadmill then
 			treadmill.Leave(player)
+			return true
+		elseif action == "ApparatusStart" and apparatus then
+			return apparatus.Begin(player, name)
+		elseif action == "ApparatusAction" and apparatus then
+			return apparatus.Action(player, value)
+		elseif action == "ApparatusLevel" and apparatus then
+			return apparatus.SetLevel(player, value)
+		elseif action == "ApparatusLeave" and apparatus then
+			apparatus.Leave(player)
 			return true
 		elseif action == "Heal" and player.Character then
 			player.Character.Humanoid.Health = player.Character.Humanoid.MaxHealth

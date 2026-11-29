@@ -38,6 +38,16 @@ local function dodge(peak,shift)
  end
  return {frames={{0,{},0},{0.3,peak,shift,"Esquive"},{0.7,hold,shift*0.85},{1,{},0,"Guardia"}}}
 end
+-- Bases de los aparatos (Fase 3C). Acostado: el cuerpo recto; el "frente" del cuerpo mira al techo.
+local lying = { Root = {0,0,0}, Waist = {0,0,0}, Neck = {0,0,0}, LeftHip = {0,0,-3}, RightHip = {0,0,3},
+ LeftKnee = {0}, RightKnee = {0}, LeftAnkle = {0}, RightAnkle = {0},
+ LeftShoulder = {0,0,-80}, RightShoulder = {0,0,80}, LeftElbow = {90}, RightElbow = {90} }
+local standing = with(guard, { Root = {0,0,0}, Waist = {-3,0,0}, Neck = {0,0,0},
+ LeftShoulder = {5,0,-12}, RightShoulder = {5,0,12}, LeftElbow = {15}, RightElbow = {15} })
+local rope = with(standing, { LeftKnee = {-6}, RightKnee = {-6}, LeftHip = {3,0,-3}, RightHip = {3,0,3},
+ LeftShoulder = {10,0,-28}, RightShoulder = {10,0,28}, LeftElbow = {50}, RightElbow = {50} })
+local benchUp = { LeftShoulder = {90,0,-10}, RightShoulder = {90,0,10}, LeftElbow = {0}, RightElbow = {0} }
+local curlUp = { LeftShoulder = {12,0,-12}, RightShoulder = {12,0,12}, LeftElbow = {140}, RightElbow = {140} }
 -- {normalized time, overrides, vertical root shift, marker, easing}
 local clips={
  Guardia={loop=true,frames={
@@ -118,6 +128,44 @@ local clips={
   {1,{Root={20,0,0},Waist={6,0,0},Neck={-6,0,0},LeftShoulder={-30,0,-20},RightShoulder={-30,0,20},
     LeftElbow={10},RightElbow={10},LeftHip={85},RightHip={85},LeftKnee={-10},RightKnee={-15}},-1.6},
  }},
+ -- Press de banca (acostado): barra al pecho -> brazos estirados -> pecho.
+ BancaPose={loop=true,base=lying,frames={{0,{},0},{0.5,{LeftElbow={95},RightElbow={95}},0},{1,{},0}}},
+ Banca={base=lying,frames={{0,{},0},{0.45,benchUp,0,"Arriba","Linear"},{0.58,benchUp,0},{1,{},0}}},
+ BancaFallo={base=lying,frames={
+  {0,{},0},
+  {0.28,{LeftShoulder={45,0,-45},RightShoulder={45,0,45},LeftElbow={45},RightElbow={45}},0},
+  {0.4,{LeftShoulder={41,0,-49},RightShoulder={43,0,47},LeftElbow={52},RightElbow={48},Neck={-8}},0},
+  {0.52,{LeftShoulder={46,0,-44},RightShoulder={42,0,48},LeftElbow={44},RightElbow={50},Neck={-10}},0},
+  {0.64,{LeftShoulder={40,0,-50},RightShoulder={45,0,45},LeftElbow={54},RightElbow={46},Neck={-8}},0},
+  {0.82,{LeftShoulder={0,0,-86},RightShoulder={0,0,86},LeftElbow={100},RightElbow={100},Neck={6}},0},
+  {1,{},0},
+ }},
+ -- Mancuernas (de pie): curl con las dos manos.
+ MancuernasPose={loop=true,base=standing,frames={{0,{},0},{0.5,{LeftElbow={18},RightElbow={18}},-0.02},{1,{},0}}},
+ Mancuernas={base=standing,frames={{0,{},0},{0.45,curlUp,0,"Arriba","Linear"},{0.58,curlUp,0},{1,{},0}}},
+ MancuernasFallo={base=standing,frames={
+  {0,{},0},
+  {0.3,{LeftElbow={75},RightElbow={75},Waist={8,0,0},Neck={-6}},0},
+  {0.42,{LeftElbow={68},RightElbow={72},Waist={10,0,0},Neck={-8}},0},
+  {0.54,{LeftElbow={78},RightElbow={70},Waist={9,0,0},Neck={-8}},0},
+  {0.75,{LeftElbow={10},RightElbow={10},Waist={-10,0,0},Neck={8}},-0.05},
+  {1,{},0},
+ }},
+ -- Cuerda para saltar: de pie con las manijas, salto corto y tropiezo.
+ CuerdaPose={loop=true,base=rope,frames={{0,{},0},{0.5,{LeftKnee={-9},RightKnee={-9}},-0.03},{1,{},0}}},
+ Salto={base=rope,frames={
+  {0,{LeftKnee={-16},RightKnee={-16},LeftHip={10},RightHip={10}},-0.08},
+  {0.4,{LeftKnee={-4},RightKnee={-4},LeftAnkle={-22},RightAnkle={-22}},0.9,"Arriba"},
+  {0.75,{LeftKnee={-8},RightKnee={-8},LeftAnkle={-10},RightAnkle={-10}},0.4},
+  {1,{},0},
+ }},
+ TropiezoCuerda={base=rope,frames={
+  {0,{},0},
+  {0.2,{Waist={-22,0,0},LeftHip={35},LeftKnee={-50},LeftShoulder={50,0,-40},RightShoulder={50,0,40},LeftElbow={20},RightElbow={20}},-0.1},
+  {0.5,{Waist={-30,0,6},Neck={15},LeftHip={-10},RightKnee={-35},LeftShoulder={70,0,-55},RightShoulder={35,0,55},LeftElbow={15},RightElbow={30}},-0.4},
+  {0.8,{Waist={-12,0,0},Neck={6}},-0.1},
+  {1,{},0},
+ }},
  Bloqueo={loop=true,base=with(guard,{
   Waist={-12,0,0},Neck={14,0,0},
   LeftShoulder={68,-14,-26},RightShoulder={68,14,26},LeftElbow={138},RightElbow={138},
@@ -141,7 +189,7 @@ local clips={
   LeftHip={18,0,-5},RightHip={18,0,5},LeftKnee={-28},RightKnee={-28},LeftAnkle={10},RightAnkle={10},
  },frames={{0,{},-0.14},{0.45,{Waist={-35},Neck={18},LeftElbow={24},RightElbow={24}},-0.19},{1,{},-0.14}}},
 }
-Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end

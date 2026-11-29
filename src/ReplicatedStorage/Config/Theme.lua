@@ -35,6 +35,9 @@ return {
 		Saco = Color3.fromRGB(245, 105, 104),
 		Caminadora = Color3.fromRGB(75, 192, 163),
 		Pesas = Color3.fromRGB(111, 131, 230),
+		Banca = Color3.fromRGB(111, 131, 230),
+		Mancuernas = Color3.fromRGB(150, 120, 225),
+		CuerdaSaltar = Color3.fromRGB(240, 120, 175),
 		Pera = Color3.fromRGB(239, 159, 72),
 	},
 }

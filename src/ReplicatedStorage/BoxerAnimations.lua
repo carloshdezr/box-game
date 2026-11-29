@@ -90,6 +90,18 @@ function Animations.Bind(character)
   track:Play(0.03)
   track.TimePosition=math.clamp(elapsed,0,Config.AnimationSeconds[name]*0.9)
  end
+ -- Animación de aparato una vez (repetición, salto, esfuerzo fallido), ajustada a la duración pedida.
+ local activeOnce
+ function controller.playOnce(name,elapsed,duration)
+  local track=tracks[name]
+  if not track then return end
+  if activeOnce and activeOnce~=track then activeOnce:Stop(0.05) end
+  activeOnce=track
+  local base=Config.AnimationSeconds[name] or track.Length
+  local speed=(duration and duration>0) and base/duration or 1
+  track:Play(0.05,1,speed)
+  track.TimePosition=math.clamp(elapsed*speed,0,base*0.95)
+ end
  function controller.destroy()
   for _,track in pairs(tracks) do track:Stop(0) track:Destroy() end
   animator:Destroy()

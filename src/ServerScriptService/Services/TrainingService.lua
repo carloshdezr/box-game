@@ -36,7 +36,7 @@ local function release(player, message)
 	round.station.Model:SetAttribute("Occupied", false)
 	round.station.Model:SetAttribute("OccupiedBy", nil)
 	round.station.Prompt.Enabled = true
-	round.station.Label.Text = round.station.Kind .. "\nLIBRE"
+	round.station.Label.Text = (Config.DisplayNames[round.station.Kind] or round.station.Kind) .. "\nLIBRE"
 	player:SetAttribute("TrainingStation", nil)
 	if player.Parent == Players then State:FireClient(player, "End", message) end
 end
@@ -70,7 +70,7 @@ function Training.Begin(player, stationId)
 	station.Model:SetAttribute("Occupied", true)
 	station.Model:SetAttribute("OccupiedBy", player.UserId)
 	station.Prompt.Enabled = false
-	station.Label.Text = station.Kind .. "\nOCUPADA"
+	station.Label.Text = (Config.DisplayNames[station.Kind] or station.Kind) .. "\nOCUPADA"
 	player:SetAttribute("TrainingStation", stationId)
 	State:FireClient(player, "Start", { Kind = station.Kind, Started = now, Ends = round.ends })
 	return true

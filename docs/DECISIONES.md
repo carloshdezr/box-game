@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Gym completo: 14 estaciones, 3 zonas, 4 tipos de control
+- **Qué:** el gym tiene 14 estaciones desbloqueadas por rango. Novato: saco pesado, caminadora, cuerda para saltar, press de banca, mancuernas. Amateur: pera de velocidad, sentadilla, dominadas, bicicleta. Semi-pro: peso muerto, saco doble, cuerda de esquive, llanta con mazo, abdominales. Zonas de boxeo, cardio y fuerza; las bloqueadas se ven con candado y el rango que piden. Pedido del dueño.
+- **Qué (stats):** banca, mancuernas y peso muerto = Fuerza; sentadilla y llanta = Fuerza y Stamina; dominadas = Fuerza y Defensa; abdominales y cuerda de esquive = Defensa; pera y saco doble = Velocidad y Defensa; cuerda para saltar = Stamina y Velocidad; bicicleta = Stamina; saco pesado = Fuerza y Velocidad; caminadora = Stamina.
+- **Qué (código):** solo hay 4 tipos de control (combo de golpes, correr W + Q/E, repetición con ritmo, ritmo izquierda/derecha). Cada estación nueva reutiliza el código de su tipo; cambian animación, valores y stats en `Config/Training.lua`.
+- **Por qué:** variedad de aparatos para que entrenar no aburra y que subir de rango se note en el gym, sin multiplicar el código.
+- **Qué (parte C):** la repetición con ritmo y la cuerda para saltar comparten un servicio (`ApparatusService`). En la cuerda, el cliente manda la hora (de servidor) en que dio clic y el servidor la acepta solo si llegó hace poco (margen de latencia), para que el ritmo sea justo con lag sin confiar del todo en el cliente.
+
 ## 2026-11-28 · [claude] · Caminadora: el jugador elige la velocidad
 - **Qué:** se quitan los tramos automáticos, el panel de arriba y la cámara fija de lado. El jugador elige el nivel de la cinta (1 a 10) con Q/E o − y +, y la velocidad solo se ve en el letrero de la consola. Para subirse se usa F (E es subir velocidad) y, mientras estás en la cinta, los demás avisos de E se apagan. Pedido del dueño.
 - **Por qué:** se parece más a una caminadora de gym y deja que el jugador decida el reto. Para que no convenga poner el máximo de inmediato, tu velocidad máxima depende de la Stamina (9 + 0.09 por punto; Stamina 100 aguanta el nivel 8): si te pasas, la cinta te tira.

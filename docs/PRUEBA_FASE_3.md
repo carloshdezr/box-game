@@ -1,10 +1,53 @@
-# Prueba manual — Fase 3: gym jugable (parte A aprobada, parte B en curso)
+# Prueba manual — Fase 3: gym jugable (parte A aprobada; partes B y C por probar)
 
 Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Rojo; tú no corres comandos. No guardes ni publiques el lugar para esta prueba.
 
 **Parte A (golpes, esquive, guardia, saco, energía y cámara): aprobada por el dueño el 2026-11-28.** La guía de la parte A queda abajo como referencia.
 
-**Parte B:** la caminadora ya está hecha (sección siguiente). Las pesas y la pera siguen con los minijuegos viejos.
+**Parte B:** caminadora. **Parte C:** press de banca, mancuernas y cuerda para saltar. La pera sigue con el minijuego viejo (es Amateur y se rehace con el control izquierda/derecha).
+
+## Parte C — Press de banca, mancuernas y cuerda para saltar (unos 5 minutos)
+
+Las tres usan el mismo sistema: te subes con **F** («Usar»), **Espacio** te baja, cámara normal en tercera persona (gira con el mouse), sin barras arriba y con la misma barra de energía. En celular: GOLPE = repetición o salto, − y + = peso o velocidad, ESQUIVA = bajarte. La línea de ayuda de abajo explica los controles del aparato. Mientras estás en un aparato, E y Q no activan otros aparatos.
+
+**Press de banca** (zona de fuerza, al fondo a la derecha)
+1. Mantén F junto al banco: el boxeador se acuesta boca arriba con la barra en las manos (la barra del rack desaparece mientras la tienes). Junto al banco hay un letrero: **«PESO 1 · 10 kg / Tu máximo: N»**.
+2. **Clic** = una repetición: sube la barra hasta estirar los brazos y la baja al pecho. Cada repetición buena gasta un poco de energía y suma Fuerza (más con más peso).
+3. Da **clic antes de que termine** la repetición: sale mal («¡Muy rápido!…»), gasta energía y no da nada.
+4. **E sube y Q baja el peso** (1 a 10). Tu máximo depende de tu Fuerza (Fuerza 26 → 3; Fuerza 100 → 9). Si pones más que tu máximo, el letrero se pone rojo y al dar clic sale el **esfuerzo fallido** (la barra se queda a medio camino temblando y cae) con «¡Demasiado peso!…».
+5. **Espacio** te levanta del banco y la barra vuelve al rack.
+
+**Mancuernas** (zona de fuerza, en medio a la derecha)
+6. Igual que la banca, pero de pie frente al rack y el espejo: clic = un curl con las dos mancuernas (amarillas, en las manos). Mismo peso con Q/E, mismo máximo según Fuerza, mismo esfuerzo fallido.
+
+**Cuerda para saltar** (zona de cardio, en medio a la izquierda)
+7. Mantén F en la colchoneta: el boxeador toma la cuerda y, tras un momento, la cuerda empieza a girar sola (pasa por encima de la cabeza y por debajo de los pies). Letrero: **«VELOCIDAD 1 · 0.98 s por vuelta»**.
+8. **Clic justo cuando la cuerda pasa por los pies** = salto. Cada salto bueno suma Stamina y Velocidad, y la racha da un extra.
+9. Si das clic a destiempo, o no saltas cuando pasa la cuerda, **te enredas** (tropiezo, «¡Te enredaste con la cuerda!»), pierdes la racha y la cuerda vuelve a empezar tras un momento.
+10. **E/Q** cambian la velocidad de la cuerda (1 a 5): más rápida, más difícil y más ganancia.
+
+**En todas:** máximo 10 por stat por minuto (sumando los tres aparatos) y nunca pasa del tope del rango. Si te quedas sin energía, te bajas cansado.
+
+### Valores fáciles de ajustar (parte C)
+`src/ReplicatedStorage/Config/Training.lua → Apparatus`: por estación, stats por repetición, niveles, kg por nivel, máximo según Fuerza, duración de la repetición, energía, margen de la cuerda (`Window`), velocidad de la cuerda (`PeriodBase`, `PeriodPerLevel`), extra por racha y mensajes. Para una estación nueva se copia una entrada y se cambian animación, valores y stats.
+
+### Comandos de prueba para la IA (parte C)
+```lua
+local debug = game.ServerScriptService.StudioDebug
+debug:Invoke("ApparatusStart", nil, "Banca_1")   -- también Mancuernas_1, CuerdaSaltar_1 (hay que estar cerca)
+debug:Invoke("ApparatusAction")                  -- una repetición; en la cuerda: ("ApparatusAction", nil, nil, horaDelClic)
+debug:Invoke("ApparatusLevel", nil, nil, 3)      -- peso o velocidad
+debug:Invoke("ApparatusLeave")
+```
+
+### Resultado rápido de la IA — parte C (2026-11-28)
+- Gym con las estaciones nuevas en sus zonas (Banca, Mancuernas, CuerdaSaltar) y sin errores al cargar.
+- Banca y mancuernas por el servidor: subir con tecla F, anclado y pose correcta; repetición buena gasta energía; clic inmediato → repetición mala; peso 9 con máximo 3 → esfuerzo fallido; 6 de 6 repeticiones al ritmo con peso 3; al bajar se desancla, la máquina queda libre y la barra vuelve al rack. La Fuerza subió.
+- Cuerda: 5 de 5 saltos a tiempo (racha 5); salto a mitad de vuelta → tropiezo y racha 0; sin saltar → tropiezo a los 1.5 s (justo después de la primera vuelta); nivel 4 → 0.62 s por vuelta.
+- Mouse y teclado reales en la banca: los clics llegan como repetición y E subió el peso de 1 a 3, visible en el letrero.
+- Capturas en `docs/referencias/fase3-aparatos/`: acostado en la banca con la barra, mancuernas y cuerda con la cámara normal, curl y banca arriba. Se movió el letrero (lo tapaba el soporte) y se agrandaron las mancuernas (los guantes las tapaban); el último ajuste de tamaño no se volvió a capturar.
+- Stats restaurados a F26/V23/S5/D2. Studio en Edit. Sin errores en la consola.
+- No probado por la IA: saltar la cuerda a mano a tiempo con el mouse real, celular y dos jugadores.
 
 ## Parte B — Caminadora (unos 3 minutos)
 
