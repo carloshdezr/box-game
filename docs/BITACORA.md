@@ -1,5 +1,30 @@
 # Bitácora
 
+## 2026-11-29 01:10 · [claude] · Fase 4: ring y combate contra NPC
+- Qué hice:
+  - **Ring** construido por el nuevo FightService: plataforma, lona, cuerdas, 4 esquinas con banquito, escalones con rampa invisible en la esquina roja, luces y letrero. «Pelear contra NPC» sale en la esquina.
+  - **CombatService** ahora acepta «peleadores» (jugador o NPC). Nuevas funciones `AddFighter`, `RemoveFighter`, `ResetFighter` y `CharacterOf`. `ReceiveHit` recibe el daño ya calculado, devuelve el daño hecho y, en el ring, no toca el Humanoid. Atributo `PeleaPausa`.
+  - **NPC** creado con BoxerRig, con stats según `Config/Fight.lua → Level/NPCs`, y NpcBrain que aprieta los mismos botones: moverse, rodear, combos, reacción a tus golpes con cubrirse o esquivar, retirarse con poca energía y oportunidades.
+  - **Pelea:** 3 rounds de 60 s, presentación, campana (Creator Store), descanso de 8 s en las esquinas. Daño según stats con `DamageScale` 0.35 y contraataque ×1.6. KO con caída y conteo, o decisión. Resultado y regreso a tu esquina con la vida llena.
+  - **Cliente:** FightHUD (barras, round, tiempo, letreros, resultado, campana, esconde el panel de stats) y Boxer.client anima al NPC como a cualquier boxeador. Animaciones nuevas `KO` y `Celebrar`.
+  - **StudioDebug:** FightStart, FightStop y Fight (Estado, FinRound, IA, RivalGolpe, VidaRival, VidaJugador, Rival).
+- Archivos tocados: nuevos Config/Fight.lua, Services/{FightService,NpcBrain}.lua, StarterPlayerScripts/FightHUD.client.lua, docs/PRUEBA_FASE_4.md, docs/referencias/fase4-ring/; cambiados Services/{CombatService,GymService,StudioDebug}, Main, BoxerKeyframes, BoxerAnimations, Config/Boxer.lua, Boxer.client; docs/{DISENO_JUEGO,DECISIONES,ESTADO,SUBIR_ANIMACIONES,BITACORA}; graphify-out.
+- Cómo probarlo: PRUEBA_FASE_4.md. Revisiones en Studio:
+  - Ring y subir por los escalones.
+  - Pelea sin defenderse: KO y limpieza.
+  - Golpes, contraataque, bloqueo y decisión con el rival quieto.
+  - KO del rival con conteo y resultado en pantalla.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente:
+  - El primer balance era demasiado duro (KO en 9 s sin defenderse); se bajó a ~40 s, falta que el dueño juegue una pelea completa a mano.
+  - La campana no se escuchó (solo se comprobó que se marca).
+  - El jugador debe apuntar con el mouse (no hay fijado automático al rival).
+  - Celular y dos jugadores sin probar.
+  - Ahora son cuarenta y siete animaciones que subir.
+  - El dueño sigue en Semi-pro (pidió que se le regrese a Novato cuando lo diga).
+  - Studio en Edit.
+- Siguiente paso recomendado: dueño prueba la Fase 4; ajustar dificultad y daño; luego la Fase 5 (rangos y rivales).
+
 ## 2026-11-28 23:30 · [claude] · Ajustes del dueño y cierre de la Fase 3
 - Qué hice: quité los candados por rango. Todas las estaciones se usan desde Novato, sin letreros «🔒». El rango ahora sube el nivel máximo de peso, intensidad o resistencia: Novato 6, Amateur 8, Semi-pro 10 (`Config/Training.lua → RankMaxLevel`, módulo `Ranks`). Aplica a los aparatos de fuerza, la llanta y la bicicleta. Vale lo menor entre ese tope y el límite por stat, y el letrero dice cuál te limita. Guardia que vuelve sola tras esquivar: CombatService recuerda que mantienes el clic derecho (`wantBlock`) y te vuelve a cubrir a los 0.3 s del esquive (`DodgeBlockResumeSeconds`); el ciclo del servidor ahora publica los cambios de guardia. Bug encontrado al probar y arreglado: `maxLevel` devuelve dos valores y rompía un `math.min`. Cerré la Fase 3 en ESTADO con los pendientes visuales para la Fase 7.
 - Archivos tocados: ReplicatedStorage/Ranks.lua, Config/{Training,Combat}.lua, Services/{ApparatusService,TreadmillService,BoxDrillsService,GymService,CombatService}, clientes {Boxer,Stations}; docs/{DISENO_JUEGO,DECISIONES,ESTADO,PRUEBA_FASE_3,BITACORA}; se borró docs/referencias/fase3-gym/candado-rango.jpg.

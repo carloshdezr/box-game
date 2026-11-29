@@ -1,5 +1,19 @@
 # Decisiones
 
+## 2026-11-29 · [claude] · Fase 4: pelea contra NPC con el mismo sistema que el jugador
+- **Qué:** `CombatService` trabaja con «peleadores»: un jugador o el modelo del NPC, que lleva los mismos atributos de stats, energía y guardia. El NPC usa `Punch`, `Dodge` y `Block`, y `NpcBrain` solo decide cuándo apretarlos. Así, al quitar los NPC o al hacer PvP (Fase 6) no hay que rehacer el combate. El esquive del NPC usa el mismo empujón que el cliente le da al jugador.
+- **Qué (ring):** `FightService` construye el ring y lleva la pelea. La vida del ring es el atributo `Vida` (100), no la del Humanoid, para que el KO no mate al personaje (no hay muerte ni reaparición). Mientras dura la pelea, unas paredes invisibles cierran el ring y nadie más entra. Entre rounds, en la presentación y en el KO, el atributo `PeleaPausa` impide pelear.
+- **Por qué (daño):**
+  - Golpe limpio = daño base × 0.35 × (1 + Fuerza/100) ÷ (1 + Defensa/150).
+  - Con el daño base sin escalar, el NPC tumbaba en 9 s a un jugador que no se defendía; con 0.35, ese jugador aguanta ~40 s.
+  - El contraataque (×1.6) vale para el primer golpe que conecte hasta 1.2 s después de esquivar a tiempo.
+- **Decisiones propias:**
+  - El KO no se levanta: el conteo llega a 10 y termina.
+  - Empate si los dos hicieron el mismo daño.
+  - Al terminar, el rival desaparece y tú quedas en tu esquina.
+  - Durante la pelea se esconde el panel de stats para que no tape las barras.
+  - El NPC de nivel 2 («Rocco "Mazo" Díaz») ya está en Config para la Fase 5, sin usarse.
+
 ## 2026-11-28 · [claude] · Sin candados por rango; guardia que vuelve tras esquivar
 - **Qué (rango):** se quitan los candados. Todas las estaciones se usan desde Novato y se quitan los letreros «🔒». El rango sube el tope de stats y el nivel máximo de peso, intensidad o resistencia de los aparatos: Novato 6, Amateur 8, Semi-pro 10 (`Config/Training.lua → RankMaxLevel`, módulo `Ranks`). Aplica a los aparatos de fuerza, la llanta y la bicicleta. Vale lo menor entre ese tope y el límite por stat, y el letrero dice cuál te limita. Ajuste del dueño. Reemplaza los candados de la segunda tanda.
 - **Qué (guardia):** si mantienes el clic derecho y esquivas, al terminar el esquive (0.3 s, `Config/Combat.lua → DodgeBlockResumeSeconds`) vuelves solo a la guardia, sin soltar y volver a apretar. El servidor recuerda que el botón sigue apretado y vuelve a contarte como bloqueando. Lo mismo al salir de agotado o al terminar la guardia rota, si sigues apretando. Ajuste del dueño.

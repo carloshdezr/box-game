@@ -1,0 +1,70 @@
+-- Fase 4: pelea en el ring contra un NPC. Valores provisionales para probar y ajustar.
+return {
+	-- Rounds
+	Rounds = 3,
+	RoundSeconds = 60,
+	RestSeconds = 8, -- descanso entre rounds, cada uno en su esquina
+	IntroSeconds = 3, -- «ROUND 1» antes de la campana
+	CountSeconds = 0.5, -- cada número del conteo de KO (1 a 10)
+	ResultSeconds = 6, -- pantalla de resultado antes de volver a tu esquina
+	MaxHealth = 100,
+
+	-- Daño: golpe limpio = PunchDamage (Config/Combat) × DamageScale × (1 + Fuerza / FuerzaDivisor) ÷ (1 + Defensa / DefensaDivisor).
+	DamageScale = 0.35, -- para que un round de 60 s no se acabe en segundos (vida 100)
+	-- La Velocidad ya acelera los golpes y la Stamina sube la energía (el mismo sistema del gym).
+	FuerzaDivisor = 100, -- Fuerza 50 -> +50 % de daño
+	DefensaDivisor = 150, -- Defensa 75 -> recibes 2/3 del daño
+	-- Esquive a tiempo: el siguiente golpe que conecte en este tiempo hace daño extra (contraataque).
+	CounterSeconds = 1.2,
+	CounterMultiplier = 1.6,
+	-- Alcance en el ring: alcance de golpe (Config/Combat.Reach) + el ancho del rival + margen de red.
+	BodyRadius = 1.1,
+	ReachTolerance = 0.9,
+	FacingDot = 0.3,
+
+	-- NPC del ring. Level = qué rival sale al pulsar «Pelear contra NPC».
+	Level = 1,
+	NPCs = {
+		{
+			Name = "Beto «El Sparring»",
+			Appearance = { Piel = 1, Cabello = 2, Cara = 2, Shorts = 2 },
+			Stats = { Fuerza = 25, Velocidad = 20, Stamina = 25, Defensa = 15 },
+			AI = {
+				ThinkSeconds = 0.12, -- cada cuánto decide
+				ReactionMin = 0.12, ReactionMax = 0.5, -- tarda en reaccionar a tu golpe (a veces tarde)
+				BlockChance = 0.3, -- al ver venir tu golpe: se cubre…
+				DodgeChance = 0.18, -- …o esquiva (si no, recibe)
+				BlockHold = { 0.5, 1.1 }, -- segundos que se queda cubierto
+				ComboMin = 1, ComboMax = 3, -- golpes seguidos al atacar
+				AttackPause = { 1.0, 2.2 }, -- descanso entre combos
+				OpeningChance = 0.25, -- al acabar un combo, a veces se queda quieto (te deja una oportunidad)
+				OpeningSeconds = 0.9,
+				LowEnergy = 0.3, -- con menos energía se cubre y se aleja…
+				RecoverEnergy = 0.6, -- …hasta recuperar esto
+				Distance = 3.2, -- distancia a la que le gusta pelear
+				CircleChance = 0.35, -- a veces se mueve de lado alrededor de ti
+			},
+		},
+		{
+			Name = "Rocco «Mazo» Díaz", -- pega duro (Amateur, para la Fase 5)
+			Appearance = { Piel = 3, Cabello = 1, Cara = 4, Shorts = 3 },
+			Stats = { Fuerza = 120, Velocidad = 60, Stamina = 80, Defensa = 70 },
+			AI = {
+				ThinkSeconds = 0.1, ReactionMin = 0.1, ReactionMax = 0.4, BlockChance = 0.35, DodgeChance = 0.2,
+				BlockHold = { 0.5, 1 }, ComboMin = 2, ComboMax = 4, AttackPause = { 0.5, 1.4 }, OpeningChance = 0.18,
+				OpeningSeconds = 0.7, LowEnergy = 0.25, RecoverEnergy = 0.55, Distance = 3, CircleChance = 0.3,
+			},
+		},
+	},
+
+	-- Sonido y ring
+	Sounds = {
+		Bell = "rbxassetid://135309651997361", -- Boxing Bell (Creator Store)
+		BellFallback = "rbxassetid://1093200386",
+	},
+	Messages = {
+		Busy = "El ring está ocupado",
+		NotReady = "Espera a que cargue tu progreso",
+		Training = "Bájate del aparato primero",
+	},
+}

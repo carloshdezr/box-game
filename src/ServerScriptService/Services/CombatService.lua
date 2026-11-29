@@ -1,4 +1,6 @@
 -- Golpes en combo, esquive, guardia (bloqueo) y energía. El servidor decide todo; el cliente solo pide.
+-- Un "peleador" es un jugador (Player) o un NPC (su Model, con los mismos atributos de stats). El NPC del
+-- ring usa EXACTAMENTE estas mismas funciones (Punch, Dodge, Block): solo cambia quién aprieta los botones.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,21 +30,38 @@ local function maxEnergy(player)
 	return Shared.MaxEnergy(player:GetAttribute("Stamina"))
 end
 
+-- Personaje del peleador: el del jugador o el propio modelo del NPC.
+local function characterOf(fighter)
+	if fighter:IsA("Player") then return fighter.Character end
+	return fighter
+end
+Combat.CharacterOf = characterOf
+
+local function present(fighter)
+	if fighter:IsA("Player") then return fighter.Parent == Players end
+	return fighter.Parent ~= nil
+end
+
 local function ready(player)
-	local character = player.Character
+	local character = characterOf(player)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return character and humanoid and humanoid.Health > 0 and character:GetAttribute("Boxeador")
-		and player:GetAttribute("EstadoDatos") == "Listo" and player:GetAttribute("AparienciaElegida")
-		and not player:GetAttribute("TrainingStation")
-		-- Modo pelea solo en la zona de box (ZoneService publica la zona).
-		and player:GetAttribute("Zona") == Building.CombatZone, character
+	local ok = character and humanoid and humanoid.Health > 0 and character:GetAttribute("Boxeador")
+		-- Entre rounds, en la presentación o en el KO no se puede pelear (lo marca FightService).
+		and not character:GetAttribute("PeleaPausa")
+	if ok and player:IsA("Player") then
+		ok = player:GetAttribute("EstadoDatos") == "Listo" and player:GetAttribute("AparienciaElegida")
+			and not player:GetAttribute("TrainingStation")
+			-- Modo pelea solo en la zona de box (ZoneService publica la zona).
+			and player:GetAttribute("Zona") == Building.CombatZone
+	end
+	return ok, character
 end
 
 local function publish(player, state, now)
 	local maximum = maxEnergy(player)
 	state.energy = math.clamp(state.energy or maximum, 0, maximum)
 	state.guard = math.clamp(state.guard, 0, Guard.Max)
-	local character = player.Character
+	local character = characterOf(player)
 	local exhausted = now < state.exhaustedUntil
 	local staggered = now < state.staggerUntil
 	local tired = state.energy < maximum * Config.TiredFraction
@@ -112,7 +131,7 @@ function Combat.Punch(player)
 	character:SetAttribute("Golpe", name)
 	character:SetAttribute("GolpeInicio", start)
 	task.delay(start - now + duration * Boxer.ImpactFraction[name], function()
-		if player.Character ~= character or not character.Parent then return end
+		if characterOf(player) ~= character or not character.Parent then return end
 		for _, handler in ipairs(impactHandlers) do
 			task.spawn(handler, player, character, name, tired)
 		end
@@ -154,20 +173,23 @@ function Combat.Block(player, held)
 	return state.blocking
 end
 
--- Golpe recibido (rival de la Fase 4 o StudioDebug). Devuelve "Esquivado", "Bloqueado", "Roto" o "Limpio".
-function Combat.ReceiveHit(player, punch)
+-- Golpe recibido (rival del ring o StudioDebug). Devuelve "Esquivado", "Bloqueado", "Roto" o "Limpio" y el
+-- daño hecho. `damage` = daño de un golpe limpio ya calculado con los stats (ring); sin él, el de Config.
+-- En el ring (atributo EnPelea) la vida es el atributo Vida que lleva FightService: aquí no se toca el Humanoid.
+function Combat.ReceiveHit(player, punch, cleanDamage)
 	local ok, character = ready(player)
 	if not ok or not Config.PunchDamage[punch] then return nil end
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local base = cleanDamage or Config.PunchDamage[punch]
 	local result, damage
 	if now - state.lastDodge <= Config.DodgeWindowSeconds then
 		result, damage = "Esquivado", 0
 	elseif state.blocking then
 		state.guard -= Guard.Damage[punch]
 		state.lastGuardHit = now
-		damage = Config.PunchDamage[punch] * Guard.ChipFraction
+		damage = base * Guard.ChipFraction
 		result = "Bloqueado"
 		if state.guard <= 0 then
 			-- Guardia rota: tambaleo sin poder moverse bien y sin poder cubrirse un rato.
@@ -177,9 +199,9 @@ function Combat.ReceiveHit(player, punch)
 			character:SetAttribute("GuardiaRotaInicio", now)
 		end
 	else
-		result, damage = "Limpio", Config.PunchDamage[punch]
+		result, damage = "Limpio", base
 	end
-	if damage > 0 then
+	if damage > 0 and not character:GetAttribute("EnPelea") then
 		-- Sin KO fuera del ring hasta la Fase 4: en el gym la vida no baja de MinGymHealth.
 		humanoid.Health = math.max(Config.MinGymHealth, humanoid.Health - damage)
 	end
@@ -187,7 +209,30 @@ function Combat.ReceiveHit(player, punch)
 	character:SetAttribute("GolpeRecibidoTipo", result)
 	character:SetAttribute("GolpeRecibidoInicio", now)
 	publish(player, state, now)
-	return result
+	return result, damage
+end
+
+-- NPC del ring: entra o sale del sistema de combate (energía, guardia, golpes...).
+function Combat.AddFighter(fighter)
+	Combat.ResetFighter(fighter)
+end
+
+function Combat.RemoveFighter(fighter)
+	sessions[fighter] = nil
+end
+
+-- Energía y guardia llenas, sin agotamiento ni guardia rota (al empezar una pelea).
+function Combat.ResetFighter(fighter)
+	local state = stateFor(fighter)
+	state.blocking, state.wantBlock, state.exhaustedUntil, state.combo = false, false, 0, 0
+	state.staggerUntil, state.blockLockedUntil, state.guard = 0, 0, Guard.Max
+	state.energy = maxEnergy(fighter)
+	publish(fighter, state, workspace:GetServerTimeNow())
+end
+
+function Combat.IsBlocking(fighter)
+	local state = sessions[fighter]
+	return state ~= nil and state.blocking
 end
 
 -- Gasto de energía de otros aparatos (caminadora). Devuelve la energía restante y si quedó agotado.
@@ -238,7 +283,7 @@ function Combat.Start()
 		elapsed = 0
 		local now = workspace:GetServerTimeNow()
 		for player, state in pairs(sessions) do
-			if player.Parent == Players and state.energy then
+			if present(player) and state.energy then
 				local maximum = maxEnergy(player)
 				local before, beforeGuard, wasBlocking = state.energy, state.guard, state.blocking
 				local wasExhausted, wasStaggered, wasLocked = state.exhausted, state.staggered, state.locked

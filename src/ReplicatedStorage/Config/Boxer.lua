@@ -11,7 +11,7 @@ return {
 		SentadillaPose = 1.6, Sentadilla = 1, SentadillaFallo = 1.3, PesoMuertoPose = 1.6, PesoMuerto = 1, PesoMuertoFallo = 1.3,
 		DominadasPose = 1.6, Dominada = 1, DominadaFallo = 1.2, AbdominalesPose = 1.6, Abdominal = 1, AbdominalFallo = 1,
 		LlantaPose = 1.6, Mazazo = 1, MazazoFallo = 1.2, PeraPose = 1.2, PeraIzq = 0.26, PeraDer = 0.26,
-		BiciPose = 1.6, Pedalear = 0.8,
+		BiciPose = 1.6, Pedalear = 0.8, KO = 2, Celebrar = 0.8,
 		EsquiveIzq = 0.3, EsquiveDer = 0.3, EsquiveAtras = 0.3, EsquiveAbajo = 0.3 },
 	-- Animaciones que se reproducen una vez (las demás son poses en bucle).
 	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Gancho = true, Uppercut = true, Tropiezo = true,
@@ -27,6 +27,6 @@ return {
 		CuerdaPose = 0, Salto = 0, TropiezoCuerda = 0,
 		SentadillaPose = 0, Sentadilla = 0, SentadillaFallo = 0, PesoMuertoPose = 0, PesoMuerto = 0, PesoMuertoFallo = 0,
 		DominadasPose = 0, Dominada = 0, DominadaFallo = 0, AbdominalesPose = 0, Abdominal = 0, AbdominalFallo = 0,
-		LlantaPose = 0, Mazazo = 0, MazazoFallo = 0, PeraPose = 0, PeraIzq = 0, PeraDer = 0, BiciPose = 0, Pedalear = 0,
+		LlantaPose = 0, Mazazo = 0, MazazoFallo = 0, PeraPose = 0, PeraIzq = 0, PeraDer = 0, BiciPose = 0, Pedalear = 0, KO = 0, Celebrar = 0,
 		EsquiveIzq = 0, EsquiveDer = 0, EsquiveAtras = 0, EsquiveAbajo = 0 },
 }

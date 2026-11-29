@@ -151,6 +151,12 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 - El servidor valida cada golpe: distancia, tiempo entre golpes, stamina y si el otro estaba bloqueando o esquivando.
 - Pocos movimientos al principio a propósito: el combate entre jugadores con lag es lo más difícil de hacer bien en Roblox.
 
+### Implementación (Fase 4, 2026-11-29)
+- **Ring:** en la zona de box (`Config/Gym.lua → Ring`). Se sube por los escalones de la esquina roja y ahí se elige «Pelear contra NPC».
+- **Rival:** el NPC usa el mismo combate que el jugador (combo, esquive, guardia con ruptura, energía) y sus stats salen de un nivel en `Config/Fight.lua`.
+- **Pelea:** 3 rounds de 60 s con campana y descanso en las esquinas. Gana el KO (vida a 0, caída y conteo) o la decisión por daño hecho. Después regresas a tu esquina con la vida llena. Valores en `Config/Fight.lua`.
+- **Daño:** según Fuerza; recibes menos con Defensa. Esquive a tiempo = contraataque ×1.6.
+
 ## 8. Rangos
 
 | Rango | Cómo se sube |

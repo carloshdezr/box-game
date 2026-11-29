@@ -52,6 +52,8 @@ function Animations.Bind(character)
    -- Entre la pose relajada y la guardia se mezcla más despacio (subir/bajar los guantes).
    local guardSwap=(mode=="Parado" and nextMode=="Guardia") or (mode=="Guardia" and nextMode=="Parado")
    local fade=guardSwap and (Config.GuardBlendSeconds or 0.4) or Config.AnimationFadeSeconds
+   -- El KO se mezcla más lento para que se vea caer.
+   if nextMode=="KO" then fade=0.45 end
    if tracks[mode] then tracks[mode]:Stop(fade) end
    mode=nextMode
    if tracks[mode] then tracks[mode]:Play(fade) end

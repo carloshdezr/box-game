@@ -272,6 +272,12 @@ local clips={
  PeraPose={loop=true,base=speedBag,frames={{0,{},0},{0.5,{LeftKnee={-16},RightKnee={-16}},-0.05},{1,{},0}}},
  PeraIzq={base=speedBag,frames={{0,{},0},{0.45,{LeftShoulder={102,-4,-10},LeftElbow={55},Waist={-4,-8}},0,"Impacto","Linear"},{1,{},0}}},
  PeraDer={base=speedBag,frames={{0,{},0},{0.45,{RightShoulder={102,4,10},RightElbow={55},Waist={-4,8}},0,"Impacto","Linear"},{1,{},0}}},
+ -- Fase 4: KO (cae de espaldas y queda tendido en la lona) y celebración del ganador.
+ KO={loop=true,base={Root={88,0,0},Waist={4,0,0},Neck={-12,0,8},LeftShoulder={25,0,-75},RightShoulder={15,0,60},
+  LeftElbow={25},RightElbow={40},LeftHip={8,0,-6},RightHip={30,0,6},LeftKnee={-10},RightKnee={-45},LeftAnkle={0},RightAnkle={10}},
+  frames={{0,{},-2.2},{0.5,{Waist={6,0,0},Neck={-14,0,8}},-2.2},{1,{},-2.2}}},
+ Celebrar={loop=true,base=with(standing,{LeftShoulder={168,0,-25},RightShoulder={168,0,25},LeftElbow={15},RightElbow={15},Neck={-10,0,0}}),
+  frames={{0,{},0},{0.5,{LeftShoulder={160,0,-35},RightShoulder={160,0,35},LeftKnee={-14},RightKnee={-14}},-0.12},{1,{},0}}},
  BiciPose={loop=true,base=bike,frames={{0,{},0},{0.5,{Waist={-30}},0},{1,{},0}}},
  Pedalear={loop=true,base=bike,frames={
   {0,{LeftHip={105,0,-4},LeftKnee={-118},RightHip={60,0,4},RightKnee={-45}},0},
@@ -281,7 +287,7 @@ local clips={
   {1,{LeftHip={105,0,-4},LeftKnee={-118},RightHip={60,0,4},RightKnee={-45}},0},
  }},
 }
-Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end

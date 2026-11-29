@@ -8,6 +8,7 @@ local Input = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
 local ContentProvider = game:GetService("ContentProvider")
 local TweenService = game:GetService("TweenService")
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local player = Players.LocalPlayer
 local Animations = require(ReplicatedStorage:WaitForChild("BoxerAnimations"))
@@ -189,6 +190,28 @@ end
 Players.PlayerAdded:Connect(track)
 Players.PlayerRemoving:Connect(function(other) controllers[other] = nil end)
 for _, other in ipairs(Players:GetPlayers()) do track(other) end
+
+-- NPC del ring (Fase 4): se anima igual que cualquier boxeador, con los atributos que pone el servidor.
+local function trackNpc(model)
+	if controllers[model] then return end
+	task.spawn(function()
+		local humanoid = model:WaitForChild("Humanoid", 10)
+		if not humanoid then return end
+		for _, name in ipairs({ "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Head", "HumanoidRootPart" }) do
+			if not model:WaitForChild(name, 10) then return end
+		end
+		if not model.Parent then return end
+		controllers[model] = { character = model, humanoid = humanoid, anim = Animations.Bind(model), isLocal = false }
+	end)
+	model.AncestryChanged:Connect(function(_, parent)
+		if parent then return end
+		local controller = controllers[model]
+		if controller then controller.anim.destroy() end
+		controllers[model] = nil
+	end)
+end
+CollectionService:GetInstanceAddedSignal("BoxerNPC"):Connect(trackNpc)
+for _, model in ipairs(CollectionService:GetTagged("BoxerNPC")) do trackNpc(model) end
 
 ---------------------------------------------------------------- entrada
 local pending = { awaiting = false, awaitingSince = 0, queued = false, next = 0, lastStart = nil }
@@ -439,7 +462,9 @@ RunService.PreSimulation:Connect(function(dt)
 					controller.anim.playOnce(name, 0, Boxer.AnimationSeconds[name])
 				end
 			end
-			local mode = character:GetAttribute("PoseDebug") or beltPose or character:GetAttribute("PoseAparato")
+			local mode = character:GetAttribute("PoseDebug")
+				or (character:GetAttribute("KO") and "KO") or (character:GetAttribute("Celebra") and "Celebrar")
+				or beltPose or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				or (character:GetAttribute("Agotado") and "Cansado")
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")

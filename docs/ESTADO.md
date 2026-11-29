@@ -22,13 +22,13 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - Llanta con mazo: la llanta se ve grande para un personaje bajito; el mazo es una pieza simple que se apoya encima de la llanta en el impacto.
 - Bicicleta: el pedaleo casi no se ve de lejos (piernas cortas del personaje); revisar la pose sentada.
 - Pera: queda a la altura de la frente en personajes bajitos; revisar la altura.
-- Animaciones de todas las estaciones (cuarenta y cinco KeyframeSequence provisionales; ver SUBIR_ANIMACIONES.md) y probar en celular.
+- Animaciones de todas las estaciones y del ring (cuarenta y siete KeyframeSequence provisionales; ver SUBIR_ANIMACIONES.md) y probar en celular.
 
 ## Checklist adicional de Fase 8 (prepublicación)
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 23:30. Ajustes del dueño y cierre de la Fase 3: sin candados por rango (el rango sube el peso o la intensidad máxima de los aparatos) y guardia que vuelve sola tras esquivar. Validado en Studio. Sigue la Fase 4 (combate contra NPC).
+[claude] · 2026-11-29 01:10. Fase 4 hecha y validada en Studio: ring en la zona de box, pelea de 3 rounds contra un NPC que usa el mismo sistema de combate que el jugador, HUD, campana, descanso en las esquinas, KO con conteo o decisión, pantalla de resultado. Falta la prueba manual del dueño: docs/PRUEBA_FASE_4.md.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -37,7 +37,7 @@ Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al su
                           FONDO (norte)
   ┌───────────────────────┬─────────────────┬────────────────────────┐
   │ ZONA DE BOX (madera)  │ CARDIO          │ FUERZA (hule)          │
-  │ [ RING Fase 4 ]       │ Caminadora ×3   │ Banca ×3    P.muerto S×2│
+  │ [ RING ] (Fase 4)     │ Caminadora ×3   │ Banca ×3    P.muerto S×2│
   │ Saco pesado ×3        │ Cuerda salt ×3  │ Mancuern ×3 Llanta S×2  │
   │ Pera A×3              │ Bicicleta A×3   │ Sentad. A×2 Dominad. A×2│
   │ S.doble S×2 C.esq S×2 │ tapetes estirar │ Abdominales S×2         │
@@ -68,6 +68,15 @@ Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al su
 
 Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y una columna por copia), nivel máximo por rango en `RankMaxLevel`; ring y zonas en `Config/Gym.lua`. Todas las estaciones miran al norte.
 
+## Avance de Fase 4: combate contra NPC
+- [x] Ring en la zona de box (Config/Gym.lua → Ring), construido por FightService: plataforma, lona, tres cuerdas, 4 esquinas con banquito (roja = jugador, azul = rival), escalones con rampa en la esquina roja y luces. Se sube por la esquina y sale «Pelear contra NPC».
+- [x] NPC con el mismo sistema que el jugador: CombatService acepta «peleadores» (un jugador o el modelo del NPC); el NPC usa Punch, Dodge y Block (combo, esquive, guardia con ruptura, energía). Stats según el nivel en Config/Fight.lua (`Level`, `NPCs`).
+- [x] IA (NpcBrain): se mueve por el ring y te rodea, ataca con combos de 1 a 3, a veces se cubre o esquiva al ver tu golpe con reacción a veces tarde, y con poca energía se cubre y se aleja. A veces se queda quieto tras un combo (oportunidad).
+- [x] Pelea: 3 rounds de 60 s, campana, presentación, descanso de 8 s en las esquinas. Daño según Fuerza (y `DamageScale`), velocidad según Velocidad, energía según Stamina y menos daño recibido con Defensa. Esquive a tiempo = contraataque ×1.6. KO (vida a 0, caída y conteo hasta 10) o decisión por daño hecho. Pantalla de resultado y regreso a tu esquina con la vida llena. Perder no quita stats; sin puntos de rango.
+- [x] HUD (FightHUD.client): vida y energía de los dos, nombre del rival, round y tiempo, letreros (ROUND, ¡PELEA!, DESCANSO, conteo, ¡CONTRAATAQUE!) y resultado. Animaciones nuevas `KO` y `Celebrar` (cuarenta y siete en total).
+- [x] Validación rápida IA (PRUEBA_FASE_4.md).
+- [ ] Prueba manual del dueño (pelea completa a mano, dificultad y daño).
+
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
 - [x] Clic izquierdo = combo automático jab, jab, gancho, uppercut; reinicio a los 0.8 s; un clic al final de un golpe se guarda. El uppercut deja 0.18 s expuesto.
@@ -82,7 +91,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir las animaciones del boxeador antes de publicar: cuarenta y cinco en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
+- [ ] Subir las animaciones del boxeador antes de publicar: cuarenta y siete en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.

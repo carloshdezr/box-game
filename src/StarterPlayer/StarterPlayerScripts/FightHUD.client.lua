@@ -1,0 +1,175 @@
+-- Fase 4: pantalla de la pelea en el ring (solo visual; todo lo decide FightService).
+-- Arriba: vida y energía de los dos, nombre del rival, round y tiempo. En medio: «ROUND 1», «¡PELEA!»,
+-- descanso, KO con conteo, contraataque y el resultado. La campana suena al empezar y terminar cada round.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local ContentProvider = game:GetService("ContentProvider")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Fight"))
+local Theme = require(ReplicatedStorage.Config:WaitForChild("Theme"))
+local player = Players.LocalPlayer
+local ring = workspace:WaitForChild("Ring", 60)
+if not ring then return end
+
+---------------------------------------------------------------- campana
+local bell = Instance.new("Sound")
+bell.Name, bell.SoundId, bell.Volume = "Campana", Config.Sounds.Bell, 0.8
+bell.RollOffMinDistance, bell.RollOffMaxDistance = 30, 160
+bell.Parent = ring:WaitForChild("Lona", 10) or ring
+task.spawn(function()
+	pcall(function() ContentProvider:PreloadAsync({ bell }) end)
+	if not bell.IsLoaded then bell.SoundId = Config.Sounds.BellFallback end
+end)
+local lastBell = ring:GetAttribute("Campana")
+ring:GetAttributeChangedSignal("Campana"):Connect(function()
+	local at = ring:GetAttribute("Campana")
+	if at and at ~= lastBell and workspace:GetServerTimeNow() - at < 1 then bell:Play() end
+	lastBell = at
+end)
+
+---------------------------------------------------------------- interfaz
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "FightHUD", false, 8, false
+gui.IgnoreGuiInset = false
+gui.Parent = player:WaitForChild("PlayerGui")
+local function corner(object, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius, c.Parent = UDim.new(0, radius or Theme.CornerRadius), object
+end
+local function label(parent, size, position, anchor, text, textSize, color, font)
+	local l = Instance.new("TextLabel")
+	l.Size, l.Position, l.AnchorPoint = size, position, anchor or Vector2.zero
+	l.BackgroundTransparency, l.Text, l.TextSize = 1, text or "", textSize or 16
+	l.TextColor3, l.Font = color or Theme.Text, font or Theme.TitleFont
+	l.TextStrokeTransparency, l.Parent = 0.5, parent
+	return l
+end
+local function bar(parent, y, color, height)
+	local back = Instance.new("Frame")
+	back.Size, back.Position, back.BackgroundColor3, back.BorderSizePixel = UDim2.new(1, -16, 0, height), UDim2.fromOffset(8, y), Theme.Muted, 0
+	back.Parent = parent
+	corner(back, 6)
+	local fill = Instance.new("Frame")
+	fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Parent = UDim2.fromScale(1, 1), color, 0, back
+	corner(fill, 6)
+	return back, fill
+end
+-- Panel de cada peleador: nombre, vida (roja) y energía (verde).
+local function panel(anchorX, offsetX, align)
+	local frame = Instance.new("Frame")
+	frame.Size, frame.AnchorPoint = UDim2.fromOffset(270, 66), Vector2.new(anchorX, 0)
+	frame.Position = UDim2.new(0.5, offsetX, 0, 8)
+	frame.BackgroundColor3, frame.BackgroundTransparency, frame.Parent = Theme.Background, 0.2, gui
+	corner(frame)
+	local name = label(frame, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 4), nil, "", 16, Theme.Text)
+	name.TextXAlignment = align
+	local _, life = bar(frame, 28, Color3.fromRGB(235, 70, 70), 14)
+	local _, energy = bar(frame, 48, Theme.Success, 9)
+	life.AnchorPoint = Vector2.new(anchorX == 1 and 1 or 0, 0)
+	life.Position = UDim2.fromScale(anchorX == 1 and 1 or 0, 0)
+	energy.AnchorPoint, energy.Position = life.AnchorPoint, life.Position
+	return { name = name, life = life, energy = energy }
+end
+local mine = panel(1, -46, Enum.TextXAlignment.Left)
+local rival = panel(0, 46, Enum.TextXAlignment.Right)
+local roundBox = Instance.new("Frame")
+roundBox.Size, roundBox.AnchorPoint, roundBox.Position = UDim2.fromOffset(84, 66), Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
+roundBox.BackgroundColor3, roundBox.BackgroundTransparency, roundBox.Parent = Theme.Background, 0.05, gui
+corner(roundBox)
+local roundText = label(roundBox, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), nil, "R1/3", 16, Theme.Accent)
+local clock = label(roundBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 28), nil, "1:00", 26, Theme.Text, Enum.Font.GothamBlack)
+
+-- Letrero grande al centro y aviso corto.
+local banner = label(gui, UDim2.fromOffset(700, 90), UDim2.fromScale(0.5, 0.32), Vector2.new(0.5, 0.5), "", 64, Theme.Accent, Enum.Font.GothamBlack)
+banner.TextStrokeTransparency, banner.TextStrokeColor3 = 0, Color3.new(0, 0, 0)
+local sub = label(gui, UDim2.fromOffset(700, 34), UDim2.fromScale(0.5, 0.40), Vector2.new(0.5, 0.5), "", 26, Theme.Text, Enum.Font.GothamBold)
+sub.TextStrokeTransparency = 0.2
+local flash = label(gui, UDim2.fromOffset(500, 44), UDim2.fromScale(0.5, 0.58), Vector2.new(0.5, 0.5), "", 34, Color3.fromRGB(255, 150, 60), Enum.Font.GothamBlack)
+flash.TextStrokeTransparency, flash.TextTransparency = 0, 1
+
+-- Resultado.
+local result = Instance.new("Frame")
+result.Size, result.AnchorPoint, result.Position = UDim2.fromOffset(420, 200), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+result.BackgroundColor3, result.BackgroundTransparency, result.Visible, result.Parent = Theme.Background, 0.05, false, gui
+corner(result)
+local resultTitle = label(result, UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 14), nil, "", 44, Theme.Accent, Enum.Font.GothamBlack)
+local resultMethod = label(result, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 74), nil, "", 22, Theme.Text)
+local resultDamage = label(result, UDim2.new(1, -20, 0, 44), UDim2.fromOffset(10, 104), nil, "", 18, Theme.Text, Theme.Font)
+resultDamage.TextWrapped = true
+local resultBack = label(result, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 162), nil, "Regresas a tu esquina con la vida llena", 15, Theme.Muted, Theme.Font)
+resultBack.TextColor3 = Color3.fromRGB(170, 180, 200)
+
+local function showFlash(text)
+	flash.Text, flash.TextTransparency = text, 0
+	TweenService:Create(flash, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1 }):Play()
+end
+
+---------------------------------------------------------------- ciclo
+local lastState, fightStart, lastCounter = nil, nil, nil
+local function fill(frame, value, maximum)
+	frame.Size = UDim2.fromScale(math.clamp((value or 0) / math.max(maximum or 1, 1), 0, 1), 1)
+end
+RunService.RenderStepped:Connect(function()
+	local state = ring:GetAttribute("Estado")
+	local fighting = ring:GetAttribute("Jugador") == player.UserId and state ~= "Libre"
+	if gui.Enabled ~= fighting then
+		-- Durante la pelea se esconde el panel de stats para que no tape las barras.
+		local stats = player.PlayerGui:FindFirstChild("StatsHUD")
+		if stats then stats.Enabled = not fighting end
+	end
+	gui.Enabled = fighting
+	if not fighting then lastState = nil return end
+	local now = workspace:GetServerTimeNow()
+	local character = player.Character
+	local npc = ring:FindFirstChild("Peleadores") and ring.Peleadores:FindFirstChild("Rival")
+	-- Barras
+	mine.name.Text = player.DisplayName
+	if character then fill(mine.life, character:GetAttribute("Vida"), character:GetAttribute("VidaMax")) end
+	fill(mine.energy, player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax"))
+	rival.name.Text = ring:GetAttribute("Rival") or "Rival"
+	if npc then
+		fill(rival.life, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
+		fill(rival.energy, npc:GetAttribute("Energia"), npc:GetAttribute("EnergiaMax"))
+	end
+	-- Round y tiempo
+	local round, rounds = ring:GetAttribute("Round") or 1, ring:GetAttribute("Rounds") or Config.Rounds
+	roundText.Text = string.format("R%d/%d", round, rounds)
+	local ends = ring:GetAttribute("Fin")
+	local left = ends and math.max(0, math.ceil(ends - now)) or 0
+	clock.Text = state == "Round" and string.format("%d:%02d", math.floor(left / 60), left % 60) or "—"
+	-- Letrero central según el momento de la pelea
+	if state ~= lastState then
+		if state == "Round" then fightStart = now end
+		lastState = state
+	end
+	result.Visible = state == "Resultado"
+	if state == "Presentacion" then
+		banner.Text, sub.Text = "ROUND " .. round, "contra " .. (ring:GetAttribute("Rival") or "el rival")
+	elseif state == "Descanso" then
+		banner.Text, sub.Text = "DESCANSO", string.format("Round %d en %d s · a tu esquina", round, left)
+	elseif state == "Round" then
+		local elapsed = fightStart and now - fightStart or 99
+		banner.Text = elapsed < 1.2 and "¡PELEA!" or ""
+		sub.Text = elapsed < 1.2 and ("Round " .. round) or ""
+	elseif state == "KO" then
+		local count = ring:GetAttribute("Conteo")
+		banner.Text = count and tostring(count) or "KO"
+		local mineKO = character and character:GetAttribute("KO")
+		sub.Text = mineKO and "¡Estás en la lona!" or "¡KO! El rival está en la lona"
+	elseif state == "Resultado" then
+		banner.Text, sub.Text = "", ""
+		local winner = ring:GetAttribute("Ganador")
+		resultTitle.Text = winner == "Jugador" and "¡GANASTE!" or winner == "Rival" and "PERDISTE" or "EMPATE"
+		resultTitle.TextColor3 = winner == "Jugador" and Theme.Accent or winner == "Rival" and Theme.Warning or Theme.Text
+		resultMethod.Text = "por " .. (ring:GetAttribute("Metodo") == "KO" and "KO" or "decisión")
+		resultDamage.Text = string.format("Daño que hiciste: %d · daño que recibiste: %d\nPerder no quita stats.",
+			ring:GetAttribute("DanoJugador") or 0, ring:GetAttribute("DanoRival") or 0)
+	end
+	-- Contraataque (esquive a tiempo + golpe que conecta).
+	local counter = character and character:GetAttribute("Contraataque")
+	if counter and counter ~= lastCounter then
+		lastCounter = counter
+		if now - counter < 1 then showFlash("¡CONTRAATAQUE!") end
+	end
+end)

@@ -7,7 +7,7 @@ local Players = game:GetService("Players")
 
 local StudioDebug = {}
 
-function StudioDebug.Start(playerData, combat, treadmill, apparatus)
+function StudioDebug.Start(playerData, combat, treadmill, apparatus, fight)
 	if not RunService:IsStudio() then
 		return
 	end
@@ -20,6 +20,15 @@ function StudioDebug.Start(playerData, combat, treadmill, apparatus)
 		end
 		if action == "SetStat" then
 			return playerData.SetStat(player, name, value)
+		elseif action == "FightStart" and fight then
+			-- Empieza la pelea contra el NPC (como pulsar «Pelear contra NPC» en el ring).
+			return fight.Begin(player)
+		elseif action == "FightStop" and fight then
+			fight.Stop()
+			return true
+		elseif action == "Fight" and fight then
+			-- name: "Estado", "VidaRival", "VidaJugador", "FinRound", "IA" (value false = NPC quieto), "Rival".
+			return fight.Debug(name, value)
 		elseif action == "SetRank" then
 			-- Cambia tu rango para probar los candados: "Novato", "Amateur" o "Semi-pro" (se guarda).
 			return playerData.SetRank(player, name)

@@ -204,19 +204,7 @@ function Gym.Build()
 	bench(100, 38)
 	fountain(125, 46)
 
-	---------------------------------------------------------------- ring (Fase 4)
-	local ring = Building.Ring
-	local half = ring.Size / 2
-	for _, dz in ipairs({ -half, half }) do
-		part(decor, "MarcaRing", Vector3.new(ring.Size, 0.08, 0.3), Vector3.new(ring.X, 0.56, ring.Z + dz), palette.Trim)
-	end
-	for _, dx in ipairs({ -half, half }) do
-		part(decor, "MarcaRing", Vector3.new(0.3, 0.08, ring.Size), Vector3.new(ring.X + dx, 0.56, ring.Z), palette.Trim)
-		for _, dz in ipairs({ -half, half }) do
-			part(decor, "EsquinaRing", Vector3.new(0.8, 1.6, 0.8), Vector3.new(ring.X + dx, 1.3, ring.Z + dz), palette.Saco)
-		end
-	end
-	sign(decor, "RingFuturo", Vector3.new(ring.X, 4, ring.Z + half + 1), "ESPACIO PARA EL RING\nPróximamente", palette.Dark, 18)
+	-- El ring (Fase 4) lo construye FightService en Config/Gym.lua → Ring.
 
 	---------------------------------------------------------------- estaciones que funcionan
 	local stations = {}
