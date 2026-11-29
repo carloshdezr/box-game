@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Caminadora: el jugador elige la velocidad
+- **Qué:** se quitan los tramos automáticos, el panel de arriba y la cámara fija de lado. El jugador elige el nivel de la cinta (1 a 10) con Q/E o − y +, y la velocidad solo se ve en el letrero de la consola. Para subirse se usa F (E es subir velocidad) y, mientras estás en la cinta, los demás avisos de E se apagan. Pedido del dueño.
+- **Por qué:** se parece más a una caminadora de gym y deja que el jugador decida el reto. Para que no convenga poner el máximo de inmediato, tu velocidad máxima depende de la Stamina (9 + 0.09 por punto; Stamina 100 aguanta el nivel 8): si te pasas, la cinta te tira.
+- **Qué:** Stamina y energía por segundo proporcionales al nivel (0.04 y 0.9 por nivel), máximo 10 de Stamina por minuto. El servidor valida el nivel (1-10), cada cuánto se cambia y lo que se gana.
+
 ## 2026-11-28 · [claude] · Caminadora: el servidor mueve al corredor
 - **Qué:** al subirte, el servidor ancla al personaje y lo coloca cada cuadro sobre la cinta según su posición (`u`), que avanza con la velocidad de la cinta menos tu velocidad corriendo. El cliente solo avisa «corriendo sí/no» (W, flecha arriba o joystick hacia adelante). El servidor decide tramos, caída, energía y Stamina.
 - **Por qué:** así la caída, lo que se gana y el tope por minuto no dependen del cliente, y no hay física rara del personaje contra una cinta en movimiento. La cinta es solo visual (rayas que mueve cada cliente).

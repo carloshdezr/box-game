@@ -38,6 +38,8 @@ function StudioDebug.Start(playerData, training, combat, treadmill)
 		elseif action == "TreadmillRun" and treadmill then
 			treadmill.SetRunning(player, name == true)
 			return true
+		elseif action == "TreadmillLevel" and treadmill then
+			return treadmill.SetLevel(player, value)
 		elseif action == "TreadmillLeave" and treadmill then
 			treadmill.Leave(player)
 			return true

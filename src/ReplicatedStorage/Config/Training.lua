@@ -24,29 +24,37 @@ return {
 		DampingTorque = 900,
 		Density = 0.6,
 	},
-	-- Caminadora (Fase 3B): te subes, mantienes W y la cinta cambia de velocidad por tramos.
+	-- Caminadora (Fase 3B): te subes, eliges la velocidad (Q baja, E sube; en celular − y +)
+	-- y mantienes W. Si la cinta va más rápido de lo que puedes correr, te arrastra y te caes.
 	Treadmill = {
 		BeltLength = 8, -- largo de la cinta en studs
 		StartPosition = 2.6, -- dónde te deja al subir, medido desde el frente
-		FrontLimit = 1.8, -- no puedes pasar de aquí hacia el frente (deja ver al corredor)
+		FrontLimit = 1.8, -- no puedes pasar de aquí hacia el frente
 		EdgePosition = 7.6, -- si llegas aquí, te caes por detrás
-		RunSpeedBase = 16.5, -- tu velocidad máxima corriendo, studs/s
-		RunSpeedPerStamina = 0.015, -- Stamina 100 -> 18, igual que el sprint
+		PromptKey = Enum.KeyCode.F, -- tecla para subirse (E es subir velocidad)
+		-- Niveles de velocidad de la cinta (como en un gym): velocidad = SpeedBase + nivel * SpeedPerLevel.
+		MinLevel = 1,
+		MaxLevel = 10,
+		StartLevel = 1,
+		SpeedBase = 4, -- studs/s
+		SpeedPerLevel = 1.6, -- nivel 1 = 5.6, nivel 5 = 12, nivel 10 = 20
+		LevelChangeSeconds = 0.12, -- tiempo mínimo entre cambios de nivel
+		-- Lo más rápido que puedes correr depende de tu Stamina (Stamina 1 ≈ 9.1, aguanta el nivel 3;
+		-- Stamina 100 ≈ 18, aguanta el nivel 8). Cansado corres un 20 % más lento.
+		RunSpeedBase = 9,
+		RunSpeedPerStamina = 0.09,
+		RunSpeedMax = 22,
 		TiredRunMultiplier = 0.8,
-		Segments = {
-			Lento = { Label = "LENTO", Speed = 8, Min = 5, Max = 8, Cost = 2, Stamina = 0.1, Weight = 30 },
-			Rapido = { Label = "RÁPIDO", Speed = 13, Min = 4, Max = 7, Cost = 4, Stamina = 0.18, Weight = 45 },
-			Sprint = { Label = "SPRINT", Speed = 18, Min = 2.5, Max = 3.5, Cost = 9, Stamina = 0.35, Weight = 25 },
-		},
-		FirstSegment = "Lento",
-		WarmupSeconds = 4, -- primer tramo
+		-- Por segundo corriendo, por nivel: más nivel, más Stamina y más gasto de energía.
+		StaminaPerLevel = 0.04, -- nivel 3 = 0.12/s, nivel 8 = 0.32/s
+		EnergyPerLevel = 0.9, -- nivel 3 = 2.7/s, nivel 8 = 7.2/s
 		MaxPerMinute = 10, -- Stamina máxima por minuto
 		TiredRewardMultiplier = 0.35,
 		TumbleSeconds = 1.3, -- duración del tropiezo al caerte
 		LandingDistance = 2.5, -- dónde caes, detrás de la cinta
 		Sounds = {
 			Motor = "rbxassetid://131642848588419", -- treadmill-flinty
-			Beep = "rbxassetid://140006631574809", -- Button beep
+			Beep = "rbxassetid://140006631574809", -- Button beep (al cambiar de nivel)
 			Trip = "rbxasset://sounds/ouch.ogg",
 		},
 		Messages = {

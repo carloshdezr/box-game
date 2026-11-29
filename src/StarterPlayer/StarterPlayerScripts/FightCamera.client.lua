@@ -75,21 +75,6 @@ local function step()
 		yaw = math.atan2(-look.X, -look.Z)
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
-	-- En la caminadora: cámara fija de lado, sin girar al personaje (lo mueve el servidor).
-	local stationId = player:GetAttribute("Caminadora")
-	local gym = stationId and workspace:FindFirstChild("GymFromRepo")
-	local belt = gym and gym:FindFirstChild(stationId) and gym[stationId]:FindFirstChild("Cinta")
-	if belt then
-		Input.MouseBehavior, Input.MouseIconEnabled = Enum.MouseBehavior.Default, true
-		dot.Visible, label.Visible = false, false
-		local target = Vector3.new(belt.Position.X, root.Position.Y + 0.5, belt.Position.Z)
-		local eye = target + Vector3.new(Config.TreadmillSide, Config.TreadmillHeight, Config.TreadmillAhead)
-		camera.CFrame = CFrame.lookAt(eye, target)
-		camera.Focus = CFrame.new(target)
-		-- Al bajarte, la cámara de pelea vuelve mirando hacia el frente de la cinta.
-		yaw, pitch = 0, math.rad(Config.StartPitch)
-		return
-	end
 	Input.MouseBehavior = locked and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
 	Input.MouseIconEnabled = not locked
 	hint.Enabled = true
@@ -100,10 +85,13 @@ local function step()
 		yaw -= delta.X * sensitivity
 		pitch = math.clamp(pitch + delta.Y * sensitivity, math.rad(Config.MinPitch), math.rad(Config.MaxPitch))
 	end
-	-- El personaje mira hacia donde apunta la cámara.
+	-- El personaje mira hacia donde apunta la cámara, salvo en la caminadora:
+	-- ahí lo coloca el servidor sobre la cinta y la cámara solo gira alrededor.
 	humanoid.AutoRotate = false
 	local position = root.Position
-	root.CFrame = CFrame.new(position) * CFrame.Angles(0, yaw, 0)
+	if not player:GetAttribute("Caminadora") then
+		root.CFrame = CFrame.new(position) * CFrame.Angles(0, yaw, 0)
+	end
 	-- Cámara detrás, un poco arriba, sin atravesar paredes.
 	local focus = position + Vector3.new(0, Config.Height, 0)
 	local rotation = CFrame.Angles(0, yaw, 0) * CFrame.Angles(-pitch, 0, 0)

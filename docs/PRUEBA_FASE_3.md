@@ -8,32 +8,35 @@ Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Ro
 
 ## Parte B — Caminadora (unos 3 minutos)
 
-1. **Subirse.** Ve a una de las dos caminadoras (tapete verde agua). Párate detrás de la cinta y mantén **E** («Subirse»). No sale ninguna pantalla: el personaje queda parado sobre la cinta mirando hacia la consola, la cámara pasa a una vista fija de lado y el letrero de la consola dice el tramo (por ejemplo «LENTO 8 km/h»). Arriba aparece un panel pequeño con el tramo, «Luego RÁPIDO en 5 s» y una barra de posición: la marca blanca es dónde vas y la zona roja es el borde de atrás.
-2. **Correr.** Mantén **W** (o flecha arriba; en celular, el joystick hacia adelante). El boxeador corre con la animación de correr, más rápida cuanto más rápida va la cinta. Las rayas de la cinta corren hacia atrás y se oye el motor; al cambiar de tramo suena un pitido.
-3. **Tramos.** La cinta empieza en **LENTO** y luego cambia sola entre **LENTO (8)**, **RÁPIDO (13)** y **SPRINT (18)**; nunca dos sprints seguidos. Con Stamina baja corres a unos 16.5: en LENTO y RÁPIDO avanzas hasta el frente, en SPRINT la cinta te gana poco a poco (la marca se mueve hacia la zona roja) y al volver a RÁPIDO recuperas. Con más Stamina corres más rápido (Stamina 100 ≈ 18) y el sprint deja de arrastrarte.
-4. **Caerse.** Si sueltas W, la cinta te arrastra hacia atrás enseguida. Al llegar al borde te caes de forma graciosa: brazos al aire, sales despedido hacia atrás y quedas sentado detrás de la cinta, con «¡Te caíste de la caminadora!». La sesión termina y la cinta se para.
-5. **Energía.** Correr gasta energía (LENTO poco, SPRINT mucho), con la misma barra de la parte A. Por debajo de 20 % corres más lento. En cero te cansas, bajas de la cinta («Te cansaste: descansa y vuelve a subir») y quedas agotado unos segundos.
-6. **Stamina.** Mientras corres sube la Stamina («+1 Stamina» sobre la barra): más en sprint, menos cansado. Máximo 10 por minuto y nunca pasa del tope del rango (100 en Novato).
-7. **Bajarse.** **Espacio** te baja de la cinta (en celular, el botón ESQUIVA). En la caminadora no puedes pegar, esquivar ni cubrirte.
-8. **Ocupada.** Mientras corres, el letrero de arriba dice «Caminadora OCUPADA» y nadie más puede subirse. No puedes subirte si estás en otro aparato.
+1. **Subirse.** Ve a una de las dos caminadoras (tapete verde agua), párate detrás de la cinta y mantén **F** («Subirse»). Ya no es E, porque E ahora sube la velocidad. No sale ninguna pantalla: el personaje queda sobre la cinta mirando a la consola y la cámara sigue siendo la normal en tercera persona (gira con el mouse). El letrero de la consola dice **«VELOCIDAD 1 · 5.6 km/h»**. No hay panel arriba.
+2. **Velocidad.** **E sube y Q baja** un nivel (del 1 al 10); en celular, botones **+** y **−**. Cada cambio suena un pitido y se ve solo en el letrero de la consola: verde hasta el 4, amarillo del 5 al 7, rojo del 8 al 10. Las rayas de la cinta y el motor van más rápido cuanto más alto el nivel. Mientras estás en la cinta, E y Q no activan otros aparatos.
+3. **Correr.** Mantén **W** (o flecha arriba; en celular, el joystick hacia adelante). El boxeador corre con la animación de correr al ritmo de la cinta.
+4. **Tu límite.** Lo más rápido que puedes correr depende de tu Stamina: con Stamina 1–3 aguantas hasta el **nivel 3**; con Stamina 100, hasta el **nivel 8**. Si pones un nivel más alto, la cinta te gana poco a poco y te caes. Si sueltas W, te arrastra enseguida.
+5. **Caerse.** Al llegar al borde de atrás: brazos al aire, sales despedido hacia atrás y quedas sentado detrás de la cinta, con «¡Te caíste de la caminadora!». La sesión termina y la cinta se para.
+6. **Energía y Stamina.** Corriendo gastas energía y ganas Stamina por segundo, ambas más altas cuanto más alto el nivel (nivel 3: 2.7 de energía y 0.12 de Stamina por segundo). Máximo 10 de Stamina por minuto y nunca pasa del tope del rango. Por debajo de 20 % de energía corres más lento y ganas menos; en cero te bajas cansado.
+7. **Bajarse.** **Espacio** te baja (en celular, ESQUIVA). La línea de ayuda de abajo cambia a «W: correr · Q / E: velocidad de la cinta · Espacio: bajarte». En la cinta no puedes pegar, esquivar ni cubrirte.
+8. **Ocupada.** El letrero de arriba dice «Caminadora OCUPADA» y nadie más puede subirse. No puedes subirte si estás en otro aparato.
 
 ### Valores fáciles de ajustar (caminadora)
-`src/ReplicatedStorage/Config/Training.lua → Treadmill`: velocidades y duración de cada tramo, costo de energía y Stamina por segundo (`Segments`), tu velocidad corriendo (`RunSpeedBase`, `RunSpeedPerStamina`), largo y borde de la cinta, máximo por minuto, sonidos y mensajes. La cámara de lado: `Config/Camera.lua → TreadmillSide/Height/Ahead`.
+`src/ReplicatedStorage/Config/Training.lua → Treadmill`: niveles y velocidad por nivel (`MinLevel`, `MaxLevel`, `SpeedBase`, `SpeedPerLevel`), tu velocidad máxima según Stamina (`RunSpeedBase`, `RunSpeedPerStamina`, `RunSpeedMax`), Stamina y energía por nivel (`StaminaPerLevel`, `EnergyPerLevel`), máximo por minuto, tecla para subirse (`PromptKey`), sonidos y mensajes.
 
 ### Comandos de prueba para la IA (caminadora)
 ```lua
 local debug = game.ServerScriptService.StudioDebug
 debug:Invoke("TreadmillStart", nil, "Caminadora_1") -- te sube (hay que estar cerca)
+debug:Invoke("TreadmillLevel", nil, nil, 5)         -- fija el nivel (1-10)
 debug:Invoke("TreadmillRun", nil, true)             -- simula mantener W (false para soltar)
 debug:Invoke("TreadmillLeave")
 ```
 
-### Resultado rápido de la IA — caminadora (2026-11-28)
-- Por el servidor: subir ancla al personaje sobre la cinta; corriendo, LENTO lo deja al frente; en SPRINT retrocede ~2 studs/s; al soltar, cae a los ~0.5 s con tropiezo, termina la sesión, se desancla y la máquina queda libre. Stamina subió con el tiempo corriendo.
-- Teclado real con Studio al frente: W llega al servidor como «correr» y aguantó ~20 s en la cinta; al soltar W, se cayó. Capturas en `docs/referencias/fase3-caminadora/`: corriendo de lado con el letrero «LENTO 8 km/h», panel de tramo/posición y las tres fases del tropiezo.
-- Encontrado y corregido: en este lugar el PlayerModule de Roblox no está en PlayerScripts, así que el cliente no podía leer el control; ahora lee W/flecha arriba y, en celular, la dirección del joystick respecto a la cámara. El esquive también lee WASD directo. La cámara de lado tapaba al corredor con la consola: se movió la cámara y el corredor ya no llega pegado a la consola. El sprint arrastraba demasiado: velocidad base 16.5 y sprints de 2.5–3.5 s.
-- Stats: Stamina restaurada a 1 (subió en las pruebas); F22/V20/D2 sin tocar. Studio en Edit. Sin errores en la consola.
-- No probado por la IA: joystick de celular real y dos jugadores en dos caminadoras.
+### Resultado rápido de la IA — niveles elegidos por el jugador (2026-11-28)
+- Prompt con tecla F; al subir, letrero «VELOCIDAD 1 · 5.6 km/h».
+- Con Stamina 3, corriendo: nivel 3 (8.8) se sostiene al frente y gasta 2.7 de energía por segundo; nivel 8 (16.8) arrastra y se cae en unos 2 s, la cinta se para y el letrero vuelve a «CAMINADORA · F para subir».
+- Teclado real con Studio al frente: E, E, E, Q → nivel 3 y letrero «VELOCIDAD 3 · 8.8 km/h»; Espacio → se baja. Mientras estás en la cinta, los avisos de otros aparatos se apagan y vuelven al bajarte. Cámara de pelea normal (mouse centrado), sin panel arriba. Captura: `docs/referencias/fase3-caminadora/niveles-camara.jpg`.
+- Stats: Stamina subió con las pruebas y se dejó en 3; F26/V23/D2 sin tocar, y quedaron guardados. Hubo errores 502 temporales del DataStore de Roblox (el guardado reintenta solo). Studio en Edit.
+
+### Historial: primera versión con tramos automáticos (reemplazada)
+- Tenía tramos lento/rápido/sprint, panel arriba y cámara fija de lado; el dueño pidió quitarlos el 2026-11-28. Capturas viejas en `docs/referencias/fase3-caminadora/` (corriendo, hud-tramo, tropiezo; el tropiezo sigue igual).
 
 ## Parte A — Controles
 

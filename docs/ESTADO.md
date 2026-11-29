@@ -22,7 +22,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 16:48. Parte A cerrada (aprobada por el dueño). Parte B: caminadora hecha (E para subirse, W para correr, tramos lento/rápido/sprint, te caes si te quedas atrás, Stamina por tiempo corriendo, energía). Validada en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, sección Parte B.
+[claude] · 2026-11-28 17:24. Caminadora con niveles 1-10 que elige el jugador (Q/E, − y + en celular), velocidad solo en el letrero de la consola, subirse con F, cámara normal, sin tramos ni panel; tu límite depende de la Stamina. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, Parte B.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -40,7 +40,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
 - [ ] Subir animaciones Bloqueo, Tambaleo, Tropiezo y los cuatro Esquive junto con las otras seis, trece en total (Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
-- [x] Caminadora (2026-11-28): E para subirse, W/joystick para correr, tramos LENTO/RÁPIDO/SPRINT con letrero, rayas, motor y pitido; te arrastra si vas lento o sueltas W y te caes con tropiezo; Stamina por tiempo corriendo (máx. 10/min, tope del rango); energía según tramo, en cero te bajas; cámara fija de lado. Validación rápida IA hecha.
+- [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.
 - [ ] Pesas con clic por repetición y ritmo.
 - [ ] Pera con golpes izquierda/derecha.

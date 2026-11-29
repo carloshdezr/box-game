@@ -484,4 +484,6 @@ RunService.PreSimulation:Connect(function(dt)
 		end
 	end
 	bar.Visible = not minigameOpen()
+	hint.Text = player:GetAttribute("Caminadora") and "W: correr · Q / E: velocidad de la cinta · Espacio: bajarte"
+		or "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor"
 end)

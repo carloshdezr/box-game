@@ -1,5 +1,4 @@
--- Caminadora (Fase 3B): te subes con E, mantienes W para correr y la cinta cambia de velocidad
--- por tramos. Si vas más lento que la cinta te arrastra hacia atrás y al llegar al borde te caes.
+-- Caminadora (Fase 3B): te subes con F, eliges la velocidad (Q/E, niveles 1-10) y mantienes W. Si vas más lento que la cinta te arrastra hacia atrás y al llegar al borde te caes.
 -- El servidor mueve al personaje (anclado) sobre la cinta, decide los tramos y da la Stamina.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -12,49 +11,31 @@ local Config = Training.Treadmill
 local Treadmill = {}
 local playerData, combat
 local machines, sessions = {}, {}
-local rng = Random.new()
 
 local function notify(player, message)
 	if player.Parent == Players then Remotes.TrainingState:FireClient(player, "Notice", message) end
 end
 
-local function pickNext(previous)
-	local total, options = 0, {}
-	for name, segment in pairs(Config.Segments) do
-		-- Nunca dos sprints seguidos.
-		if not (name == "Sprint" and previous == "Sprint") then
-			total += segment.Weight
-			table.insert(options, { name, total })
-		end
-	end
-	local roll = rng:NextNumber(0, total)
-	for _, option in ipairs(options) do
-		if roll <= option[2] then return option[1] end
-	end
-	return options[#options][1]
+local function beltSpeed(level)
+	return Config.SpeedBase + level * Config.SpeedPerLevel
 end
 
-local function setSegment(machine, name, now, duration)
-	local segment = Config.Segments[name]
-	machine.segment, machine.segmentEnds = name, now + duration
-	machine.nextSegment = pickNext(name)
+-- La velocidad solo se muestra en el letrero de la consola, como en un gym real.
+local function setLevel(machine, level)
+	machine.level = level
 	local model = machine.station.Model
-	model:SetAttribute("TramoCinta", name)
-	model:SetAttribute("VelocidadCinta", segment.Speed)
-	model:SetAttribute("TramoFin", machine.segmentEnds)
-	model:SetAttribute("SiguienteTramo", machine.nextSegment)
-	machine.screen.Text = segment.Label .. "\n" .. segment.Speed .. " km/h"
-	machine.screen.TextColor3 = name == "Sprint" and Theme.Warning or name == "Rapido" and Theme.Accent or Theme.Success
+	model:SetAttribute("NivelCinta", level)
+	model:SetAttribute("VelocidadCinta", beltSpeed(level))
+	machine.screen.Text = string.format("VELOCIDAD %d\n%.1f km/h", level, beltSpeed(level))
+	machine.screen.TextColor3 = level >= 8 and Theme.Warning or level >= 5 and Theme.Accent or Theme.Success
 end
 
 local function stopBelt(machine)
 	local model = machine.station.Model
-	machine.segment = nil
+	machine.level = nil
 	model:SetAttribute("VelocidadCinta", 0)
-	model:SetAttribute("TramoCinta", nil)
-	model:SetAttribute("TramoFin", nil)
-	model:SetAttribute("SiguienteTramo", nil)
-	machine.screen.Text = "CAMINADORA\nE para subir"
+	model:SetAttribute("NivelCinta", nil)
+	machine.screen.Text = "CAMINADORA\nF para subir"
 	machine.screen.TextColor3 = Theme.Text
 end
 
@@ -110,7 +91,7 @@ local function finish(player, message, keepPose)
 	if message then notify(player, message) end
 end
 
-local function reward(player, session, segment, step, tired)
+local function reward(player, session, level, step, tired)
 	local data = playerData.GetSnapshot(player)
 	if not data or player:GetAttribute("EstadoDatos") ~= "Listo" then return end
 	local now = workspace:GetServerTimeNow()
@@ -123,7 +104,7 @@ local function reward(player, session, segment, step, tired)
 		end
 		return
 	end
-	local amount = segment.Stamina * step * (tired and Config.TiredRewardMultiplier or 1)
+	local amount = Config.StaminaPerLevel * level * step * (tired and Config.TiredRewardMultiplier or 1)
 	local room = Config.MaxPerMinute - session.gained
 	if amount > room then
 		amount = math.max(room, 0)
@@ -154,7 +135,7 @@ function Treadmill.Begin(player, stationId)
 	local now = workspace:GetServerTimeNow()
 	machine.owner = player
 	sessions[player] = { machine = machine, character = character, u = Config.StartPosition, running = false,
-		fraction = 0, gained = 0, windowStart = now, nextNotice = 0 }
+		fraction = 0, gained = 0, windowStart = now, nextNotice = 0, nextLevelChange = 0 }
 	local model = machine.station.Model
 	model:SetAttribute("Occupied", true)
 	model:SetAttribute("OccupiedBy", player.UserId)
@@ -165,13 +146,34 @@ function Treadmill.Begin(player, stationId)
 	root.Anchored = true
 	character:PivotTo(standCFrame(machine, character, Config.StartPosition))
 	character:SetAttribute("PoseCinta", "Guardia")
-	setSegment(machine, Config.FirstSegment, now, Config.WarmupSeconds)
+	setLevel(machine, Config.StartLevel)
 	return true
 end
 
 function Treadmill.SetRunning(player, running)
 	local session = sessions[player]
 	if session then session.running = running == true end
+end
+
+-- Q baja y E sube (en celular, − y +). El servidor limita el nivel y la frecuencia.
+function Treadmill.ChangeLevel(player, delta)
+	local session = sessions[player]
+	if not session or session.tumbleEnds or (delta ~= 1 and delta ~= -1) then return false end
+	local now = workspace:GetServerTimeNow()
+	if now < session.nextLevelChange then return false end
+	session.nextLevelChange = now + Config.LevelChangeSeconds
+	local machine = session.machine
+	local level = math.clamp(machine.level + delta, Config.MinLevel, Config.MaxLevel)
+	if level == machine.level then return false end
+	setLevel(machine, level)
+	return true
+end
+
+function Treadmill.SetLevel(player, level)
+	local session = sessions[player]
+	if not session or type(level) ~= "number" then return false end
+	setLevel(session.machine, math.clamp(math.floor(level), Config.MinLevel, Config.MaxLevel))
+	return true
 end
 
 function Treadmill.Leave(player)
@@ -195,27 +197,23 @@ local function step(dt)
 			character:PivotTo(CFrame.lookAt(position, position - Vector3.zAxis))
 			if now >= session.tumbleEnds then finish(player, Config.Messages.Fell, true) end
 		else
-			if now >= machine.segmentEnds then
-				local name = machine.nextSegment
-				local segment = Config.Segments[name]
-				setSegment(machine, name, now, rng:NextNumber(segment.Min, segment.Max))
-			end
-			local segment = Config.Segments[machine.segment]
+			local level = machine.level
+			local speed = beltSpeed(level)
 			local tired = combat.IsTired(player)
 			local runSpeed = 0
 			if session.running then
-				runSpeed = (Config.RunSpeedBase + (player:GetAttribute("Stamina") or 1) * Config.RunSpeedPerStamina)
+				runSpeed = math.min(Config.RunSpeedMax, Config.RunSpeedBase + (player:GetAttribute("Stamina") or 1) * Config.RunSpeedPerStamina)
 					* (tired and Config.TiredRunMultiplier or 1)
-				local _, exhausted = combat.SpendEnergy(player, segment.Cost * dt)
+				local _, exhausted = combat.SpendEnergy(player, Config.EnergyPerLevel * level * dt)
 				if exhausted then
 					finish(player, Config.Messages.Tired)
 					continue
 				end
-				reward(player, session, segment, dt, tired)
+				reward(player, session, level, dt, tired)
 			end
-			session.u = math.max(Config.FrontLimit, session.u + (segment.Speed - runSpeed) * dt)
+			session.u = math.max(Config.FrontLimit, session.u + (speed - runSpeed) * dt)
 			character:SetAttribute("PoseCinta", session.running and "Correr" or "Guardia")
-			character:SetAttribute("CintaVel", session.running and math.min(runSpeed, segment.Speed) or segment.Speed)
+			character:SetAttribute("CintaVel", session.running and math.min(runSpeed, speed) or speed)
 			character:SetAttribute("CintaPos", math.floor(session.u * 100) / 100)
 			if session.u >= Config.EdgePosition then
 				session.tumbleEnds = now + Config.TumbleSeconds
@@ -254,11 +252,13 @@ function Treadmill.Start(dataService, combatService, stations)
 			machines[id] = machine
 			stopBelt(machine)
 			station.Prompt.ActionText = "Subirse"
+			station.Prompt.KeyboardKeyCode = Config.PromptKey
 			station.Prompt.Triggered:Connect(function(player) Treadmill.Begin(player, id) end)
 		end
 	end
 	Remotes.TreadmillInput.OnServerEvent:Connect(function(player, action, value)
 		if action == "Run" then Treadmill.SetRunning(player, value)
+		elseif action == "Level" then Treadmill.ChangeLevel(player, value)
 		elseif action == "Leave" then Treadmill.Leave(player) end
 	end)
 	Players.PlayerRemoving:Connect(function(player) finish(player) end)
