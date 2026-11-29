@@ -49,9 +49,12 @@ function Animations.Bind(character)
  local controller={}
  function controller.apply(nextMode,now,punch,elapsed,duration,modeSpeed)
   if nextMode~=mode then
-   if tracks[mode] then tracks[mode]:Stop(Config.AnimationFadeSeconds) end
+   -- Entre la pose relajada y la guardia se mezcla más despacio (subir/bajar los guantes).
+   local guardSwap=(mode=="Parado" and nextMode=="Guardia") or (mode=="Guardia" and nextMode=="Parado")
+   local fade=guardSwap and (Config.GuardBlendSeconds or 0.4) or Config.AnimationFadeSeconds
+   if tracks[mode] then tracks[mode]:Stop(fade) end
    mode=nextMode
-   if tracks[mode] then tracks[mode]:Play(Config.AnimationFadeSeconds) end
+   if tracks[mode] then tracks[mode]:Play(fade) end
   end
   -- Velocidad de la pose en bucle (por ejemplo, correr más rápido en la caminadora).
   local track=tracks[mode]

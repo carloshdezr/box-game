@@ -22,7 +22,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-28 19:25. Zonas separadas (gym normal con salto / box con modo pelea, el servidor rechaza golpes fuera de la zona de box) y gym grande generado desde el repo (recepción, 3 zonas, 2-3 copias por aparato, ring reservado, candados). Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, «Zonas y gym grande», Parte B y Parte C.
+[claude] · 2026-11-28 19:50. Cambio suave entre zonas: la zona de box es un cuarto con dos arcos «ZONA DE BOX», zona de transición, cámara con transición de 0.5 s, subir/bajar guantes, luz cálida y ambiente de box, aviso con fundido. Validado en Studio. Falta la prueba manual del dueño: docs/PRUEBA_FASE_3.md, «Zonas y gym grande», Parte B y Parte C.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las estaciones que faltan tienen su lugar reservado con **candado y el rango que piden**. Captura: `docs/referencias/fase3-gym/gym-aerea.jpg`.
@@ -36,7 +36,7 @@ Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al su
   │ Pera ×3 (viejo)       │ 🔒Bicicleta ×3  │ 🔒Sentad.×2 🔒Dominad.×2│
   │ 🔒S.doble×2 🔒C.esq×2 │ tapetes estirar │ 🔒Abdominales ×2        │
   │ bancas · agua         │ agua            │ espejo · discos · agua │
-  ├──── abertura ─────────┴──── abertura ───┴────── abertura ────────┤
+  ├── ARCO «ZONA DE BOX» ─┴──── abertura ───┴────── abertura ────────┤
   │                        PASILLO                                   │
   │  RECEPCIÓN: mostrador · bancas · agua · plantas   (apareces aquí) │
   └─────────────────────────── ENTRADA (sur) ────────────────────────┘
@@ -76,7 +76,7 @@ Posiciones en el código: estaciones que funcionan en `Config/Training.lua → L
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir las animaciones del boxeador antes de publicar: veintitrés en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
+- [ ] Subir las animaciones del boxeador antes de publicar: veinticinco en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.
@@ -88,6 +88,7 @@ Posiciones en el código: estaciones que funcionan en `Config/Training.lua → L
 - [x] Servidor: ZoneService publica la zona; CombatService rechaza golpes, esquives y bloqueo fuera de la zona de box; sin salto en la zona de box; la guardia se suelta al salir.
 - [x] Gym grande desde el repo: recepción, 3 zonas con pasillos, muros bajos y letreros grandes, 3 copias de cada estación que funciona, ring reservado y marcado, 17 lugares con candado, espejos, bancas, bebederos, ventiladores y tapetes. Las 5 estaciones nuevas y la pera movidas sin romperse.
 - [x] Validación rápida IA con captura aérea (ver PRUEBA_FASE_3.md, «Zonas y gym grande»).
+- [x] Cambio suave (2026-11-28, pedido del dueño): cuarto de box con arcos «ZONA DE BOX» como únicas entradas, zona de transición (entrar 1.5 studs adentro, salir 3 afuera), cámara con transición de 0.5 s y mouse fijo al terminar, animaciones SubirGuardia/BajarGuardia mezcladas, luz cálida y sonido de box con fundido, aviso con fundido. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de las zonas y el gym grande.
 ### Parte C: repetición con ritmo y cuerda para saltar
 - [x] Sistema de repetición con ritmo (ApparatusService): F para subirse, clic = repetición con animación, clic antes de terminar = repetición mala (gasta energía, no da nada), Q/E = peso (letrero junto al aparato con el peso y tu máximo), peso máximo según Fuerza (si pones más, esfuerzo fallido), Espacio para bajarte, cámara normal, misma energía; el servidor controla ritmo, ganancia, máximo por minuto y tope del rango.

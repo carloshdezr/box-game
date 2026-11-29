@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-11-28 · [claude] · Cambio suave entre zonas
+- **Qué:** la zona de box es un cuarto de paredes altas con dos arcos de entrada. Zona de transición en el servidor (entrar 1.5 studs adentro, salir 3 studs afuera). Cámara con transición de 0.5 s (el mouse se fija al terminar). Animaciones cortas `SubirGuardia` y `BajarGuardia` que solo mueven torso y brazos (las piernas siguen caminando) y mezcla de 0.4 s entre `Parado` y `Guardia`. Luz más cálida y ambiente de box en el cliente, con fundido. Pedido del dueño: el cambio se sentía muy brusco.
+- **Por qué (sonido):** en la Creator Store no hay un bucle de ambiente de box usable, así que el box se arma con golpes de saco sueltos (ProSoundEffects) y siseos de cuerda en series al azar; el gym usa un murmullo de interior en bucle.
+
 ## 2026-11-28 · [claude] · Zonas separadas (gym / box) y gym grande
 - **Qué:** el modo pelea (combo, esquive con Espacio, bloqueo, cámara fija) solo existe en la **zona de box**. En la zona de gym (fuerza, cardio, pasillos, recepción) el movimiento es el normal de Roblox, con salto y cámara normal. Al entrar a la zona de box sale «Zona de box» y el personaje se pone en guardia; fuera de ella está parado relajado (nueva animación `Parado`). Pedido del dueño.
 - **Qué (servidor):** `ZoneService` calcula la zona de cada jugador con rectángulos de `Config/Gym.lua` y publica `Zona` (jugador) y `ModoPelea` (personaje); quita el salto (JumpHeight 0) en la zona de box y suelta la guardia al salir. `CombatService` rechaza golpes, esquives y bloqueo fuera de la zona de box.

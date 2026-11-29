@@ -370,6 +370,7 @@ zoneNotice.Name, zoneNotice.AnchorPoint = "AvisoZona", Vector2.new(0.5, 0)
 zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(420, 54), UDim2.new(0.5, 0, 0, 70)
 zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Enum.Font.GothamBlack, 40
 zoneNotice.TextColor3, zoneNotice.TextStrokeColor3 = Theme.Accent, Color3.new(0, 0, 0)
+zoneNotice.TextTransparency, zoneNotice.TextStrokeTransparency = 1, 1
 zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
 local wasBoxing, zoneVersion = false, 0
 
@@ -421,7 +422,18 @@ RunService.PreSimulation:Connect(function(dt)
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
 			local beltPose = character:GetAttribute("PoseCinta")
 			-- Fuera de la zona de box el personaje camina y está parado normal; dentro, en guardia.
-			local fighting = character:GetAttribute("ModoPelea")
+			local fighting = character:GetAttribute("ModoPelea") or false
+			-- Al entrar/salir de la zona de box: animación corta de subir o bajar los guantes,
+			-- mezclada con el cambio de pose (no en la caminadora ni en un aparato).
+			if controller.fighting == nil then
+				controller.fighting = fighting
+			elseif controller.fighting ~= fighting then
+				controller.fighting = fighting
+				if not beltPose and not character:GetAttribute("PoseAparato") then
+					local name = fighting and "SubirGuardia" or "BajarGuardia"
+					controller.anim.playOnce(name, 0, Boxer.AnimationSeconds[name])
+				end
+			end
 			local mode = character:GetAttribute("PoseDebug") or beltPose or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				or (character:GetAttribute("Agotado") and "Cansado")
@@ -522,18 +534,19 @@ RunService.PreSimulation:Connect(function(dt)
 	-- Aviso corto al entrar a la zona de box.
 	if boxing ~= wasBoxing then
 		wasBoxing = boxing
+		-- El aviso aparece y desaparece con fundido.
+		zoneVersion += 1
+		local version = zoneVersion
+		local fade = TweenInfo.new(Gym.MessageFadeSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		if boxing then
-			zoneVersion += 1
-			local version = zoneVersion
-			zoneNotice.Text, zoneNotice.TextTransparency, zoneNotice.TextStrokeTransparency = Gym.EnterMessage, 0, 0.2
-			zoneNotice.Visible = true
-			task.delay(Gym.EnterMessageSeconds, function()
+			zoneNotice.Text, zoneNotice.Visible = Gym.EnterMessage, true
+			TweenService:Create(zoneNotice, fade, { TextTransparency = 0, TextStrokeTransparency = 0.2 }):Play()
+			task.delay(Gym.MessageFadeSeconds + Gym.EnterMessageSeconds, function()
 				if version ~= zoneVersion then return end
-				TweenService:Create(zoneNotice, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+				TweenService:Create(zoneNotice, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 			end)
 		else
-			zoneVersion += 1
-			zoneNotice.Visible = false
+			TweenService:Create(zoneNotice, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 		end
 	end
 	local apparatus = player:GetAttribute("Aparato")

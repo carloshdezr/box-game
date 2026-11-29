@@ -80,7 +80,8 @@ function Gym.Build()
 	sign(shell, "Titulo", Vector3.new(0, 16, S - 0.6), "BOX • ENTRENA Y CRECE", palette.Dark, 44, 4, "Front")
 
 	-- Muros bajos entre zonas y pasillos, con aberturas.
-	local function lowWall(x1, z1, x2, z2, gaps)
+	local function lowWall(x1, z1, x2, z2, gaps, height, name, color)
+		height = height or 3
 		-- Pared en línea recta (x1 == x2 o z1 == z2); gaps = { {desde, hasta}, ... } sobre el eje largo.
 		local alongX = z1 == z2
 		local a, b = alongX and math.min(x1, x2) or math.min(z1, z2), alongX and math.max(x1, x2) or math.max(z1, z2)
@@ -92,26 +93,53 @@ function Gym.Build()
 			if to - from > 0.5 then
 				local mid, length = (from + to) / 2, to - from
 				if alongX then
-					part(shell, "MuroBajo", Vector3.new(length, 3, 1), Vector3.new(mid, 2, z1), palette.LowWall)
+					part(shell, name or "MuroBajo", Vector3.new(length, height, 1), Vector3.new(mid, 0.5 + height / 2, z1), color or palette.LowWall)
 				else
-					part(shell, "MuroBajo", Vector3.new(1, 3, length), Vector3.new(x1, 2, mid), palette.LowWall)
+					part(shell, name or "MuroBajo", Vector3.new(1, height, length), Vector3.new(x1, 0.5 + height / 2, mid), color or palette.LowWall)
 				end
 			end
 		end
 	end
 	local zones = Building.Zones
 	local door1 = { { -4, 6 } } -- abertura lateral entre filas
-	lowWall(zones.Box.MinX, zones.Box.MaxZ, zones.Box.MaxX, zones.Box.MaxZ, { { -93, -77 } })
-	lowWall(zones.Box.MaxX, zones.Box.MinZ, zones.Box.MaxX, zones.Box.MaxZ, door1)
+	-- La zona de box es un cuarto: paredes altas y solo se entra por los arcos con letrero.
+	local box, boxHeight, archHeight = zones.Box, Building.BoxWallHeight, Building.ArchHeight
+	local southGaps, eastGaps = {}, {}
+	for _, arch in ipairs(Building.BoxArches) do
+		table.insert(arch.Wall == "Sur" and southGaps or eastGaps, { arch.At - arch.Width / 2, arch.At + arch.Width / 2 })
+	end
+	lowWall(box.MinX, box.MaxZ, box.MaxX, box.MaxZ, southGaps, boxHeight, "ParedBox", palette.Wall)
+	lowWall(box.MaxX, box.MinZ, box.MaxX, box.MaxZ, eastGaps, boxHeight, "ParedBox", palette.Wall)
+	for _, arch in ipairs(Building.BoxArches) do
+		local south = arch.Wall == "Sur"
+		local center = south and Vector3.new(arch.At, 0, box.MaxZ) or Vector3.new(box.MaxX, 0, arch.At)
+		local along = south and Vector3.xAxis or Vector3.zAxis
+		local across = south and Vector3.zAxis or Vector3.xAxis
+		local half = arch.Width / 2
+		for _, side in ipairs({ -1, 1 }) do
+			part(shell, "PilarArco", Vector3.new(1.6, boxHeight, 1.6), center + along * side * half + Vector3.new(0, 0.5 + boxHeight / 2, 0), palette.Trim)
+		end
+		local lintelSize = south and Vector3.new(arch.Width, boxHeight - archHeight, 1.4) or Vector3.new(1.4, boxHeight - archHeight, arch.Width)
+		part(shell, "DintelArco", lintelSize, center + Vector3.new(0, 0.5 + (archHeight + boxHeight) / 2, 0), palette.Dark)
+		-- Letrero "ZONA DE BOX" por los dos lados del arco.
+		for _, side in ipairs({ -1, 1 }) do
+			local label = sign(shell, "LetreroArco", center + across * side * 0.95 + Vector3.new(0, 0.5 + (archHeight + boxHeight) / 2, 0),
+				Building.Signs.Box, palette.Saco, arch.Width + 1, boxHeight - archHeight, side > 0 and "Back" or "Front")
+			local board = label.Parent.Parent
+			if not south then board.CFrame = CFrame.new(board.Position) * CFrame.Angles(0, math.rad(90), 0) end
+		end
+	end
 	lowWall(zones.Cardio.MinX, zones.Cardio.MaxZ, zones.Cardio.MaxX, zones.Cardio.MaxZ, { { -8, 8 } })
 	lowWall(zones.Cardio.MinX, zones.Cardio.MinZ, zones.Cardio.MinX, zones.Cardio.MaxZ, door1)
 	lowWall(zones.Cardio.MaxX, zones.Cardio.MinZ, zones.Cardio.MaxX, zones.Cardio.MaxZ, door1)
 	lowWall(zones.Fuerza.MinX, zones.Fuerza.MaxZ, zones.Fuerza.MaxX, zones.Fuerza.MaxZ, { { 77, 93 } })
 	lowWall(zones.Fuerza.MinX, zones.Fuerza.MinZ, zones.Fuerza.MinX, zones.Fuerza.MaxZ, door1)
 	-- Letreros grandes de cada zona: sobre la entrada de la zona y en la pared del fondo.
-	local entrances = { Box = -85, Cardio = 0, Fuerza = 85 }
+	local entrances = { Cardio = 0, Fuerza = 85 }
 	for zone, x in pairs(entrances) do
 		sign(shell, "Zona" .. zone, Vector3.new(x, 13, zones[zone].MaxZ), Building.Signs[zone], palette.Dark, 22, 4, "Both")
+	end
+	for _, zone in ipairs({ "Box", "Cardio", "Fuerza" }) do
 		local r = zones[zone]
 		sign(shell, "ZonaFondo" .. zone, Vector3.new((r.MinX + r.MaxX) / 2, 16, N + 0.8), Building.Signs[zone], palette.Dark, 30, 5)
 	end

@@ -11,13 +11,15 @@ Solo en el lugar de pruebas **placeId 111090309292395**. La IA sincroniza con Ro
 Al dar Play apareces en la **recepción** (al sur, junto a la entrada). Delante hay tres zonas con letreros grandes: **ZONA DE BOX** (izquierda, piso de madera), **CARDIO** (centro) y **FUERZA** (derecha, piso oscuro de hule).
 
 1. En la recepción y en los pasillos: camina con WASD, **Espacio salta**, la cámara es la normal de Roblox (**gira con clic derecho**) y el personaje está parado relajado. Clic izquierdo no golpea y clic derecho no bloquea. Abajo dice «Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear».
-2. Entra a la **zona de box** por la abertura del muro bajo: aparece **«Zona de box»** arriba, el personaje se pone **en guardia**, la cámara se fija detrás (mouse centrado), clic = combo, clic derecho = bloquear, **Espacio = esquivar** (ya no salta) y aparece la barra de guardia.
-3. Sal de la zona: vuelve la cámara normal, el salto y la pose relajada.
-4. Mira el gym: 3 sacos, 3 peras, 3 caminadoras, 3 cuerdas, 3 bancas y 3 mancuernas funcionando; el espacio del ring marcado en la zona de box; y lugares grises con **candado** («🔒 Saco doble · Semi-pro», «🔒 Bicicleta · Amateur»…). Detalles: espejos, bancas, bebederos, ventiladores, tapetes para estirar.
-5. Prueba una estación de cada zona (saco, caminadora, banca): deben funcionar igual que antes.
+2. La zona de box es un **cuarto con paredes altas**: solo se entra por los **arcos amarillos con letrero rojo «ZONA DE BOX»** (uno desde el pasillo de la recepción y otro desde el pasillo entre box y cardio). Las demás paredes no dejan pasar ni saltando.
+3. Cruza el arco caminando: un poco después de pasarlo, **«Zona de box»** aparece con fundido arriba y se desvanece; el personaje **sube los guantes** a la guardia (animación corta, sin cambio de golpe); la cámara pasa **suavemente en ~0.5 s** a la fija detrás y el mouse se fija al centro **solo cuando la cámara llega**; la luz se pone **un poco más cálida** y sube el **sonido de box** (golpes al saco y cuerdas) mientras el murmullo del gym baja. Clic = combo, clic derecho = bloquear, **Espacio = esquivar** (ya no salta).
+4. Sal por el arco: tienes que alejarte unos pasos (unos 3 studs) para salir. El personaje **baja los guantes**, la cámara vuelve suave a la normal, la luz y el sonido regresan poco a poco, y vuelve el salto.
+5. Camina pegado a la orilla del arco (un paso adentro, un paso afuera): **no debe cambiar de modo a cada paso**.
+6. Mira el gym: 3 sacos, 3 peras, 3 caminadoras, 3 cuerdas, 3 bancas y 3 mancuernas funcionando; el espacio del ring marcado en la zona de box; y lugares grises con **candado** («🔒 Saco doble · Semi-pro», «🔒 Bicicleta · Amateur»…). Detalles: espejos, bancas, bebederos, ventiladores, tapetes para estirar.
+7. Prueba una estación de cada zona (saco, caminadora, banca): deben funcionar igual que antes.
 
 ### Valores fáciles de ajustar (zonas)
-`src/ReplicatedStorage/Config/Gym.lua`: tamaño del edificio, rectángulos de cada zona, zona de pelea, aviso al entrar, altura del salto, ring y estaciones con candado. `Config/Training.lua → Layout`: fila y columnas (una por copia) de cada estación.
+`src/ReplicatedStorage/Config/Gym.lua`: tamaño del edificio, rectángulos de cada zona, zona de pelea, arcos y altura de las paredes del box (`BoxArches`, `BoxWallHeight`), margen para entrar y salir (`EnterMargin` 1.5, `ExitMargin` 3), aviso y su fundido, duración de la transición de la cámara (`CameraBlendSeconds` 0.5), ambiente (`Ambience`: tinte, volúmenes, sonidos y tiempo de fundido), altura del salto, ring y estaciones con candado. Mezcla de los guantes: `Config/Boxer.lua → GuardBlendSeconds`. `Config/Training.lua → Layout`: fila y columnas (una por copia) de cada estación.
 
 ### Comandos de prueba para la IA (zonas)
 ```lua
@@ -25,6 +27,16 @@ local debug = game.ServerScriptService.StudioDebug
 debug:Invoke("Goto", nil, "Box")        -- también "Cardio", "Fuerza", "Recepcion" o una estación: "Saco_2", "Banca_3"
 debug:Invoke("Goto", nil, nil, Vector3.new(-85, 4, 40))  -- posición relativa al origen del gym
 ```
+
+### Resultado rápido de la IA — transición suave entre zonas (2026-11-28 19:50)
+- Margen de transición: oscilando en la orilla por fuera (un stud adentro de la pared sin pasar el margen) 8 de 8 veces siguió en «Pasillo»; entró al pasar 1.5 studs; oscilando por dentro (hasta 2 studs afuera) 8 de 8 siguió en «Box»; salió a los 3 studs. Igual en el arco este. Las paredes del box bloquean fuera de los arcos.
+- Dos entradas y dos salidas seguidas: cámara a la fija y de vuelta a la normal en 0.52 s cada vez; el mouse se fijó al centro al terminar la transición (0.52 s), no al entrar; «SubirGuardia» al entrar y «BajarGuardia» al salir cada vez.
+- Caminando de verdad con W a través del arco y con S de regreso: la cámara se movió como mucho 0.55 studs por cuadro, sin giros bruscos.
+- Aviso: transparencia 0.38 a los 0.1 s, 0 a los 0.3 s, 0.94 a los 2.2 s (aparece y se va con fundido).
+- Ambiente: tinte cálido dentro (1, 0.91, 0.80) y blanco otra vez al salir; murmullo del gym y los 6 sonidos de box cargados.
+- Captura del arco: `docs/referencias/fase3-gym/arco-zona-box.jpg`. Sin errores en la consola. Studio en Edit.
+- Nota: Studio estaba en Play con el código anterior (sesión abierta); se detuvo y se volvió a dar Play para cargar el nuevo. Los stats (F28/V26/S8/D2) no se tocaron.
+- No probado por la IA: escuchar el ambiente (solo se comprobó que carga y que cambia el volumen), celular y dos jugadores.
 
 ### Resultado rápido de la IA — zonas y gym grande (2026-11-28)
 - Gym nuevo sin errores al cargar: 308 piezas, 18 estaciones que funcionan (3 de cada una) y 17 lugares con candado. Apareces en la recepción (zona «Recepcion», salto 7.2).

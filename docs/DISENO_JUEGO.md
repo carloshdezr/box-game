@@ -79,6 +79,7 @@ El gym es un **edificio grande generado desde el repo** (unos 260 × 200 studs; 
 - **Zona de gym (fuerza, cardio, pasillos y recepción):** movimiento normal de Roblox, **Espacio = saltar**, cámara normal (girar con clic derecho). Sin golpes, sin esquive y sin bloqueo.
 - **Zona de box:** al entrar se activa el **modo pelea**: combo con clic izquierdo, **Espacio = esquivar**, clic derecho = bloquear y cámara fija detrás. Sale un aviso corto «Zona de box» y el personaje se pone en guardia. Al salir vuelve todo a normal (cámara, salto, pose relajada).
 - El **servidor** sabe en qué zona está cada jugador (atributo `Zona`) y rechaza golpes, esquives y bloqueo fuera de la zona de box. También quita el salto en la zona de box.
+- **Cambio suave** (pedido del dueño, 2026-11-28): la zona de box es un cuarto con paredes altas y se entra solo por **arcos con letrero «ZONA DE BOX»**. Entras al pasar el arco y sales solo al alejarte un poco (zona de transición, para que la orilla no cambie de modo a cada paso). La cámara pasa de normal a fija (y de vuelta) en ~0.5 s y el mouse se fija al centro al terminar; el personaje sube o baja los guantes con una animación corta mezclada; la luz se pone un poco más cálida y sube el sonido de box (golpes al saco, cuerdas) mientras baja el murmullo del gym; el aviso aparece y desaparece con fundido.
 
 ### Los 4 tipos de control (el código se reutiliza)
 Todas las estaciones usan uno de estos cuatro controles. Para una estación nueva solo cambian la animación, los valores y los stats en `Config/Training.lua`.

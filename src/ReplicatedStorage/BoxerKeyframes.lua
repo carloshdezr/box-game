@@ -48,6 +48,11 @@ local rope = with(standing, { LeftKnee = {-6}, RightKnee = {-6}, LeftHip = {3,0,
  LeftShoulder = {10,0,-28}, RightShoulder = {10,0,28}, LeftElbow = {50}, RightElbow = {50} })
 local benchUp = { LeftShoulder = {90,0,-10}, RightShoulder = {90,0,10}, LeftElbow = {0}, RightElbow = {0} }
 local curlUp = { LeftShoulder = {12,0,-12}, RightShoulder = {12,0,12}, LeftElbow = {140}, RightElbow = {140} }
+-- Brazos de la guardia y relajados (para subir/bajar los guantes).
+local upperBody={Waist=true,Neck=true,LeftShoulder=true,RightShoulder=true,LeftElbow=true,RightElbow=true}
+local guardArms={Waist=guard.Waist,Neck=guard.Neck,LeftShoulder=guard.LeftShoulder,RightShoulder=guard.RightShoulder,
+ LeftElbow=guard.LeftElbow,RightElbow=guard.RightElbow}
+local relaxedArms={Waist={0,0,0},Neck={0,0,0},LeftShoulder={2,0,-7},RightShoulder={2,0,7},LeftElbow={14},RightElbow={14}}
 -- {normalized time, overrides, vertical root shift, marker, easing}
 local clips={
  Guardia={loop=true,frames={
@@ -183,6 +188,19 @@ local clips={
   {0.75,{Root={8,-5},Waist={-5,8},LeftHip={5},RightHip={0},LeftKnee={-20},RightKnee={-65},
    LeftShoulder={0,0,-5},RightShoulder={0,0,5}},0.1},{1,{},0},
  }},
+ -- Subir/bajar los guantes al entrar/salir de la zona de box. Solo torso y brazos: las piernas
+ -- siguen caminando o paradas debajo.
+ SubirGuardia={only=upperBody,frames={
+  {0,relaxedArms,0},
+  {0.5,{Waist={-3,4,0},Neck={0,2,0},LeftShoulder={34,-4,-16},RightShoulder={30,4,16},LeftElbow={95},RightElbow={100}},0},
+  {0.78,{Waist={-6,9,0},Neck={0,4,0},LeftShoulder={27,-8,-12},RightShoulder={22,8,12},LeftElbow={112},RightElbow={117}},0},
+  {1,guardArms,0},
+ }},
+ BajarGuardia={only=upperBody,frames={
+  {0,guardArms,0},
+  {0.45,{Waist={-2,3,0},Neck={0,1,0},LeftShoulder={14,-2,-10},RightShoulder={12,2,10},LeftElbow={60},RightElbow={62}},0},
+  {1,relaxedArms,0},
+ }},
  -- Parado (fuera de la zona de box): de pie, relajado, brazos abajo.
  Parado={loop=true,base={
   Root={0,0,0},Waist={0,0,0},Neck={0,0,0},
@@ -195,7 +213,7 @@ local clips={
   LeftHip={18,0,-5},RightHip={18,0,5},LeftKnee={-28},RightKnee={-28},LeftAnkle={10},RightAnkle={10},
  },frames={{0,{},-0.14},{0.45,{Waist={-35},Neck={18},LeftElbow={24},RightElbow={24}},-0.19},{1,{},-0.14}}},
 }
-Sequences.Names={"Guardia","Parado","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end
@@ -219,7 +237,8 @@ function Sequences.Build(name)
    if bone[3]=="Root" then pose.CFrame=CFrame.new(0,frame[3] or 0,0)*pose.CFrame end
    pose.EasingStyle=frame[5]=="Linear" and Enum.PoseEasingStyle.Linear or Enum.PoseEasingStyle.Cubic
    pose.EasingDirection=Enum.PoseEasingDirection.InOut
-   pose.Weight=bone[2] and 1 or 0
+   -- only = solo esas articulaciones (las demás quedan con peso 0 y siguen la pose de abajo).
+   pose.Weight=(bone[2] and (not clip.only or clip.only[bone[3]])) and 1 or 0
    pose.Parent=bone[2] and poses[bone[2]] or keyframe
    poses[bone[1]]=pose
   end

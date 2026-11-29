@@ -16,6 +16,13 @@ function Zone.Find(position)
 	return "Pasillo"
 end
 
+-- ¿Está dentro de la zona por al menos `margin` studs? (margen negativo = un poco afuera también cuenta)
+function Zone.InsideBy(position, name, margin)
+	local p = position - Building.Origin
+	local r = Building.Zones[name]
+	return p.X >= r.MinX + margin and p.X <= r.MaxX - margin and p.Z >= r.MinZ + margin and p.Z <= r.MaxZ - margin
+end
+
 function Zone.InCombat(player)
 	return player:GetAttribute("Zona") == Building.CombatZone
 end
@@ -25,8 +32,16 @@ local function update(player)
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not root or not humanoid then return end
-	local zone = Zone.Find(root.Position)
 	local before = player:GetAttribute("Zona")
+	local zone = Zone.Find(root.Position)
+	-- Zona de transición del box: entras al pasar el arco (un poco adentro) y sales solo al alejarte.
+	local inside = Zone.InsideBy(root.Position, Building.CombatZone,
+		before == Building.CombatZone and -Building.ExitMargin or Building.EnterMargin)
+	if inside then
+		zone = Building.CombatZone
+	elseif zone == Building.CombatZone then
+		zone = "Pasillo" -- en la orilla, todavía sin pasar el arco
+	end
 	local fighting = zone == Building.CombatZone
 	if zone ~= before then
 		player:SetAttribute("Zona", zone)

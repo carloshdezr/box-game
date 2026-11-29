@@ -15,7 +15,9 @@ local camera = workspace.CurrentCamera
 if Input.TouchEnabled and not Input.MouseEnabled then return end
 
 local yaw, pitch, distance = 0, math.rad(Config.StartPitch), Config.Distance
-local freed, active = false, false
+local freed = false
+-- normal = cámara de Roblox; entering/leaving = transición suave; fight = cámara fija detrás.
+local mode, blendStart, blendFrom, rootStartYaw, normalDistance = "normal", 0, CFrame.new(), 0, 12.5
 local gameSettings = UserSettings():GetService("UserGameSettings")
 
 -- Menús que necesitan el cursor: creador de apariencia y paneles de minijuego.
@@ -49,7 +51,7 @@ Input.InputBegan:Connect(function(input, processed)
 	end
 end)
 Input.InputChanged:Connect(function(input, processed)
-	if input.UserInputType == Enum.UserInputType.MouseWheel and not processed and active then
+	if input.UserInputType == Enum.UserInputType.MouseWheel and not processed and mode ~= "normal" then
 		distance = math.clamp(distance - input.Position.Z * Config.ZoomStep, Config.MinDistance, Config.MaxDistance)
 	end
 end)
@@ -60,11 +62,12 @@ local function step()
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- CamaraLibreDebug: solo para capturas de prueba en Studio.
 	local alive = root and humanoid and humanoid.Health > 0 and not player:GetAttribute("CamaraLibreDebug")
-		and player:GetAttribute("Zona") == Gym.CombatZone
-	local locked = alive and not freed and not menuOpen()
+	local wantFight = alive and player:GetAttribute("Zona") == Gym.CombatZone
+	local now = os.clock()
 	if not alive then
-		if active then
-			active = false
+		-- Muerto o captura de prueba: vuelve la cámara normal al instante.
+		if mode ~= "normal" then
+			mode = "normal"
 			camera.CameraType = Enum.CameraType.Custom
 			if humanoid then humanoid.AutoRotate = true end
 			Input.MouseBehavior, Input.MouseIconEnabled = Enum.MouseBehavior.Default, true
@@ -72,40 +75,76 @@ local function step()
 		hint.Enabled = false
 		return
 	end
-	if not active then
-		active = true
+	if wantFight and (mode == "normal" or mode == "leaving") then
+		-- Entrar: de la cámara normal a la fija en CameraBlendSeconds, sin brincos.
 		local look = camera.CFrame.LookVector
-		yaw = math.atan2(-look.X, -look.Z)
+		if mode == "normal" then
+			normalDistance = math.clamp((camera.CFrame.Position - camera.Focus.Position).Magnitude, 6, 30)
+			yaw = math.atan2(-look.X, -look.Z)
+			pitch = math.clamp(math.asin(math.clamp(-look.Y, -1, 1)), math.rad(Config.MinPitch), math.rad(Config.MaxPitch))
+		end
+		local rootLook = root.CFrame.LookVector
+		rootStartYaw = math.atan2(-rootLook.X, -rootLook.Z)
+		mode, blendStart, blendFrom = "entering", now, camera.CFrame
 		camera.CameraType = Enum.CameraType.Scriptable
+	elseif not wantFight and (mode == "fight" or mode == "entering") then
+		-- Salir: de la fija a una cámara normal detrás, luego la cámara de Roblox sigue desde ahí.
+		mode, blendStart, blendFrom = "leaving", now, camera.CFrame
+		humanoid.AutoRotate = true
 	end
+	if mode == "normal" then
+		hint.Enabled = false
+		return
+	end
+	local t = math.clamp((now - blendStart) / Gym.CameraBlendSeconds, 0, 1)
+	local eased = t * t * (3 - 2 * t)
+	if mode == "entering" and t >= 1 then mode = "fight" end
+	-- El mouse se fija al centro solo cuando la cámara ya llegó (sin centrarlo de golpe al entrar).
+	local locked = mode == "fight" and not freed and not menuOpen()
 	Input.MouseBehavior = locked and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
 	Input.MouseIconEnabled = not locked
-	hint.Enabled = true
-	dot.Visible, label.Visible = locked, not locked and freed and not menuOpen()
+	hint.Enabled = mode ~= "leaving"
+	dot.Visible, label.Visible = locked, mode == "fight" and not locked and freed and not menuOpen()
 	if locked then
 		local delta = Input:GetMouseDelta()
 		local sensitivity = math.rad(Config.DegreesPerPixel) * gameSettings.MouseSensitivity
 		yaw -= delta.X * sensitivity
 		pitch = math.clamp(pitch + delta.Y * sensitivity, math.rad(Config.MinPitch), math.rad(Config.MaxPitch))
 	end
-	-- El personaje mira hacia donde apunta la cámara, salvo en la caminadora:
-	-- ahí lo coloca el servidor sobre la cinta y la cámara solo gira alrededor.
-	humanoid.AutoRotate = false
 	local position = root.Position
-	if not player:GetAttribute("Caminadora") and not player:GetAttribute("Aparato") then
-		root.CFrame = CFrame.new(position) * CFrame.Angles(0, yaw, 0)
+	-- El personaje mira hacia donde apunta la cámara (al entrar gira poco a poco), salvo en la
+	-- caminadora o un aparato: ahí lo coloca el servidor.
+	if mode ~= "leaving" then
+		humanoid.AutoRotate = false
+		if not player:GetAttribute("Caminadora") and not player:GetAttribute("Aparato") then
+			local turn = mode == "entering" and rootStartYaw + math.atan2(math.sin(yaw - rootStartYaw), math.cos(yaw - rootStartYaw)) * eased or yaw
+			root.CFrame = CFrame.new(position) * CFrame.Angles(0, turn, 0)
+		end
 	end
-	-- Cámara detrás, un poco arriba, sin atravesar paredes.
-	local focus = position + Vector3.new(0, Config.Height, 0)
-	local rotation = CFrame.Angles(0, yaw, 0) * CFrame.Angles(-pitch, 0, 0)
-	local offset = rotation * Vector3.new(Config.Shoulder, 0, distance)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { character }
-	local hit = workspace:Raycast(focus, offset, params)
-	local length = hit and math.max(0.5, (hit.Position - focus).Magnitude - 0.4) or offset.Magnitude
-	camera.CFrame = CFrame.new(focus + offset.Unit * length) * rotation
-	camera.Focus = CFrame.new(focus)
+	local rotation = CFrame.Angles(0, yaw, 0) * CFrame.Angles(-pitch, 0, 0)
+	local function behind(focus, offset)
+		-- Cámara detrás del foco, sin atravesar paredes.
+		local hit = workspace:Raycast(focus, offset, params)
+		local length = hit and math.max(0.5, (hit.Position - focus).Magnitude - 0.4) or offset.Magnitude
+		return CFrame.new(focus + offset.Unit * length) * rotation, CFrame.new(focus)
+	end
+	local target, focus
+	if mode == "leaving" then
+		-- Destino: como la cámara normal de Roblox (detrás, a la distancia que tenías antes de entrar).
+		target, focus = behind(position + Vector3.new(0, 1.5, 0), rotation * Vector3.new(0, 0, normalDistance))
+	else
+		target, focus = behind(position + Vector3.new(0, Config.Height, 0), rotation * Vector3.new(Config.Shoulder, 0, distance))
+	end
+	camera.CFrame = mode == "fight" and target or blendFrom:Lerp(target, eased)
+	camera.Focus = focus
+	if mode == "leaving" and t >= 1 then
+		mode = "normal"
+		camera.CameraType = Enum.CameraType.Custom
+		hint.Enabled = false
+	end
 end
 
 -- Antes del temblor de impacto (Boxer.client lo aplica en Camera + 1).
