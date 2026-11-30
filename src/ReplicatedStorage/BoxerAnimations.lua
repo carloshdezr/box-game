@@ -54,6 +54,8 @@ function Animations.Bind(character)
    local fade=guardSwap and (Config.GuardBlendSeconds or 0.4) or Config.AnimationFadeSeconds
    -- El KO se mezcla más lento para que se vea caer.
    if nextMode=="KO" then fade=0.45 end
+   -- Entrar y salir del mareo (sin aire) más suave, de vuelta a la guardia.
+   if nextMode=="Mareo" or mode=="Mareo" then fade=Config.DizzyBlendSeconds or 0.3 end
    if tracks[mode] then tracks[mode]:Stop(fade) end
    mode=nextMode
    if tracks[mode] then tracks[mode]:Play(fade,1,1) end

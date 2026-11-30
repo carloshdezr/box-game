@@ -162,6 +162,7 @@ function Combat.Punch(player, kind)
 	character:SetAttribute("GolpeInicio", start)
 	task.delay(start - now + duration * Boxer.ImpactFraction[name], function()
 		if state.punchToken ~= token then return end -- se canceló (finta)
+		if state.current and state.current.token == token then state.current.impacted = true end
 		if characterOf(player) ~= character or not character.Parent then return end
 		for _, handler in ipairs(impactHandlers) do
 			task.spawn(handler, player, character, name, tired)
@@ -177,7 +178,9 @@ function Combat.Feint(player)
 	if not current or current.token ~= state.punchToken then return false end
 	local now = workspace:GetServerTimeNow()
 	local Feint = Config.Feint
-	if now > current.start + current.duration * Boxer.ImpactFraction[current.name] * Feint.LatestFraction + Config.ServerToleranceSeconds then
+	if current.impacted then return false end -- el golpe ya pegó
+	local fraction = Feint.LatestFractionByPunch and Feint.LatestFractionByPunch[current.name] or Feint.LatestFraction
+	if now > current.start + current.duration * Boxer.ImpactFraction[current.name] * fraction + Config.ServerToleranceSeconds then
 		return false -- el golpe ya va
 	end
 	state.punchToken += 1 -- el impacto programado ya no ocurre

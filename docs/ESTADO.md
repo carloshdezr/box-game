@@ -28,7 +28,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-30. Combate al estilo UBG: clic derecho = golpe pesado, F = guardia (y finta durante la preparación), ventana de contragolpe general y «sin aire» al vaciar la energía. Avisos de la pera y del ring en E. Validado en Studio. Falta la prueba con mouse y teclado del dueño (docs/PRUEBA_FASE_4.md) y reconectar el plugin de Rojo en Studio (se sincronizó con tools/mcp_sync.py).
+[claude] · 2026-11-30. Mareo de Mixamo en «¡SIN AIRE!» (en bucle, vuelve a la guardia) y margen extra para fintar el jab y el recto. Validado con el NPC en Studio. Falta la prueba con mouse y teclado del dueño (docs/PRUEBA_FASE_4.md) y reconectar el plugin de Rojo en Studio.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -81,7 +81,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [ ] Bloqueo de boxeo: no hay en Mixamo; sigue el hecho a mano.
 - [x] Combate al estilo UBG (2026-11-30, aprobado por el dueño): golpe pesado (clic derecho), guardia en F, finta (F durante la preparación), ventana de contragolpe general (0.8 s, ×1.6) y sin aire (aturdido 2.5 s). El NPC usa todo. Validación rápida IA hecha.
 - [ ] Prueba con mouse y teclado del dueño de los controles nuevos.
-- [ ] Animación de mareo para «sin aire» («dizzy» o «stunned» de Mixamo); mientras, tambaleo hecho a mano.
+- [x] Animación de mareo para «sin aire» (Dizzy Idle de Mixamo, 2026-11-30).
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -97,7 +97,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir las animaciones del boxeador antes de publicar: cincuenta en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
+- [ ] Subir las animaciones del boxeador antes de publicar: cincuenta y uno en total (lista en SUBIR_ANIMACIONES.md; Fase 7 / publicación).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.

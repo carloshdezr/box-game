@@ -1,4 +1,4 @@
-# Subir las cincuenta animaciones del boxeador
+# Subir las cincuenta y uno animaciones del boxeador
 
 Nota (2026-11-29): Guardia, Jab, Recto, Gancho, Uppercut (de derecha), los cuatro esquives, GolpeLigero, GolpeFuerte y KO ahora se arman con capturas de Mixamo convertidas a R15 (`src/ReplicatedStorage/CapturedAnimations`). Se suben igual que las demás.
 
@@ -8,7 +8,7 @@ Para **placeId 111090309292395**, universeId 10779249165. No hace falta subir na
 
 La fuente está en `src/ReplicatedStorage/BoxerKeyframes.lua`: construye KeyframeSequence reales con jerarquía R15, poses, tiempos, easing y marcadores. `BoxerAnimations.lua` usa Animator/AnimationTrack; ya no escribe Transform de articulaciones en cada frame.
 
-En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:RegisterKeyframeSequence. Esos IDs temporales **solo sirven en Studio**. En juego publicado se necesitan los cincuenta IDs de `Config/Boxer.lua → AnimationIds`; actualmente son 0. No publicar el juego con esos ceros.
+En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:RegisterKeyframeSequence. Esos IDs temporales **solo sirven en Studio**. En juego publicado se necesitan los cincuenta y uno IDs de `Config/Boxer.lua → AnimationIds`; actualmente son 0. No publicar el juego con esos ceros.
 
 | Nombre sugerido | Clave de Config | Duración | Loop | Prioridad | Contenido |
 |---|---|---:|---|---|---|
@@ -58,6 +58,7 @@ En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:Reg
 | Box_Celebrar | Celebrar | 0.80 s | Sí | Movement | Brazos arriba del ganador (Fase 4) |
 | Box_GolpeLigero | GolpeLigero | 0.60 s | No | Action | Reacción a un golpe normal (Mixamo, 2026-11-29) |
 | Box_GolpeFuerte | GolpeFuerte | 1.20 s | No | Action | Reacción al contragolpe tras esquive (Mixamo, 2026-11-29) |
+| Box_Mareo | Mareo | 4.27 s | Sí | Movement | Aturdido «¡SIN AIRE!» (Dizzy Idle de Mixamo, 2026-11-30) |
 | Box_EsquiveIzq | EsquiveIzq | 0.30 s | No | Action2 | «Slip» a la izquierda con guantes en guardia (Fase 3) |
 | Box_EsquiveDer | EsquiveDer | 0.30 s | No | Action2 | «Slip» a la derecha con guantes en guardia (Fase 3) |
 | Box_EsquiveAtras | EsquiveAtras | 0.30 s | No | Action2 | «Pull back»: torso y cabeza atrás (Fase 3) |
@@ -72,7 +73,7 @@ Los golpes incluyen marcadores Anticipacion, Impacto y Guardia. Desde la Fase 3 
 3. Abre el menú **⋯** del editor y carga una de las animaciones guardadas del rig (Guardia, Jab, etc.). Comprueba que aparecen los keyframes. Si el editor no reconoce AnimSaves en tu versión de Studio, detente y pide a la IA adaptar el enlace; no recrees la animación a mano ni subas una vacía.
 4. Reproduce y revisa el movimiento. Conserva Loop y prioridad de la tabla. El dueño debe aprobar el aspecto antes de dar la fase por cerrada.
 5. En **⋯ → Publish to Roblox**, usa el nombre sugerido. En **Creator** elige al propietario de la experiencia; si la experiencia es de un grupo, elige ese grupo. Publica la animación y copia su asset ID.
-6. Repite para las cincuenta y pásame los IDs con sus nombres. La IA los escribe en `Config/Boxer.lua`, sincroniza con Rojo y comprueba la carga. No necesitas editar archivos ni ejecutar comandos.
+6. Repite para las cincuenta y uno y pásame los IDs con sus nombres. La IA los escribe en `Config/Boxer.lua`, sincroniza con Rojo y comprueba la carga. No necesitas editar archivos ni ejecutar comandos.
 7. Retira el rig de exportación de Workspace al terminar. La carpeta de ServerStorage es material de edición generado, no contenido del juego. La IA también puede limpiar/regenerar esos objetos.
 
 Subir una animación no publica el lugar. No cambies el propietario ni permisos del juego para este paso. Las secuencias deben estar disponibles para esta experiencia bajo su propietario/permisos de Roblox.

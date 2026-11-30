@@ -281,11 +281,15 @@ local function inWindup()
 	if not punch or not start or not duration or not Boxer.ImpactFraction[punch] then return false end
 	if character:GetAttribute("FintaInicio") and character:GetAttribute("FintaInicio") >= start then return false end
 	local now = workspace:GetServerTimeNow()
-	return now >= start - 0.05 and now <= start + duration * Boxer.ImpactFraction[punch] * Combat.Feint.LatestFraction
+	local fraction = Combat.Feint.LatestFractionByPunch[punch] or Combat.Feint.LatestFraction
+	return now >= start - 0.05 and now <= start + duration * Boxer.ImpactFraction[punch] * fraction
 end
 local function setBlock(held)
 	-- F durante la preparación de un golpe: finta (se cancela y quedas en guardia).
-	if held and not blockInput and inWindup() then Action:FireServer("Feint") end
+	-- También si el golpe está pedido y el servidor aún no lo confirma (llega justo después del golpe).
+	if held and not blockInput and (inWindup() or (pending.awaiting and workspace:GetServerTimeNow() - pending.awaitingSince < 0.25)) then
+		Action:FireServer("Feint")
+	end
 	blockInput = held
 	syncBlock()
 end
@@ -500,8 +504,8 @@ RunService.PreSimulation:Connect(function(dt)
 				or (character:GetAttribute("KO") and "KO") or (character:GetAttribute("Celebra") and "Celebrar")
 				or beltPose or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
-				-- Sin aire: en modo pelea, tambaleo (hasta tener la animación de mareo); en el gym, manos en las rodillas.
-				or (character:GetAttribute("Agotado") and (fighting and "Tambaleo" or "Cansado"))
+				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
+				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0

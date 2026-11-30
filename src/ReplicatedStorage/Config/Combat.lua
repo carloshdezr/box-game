@@ -50,6 +50,9 @@ return {
 	Feint = {
 		Cost = 3, -- energía (un jab cuesta 4)
 		LatestFraction = 0.7, -- hasta qué parte del camino al impacto se puede cancelar
+		-- Golpes rápidos: margen extra (casi hasta el impacto), para no tener que apretar F a la vez que el clic.
+		LatestFractionByPunch = { Jab = 0.97, Recto = 0.9 },
+		-- La F también cuenta si la pulsas justo antes de que el servidor confirme el golpe (golpe pedido).
 		RecoverSeconds = 0.15, -- tiempo antes de poder volver a golpear
 		BlendSeconds = 0.12, -- regreso visual a la guardia
 		MaxPerWindow = 3, WindowSeconds = 4, -- más fintas en ese tiempo cuestan el doble

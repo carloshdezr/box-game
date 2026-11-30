@@ -1,5 +1,25 @@
 # Bitácora
 
+## 2026-11-30 · [claude] · Mareo de Mixamo para «¡SIN AIRE!» y margen extra para fintar el jab
+- Qué hice:
+  - **Mareo:** copié `mareo_idle.fbx` (Mixamo, Dizzy Idle) a `docs/referencias/mixamo/` y lo convertí igual que las demás.
+    - Es un bucle perfecto de 4.27 s (primer y último cuadro iguales) y se mece poco.
+    - Ahora es la animación del aturdido en modo pelea (`CapturedClips.Mareo`): se repite mientras dura y vuelve a la guardia con una mezcla de 0.3 s (`DizzyBlendSeconds`).
+    - En el gym, sin aire sigue siendo «manos en las rodillas». El tambaleo hecho a mano queda de respaldo.
+  - **Finta del jab y del recto:** pueden cancelarse casi hasta el impacto (`Feint.LatestFractionByPunch`: Jab 0.97, Recto 0.9; antes 0.7).
+    - La F también cuenta si la pulsas cuando el golpe está pedido y el servidor aún no lo confirma.
+    - Para que no se pueda pegar y fintar a la vez, el servidor marca el golpe como «ya pegó» y rechaza fintas después del impacto.
+- Archivos tocados: docs/referencias/mixamo/mareo_idle.fbx, CapturedAnimations/Mareo.lua, BoxerKeyframes, BoxerAnimations, Config/{Boxer,Combat}.lua, Services/CombatService, Boxer.client; docs/{BITACORA,ESTADO,SUBIR_ANIMACIONES,PRUEBA_FASE_4}.md; graphify-out.
+- Cómo probarlo: PRUEBA_FASE_4.md, «Controles nuevos al estilo UBG», pasos 4 y 6. Revisión en Studio:
+  - Jab con F a los 0.03 / 0.08 / 0.12 s: finta aceptada y 0 de daño. A los 0.16 y 0.22 s (después del impacto, a 0.13 s): rechazada y el golpe pega 2.2.
+  - NPC sin aire, visto desde el cliente: Mareo al 100 % durante 2.5 s y luego Guardia.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente:
+  - La cámara de pelea queda detrás de tu personaje y tapa al NPC, así que no hay captura clara del mareo; se comprobó por las animaciones que se reproducen en el cliente.
+  - Fintar el jab sigue siendo rápido: hay unos 0.13 s más la latencia.
+  - Son cincuenta y una animaciones que subir. Stats sin cambios (Semi-pro, F40/V33/S10/D5).
+- Siguiente paso recomendado: Carlos prueba la finta del jab y el sin aire con mouse y teclado.
+
 ## 2026-11-30 · [claude] · Combate al estilo UBG: golpe pesado, guardia en F, finta, contragolpe y sin aire
 - Qué hice (aprobado por el dueño; por partes y probando cada una):
   - **(a)** Guardia con F mantenida (ContextActionService, solo en la zona de box). En la zona de box, los avisos de la pera y del ring pasan a la E.

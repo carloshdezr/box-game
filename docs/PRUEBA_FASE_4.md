@@ -21,14 +21,14 @@ Para subirte a la pera o pelear en el ring ahora se usa la **E**.
    - El siguiente clic izquierdo empieza en jab.
    - Contra el NPC cubriéndose, unos 3 pesados le rompen la guardia.
 4. **Finta:** clic derecho (pesado) y pulsa **F enseguida**, antes de que llegue el golpe. El golpe se corta, quedas cubierto y casi no gastas energía.
-   - Prueba lo mismo con un jab: es muy corto, así que la F tiene que ser casi al mismo tiempo.
+   - Prueba lo mismo con un jab: ahora tienes un poco más de margen (casi hasta que el golpe llega), pero sigue siendo rápido.
    - Si pulsas F tarde, el golpe ya va y pega.
 5. **Ventana de contragolpe:** en el ring, esquiva un golpe del NPC justo antes de que llegue.
    - Tus guantes brillan amarillo un instante.
    - Pega en ese momento: sale «¡CONTRAGOLPE!» y el NPC hace la reacción fuerte.
    - Si tardas más de 0.8 s, se pierde.
 6. **Sin aire:** pega sin parar hasta vaciar la energía.
-   - Sale «¡SIN AIRE!», la pantalla se nubla y te tambaleas 2.5 s sin poder hacer nada.
+   - Sale «¡SIN AIRE!», la pantalla se nubla y te quedas mareado (animación de Mixamo) 2.5 s sin poder hacer nada; luego vuelves a la guardia.
    - El NPC aprovecha para atacarte.
    - Al despertar tienes algo de energía.
 7. **El NPC:** fíjate que a veces lanza el pesado, a veces amaga (empieza un golpe y se cubre) y también se queda sin aire si gasta todo.

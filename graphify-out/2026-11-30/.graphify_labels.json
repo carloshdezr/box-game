@@ -11,7 +11,7 @@
   "9": "Game.lua",
   "10": "Persistence.lua",
   "11": "StudioDebug.lua",
-  "12": "BoxerCombat.lua",
+  "12": "BoxerKeyframes.lua",
   "13": "BoxerRig.lua",
   "14": "Camera.lua",
   "15": "prepare-animation-editor.lua",
@@ -32,7 +32,7 @@
   "30": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_gymservice_lua",
   "31": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua",
   "32": "ApparatusService.lua",
-  "33": "BagService.lua",
+  "33": "BoxerCombat.lua",
   "34": "Prueba manual — Fase 4: combate contra NPC",
   "35": "convertir_r15.py",
   "36": "exportar_huesos.py",
@@ -49,5 +49,6 @@
   "47": "GolpeLigero.lua",
   "48": "Guardia.lua",
   "49": "KO.lua",
-  "50": "UppercutDer.lua"
+  "50": "UppercutDer.lua",
+  "51": "Pesado.lua"
 }
