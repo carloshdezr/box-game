@@ -1,5 +1,20 @@
 # Bitácora
 
+## 2026-11-30 · [claude] · Propuesta: personaje definitivo y sensación de impacto (sin construir nada)
+- Qué hice: leí ESTILO_BOXEADOR, CUERPOS_FASE_2, la referencia y la Fase 7 de ESTADO, y escribí `docs/PROPUESTA_PERSONAJE_E_IMPACTO.md`.
+  - **Parte A:** tres formas de tener un boxeador «Roblox con toque anime» que siga siendo R15 con las mismas articulaciones (reutiliza las 51 animaciones):
+    1. Catálogo mejorado.
+    2. Avatar generado con la IA de Roblox desde Studio: R15 riggeado, se sube a la cuenta de Carlos.
+    3. Modelo a medida encargado a un modelador.
+    - Para cada una: qué hago yo, qué hace Carlos, físico Flaco → Bestia, trabajo y riesgo. Recomiendo la 2 con la 3 de respaldo.
+  - **Parte B:** cinco efectos de impacto, cada uno una línea en `Config/Combat.lua → Impact` y con su riesgo de exagerar: pausa al conectar, temblor según el daño, sonidos ligero/pesado/contragolpe, chispas y destello en el punto de impacto, y empuje del rival.
+    - Encontré que hoy, contra el NPC, quien pega no tiene pausa ni temblor: esos efectos solo existen contra el saco.
+  - **Maqueta:** comparación con capturas que ya existían (referencia, V2 actual, Glenn, atlético) en `docs/referencias/propuesta-personaje/comparacion.jpg`. No generé avatares: eso sube recursos a la cuenta de Carlos y necesita su OK.
+- Archivos tocados: docs/PROPUESTA_PERSONAJE_E_IMPACTO.md, docs/referencias/propuesta-personaje/comparacion.jpg, docs/BITACORA.md, docs/ESTADO.md. Sin cambios de código.
+- Cómo probarlo: leer la propuesta y responder las tres preguntas del final.
+- Qué quedó mal o pendiente: todo espera la aprobación de Carlos. Hay que reconectar el plugin de Rojo en Studio.
+- Siguiente paso recomendado: Carlos elige la forma del personaje y aprueba (o ajusta) los efectos de impacto.
+
 ## 2026-11-30 · [claude] · Movimiento de boxeo: caminar más lento en la zona de box y esquives más cortos
 - Valores antes (medidos en Studio):
   - Caminar: 16 studs/s en todo el gym (con W 1.5 s, 23 studs).

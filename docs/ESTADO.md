@@ -19,6 +19,7 @@ Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba
 Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, monedas y tienda.
 
 ## Pendientes para la Fase 7 (arte), anotados al cerrar la Fase 3
+- Personaje definitivo: propuesta del 2026-11-30 en `docs/PROPUESTA_PERSONAJE_E_IMPACTO.md` (recomendada: avatar R15 generado con la IA de Roblox; respaldo: encargo a un modelador). Espera aprobación.
 - Llanta con mazo: la llanta se ve grande para un personaje bajito; el mazo es una pieza simple que se apoya encima de la llanta en el impacto.
 - Bicicleta: el pedaleo casi no se ve de lejos (piernas cortas del personaje); revisar la pose sentada.
 - Pera: queda a la altura de la frente en personajes bajitos; revisar la altura.
@@ -28,7 +29,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-30. Movimiento de boxeo: en la zona de box se camina a 10 (antes 16) y los esquives son pasos de ~2.9 studs en 0.32 s con frenado suave (antes ~4 studs en 0.18 s), con la animación del mismo largo. El NPC usa lo mismo. Valores en Config/Combat.lua (WalkSpeed, Dodge). Validado con teclas reales en Studio. Falta la prueba del dueño.
+[claude] · 2026-11-30. Propuesta escrita (sin construir nada) para el personaje definitivo y la sensación de impacto: docs/PROPUESTA_PERSONAJE_E_IMPACTO.md. Espera el OK de Carlos (forma del personaje y efectos de impacto). Pendiente también: prueba del dueño de la Fase 4 y reconectar el plugin de Rojo.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
