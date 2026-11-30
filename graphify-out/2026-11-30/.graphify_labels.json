@@ -11,7 +11,7 @@
   "9": "Game.lua",
   "10": "Persistence.lua",
   "11": "StudioDebug.lua",
-  "12": "BoxerKeyframes.lua",
+  "12": "BoxerCombat.lua",
   "13": "BoxerRig.lua",
   "14": "Camera.lua",
   "15": "prepare-animation-editor.lua",
@@ -22,7 +22,7 @@
   "20": "BoxDrillsService.lua",
   "21": "CombatService.lua",
   "22": "Prueba manual — Fase 3: gym jugable (cerrada el 2026-11-28 por el dueño)",
-  "23": "Subir las cincuenta animaciones del boxeador",
+  "23": "Subir las cincuenta y uno animaciones del boxeador",
   "24": "Prueba manual — Fase 2 provisional y KeyframeSequence",
   "25": "Prueba de Fase 1 — cerrada el 2026-11-26",
   "26": "Guía histórica — gym anterior (2026-11-26)",
@@ -32,7 +32,7 @@
   "30": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_gymservice_lua",
   "31": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua",
   "32": "ApparatusService.lua",
-  "33": "BoxerCombat.lua",
+  "33": "BagService.lua",
   "34": "Prueba manual — Fase 4: combate contra NPC",
   "35": "convertir_r15.py",
   "36": "exportar_huesos.py",
@@ -50,5 +50,6 @@
   "48": "Guardia.lua",
   "49": "KO.lua",
   "50": "UppercutDer.lua",
-  "51": "Pesado.lua"
+  "51": "Pesado.lua",
+  "52": "Mareo.lua"
 }

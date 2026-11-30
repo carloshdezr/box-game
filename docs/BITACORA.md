@@ -1,5 +1,33 @@
 # Bitácora
 
+## 2026-11-30 · [claude] · Movimiento de boxeo: caminar más lento en la zona de box y esquives más cortos
+- Valores antes (medidos en Studio):
+  - Caminar: 16 studs/s en todo el gym (con W 1.5 s, 23 studs).
+  - Esquive: 22 studs/s constantes durante 0.18 s (≈ 4 studs, A/D/S/W iguales; W iba hacia adelante). La animación del paso lateral duraba 0.45 s, más del doble que el movimiento: por eso se veía deslizar.
+  - El rival caminaba de su esquina hacia ti ~18 studs en ~1.1 s.
+  - Los golpes no empujan ni mueven físicamente al personaje. Solo la animación adelanta la cadera un momento: jab 0.62, recto 0.34, gancho 0.18, uppercut 0.23 y pesado 0.37 studs, y vuelve a su lugar.
+- Qué hice:
+  - **Caminar** (`Config/Combat.lua → WalkSpeed`): Box 10 (cansado 7) en la zona de box y el ring; Gym 16 (cansado 11) fuera; cubriéndote 6.
+    - ZoneService avisa a CombatService al entrar o salir de la zona para cambiar la velocidad (`Combat.Refresh`).
+    - La animación de caminar se ajusta a la rapidez real (`Config/Boxer.lua → RunCycleSpeed`) para que los pies no patinen.
+  - **Esquives** (`Config/Combat.lua → Dodge`): lateral 2.7 studs en 0.32 s, atrás 2.4 en 0.3 s, agachada 1.2 en 0.3 s.
+    - Arranque rápido y frenado suave: la velocidad baja hasta 0 (`Ease` 2).
+    - La animación de cada esquive dura exactamente lo mismo (Config/Boxer.lua lee esas duraciones).
+    - Función compartida `BoxerCombat.Dodge`, la usan el jugador y el NPC.
+  - **El NPC** usa los mismos valores (siempre está en modo pelea).
+- Archivos tocados: Config/{Combat,Boxer}.lua, BoxerCombat, Services/{CombatService,ZoneService,NpcBrain,FightService}, Boxer.client; docs/{BITACORA,ESTADO,DECISIONES,PRUEBA_FASE_4}.md; graphify-out.
+- Cómo probarlo: en la zona de box camina con W y esquiva con Espacio + A, D, S o W; pelea contra el NPC. Revisión de la IA con teclas reales:
+  - Caminar a 10 en la zona de box.
+  - Esquive a la izquierda 2.93 y a la derecha 2.94 studs, en 0.32 s; atrás 2.61 en 0.30 s.
+  - Animación de caminar a 0.62.
+  - El NPC camina a 10 (16.2 studs en 1.62 s desde su esquina) y esquiva 2.85–2.96 a los lados y 2.59 atrás.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente:
+  - La primera medición desde el servidor salía corta por el retraso de red. Se midió bien desde el cliente, contando desde antes de pulsar.
+  - Con la tecla de dirección el esquive real queda ~0.2 studs más largo que el configurado (la tecla también camina un instante); por eso está configurado en 2.7.
+  - No se probó a mano con mouse. Stats sin cambios.
+- Siguiente paso recomendado: Carlos prueba si 10 de velocidad y ~2.9 studs de esquive se sienten como boxeo.
+
 ## 2026-11-30 · [claude] · Mareo de Mixamo para «¡SIN AIRE!» y margen extra para fintar el jab
 - Qué hice:
   - **Mareo:** copié `mareo_idle.fbx` (Mixamo, Dizzy Idle) a `docs/referencias/mixamo/` y lo convertí igual que las demás.

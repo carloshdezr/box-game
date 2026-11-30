@@ -411,6 +411,9 @@ function Fight.Debug(action, value)
 		return true
 	elseif action == "RivalBloquea" and fight then
 		return combat.Block(fight.npc, value == true)
+	elseif action == "RivalEsquiva" and fight then
+		fight.brain:dodge(value or 1)
+		return true
 	elseif action == "RivalSinAire" and fight then
 		return combat.SetEnergy(fight.npc, 0)
 	elseif action == "RivalFinta" and fight then

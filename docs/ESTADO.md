@@ -28,7 +28,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-30. Mareo de Mixamo en «¡SIN AIRE!» (en bucle, vuelve a la guardia) y margen extra para fintar el jab y el recto. Validado con el NPC en Studio. Falta la prueba con mouse y teclado del dueño (docs/PRUEBA_FASE_4.md) y reconectar el plugin de Rojo en Studio.
+[claude] · 2026-11-30. Movimiento de boxeo: en la zona de box se camina a 10 (antes 16) y los esquives son pasos de ~2.9 studs en 0.32 s con frenado suave (antes ~4 studs en 0.18 s), con la animación del mismo largo. El NPC usa lo mismo. Valores en Config/Combat.lua (WalkSpeed, Dodge). Validado con teclas reales en Studio. Falta la prueba del dueño.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -81,6 +81,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [ ] Bloqueo de boxeo: no hay en Mixamo; sigue el hecho a mano.
 - [x] Combate al estilo UBG (2026-11-30, aprobado por el dueño): golpe pesado (clic derecho), guardia en F, finta (F durante la preparación), ventana de contragolpe general (0.8 s, ×1.6) y sin aire (aturdido 2.5 s). El NPC usa todo. Validación rápida IA hecha.
 - [ ] Prueba con mouse y teclado del dueño de los controles nuevos.
+- [x] Movimiento de boxeo (2026-11-30): caminar 10 en la zona de box, esquives de ~2.9 studs en 0.32 s con frenado suave y animación del mismo largo; NPC igual.
 - [x] Animación de mareo para «sin aire» (Dizzy Idle de Mixamo, 2026-11-30).
 
 ## Avance de Fase 3

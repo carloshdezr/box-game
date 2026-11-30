@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-11-30 · [claude] · Movimiento de boxeo, no de correr
+- **Qué:** en la zona de box y el ring se camina a 10 studs/s (16 fuera). Los esquives son pasos cortos con arranque rápido y frenado suave: lateral ~2.8, atrás ~2.5, agachada 1.2 studs, en 0.3–0.32 s. Cada animación de esquive dura lo mismo que su movimiento y la de caminar sigue la rapidez real. Lo pidió el dueño: los peleadores se movían demasiado rápido.
+- **Dónde:** `Config/Combat.lua` (`WalkSpeed`, `Dodge`) y `Config/Boxer.lua` (`RunCycleSpeed`). El NPC usa los mismos valores con la misma función (`BoxerCombat.Dodge`).
+
 ## 2026-11-30 · [claude] · Combate al estilo UBG / Boxing Beta (aprobado por el dueño)
 - **Qué:**
   - **Golpe pesado con clic derecho:** es el gancho de derecha de Mixamo con una preparación larga. Más daño, rompe la guardia, tiene espera y te deja expuesto.

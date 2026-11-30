@@ -108,9 +108,9 @@
     "semantic_hash": "4c5cb38fbd8995c8d3dc57d709555321"
   },
   "src/ReplicatedStorage/BoxerAnimations.lua": {
-    "mtime": 1796064493.7456186,
-    "seen": 1796064859.3315876,
-    "ast_hash": "ce8989a2a337cdf64f8597c186e6c11b",
+    "mtime": 1796065413.6886988,
+    "seen": 1796065572.1803794,
+    "ast_hash": "1872e4a31c46411dc6dd838a3fd22dfd",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerRig.lua": {
@@ -126,9 +126,9 @@
     "semantic_hash": "919ee892840201d4ae99991646b3bc82"
   },
   "src/ReplicatedStorage/Config/Boxer.lua": {
-    "mtime": 1796064201.6836705,
-    "seen": 1796064859.3316574,
-    "ast_hash": "0379b2e31d0e6b6bc40afbb660340018",
+    "mtime": 1796065413.6876986,
+    "seen": 1796065572.1804216,
+    "ast_hash": "88323ea167353936c1ff400348e1cba3",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Physique.lua": {
@@ -162,15 +162,15 @@
     "semantic_hash": "35c92226a90a7721d0075b825097ed06"
   },
   "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua": {
-    "mtime": 1796064645.41094,
-    "seen": 1796064859.3317578,
-    "ast_hash": "5fce235d448a0a6c1a08474bf018bfe5",
+    "mtime": 1796065413.7088046,
+    "seen": 1796065572.180458,
+    "ast_hash": "5e65f2399a65298284bd7a1064029322",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerKeyframes.lua": {
-    "mtime": 1796064201.6846554,
-    "seen": 1796064859.3316011,
-    "ast_hash": "c464cf75332c892621c96aa591f1fe5a",
+    "mtime": 1796065413.6886988,
+    "seen": 1796065572.180384,
+    "ast_hash": "220d35e10231dae0cf5ee6e3ddb4a5c0",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/BoxerCatalog.lua": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Combat.lua": {
-    "mtime": 1796064645.4099412,
-    "seen": 1796064859.3316662,
-    "ast_hash": "e5277687f3171587c4599c776ed82298",
+    "mtime": 1796065413.6896987,
+    "seen": 1796065572.1804247,
+    "ast_hash": "7f95e426f7ff4223c280460cd65ef81f",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Remotes/BoxerAction.model.json": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/CombatService.lua": {
-    "mtime": 1796064645.4099412,
-    "seen": 1796064859.3317244,
-    "ast_hash": "e7cc2cc1dbc82ecb9aa6850971a75324",
+    "mtime": 1796065413.6896987,
+    "seen": 1796065572.1804461,
+    "ast_hash": "ed507a557819ef2adc17b3ebe68009a2",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "docs/BITACORA.md": {
-    "mtime": 1796064852.817332,
-    "seen": 1796064859.331803,
-    "ast_hash": "ed91d310b993e83cd587c19229b237b6",
+    "mtime": 1796065569.9385617,
+    "seen": 1796065572.1804729,
+    "ast_hash": "96f2122ca453e2c038631a2d535a84e8",
     "semantic_hash": ""
   },
   "docs/CUERPOS_FASE_2.md": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "docs/ESTADO.md": {
-    "mtime": 1796064852.817332,
-    "seen": 1796064859.3318126,
-    "ast_hash": "73fc0b0e4a425dce384d420dd8db42c8",
+    "mtime": 1796065569.9395618,
+    "seen": 1796065572.1804767,
+    "ast_hash": "67b7e499d1bd52f364666b3430476e47",
     "semantic_hash": ""
   },
   "docs/ESTILO_BOXEADOR.md": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "docs/SUBIR_ANIMACIONES.md": {
-    "mtime": 1795940622.3631964,
-    "seen": 1795940624.8144965,
-    "ast_hash": "eb385a6d63fddb5c4ff70778c757c84b",
+    "mtime": 1796065569.9385617,
+    "seen": 1796065572.1804826,
+    "ast_hash": "3b21d8784d837f9b66154db60b13197b",
     "semantic_hash": ""
   },
   "docs/referencias/estilo-final/comparacion.html": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "docs/PRUEBA_FASE_4.md": {
-    "mtime": 1796064852.8087137,
-    "seen": 1796064859.3318245,
-    "ast_hash": "b5f2d0c8545b03348b8951991c3a295d",
+    "mtime": 1796065569.9395618,
+    "seen": 1796065572.180481,
+    "ast_hash": "e12fe9627dfd62339055a6fe5e7ecfd5",
     "semantic_hash": ""
   },
   "docs/referencias/fase4-ring/ko-conteo.jpg": {
@@ -753,6 +753,12 @@
     "mtime": 1796064058.0913892,
     "seen": 1796064859.3317842,
     "ast_hash": "46051ce83060f3442a37470293e0114e",
+    "semantic_hash": ""
+  },
+  "src/ReplicatedStorage/CapturedAnimations/Mareo.lua": {
+    "mtime": 1796065392.5333896,
+    "seen": 1796065572.1804147,
+    "ast_hash": "e3cfb2ac54398df02b9a342cc0fa4e34",
     "semantic_hash": ""
   }
 }

@@ -48,7 +48,11 @@ local function update(player)
 		-- Al salir de la zona de box se suelta la guardia.
 		if before == Building.CombatZone and combat then combat.Block(player, false) end
 	end
-	if character:GetAttribute("ModoPelea") ~= (fighting or nil) then character:SetAttribute("ModoPelea", fighting or nil) end
+	if character:GetAttribute("ModoPelea") ~= (fighting or nil) then
+		character:SetAttribute("ModoPelea", fighting or nil)
+		-- Cambia la velocidad al caminar (más lenta en la zona de box).
+		if combat and combat.Refresh then combat.Refresh(player) end
+	end
 	local jump = fighting and 0 or Building.JumpHeight
 	if humanoid.JumpHeight ~= jump then humanoid.JumpHeight = jump end
 end

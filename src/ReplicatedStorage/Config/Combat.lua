@@ -85,12 +85,25 @@ return {
 
 	-- Esquive (Espacio)
 	DodgeCooldownSeconds = 0.9,
-	DodgeSeconds = 0.18,
-	DodgeSpeed = 22, -- unos 5 studs en total
+	-- Distancia (studs) y duración (s) de cada esquive. La animación dura exactamente lo mismo (Config/Boxer.lua
+	-- la toma de aquí), para que los pies no patinen. Arranque rápido y frenado suave: la velocidad empieza alta
+	-- y baja hasta 0 al final (velocidad = inicial × (1 − t/duración)^Ease). Igual para el jugador y el NPC.
+	Dodge = {
+		Side = { Distance = 2.7, Seconds = 0.32 }, -- A / D: paso lateral (antes ~4 studs en 0.18 s); con la tecla queda en ~2.8
+		Back = { Distance = 2.4, Seconds = 0.3 }, -- S o quieto: hacia atrás (pull back)
+		Duck = { Distance = 1.2, Seconds = 0.3 }, -- W: agachada hacia adelante
+		Ease = 2,
+	},
 	DodgeBlockResumeSeconds = 0.3, -- si mantienes el clic derecho, la guardia vuelve sola al terminar el esquive
 
 	-- Velocidad al caminar según estado
-	WalkSpeed = { Normal = 16, Tired = 11, Blocking = 8, Exhausted = 5 },
+	-- Velocidad al caminar (Roblox usa 16). En la zona de box y el ring se camina como boxeador, no corriendo.
+	-- Vale igual para el NPC (siempre está en modo pelea).
+	WalkSpeed = {
+		Box = 10, BoxTired = 7, -- zona de box y ring (modo pelea)
+		Gym = 16, GymTired = 11, -- resto del gym
+		Blocking = 6, -- cubriéndote (F)
+	},
 
 	-- Alcance contra un objetivo (saco): distancia del centro del personaje a la superficie
 	Reach = 3.4,

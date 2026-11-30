@@ -33,7 +33,10 @@ Para subirte a la pera o pelear en el ring ahora se usa la **E**.
    - Al despertar tienes algo de energía.
 7. **El NPC:** fíjate que a veces lanza el pesado, a veces amaga (empieza un golpe y se cubre) y también se queda sin aire si gasta todo.
 
+8. **Movimiento:** en la zona de box caminas más lento que en el gym (10 contra 16), y los esquives son pasos cortos (unos 2.9 studs a los lados y 2.6 atrás) que frenan suave, sin deslizarse. El NPC se mueve igual.
+
 ### Valores fáciles de ajustar (controles nuevos)
+- Movimiento: `Config/Combat.lua → WalkSpeed` (Box, Gym, cansado, cubriéndote) y `Dodge` (distancia y duración de cada esquive; `Ease` = qué tan suave frena).
 `src/ReplicatedStorage/Config/Combat.lua`:
 - `Heavy`: daño, daño a la guardia, energía, espera y tiempo expuesto. La duración e impacto del pesado están en `Config/Boxer.lua` (`PunchSeconds.Pesado`, `ImpactFraction.Pesado`).
 - `Feint`: costo, hasta dónde se puede cancelar y el límite de fintas.

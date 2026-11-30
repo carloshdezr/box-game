@@ -77,9 +77,12 @@ local function publish(player, state, now)
 		character:SetAttribute("GuardiaRota", staggered or nil)
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
+			-- En la zona de box y el ring (modo pelea) se camina más lento que en el resto del gym.
 			local speeds = Config.WalkSpeed
+			local box = character:GetAttribute("ModoPelea")
 			humanoid.WalkSpeed = staggered and Guard.StaggerWalkSpeed or exhausted and Config.Stun.WalkSpeed
-				or state.blocking and speeds.Blocking or tired and speeds.Tired or speeds.Normal
+				or state.blocking and speeds.Blocking
+				or (box and (tired and speeds.BoxTired or speeds.Box) or (tired and speeds.GymTired or speeds.Gym))
 		end
 	end
 end
@@ -102,6 +105,12 @@ local function spend(player, state, amount, now)
 	state.lastSpend = now
 	if state.energy <= 0 then stun(player, state, now) end
 	publish(player, state, now)
+end
+
+-- Vuelve a aplicar la velocidad y los atributos (por ejemplo, al entrar o salir de la zona de box).
+function Combat.Refresh(player)
+	local state = sessions[player]
+	if state then publish(player, state, workspace:GetServerTimeNow()) end
 end
 
 function Combat.IsTired(player)

@@ -342,14 +342,8 @@ local function requestDodge()
 		end
 	end
 	Action:FireServer("Dodge", name)
-	local push = Instance.new("LinearVelocity")
-	push.Attachment0 = attachment
-	push.ForceLimitMode = Enum.ForceLimitMode.PerAxis
-	push.MaxAxesForce = Vector3.new(1, 0, 1) * 1e5
-	push.VectorVelocity = direction * Combat.DodgeSpeed
-	push.RelativeTo = Enum.ActuatorRelativeTo.World
-	push.Parent = root
-	Debris:AddItem(push, Combat.DodgeSeconds)
+	-- Paso de esquive (distancia y duración en Config/Combat.lua → Dodge; la animación dura lo mismo).
+	Shared.Dodge(root, direction, name)
 	local controller = controllers[player]
 	if controller then controller.anim.dodge(name, 0) end
 	localDodge = now
@@ -513,6 +507,11 @@ RunService.PreSimulation:Connect(function(dt)
 			-- En la caminadora, la animación de correr va al ritmo de la cinta.
 			local modeSpeed = beltPose == "Correr" and math.clamp((character:GetAttribute("CintaVel") or 12) / 12, 0.6, 1.8)
 				or beltPose == "Pedalear" and (character:GetAttribute("PedaleoVel") or 1) or 1
+			-- Caminando: la animación sigue la rapidez real (en la zona de box se camina más lento).
+			if mode == "Correr" and not beltPose then
+				local range = Boxer.RunAnimationRange
+				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / Boxer.RunCycleSpeed, range[1], range[2])
+			end
 			controller.anim.apply(mode, now, punch, now - start, duration, modeSpeed)
 			-- Golpe nuevo: programa el impacto y el silbido.
 			if punch and start ~= controller.lastStart and now - start < (duration or 0) then

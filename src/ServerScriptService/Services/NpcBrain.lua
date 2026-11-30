@@ -5,6 +5,7 @@
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CombatConfig = require(ReplicatedStorage.Config.Combat)
+local Shared = require(ReplicatedStorage.BoxerCombat)
 local Brain = {}
 Brain.__index = Brain
 
@@ -63,15 +64,8 @@ function Brain:dodge(direction)
 	local name, push = "EsquiveAtras", -look
 	if direction < 0 then name, push = "EsquiveIzq", -right elseif direction > 0 then name, push = "EsquiveDer", right end
 	if not self.combat.Dodge(npc, name) then return end
-	-- El mismo empujón que el cliente le da al jugador al esquivar.
-	local velocity = Instance.new("LinearVelocity")
-	velocity.Attachment0 = attachment
-	velocity.ForceLimitMode = Enum.ForceLimitMode.PerAxis
-	velocity.MaxAxesForce = Vector3.new(1, 0, 1) * 1e5
-	velocity.VectorVelocity = push.Unit * CombatConfig.DodgeSpeed
-	velocity.RelativeTo = Enum.ActuatorRelativeTo.World
-	velocity.Parent = root
-	Debris:AddItem(velocity, CombatConfig.DodgeSeconds)
+	-- El mismo paso de esquive que el jugador (Config/Combat.lua → Dodge).
+	Shared.Dodge(root, push, name)
 end
 
 function Brain:Step()

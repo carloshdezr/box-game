@@ -1,6 +1,12 @@
+-- Las duraciones de los esquives salen de Config/Combat.lua (Dodge), así animación y movimiento duran igual.
+local Dodge = require(script.Parent.Combat).Dodge
 return {
 	RespawnSeconds = 3,
 	WalkSpeed = 16,
+	-- La animación de caminar/correr va a velocidad normal a esta rapidez (studs/s) y se ajusta a la real
+	-- (más lenta en la zona de box), para que los pies no patinen.
+	RunCycleSpeed = 16,
+	RunAnimationRange = { 0.5, 1.3 },
 	-- Duración base de cada golpe con Velocidad 1; Config/Combat la acorta según Velocidad.
 	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62, Pesado = 0.85 },
 	-- Momento del impacto dentro del golpe (coincide con el cuadro "Impacto").
@@ -12,7 +18,7 @@ return {
 		DominadasPose = 1.6, Dominada = 1, DominadaFallo = 1.2, AbdominalesPose = 1.6, Abdominal = 1, AbdominalFallo = 1,
 		LlantaPose = 1.6, Mazazo = 1, MazazoFallo = 1.2, PeraPose = 1.2, PeraIzq = 0.26, PeraDer = 0.26,
 		BiciPose = 1.6, Pedalear = 0.8, KO = 1.87, Celebrar = 0.8, Mareo = 4.27,
-		EsquiveIzq = 0.45, EsquiveDer = 0.45, EsquiveAtras = 0.3, EsquiveAbajo = 0.3,
+		EsquiveIzq = Dodge.Side.Seconds, EsquiveDer = Dodge.Side.Seconds, EsquiveAtras = Dodge.Back.Seconds, EsquiveAbajo = Dodge.Duck.Seconds,
 		GolpeLigero = 0.6, GolpeFuerte = 1.2 },
 	-- Animaciones que se reproducen una vez (las demás son poses en bucle).
 	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Pesado = true, Gancho = true, Uppercut = true, Tropiezo = true,
