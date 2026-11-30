@@ -28,7 +28,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-29 03:00. Animaciones de Mixamo completas: guardia, combo con manos alternadas (jab, recto, gancho izq., uppercut der.), esquives en las 4 direcciones, golpe recibido ligero/fuerte y KO que se queda en la lona. Validado contra el NPC en Studio. Falta la prueba manual del dueño (docs/PRUEBA_FASE_4.md).
+[claude] · 2026-11-30. Combate al estilo UBG: clic derecho = golpe pesado, F = guardia (y finta durante la preparación), ventana de contragolpe general y «sin aire» al vaciar la energía. Avisos de la pera y del ring en E. Validado en Studio. Falta la prueba con mouse y teclado del dueño (docs/PRUEBA_FASE_4.md) y reconectar el plugin de Rojo en Studio (se sincronizó con tools/mcp_sync.py).
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -79,6 +79,9 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [x] Animaciones reales (2026-11-29): jab, recto, gancho, uppercut y esquives atrás/agachada salen de Mixamo convertido a R15 (tools/mixamo, CapturedAnimations). Combo nuevo: jab → recto → gancho → uppercut.
 - [x] Guardia, pasos laterales (Espacio + A/D), golpe recibido ligero y fuerte, y KO de Mixamo (2026-11-29). Combo con manos alternadas: jab, recto, gancho izq., uppercut der.
 - [ ] Bloqueo de boxeo: no hay en Mixamo; sigue el hecho a mano.
+- [x] Combate al estilo UBG (2026-11-30, aprobado por el dueño): golpe pesado (clic derecho), guardia en F, finta (F durante la preparación), ventana de contragolpe general (0.8 s, ×1.6) y sin aire (aturdido 2.5 s). El NPC usa todo. Validación rápida IA hecha.
+- [ ] Prueba con mouse y teclado del dueño de los controles nuevos.
+- [ ] Animación de mareo para «sin aire» («dizzy» o «stunned» de Mixamo); mientras, tambaleo hecho a mano.
 
 ## Avance de Fase 3
 ### Parte A: golpes y saco — CERRADA el 2026-11-28 (aprobada por el dueño: golpes, esquive, guardia con ruptura y cámara)
@@ -165,6 +168,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 ## Problemas conocidos
 >>>END
 
+- Rojo (2026-11-30): si Studio se abre sin el plugin de Rojo conectado, se puede sincronizar con `python tools/mcp_sync.py <carpeta>` y ejecutar los `sync_N.lua` en el modelo Edit por MCP (copia exacta de src/). El servidor se arranca con `~/.rokit/tool-storage/rojo-rbx/rojo/7.7.1/rojo.exe serve default.project.json --port 34872` (el `rojo` de rokit falla porque el proyecto no tiene manifiesto).
 - MCP de Roblox Studio para Claude Code: **configurado el 2026-11-28** para esta carpeta (alcance local, guardado en `C:\Users\Carlos\.claude.json`). Servidor `Roblox_Studio`, comando `cmd.exe /c C:\Users\Carlos\AppData\Local\Roblox\mcp.bat`. `claude mcp get Roblox_Studio` da «Connected». Toda sesión nueva de Claude Code abierta en esta carpeta ya trae las herramientas `mcp__Roblox_Studio__*`: no hay que volver a configurarlo. Si falla: Studio debe estar abierto y con el MCP activado en los ajustes del Asistente. Ojo: si se vuelve a añadir desde Git Bash, `/c` se convierte en `C:/`; usar PowerShell o editar el JSON a mano.
 - En este lugar el PlayerModule de Roblox aparece en StarterPlayer y no en PlayerScripts; el código del cliente no depende de él (lee teclas y MoveDirection). No cargar otra copia: duplicaría los controles.
 - Capturas de pantalla por MCP salen negras si la ventana de Studio no está al frente; en ese caso medir poses por números o pedir al dueño que traiga Studio al frente.

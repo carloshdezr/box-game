@@ -1,5 +1,36 @@
 # Bitácora
 
+## 2026-11-30 · [claude] · Combate al estilo UBG: golpe pesado, guardia en F, finta, contragolpe y sin aire
+- Qué hice (aprobado por el dueño; por partes y probando cada una):
+  - **(a)** Guardia con F mantenida (ContextActionService, solo en la zona de box). En la zona de box, los avisos de la pera y del ring pasan a la E.
+  - **(b)** Golpe pesado con clic derecho (`Combat.Punch(jugador, "Heavy")`).
+    - Animación nueva `Pesado`: el gancho de derecha de Mixamo desde el cuadro 0, con preparación larga (impacto al 63 %).
+    - Valores en `Config/Combat.lua → Heavy`; botón PESADO en celular.
+    - El saco pesado da más Fuerza; el NPC lo usa con `HeavyChance`.
+  - **(c)** Ventana de contragolpe general en CombatService (`OpenCounter`, `TakeCounter`; ReceiveHit recibe al atacante): 0.8 s, ×1.6, ×1.5 a la guardia.
+    - Los guantes brillan (atributo `VentanaContra`) y sale «¡CONTRAGOLPE!».
+    - Vale también en el saco doble. Se quitó la versión del ring de FightService y Config/Fight.
+  - **(d)** Finta: F durante la preparación (hasta el 70 % del camino al impacto) cancela el golpe.
+    - `Combat.Feint` anula el impacto con un número de golpe, devuelve su energía y cobra 3 (el doble si se abusa). El combo no avanza.
+    - El cliente corta la animación en 0.12 s. El NPC finta con `FeintChance`.
+  - **(e)** Sin aire: energía en 0 → aturdido 2.5 s (`Config/Combat.lua → Stun`): tambaleo hecho a mano, guardia en 0, ×1.3 de daño recibido, velocidad 2. Al despertar, mínimo 25 % de energía y 4 s inmune.
+    - Aviso «¡SIN AIRE!» y pantalla nublada. El NPC aprovecha cuando estás sin aire.
+  - **Rojo:** esta sesión de Studio se abrió sin el plugin de Rojo conectado y sin el servidor corriendo. Arranqué `rojo serve` (7.7.1), pero el plugin no se puede conectar desde aquí. Creé `tools/mcp_sync.py`, que copia a Studio las fuentes EXACTAS del repo (sin editar código en Studio), y lo usé para todo.
+  - **Lugar:** el lugar de pruebas se reabrió con `BoxeadorAnimacion` dentro; alguien lo guardó con él. No lo guardé yo.
+- Archivos tocados: Config/{Combat,Boxer,Fight,Training}.lua, CapturedAnimations/Pesado.lua, BoxerKeyframes, BoxerAnimations, Services/{CombatService,FightService,NpcBrain,BagService,BoxDrillsService,ApparatusService,StudioDebug}, Boxer.client; nuevo tools/mcp_sync.py; docs/{DISENO_JUEGO,DECISIONES,PRUEBA_FASE_4,ESTADO,BITACORA}.md; graphify-out.
+- Cómo probarlo: PRUEBA_FASE_4.md, «Controles nuevos al estilo UBG». Revisiones en Studio:
+  - Teclado real (F) y mouse real (clic derecho, clic izquierdo).
+  - Pesado, guardia rota, contragolpe, finta y sin aire, medidos contra el NPC con StudioDebug.
+  - Pelea de 25 s con el NPC solo usando todo.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente:
+  - La finta de un jab es muy difícil: su preparación dura ~0.1 s.
+  - No se pudo probar la finta con clic y F a la vez desde aquí, ni ver el brillo de los guantes en pantalla.
+  - Falta la animación de mareo («dizzy» de Mixamo).
+  - El plugin de Rojo debe volver a conectarse en Studio.
+  - Los stats subieron con golpes de prueba al saco y se restauraron a F40/V33.
+- Siguiente paso recomendado: Carlos prueba los controles nuevos con mouse y teclado; conectar Rojo en Studio; bajar la animación de mareo.
+
 ## 2026-11-29 03:00 · [claude] · Guardia, esquives laterales, golpes recibidos y KO de Mixamo; combo con manos alternadas
 - Qué hice:
   - **Archivos:** copié a `docs/referencias/mixamo/` las 8 animaciones nuevas de Mixamo (Adobe): guardia_idle, gancho_atras, uppercut_atras, esquive_izquierda, esquive_derecha (pasos laterales), golpe_recibido_fuerte, golpe_recibido_ligero y noqueado_espalda.

@@ -116,30 +116,65 @@ En todas: te subes con **F**, **Espacio** te baja, cámara normal en tercera per
 
 ## 7. Combate
 
-### Controles (decisión del dueño, 2026-11-28)
-- **Clic izquierdo = golpear, en combo automático.** El jugador no elige el golpe: cada clic sigue la cadena **jab → jab → gancho → uppercut**. Si tarda demasiado entre clics (provisional 0.8 s), el combo se reinicia. El último golpe del combo pega más fuerte pero deja un momento expuesto.
-- **Solo en la zona de box** (cambio del dueño, 2026-11-28; ver sección 6 «Edificio y zonas»). En el resto del gym se camina y se salta normal.
-- **Espacio = esquivar** (paso o agachada rápida hacia la dirección en la que te mueves, o hacia atrás). En la zona de box no hay salto. Esquivar gasta energía y tiene un tiempo de espera corto.
-- **Clic derecho mantenido = cubrirse (guardia)** (confirmado por el dueño, 2026-11-28; reglas cambiadas el mismo día):
-  - Mientras te cubres **no puedes golpear** y la energía **se recupera**, pero más lento que estando quieto sin hacer nada.
-  - Hay una **barra de guardia** aparte. Cada golpe bloqueado la baja (el uppercut mucho más que el jab) y se rellena sola cuando no te cubres.
-  - Un golpe bloqueado hace **un poco de daño (chip)**, para que cubrirse no sea invencible.
-  - Si la barra llega a cero, **la guardia se rompe**: tambaleo con los brazos abiertos (~1.5 s, casi sin poder moverse) y no puedes volver a cubrirte durante ~3 s, con sonido y aviso de «guardia rota».
-  - El servidor controla la barra; todos los valores están en `Config/Combat.lua`.
-- En celular: botón grande de golpe, botón de esquivar y botón de bloquear.
+### Controles (decisión del dueño, 2026-11-28; actualizados el 2026-11-30 al estilo UBG / Boxing Beta)
+Solo en la **zona de box** (ver sección 6 «Edificio y zonas»). En el resto del gym se camina y se salta normal.
 
-### Golpes del combo
-- **Jab:** rápido, poco daño, gasta poca energía.
-- **Gancho:** daño medio, un poco más lento.
-- **Uppercut (cierre):** mucho daño, lento y gasta más energía; si fallas quedas expuesto.
-- **Esquive a tiempo:** si esquivas justo antes de recibir el golpe, no te pega y tu siguiente golpe hace daño extra (contraataque). Aquí está la habilidad.
+| Acción | PC | Celular |
+|---|---|---|
+| Combo | Clic izquierdo | GOLPE |
+| Golpe pesado | Clic derecho | PESADO |
+| Guardia | **F** mantenida | BLOQUEO mantenido |
+| Finta | **F** durante la preparación de un golpe | BLOQUEO durante la preparación |
+| Esquivar | Espacio + dirección (A izquierda, D derecha, S atrás, W agachada) | ESQUIVA |
+
+En la zona de box, los avisos de la pera y del ring usan la tecla **E**: la F queda solo para la guardia. Fuera de la zona de box, la F sigue siendo la de subirse a los aparatos.
+
+- **Clic izquierdo = combo automático:** jab (izquierda) → recto (derecha) → gancho (izquierda) → uppercut (derecha), con animaciones de Mixamo. Si tardas más de 0.8 s entre clics, vuelve al jab. El uppercut deja un momento expuesto.
+- **Clic derecho = golpe pesado:** fuera del combo; es el gancho de derecha con una preparación larga que se ve venir.
+  - Más daño (13 contra 5 del jab) y rompe mucho más la guardia: le quita 45 de 100.
+  - Gasta 14 de energía y tiene 1.1 s de espera.
+  - Te deja expuesto 0.35 s (sin golpear ni esquivar).
+  - El siguiente clic izquierdo empieza en jab.
+- **F mantenida = guardia:** igual que antes, solo cambió de tecla.
+  - Mientras te cubres **no puedes golpear** y la energía se recupera más lento.
+  - Barra de guardia que baja con cada golpe bloqueado; un golpe bloqueado hace un poco de daño (chip).
+  - En cero la guardia se rompe: tambaleo ~1.5 s y sin poder cubrirte ~3 s.
+  - Si esquivas manteniendo la F, al terminar el esquive vuelves solo a la guardia.
+- **Finta = pulsar F mientras un golpe se prepara:**
+  - Solo hasta el 70 % del camino al impacto.
+  - El golpe se cancela (no pega ni gasta su energía), quedas en guardia y gastas 3 de energía.
+  - Más de 3 fintas en 4 s cuestan el doble.
+  - El combo no avanza.
+  - Sirve para engañar al rival: el NPC reacciona al ver empezar tu golpe.
+- **Espacio = esquivar** en la dirección en la que te mueves (A/D son pasos laterales de boxeo). Gasta energía y tiene una espera corta. En la zona de box no hay salto.
+- **Ventana de contragolpe:** si esquivas un golpe que te iba a pegar, durante **0.8 s** tus guantes brillan. Tu primer golpe que conecte en ese tiempo:
+  - Hace ×1.6 de daño (×1.5 a la guardia si se cubre).
+  - Saca «¡CONTRAGOLPE!» y el rival hace la reacción fuerte.
+  - Vale en el ring, en el saco doble y en el futuro PvP.
+- **Sin aire (ruptura de stamina):** si la energía llega a 0 quedas **aturdido 2.5 s**:
+  - Tambaleo y casi sin moverte.
+  - Sin golpear, esquivar ni cubrirte.
+  - Tu guardia se vacía y recibes ×1.3 de daño.
+  - Sale «¡SIN AIRE!» y tu pantalla se nubla.
+  - Al despertar tienes al menos 25 % de energía y durante 4 s no te puede volver a pasar.
+  - El NPC lo aprovecha y también se queda sin aire.
+  - Mientras no haya animación de mareo se usa el tambaleo hecho a mano.
+- El servidor controla todo; los valores están en `Config/Combat.lua` (`Heavy`, `Feint`, `Counter`, `Stun`, `Guard`).
+
+### Golpes
+- **Jab** (izquierda): rápido, poco daño, gasta poca energía.
+- **Recto** (derecha): un poco más de daño, gira la cadera.
+- **Gancho** (izquierda): daño medio, un poco más lento.
+- **Uppercut** (derecha, cierre del combo): mucho daño, lento y gasta más energía; si fallas quedas expuesto.
+- **Pesado** (clic derecho): el más lento y el que más rompe la guardia; se puede fintar.
+- **Esquive a tiempo:** no te pega y abre la ventana de contragolpe. Aquí está la habilidad.
 
 ### Que los golpes se sientan bien
 Además de la animación, cada golpe que conecta lleva: sonido de impacto, pequeño temblor de cámara, pausa de impacto muy corta (unas centésimas), partículas o destello, y reacción del objetivo (el saco se balancea, el rival se echa atrás). Esto es lo que más hace que un golpe se sienta potente.
 
 ### Barras durante la pelea
 - **Vida:** si llega a cero, KO.
-- **Stamina:** cada golpe gasta. Con la stamina vacía pegas más lento y más débil. Se recupera si no atacas (también, más lento, mientras te cubres).
+- **Stamina:** cada golpe gasta. Con poca pegas más lento y más débil; en cero quedas sin aire (aturdido). Se recupera si no atacas (también, más lento, mientras te cubres).
 - **Guardia:** baja con cada golpe bloqueado; en cero se rompe (ver controles).
 
 ### Rondas
@@ -155,7 +190,7 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 - **Ring:** en la zona de box (`Config/Gym.lua → Ring`). Se sube por los escalones de la esquina roja y ahí se elige «Pelear contra NPC».
 - **Rival:** el NPC usa el mismo combate que el jugador (combo, esquive, guardia con ruptura, energía) y sus stats salen de un nivel en `Config/Fight.lua`.
 - **Pelea:** 3 rounds de 60 s con campana y descanso en las esquinas. Gana el KO (vida a 0, caída y conteo) o la decisión por daño hecho. Después regresas a tu esquina con la vida llena. Valores en `Config/Fight.lua`.
-- **Daño:** según Fuerza; recibes menos con Defensa. Esquive a tiempo = contraataque ×1.6.
+- **Daño:** según Fuerza; recibes menos con Defensa. Esquive a tiempo = ventana de contragolpe (×1.6, ver controles).
 
 ## 8. Rangos
 

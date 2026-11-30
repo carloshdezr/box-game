@@ -115,6 +115,10 @@ function Brain:Step()
 
 	if now < self.nextThink then return end
 	self.nextThink = now + ai.ThinkSeconds
+	-- Si el rival está sin aire (aturdido), aprovecha: ataca ya.
+	if foeCharacter:GetAttribute("Agotado") then
+		self.nextAttack, self.openingUntil, self.blockUntil = math.min(self.nextAttack, now), 0, 0
+	end
 	local energy, maximum = npc:GetAttribute("Energia") or 0, npc:GetAttribute("EnergiaMax") or 100
 	local fraction = energy / math.max(maximum, 1)
 	if fraction < ai.LowEnergy then self.retreating = true elseif fraction > ai.RecoverEnergy then self.retreating = false end
@@ -142,6 +146,12 @@ function Brain:Step()
 	-- Ataque: combos de 1 a N golpes cuando está a distancia y no se está cubriendo.
 	if self.blocking or self.retreating or now < self.openingUntil then return end
 	if self.combo == 0 and now >= self.nextAttack and distance <= reach then
+		-- A veces, en vez del combo, el golpe pesado (mismo botón que el jugador: clic derecho).
+		if math.random() < (ai.HeavyChance or 0) and self.combat.Punch(npc, "Heavy") then
+			self.nextAttack = now + between(ai.AttackPause) + 0.6
+			if math.random() < ai.OpeningChance then self.openingUntil = now + ai.OpeningSeconds end
+			return
+		end
 		self.combo = math.random(ai.ComboMin, ai.ComboMax)
 	end
 	if self.combo > 0 then
@@ -149,6 +159,16 @@ function Brain:Step()
 			self.combo = 0
 		elseif self.combat.Punch(npc) then
 			self.combo -= 1
+			-- A veces amaga: cancela el golpe a medias (el mismo botón que el jugador: guardia durante la preparación).
+			if math.random() < (ai.FeintChance or 0) then
+				task.delay(0.06, function()
+					if self.active and self.combat.Feint(npc) then
+						self.combo = 0
+						self.blockUntil = workspace:GetServerTimeNow() + 0.4
+						self.nextAttack = workspace:GetServerTimeNow() + 0.35
+					end
+				end)
+			end
 			if self.combo == 0 then
 				self.nextAttack = now + between(ai.AttackPause)
 				if math.random() < ai.OpeningChance then self.openingUntil = now + ai.OpeningSeconds end

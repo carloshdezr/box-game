@@ -14,13 +14,13 @@ return {
 	-- La Velocidad ya acelera los golpes y la Stamina sube la energía (el mismo sistema del gym).
 	FuerzaDivisor = 100, -- Fuerza 50 -> +50 % de daño
 	DefensaDivisor = 150, -- Defensa 75 -> recibes 2/3 del daño
-	-- Esquive a tiempo: el siguiente golpe que conecte en este tiempo hace daño extra (contraataque).
-	CounterSeconds = 1.2,
-	CounterMultiplier = 1.6,
+	-- La ventana de contragolpe (esquive a tiempo → golpe más fuerte) está en Config/Combat.lua → Counter.
 	-- Alcance en el ring: alcance de golpe (Config/Combat.Reach) + el ancho del rival + margen de red.
 	BodyRadius = 1.1,
 	ReachTolerance = 0.9,
 	FacingDot = 0.3,
+
+	PromptKey = Enum.KeyCode.E, -- «Pelear contra NPC» (la F es la guardia en la zona de box)
 
 	-- NPC del ring. Level = qué rival sale al pulsar «Pelear contra NPC».
 	Level = 1,
@@ -43,6 +43,8 @@ return {
 				RecoverEnergy = 0.6, -- …hasta recuperar esto
 				Distance = 3.2, -- distancia a la que le gusta pelear
 				CircleChance = 0.35, -- a veces se mueve de lado alrededor de ti
+				HeavyChance = 0.2, -- al atacar, a veces lanza el golpe pesado en vez del combo
+				FeintChance = 0.1, -- a veces amaga un golpe (finta) y se cubre
 			},
 		},
 		{
@@ -52,7 +54,7 @@ return {
 			AI = {
 				ThinkSeconds = 0.1, ReactionMin = 0.1, ReactionMax = 0.4, BlockChance = 0.35, DodgeChance = 0.2,
 				BlockHold = { 0.5, 1 }, ComboMin = 2, ComboMax = 4, AttackPause = { 0.5, 1.4 }, OpeningChance = 0.18,
-				OpeningSeconds = 0.7, LowEnergy = 0.25, RecoverEnergy = 0.55, Distance = 3, CircleChance = 0.3,
+				OpeningSeconds = 0.7, LowEnergy = 0.25, RecoverEnergy = 0.55, Distance = 3, CircleChance = 0.3, HeavyChance = 0.3, FeintChance = 0.2,
 			},
 		},
 	},

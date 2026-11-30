@@ -378,7 +378,7 @@ function Apparatus.Start(dataService, combatService, stations)
 			machines[id] = machine
 			updateSign(machine)
 			station.Prompt.ActionText = "Usar"
-			station.Prompt.KeyboardKeyCode = Config.PromptKey
+			station.Prompt.KeyboardKeyCode = station.Model:GetAttribute("Zone") == "Box" and Config.BoxPromptKey or Config.PromptKey
 			station.Prompt.Triggered:Connect(function(player) Apparatus.Begin(player, id) end)
 		end
 	end

@@ -108,7 +108,7 @@ function Fight.BuildRing()
 	entry.Transparency, entry.CanCollide = 1, false
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "Pelear", "Pelear contra NPC", "Ring"
-	prompt.KeyboardKeyCode, prompt.HoldDuration, prompt.MaxActivationDistance = Enum.KeyCode.F, 0.3, 8
+	prompt.KeyboardKeyCode, prompt.HoldDuration, prompt.MaxActivationDistance = Config.PromptKey, 0.3, 8
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = entry
 	ring.prompt = prompt
@@ -224,7 +224,7 @@ local function cleanup()
 	local player = current.player
 	local character = player.Character
 	if character and character == current.character and character.Parent then
-		for _, name in ipairs({ "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque" }) do
+		for _, name in ipairs({ "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra" }) do
 			character:SetAttribute(name, nil)
 		end
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -274,19 +274,9 @@ local function onImpact(attacker, character, punch)
 	if offset.Magnitude > 0.1 and look.Magnitude > 0.01 and offset.Unit:Dot(look.Unit) < Config.FacingDot then return end
 	local now = workspace:GetServerTimeNow()
 	local damage = cleanDamage(attacker, defender, punch)
-	local counter = now <= (fight.counterUntil[attacker] or 0)
-	if counter then damage *= Config.CounterMultiplier end
-	local result, dealt = combat.ReceiveHit(defender, punch, damage, counter)
-	if not result then return end
-	if result == "Esquivado" then
-		-- Esquive a tiempo: el que esquivó tiene un contraataque con daño extra.
-		fight.counterUntil[defender] = now + Config.CounterSeconds
-		return
-	end
-	if counter and result == "Limpio" then
-		fight.counterUntil[attacker] = nil
-		character:SetAttribute("Contraataque", now)
-	end
+	-- El contragolpe (esquive a tiempo → golpe más fuerte) lo decide CombatService (Config/Combat → Counter).
+	local result, dealt = combat.ReceiveHit(defender, punch, damage, attacker)
+	if not result or result == "Esquivado" then return end
 	if dealt and dealt > 0 then
 		fight.damage[attacker] += dealt
 		local left = math.max(0, vida(defender) - dealt)
@@ -329,8 +319,7 @@ function Fight.Begin(player)
 	end
 	ring.prompt.Enabled = false
 	local npc, definition = makeNpc(Config.Level)
-	fight = { player = player, character = character, npc = npc, round = 0, damage = { [player] = 0, [npc] = 0 },
-		counterUntil = {} }
+	fight = { player = player, character = character, npc = npc, round = 0, damage = { [player] = 0, [npc] = 0 } }
 	npc.Parent = ring.fighters
 	npc.HumanoidRootPart:SetNetworkOwner(nil)
 	fight.brain = Brain.new(npc, player, combat, definition.AI, ring)
@@ -420,6 +409,14 @@ function Fight.Debug(action, value)
 	elseif action == "IA" and fight then
 		fight.brain.disabled = value == false
 		return true
+	elseif action == "RivalBloquea" and fight then
+		return combat.Block(fight.npc, value == true)
+	elseif action == "RivalSinAire" and fight then
+		return combat.SetEnergy(fight.npc, 0)
+	elseif action == "RivalFinta" and fight then
+		return combat.Feint(fight.npc)
+	elseif action == "RivalPesado" and fight then
+		return combat.Punch(fight.npc, "Heavy")
 	elseif action == "RivalGolpe" and fight then
 		return combat.Punch(fight.npc)
 	elseif action == "Rival" then

@@ -35,6 +35,7 @@ return {
 		Rewards = {
 			Jab = { Fuerza = 0.1, Velocidad = 0.15 },
 			Recto = { Fuerza = 0.13, Velocidad = 0.12 },
+			Pesado = { Fuerza = 0.3, Velocidad = 0.05 },
 			Gancho = { Fuerza = 0.15, Velocidad = 0.1 },
 			Uppercut = { Fuerza = 0.3, Velocidad = 0.1 },
 		},
@@ -113,6 +114,7 @@ return {
 	-- aparato que desaparecen mientras las tienes en las manos.
 	Apparatus = {
 		PromptKey = Enum.KeyCode.F,
+		BoxPromptKey = Enum.KeyCode.E, -- en la zona de box la F es la guardia: ahí se sube con E (la pera)
 		MaxPerMinute = 10, -- máximo por stat por minuto, sumando todos estos aparatos
 		TiredRewardMultiplier = 0.35,
 		NoticeSeconds = 6,

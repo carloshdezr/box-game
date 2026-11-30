@@ -37,7 +37,9 @@ function StudioDebug.Start(playerData, combat, treadmill, apparatus, fight)
 		elseif action == "ChooseAppearance" then
 			return playerData.SetAppearance(player, value)
 		elseif action == "Punch" and combat then
-			return combat.Punch(player)
+			return combat.Punch(player, name) -- name = "Heavy" para el golpe pesado
+		elseif action == "Feint" and combat then
+			return combat.Feint(player)
 		elseif action == "Dodge" and combat then
 			return combat.Dodge(player, name)
 		elseif action == "Block" and combat then

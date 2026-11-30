@@ -1,5 +1,17 @@
 -- Balance de golpes, esquive, bloqueo y energía (Fase 3). Valores provisionales.
+-- Golpe pesado (clic derecho): fuera del combo, preparación larga, más daño y rompe más la guardia.
+-- La animación es el gancho de derecha de Mixamo (gancho_atras); su duración e impacto están en Config/Boxer.lua.
+local heavy = {
+	Name = "Pesado",
+	Damage = 13, -- jab 5, uppercut 14 (antes de Fuerza/Defensa y del DamageScale del ring)
+	GuardDamage = 45, -- con guardia 100: 2 o 3 pesados la rompen (el uppercut quita 35)
+	Cost = 14, -- energía
+	CooldownSeconds = 1.1, -- entre un pesado y el siguiente
+	ExposedSeconds = 0.35, -- tras el pesado no puedes golpear ni esquivar
+	ResetsCombo = true, -- el siguiente clic izquierdo empieza en jab
+}
 return {
+	Heavy = heavy,
 	-- Clic izquierdo: el jugador no elige el golpe, sigue esta cadena.
 	Combo = { "Jab", "Recto", "Gancho", "Uppercut" }, -- izq., der., izq., der. (Mixamo, 2026-11-29)
 	ComboResetSeconds = 0.8, -- si pasa más tiempo entre golpes, vuelve al jab
@@ -20,16 +32,33 @@ return {
 	TiredFraction = 0.2, -- por debajo de esto estás cansado
 	TiredPunchSlowdown = 1.4, -- cansado, los golpes tardan 40 % más
 	TiredRewardMultiplier = 0.35,
-	ExhaustedSeconds = 2, -- energía en cero: manos en las rodillas
-	ExhaustedRecoverFraction = 0.3,
-	PunchCost = { Jab = 4, Recto = 5, Gancho = 6, Uppercut = 10 },
+	-- Ruptura de stamina: con la energía en 0 quedas aturdido (tambaleo), sin golpear, esquivar ni cubrirte,
+	-- recibes más daño y tu guardia se vacía. Al salir tienes un poco de energía.
+	Stun = {
+		Seconds = 2.5,
+		WalkSpeed = 2,
+		DamageTakenMultiplier = 1.3, -- golpes recibidos aturdido
+		BreaksGuard = true, -- la barra de guardia queda en 0
+		RecoverEnergyFraction = 0.25, -- energía con la que despiertas
+		ImmuneSeconds = 4, -- no puede volver a aturdirte enseguida (después de despertar)
+	},
+	PunchCost = { Jab = 4, Recto = 5, Gancho = 6, Uppercut = 10, Pesado = heavy.Cost },
 	DodgeCost = 12,
 	TickSeconds = 0.1,
 
-	-- Guardia (clic derecho mantenido). La controla el servidor.
+	-- Finta: pulsar la guardia (F) mientras un golpe se prepara lo cancela (no pega ni gasta su energía).
+	Feint = {
+		Cost = 3, -- energía (un jab cuesta 4)
+		LatestFraction = 0.7, -- hasta qué parte del camino al impacto se puede cancelar
+		RecoverSeconds = 0.15, -- tiempo antes de poder volver a golpear
+		BlendSeconds = 0.12, -- regreso visual a la guardia
+		MaxPerWindow = 3, WindowSeconds = 4, -- más fintas en ese tiempo cuestan el doble
+	},
+	-- Guardia (tecla F mantenida; en celular, BLOQUEO). La controla el servidor.
+	BlockKey = Enum.KeyCode.F,
 	Guard = {
 		Max = 100,
-		Damage = { Jab = 12, Recto = 16, Gancho = 20, Uppercut = 35 }, -- cuánto baja la barra cada golpe bloqueado
+		Damage = { Jab = 12, Recto = 16, Gancho = 20, Uppercut = 35, Pesado = heavy.GuardDamage }, -- cuánto baja la barra cada golpe bloqueado
 		RegenPerSecond = 25, -- se rellena sola cuando no te cubres
 		RegenDelaySeconds = 1, -- espera tras el último golpe bloqueado
 		EnergyRegenMultiplier = 0.4, -- cubrirse recupera energía al 40 % de lo que recupera estar quieto
@@ -39,9 +68,17 @@ return {
 		StaggerWalkSpeed = 3,
 	},
 	-- Daño de cada golpe limpio (vida 100). Lo usarán el ring (Fase 4) y el chip de la guardia.
-	PunchDamage = { Jab = 5, Recto = 6.5, Gancho = 8, Uppercut = 14 },
+	PunchDamage = { Jab = 5, Recto = 6.5, Gancho = 8, Uppercut = 14, Pesado = heavy.Damage },
 	MinGymHealth = 1, -- fuera del ring nadie queda KO
 	DodgeWindowSeconds = 0.3, -- tras esquivar, los golpes no te tocan
+	-- Ventana de contragolpe: tras un esquive a tiempo (te iban a pegar y no te tocó), tu primer golpe que
+	-- conecte en este tiempo pega más fuerte. Vale en el ring, contra el saco doble y en el futuro PvP.
+	Counter = {
+		WindowSeconds = 0.8,
+		DamageMultiplier = 1.6,
+		GuardDamageMultiplier = 1.5, -- contra guardia también rompe más
+		GloveGlowColor = Color3.fromRGB(255, 200, 90), -- tus guantes brillan mientras está abierta
+	},
 
 	-- Esquive (Espacio)
 	DodgeCooldownSeconds = 0.9,
@@ -60,6 +97,7 @@ return {
 	-- Sensación del impacto (solo visual, cliente)
 	Feel = {
 		Jab = { Shake = 0.5, Hitstop = 0.045, Impulse = 7, Particles = 8, Flash = 1.6, Pitch = 1.1 },
+		Pesado = { Shake = 1.9, Hitstop = 0.11, Impulse = 16, Particles = 24, Flash = 3.3, Pitch = 0.75 },
 		Recto = { Shake = 0.7, Hitstop = 0.05, Impulse = 9, Particles = 10, Flash = 1.9, Pitch = 1.0 },
 		Gancho = { Shake = 0.9, Hitstop = 0.06, Impulse = 10, Particles = 12, Flash = 2.1, Pitch = 0.95 },
 		Uppercut = { Shake = 1.5, Hitstop = 0.09, Impulse = 13, Particles = 18, Flash = 2.8, Pitch = 0.85 },

@@ -1,5 +1,5 @@
--- Controles de boxeo (Fase 3): solo en la zona de box (modo pelea) clic izquierdo = combo,
--- clic derecho mantenido = bloquear y Espacio = esquivar, sin salto. En el resto del gym se camina
+-- Controles de boxeo: solo en la zona de box (modo pelea) clic izquierdo = combo, clic derecho = golpe
+-- pesado, F mantenida = guardia (F durante la preparación de un golpe = finta) y Espacio = esquivar, sin salto. En el resto del gym se camina
 -- y se salta como en Roblox normal. El servidor aprueba cada acción; aquí solo se pide y se muestra.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -105,7 +105,7 @@ local function impact(controller, name, now)
 	local serverNow = workspace:GetServerTimeNow()
 	if away and away > serverNow and serverNow - (target:GetAttribute("GolpeInicio") or 0) > 0.15 then return end
 	playAt("Hit", point, feel.Pitch)
-	if name == "Uppercut" or name == "Gancho" then playAt("Heavy", point, feel.Pitch) end
+	if name == "Uppercut" or name == "Gancho" or name == Combat.Heavy.Name then playAt("Heavy", point, feel.Pitch) end
 	burst(point, root.Position - point, feel)
 	if controller.isLocal then
 		shake.strength, shake.ends = feel.Shake, os.clock() + Combat.Feel.ShakeSeconds
@@ -239,6 +239,15 @@ local function sendPunch()
 	pending.awaiting, pending.awaitingSince, pending.queued = true, workspace:GetServerTimeNow(), false
 	Punch:FireServer("Primary")
 end
+-- Golpe pesado (clic derecho): solo si no hay otro golpe en curso ni en espera, y respetando su espera.
+local nextHeavy = 0
+local function requestHeavy()
+	if not canAct() or blockHeld or pending.awaiting then return end
+	local now = workspace:GetServerTimeNow()
+	if now < pending.next - Combat.ServerToleranceSeconds or now < nextHeavy then return end
+	pending.awaiting, pending.awaitingSince, pending.queued = true, now, false
+	Punch:FireServer("Heavy")
+end
 local function requestPunch()
 	if not canAct() or blockHeld then return end
 	local now = workspace:GetServerTimeNow()
@@ -264,7 +273,19 @@ local function syncBlock()
 	blockHeld = held
 	Action:FireServer("Block", held)
 end
+-- ¿Mi golpe todavía se está preparando? (entonces F = finta)
+local function inWindup()
+	local character = player.Character
+	local punch = character and character:GetAttribute("Golpe")
+	local start, duration = character and character:GetAttribute("GolpeInicio"), character and character:GetAttribute("GolpeDuracion")
+	if not punch or not start or not duration or not Boxer.ImpactFraction[punch] then return false end
+	if character:GetAttribute("FintaInicio") and character:GetAttribute("FintaInicio") >= start then return false end
+	local now = workspace:GetServerTimeNow()
+	return now >= start - 0.05 and now <= start + duration * Boxer.ImpactFraction[punch] * Combat.Feint.LatestFraction
+end
 local function setBlock(held)
+	-- F durante la preparación de un golpe: finta (se cancela y quedas en guardia).
+	if held and not blockInput and inWindup() then Action:FireServer("Feint") end
 	blockInput = held
 	syncBlock()
 end
@@ -333,12 +354,21 @@ end
 Input.InputBegan:Connect(function(input, processed)
 	if processed or Input:GetFocusedTextBox() then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then requestPunch() end
-	if input.UserInputType == Enum.UserInputType.MouseButton2 then setBlock(true) end
-end)
-Input.InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton2 then setBlock(false) end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then requestHeavy() end
 end)
 Input.WindowFocusReleased:Connect(function() setBlock(false) end)
+-- Guardia: F mantenida, solo en la zona de box (fuera de ella la F queda para los aparatos).
+ContextActionService:BindActionAtPriority("BoxerGuard", function(_, state)
+	if state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+		if blockInput then setBlock(false) end
+		return blockInput and Enum.ContextActionResult.Sink or Enum.ContextActionResult.Pass
+	end
+	if minigameOpen() or not inBox() or player:GetAttribute("Aparato") or player:GetAttribute("Caminadora") then
+		return Enum.ContextActionResult.Pass
+	end
+	if state == Enum.UserInputState.Begin then setBlock(true) end
+	return Enum.ContextActionResult.Sink
+end, false, Enum.ContextActionPriority.Default.Value + 50, Combat.BlockKey, Enum.KeyCode.ButtonL2)
 -- En la zona de box Espacio no salta: esquiva. Prioridad sobre el salto, debajo de los minijuegos.
 -- Fuera de la zona de box se deja pasar y Espacio salta normal.
 ContextActionService:BindActionAtPriority("BoxerDodge", function(_, state)
@@ -359,7 +389,7 @@ local hint = Instance.new("TextLabel")
 hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(560, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
 hint.BackgroundColor3, hint.TextColor3, hint.Font, hint.TextSize = Theme.Background, Theme.Text, Theme.Font, 14
 hint.BackgroundTransparency = 0.25
-hint.Text, hint.Parent = "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor", gui
+hint.Text, hint.Parent = "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor", gui
 hint.Visible = not Input.TouchEnabled
 corner(hint)
 
@@ -432,6 +462,8 @@ end
 local hitButton = touchButton("Golpear", "GOLPE", 96, UDim2.new(1, -24, 1, -40), Theme.Gym.Saco)
 local dodgeButton = touchButton("Esquivar", "ESQUIVA", 66, UDim2.new(1, -132, 1, -40), Theme.Muted)
 local blockButton = touchButton("Bloquear", "BLOQUEO", 66, UDim2.new(1, -40, 1, -146), Theme.Gym.Pesas)
+local heavyButton = touchButton("Pesado", "PESADO", 66, UDim2.new(1, -132, 1, -146), Theme.Gym.Llanta)
+heavyButton.Activated:Connect(requestHeavy)
 hitButton.Activated:Connect(requestPunch)
 dodgeButton.Activated:Connect(requestDodge)
 blockButton.InputBegan:Connect(function(input)
@@ -468,7 +500,8 @@ RunService.PreSimulation:Connect(function(dt)
 				or (character:GetAttribute("KO") and "KO") or (character:GetAttribute("Celebra") and "Celebrar")
 				or beltPose or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
-				or (character:GetAttribute("Agotado") and "Cansado")
+				-- Sin aire: en modo pelea, tambaleo (hasta tener la animación de mareo); en el gym, manos en las rodillas.
+				or (character:GetAttribute("Agotado") and (fighting and "Tambaleo" or "Cansado"))
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
@@ -485,7 +518,9 @@ RunService.PreSimulation:Connect(function(dt)
 				if root then playAt("Whoosh", root.Position, 1.1) end
 				if controller.isLocal then
 					pending.awaiting, pending.lastStart = false, start
-					pending.next = start + duration + (punch == "Uppercut" and Combat.UppercutExposedSeconds or 0)
+					local exposed = punch == "Uppercut" and Combat.UppercutExposedSeconds or punch == Combat.Heavy.Name and Combat.Heavy.ExposedSeconds or 0
+					pending.next = start + duration + exposed
+					if punch == Combat.Heavy.Name then nextHeavy = start + duration + Combat.Heavy.CooldownSeconds end
 				end
 			end
 			if controller.impactAt and now >= controller.impactAt then
@@ -515,6 +550,58 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.lastBreak = brokenAt
 				if now - brokenAt < 1 then received(controller, "Uppercut", "Roto") end
 			end
+			-- Ruptura de stamina: «¡SIN AIRE!» sobre la cabeza y, si eres tú, la pantalla se nubla un momento.
+			local stunAt = character:GetAttribute("AturdidoInicio")
+			if stunAt and stunAt ~= controller.lastStun then
+				controller.lastStun = stunAt
+				if now - stunAt < 0.6 then
+					popup(character, "¡SIN AIRE!", Combat.Feel.BreakColor, 1.6)
+					local root = character:FindFirstChild("HumanoidRootPart")
+					if root then playAt("Heavy", root.Position, 0.5) end
+					if controller.isLocal then
+						local blur = game:GetService("Lighting"):FindFirstChild("SinAire") or Instance.new("BlurEffect")
+						blur.Name, blur.Size, blur.Parent = "SinAire", 14, game:GetService("Lighting")
+						TweenService:Create(blur, TweenInfo.new(Combat.Stun.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = 0 }):Play()
+					end
+				end
+			end
+			-- Finta: el golpe se corta y vuelve a la guardia (sin impacto).
+			local feintAt = character:GetAttribute("FintaInicio")
+			if feintAt and feintAt ~= controller.lastFeint then
+				controller.lastFeint = feintAt
+				if now - feintAt < 0.5 then
+					controller.anim.cancelPunch(Combat.Feint.BlendSeconds)
+					controller.impactAt = nil
+					if controller.isLocal then
+						pending.next, pending.queued, pending.awaiting = feintAt + Combat.Feint.RecoverSeconds, false, false
+						nextHeavy = math.min(nextHeavy, feintAt + Combat.Feint.RecoverSeconds)
+					end
+				end
+			end
+			-- Ventana de contragolpe abierta: los guantes brillan (para todos los que lo ven).
+			local window = character:GetAttribute("VentanaContra")
+			local glowing = window ~= nil and window > now
+			if glowing ~= (controller.glowing or false) then
+				controller.glowing = glowing
+				local gloves = character:FindFirstChild("BoxingGloves")
+				for _, glove in ipairs(gloves and gloves:GetChildren() or {}) do
+					if glove:IsA("BasePart") then
+						if glowing then
+							glove:SetAttribute("ColorOriginal", glove:GetAttribute("ColorOriginal") or glove.Color)
+							glove.Color, glove.Material = Combat.Counter.GloveGlowColor, Enum.Material.Neon
+						else
+							glove.Color = glove:GetAttribute("ColorOriginal") or glove.Color
+							glove.Material = Enum.Material.SmoothPlastic
+						end
+					end
+				end
+			end
+			-- Contragolpe que conectó: aviso sobre la cabeza (en el ring lo muestra también la pantalla de pelea).
+			local counterAt = character:GetAttribute("Contraataque")
+			if counterAt and counterAt ~= controller.lastCounter then
+				controller.lastCounter = counterAt
+				if now - counterAt < 0.6 then popup(character, "¡CONTRAGOLPE!", Combat.Counter.GloveGlowColor, 0.9) end
+			end
 			-- Esquive de otros jugadores (el propio ya se reprodujo al pulsar).
 			local dodge = character:GetAttribute("EsquiveInicio")
 			if dodge and dodge ~= controller.lastDodge then
@@ -540,7 +627,7 @@ RunService.PreSimulation:Connect(function(dt)
 		local character = player.Character
 		local exhausted = character and character:GetAttribute("Agotado")
 		fill.BackgroundColor3 = exhausted and Theme.Warning or ratio < Combat.TiredFraction and Theme.Accent or Theme.Success
-		barText.Text = exhausted and "AGOTADO: descansa" or ("Energía " .. math.floor(energy) .. " / " .. math.floor(maximum))
+		barText.Text = exhausted and "¡SIN AIRE! Espera…" or ("Energía " .. math.floor(energy) .. " / " .. math.floor(maximum))
 	end
 	-- Barra de guardia
 	local guard, guardMax = player:GetAttribute("Guardia"), player:GetAttribute("GuardiaMax")
@@ -562,6 +649,7 @@ RunService.PreSimulation:Connect(function(dt)
 	hitButton.Visible = Input.TouchEnabled and (boxing or player:GetAttribute("Aparato") ~= nil)
 	dodgeButton.Visible = Input.TouchEnabled and (boxing or station ~= nil)
 	blockButton.Visible = Input.TouchEnabled and boxing and not station
+	heavyButton.Visible = Input.TouchEnabled and boxing and not station
 	hitButton.Text = player:GetAttribute("Aparato") and "REPETIR" or "GOLPE"
 	dodgeButton.Text = station and "BAJAR" or "ESQUIVA"
 	-- Aviso corto al entrar a la zona de box.
@@ -591,6 +679,6 @@ RunService.PreSimulation:Connect(function(dt)
 	hint.Text = (kind == "Caminadora" and Training.Treadmill.Hint)
 		or (kind == "Bicicleta" and Training.Bike.Hint)
 		or (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
-		or (boxing and "Mouse: mirar · Clic: combo · Clic derecho (mantener): bloquear · Espacio: esquivar · Ctrl: cursor")
+		or (boxing and "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor")
 		or "Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear"
 end)

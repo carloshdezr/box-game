@@ -1,5 +1,17 @@
 # Decisiones
 
+## 2026-11-30 · [claude] · Combate al estilo UBG / Boxing Beta (aprobado por el dueño)
+- **Qué:**
+  - **Golpe pesado con clic derecho:** es el gancho de derecha de Mixamo con una preparación larga. Más daño, rompe la guardia, tiene espera y te deja expuesto.
+  - **Guardia en F (mantener):** en la zona de box, los avisos de la pera y del ring pasan a la E.
+  - **Finta:** pulsar F durante la preparación de un golpe lo cancela, gasta poca energía y el combo no avanza.
+  - **Sin aire:** la energía en 0 te deja aturdido 2.5 s (tambaleo, guardia vacía, ×1.3 de daño recibido, inmune 4 s después). Reemplaza al «agotado».
+  - **Ventana de contragolpe:** pasa del ring al combate general (0.8 s, ×1.6 de daño, ×1.5 a la guardia, guantes que brillan, solo el primer golpe).
+  - El NPC usa las cuatro piezas con los mismos botones: pesado y finta según su nivel; aprovecha cuando estás sin aire.
+  - Valores en `Config/Combat.lua` (`Heavy`, `Feint`, `Counter`, `Stun`) y en `Config/Fight.lua` (`HeavyChance`, `FeintChance`).
+- **Por qué:** acercar el combate a los boxeos más populares de Roblox. Lo pidió el dueño; la propuesta se aprobó tal cual.
+- **Cómo se sincronizó:** esta sesión de Studio no tenía el plugin de Rojo conectado. Las fuentes del repo se copiaron exactas con `tools/mcp_sync.py` (alternativa ya usada en la Fase 2). No se editó código en Studio.
+
 ## 2026-11-29 · [claude] · Todo arranca en la guardia de Mixamo; combo con manos alternadas
 - **Qué:**
   - La guardia es la de Mixamo. Cada animación capturada se mezcla con esa postura al principio y al final, así el torso ya no gira de golpe al empezar un golpe.

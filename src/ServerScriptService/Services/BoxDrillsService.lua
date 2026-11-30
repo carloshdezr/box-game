@@ -100,6 +100,7 @@ local function resolveReturn(bag, version, player, character, returnAt)
 	if dodge >= returnAt - DoubleEnd.DodgeEarly and dodge <= returnAt + DoubleEnd.DodgeLate then
 		-- Esquivaste el regreso: Defensa extra con la racha.
 		result = "Esquivado"
+		combat.OpenCounter(player)
 		setStreak(player, stateFor(player).streak + 1)
 		reward(player, DoubleEnd.DodgeStats, bonus(stateFor(player).streak), combat.IsTired(player))
 	elseif ((root.Position - ball.Position) * Vector3.new(1, 0, 1)).Magnitude > DoubleEnd.Reach then
@@ -135,7 +136,9 @@ local function impact(player, character, punch, tired)
 	ball:SetAttribute("VueltaEn", returnAt)
 	ball:SetAttribute("GolpeInicio", now)
 	ball:SetAttribute("Golpes", (ball:GetAttribute("Golpes") or 0) + 1)
-	reward(player, DoubleEnd.HitStats, 1, tired)
+	-- Contragolpe: el primer golpe tras esquivar el regreso da más.
+	local counter = combat.TakeCounter(player)
+	reward(player, DoubleEnd.HitStats, counter and CombatConfig.Counter.DamageMultiplier or 1, tired)
 	task.delay(DoubleEnd.ReturnSeconds + DoubleEnd.DodgeLate, resolveReturn, bag, version, player, character, returnAt)
 end
 

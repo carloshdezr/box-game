@@ -83,6 +83,11 @@ function Animations.Bind(character)
    if activePunch and activePunch.IsPlaying then activePunch:AdjustSpeed(activeSpeed or 1) end
   end
  end
+ -- Finta: el golpe se corta y vuelve a la guardia.
+ function controller.cancelPunch(blend)
+  if activePunch then activePunch:Stop(blend or 0.12) end
+  activePunch,frozenUntil=nil,nil
+ end
  function controller.hitstop(seconds,now)
   if activePunch and activePunch.IsPlaying then
    activePunch:AdjustSpeed(0)

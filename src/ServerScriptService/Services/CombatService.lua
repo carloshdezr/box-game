@@ -78,20 +78,29 @@ local function publish(player, state, now)
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
 			local speeds = Config.WalkSpeed
-			humanoid.WalkSpeed = staggered and Guard.StaggerWalkSpeed or exhausted and speeds.Exhausted
+			humanoid.WalkSpeed = staggered and Guard.StaggerWalkSpeed or exhausted and Config.Stun.WalkSpeed
 				or state.blocking and speeds.Blocking or tired and speeds.Tired or speeds.Normal
 		end
 	end
 end
 
--- Gasta energía; si se vacía, el boxeador queda agotado unos segundos.
+-- Ruptura de stamina: aturdido unos segundos (salvo que acabe de despertar de otro aturdido).
+local function stun(player, state, now)
+	if now < (state.stunImmuneUntil or 0) or now < state.exhaustedUntil then return end
+	local Stun = Config.Stun
+	state.exhaustedUntil = now + Stun.Seconds
+	state.stunImmuneUntil = state.exhaustedUntil + Stun.ImmuneSeconds
+	state.stunned, state.blocking = true, false
+	if Stun.BreaksGuard then state.guard, state.lastGuardHit = 0, now end
+	local character = characterOf(player)
+	if character then character:SetAttribute("AturdidoInicio", now) end
+end
+
+-- Gasta energía; si se vacía, el boxeador queda aturdido unos segundos.
 local function spend(player, state, amount, now)
 	state.energy = math.max(0, (state.energy or maxEnergy(player)) - amount)
 	state.lastSpend = now
-	if state.energy <= 0 then
-		state.exhaustedUntil = now + Config.ExhaustedSeconds
-		state.blocking = false
-	end
+	if state.energy <= 0 then stun(player, state, now) end
 	publish(player, state, now)
 end
 
@@ -111,31 +120,83 @@ function Combat.OnImpact(handler)
 	table.insert(impactHandlers, handler)
 end
 
-function Combat.Punch(player)
+-- kind = nil (clic izquierdo, sigue el combo) o "Heavy" (clic derecho, golpe pesado).
+function Combat.Punch(player, kind)
 	local ok, character = ready(player)
 	if not ok then return false end
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
+	local tolerance = Config.ServerToleranceSeconds
 	if now < state.exhaustedUntil or now < state.staggerUntil or state.blocking then return false end
-	if now < state.nextPunch - Config.ServerToleranceSeconds then return false end
+	if now < state.nextPunch - tolerance then return false end
+	local heavy = kind == "Heavy"
+	if heavy and now < (state.nextHeavy or 0) - tolerance then return false end
 	if now - state.lastPunchEnd > Config.ComboResetSeconds then state.combo = 0 end
-	state.combo = state.combo % #Config.Combo + 1
-	local name = Config.Combo[state.combo]
+	local comboBefore = state.combo
+	local name
+	if heavy then
+		name = Config.Heavy.Name
+		if Config.Heavy.ResetsCombo then state.combo = 0 end
+	else
+		state.combo = state.combo % #Config.Combo + 1
+		name = Config.Combo[state.combo]
+	end
 	local tired = Combat.IsTired(player)
 	local duration = Shared.PunchDuration(name, player:GetAttribute("Velocidad"), tired)
 	local start = math.max(now, state.nextPunch)
+	local exposed = heavy and Config.Heavy.ExposedSeconds or (name == "Uppercut" and Config.UppercutExposedSeconds or 0)
 	state.lastPunchEnd = start + duration
-	state.nextPunch = start + duration + (name == "Uppercut" and Config.UppercutExposedSeconds or 0)
+	state.nextPunch = start + duration + exposed
+	if heavy then
+		state.nextHeavy = start + duration + Config.Heavy.CooldownSeconds
+		-- Expuesto: tampoco puede esquivar hasta que pase.
+		state.nextDodge = math.max(state.nextDodge, start + duration + exposed)
+	end
 	spend(player, state, Config.PunchCost[name], now)
+	-- Golpe en curso (la finta puede cancelarlo antes del impacto).
+	state.punchToken = (state.punchToken or 0) + 1
+	local token = state.punchToken
+	state.current = { name = name, start = start, duration = duration, token = token, combo = comboBefore, heavy = heavy }
 	character:SetAttribute("GolpeDuracion", duration)
 	character:SetAttribute("Golpe", name)
 	character:SetAttribute("GolpeInicio", start)
 	task.delay(start - now + duration * Boxer.ImpactFraction[name], function()
+		if state.punchToken ~= token then return end -- se canceló (finta)
 		if characterOf(player) ~= character or not character.Parent then return end
 		for _, handler in ipairs(impactHandlers) do
 			task.spawn(handler, player, character, name, tired)
 		end
 	end)
+	return true
+end
+
+-- Finta: cancela el golpe en curso si todavía se está preparando. Devuelve true si se canceló.
+function Combat.Feint(player)
+	local state = sessions[player]
+	local current = state and state.current
+	if not current or current.token ~= state.punchToken then return false end
+	local now = workspace:GetServerTimeNow()
+	local Feint = Config.Feint
+	if now > current.start + current.duration * Boxer.ImpactFraction[current.name] * Feint.LatestFraction + Config.ServerToleranceSeconds then
+		return false -- el golpe ya va
+	end
+	state.punchToken += 1 -- el impacto programado ya no ocurre
+	state.current = nil
+	-- No gasta lo del golpe; gasta la finta (el doble si se abusa).
+	state.feints = state.feints or {}
+	for i = #state.feints, 1, -1 do
+		if now - state.feints[i] > Feint.WindowSeconds then table.remove(state.feints, i) end
+	end
+	table.insert(state.feints, now)
+	local cost = #state.feints > Feint.MaxPerWindow and Feint.Cost * 2 or Feint.Cost
+	state.energy = math.min(maxEnergy(player), (state.energy or maxEnergy(player)) + Config.PunchCost[current.name])
+	if not current.heavy then state.combo = current.combo end -- el combo no avanza
+	state.nextPunch = now + Feint.RecoverSeconds
+	state.lastPunchEnd = now
+	if current.heavy then state.nextHeavy, state.nextDodge = now + Feint.RecoverSeconds, now end
+	spend(player, state, cost, now)
+	local character = characterOf(player)
+	if character then character:SetAttribute("FintaInicio", now) end
 	return true
 end
 
@@ -173,10 +234,39 @@ function Combat.Block(player, held)
 	return state.blocking
 end
 
+-- Ventana de contragolpe (Config.Counter): se abre con un esquive a tiempo y se gasta con el primer golpe
+-- que conecte. Los clientes ven el atributo VentanaContra (los guantes brillan).
+function Combat.OpenCounter(fighter)
+	local state = stateFor(fighter)
+	state.counterUntil = workspace:GetServerTimeNow() + Config.Counter.WindowSeconds
+	local character = characterOf(fighter)
+	if character then character:SetAttribute("VentanaContra", state.counterUntil) end
+end
+
+function Combat.HasCounter(fighter)
+	local state = sessions[fighter]
+	return state ~= nil and workspace:GetServerTimeNow() <= (state.counterUntil or 0)
+end
+
+-- Gasta la ventana si estaba abierta. Devuelve true si este golpe es un contragolpe.
+function Combat.TakeCounter(fighter)
+	if not Combat.HasCounter(fighter) then return false end
+	local state = sessions[fighter]
+	state.counterUntil = nil
+	local character = characterOf(fighter)
+	if character then
+		character:SetAttribute("VentanaContra", nil)
+		character:SetAttribute("Contraataque", workspace:GetServerTimeNow())
+	end
+	return true
+end
+
 -- Golpe recibido (rival del ring o StudioDebug). Devuelve "Esquivado", "Bloqueado", "Roto" o "Limpio" y el
--- daño hecho. `damage` = daño de un golpe limpio ya calculado con los stats (ring); sin él, el de Config.
+-- daño hecho. `cleanDamage` = daño de un golpe limpio ya calculado con los stats (ring); sin él, el de Config.
+-- `attacker` = quien pega: si tiene la ventana de contragolpe abierta, pega más fuerte (y la gasta); si el
+-- golpe se esquiva, se le abre la ventana al que esquivó.
 -- En el ring (atributo EnPelea) la vida es el atributo Vida que lleva FightService: aquí no se toca el Humanoid.
-function Combat.ReceiveHit(player, punch, cleanDamage, strong)
+function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 	local ok, character = ready(player)
 	if not ok or not Config.PunchDamage[punch] then return nil end
 	local state = stateFor(player)
@@ -184,10 +274,16 @@ function Combat.ReceiveHit(player, punch, cleanDamage, strong)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local base = cleanDamage or Config.PunchDamage[punch]
 	local result, damage
-	if now - state.lastDodge <= Config.DodgeWindowSeconds then
+	local dodged = now - state.lastDodge <= Config.DodgeWindowSeconds
+	local counter = not dodged and attacker ~= nil and Combat.TakeCounter(attacker)
+	if counter then base *= Config.Counter.DamageMultiplier end
+	-- Aturdido (sin aire): recibe más daño.
+	if now < state.exhaustedUntil then base *= Config.Stun.DamageTakenMultiplier end
+	if dodged then
 		result, damage = "Esquivado", 0
+		Combat.OpenCounter(player)
 	elseif state.blocking then
-		state.guard -= Guard.Damage[punch]
+		state.guard -= Guard.Damage[punch] * (counter and Config.Counter.GuardDamageMultiplier or 1)
 		state.lastGuardHit = now
 		damage = base * Guard.ChipFraction
 		result = "Bloqueado"
@@ -208,10 +304,10 @@ function Combat.ReceiveHit(player, punch, cleanDamage, strong)
 	character:SetAttribute("GolpeRecibido", punch)
 	character:SetAttribute("GolpeRecibidoTipo", result)
 	-- Fuerte = contragolpe justo después de que el otro esquivó (reacción grande); si no, ligera.
-	character:SetAttribute("GolpeRecibidoFuerte", (strong and result == "Limpio") or nil)
+	character:SetAttribute("GolpeRecibidoFuerte", (counter and result == "Limpio") or nil)
 	character:SetAttribute("GolpeRecibidoInicio", now)
 	publish(player, state, now)
-	return result, damage
+	return result, damage, counter
 end
 
 -- NPC del ring: entra o sale del sistema de combate (energía, guardia, golpes...).
@@ -228,6 +324,7 @@ function Combat.ResetFighter(fighter)
 	local state = stateFor(fighter)
 	state.blocking, state.wantBlock, state.exhaustedUntil, state.combo = false, false, 0, 0
 	state.staggerUntil, state.blockLockedUntil, state.guard = 0, 0, Guard.Max
+	state.stunned, state.stunImmuneUntil, state.counterUntil = false, 0, nil
 	state.energy = maxEnergy(fighter)
 	publish(fighter, state, workspace:GetServerTimeNow())
 end
@@ -250,15 +347,16 @@ function Combat.SetEnergy(player, value)
 	local state = stateFor(player)
 	state.energy = value
 	state.lastSpend = workspace:GetServerTimeNow()
-	if value <= 0 then state.exhaustedUntil = state.lastSpend + Config.ExhaustedSeconds end
+	if value <= 0 then stun(player, state, state.lastSpend) end
 	publish(player, state, state.lastSpend)
 	return true
 end
 
 function Combat.Start()
-	Remotes.BoxerPunch.OnServerEvent:Connect(function(player) Combat.Punch(player) end)
+	Remotes.BoxerPunch.OnServerEvent:Connect(function(player, kind) Combat.Punch(player, kind == "Heavy" and "Heavy" or nil) end)
 	Remotes.BoxerAction.OnServerEvent:Connect(function(player, action, value)
 		if action == "Dodge" then Combat.Dodge(player, value)
+		elseif action == "Feint" then Combat.Feint(player)
 		elseif action == "Block" then Combat.Block(player, value == true) end
 	end)
 	Players.PlayerRemoving:Connect(function(player) sessions[player] = nil end)
@@ -298,13 +396,13 @@ function Combat.Start()
 					state.energy = math.min(maximum, state.energy + rate * step)
 				end
 				-- La guardia se rellena sola cuando no te cubres.
-				if not state.blocking and now >= state.staggerUntil and now - state.lastGuardHit >= Guard.RegenDelaySeconds then
+				if not state.blocking and now >= state.staggerUntil and now >= state.exhaustedUntil and now - state.lastGuardHit >= Guard.RegenDelaySeconds then
 					state.guard = math.min(Guard.Max, state.guard + Guard.RegenPerSecond * step)
 				end
-				-- Agotado dura al menos ExhaustedSeconds y hasta recuperar un poco de energía.
-				if now >= state.exhaustedUntil and state.exhaustedUntil > 0 and state.energy < maximum * Config.ExhaustedRecoverFraction
-					and wasExhausted then
-					state.exhaustedUntil = now + Config.TickSeconds
+				-- Al despertar del aturdido, quedas con un poco de energía.
+				if state.stunned and now >= state.exhaustedUntil then
+					state.stunned = false
+					state.energy = math.max(state.energy, maximum * Config.Stun.RecoverEnergyFraction)
 				end
 				state.exhausted = now < state.exhaustedUntil
 				state.staggered = now < state.staggerUntil

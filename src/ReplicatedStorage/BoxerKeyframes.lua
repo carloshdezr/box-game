@@ -301,7 +301,9 @@ local clips={
   {1,{LeftHip={105,0,-4},LeftKnee={-118},RightHip={60,0,4},RightKnee={-45}},0},
  }},
 }
-Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","GolpeLigero","GolpeFuerte","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+-- Respaldo del golpe pesado si se quita la captura: el gancho hecho a mano (de derecha).
+clips.Pesado=clips.Pesado or clips.Gancho
+Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Pesado","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","GolpeLigero","GolpeFuerte","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end

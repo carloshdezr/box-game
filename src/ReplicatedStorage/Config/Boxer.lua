@@ -2,9 +2,9 @@ return {
 	RespawnSeconds = 3,
 	WalkSpeed = 16,
 	-- Duración base de cada golpe con Velocidad 1; Config/Combat la acorta según Velocidad.
-	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62 },
+	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62, Pesado = 0.85 },
 	-- Momento del impacto dentro del golpe (coincide con el cuadro "Impacto").
-	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.54 },
+	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.54, Pesado = 0.63 },
 	AnimationSeconds = { Guardia = 2.2, Parado = 2.4, SubirGuardia = 0.45, BajarGuardia = 0.4, Correr = 0.65, Cansado = 2, Bloqueo = 1.4, Tambaleo = 0.75, Tropiezo = 1.3,
 		BancaPose = 1.6, Banca = 1, BancaFallo = 1.1, MancuernasPose = 1.6, Mancuernas = 1, MancuernasFallo = 1,
 		CuerdaPose = 1.6, Salto = 0.32, TropiezoCuerda = 1,
@@ -15,7 +15,7 @@ return {
 		EsquiveIzq = 0.45, EsquiveDer = 0.45, EsquiveAtras = 0.3, EsquiveAbajo = 0.3,
 		GolpeLigero = 0.6, GolpeFuerte = 1.2 },
 	-- Animaciones que se reproducen una vez (las demás son poses en bucle).
-	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Gancho = true, Uppercut = true, Tropiezo = true,
+	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Pesado = true, Gancho = true, Uppercut = true, Tropiezo = true,
 		Banca = true, BancaFallo = true, Mancuernas = true, MancuernasFallo = true, Salto = true, TropiezoCuerda = true,
 		Sentadilla = true, SentadillaFallo = true, PesoMuerto = true, PesoMuertoFallo = true, Dominada = true, DominadaFallo = true,
 		Abdominal = true, AbdominalFallo = true, Mazazo = true, MazazoFallo = true, PeraIzq = true, PeraDer = true,
@@ -28,6 +28,7 @@ return {
 	CapturedClips = { Guardia = "Guardia", Jab = "Jab", Recto = "Recto", Gancho = "Gancho", Uppercut = "UppercutDer",
 		EsquiveAtras = "EsquiveAtras", EsquiveAbajo = "EsquiveAbajo", EsquiveIzq = "EsquiveIzq", EsquiveDer = "EsquiveDer",
 		GolpeLigero = "GolpeLigero", GolpeFuerte = "GolpeFuerte", KO = "KO",
+		Pesado = "Pesado", -- golpe pesado (clic derecho): gancho de derecha con preparación larga
 		-- Solo para comparar en pruebas (no están en el combo):
 		GanchoIzq = "Gancho", GanchoDer = "GanchoDer", UppercutIzq = "Uppercut", UppercutDer = "UppercutDer" },
 	-- Poses que se quedan en su último cuadro en vez de repetirse (la caída del KO).
@@ -36,7 +37,7 @@ return {
 	AnimationFadeSeconds = 0.08,
 	PunchFadeSeconds = 0.07, -- mezcla de la guardia al golpe (la postura de Mixamo es más de perfil)
 	GuardBlendSeconds = 0.4, -- mezcla entre Parado y Guardia al entrar/salir de la zona de box
-	AnimationIds = { Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Recto = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
+	AnimationIds = { Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Recto = 0, Pesado = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
 		BancaPose = 0, Banca = 0, BancaFallo = 0, MancuernasPose = 0, Mancuernas = 0, MancuernasFallo = 0,
 		CuerdaPose = 0, Salto = 0, TropiezoCuerda = 0,
 		SentadillaPose = 0, Sentadilla = 0, SentadillaFallo = 0, PesoMuertoPose = 0, PesoMuerto = 0, PesoMuertoFallo = 0,

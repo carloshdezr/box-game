@@ -102,6 +102,7 @@ local function impact(player, character, punch, tired)
 	local direction = forward
 	-- El gancho es de izquierda (Mixamo): empuja el saco hacia la derecha del que pega.
 	if punch == "Gancho" then direction = (forward + root.CFrame.RightVector * 0.8).Unit
+	elseif punch == "Pesado" then direction = (forward - root.CFrame.RightVector * 0.8).Unit -- gancho de derecha
 	elseif punch == "Uppercut" then direction = (forward + Vector3.new(0, 0.7, 0)).Unit end
 	local strength = Combat.Feel[punch].Impulse * (tired and 0.6 or 1)
 	bag:ApplyImpulseAtPosition(direction * strength * bag.AssemblyMass, point)
