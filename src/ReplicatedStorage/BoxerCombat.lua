@@ -30,34 +30,58 @@ function Combat.DodgeSpec(name)
 	return D.Back
 end
 
--- Mueve `root` en `direction` (horizontal, unitario) la distancia del esquive `name`. Devuelve la duración.
+-- Empuja `root` en `direction` (horizontal) `distance` studs en `seconds`, con arranque rápido y frenado suave.
 -- Funciona en el cliente (jugador) y en el servidor (NPC). La velocidad baja hasta 0 al final.
-function Combat.Dodge(root, direction, name)
-	local spec = Combat.DodgeSpec(name)
+function Combat.Shove(root, direction, distance, seconds)
 	local attachment = root:FindFirstChild("RootAttachment")
-	if not attachment or direction.Magnitude < 0.01 then return spec.Seconds end
+	if not attachment or direction.Magnitude < 0.01 or distance <= 0 then return seconds end
 	local ease = Config.Dodge.Ease
-	local initial = spec.Distance * (ease + 1) / spec.Seconds
+	local unit = direction.Unit
 	local push = Instance.new("LinearVelocity")
 	push.Name = "Esquive"
 	push.Attachment0 = attachment
 	push.ForceLimitMode = Enum.ForceLimitMode.PerAxis
 	push.MaxAxesForce = Vector3.new(1, 0, 1) * 1e7 -- fuerte: el Humanoid intenta frenar y le quitaría distancia
 	push.RelativeTo = Enum.ActuatorRelativeTo.World
-	push.VectorVelocity = direction.Unit * initial
+	push.VectorVelocity = unit * distance * (ease + 1) / seconds
 	push.Parent = root
 	local started = os.clock()
+	local origin = root.Position
 	local connection
 	connection = game:GetService("RunService").Heartbeat:Connect(function()
-		local t = (os.clock() - started) / spec.Seconds
-		if t >= 1 or not push.Parent then
+		-- Cada cuadro recalcula la velocidad con lo que falta: llega a la distancia exacta justo al terminar
+		-- el tiempo, frenando suave (así el número de Config es lo que se mueve y dura lo que la animación).
+		local remainingTime = seconds - (os.clock() - started)
+		local remaining = distance - (root.Position - origin):Dot(unit)
+		if remainingTime <= 0 or remaining <= 0.02 or not push.Parent then
 			connection:Disconnect()
 			push:Destroy()
+			root.AssemblyLinearVelocity = root.AssemblyLinearVelocity * Vector3.new(0, 1, 0) -- sin inercia al terminar
 			return
 		end
-		push.VectorVelocity = direction.Unit * initial * (1 - t) ^ ease
+		push.VectorVelocity = unit * remaining * (ease + 1) / remainingTime
 	end)
-	return spec.Seconds
+	return seconds
+end
+
+-- Esquive: el empujón con la distancia y duración de Config/Combat.lua → Dodge.
+function Combat.Dodge(root, direction, name)
+	local spec = Combat.DodgeSpec(name)
+	return Combat.Shove(root, direction, spec.Distance, spec.Seconds)
+end
+
+-- Tipo de impacto (Ligero, Pesado, Contra o Bloqueado) para los efectos de Config/Combat.lua → Impact.
+function Combat.ImpactClass(punch, result, counter)
+	if result == "Bloqueado" then return "Bloqueado" end
+	if counter then return "Contra" end
+	if result == "Roto" or Config.Impact.HeavyPunches[punch] then return "Pesado" end
+	return "Ligero"
+end
+
+-- Temblor según el daño (sin multiplicar por quién pega ni por celular).
+function Combat.ShakeFor(damage)
+	local shake = Config.Impact.Shake
+	return math.min(shake.Max, shake.Base + shake.PerDamage * (damage or 0))
 end
 
 -- Objetivo golpeable más cercano frente al personaje (por ahora, los sacos).

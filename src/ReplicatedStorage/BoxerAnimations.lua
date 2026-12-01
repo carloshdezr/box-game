@@ -118,10 +118,16 @@ function Animations.Bind(character)
   track.TimePosition=math.clamp(elapsed*speed,0,base*0.95)
  end
  -- Reacción a un golpe recibido (ligero o fuerte), encima de lo que esté haciendo.
- function controller.react(name)
+ function controller.react(name,freeze)
   local track=tracks[name]
   if not track then return end
-  track:Play(0.05,1,(Config.AnimationSeconds[name] and track.Length>0) and track.Length/Config.AnimationSeconds[name] or 1)
+  local speed=(Config.AnimationSeconds[name] and track.Length>0) and track.Length/Config.AnimationSeconds[name] or 1
+  track:Play(0.05,1,speed)
+  -- Pausa de impacto: la reacción arranca congelada un instante.
+  if freeze and freeze>0 then
+   track:AdjustSpeed(0)
+   task.delay(freeze,function() if track.IsPlaying then track:AdjustSpeed(speed) end end)
+  end
  end
  function controller.destroy()
   for _,track in pairs(tracks) do track:Stop(0) track:Destroy() end

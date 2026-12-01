@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-11-30 · [claude] · Sensación de impacto y movimiento exacto
+- **Qué:** Parte B de `PROPUESTA_PERSONAJE_E_IMPACTO.md`, aprobada por Carlos con su empuje (0.3 / 0.6 / 0.8 / 0.2 studs) y temblor con tope y más suave en celular. Valores en `Config/Combat.lua → Impact`. El servidor decide el tipo de impacto (ligero, pesado, contragolpe o bloqueado) y el empuje del NPC; cada cliente dibuja los efectos y mueve a su propio jugador.
+- **Movimiento exacto:** el empuje y los esquives corrigen su velocidad cada cuadro para llegar a la distancia de Config justo al terminar su tiempo. Así el número de Config es lo que se mueve y dura lo mismo que la animación, sin importar el freno del Humanoid.
+- **Personaje:** Carlos eligió la forma 2 (avatar generado con la herramienta de Studio). OK para 2 candidatos como máximo; cada recurso subido se anota en `AVATARES_SUBIDOS.md`. El personaje del juego no cambia hasta que elija.
+
 ## 2026-11-30 · [claude] · Movimiento de boxeo, no de correr
 - **Qué:** en la zona de box y el ring se camina a 10 studs/s (16 fuera). Los esquives son pasos cortos con arranque rápido y frenado suave: lateral ~2.8, atrás ~2.5, agachada 1.2 studs, en 0.3–0.32 s. Cada animación de esquive dura lo mismo que su movimiento y la de caminar sigue la rapidez real. Lo pidió el dueño: los peleadores se movían demasiado rápido.
 - **Dónde:** `Config/Combat.lua` (`WalkSpeed`, `Dodge`) y `Config/Boxer.lua` (`RunCycleSpeed`). El NPC usa los mismos valores con la misma función (`BoxerCombat.Dodge`).

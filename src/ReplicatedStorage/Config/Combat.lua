@@ -89,8 +89,8 @@ return {
 	-- la toma de aquí), para que los pies no patinen. Arranque rápido y frenado suave: la velocidad empieza alta
 	-- y baja hasta 0 al final (velocidad = inicial × (1 − t/duración)^Ease). Igual para el jugador y el NPC.
 	Dodge = {
-		Side = { Distance = 2.7, Seconds = 0.32 }, -- A / D: paso lateral (antes ~4 studs en 0.18 s); con la tecla queda en ~2.8
-		Back = { Distance = 2.4, Seconds = 0.3 }, -- S o quieto: hacia atrás (pull back)
+		Side = { Distance = 2.8, Seconds = 0.32 }, -- A / D: paso lateral (antes ~4 studs en 0.18 s)
+		Back = { Distance = 2.5, Seconds = 0.3 }, -- S o quieto: hacia atrás (pull back)
 		Duck = { Distance = 1.2, Seconds = 0.3 }, -- W: agachada hacia adelante
 		Ease = 2,
 	},
@@ -124,6 +124,26 @@ return {
 		BreakColor = Color3.fromRGB(255, 110, 80),
 		BlockShake = 0.35,
 		BreakShake = 1.8,
+	},
+	-- Sensación de impacto al conectar con un peleador (y en el saco). Cuatro tipos: Ligero (jab, recto, gancho),
+	-- Pesado (uppercut y golpe pesado), Contra (contragolpe tras esquivar) y Bloqueado. Vale igual si pega el NPC.
+	Impact = {
+		Hitstop = { Ligero = 0.04, Pesado = 0.08, Contra = 0.11, Bloqueado = 0.02 }, -- s que se congela la animación de los dos
+		Shake = { Base = 0.25, PerDamage = 0.1, Max = 1.6, Seconds = 0.14 }, -- temblor en grados = Base + PerDamage × daño, con tope
+		ShakeAttacker = 0.5, -- el que pega siente esta parte del temblor (el que recibe, todo)
+		ShakeMobile = 0.5, -- en celular el temblor es más suave (se multiplica)
+		Push = { Ligero = 0.3, Pesado = 0.6, Contra = 0.8, Bloqueado = 0.2 }, -- studs que retrocede el que recibe
+		PushSeconds = 0.12, -- con arranque rápido y frenado suave
+		Sparks = { Ligero = 8, Pesado = 18, Contra = 26, Bloqueado = 5 }, -- chispas en el punto de impacto
+		Flash = { Ligero = 1.5, Pesado = 2.6, Contra = 3.2, Bloqueado = 1.0 }, -- tamaño del destello
+		Colors = { Ligero = Color3.fromRGB(255, 240, 190), Pesado = Color3.fromRGB(255, 150, 60),
+			Contra = Color3.fromRGB(255, 205, 70), Bloqueado = Color3.fromRGB(150, 200, 255) },
+		Ring = { Contra = 5 }, -- anillo que se expande (tamaño máximo en studs) solo en el contragolpe
+		-- Sonidos PROVISIONALES (los actuales) hasta que Carlos elija; tono por tipo y variación al azar.
+		Sounds = { Ligero = { "Hit" }, Pesado = { "Hit", "Heavy" }, Contra = { "Heavy", "Hit" }, Bloqueado = { "Hit" } },
+		Pitch = { Ligero = 1.1, Pesado = 0.82, Contra = 0.68, Bloqueado = 1.45 },
+		PitchVariation = 0.08,
+		HeavyPunches = { Uppercut = true, Pesado = true }, -- qué golpes cuentan como Pesado
 	},
 	-- Sonidos de la Creator Store (gratis). Se pueden cambiar por IDs propios.
 	Sounds = {

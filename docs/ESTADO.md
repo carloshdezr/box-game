@@ -29,7 +29,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-30. Propuesta escrita (sin construir nada) para el personaje definitivo y la sensación de impacto: docs/PROPUESTA_PERSONAJE_E_IMPACTO.md. Espera el OK de Carlos (forma del personaje y efectos de impacto). Pendiente también: prueba del dueño de la Fase 4 y reconectar el plugin de Rojo.
+[claude] · 2026-11-30. Sensación de impacto hecha (Config/Combat.lua → Impact): pausa, temblor según el daño (suave en celular), chispas, anillo del contragolpe y empuje exacto del que recibe, también cuando pega el NPC. Sigue: Carlos elige sonidos y se generan 2 candidatos de personaje (docs/AVATARES_SUBIDOS.md).
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -82,6 +82,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [ ] Bloqueo de boxeo: no hay en Mixamo; sigue el hecho a mano.
 - [x] Combate al estilo UBG (2026-11-30, aprobado por el dueño): golpe pesado (clic derecho), guardia en F, finta (F durante la preparación), ventana de contragolpe general (0.8 s, ×1.6) y sin aire (aturdido 2.5 s). El NPC usa todo. Validación rápida IA hecha.
 - [ ] Prueba con mouse y teclado del dueño de los controles nuevos.
+- [x] Sensación de impacto (2026-11-30): pausa, temblor, chispas, anillo del contragolpe y empuje, también cuando pega el NPC. Sonidos provisionales hasta que Carlos elija.
 - [x] Movimiento de boxeo (2026-11-30): caminar 10 en la zona de box, esquives de ~2.9 studs en 0.32 s con frenado suave y animación del mismo largo; NPC igual.
 - [x] Animación de mareo para «sin aire» (Dizzy Idle de Mixamo, 2026-11-30).
 

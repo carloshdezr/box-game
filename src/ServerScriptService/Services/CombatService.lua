@@ -317,6 +317,28 @@ function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 	character:SetAttribute("GolpeRecibidoTipo", result)
 	-- Fuerte = contragolpe justo después de que el otro esquivó (reacción grande); si no, ligera.
 	character:SetAttribute("GolpeRecibidoFuerte", (counter and result == "Limpio") or nil)
+	-- Datos para la sensación de impacto (Config.Impact): tipo, daño base y dirección del golpe.
+	local class = Shared.ImpactClass(punch, result, counter)
+	local feltDamage = (Config.PunchDamage[punch] or 0) * (counter and Config.Counter.DamageMultiplier or 1)
+	local attackerCharacter = attacker and characterOf(attacker)
+	local attackerRoot = attackerCharacter and attackerCharacter:FindFirstChild("HumanoidRootPart")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local direction = (attackerRoot and root) and ((root.Position - attackerRoot.Position) * Vector3.new(1, 0, 1)) or Vector3.zero
+	direction = direction.Magnitude > 0.01 and direction.Unit or (root and -root.CFrame.LookVector or Vector3.zero)
+	if result ~= "Esquivado" then
+		character:SetAttribute("GolpeRecibidoClase", class)
+		character:SetAttribute("GolpeRecibidoDano", feltDamage)
+		character:SetAttribute("GolpeRecibidoDir", direction)
+		-- Retroceso: el NPC lo mueve el servidor; un jugador se mueve en su propio cliente (como el esquive).
+		if not player:IsA("Player") and root and not character:GetAttribute("KO") then
+			Shared.Shove(root, direction, Config.Impact.Push[class] or 0, Config.Impact.PushSeconds)
+		end
+		if attackerCharacter then
+			attackerCharacter:SetAttribute("ImpactoClase", class)
+			attackerCharacter:SetAttribute("ImpactoDano", feltDamage)
+			attackerCharacter:SetAttribute("ImpactoInicio", now)
+		end
+	end
 	character:SetAttribute("GolpeRecibidoInicio", now)
 	publish(player, state, now)
 	return result, damage, counter

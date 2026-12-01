@@ -56,15 +56,42 @@ local function playAt(name, position, pitch)
 end
 
 ---------------------------------------------------------------- efectos de impacto
-local shake = { strength = 0, ends = 0 }
+local shake = { strength = 0, ends = 0, seconds = 0.15 }
+-- Temblor de cámara: más suave en celular (Config/Combat.lua → Impact.ShakeMobile).
+local function addShake(strength, seconds)
+	strength *= (Input.TouchEnabled and not Input.MouseEnabled) and Combat.Impact.ShakeMobile or 1
+	if os.clock() < shake.ends and strength < shake.strength then return end
+	shake.strength, shake.seconds = strength, seconds or Combat.Impact.Shake.Seconds
+	shake.ends = os.clock() + shake.seconds
+end
 RunService:BindToRenderStep("BoxerShake", Enum.RenderPriority.Camera.Value + 1, function()
 	local now = os.clock()
 	if now >= shake.ends then return end
-	local left = (shake.ends - now) / Combat.Feel.ShakeSeconds
+	local left = (shake.ends - now) / shake.seconds
 	local amount = math.rad(shake.strength * left)
 	local camera = workspace.CurrentCamera
 	camera.CFrame = camera.CFrame * CFrame.Angles((math.random() - 0.5) * 2 * amount, (math.random() - 0.5) * 2 * amount, 0)
 end)
+
+-- Sonidos del impacto según el tipo (provisionales hasta que Carlos elija los definitivos).
+local function impactSound(class, point)
+	local Impact = Combat.Impact
+	for _, name in ipairs(Impact.Sounds[class] or { "Hit" }) do
+		playAt(name, point, (Impact.Pitch[class] or 1) * (1 + (math.random() * 2 - 1) * Impact.PitchVariation))
+	end
+end
+-- Anillo que se expande (contragolpe).
+local function ring(point, facing, size, color)
+	local disc = Instance.new("Part")
+	disc.Shape, disc.Material, disc.Color = Enum.PartType.Cylinder, Enum.Material.Neon, color
+	disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow = true, false, false, false, false
+	disc.Size, disc.Transparency = Vector3.new(0.05, 0.6, 0.6), 0.2
+	disc.CFrame = CFrame.lookAt(point, point + facing) * CFrame.Angles(0, math.rad(90), 0)
+	disc.Parent = workspace.Terrain
+	TweenService:Create(disc, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Size = Vector3.new(0.05, size, size), Transparency = 1 }):Play()
+	Debris:AddItem(disc, 0.3)
+end
 
 local function burst(point, from, feel, color)
 	local holder = Instance.new("Attachment")
@@ -104,12 +131,14 @@ local function impact(controller, name, now)
 	local away = target:GetAttribute("VueltaEn")
 	local serverNow = workspace:GetServerTimeNow()
 	if away and away > serverNow and serverNow - (target:GetAttribute("GolpeInicio") or 0) > 0.15 then return end
-	playAt("Hit", point, feel.Pitch)
-	if name == "Uppercut" or name == "Gancho" or name == Combat.Heavy.Name then playAt("Heavy", point, feel.Pitch) end
-	burst(point, root.Position - point, feel)
+	-- Mismos efectos que contra un peleador (Config/Combat.lua → Impact).
+	local Impact = Combat.Impact
+	local class = Shared.ImpactClass(name, "Limpio", false)
+	impactSound(class, point)
+	burst(point, root.Position - point, { Particles = Impact.Sparks[class], Flash = Impact.Flash[class] }, Impact.Colors[class])
 	if controller.isLocal then
-		shake.strength, shake.ends = feel.Shake, os.clock() + Combat.Feel.ShakeSeconds
-		controller.anim.hitstop(feel.Hitstop, now)
+		addShake(Shared.ShakeFor(Combat.PunchDamage[name]) * Impact.ShakeAttacker)
+		controller.anim.hitstop(Impact.Hitstop[class], now)
 	end
 end
 
@@ -133,27 +162,37 @@ local function received(controller, punch, kind)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	local feel = Combat.Feel[punch] or Combat.Feel.Jab
 	if not root then return end
-	local point = root.Position + root.CFrame.LookVector * 1.4 + Vector3.new(0, 0.9, 0)
-	local outward = root.CFrame.LookVector
+	local Impact = Combat.Impact
+	-- Dirección del golpe (del que pega al que recibe): el impacto se dibuja del lado del que pega.
+	local direction = character:GetAttribute("GolpeRecibidoDir")
+	direction = typeof(direction) == "Vector3" and direction.Magnitude > 0.01 and direction or -root.CFrame.LookVector
+	local point = root.Position - direction * 1.3 + Vector3.new(0, 0.9, 0)
+	local outward = -direction
+	local class = character:GetAttribute("GolpeRecibidoClase") or (kind == "Bloqueado" and "Bloqueado" or "Ligero")
+	local felt = Shared.ShakeFor(character:GetAttribute("GolpeRecibidoDano") or (Combat.PunchDamage[punch] or 5))
 	if kind == "Esquivado" then
 		playAt("Whoosh", root.Position, 1.3)
-	elseif kind == "Bloqueado" then
-		playAt("Hit", point, 1.45)
-		burst(point, outward, { Particles = math.ceil(feel.Particles / 2), Flash = feel.Flash * 0.6 }, Combat.Feel.BlockColor)
-		if controller.isLocal then shake.strength, shake.ends = Combat.Feel.BlockShake, os.clock() + Combat.Feel.ShakeSeconds end
-	elseif kind == "Roto" then
+		return
+	end
+	if kind == "Roto" then
 		playAt("Heavy", point, 0.6)
 		playAt("Hit", point, 0.75)
 		burst(point, outward, { Particles = 26, Flash = 3.4 }, Combat.Feel.BreakColor)
 		popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5)
-		if controller.isLocal then shake.strength, shake.ends = Combat.Feel.BreakShake, os.clock() + Combat.Feel.ShakeSeconds * 2 end
+		if controller.isLocal then addShake(Combat.Feel.BreakShake, Impact.Shake.Seconds * 2) end
 	else
-		playAt("Hit", point, feel.Pitch)
-		playAt("Heavy", point, feel.Pitch)
-		burst(point, outward, feel)
-		-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
-		controller.anim.react(character:GetAttribute("GolpeRecibidoFuerte") and "GolpeFuerte" or "GolpeLigero")
-		if controller.isLocal then shake.strength, shake.ends = feel.Shake, os.clock() + Combat.Feel.ShakeSeconds end
+		impactSound(class, point)
+		burst(point, outward, { Particles = Impact.Sparks[class], Flash = Impact.Flash[class] }, Impact.Colors[class])
+		if Impact.Ring[class] then ring(point, outward, Impact.Ring[class], Impact.Colors[class]) end
+		if kind == "Limpio" then
+			-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
+			controller.anim.react(character:GetAttribute("GolpeRecibidoFuerte") and "GolpeFuerte" or "GolpeLigero", Impact.Hitstop[class])
+		end
+		if controller.isLocal then addShake(felt) end
+	end
+	-- Retroceso del propio jugador (el del NPC lo hace el servidor).
+	if controller.isLocal and not character:GetAttribute("KO") then
+		Shared.Shove(root, direction, Impact.Push[class] or 0, Impact.PushSeconds)
 	end
 end
 
@@ -565,6 +604,18 @@ RunService.PreSimulation:Connect(function(dt)
 						local blur = game:GetService("Lighting"):FindFirstChild("SinAire") or Instance.new("BlurEffect")
 						blur.Name, blur.Size, blur.Parent = "SinAire", 14, game:GetService("Lighting")
 						TweenService:Create(blur, TweenInfo.new(Combat.Stun.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = 0 }):Play()
+					end
+				end
+			end
+			-- Mi golpe conectó con un peleador: pausa de impacto y temblor para el que pega (también el NPC).
+			local impactAt = character:GetAttribute("ImpactoInicio")
+			if impactAt and impactAt ~= controller.lastImpact then
+				controller.lastImpact = impactAt
+				if now - impactAt < 0.4 then
+					local class = character:GetAttribute("ImpactoClase") or "Ligero"
+					controller.anim.hitstop(Combat.Impact.Hitstop[class] or 0, now)
+					if controller.isLocal then
+						addShake(Shared.ShakeFor(character:GetAttribute("ImpactoDano")) * Combat.Impact.ShakeAttacker)
 					end
 				end
 			end

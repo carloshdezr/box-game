@@ -1,5 +1,26 @@
 # Bitácora
 
+## 2026-11-30 · [claude] · Sensación de impacto (Parte B de la propuesta, aprobada)
+- Qué hice: un efecto de impacto común para cualquier golpe que conecta con un peleador, también cuando pega el NPC. Todo en `Config/Combat.lua → Impact`, una línea por cosa:
+  - Pausa al conectar (ligero 0.04, pesado 0.08, contragolpe 0.11, bloqueado 0.02 s), en la animación del que pega y del que recibe.
+  - Temblor de cámara según el daño, con tope de 1.6°: el que pega siente la mitad y en celular todo va a la mitad.
+  - Sonidos y tono por tipo (provisionales hasta que Carlos elija).
+  - Chispas y destello del color de cada tipo en el punto de impacto, más un anillo en el contragolpe.
+  - Empuje del que recibe (ligero 0.3, pesado 0.6, contragolpe 0.8, bloqueado 0.2 studs): el servidor lo aplica al NPC y cada cliente al jugador.
+  - El saco usa los mismos valores.
+- Cambio en el movimiento (empuje y esquives, `BoxerCombat.Shove`): cada cuadro recalcula la velocidad con lo que falta, así llega a la distancia exacta justo al terminar su tiempo, frenando suave. Antes el movimiento real se pasaba (hasta 0.94 studs en vez de 0.6 en un pesado).
+  - Los esquives vuelven a 2.8 a los lados y 2.5 atrás en Config: ahora lo configurado es lo que se mueve.
+- Archivos tocados: Config/Combat.lua, BoxerCombat, BoxerAnimations, Services/CombatService, Boxer.client; docs/{BITACORA,ESTADO,DECISIONES}.md.
+- Cómo probarlo: pelea contra el NPC y golpea el saco. Revisión de la IA:
+  - Contra el NPC, el rival retrocedió 0.29 / 0.60 / 0.80 / 0.20 studs (ligero / pesado / contragolpe / bloqueado), cada uno con su tipo. Cuando pega el NPC, tú retrocedes 0.58 en un pesado.
+  - Esquives de 2.79 studs a los lados y 2.49 atrás.
+  - Saco: jab, recto, gancho y pesado 4 de 4, con la pausa de impacto vista en los cuatro.
+  - Sin errores en consola.
+- Qué quedó mal o pendiente:
+  - Los sonidos son provisionales: Carlos elige entre 3 opciones por tipo.
+  - El temblor y las chispas no se juzgaron a ojo con mouse; falta que Carlos diga si algo se ve exagerado.
+  - Studio se cerró y reabrió dos veces durante el trabajo; el plugin de Rojo sigue sin conectar (se sincronizó con tools/mcp_sync.py).
+
 ## 2026-11-30 · [claude] · Propuesta: personaje definitivo y sensación de impacto (sin construir nada)
 - Qué hice: leí ESTILO_BOXEADOR, CUERPOS_FASE_2, la referencia y la Fase 7 de ESTADO, y escribí `docs/PROPUESTA_PERSONAJE_E_IMPACTO.md`.
   - **Parte A:** tres formas de tener un boxeador «Roblox con toque anime» que siga siendo R15 con las mismas articulaciones (reutiliza las 51 animaciones):
