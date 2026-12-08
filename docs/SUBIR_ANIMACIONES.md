@@ -1,6 +1,8 @@
 # Subir las cincuenta y uno animaciones del boxeador
 
-Nota (2026-11-29): Guardia, Jab, Recto, Gancho, Uppercut (de derecha), los cuatro esquives, GolpeLigero, GolpeFuerte y KO ahora se arman con capturas de Mixamo convertidas a R15 (`src/ReplicatedStorage/CapturedAnimations`). Se suben igual que las demás.
+Nota (2026-12-08): Guardia, Bloqueo y CaminarPelea ahora se generan con BoxingMotion para el modelo B. Guardia/Bloqueo duran 1.25 s; CaminarPelea 0.8 s, las tres en bucle con prioridad Movement. En Studio se ajustan a cada físico. Antes de publicar, exportar sobre el físico elegido y revisar los demás niveles: un ID publicado es una pista fija y no conserva el ajuste por tamaño de Studio. No reutilizar el ID viejo de Guardia. Pendiente aprobación visual del dueño.
+
+Nota histórica (2026-11-29): Guardia, Jab, Recto, Gancho, Uppercut (de derecha), los cuatro esquives, GolpeLigero, GolpeFuerte y KO ahora se arman con capturas de Mixamo convertidas a R15 (`src/ReplicatedStorage/CapturedAnimations`). Se suben igual que las demás.
 
 Para **placeId 111090309292395**, universeId 10779249165. No hace falta subir nada para probar en Studio. La persona dueña realiza la publicación de animaciones; la IA no publicó assets ni guardó/publicó el lugar.
 

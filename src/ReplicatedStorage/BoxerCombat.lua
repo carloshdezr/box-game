@@ -3,6 +3,7 @@ local CollectionService = game:GetService("CollectionService")
 local Config = require(script.Parent.Config.Combat)
 local Boxer = require(script.Parent.Config.Boxer)
 local Combat = {}
+local RunService = game:GetService("RunService")
 
 Combat.TargetTag = "BoxerTarget"
 
@@ -47,6 +48,7 @@ function Combat.Shove(root, direction, distance, seconds)
 	push.Parent = root
 	local started = os.clock()
 	local origin = root.Position
+	if RunService:IsStudio() then root:SetAttribute("StudioShoveTarget", distance) end
 	local connection
 	connection = game:GetService("RunService").Heartbeat:Connect(function()
 		-- Cada cuadro recalcula la velocidad con lo que falta: llega a la distancia exacta justo al terminar
@@ -55,6 +57,10 @@ function Combat.Shove(root, direction, distance, seconds)
 		local remaining = distance - (root.Position - origin):Dot(unit)
 		if remainingTime <= 0 or remaining <= 0.02 or not push.Parent then
 			connection:Disconnect()
+			if RunService:IsStudio() then
+				root:SetAttribute("StudioShoveDistance", (root.Position-origin):Dot(unit))
+				root:SetAttribute("StudioShoveFinished", os.clock())
+			end
 			push:Destroy()
 			root.AssemblyLinearVelocity = root.AssemblyLinearVelocity * Vector3.new(0, 1, 0) -- sin inercia al terminar
 			return

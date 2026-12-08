@@ -73,7 +73,7 @@ function StudioDebug.Start(playerData, combat, treadmill, apparatus, fight)
 		elseif action == "Energy" and combat and type(value) == "number" then
 			return combat.SetEnergy(player, value)
 		elseif action == "Pose" and player.Character then
-			if name ~= nil and name ~= "Cansado" and name ~= "Correr" and name ~= "Parado" and name ~= "Guardia" then return false end
+			if name ~= nil and name ~= "Cansado" and name ~= "Correr" and name ~= "Parado" and name ~= "Guardia" and name ~= "CaminarPelea" and name ~= "Bloqueo" then return false end
 			player.Character:SetAttribute("PoseDebug", name)
 			return true
 		elseif action == "Physique" and player.Character then

@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-08 · [codex] · Compatibilidad del rig B y postura de pelea
+- RootAttachment vuelve a formar parte del contrato del rig, separado de RootRigAttachment: el primero mueve al jugador/NPC y el segundo articula el torso. No se cambian las distancias de Config/Combat.
+- Guardia, Bloqueo y CaminarPelea se generan como KeyframeSequence ajustadas a las medidas reales del modelo B. Se resuelven brazos al generar cuadros, con objetivos frente a la cara, para mantener codos cerrados en Flaco y Bestia; Animator reproduce el ciclo. Parámetros en Config/BoxingMotion.
+- Al moverse en pelea se elige CaminarPelea también al bloquear. Correr, golpes y esquives conservan sus animaciones. La publicación de estas tres pistas adaptadas queda pendiente de aprobación visual y exportación para el rig; no se sube nada automáticamente.
+
 ## 2026-12-07 · [claude] · Personaje B: cómo se arma, ropa única y sonidos
 - **Qué:**
   - Carlos eligió el candidato B. Todos usan la misma ropa y el color de cada jugador va en guantes y cinturón (decisión de Carlos).

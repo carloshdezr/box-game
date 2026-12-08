@@ -1,6 +1,7 @@
 -- Authored R15 keyframes. Animator performs interpolation; no per-frame joint writes.
 local Settings=require(script.Parent.Config.Boxer)
 local Sequences={}
+local BoxingMotion=require(script.Parent.BoxingMotion)
 local hierarchy={
  {"HumanoidRootPart",nil}, {"LowerTorso","HumanoidRootPart","Root"},
  {"UpperTorso","LowerTorso","Waist"}, {"Head","UpperTorso","Neck"},
@@ -305,7 +306,7 @@ local clips={
 clips.Pesado=clips.Pesado or clips.Gancho
 -- Respaldo del mareo si se quita la captura: el tambaleo hecho a mano.
 clips.Mareo=clips.Mareo or clips.Tambaleo
-Sequences.Names={"Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Pesado","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","Mareo","GolpeLigero","GolpeFuerte","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"CaminarPelea","Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Pesado","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","BancaPose","Banca","BancaFallo","MancuernasPose","Mancuernas","MancuernasFallo","CuerdaPose","Salto","TropiezoCuerda","SentadillaPose","Sentadilla","SentadillaFallo","PesoMuertoPose","PesoMuerto","PesoMuertoFallo","DominadasPose","Dominada","DominadaFallo","AbdominalesPose","Abdominal","AbdominalFallo","LlantaPose","Mazazo","MazazoFallo","PeraPose","PeraIzq","PeraDer","BiciPose","Pedalear","KO","Celebrar","Mareo","GolpeLigero","GolpeFuerte","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end
@@ -359,7 +360,8 @@ local function buildCaptured(name,data)
  end
  return sequence
 end
-function Sequences.Build(name)
+function Sequences.Build(name,character)
+ if BoxingMotion.Names[name] then return BoxingMotion.Build(name,character,hierarchy,Sequences.Priority(name)) end
  local data=captured(name)
  if data then return buildCaptured(name,data) end
  local clip=assert(clips[name],"Animación desconocida")

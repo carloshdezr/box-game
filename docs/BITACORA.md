@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-08 00:12 · [codex] · Fase 4
+- Qué hice: corregí la regresión del esquive del modelo B añadiendo RootAttachment al rig (faltaba y jugador/NPC salían antes del movimiento y animación). Guardia/Bloqueo cerrados, ciclo de 1.25 s y ajuste de brazos a los attachments escalados; CaminarPelea nuevo con flexión y pasos cortos, también al bloquear. Medición interna del impulso solo en Studio.
+- Archivos tocados: BoxerRig, BoxerCombat, BoxerAnimations, BoxerKeyframes, BoxingMotion y Config/BoxingMotion (nuevos), Config/Boxer, Boxer.client, StudioDebug; ESTADO, DECISIONES, SUBIR_ANIMACIONES, REVISION_PERSONAJE_B.md/.html, 12 capturas JPG y graphify-out.
+- Cómo probarlo: guía y evidencia en docs/REVISION_PERSONAJE_B.md. Play en placeId111090309292395, revisiones menores de 2 min; Main/StatsHUD y fuentes sincronizadas mediante respaldo MCP. Espacio+A/D/S medidos 2.784317/2.785416/2.487244 contra Config2.8/2.8/2.5. NPC 2.785893/2.786369/2.490534. Cuatro clips de esquive cargaron; W recorrió1.1833 en la primera revisión. Marcha real a10 y bloqueo a6 usan CaminarPelea. Flaco/Bestia capturados de frente/lado/atrás para ambos ciclos. Se construyeron53 secuencias y se compararon50 animaciones no intervenidas con HEAD: poses/pesos/tiempos idénticos. Grafo regenerado:599 nodos/900 aristas/48 comunidades.
+- Qué quedó mal o pendiente: Carlos debe aprobar guardia y marcha en movimiento y terminar la prueba manual de Fase4. No se publicaron animaciones ni se guardó el lugar. Persiste el aviso conocido del asset203785492. El observador externo del impulso perdió cuadros; se reemplazó la evidencia por medición interna. En la última tanda W no registró impulso nuevo; no se contó como aprobado de nuevo. Un comando inicial apuntó a ServerStorage.StudioDebug por error, corregido; check-data local no ejecutado por falta de Fengari. Graphify advierte sintaxis Luau preexistente en Training.client.lua (no modificado). Snapshot preservado44/36/10/5, Semi-pro, puntos0. Studio quedó en Edit.
+- Siguiente paso recomendado: prueba manual del dueño, ajustar solo si su revisión lo pide; mantener Fase4 abierta.
+
+
 ## 2026-12-07 · [claude] · Personaje B en el juego, sonidos elegidos y candidato A para archivar
 - Qué hice:
   - **Personaje B conectado** para jugadores, NPC y vista previa del creador.

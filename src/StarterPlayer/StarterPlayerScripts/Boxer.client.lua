@@ -16,6 +16,7 @@ local Shared = require(ReplicatedStorage:WaitForChild("BoxerCombat"))
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Combat = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
+local BoxingMotion = require(ReplicatedStorage.Config.BoxingMotion)
 local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
 local Training = require(ReplicatedStorage.Config:WaitForChild("Training"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -542,6 +543,7 @@ RunService.PreSimulation:Connect(function(dt)
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
 				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
+				or (fighting and moving and "CaminarPelea")
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
@@ -553,6 +555,9 @@ RunService.PreSimulation:Connect(function(dt)
 			if mode == "Correr" and not beltPose then
 				local range = Boxer.RunAnimationRange
 				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / Boxer.RunCycleSpeed, range[1], range[2])
+			end
+			if mode == "CaminarPelea" then
+				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / BoxingMotion.WalkCycleSpeed, 0.35, 1.5)
 			end
 			controller.anim.apply(mode, now, punch, now - start, duration, modeSpeed)
 			-- Golpe nuevo: programa el impacto y el silbido.

@@ -32,6 +32,9 @@ local function build()
  root.TopSurface,root.BottomSurface=Enum.SurfaceType.Smooth,Enum.SurfaceType.Smooth
  local rootAttachment=Instance.new("Attachment")
  rootAttachment.Name,rootAttachment.Position,rootAttachment.Parent="RootRigAttachment",vec(Character.RootAttachment),root
+ -- RootRigAttachment joins the skeleton; combat requires a separate actuator attachment.
+ local movementAttachment=Instance.new("Attachment")
+ movementAttachment.Name,movementAttachment.Parent="RootAttachment",root
  root.Parent=model
  model.PrimaryPart=root
  local looks=ReplicatedStorage:FindFirstChild("AparienciaBoxeador")

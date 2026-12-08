@@ -1,7 +1,13 @@
 # Estado actual del proyecto
 
 ## Fase actual
-Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Desde el 2026-11-28 el proyecto se trabaja con Claude Code (Codex sin tokens).
+Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
+
+## Revisión más reciente · 2026-12-08
+- Corregido el esquive del personaje B: faltaba RootAttachment. Medido con teclado: A 2.7843 / D 2.7854 / S 2.4872; NPC laterales 2.7859 y 2.7864 / atrás 2.4905. Config conserva 2.8 / 2.5, margen de parada <0.02.
+- Guardia y bloqueo cerrados, ciclo vivo de 1.25 s adaptado al físico; CaminarPelea independiente, probado a velocidad 10 y 6 con bloqueo. No se modificaron los clips de golpes ni esquives.
+- [Resultados, límites y guía](REVISION_PERSONAJE_B.md) · [12 capturas Flaco/Bestia](REVISION_PERSONAJE_B.html). Fuentes sincronizadas por MCP; Studio detenido y datos preservados.
+- Pendiente: Carlos confirma la guardia y la marcha en movimiento y termina la prueba manual de Fase 4. No se cierra la fase.
 
 ## Checklist de fases
 Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba manual de la persona dueña anotada aquí.

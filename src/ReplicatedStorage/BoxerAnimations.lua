@@ -3,16 +3,18 @@ local Provider=game:GetService("KeyframeSequenceProvider")
 local Config=require(script.Parent.Config.Boxer)
 local Sequences=require(script.Parent.BoxerKeyframes)
 local Animations={}
+local Motion=require(script.Parent.BoxingMotion)
 local assets={}
 local warned=false
-local function asset(name)
- if assets[name] then return assets[name] end
+local function asset(name,character)
+ local adaptive=Motion.Names[name]
+ if not adaptive and assets[name] then return assets[name] end
  local id=Config.AnimationIds[name]
  local animation=Instance.new("Animation")
  if id and id>0 then
   animation.AnimationId="rbxassetid://"..id
  elseif RunService:IsStudio() then
-  local sequence=Sequences.Build(name)
+  local sequence=Sequences.Build(name,character)
   animation.AnimationId=Provider:RegisterKeyframeSequence(sequence)
   sequence:Destroy()
  else
@@ -21,7 +23,7 @@ local function asset(name)
   return nil
  end
  animation.Name=name
- assets[name]=animation
+ if not adaptive then assets[name]=animation end
  return animation
 end
 -- Devuelve un controlador:
@@ -34,8 +36,11 @@ function Animations.Bind(character)
  animator.Parent=humanoid
  for _,track in ipairs(animator:GetPlayingAnimationTracks()) do track:Stop(0) end
  local tracks={}
+ local adaptiveAssets={}
+ local shapeKey=Motion.Key(character)
  for _,name in ipairs(Sequences.Names) do
-  local animation=asset(name)
+  local animation=asset(name,character)
+  if Motion.Names[name] then adaptiveAssets[name]=animation end
   if animation then
    local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
    if ok then
@@ -48,6 +53,22 @@ function Animations.Bind(character)
  local mode,lastPunch,activePunch,activeSpeed,frozenUntil
  local controller={}
  function controller.apply(nextMode,now,punch,elapsed,duration,modeSpeed)
+  local key=Motion.Key(character)
+  if key~=shapeKey then
+   shapeKey=key
+   for name in pairs(Motion.Names) do
+    if tracks[name] then tracks[name]:Stop(0) tracks[name]:Destroy() tracks[name]=nil end
+    if adaptiveAssets[name] then adaptiveAssets[name]:Destroy() end
+    local animation=asset(name,character)
+    adaptiveAssets[name]=animation
+    if animation then
+     local track=animator:LoadAnimation(animation)
+     track.Looped,track.Priority=true,Sequences.Priority(name)
+     tracks[name]=track
+    end
+   end
+   if Motion.Names[mode] then mode=nil end
+  end
   if nextMode~=mode then
    -- Entre la pose relajada y la guardia se mezcla más despacio (subir/bajar los guantes).
    local guardSwap=(mode=="Parado" and nextMode=="Guardia") or (mode=="Guardia" and nextMode=="Parado")
@@ -131,6 +152,7 @@ function Animations.Bind(character)
  end
  function controller.destroy()
   for _,track in pairs(tracks) do track:Stop(0) track:Destroy() end
+  for _,animation in pairs(adaptiveAssets) do animation:Destroy() end
   animator:Destroy()
  end
  return controller
