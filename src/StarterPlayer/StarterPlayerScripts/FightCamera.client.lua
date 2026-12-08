@@ -127,7 +127,17 @@ local function step()
 	local rotation = CFrame.Angles(0, yaw, 0) * CFrame.Angles(-pitch, 0, 0)
 	local function behind(focus, offset)
 		-- Cámara detrás del foco, sin atravesar paredes.
+		-- Cuerdas, muros invisibles del ring y piezas sin colisión no empujan la cámara contra la cabeza.
+		local ignored = { character }
+		params.RespectCanCollide = true
 		local hit = workspace:Raycast(focus, offset, params)
+		for _ = 1, 6 do
+			if not hit or (hit.Instance.Transparency < 0.6 and hit.Instance.Name ~= "Cuerda") then break end
+			table.insert(ignored, hit.Instance)
+			params.FilterDescendantsInstances = ignored
+			hit = workspace:Raycast(focus, offset, params)
+		end
+		params.FilterDescendantsInstances = { character }
 		local length = hit and math.max(0.5, (hit.Position - focus).Magnitude - 0.4) or offset.Magnitude
 		return CFrame.new(focus + offset.Unit * length) * rotation, CFrame.new(focus)
 	end

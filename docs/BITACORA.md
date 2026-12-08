@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-08 · [claude] · Fase 7 (revisión visual) · Etapa 1: guantes
+- Qué hice: guantes al 80 % (GloveScale 1.0) rediseñados: guante principal ovalado + pulgar + muñequera blanca, alineados con el eje mano-muñeca. La mano se oculta dentro del guante (BoxerCatalog.HideHands), así no se asoma en ninguna animación ni físico. Nueva corrección BoxingMotion.ClearFace: al armar cada animación para un cuerpo, si un guante se mete en la cara el brazo gira desde el hombro hasta dejar 0.05 studs (antes el gancho del Flaco atravesaba la cara y el bloqueo rozaba). Animaciones guardadas por tamaño de cuerpo. Cámara de pelea: ya no se pega a la cabeza al chocar con cuerdas o muros invisibles del ring.
+- Archivos tocados: BoxerRig, Config/BoxerCatalog, BoxingMotion, Config/BoxingMotion, BoxerKeyframes, BoxerAnimations, FightCamera.client; tools/review_gloves.luau y tools/studio_mcp.py (nuevos); capturas en docs/referencias/revision-visual.
+- Cómo probarlo: tools/review_gloves.luau en Edit mide 14 clips × 5 físicos: espacio mínimo guante-cara ≥0.04 en todos (antes hasta −0.70). Play: pelea con NPC, 6 piezas de guante, mano oculta, cámara fuera de las cuerdas.
+- Qué quedó mal o pendiente: si el físico cambia en medio de una vida, los golpes usan la corrección del cuerpo anterior hasta reaparecer.
+- Siguiente paso recomendado: etapa 2 (mapa).
+
 ## 2026-12-08 16:12 · [codex] · Fase 4
 - Qué hice: reduje guantes a80% (Character.GloveScale1.25→1). Comparé100/80/65% en16 capturas reales de Studio/48 vistas estáticas de las KeyframeSequence, Flaco/Bestia, guardia/bloqueo/jab/gancho, frente/lado. Corregí separación frontal de guardia/bloqueo (-.25→+.55) en las tres variantes de la comparación. Galería HTML.
 - Archivos tocados: Config/{Character,BoxingMotion}, tools/compare_gloves.luau, docs/{COMPARACION_GUANTES.md/.html,ESTADO,DECISIONES,BITACORA},16 JPG en referencias/guantes-2026-12-08 y grafo.

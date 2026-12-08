@@ -9,7 +9,9 @@ local assets={}
 local warned=false
 local function asset(name,character)
  local adaptive=Motion.Names[name]
- if not adaptive and assets[name] then return assets[name] end
+ -- Las demás se guardan por tamaño de cuerpo: cada físico tiene su corrección de guantes fuera de la cara.
+ local cacheKey=name..(character and Motion.Key(character) or "")
+ if not adaptive and assets[cacheKey] then return assets[cacheKey] end
  local id=Config.AnimationIds[name]
  local animation=Instance.new("Animation")
  if id and id>0 then
@@ -24,7 +26,7 @@ local function asset(name,character)
   return nil
  end
  animation.Name=name
- if not adaptive then assets[name]=animation end
+ if not adaptive then assets[cacheKey]=animation end
  return animation
 end
 -- Devuelve un controlador:

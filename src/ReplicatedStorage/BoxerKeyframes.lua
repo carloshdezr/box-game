@@ -360,7 +360,13 @@ local function buildCaptured(name,data)
  end
  return sequence
 end
+local buildRaw
+-- Con personaje, cada animación se corrige para que los guantes no atraviesen la cara (ver BoxingMotion.ClearFace).
 function Sequences.Build(name,character)
+ local sequence=buildRaw(name,character)
+ return character and BoxingMotion.ClearFace(sequence,character) or sequence
+end
+function buildRaw(name,character)
  if BoxingMotion.Names[name] then return BoxingMotion.Build(name,character,hierarchy,Sequences.Priority(name)) end
  local data=captured(name)
  if data then return buildCaptured(name,data) end

@@ -56,6 +56,75 @@ local function arm(character,side,target)
  local handCF=CFrame.new(target-handRotation*wrist.C1.Position)*handRotation
  return shoulder.C0:Inverse()*upperCF*shoulder.C1,(upperCF*elbow.C0):Inverse()*lowerCF*elbow.C1,(lowerCF*wrist.C0):Inverse()*handCF*wrist.C1
 end
+-- Espacio (studs) entre un guante y la cara. La cabeza se aproxima con un elipsoide centrado un poco abajo
+-- del centro de la malla (el pelo hace la malla más alta que la cara). point = centro del guante en el
+-- espacio de la cabeza. Negativo = el guante se mete en la cara.
+function Motion.FaceGap(head,point,radius)
+ local face=head:FindFirstChild("FaceFrontAttachment")
+ local center=Vector3.new(0,-head.Size.Y*Config.FaceDrop,0)
+ local half=Vector3.new(head.Size.X*Config.FaceHalfWidth,head.Size.Y*Config.FaceHalfHeight,face and math.abs(face.Position.Z) or head.Size.Z/2)
+ local relative=point-center
+ local q=relative/half
+ if q.Magnitude<1e-4 then return -radius-half.Z end
+ local surface=relative/q.Magnitude
+ return (relative-surface).Magnitude*(q.Magnitude>=1 and 1 or -1)-radius
+end
+-- Corrige una KeyframeSequence para este personaje: si en algún cuadro un guante se mete en la cara
+-- (cabeza grande del modelo B), gira el brazo entero desde el hombro hacia afuera lo justo para dejar
+-- Config.FaceClearance de espacio. No cambia tiempos ni el resto del cuerpo.
+function Motion.ClearFace(sequence,character)
+ local gloves=character and character:FindFirstChild("BoxingGloves")
+ local head=character and character:FindFirstChild("Head")
+ if not gloves or not head then return sequence end
+ local function motor(name)
+  local spec=Character.Joints[name]
+  local child=character:FindFirstChild(spec[2])
+  return child and child:FindFirstChild(name),spec[2]
+ end
+ local neck=motor("Neck")
+ if not neck then return sequence end
+ for _,keyframe in ipairs(sequence:GetKeyframes()) do
+  local function transform(part)
+   local pose=keyframe:FindFirstChild(part,true)
+   return pose and pose:IsA("Pose") and pose.Weight>0 and pose.CFrame or CFrame.identity,pose
+  end
+  -- Todo se calcula en el espacio del torso de arriba (hombros y cuello cuelgan de él).
+  local upperToHead=neck.C0*transform("Head")*neck.C1:Inverse()
+  local center=upperToHead*Vector3.new(0,-head.Size.Y*Config.FaceDrop,0)
+  for _,side in ipairs({"Left","Right"}) do
+   local glove=gloves:FindFirstChild(side.."Glove")
+   local shoulder,upperName=motor(side.."Shoulder")
+   local elbow,lowerName=motor(side.."Elbow")
+   local wrist,handName=motor(side.."Wrist")
+   local weld=glove and glove:FindFirstChild("HandAttachment")
+   local shoulderT,shoulderPose=transform(upperName)
+   if weld and shoulder and elbow and wrist and shoulderPose and shoulderPose.Weight>0 then
+    local radius=math.max(glove.Size.X,glove.Size.Y,glove.Size.Z)/2
+    local function gloveAt(armCF)
+     local hand=armCF*elbow.C0*transform(lowerName)*elbow.C1:Inverse()*wrist.C0*transform(handName)*wrist.C1:Inverse()
+     return hand*weld.C0.Position
+    end
+    local armCF=shoulder.C0*shoulderT*shoulder.C1:Inverse()
+    local point=gloveAt(armCF)
+    local gap=Motion.FaceGap(head,upperToHead:PointToObjectSpace(point),radius)
+    if gap<Config.FaceClearance then
+     local pivot=shoulder.C0.Position
+     local axis=(center-pivot):Cross(point-pivot)
+     if axis.Magnitude<1e-4 then axis=Vector3.new(0,1,0) end
+     axis=axis.Unit
+     local fixed=armCF
+     for step=1,Config.FaceMaxSteps do
+      local turn=CFrame.new(pivot)*CFrame.fromAxisAngle(axis,math.rad(step*Config.FaceStepDegrees))*CFrame.new(-pivot)
+      fixed=turn*armCF
+      if Motion.FaceGap(head,upperToHead:PointToObjectSpace(gloveAt(fixed)),radius)>=Config.FaceClearance then break end
+     end
+     shoulderPose.CFrame=shoulder.C0:Inverse()*fixed*shoulder.C1
+    end
+   end
+  end
+ end
+ return sequence
+end
 function Motion.Key(character)
  local torso=character.UpperTorso.Size
  return string.format("%.4f/%.4f/%.4f",torso.X,torso.Y,torso.Z)

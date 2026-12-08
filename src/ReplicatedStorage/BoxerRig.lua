@@ -74,7 +74,9 @@ end
 function Rig.Template()
  local existing=ReplicatedStorage:FindFirstChild(TEMPLATE)
  if existing then return existing end
- if not RunService:IsServer() then
+ -- En Edit de Studio (herramientas de revisión) no hay servidor: se arma ahí mismo.
+ local editing=RunService:IsStudio() and not RunService:IsRunning()
+ if not RunService:IsServer() and not editing then
   local template=ReplicatedStorage:WaitForChild(TEMPLATE,30)
   if not template then error("La plantilla del boxeador no llegó") end
   return template
@@ -106,16 +108,38 @@ function Rig.Gloves(model)
     grip.Name,grip.Parent=side.."GripAttachment",hand
    end
    local scale=math.clamp(hand.Size.X/0.6,0.85,Catalog.GloveMaximumScale)*Character.GloveScale
-   local glove=Instance.new("Part")
-   glove.Name,glove.Shape=side.."Glove",Enum.PartType.Ball
-   glove.Size=Vector3.new(table.unpack(Catalog.GloveSize))*scale
-   glove.Color,glove.Material=color,Enum.Material.SmoothPlastic
-   glove.CanCollide,glove.CanTouch,glove.CanQuery,glove.Massless=false,false,false,true
-   local weld=Instance.new("Weld")
-   weld.Name,weld.Part0,weld.Part1="HandAttachment",hand,glove
-   weld.C0=grip.CFrame*CFrame.new(table.unpack(Catalog.GloveOffset))
-   glove.CFrame=hand.CFrame*weld.C0
-   weld.Parent,glove.Parent=glove,folder
+   local size=Vector3.new(table.unpack(Catalog.GloveSize))*scale
+   -- Marco del guante en el espacio de la mano: -Z hacia los nudillos, +Z hacia la muñeca, +Y del lado del pulgar.
+   local center=(grip.CFrame*CFrame.new(table.unpack(Catalog.GloveOffset))).Position
+   local wrist=hand:FindFirstChild(side.."WristRigAttachment")
+   local back=wrist and (wrist.Position-center) or Vector3.new(0,1,0)
+   if back.Magnitude<0.01 then back=Vector3.new(0,1,0) end
+   local up=Vector3.new(0,0,-1)
+   if math.abs(up:Dot(back.Unit))>0.95 then up=Vector3.new(1,0,0) end
+   local frame=CFrame.lookAt(center,center-back.Unit,up)
+   local function piece(name,shape,pieceSize,offset,pieceColor)
+    local p=Instance.new("Part")
+    p.Name,p.Size,p.Color,p.Material=name,pieceSize,pieceColor,Enum.Material.SmoothPlastic
+    p.CanCollide,p.CanTouch,p.CanQuery,p.Massless=false,false,false,true
+    p.TopSurface,p.BottomSurface=Enum.SurfaceType.Smooth,Enum.SurfaceType.Smooth
+    local mesh=Instance.new("SpecialMesh")
+    mesh.MeshType,mesh.Parent=shape,p
+    local weld=Instance.new("Weld")
+    weld.Name,weld.Part0,weld.Part1="HandAttachment",hand,p
+    weld.C0=frame*offset
+    p.CFrame=hand.CFrame*weld.C0
+    weld.Parent,p.Parent=p,folder
+    return p
+   end
+   piece(side.."Glove",Enum.MeshType.Sphere,size,CFrame.identity,color)
+   local thumb=Catalog.Thumb
+   piece(side.."GlovePulgar",Enum.MeshType.Sphere,Vector3.new(size.X*thumb.Size,size.Y*thumb.Size,size.Z*thumb.Size*1.6),
+    CFrame.new(0,size.Y*thumb.Out,size.Z*thumb.Back)*CFrame.Angles(math.rad(-12),0,0),color)
+   local cuff=Catalog.Cuff
+   -- El cilindro va a lo largo de X; se gira para que siga el eje del antebrazo.
+   piece(side.."GloveMunequera",Enum.MeshType.Cylinder,Vector3.new(size.Z*cuff.Length,size.X*cuff.Width,size.X*cuff.Width),
+    CFrame.new(0,0,size.Z*cuff.Back)*CFrame.Angles(0,math.pi/2,0),Color3.fromRGB(table.unpack(cuff.Color)))
+   if Catalog.HideHands then hand.Transparency=1 end
   end
  end
 end
