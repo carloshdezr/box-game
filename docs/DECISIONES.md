@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-08 · [codex] · Alcance aprobado: solo boxeo
+- El dueño aprueba PROPUESTA_SOLO_BOXEO: conservar ring, 13 puestos de cinco tipos y entrada/descanso mínima; retirar nueve clases de equipo no boxístico. Antes de editar se creó y subió antes-solo-boxeo sobre 49d7d61.
+- Mapa100×120 generado desde Config/Gym y GymService; cuerda de saltar pasa a Box. Se mantienen velocidades16/10/6 y excepciones de cansancio/aturdimiento; no cambia combate.
+- Una fuente clara por stat: costal Fuerza, pera Velocidad, cuerda Stamina, saco doble/esquives Defensa. Objetivo inicial ~20–22 s por punto con práctica correcta; el tiempo real incluye pausas/fallos. Cuerda/pera pagan por periodo validado, con +10% por nivel, evitando que multiplicar frecuencia y nivel dispare el premio. Rachas sin multiplicador; máximo4/stat/minuto; Defensa comparte presupuesto entre ambos ejercicios.
+- Quitar servicios, remoto, UI, geometría y carga de clips exclusivos de máquinas. Definiciones antiguas de algunos clips siguen inertes para no tocar las animaciones de combate; no están en BoxerKeyframes.Names ni se reproducen/exportan por esa lista.
+- Al empezar cuerda/pera se limpia el bloqueo servidor, incluso si F venía mantenida. Prioridad a controles de entrenamiento; servidor rechaza Punch/Block/Dodge durante ocupación.
+- No migrar datos: mismo DataStore, esquema, stats/rango/puntos/apariencia. Los aumentos de prueba se restauran antes de cerrar Play.
+- La aceptación manual sigue pendiente; las pruebas automáticas controladas no cierran Fase4. Detalles y tiempos en PRUEBA_SOLO_BOXEO.md.
+
 ## 2026-12-08 · [codex] · Corrección: postura preparada y bloqueo son distintos
 - La animación Guardia es la postura normal de pelea sin cobertura; Bloqueo cubre mientras el servidor publica Bloqueando. CaminarPelea y CaminarBloqueo siguen esa misma separación. Al soltar F se cambia de pista, no se mantiene la cobertura.
 - El estado servidor ya se limpiaba correctamente: el fallo fue usar el mismo objetivo de brazos en los dos estados visuales. No cambiar reglas de bloqueo, finta, ruptura o agotamiento para ocultar un error de animación. La entrada a Box mezcla la postura normal, sin activar SubirGuardia.

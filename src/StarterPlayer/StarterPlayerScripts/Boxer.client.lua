@@ -275,7 +275,7 @@ local function canAct()
 	local character = player.Character
 	return inBox() and player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
 		and not character:GetAttribute("Agotado") and not character:GetAttribute("GuardiaRota") and not minigameOpen()
-		and not player:GetAttribute("Caminadora") and not player:GetAttribute("Aparato")
+		and not player:GetAttribute("Aparato")
 end
 
 local function sendPunch()
@@ -404,7 +404,7 @@ ContextActionService:BindActionAtPriority("BoxerGuard", function(_, state)
 		if blockInput then setBlock(false) end
 		return blockInput and Enum.ContextActionResult.Sink or Enum.ContextActionResult.Pass
 	end
-	if minigameOpen() or not inBox() or player:GetAttribute("Aparato") or player:GetAttribute("Caminadora") then
+	if minigameOpen() or not inBox() or player:GetAttribute("Aparato") then
 		return Enum.ContextActionResult.Pass
 	end
 	if state == Enum.UserInputState.Begin then setBlock(true) end
@@ -503,7 +503,7 @@ end
 local hitButton = touchButton("Golpear", "GOLPE", 96, UDim2.new(1, -24, 1, -40), Theme.Gym.Saco)
 local dodgeButton = touchButton("Esquivar", "ESQUIVA", 66, UDim2.new(1, -132, 1, -40), Theme.Muted)
 local blockButton = touchButton("Bloquear", "BLOQUEO", 66, UDim2.new(1, -40, 1, -146), Theme.Gym.Pesas)
-local heavyButton = touchButton("Pesado", "PESADO", 66, UDim2.new(1, -132, 1, -146), Theme.Gym.Llanta)
+local heavyButton = touchButton("Pesado", "PESADO", 66, UDim2.new(1, -132, 1, -146), Theme.Accent)
 heavyButton.Activated:Connect(requestHeavy)
 hitButton.Activated:Connect(requestPunch)
 dodgeButton.Activated:Connect(requestDodge)
@@ -523,14 +523,13 @@ RunService.PreSimulation:Connect(function(dt)
 			local root = character:FindFirstChild("HumanoidRootPart")
 			local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
-			local beltPose = character:GetAttribute("PoseCinta")
 			-- Fuera de la zona de box el personaje camina y está parado normal; dentro, en guardia.
 			local fighting = character:GetAttribute("ModoPelea") or false
 			-- La transición Parado/Guardia se mezcla en BoxerAnimations.
 			-- Entrar a box no debe reproducir la cobertura de F.
 			local mode = character:GetAttribute("PoseDebug")
 				or (character:GetAttribute("KO") and "KO") or (character:GetAttribute("Celebra") and "Celebrar")
-				or beltPose or character:GetAttribute("PoseAparato")
+				or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
 				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
@@ -539,11 +538,9 @@ RunService.PreSimulation:Connect(function(dt)
 				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
 			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]
-			-- En la caminadora, la animación de correr va al ritmo de la cinta.
-			local modeSpeed = beltPose == "Correr" and math.clamp((character:GetAttribute("CintaVel") or 12) / 12, 0.6, 1.8)
-				or beltPose == "Pedalear" and (character:GetAttribute("PedaleoVel") or 1) or 1
+			local modeSpeed = 1
 			-- Caminando: la animación sigue la rapidez real (en la zona de box se camina más lento).
-			if mode == "Correr" and not beltPose then
+			if mode == "Correr" then
 				local range = Boxer.RunAnimationRange
 				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / Boxer.RunCycleSpeed, range[1], range[2])
 			end
@@ -697,8 +694,8 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	bar.Visible = not minigameOpen()
 	local boxing = inBox()
-	local station = player:GetAttribute("Aparato") or player:GetAttribute("Caminadora")
-	guardBar.Visible = boxing
+	local station = player:GetAttribute("Aparato")
+	guardBar.Visible = boxing and not station
 	hitButton.Visible = Input.TouchEnabled and (boxing or player:GetAttribute("Aparato") ~= nil)
 	dodgeButton.Visible = Input.TouchEnabled and (boxing or station ~= nil)
 	blockButton.Visible = Input.TouchEnabled and boxing and not station
@@ -725,13 +722,11 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	-- Ayuda de teclas según la estación (Config/Training.lua → Hint).
 	local gymModel = workspace:FindFirstChild("GymFromRepo")
-	local stationId = player:GetAttribute("Aparato") or player:GetAttribute("Caminadora")
+	local stationId = player:GetAttribute("Aparato")
 	local stationModel = stationId and gymModel and gymModel:FindFirstChild(stationId)
 	local kind = stationModel and stationModel:GetAttribute("StationType")
 	local apparatusConfig = kind and Training.Apparatus.Stations[kind]
-	hint.Text = (kind == "Caminadora" and Training.Treadmill.Hint)
-		or (kind == "Bicicleta" and Training.Bike.Hint)
-		or (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
+	hint.Text = (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
 		or (boxing and "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor")
 		or "Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear"
 end)

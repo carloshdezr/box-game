@@ -1,27 +1,22 @@
--- Edificio del gym y sus zonas (cambio del dueño del 2026-11-28). Medidas en studs, relativas a Origin;
+-- Club de boxeo compacto (2026-12-08). Medidas en studs, relativas a Origin;
 -- el norte es -Z (fondo) y la entrada está al sur (+Z). Todas las estaciones miran al norte.
 return {
 	Origin = Vector3.new(0, 20, 0),
-	HalfWidth = 130, -- x de -130 a 130
-	North = -100, -- pared del fondo
-	South = 100, -- pared de la entrada
+	HalfWidth = 50, -- ancho total 100 studs
+	North = -65, -- pared del fondo
+	South = 55, -- pared de la entrada
 	WallHeight = 22,
 	DoorWidth = 24,
-	SpawnOffset = Vector3.new(0, 4, 88),
+	SpawnOffset = Vector3.new(0, 4, 48),
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
-	Zones = {
-		Box = { MinX = -130, MaxX = -40, MinZ = -100, MaxZ = 56 },
-		Cardio = { MinX = -30, MaxX = 30, MinZ = -100, MaxZ = 56 },
-		Fuerza = { MinX = 40, MaxX = 130, MinZ = -100, MaxZ = 56 },
-		Recepcion = { MinX = -130, MaxX = 130, MinZ = 66, MaxZ = 100 },
-	},
-	ZoneOrder = { "Box", "Cardio", "Fuerza", "Recepcion" },
+ Zones = {
+  Box={MinX=-50,MaxX=50,MinZ=-65,MaxZ=35},
+  Recepcion={MinX=-50,MaxX=50,MinZ=35,MaxZ=55},
+ },
+ ZoneOrder={"Box","Recepcion"},
 	-- La zona de box es un cuarto: paredes altas y solo se entra por estos arcos (letrero "ZONA DE BOX").
 	BoxWallHeight = 12,
-	BoxArches = {
-		{ Wall = "Sur", At = -85, Width = 10 }, -- desde el pasillo de la recepción
-		{ Wall = "Este", At = 1, Width = 10 }, -- desde el pasillo entre box y cardio
-	},
+ BoxArches = { {Wall="Sur",At=0,Width=14} },
 	ArchHeight = 9,
 	-- Zona de transición: entras al pasar el arco (EnterMargin studs adentro) y sales solo al
 	-- alejarte (ExitMargin studs afuera), para que caminar por la orilla no cambie de modo.
@@ -57,10 +52,8 @@ return {
 	CheckSeconds = 0.1,
 	Signs = {
 		Box = "ZONA DE BOX",
-		Cardio = "CARDIO",
-		Fuerza = "FUERZA",
-		Recepcion = "RECEPCIÓN",
+		Recepcion = "ENTRADA / DESCANSO",
 	},
 	-- Ring de la Fase 4 (espacio reservado y marcado).
-	Ring = { X = -85, Z = -72, Size = 28 },
+	Ring = { X = -24, Z = -43, Size = 28 },
 }

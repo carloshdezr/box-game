@@ -116,7 +116,7 @@ local function step()
 	-- caminadora o un aparato: ahí lo coloca el servidor.
 	if mode ~= "leaving" then
 		humanoid.AutoRotate = false
-		if not player:GetAttribute("Caminadora") and not player:GetAttribute("Aparato") then
+		if not player:GetAttribute("Aparato") then
 			local turn = mode == "entering" and rootStartYaw + math.atan2(math.sin(yaw - rootStartYaw), math.cos(yaw - rootStartYaw)) * eased or yaw
 			root.CFrame = CFrame.new(position) * CFrame.Angles(0, turn, 0)
 		end

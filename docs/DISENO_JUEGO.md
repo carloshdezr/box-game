@@ -3,7 +3,7 @@
 > Documento vivo. Lo que no esté claro se marca como **(pendiente)** en lugar de inventarlo. Los números reales viven en `src/ReplicatedStorage/Config/`; aquí solo se explica el porqué.
 
 ## 1. Idea en una frase
-Un juego de boxeo estilo caricatura donde entrenas de verdad en el gym (corres, golpeas el saco, levantas pesas) mientras tu boxeador se pone más grande, para subir tus stats y luego peleas en el ring contra otros jugadores para subir de rango, de Novato a Campeón mundial.
+Un juego de boxeo estilo caricatura donde entrenas de verdad en el club (costal, pera, cuerda y esquives) mientras tu boxeador se pone más grande, para subir tus stats y luego peleas en el ring contra otros jugadores para subir de rango, de Novato a Campeón mundial.
 
 ## 2. Jugador y por qué vuelve
 - **Quién lo juega:** jugadores de Roblox a los que les gustan los simuladores de gym y los juegos de pelea. Tiene que funcionar en PC y en celular.
@@ -11,7 +11,7 @@ Un juego de boxeo estilo caricatura donde entrenas de verdad en el gym (corres, 
 
 ## 3. Mecánica central
 Combina dos tipos de juego:
-- **Simulador de gym:** entrenar sube tus stats.
+- **Entrenamiento de boxeo:** entrenar sube tus stats.
 - **Juego de pelea:** en el ring gana el que pega y esquiva mejor.
 
 **Regla de oro:** los stats pesan mucho, pero entre dos jugadores de nivel parecido gana el que tiene mejor timing. Un jugador con muchos menos stats casi nunca le gana a uno mucho más fuerte; uno con stats parecidos sí puede ganar jugando mejor.
@@ -20,7 +20,7 @@ Combina dos tipos de juego:
 1. Entrenas en el gym con minijuegos y subes tus stats.
 2. Llegas al tope de stats de tu rango (no puedes seguir subiendo hasta ascender).
 3. Peleas en el ring para ganar puntos de rango.
-4. Al ascender, se desbloquea un tope más alto y equipo de gym mejor.
+4. Al ascender, se desbloquea un tope más alto y más dificultad de entrenamiento.
 5. Vuelves al gym, ahora con más fuerza. Y así.
 
 El tope por rango obliga a pelear: no se puede llegar a Campeón solo entrenando sin salir del gym.
@@ -29,90 +29,40 @@ El tope por rango obliga a pelear: no se puede llegar a Campeón solo entrenando
 
 | Stat | Para qué sirve en la pelea | Dónde se entrena |
 |---|---|---|
-| Fuerza | Cuánto daño hace cada golpe | Pesas, saco |
-| Velocidad | Qué tan rápido sale cada golpe y cuánto tarda en recuperarse | Saco, pera |
-| Stamina | Cuántos golpes puedes tirar antes de cansarte, y qué tan rápido te recuperas | Caminadora |
-| Defensa | Cuánto daño aguantas y qué tan amplio es el momento para esquivar | Pera (reflejos), pesas |
+| Fuerza | Cuánto daño hace cada golpe | Costal pesado |
+| Velocidad | Qué tan rápido sale cada golpe y cuánto tarda en recuperarse | Pera |
+| Stamina | Cuántos golpes puedes tirar antes de cansarte, y qué tan rápido te recuperas | Cuerda para saltar |
+| Defensa | Cuánto daño aguantas y qué tan amplio es el momento para esquivar | Esquives y saco doble |
 
 Todos empiezan en el mismo valor y se guardan entre sesiones.
 
-## 6. Gym jugable (entrenamiento físico)
-El gym no son minijuegos de "picarle al verde": tu personaje entrena de verdad y se ve. Lo que haces con las teclas es lo que hace tu boxeador.
+## 6. Club de boxeo (alcance aprobado 2026-12-08)
+El personaje entrena físicamente con equipo de boxeo, sin pesas, cardio de máquinas ni paneles de minijuego. Mapa generado desde el repo: 100 × 120 studs, entrada/descanso al sur y sala de boxeo con ring. Respaldo del gym anterior: etiqueta git `antes-solo-boxeo` (49d7d61).
 
-### Energía (cansancio)
-- Al entrenar aparece una barra de **Energía**. Cada golpe, cada repetición y correr rápido la gastan.
-- Con la energía baja, el personaje se mueve más lento, los golpes salen débiles y lo que ganas baja mucho. Si se vacía, tiene que descansar unos segundos (animación de cansado, manos en las rodillas).
-- La energía se recupera sola si dejas de entrenar.
-- El stat **Stamina** sube tu energía máxima y qué tan rápido se recupera. Así entrenar caminadora te deja entrenar más tiempo lo demás.
-- Lo que más rinde es entrenar con ritmo sin agotarte, no machacar el botón.
+| Equipo | Puestos | Control | Único stat |
+|---|---:|---|---|
+| Costal pesado | 3 | Combo que conecta | Fuerza |
+| Pera | 3 | E para entrar; clic izq./der. alternados al ritmo | Velocidad |
+| Cuerda para saltar | 3 | E para entrar; clic al pasar por los pies | Stamina |
+| Saco doble | 2 | Golpear y esquivar el regreso | Defensa |
+| Cuerda de esquive | 2 | Cruzar con A/D + Espacio avanzando por la cuerda | Defensa |
 
-### Gym completo (decisión del dueño, 2026-11-28)
-El gym tiene **14 estaciones** en **3 zonas**. **Todas se pueden usar desde Novato** (ajuste del dueño del 2026-11-28: se quitaron los candados). La columna «Rango» de la tabla queda como referencia de dificultad. El rango sube el **tope de stats** y el **peso, la intensidad o la resistencia máxima** de los aparatos (ver sección 8).
+Todos se usan desde Novato. Cuerda/pera permiten Q/E para nivel y Espacio para salir; mientras se ocupan, sus controles tienen prioridad y el servidor rechaza guardia, golpes de combate y esquives. El golpe al saco doble solo inicia el regreso: no otorga un segundo stat.
+Se retiran banca, mancuernas, sentadilla, dominadas, peso muerto, llanta, abdominales, caminadoras y bicicletas, sus zonas, prompts y UI exclusivos. Se conservan dos bancas de descanso y agua; no son press de banca.
 
-| Rango | Estación | Zona | Control | Da |
-|---|---|---|---|---|
-| Novato | Saco pesado | Boxeo | Combo de golpes | Fuerza y Velocidad |
-| Novato | Caminadora | Cardio | Correr (W + Q/E) | Stamina |
-| Novato | Cuerda para saltar | Cardio | Repetición con ritmo (al ritmo de la cuerda) | Stamina y Velocidad |
-| Novato | Press de banca | Fuerza | Repetición con ritmo | Fuerza |
-| Novato | Mancuernas | Fuerza | Repetición con ritmo | Fuerza |
-| Amateur | Pera de velocidad | Boxeo | Ritmo izquierda/derecha | Velocidad y Defensa |
-| Amateur | Sentadilla | Fuerza | Repetición con ritmo | Fuerza y Stamina |
-| Amateur | Dominadas | Fuerza | Repetición con ritmo | Fuerza y Defensa |
-| Amateur | Bicicleta | Cardio | Correr (W + Q/E) | Stamina |
-| Semi-pro | Peso muerto | Fuerza | Repetición con ritmo | Fuerza |
-| Semi-pro | Saco doble | Boxeo | Combo de golpes + esquive cuando regresa | Velocidad y Defensa |
-| Semi-pro | Cuerda de esquive | Boxeo | Esquive de lado (A/D + Espacio) por debajo de la cuerda | Defensa |
-| Semi-pro | Llanta con mazo | Fuerza | Repetición con ritmo | Fuerza y Stamina |
-| Semi-pro | Abdominales | Fuerza | Repetición con ritmo | Defensa |
+### Movimiento y energía
+Entrada/descanso: velocidad 16. Boxeo: 10; con F mantenida: 6. Se conservan las excepciones existentes por cansancio/aturdimiento y la transición con histéresis en el arco. Los controles de ring, daño y animaciones de combate no cambian.
+La energía se gasta y recupera en el servidor. Cansado reduce el premio a 35%; los fallos no dan premio. La ocupación se libera al salir, morir o desconectarse.
 
-### Edificio y zonas (cambio del dueño, 2026-11-28)
-El gym es un **edificio grande generado desde el repo** (unos 260 × 200 studs; medidas en `Config/Gym.lua`):
-- **Entrada y recepción** al sur: mostrador, bancas, plantas y agua. Ahí apareces.
-- Tres zonas separadas por **pasillos y muros bajos** con aberturas, cada una con su **letrero grande** (sobre la entrada de la zona y en la pared del fondo) y su piso:
-  - **Zona de box** (oeste, piso de madera): saco pesado ×3, pera ×3, saco doble ×2, cuerda de esquive ×2 y el **espacio del ring** (marcado en el piso con esquinas y letrero, para la Fase 4). Espejo para sombra, bancas, agua y ventiladores.
-  - **Zona de cardio** (centro): caminadora ×3, cuerda para saltar ×3, bicicleta ×3, tapetes para estirar, ventiladores y agua.
-  - **Zona de fuerza** (este, piso de hule): press de banca ×3, mancuernas ×3, peso muerto ×2, llanta con mazo ×2, sentadilla ×2, dominadas ×2, abdominales ×2; espejo grande, discos y agua.
-- Hay 2 o 3 de cada aparato para que no haya fila.
-- **Sin candados** (ajuste del dueño, 2026-11-28): todas las estaciones se usan desde Novato. Tu peso máximo en un aparato es lo menor entre lo que permite tu stat y lo que permite tu rango. En el letrero junto al aparato sale, por ejemplo, «Tu máximo: 6 (Novato)» o «Tu máximo: 4 (Fuerza)», según cuál de los dos te limite.
-
-**Dos modos de juego según la zona:**
-- **Zona de gym (fuerza, cardio, pasillos y recepción):** movimiento normal de Roblox, **Espacio = saltar**, cámara normal (girar con clic derecho). Sin golpes, sin esquive y sin bloqueo.
-- **Zona de box:** al entrar se activa el **modo pelea**: combo con clic izquierdo, **Espacio = esquivar**, clic derecho = bloquear y cámara fija detrás. Sale un aviso corto «Zona de box» y el personaje se pone en guardia. Al salir vuelve todo a normal (cámara, salto, pose relajada).
-- El **servidor** sabe en qué zona está cada jugador (atributo `Zona`) y rechaza golpes, esquives y bloqueo fuera de la zona de box. También quita el salto en la zona de box.
-- **Cambio suave** (pedido del dueño, 2026-11-28): la zona de box es un cuarto con paredes altas y se entra solo por **arcos con letrero «ZONA DE BOX»**. Entras al pasar el arco y sales solo al alejarte un poco (zona de transición, para que la orilla no cambie de modo a cada paso). La cámara pasa de normal a fija (y de vuelta) en ~0.5 s y el mouse se fija al centro al terminar; el personaje sube o baja los guantes con una animación corta mezclada; la luz se pone un poco más cálida y sube el sonido de box (golpes al saco, cuerdas) mientras baja el murmullo del gym; el aviso aparece y desaparece con fundido.
-
-### Los 4 tipos de control (el código se reutiliza)
-Todas las estaciones usan uno de estos cuatro controles. Para una estación nueva solo cambian la animación, los valores y los stats en `Config/Training.lua`.
-1. **Combo de golpes** (saco pesado): clic izquierdo = jab, jab, gancho, uppercut, igual que en el combate.
-2. **Correr (W + Q/E)** (caminadora, bicicleta): mantienes W; Q/E cambian el nivel; si vas más lento que la máquina, te caes.
-3. **Repetición con ritmo** (banca, mancuernas, sentadilla, dominadas, peso muerto, llanta, abdominales, cuerda para saltar): clic izquierdo = una repetición con su animación. Si das clic antes de terminar la anterior, sale mal y gasta energía sin dar nada. En las de pesas eliges el **peso con Q/E** (se ve en un letrero junto al aparato) y el peso máximo depende de tu Fuerza: si pones más, sale una animación de esfuerzo fallido. En la cuerda para saltar das clic al ritmo de la cuerda; si fallas, te tropiezas y pierdes la racha; Q/E cambia la velocidad de la cuerda.
-4. **Ritmo izquierda/derecha** (pera): golpes alternados siguiendo el ritmo del aparato; mantener la racha da más. El saco doble y la cuerda de esquive usan los controles del **modo pelea** (combo y esquive), sin subirse con F (decisión del dueño, 2026-11-28).
-
-En todas: te subes con **F**, **Espacio** te baja, cámara normal en tercera persona, sin barras ni pantallas arriba, la misma barra de energía, y el servidor controla el ritmo, lo que se gana, el máximo por minuto y el tope del rango.
-
-### Detalle de las estaciones ya hechas
-| Estación | Cómo se juega | Da |
-|---|---|---|
-| Caminadora | Te subes (tecla **F**) y **mantienes W para correr** (en celular, el joystick hacia adelante), con la cámara normal. **Tú eliges la velocidad de la cinta: Q baja y E sube** (en celular, botones − y +), en niveles del 1 al 10. La velocidad solo se ve en el letrero de la consola, como en un gym real. A más nivel, más Stamina por segundo y más gasto de energía. Lo más rápido que puedes correr depende de tu Stamina: si pones la cinta más rápida de lo que aguantas (o sueltas W), te arrastra hacia atrás y al llegar al borde te caes con un tropiezo y termina la sesión. | Stamina |
-| Saco pesado | **Clic izquierdo para golpear en combo automático** (jab → jab → gancho → uppercut), los mismos golpes del combate, con sonido, temblor y reacción del saco. Cada golpe que conecta da stats y gasta energía. Mientras más Velocidad, más rápido salen los golpes. | Fuerza y Velocidad |
-| Press de banca | Te acuestas en el banco (F). Clic = una repetición subiendo la barra. Q/E eligen el peso (1-10, letrero junto al banco). Tu peso máximo depende de tu Fuerza; si pones más, esfuerzo fallido. Clic antes de terminar = repetición mala. | Fuerza |
-| Mancuernas | De pie con una mancuerna en cada mano (F). Clic = un curl con las dos. Mismo sistema de peso y ritmo que la banca. | Fuerza |
-| Cuerda para saltar | De pie con la cuerda (F). La cuerda gira sola; clic justo cuando pasa por los pies = salto. Si saltas a destiempo o no saltas, te tropiezas y pierdes la racha. Q/E cambian la velocidad de la cuerda (más rápida, más ganancia). La racha da un extra. | Stamina y Velocidad |
-| Pera de velocidad (Amateur) | Te subes (F). La pera rebota sola a un ritmo. **Clic izquierdo = mano izquierda, clic derecho = mano derecha** (solo en esta estación); pega en cada rebote alternando manos. Alternar al ritmo mantiene una racha que da más; misma mano o fuera de ritmo corta la racha. Q/E = ritmo. En celular: GOLPE = izquierda, DER = derecha. | Velocidad y Defensa |
-| Sentadilla (Amateur) | Repetición con ritmo: barra en los hombros, bajas y subes. Q/E = peso; máximo según Fuerza. | Fuerza y Stamina |
-| Dominadas (Amateur) | Repetición con ritmo: colgado de la barra, subes la barbilla. Q/E = lastre; máximo según Fuerza. | Fuerza y Defensa |
-| Bicicleta (Amateur) | Igual que la caminadora: F para subirte, **mantén W para pedalear**, Q/E = resistencia (1-10, letrero con tu máximo). La resistencia máxima depende de tu Stamina; con más, pedaleas lento, gastas más y no ganas. | Stamina |
-| Peso muerto (Semi-pro) | Repetición con ritmo: de la barra en el piso a de pie, espalda recta. Q/E = peso; máximo según Fuerza. | Fuerza |
-| Abdominales (Semi-pro) | Repetición con ritmo: encogimiento acostado en la colchoneta. Q/E = peso (disco en el pecho); **máximo según Defensa**. | Defensa |
-| Llanta con mazo (Semi-pro) | Repetición con ritmo: **cada clic es un mazazo** a la llanta (la llanta salta y suena). Q/E = intensidad; máximo según Fuerza. | Fuerza y Stamina |
-| Saco doble (Semi-pro) | Sin F, en modo pelea: lo golpeas con el combo y **regresa rápido hacia ti**. Si esquivas con Espacio justo cuando regresa, ganas Defensa extra y sube la racha; si te pega, pierdes la racha. Mientras está fuera, los golpes no cuentan. | Velocidad (golpes) y Defensa (esquives) |
-| Cuerda de esquive (Semi-pro) | Sin F, en modo pelea: una cuerda a la altura de la cabeza. Avanzas a lo largo de ella pasándola de un lado al otro **por debajo con un esquive (A/D + Espacio)**. Cada pasada buena da Defensa y racha (hay que ir avanzando); cruzarla sin esquivar = te pega y pierdes la racha. | Defensa |
-
-- El saco y la pera usan el **mismo sistema de golpes que el combate** (mismas animaciones y la misma velocidad según tus stats). Así entrenar también es practicar para pelear, y el código se reutiliza en el ring.
-- Todo se puede jugar con teclado y mouse, y con botones en celular.
-- El servidor controla todo: cuántos golpes o repeticiones caben por segundo según tu Velocidad, la distancia al aparato, la energía y el máximo que se puede ganar por minuto. El cliente nunca manda "gané X".
-- Al subir de rango se desbloquea equipo mejor que da más por golpe o repetición (gym de barrio → gym amateur → gym profesional).
+### Balance inicial
+Valores en Config/Training.lua. Objetivo orientativo: unos 20–22 segundos por punto con buen ritmo, energía disponible y pausas normales.
+- Costal: jab .03, recto .035, gancho .04, uppercut .045, pesado .08 de Fuerza; siete combos completos dan 1.05. Aproximadamente 0.34–0.37 min/punto con pausas de 1 s entre combos; hacer solo jabs separados tarda más.
+- Cuerda/pera: .05 puntos por segundo de ritmo validado, +10% por nivel adicional. El premio por acierto multiplica por el periodo para que una frecuencia mayor no duplique la ganancia.
+- Saco doble: .1 Defensa por regreso esquivado; 10 aciertos, aproximadamente .33 min a un ciclo cada 2 s.
+- Cuerda de esquive: .075 Defensa por cruce válido con avance; 14 cruces, aproximadamente .35 min a uno cada 1.5 s.
+- Límite de 4 puntos por stat/minuto. Los dos ejercicios de Defensa comparten presupuesto, incluso alternándolos. Racha visual, sin premio multiplicativo.
+- Primer punto de cuerda/pera, nivel 1: .36/.36 min; nivel 2: .34/.32; nivel 3: .30/.30 (incluye preparación y redondeo de aciertos). Son cálculos de Config, no tiempos garantizados: fallos, desplazamiento, fatiga y latencia alargan la práctica.
+Se conserva PlayerDataService, el DataStore, su versión y todos los datos existentes. No hay migración ni reinicio de stats, rango, puntos o apariencia.
 
 ## 7. Combate
 
@@ -205,11 +155,7 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 
 - Ganar da puntos de rango; perder quita unos pocos (nunca te baja del rango por debajo de cierto punto, para que no frustre).
 - Cada rango tiene un tope de stats (Novato 100, Amateur 250, Semi-pro 500).
-- **El rango también sube el peso, la intensidad o la resistencia máxima de los aparatos** (ajuste del dueño, 2026-11-28). No hay estaciones bloqueadas por rango.
-  - Nivel máximo por rango: Novato 6, Amateur 8, Semi-pro 10. Aplica al peso de los aparatos de fuerza, a la intensidad de la llanta y a la resistencia de la bicicleta.
-  - Valores en `Config/Training.lua → RankMaxLevel`.
-  - Además sigue el límite por stat de cada aparato; vale lo menor de los dos.
-  - Ejemplo: en Novato la banca llega como mucho al peso 6 aunque tengas mucha Fuerza; en Semi-pro, hasta el 10.
+- Todas las estaciones están disponibles desde Novato. Cuerda y pera tienen niveles 1–5; el límite efectivo es el menor entre su máximo y RankMaxLevel (6/8/10). No quedan pesos ni resistencia de bicicletas.
 - En la v1 solo se construyen los primeros 3 rangos (Novato, Amateur, Semi-pro). Los demás se agregan después con el mismo sistema.
 
 ## 9. NPC y PvP
@@ -229,14 +175,14 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 - Los demás jugadores ven tu físico: es la forma de presumir cuánto has entrenado.
 
 ### Animaciones
-- Golpes (jab, gancho, uppercut), guardia, esquive, correr en la caminadora, levantar pesas, golpes rápidos en la pera, cansado y KO.
+- Golpes (jab, gancho, uppercut), guardia, esquive, saltar cuerda, golpes rápidos en la pera, cansado y KO.
 - **Plan (cambio del 2026-11-28):** las animaciones moviendo articulaciones con código se ven genéricas, así que se reemplazan ya por animaciones de verdad (KeyframeSequence) con varios cuadros, anticipación, giro de cadera y hombro, peso y regreso a la guardia. La IA las arma en Studio y se prueban ahí mismo. Para usarlas en el juego publicado **la persona dueña tiene que subirlas** con su cuenta (Roblox solo deja usar animaciones del dueño del juego); es un paso corto por animación.
 - Opción extra: grabarse a sí mismo haciendo los movimientos y usar la función de animación desde video del editor de animación de Studio, si está disponible, y que la IA la limpie.
 
 ## 10. Estilo visual
 - **Estilo objetivo (2026-11-28): Roblox con toque anime.** Referencia: `docs/referencias/estilo-objetivo.png`. Cuerpo de Roblox clásico pero suavizado (orillas redondeadas, proporciones chaparritas y robustas, manos y guantes grandes), cara de caricatura expresiva, peinado anime en picos, camiseta sin mangas, shorts de box, guantes de verdad y tenis altos de bota. Colores vivos. No es realista ni de malla con anatomía detallada.
 - Gráficos, interfaz e imágenes con **ForgeGUI**.
-- Regla aprobada: si ForgeGUI no da modelos 3D o se acaban los créditos, los modelos del gym (saco, caminadora, pesas, ring) se hacen con bloques o se toman gratis del Creator Store (sin scripts), y ForgeGUI se usa para interfaz, íconos y texturas.
+- Regla aprobada: si ForgeGUI no da modelos 3D o se acaban los créditos, los modelos del club (costal, pera, cuerdas, ring) se hacen con bloques o se toman gratis del Creator Store (sin scripts), y ForgeGUI se usa para interfaz, íconos y texturas.
 - La interfaz va hasta el final (Fase 7): primero que todo funcione con una interfaz simple, luego se pone bonito. Todo el estilo sale de un solo módulo de tema, para cambiar el look en un solo lugar.
 
 ## 11. Alcance de la v1

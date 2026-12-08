@@ -7,7 +7,7 @@ local Players = game:GetService("Players")
 
 local StudioDebug = {}
 
-function StudioDebug.Start(playerData, combat, treadmill, apparatus, fight)
+function StudioDebug.Start(playerData, combat, apparatus, fight)
 	if not RunService:IsStudio() then
 		return
 	end
@@ -47,16 +47,6 @@ function StudioDebug.Start(playerData, combat, treadmill, apparatus, fight)
 		elseif action == "Hit" and combat then
 			-- Simula un golpe recibido (jab, gancho o uppercut) para probar guardia y ruptura.
 			return combat.ReceiveHit(player, name or "Jab")
-		elseif action == "TreadmillStart" and treadmill then
-			return treadmill.Begin(player, name or "Caminadora_1")
-		elseif action == "TreadmillRun" and treadmill then
-			treadmill.SetRunning(player, name == true)
-			return true
-		elseif action == "TreadmillLevel" and treadmill then
-			return treadmill.SetLevel(player, value)
-		elseif action == "TreadmillLeave" and treadmill then
-			treadmill.Leave(player)
-			return true
 		elseif action == "ApparatusStart" and apparatus then
 			return apparatus.Begin(player, name)
 		elseif action == "ApparatusAction" and apparatus then

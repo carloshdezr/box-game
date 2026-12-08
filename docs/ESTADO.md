@@ -3,10 +3,12 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 14:58
-- Guardia con F corregida: la postura normal y el bloqueo tenían la misma cobertura visual. Ahora Guardia/CaminarPelea dejan la cara libre; Bloqueo/CaminarBloqueo cubren solo con el estado Bloqueando. Entrar a Box no reproduce SubirGuardia.
-- Play (77 s + 12 s): F mantenida/soltar, golpe aceptado por CombatService y volver a F; ruptura con Tambaleo y sin aire con Mareo; al soltar durante la interrupción no vuelve el bloqueo, al mantener F sí vuelve tras recuperarse. Marcha 6/10 y datos conservados. Falta aceptación visual del dueño.
-- Cambio de alcance pendiente de OK: [inventario y propuesta solo boxeo](PROPUESTA_SOLO_BOXEO.md). No se quitaron estaciones, zonas ni premios; DISENO_JUEGO no se modificó.
+## Revisión más reciente · 2026-12-08 15:11
+- Alcance solo boxeo aprobado e implementado: 13 puestos, ring y entrada/descanso; mapa 100 × 120. Respaldo remoto: etiqueta antes-solo-boxeo en 49d7d61.
+- Play en placeId 111090309292395, cuatro revisiones menores de 2 minutos: cuerda Stamina +1, pera Velocidad +1, costal Fuerza +1, saco doble y cuerda de esquive Defensa +1. Pruebas controladas con StudioDebug; cruces de cuerda posicionados por diagnóstico, falta recorrido físico manual.
+- Servidor rechaza F/golpes/esquive al ocupar cuerda o pera. Velocidades cliente comprobadas: entrada16 / Box10 / bloqueo6. Sin modelos ni prompts de estaciones retiradas; sin UI de caminadora. Solo avisos previos del plugin en Output.
+- Datos restaurados y releídos tras reconectar: Fuerza44, Velocidad36, Stamina10, Defensa5, Semi-pro, puntos0, apariencia 2/3/1/2 (piel/cabello/cara/shorts).
+- Falta aceptación manual del recorrido, controles de teclado/toque y pelea NPC con la nueva distribución; Fase4 sigue abierta. Guía: [PRUEBA_SOLO_BOXEO.md](PRUEBA_SOLO_BOXEO.md).
 
 ## Revisión anterior · 2026-12-08
 - Corregido el esquive del personaje B: faltaba RootAttachment. Medido con teclado: A 2.7843 / D 2.7854 / S 2.4872; NPC laterales 2.7859 y 2.7864 / atrás 2.4905. Config conserva 2.8 / 2.5, margen de parada <0.02.
@@ -20,7 +22,7 @@ Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba
 - [x] **Fase 0: idea y diseño.** Criterio: `DISENO_JUEGO.md` completo. Hecho el 2026-11-26.
 - [x] **Fase 1: datos y stats.** Criterio: un jugador entra, ve sus 4 stats y su rango, y al salir y volver siguen igual. Cerrada el 2026-11-26: persistencia validada en Studio y dueño confirma que el panel se ve bien y autoriza cierre.
 - [x] **Fase 2: boxeador provisional funcional y animaciones.** Cerrada el 2026-11-28 como provisional: funciona, pero al dueño no le gusta el aspecto del personaje ni de los golpes. El aspecto va a la Fase 7; los controles y la sensación de los golpes se rehacen en la Fase 3. Criterio: todos entran con el personaje provisional V2, apariencia elegida guardada, guantes unidos a las manos y diferencia clara Flaco/Bestia; guardia, jab, gancho, uppercut, correr y cansado son KeyframeSequence funcionales que el dueño confirma que se ven bien. No exige el modelo definitivo ni el acabado de arte.
-- [x] **Fase 3: gym jugable.** Cerrada el 2026-11-28 por el dueño, tras sus ajustes: sin candados por rango (el rango sube el peso o la intensidad máxima) y guardia que vuelve sola tras esquivar. Los ajustes visuales quedan para la Fase 7 (ver «Pendientes para la Fase 7»). Criterio: controles nuevos (clic izquierdo = combo automático jab, jab, gancho, uppercut; Espacio = esquivar; sin salto) con sonido, temblor y reacción al impacto; zona de box con modo pelea y zona de gym con movimiento normal (cambio del dueño del 2026-11-28); caminadora con W y cinta que cambia de velocidad (te caes si te quedas atrás); saco con clic y golpes animados que mueven el saco; pesas con clic por repetición y ritmo; pera con golpes izquierda/derecha; barra de energía que se gasta y se recupera; stats suben según lo que haces, con límites del servidor y sin pasar el tope del rango. Se reutiliza el gym, la ocupación y el control de premios hechos antes.
+- [x] **Fase 3: entrenamiento jugable.** Cierre histórico del dueño: 2026-11-28. Alcance sustituido el 2026-12-08 por club solo boxeo; su aceptación manual sigue pendiente. Criterio vigente: entrenar Fuerza en costal, Velocidad en pera, Stamina con cuerda y Defensa con esquives/saco doble, sin conflictos con combate, respetando energía y topes del servidor.
 - [ ] **Fase 4: combate contra NPC.** Criterio: en el ring puedes pelear 3 rounds contra un NPC con jab, gancho, uppercut, bloquear y esquivar, usando los mismos golpes del saco; las barras de vida y stamina funcionan y la pelea termina con un ganador.
 - [ ] **Fase 5: rangos y rivales.** Criterio: ganar peleas da puntos de rango; subes de Novato a Amateur y a Semi-pro; cada rango tiene su rival NPC, su tope de stats y equipo de gym mejor.
 - [ ] **Fase 6: PvP 1 contra 1.** Criterio: dos jugadores reales pueden retarse y pelear en el ring con las mismas reglas, y el ganador recibe puntos de rango si son de rangos parecidos.
@@ -31,54 +33,19 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 
 ## Pendientes para la Fase 7 (arte), anotados al cerrar la Fase 3
 - Personaje definitivo: **candidato B elegido y conectado (2026-12-07)** para jugadores, NPC y creador (`Config/Character.lua`, `AparienciaBoxeador.model.json`). Todos con la misma ropa; el color va en guantes y cinturón. El candidato A queda para archivar (`docs/AVATARES_SUBIDOS.md`). Pendiente: revisar las estaciones del gym con el cuerpo nuevo y la guardia algo abierta en Musculoso/Bestia.
-- Llanta con mazo: la llanta se ve grande para un personaje bajito; el mazo es una pieza simple que se apoya encima de la llanta en el impacto.
-- Bicicleta: el pedaleo casi no se ve de lejos (piernas cortas del personaje); revisar la pose sentada.
 - Pera: queda a la altura de la frente en personajes bajitos; revisar la altura.
-- Animaciones de todas las estaciones y del ring (cuarenta y siete KeyframeSequence provisionales; ver SUBIR_ANIMACIONES.md) y probar en celular.
+- Animaciones de todas las estaciones y del ring (solo los clips activos en BoxerKeyframes.Names; ver SUBIR_ANIMACIONES.md) y probar en celular.
 
 ## Checklist adicional de Fase 8 (prepublicación)
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[codex] · 2026-12-08. Corrección de cobertura visual con F y propuesta de solo boxeo pendiente de aprobación.
+[codex] · 2026-12-08. Club solo boxeo implementado y revisado; pendiente aceptación manual.
 
-## Mapa del gym
-Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
-
-```
-                          FONDO (norte)
-  ┌───────────────────────┬─────────────────┬────────────────────────┐
-  │ ZONA DE BOX (madera)  │ CARDIO          │ FUERZA (hule)          │
-  │ [ RING ] (Fase 4)     │ Caminadora ×3   │ Banca ×3    P.muerto S×2│
-  │ Saco pesado ×3        │ Cuerda salt ×3  │ Mancuern ×3 Llanta S×2  │
-  │ Pera A×3              │ Bicicleta A×3   │ Sentad. A×2 Dominad. A×2│
-  │ S.doble S×2 C.esq S×2 │ tapetes estirar │ Abdominales S×2         │
-  │ bancas · agua         │ agua            │ espejo · discos · agua │
-  ├── ARCO «ZONA DE BOX» ─┴──── abertura ───┴────── abertura ────────┤
-  │                        PASILLO                                   │
-  │  RECEPCIÓN: mostrador · bancas · agua · plantas   (apareces aquí) │
-  └─────────────────────────── ENTRADA (sur) ────────────────────────┘
-  A / S = estación pensada para Amateur / Semi-pro (todas se usan desde Novato)
-```
-
-| Zona | Estación | Pensada para | Control | Da | Copias | Estado |
-|---|---|---|---|---|---|---|
-| Box | Saco pesado | Novato | Combo de golpes | Fuerza, Velocidad | 3 | Hecha (parte A) |
-| Box | Pera de velocidad | Amateur | Ritmo izq./der. (clic izq. / clic der.) | Velocidad, Defensa | 3 | Hecha (2ª tanda) |
-| Box | Saco doble | Semi-pro | Combo + esquive al regreso | Velocidad, Defensa | 2 | Hecha (2ª tanda) |
-| Box | Cuerda de esquive | Semi-pro | Esquive de lado (A/D + Espacio) | Defensa | 2 | Hecha (2ª tanda) |
-| Cardio | Caminadora | Novato | Correr (W + Q/E) | Stamina | 3 | Hecha (parte B) |
-| Cardio | Cuerda para saltar | Novato | Repetición con ritmo | Stamina, Velocidad | 3 | Hecha (parte C) |
-| Cardio | Bicicleta | Amateur | Correr (W + Q/E) | Stamina | 3 | Hecha (2ª tanda) |
-| Fuerza | Press de banca | Novato | Repetición con ritmo | Fuerza | 3 | Hecha (parte C) |
-| Fuerza | Mancuernas | Novato | Repetición con ritmo | Fuerza | 3 | Hecha (parte C) |
-| Fuerza | Sentadilla | Amateur | Repetición con ritmo | Fuerza, Stamina | 2 | Hecha (2ª tanda) |
-| Fuerza | Dominadas | Amateur | Repetición con ritmo | Fuerza, Defensa | 2 | Hecha (2ª tanda) |
-| Fuerza | Peso muerto | Semi-pro | Repetición con ritmo | Fuerza | 2 | Hecha (2ª tanda) |
-| Fuerza | Llanta con mazo | Semi-pro | Repetición con ritmo (cada clic un mazazo) | Fuerza, Stamina | 2 | Hecha (2ª tanda) |
-| Fuerza | Abdominales | Semi-pro | Repetición con ritmo (máximo según Defensa) | Defensa | 2 | Hecha (2ª tanda) |
-
-Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y una columna por copia), nivel máximo por rango en `RankMaxLevel`; ring y zonas en `Config/Gym.lua`. Todas las estaciones miran al norte.
+## Mapa actual: club de boxeo
+100 × 120 studs. Ring al noroeste; costales ×3 al noreste; peras ×3 al este; sacos dobles ×2 al oeste; cuerdas para saltar ×3 y de esquive ×2 al sur. Entrada y descanso ocupan la franja final de 20 studs, con un arco hacia boxeo. 13 puestos, todos desde Novato. Config/Gym y Config/Training generan la distribución.
+Premios únicos: costal→Fuerza, pera→Velocidad, cuerda→Stamina, esquives/saco doble→Defensa. Consulta DISENO_JUEGO §6 y PRUEBA_SOLO_BOXEO.
+El avance histórico de Fase3 que sigue documenta el gym retirado; se recupera con antes-solo-boxeo, no representa el alcance vigente.
 
 ## Avance de Fase 4: combate contra NPC
 - [x] Ring en la zona de box (Config/Gym.lua → Ring), construido por FightService: plataforma, lona, tres cuerdas, 4 esquinas con banquito (roja = jugador, azul = rival), escalones con rampa en la esquina roja y luces. Se sube por la esquina y sale «Pelear contra NPC».
@@ -194,9 +161,8 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Carlos valida la guardia y aprueba o ajusta PROPUESTA_SOLO_BOXEO.md. Hasta su OK no retirar el gym ni actualizar el diseño con ese cambio. Fase4 sigue abierta.
+Carlos recorre el club con PRUEBA_SOLO_BOXEO.md, valida controles y pelea NPC; también confirma visualmente la guardia. Fase4 sigue abierta.
 
 ## Preguntas pendientes
-- Aprobar propuesta solo boxeo: conservar ring y 13 puestos (incluido saco doble), trasladar cuerda, quitar cardio/fuerza y mantener entrada libre a16 frente a boxeo a10 (F=6).
 - Jugadores por servidor (provisional 12).
 - Nombre definitivo del juego.

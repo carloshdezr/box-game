@@ -1,7 +1,5 @@
--- Aparatos de repetición con ritmo (Fase 3C) y pera, lado del cliente: clic = repetición o salto
--- (en la pera, clic izquierdo = mano izquierda y clic derecho = mano derecha), Q/E = peso o velocidad,
--- Espacio = bajarte; dibuja la barra, las mancuernas, la cuerda y el mazo en las manos de cada jugador,
--- hace rebotar la pera y suena el golpe. El servidor decide si la repetición sale bien y lo que se gana.
+-- Cuerda y pera: clic al ritmo, Q/E nivel, Espacio salir.
+-- El servidor valida el entrenamiento; este cliente anima cuerda y pera.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -49,7 +47,7 @@ ContextActionService:BindActionAtPriority("ApparatusKeys", function(_, state, in
 end, false, Enum.ContextActionPriority.Default.Value + 61,
 	Enum.KeyCode.Q, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
 
--- Celular: GOLPE hace la repetición, ESQUIVA te baja, − y + cambian peso o velocidad.
+-- Celular: GOLPE hace la repetición, ESQUIVA te baja, − y + cambian ritmo.
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.Enabled = "ApparatusButtons", false, false
 gui.Parent = player:WaitForChild("PlayerGui")
@@ -103,27 +101,15 @@ local function beam(part, a, b, thickness)
 	part.CFrame = CFrame.lookAt((a + b) / 2, b)
 end
 local function build(kind)
-	local set = { kind = kind, parts = {} }
-	if kind == "Barra" then
-		set.parts.bar = newPart(Theme.Gym.Trim)
-		set.parts.left = newPart(Theme.Gym.Banca)
-		set.parts.right = newPart(Theme.Gym.Banca)
-	elseif kind == "Mancuernas" then
-		set.parts.left = newPart(Theme.Gym.Trim)
-		set.parts.right = newPart(Theme.Gym.Trim)
-	elseif kind == "Cuerda" then
-		set.parts.sideL = newPart(Theme.Gym.CuerdaSaltar)
-		set.parts.bottom = newPart(Theme.Gym.CuerdaSaltar)
-		set.parts.sideR = newPart(Theme.Gym.CuerdaSaltar)
-	elseif kind == "Mazo" then
-		set.parts.handle = newPart(Theme.Gym.Trim)
-		set.parts.head = newPart(Theme.Gym.Metal)
-		set.parts.head.Material = Enum.Material.Metal
-	end
-	return set
+ local set={kind=kind,parts={}}
+ if kind=="Cuerda" then
+  set.parts.sideL=newPart(Theme.Gym.CuerdaSaltar)
+  set.parts.bottom=newPart(Theme.Gym.CuerdaSaltar)
+  set.parts.sideR=newPart(Theme.Gym.CuerdaSaltar)
+ end
+ return set
 end
 
----------------------------------------------------------------- golpes que suenan (pera, llanta)
 local sounds = {}
 for name, id in pairs({ Hit = Combat.Sounds.Hit, Heavy = Combat.Sounds.Heavy }) do
 	local sound = Instance.new("Sound")
@@ -138,7 +124,7 @@ local function playAt(name, part, pitch)
 	sound:Play()
 	sound.Ended:Once(function() sound:Destroy() end)
 end
-local bumps = {} -- pieza -> hora del último golpe (la pera o la llanta se mueven un momento)
+local bumps = {} -- pieza -> hora del último golpe (la pera se mueven un momento)
 local rest = {}
 local lastAnim = {}
 local function watchHits(other, character)
@@ -156,7 +142,7 @@ local function watchHits(other, character)
 	task.delay(math.max(0, started + delay - workspace:GetServerTimeNow()), function()
 		if not part or not part.Parent then return end
 		bumps[part] = os.clock()
-		if kind == "Llanta" then playAt("Heavy", part, 0.7) else playAt("Hit", part, 1.6) end
+		playAt("Hit", part, 1.6)
 	end)
 end
 local function clear(character)
@@ -173,8 +159,8 @@ RunService.RenderStepped:Connect(function()
 		wasOn = on
 		gui.Enabled = on and Input.TouchEnabled
 		rightButton.Visible = on and onSpeedBag()
-		-- En el aparato, E cambia el peso: se apagan los avisos de otros aparatos.
-		if not player:GetAttribute("Caminadora") then ProximityPromptService.Enabled = not on end
+		-- En el aparato, E cambia el ritmo: se apagan los avisos de otros aparatos.
+		ProximityPromptService.Enabled = not on
 	end
 	-- Personajes con objeto de aparato
 	local seen = {}
@@ -194,21 +180,7 @@ RunService.RenderStepped:Connect(function()
 			end
 			local a, b = left.Position, right.Position
 			local across = (b - a).Magnitude > 0.05 and (b - a).Unit or root.CFrame.RightVector
-			if kind == "Barra" then
-				local mid = (a + b) / 2
-				local half = (b - a).Magnitude / 2 + 1.6
-				beam(set.parts.bar, mid - across * half, mid + across * half, 0.25)
-				for side, part in pairs({ [-1] = set.parts.left, [1] = set.parts.right }) do
-					local at = mid + across * (half - 0.5) * side
-					part.Size = Vector3.new(1.5, 1.5, 0.35)
-					part.CFrame = CFrame.lookAt(at, at + across)
-				end
-			elseif kind == "Mancuernas" then
-				for hand, part in pairs({ [left] = set.parts.left, [right] = set.parts.right }) do
-					part.Size = Vector3.new(0.75, 0.75, 1.4) -- más grande que el guante para que se vea
-					part.CFrame = CFrame.lookAt(hand.Position, hand.Position + across)
-				end
-			elseif kind == "Cuerda" then
+			if kind == "Cuerda" then
 				-- La cuerda gira alrededor de la línea entre las manos; pasa por los pies en cada vuelta.
 				local start = character:GetAttribute("CuerdaInicio") or now
 				local cycle = character:GetAttribute("CuerdaPeriodo") or 1
@@ -220,27 +192,7 @@ RunService.RenderStepped:Connect(function()
 				beam(set.parts.sideL, a, bottomL, 0.1)
 				beam(set.parts.bottom, bottomL, bottomR, 0.1)
 				beam(set.parts.sideR, b, bottomR, 0.1)
-			elseif kind == "Mazo" then
-				-- El mango sigue la línea de los antebrazos y sale de las manos; la cabeza va al final.
-				local lowerL, lowerR = character:FindFirstChild("LeftLowerArm"), character:FindFirstChild("RightLowerArm")
-				local mid = (a + b) / 2
-				local elbows = lowerL and lowerR and (lowerL.Position + lowerR.Position) / 2 or (mid - root.CFrame.LookVector)
-				local forearm = (mid - elbows).Magnitude > 0.05 and (mid - elbows).Unit or root.CFrame.LookVector
-				-- Con los brazos hacia abajo, el mazo se inclina hacia adelante (hacia la llanta).
-				local direction = (forearm + root.CFrame.LookVector * 1.2 * math.max(0, -forearm.Y)).Unit
-				local tip = mid + direction * 3
-				-- La cabeza del mazo no atraviesa la llanta: queda apoyada encima.
-				local _, model = stationKind(other:GetAttribute("Aparato"))
-				local tire = model and model:FindFirstChild("Llanta")
-				if tire then
-					local top = tire.Position.Y + tire.Size.X / 2 + 0.42
-					local flat = (tip - tire.Position) * Vector3.new(1, 0, 1)
-					if flat.Magnitude < tire.Size.Y / 2 + 0.3 and tip.Y < top then tip = Vector3.new(tip.X, top, tip.Z) end
-					direction = (tip - mid).Unit
-				end
-				beam(set.parts.handle, mid - direction * 0.4, tip, 0.3)
-				set.parts.head.Size = Vector3.new(1.6, 0.85, 0.85)
-				set.parts.head.CFrame = CFrame.lookAt(tip, tip + direction) -- la cabeza queda atravesada al mango
+
 			end
 		end
 		if character then watchHits(other, character) end
@@ -248,13 +200,13 @@ RunService.RenderStepped:Connect(function()
 	for character in pairs(props) do
 		if not seen[character] then clear(character) end
 	end
-	-- Pera: rebota al ritmo que marca el servidor; la llanta da un salto corto con cada mazazo.
+	-- Pera: rebota al ritmo que marca el servidor; solo hay equipo de boxeo.
 	local gym = workspace:FindFirstChild("GymFromRepo")
 	if gym then
 		for _, model in ipairs(gym:GetChildren()) do
 			local kind = model:GetAttribute("StationType")
-			if kind == "Pera" or kind == "Llanta" then
-				local part = model:FindFirstChild(kind == "Pera" and "Pera" or "Llanta")
+			if kind == "Pera" then
+				local part = model:FindFirstChild("Pera")
 				if part then
 					rest[part] = rest[part] or part.CFrame
 					local start, cycle = model:GetAttribute("RitmoInicio"), model:GetAttribute("RitmoPeriodo")
@@ -268,11 +220,7 @@ RunService.RenderStepped:Connect(function()
 						end
 						local top = part.Size.Y / 2
 						part.CFrame = rest[part] * CFrame.new(0, top, 0) * CFrame.Angles(math.rad(swing * 55), 0, 0) * CFrame.new(0, -top, 0)
-					else
-						local lift = 0
-						local t = bumps[part] and os.clock() - bumps[part]
-						if t and t < 0.35 then lift = math.sin(t / 0.35 * math.pi) * 0.25 * (1 - t / 0.35) end
-						part.CFrame = rest[part] + Vector3.new(0, lift, 0)
+
 					end
 				end
 			end

@@ -1,5 +1,5 @@
-# Propuesta: solo boxeo — pendiente de OK
-Fecha: 2026-12-08. Inventario comprobado en Config/Training y en Play: 14 tipos, 35 estaciones físicas, más el ring. No se ha retirado ninguna estación ni cambiado el balance.
+# Propuesta: solo boxeo — aprobada el 2026-12-08
+Fecha: 2026-12-08. Inventario comprobado en Config/Training y en Play: 14 tipos, 35 estaciones físicas, más el ring. Inventario previo al cambio. Implementación y balance vigente en DISENO_JUEGO §6; respaldo antes-solo-boxeo.
 
 ## Inventario y destino propuesto
 | Zona actual | Estaciones existentes | Propuesta |

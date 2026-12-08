@@ -70,8 +70,8 @@ local function reward(player, stats, multiplier, tired)
 			if amount > room then amount, limited = math.max(room, 0), true end
 			state.gained[stat] = (state.gained[stat] or 0) + amount
 			local total = (state.fraction[stat] or 0) + amount
-			local whole = math.floor(total)
-			state.fraction[stat] = total - whole
+			local whole = math.floor(total + 1e-6)
+			state.fraction[stat] = math.max(0, total - whole)
 			if whole >= 1 then playerData.SetStat(player, stat, math.min(data[stat] + whole, cap)) end
 		end
 	end
@@ -137,8 +137,8 @@ local function impact(player, character, punch, tired)
 	ball:SetAttribute("GolpeInicio", now)
 	ball:SetAttribute("Golpes", (ball:GetAttribute("Golpes") or 0) + 1)
 	-- Contragolpe: el primer golpe tras esquivar el regreso da más.
-	local counter = combat.TakeCounter(player)
-	reward(player, DoubleEnd.HitStats, counter and CombatConfig.Counter.DamageMultiplier or 1, tired)
+	combat.TakeCounter(player)
+	-- El golpe solo dispara el regreso; únicamente el esquive da Defensa.
 	task.delay(DoubleEnd.ReturnSeconds + DoubleEnd.DodgeLate, resolveReturn, bag, version, player, character, returnAt)
 end
 
@@ -148,7 +148,7 @@ local function setupBag(station)
 	CollectionService:AddTag(ball, Shared.TargetTag)
 	ball:SetAttribute("SacoDoble", true)
 	bags[ball] = { station = station, ball = ball, busyUntil = 0, version = 0 }
-	station.Label.Text = "SACO DOBLE\nGolpea y esquiva"
+	station.Label.Text = "SACO DOBLE · DEFENSA\nGolpea y esquiva"
 	if station.Prompt then station.Prompt:Destroy() station.Prompt = nil end
 end
 
@@ -159,7 +159,7 @@ local function setupRope(station)
 	local rope = station.Model:FindFirstChild("CuerdaCabeza")
 	if not rope then return end
 	table.insert(ropes, { station = station, part = rope, half = rope.Size.Z / 2 })
-	station.Label.Text = "CUERDA DE ESQUIVE\nPásala por debajo"
+	station.Label.Text = "ESQUIVES · DEFENSA\nPásala por debajo"
 	if station.Prompt then station.Prompt:Destroy() station.Prompt = nil end
 end
 
@@ -167,7 +167,7 @@ local function watchRope(player, now)
 	local state = stateFor(player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root or player:GetAttribute("Zona") ~= Building.CombatZone then state.rope = nil return end
+	if not root or player:GetAttribute("TrainingStation") or player:GetAttribute("Zona") ~= Building.CombatZone then state.rope = nil return end
 	local found, along, lateral
 	for _, rope in ipairs(ropes) do
 		local relative = rope.part.CFrame:PointToObjectSpace(root.Position)

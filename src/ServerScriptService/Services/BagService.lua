@@ -1,6 +1,6 @@
 -- Saco libre: te paras enfrente y golpeas con el combo. Sin pantallas ni rondas.
 -- El servidor comprueba distancia y orientación en el momento del impacto, mueve el saco
--- y da Fuerza/Velocidad con tope por minuto y tope del rango.
+-- y da Fuerza con tope por minuto y tope del rango.
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -45,7 +45,7 @@ local function setupPhysics(station)
 	bag:SetAttribute("Golpes", 0)
 	CollectionService:AddTag(bag, Shared.TargetTag)
 	-- Letrero: ya no se reserva; quien quiera puede golpear.
-	station.Label.Text = "SACO\nClic para golpear"
+	station.Label.Text = "COSTAL · FUERZA\nClic para golpear"
 	if station.Prompt then station.Prompt:Destroy() station.Prompt = nil end
 end
 
@@ -82,8 +82,8 @@ local function reward(player, punch, tired)
 			if amount > room then amount, limited = math.max(room, 0), true end
 			state.gained[stat] = (state.gained[stat] or 0) + amount
 			local total = (state.fraction[stat] or 0) + amount
-			local whole = math.floor(total)
-			state.fraction[stat] = total - whole
+			local whole = math.floor(total + 1e-6)
+			state.fraction[stat] = math.max(0, total - whole)
 			if whole >= 1 then playerData.SetStat(player, stat, math.min(data[stat] + whole, cap)) end
 		end
 	end
