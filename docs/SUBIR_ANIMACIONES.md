@@ -1,6 +1,8 @@
 # Subir las cincuenta y uno animaciones del boxeador
 
-Nota (2026-12-08): Guardia, Bloqueo y CaminarPelea ahora se generan con BoxingMotion para el modelo B. Guardia/Bloqueo duran 1.25 s; CaminarPelea 0.8 s, las tres en bucle con prioridad Movement. En Studio se ajustan a cada físico. Antes de publicar, exportar sobre el físico elegido y revisar los demás niveles: un ID publicado es una pista fija y no conserva el ajuste por tamaño de Studio. No reutilizar el ID viejo de Guardia. Pendiente aprobación visual del dueño.
+Corrección (2026-12-08 14:58): Guardia y CaminarPelea son postura normal sin cobertura; Bloqueo y el nuevo CaminarBloqueo cubren con F. CaminarBloqueo dura0.8 s en bucle, prioridad Movement, ID pendiente igual que el resto. Exportar las54 secuencias actuales desde BoxerKeyframes; la galería anterior mostraba la postura que provocó el bug y ya no representa Guardia sin F.
+
+Nota histórica (2026-12-08): Guardia, Bloqueo y CaminarPelea ahora se generan con BoxingMotion para el modelo B. Guardia/Bloqueo duran 1.25 s; CaminarPelea 0.8 s, las tres en bucle con prioridad Movement. En Studio se ajustan a cada físico. Antes de publicar, exportar sobre el físico elegido y revisar los demás niveles: un ID publicado es una pista fija y no conserva el ajuste por tamaño de Studio. No reutilizar el ID viejo de Guardia. Pendiente aprobación visual del dueño.
 
 Nota histórica (2026-11-29): Guardia, Jab, Recto, Gancho, Uppercut (de derecha), los cuatro esquives, GolpeLigero, GolpeFuerte y KO ahora se arman con capturas de Mixamo convertidas a R15 (`src/ReplicatedStorage/CapturedAnimations`). Se suben igual que las demás.
 

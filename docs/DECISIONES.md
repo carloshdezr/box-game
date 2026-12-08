@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-08 · [codex] · Corrección: postura preparada y bloqueo son distintos
+- La animación Guardia es la postura normal de pelea sin cobertura; Bloqueo cubre mientras el servidor publica Bloqueando. CaminarPelea y CaminarBloqueo siguen esa misma separación. Al soltar F se cambia de pista, no se mantiene la cobertura.
+- El estado servidor ya se limpiaba correctamente: el fallo fue usar el mismo objetivo de brazos en los dos estados visuales. No cambiar reglas de bloqueo, finta, ruptura o agotamiento para ocultar un error de animación. La entrada a Box mezcla la postura normal, sin activar SubirGuardia.
+- Esta decisión trata solo del bug. La propuesta de retirar gym no está aprobada ni implementada.
+
 ## 2026-12-08 · [codex] · Compatibilidad del rig B y postura de pelea
 - RootAttachment vuelve a formar parte del contrato del rig, separado de RootRigAttachment: el primero mueve al jugador/NPC y el segundo articula el torso. No se cambian las distancias de Config/Combat.
 - Guardia, Bloqueo y CaminarPelea se generan como KeyframeSequence ajustadas a las medidas reales del modelo B. Se resuelven brazos al generar cuadros, con objetivos frente a la cara, para mantener codos cerrados en Flaco y Bestia; Animator reproduce el ciclo. Parámetros en Config/BoxingMotion.

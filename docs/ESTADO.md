@@ -3,7 +3,12 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08
+## Revisión más reciente · 2026-12-08 14:58
+- Guardia con F corregida: la postura normal y el bloqueo tenían la misma cobertura visual. Ahora Guardia/CaminarPelea dejan la cara libre; Bloqueo/CaminarBloqueo cubren solo con el estado Bloqueando. Entrar a Box no reproduce SubirGuardia.
+- Play (77 s + 12 s): F mantenida/soltar, golpe aceptado por CombatService y volver a F; ruptura con Tambaleo y sin aire con Mareo; al soltar durante la interrupción no vuelve el bloqueo, al mantener F sí vuelve tras recuperarse. Marcha 6/10 y datos conservados. Falta aceptación visual del dueño.
+- Cambio de alcance pendiente de OK: [inventario y propuesta solo boxeo](PROPUESTA_SOLO_BOXEO.md). No se quitaron estaciones, zonas ni premios; DISENO_JUEGO no se modificó.
+
+## Revisión anterior · 2026-12-08
 - Corregido el esquive del personaje B: faltaba RootAttachment. Medido con teclado: A 2.7843 / D 2.7854 / S 2.4872; NPC laterales 2.7859 y 2.7864 / atrás 2.4905. Config conserva 2.8 / 2.5, margen de parada <0.02.
 - Guardia y bloqueo cerrados, ciclo vivo de 1.25 s adaptado al físico; CaminarPelea independiente, probado a velocidad 10 y 6 con bloqueo. No se modificaron los clips de golpes ni esquives.
 - [Resultados, límites y guía](REVISION_PERSONAJE_B.md) · [12 capturas Flaco/Bestia](REVISION_PERSONAJE_B.html). Fuentes sincronizadas por MCP; Studio detenido y datos preservados.
@@ -35,7 +40,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-12-07. Personaje B en el juego (jugadores, NPC y creador), con guantes y cinturón del color de cada jugador y físico Flaco→Bestia; sonidos de impacto elegidos por Carlos puestos; candidato A marcado para archivar. Capturas en docs/referencias/personaje-b/.
+[codex] · 2026-12-08. Corrección de cobertura visual con F y propuesta de solo boxeo pendiente de aprobación.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -189,8 +194,9 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Dueño prueba las zonas y el gym grande, la caminadora y la parte C (PRUEBA_FASE_3.md). Después: el control «ritmo izquierda/derecha» (pera) y las estaciones de Amateur/Semi-pro en sus lugares reservados. Studio quedó en Edit, sin guardar/publicar el lugar.
+Carlos valida la guardia y aprueba o ajusta PROPUESTA_SOLO_BOXEO.md. Hasta su OK no retirar el gym ni actualizar el diseño con ese cambio. Fase4 sigue abierta.
 
 ## Preguntas pendientes
+- Aprobar propuesta solo boxeo: conservar ring y 13 puestos (incluido saco doble), trasladar cuerda, quitar cardio/fuerza y mantener entrada libre a16 frente a boxeo a10 (F=6).
 - Jugadores por servidor (provisional 12).
 - Nombre definitivo del juego.

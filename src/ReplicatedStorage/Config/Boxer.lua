@@ -12,7 +12,7 @@ return {
 	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62, Pesado = 0.85 },
 	-- Momento del impacto dentro del golpe (coincide con el cuadro "Impacto").
 	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.54, Pesado = 0.63 },
-	AnimationSeconds = { CaminarPelea = Motion.WalkSeconds, Guardia = Motion.GuardSeconds, Parado = 2.4, SubirGuardia = 0.45, BajarGuardia = 0.4, Correr = 0.65, Cansado = 2, Bloqueo = Motion.GuardSeconds, Tambaleo = 0.75, Tropiezo = 1.3,
+	AnimationSeconds = { CaminarPelea = Motion.WalkSeconds, CaminarBloqueo = Motion.WalkSeconds, Guardia = Motion.GuardSeconds, Parado = 2.4, SubirGuardia = 0.45, BajarGuardia = 0.4, Correr = 0.65, Cansado = 2, Bloqueo = Motion.GuardSeconds, Tambaleo = 0.75, Tropiezo = 1.3,
 		BancaPose = 1.6, Banca = 1, BancaFallo = 1.1, MancuernasPose = 1.6, Mancuernas = 1, MancuernasFallo = 1,
 		CuerdaPose = 1.6, Salto = 0.32, TropiezoCuerda = 1,
 		SentadillaPose = 1.6, Sentadilla = 1, SentadillaFallo = 1.3, PesoMuertoPose = 1.6, PesoMuerto = 1, PesoMuertoFallo = 1.3,
@@ -46,7 +46,7 @@ return {
 	DizzyBlendSeconds = 0.3, -- mezcla al entrar y salir del mareo (de vuelta a la guardia)
 	PunchFadeSeconds = 0.07, -- mezcla de la guardia al golpe (la postura de Mixamo es más de perfil)
 	GuardBlendSeconds = 0.4, -- mezcla entre Parado y Guardia al entrar/salir de la zona de box
-	AnimationIds = { CaminarPelea = 0, Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Recto = 0, Pesado = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
+	AnimationIds = { CaminarPelea = 0, CaminarBloqueo = 0, Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Recto = 0, Pesado = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
 		BancaPose = 0, Banca = 0, BancaFallo = 0, MancuernasPose = 0, Mancuernas = 0, MancuernasFallo = 0,
 		CuerdaPose = 0, Salto = 0, TropiezoCuerda = 0,
 		SentadillaPose = 0, Sentadilla = 0, SentadillaFallo = 0, PesoMuertoPose = 0, PesoMuerto = 0, PesoMuertoFallo = 0,

@@ -4,7 +4,7 @@ local Config=require(script.Parent.Config.BoxingMotion)
 local Character=require(script.Parent.Config.Character)
 local Catalog=require(script.Parent.Config.BoxerCatalog)
 local Physique=require(script.Parent.Config.Physique)
-local Motion={Names={Guardia=true,Bloqueo=true,CaminarPelea=true}}
+local Motion={Names={Guardia=true,Bloqueo=true,CaminarPelea=true,CaminarBloqueo=true}}
 local function angles(x,y,z) return CFrame.Angles(math.rad(x or 0),math.rad(y or 0),math.rad(z or 0)) end
 local function joint(character,name)
  local spec=Character.Joints[name]
@@ -63,7 +63,8 @@ end
 function Motion.Build(name,character,hierarchy,priority)
  local sequence=Instance.new("KeyframeSequence")
  sequence.Name,sequence.Loop,sequence.Priority=name,true,priority
- local walking=name=="CaminarPelea"
+ local walking=name=="CaminarPelea" or name=="CaminarBloqueo"
+ local blocking=name=="Bloqueo" or name=="CaminarBloqueo"
  local duration=walking and Config.WalkSeconds or Config.GuardSeconds
  local neck=joint(character,"Neck")
  local headCF=neck.C0*neck.C1:Inverse()
@@ -83,7 +84,10 @@ function Motion.Build(name,character,hierarchy,priority)
   }
   for _,side in ipairs({"Left","Right"}) do
    local sign=side=="Left" and -1 or 1
-   local target=headCF*(face+Vector3.new(sign*Config.GloveHalfSeparation,Config.GloveHeight+Config.GloveBob*sway*sign,-Config.GloveForward))
+   local height=blocking and Config.GloveHeight or Config.ReadyGloveHeight
+   local separation=blocking and Config.GloveHalfSeparation or Config.ReadyGloveHalfSeparation
+   local forward=blocking and Config.GloveForward or Config.ReadyGloveForward
+   local target=headCF*(face+Vector3.new(sign*separation,height+Config.GloveBob*sway*sign,-forward))
    pose[side.."Shoulder"],pose[side.."Elbow"],pose[side.."Wrist"]=arm(character,side,target)
   end
   local frame=Instance.new("Keyframe")

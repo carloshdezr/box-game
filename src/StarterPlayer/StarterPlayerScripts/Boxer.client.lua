@@ -526,24 +526,15 @@ RunService.PreSimulation:Connect(function(dt)
 			local beltPose = character:GetAttribute("PoseCinta")
 			-- Fuera de la zona de box el personaje camina y está parado normal; dentro, en guardia.
 			local fighting = character:GetAttribute("ModoPelea") or false
-			-- Al entrar/salir de la zona de box: animación corta de subir o bajar los guantes,
-			-- mezclada con el cambio de pose (no en la caminadora ni en un aparato).
-			if controller.fighting == nil then
-				controller.fighting = fighting
-			elseif controller.fighting ~= fighting then
-				controller.fighting = fighting
-				if not beltPose and not character:GetAttribute("PoseAparato") then
-					local name = fighting and "SubirGuardia" or "BajarGuardia"
-					controller.anim.playOnce(name, 0, Boxer.AnimationSeconds[name])
-				end
-			end
+			-- La transición Parado/Guardia se mezcla en BoxerAnimations.
+			-- Entrar a box no debe reproducir la cobertura de F.
 			local mode = character:GetAttribute("PoseDebug")
 				or (character:GetAttribute("KO") and "KO") or (character:GetAttribute("Celebra") and "Celebrar")
 				or beltPose or character:GetAttribute("PoseAparato")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
 				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
-				or (fighting and moving and "CaminarPelea")
+				or (fighting and moving and (character:GetAttribute("Bloqueando") and "CaminarBloqueo" or "CaminarPelea"))
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
@@ -556,7 +547,7 @@ RunService.PreSimulation:Connect(function(dt)
 				local range = Boxer.RunAnimationRange
 				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / Boxer.RunCycleSpeed, range[1], range[2])
 			end
-			if mode == "CaminarPelea" then
+			if mode == "CaminarPelea" or mode == "CaminarBloqueo" then
 				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / BoxingMotion.WalkCycleSpeed, 0.35, 1.5)
 			end
 			controller.anim.apply(mode, now, punch, now - start, duration, modeSpeed)

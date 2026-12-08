@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-08 14:58 · [codex] · Fase 4
+- Qué hice: corregí mi regresión visual: Guardia y Bloqueo usaban los mismos objetivos de brazos, aunque Bloqueando ya se limpiaba al soltar F. Separé postura normal (guantes al pecho) de cobertura con F, también al caminar (CaminarBloqueo). Quité la reproducción automática de SubirGuardia al entrar a Box; se conserva la mezcla normal de postura. Inventarié 35 estaciones/14 tipos más ring y preparé propuesta de solo boxeo, pendiente del OK.
+- Archivos tocados: BoxingMotion, Config/{BoxingMotion,Boxer}, BoxerKeyframes, Boxer.client; docs/{ESTADO,BITACORA,DECISIONES,SUBIR_ANIMACIONES,PROPUESTA_SOLO_BOXEO}. Sin cambios de mapa, datos, balance ni DISENO_JUEGO.
+- Cómo probarlo: Play en placeId111090309292395; revisiones77 y12 s, fuentes exactas sincronizadas por MCP (respaldo de Rojo desconectado), Main y StatsHUD presentes. F→Bloqueando=true/Bloqueo/6; soltar→false/Guardia/10. Caminar con F→CaminarBloqueo/6; soltar→CaminarPelea/10. Jab aceptado por StudioDebug al soltar, luego F vuelve a cubrir. Tres golpes pesados recibidos produjeron Roto/Tambaleo; soltar F durante ruptura terminó en Guardia sin bloqueo. Energía0 produjo Mareo; soltar F terminó sin bloqueo y mantener F recuperó Bloqueo, que se quitó al soltar. Entrada Box sin SubirGuardia. Inspección visual: cara libre al soltar.
+- Qué quedó mal o pendiente: aceptación manual del dueño y OK del alcance. La pulsación de ratón simulada no registró golpe; se verificó el golpe por StudioDebug usando CombatService real. Errores de AssistantCommand en la primera revisión por consultar antes de crear Character y por table.insert con múltiples retornos; corregidos en la prueba, no eran errores del juego. Revisión final sin errores de scripts del juego; avisos conocidos del asset203785492 y actualización del plugin MCP. Stats44/36/10/5, Semi-pro, puntos0 preservados; Studio detenido, lugar sin guardar/publicar.
+- Siguiente paso recomendado: aprobar o ajustar PROPUESTA_SOLO_BOXEO; después actualizar diseño y retirar dependencias en cambios completos. No se cerró Fase4.
+
+
 ## 2026-12-08 00:12 · [codex] · Fase 4
 - Qué hice: corregí la regresión del esquive del modelo B añadiendo RootAttachment al rig (faltaba y jugador/NPC salían antes del movimiento y animación). Guardia/Bloqueo cerrados, ciclo de 1.25 s y ajuste de brazos a los attachments escalados; CaminarPelea nuevo con flexión y pasos cortos, también al bloquear. Medición interna del impulso solo en Studio.
 - Archivos tocados: BoxerRig, BoxerCombat, BoxerAnimations, BoxerKeyframes, BoxingMotion y Config/BoxingMotion (nuevos), Config/Boxer, Boxer.client, StudioDebug; ESTADO, DECISIONES, SUBIR_ANIMACIONES, REVISION_PERSONAJE_B.md/.html, 12 capturas JPG y graphify-out.
