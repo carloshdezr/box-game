@@ -1,0 +1,325 @@
+{
+  "communities": {
+    "0": [
+      "script_parent_playerdataschema",
+      "src_serverscriptservice_services_playerdataservice",
+      "src_serverscriptservice_services_playerdataservice_finish",
+      "src_serverscriptservice_services_playerdataservice_load",
+      "src_serverscriptservice_services_playerdataservice_publish",
+      "src_serverscriptservice_services_playerdataservice_save",
+      "src_serverscriptservice_services_playerdataservice_service_getsnapshot",
+      "src_serverscriptservice_services_playerdataservice_service_setappearance",
+      "src_serverscriptservice_services_playerdataservice_service_setstat",
+      "src_serverscriptservice_services_playerdataservice_service_start",
+      "src_serverscriptservice_services_playerdataservice_status",
+      "src_serverscriptservice_services_playerdataservice_update",
+      "src_serverscriptservice_services_playerdataservice_validlock",
+      "tools_check_training_task_wait"
+    ],
+    "1": [
+      "ref_fs",
+      "ref_path",
+      "tools_check_data_cjs_tools_check_data",
+      "tools_check_data_files",
+      "tools_check_data_fs",
+      "tools_check_data_l",
+      "tools_check_data_lua_lauxlib_lualib_to_luastring_to_jsstring",
+      "tools_check_data_path",
+      "tools_check_data_root",
+      "tools_check_data_scan",
+      "tools_check_data_source"
+    ],
+    "2": [
+      "replicatedstorage_config_waitforchild",
+      "src_starterplayer_starterplayerscripts_training_client",
+      "src_starterplayer_starterplayerscripts_training_client_held",
+      "src_starterplayer_starterplayerscripts_training_client_hudvisible",
+      "src_starterplayer_starterplayerscripts_training_client_press",
+      "src_starterplayer_starterplayerscripts_training_client_release",
+      "src_starterplayer_starterplayerscripts_training_client_rounded",
+      "src_starterplayer_starterplayerscripts_training_client_stop",
+      "src_starterplayer_starterplayerscripts_training_client_text",
+      "src_starterplayer_starterplayerscripts_training_client_toast"
+    ],
+    "3": [
+      "src_replicatedstorage_config_stats",
+      "src_replicatedstorage_config_training",
+      "src_serverscriptservice_services_trainingservice",
+      "src_serverscriptservice_services_trainingservice_allcapped",
+      "src_serverscriptservice_services_trainingservice_near",
+      "src_serverscriptservice_services_trainingservice_notify",
+      "src_serverscriptservice_services_trainingservice_release",
+      "src_serverscriptservice_services_trainingservice_training_begin",
+      "src_serverscriptservice_services_trainingservice_training_cancel",
+      "src_serverscriptservice_services_trainingservice_training_complete",
+      "src_serverscriptservice_services_trainingservice_training_start"
+    ],
+    "4": [
+      "game_getservice",
+      "src_replicatedstorage_config_appearance",
+      "src_replicatedstorage_config_appearance_appearance_validate",
+      "src_serverscriptservice_services_gymservice",
+      "src_serverscriptservice_services_gymservice_gym_build",
+      "src_serverscriptservice_services_playerdataschema",
+      "src_serverscriptservice_services_playerdataschema_schema_new",
+      "src_serverscriptservice_services_playerdataschema_schema_validate",
+      "src_serverscriptservice_services_playerdataschema_validnumber"
+    ],
+    "5": [
+      "src_replicatedstorage_boxerrig_rig_assemblepreview",
+      "src_starterplayer_starterplayerscripts_appearance_client_updatepreview",
+      "tools_check_training",
+      "tools_check_training_advance",
+      "tools_check_training_attrs",
+      "tools_check_training_character",
+      "tools_check_training_remotes_waitforchild",
+      "tools_check_training_signal",
+      "tools_check_training_task_spawn"
+    ],
+    "6": [
+      "os",
+      "pathlib",
+      "struct",
+      "tools_find_plugin_asset",
+      "tools_find_plugin_asset_lz4",
+      "tools_find_plugin_asset_rationale_1"
+    ],
+    "7": [
+      "config_waitforchild",
+      "src_starterplayer_starterplayerscripts_statshud_client",
+      "src_starterplayer_starterplayerscripts_statshud_client_label",
+      "src_starterplayer_starterplayerscripts_statshud_client_refresh"
+    ],
+    "8": [
+      "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_stats_lua",
+      "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
+      "replicatedstorage_waitforchild",
+      "src_replicatedstorage_config_boxer",
+      "src_serverscriptservice_services_boxerservice",
+      "src_serverscriptservice_services_boxerservice_boxer_punch",
+      "src_serverscriptservice_services_boxerservice_boxer_start",
+      "src_starterplayer_starterplayerscripts_appearance_client",
+      "src_starterplayer_starterplayerscripts_appearance_client_label",
+      "src_starterplayer_starterplayerscripts_appearance_client_refresh",
+      "src_starterplayer_starterplayerscripts_appearance_client_resize",
+      "src_starterplayer_starterplayerscripts_appearance_client_text",
+      "src_starterplayer_starterplayerscripts_boxer_client",
+      "src_starterplayer_starterplayerscripts_boxer_client_request",
+      "src_starterplayer_starterplayerscripts_boxer_client_track"
+    ],
+    "9": [
+      "src_replicatedstorage_config_game"
+    ],
+    "10": [
+      "src_replicatedstorage_config_persistence"
+    ],
+    "11": [
+      "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_gymservice_lua",
+      "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua",
+      "src_serverscriptservice_main_server",
+      "src_serverscriptservice_services_studiodebug",
+      "src_serverscriptservice_services_studiodebug_studiodebug_start"
+    ],
+    "12": [
+      "script_parent_boxerkeyframes",
+      "script_parent_config_boxer",
+      "src_replicatedstorage_boxeranimations",
+      "src_replicatedstorage_boxeranimations_animations_bind",
+      "src_replicatedstorage_boxeranimations_asset",
+      "src_replicatedstorage_boxerkeyframes",
+      "src_replicatedstorage_boxerkeyframes_sequences_build",
+      "src_replicatedstorage_boxerkeyframes_sequences_export"
+    ],
+    "13": [
+      "src_replicatedstorage_boxerrig",
+      "src_replicatedstorage_boxerrig_key",
+      "src_replicatedstorage_boxerrig_rig_create",
+      "src_replicatedstorage_boxerrig_rig_description",
+      "src_replicatedstorage_boxerrig_rig_dress",
+      "src_replicatedstorage_boxerrig_rig_gloves",
+      "src_replicatedstorage_boxerrig_rig_scale",
+      "src_replicatedstorage_config_boxercatalog",
+      "src_replicatedstorage_config_physique",
+      "src_replicatedstorage_config_physique_physique_resolve"
+    ],
+    "14": [
+      "tools_check_data_copy",
+      "tools_check_data_lua_tools_check_data",
+      "tools_check_data_setup",
+      "tools_check_data_signal"
+    ],
+    "15": [
+      "game_replicatedstorage_boxerkeyframes",
+      "game_replicatedstorage_boxerrig",
+      "tools_prepare_animation_editor"
+    ],
+    "16": [
+      "src_replicatedstorage_config_theme"
+    ]
+  },
+  "cohesion": {
+    "0": 0.31868131868131866,
+    "1": 0.18181818181818182,
+    "2": 0.28888888888888886,
+    "3": 0.36363636363636365,
+    "4": 0.25,
+    "5": 0.2222222222222222,
+    "6": 0.3333333333333333,
+    "7": 0.5,
+    "8": 0.1523809523809524,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 0.4,
+    "12": 0.35714285714285715,
+    "13": 0.4,
+    "14": 0.6666666666666666,
+    "15": 0.6666666666666666,
+    "16": 1.0
+  },
+  "gods": [
+    {
+      "id": "src_serverscriptservice_services_playerdataservice_load",
+      "label": "load()",
+      "degree": 8
+    },
+    {
+      "id": "src_serverscriptservice_services_playerdataservice_save",
+      "label": "save()",
+      "degree": 8
+    },
+    {
+      "id": "tools_check_training_task_wait",
+      "label": "task.wait()",
+      "degree": 7
+    },
+    {
+      "id": "src_serverscriptservice_services_trainingservice_training_start",
+      "label": "Training.Start()",
+      "degree": 7
+    },
+    {
+      "id": "src_serverscriptservice_services_playerdataservice_finish",
+      "label": "finish()",
+      "degree": 5
+    },
+    {
+      "id": "src_serverscriptservice_services_trainingservice_training_begin",
+      "label": "Training.Begin()",
+      "degree": 5
+    },
+    {
+      "id": "src_replicatedstorage_boxerrig_rig_scale",
+      "label": "Rig.Scale()",
+      "degree": 5
+    },
+    {
+      "id": "src_serverscriptservice_services_playerdataservice_publish",
+      "label": "publish()",
+      "degree": 4
+    },
+    {
+      "id": "src_serverscriptservice_services_playerdataservice_service_setappearance",
+      "label": "Service.SetAppearance()",
+      "degree": 4
+    },
+    {
+      "id": "src_serverscriptservice_services_playerdataservice_service_start",
+      "label": "Service.Start()",
+      "degree": 4
+    }
+  ],
+  "surprises": [
+    {
+      "source": "setup()",
+      "target": "load()",
+      "source_files": [
+        "tools/check-data.lua",
+        "src/ServerScriptService/Services/PlayerDataService.lua"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "Service.Start()",
+      "target": "task.spawn()",
+      "source_files": [
+        "src/ServerScriptService/Services/PlayerDataService.lua",
+        "tools/check-training.lua"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "Training.Start()",
+      "target": "task.wait()",
+      "source_files": [
+        "src/ServerScriptService/Services/TrainingService.lua",
+        "tools/check-training.lua"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "Training.Start()",
+      "target": "task.spawn()",
+      "source_files": [
+        "src/ServerScriptService/Services/TrainingService.lua",
+        "tools/check-training.lua"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "finish()",
+      "target": "task.wait()",
+      "source_files": [
+        "src/ServerScriptService/Services/PlayerDataService.lua",
+        "tools/check-training.lua"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `task.spawn()` connect `Community 5` to `Community 0`, `Community 3`?",
+      "why": "High betweenness centrality (0.135) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 3 inferred relationships involving `load()` (e.g. with `Schema.New()` and `task.wait()`) actually correct?",
+      "why": "`load()` has 3 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `updatePreview()` connect `Community 5` to `Community 8`?",
+      "why": "High betweenness centrality (0.125) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 2 inferred relationships involving `save()` (e.g. with `Schema.Validate()` and `task.wait()`) actually correct?",
+      "why": "`save()` has 2 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Training.Start()` connect `Community 3` to `Community 0`, `Community 5`?",
+      "why": "High betweenness centrality (0.110) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 6 inferred relationships involving `task.wait()` (e.g. with `finish()` and `load()`) actually correct?",
+      "why": "`task.wait()` has 6 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 2 inferred relationships involving `Training.Start()` (e.g. with `task.spawn()` and `task.wait()`) actually correct?",
+      "why": "`Training.Start()` has 2 INFERRED edges - model-reasoned connections that need verification."
+    }
+  ]
+}

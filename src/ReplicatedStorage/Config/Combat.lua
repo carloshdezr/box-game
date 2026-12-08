@@ -139,9 +139,9 @@ return {
 		Colors = { Ligero = Color3.fromRGB(255, 240, 190), Pesado = Color3.fromRGB(255, 150, 60),
 			Contra = Color3.fromRGB(255, 205, 70), Bloqueado = Color3.fromRGB(150, 200, 255) },
 		Ring = { Contra = 5 }, -- anillo que se expande (tamaño máximo en studs) solo en el contragolpe
-		-- Sonidos PROVISIONALES (los actuales) hasta que Carlos elija; tono por tipo y variación al azar.
-		Sounds = { Ligero = { "Hit" }, Pesado = { "Hit", "Heavy" }, Contra = { "Heavy", "Hit" }, Bloqueado = { "Hit" } },
-		Pitch = { Ligero = 1.1, Pesado = 0.82, Contra = 0.68, Bloqueado = 1.45 },
+		-- Sonido de cada tipo (elegidos por Carlos el 2026-12-07; IDs en Sounds, abajo); tono por tipo y variación al azar.
+		Sounds = { Ligero = { "ImpactoLigero" }, Pesado = { "ImpactoPesado" }, Contra = { "ImpactoContra" }, Bloqueado = { "ImpactoBloqueado" } },
+		Pitch = { Ligero = 1, Pesado = 1, Contra = 1, Bloqueado = 1 },
 		PitchVariation = 0.08,
 		HeavyPunches = { Uppercut = true, Pesado = true }, -- qué golpes cuentan como Pesado
 	},
@@ -150,6 +150,11 @@ return {
 		Hit = "rbxassetid://76331731390583", -- boxing gloves hitting a punching bag
 		Heavy = "rbxassetid://82235785832022", -- Heavy punch impact
 		Whoosh = "rbxassetid://123796710194563", -- Whoosh Swinging Sound
+		-- Impacto contra un peleador (NPC o jugador), uno por tipo: { ID, volumen }.
+		ImpactoLigero = { "rbxassetid://90934857711965", 0.8 }, -- Light Punch 1
+		ImpactoPesado = { "rbxassetid://127429272097426", 0.8 }, -- heavy Punch
+		ImpactoContra = { "rbxassetid://100216677561626", 0.9 }, -- mixkit-impact-of-a-strong-punch
+		ImpactoBloqueado = { "rbxassetid://18899135406", 0.7 }, -- Punch Block
 		Fallback = "rbxasset://sounds/action_jump_land.mp3",
 		HitVolume = 0.9,
 		HeavyVolume = 0.55,

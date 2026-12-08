@@ -4,12 +4,14 @@ Registro de todo lo que la herramienta de Studio «generar avatar» sube como re
 
 Autorización de Carlos (2026-11-30): **máximo 2 candidatos**. El personaje del juego no cambia hasta que Carlos elija uno.
 
+**Elección (2026-12-07): Carlos eligió el candidato B**, que ya es el personaje del juego (`src/ReplicatedStorage/Config/Character.lua`). **El candidato A no se va a usar: sus 75 recursos quedan para archivar.** No se generará nada más.
+
 | # | Fecha | Candidato | Recurso subido (tipo · ID) | Estado |
 |---|---|---|---|---|
-| 1 | 2026-11-30 | Candidato A («Boxeador Candidato A») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Generado; en Workspace del lugar de pruebas |
-| 2 | 2026-11-30 | Candidato B («Boxeador Candidato B») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Generado; en Workspace del lugar de pruebas |
+| 1 | 2026-11-30 | Candidato A («Boxeador Candidato A») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-07) |
+| 2 | 2026-11-30 | Candidato B («Boxeador Candidato B») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **EN USO: personaje del juego. NO archivar** (las mallas y las texturas de color, rugosidad y metal; las jaulas no se usan hoy) |
 
-## Candidato A — «Boxeador Candidato A» (2026-11-30)
+## Candidato A — «Boxeador Candidato A» (2026-11-30) — PARA ARCHIVAR
 Prompt: boxeador estilo Roblox con toque anime, cabeza grande, extremidades redondeadas con músculo suave, pelo negro con mechón azul, camiseta negra sin mangas con ribete azul, shorts negro/azul, vendas, tenis altos; sin guantes. Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones).
 
 | Pieza | Tipo | ID |
@@ -90,7 +92,7 @@ Prompt: boxeador estilo Roblox con toque anime, cabeza grande, extremidades redo
 | UpperTorso | Textura de metal | [120845048905207](https://create.roblox.com/store/asset/120845048905207) |
 | UpperTorso | Jaula (WrapTarget) | [93801657041929](https://create.roblox.com/store/asset/93801657041929) |
 
-## Candidato B — «Boxeador Candidato B» (2026-11-30)
+## Candidato B — «Boxeador Candidato B» (2026-11-30) — EN USO, no archivar
 Prompt: boxeador estilo Roblox con estilo anime, proporciones un poco chibi, ojos anime grandes y sonrisa confiada, cuerpo atlético con hombros, brazos y pantorrillas redondeados, pelo negro con reflejos azules, camiseta deportiva negra sin mangas con franjas azules, shorts negros con franjas azules y cintura blanca, vendas, tenis altos negro y blanco; sin guantes. Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones).
 
 | Pieza | Tipo | ID |
@@ -172,4 +174,4 @@ Prompt: boxeador estilo Roblox con estilo anime, proporciones un poco chibi, ojo
 | UpperTorso | Textura de rugosidad | 138310579612396 |
 
 ## Cómo archivarlos
-En el Creator Hub (create.roblox.com) → Creaciones → Desarrollo (mallas, imágenes) → busca el ID → menú «⋯» → Archivar. Archivar no borra el recurso, pero deja de estar disponible. El modelo en Workspace se puede borrar del lugar sin afectar nada.
+En el Creator Hub (create.roblox.com) → Creaciones → Desarrollo (mallas, imágenes) → busca el ID → menú «⋯» → Archivar. Archivar no borra el recurso, pero deja de estar disponible. **Archiva solo los del candidato A**: si archivas uno del B, esa pieza dejará de verse en el juego. Los modelos «Boxeador Candidato A/B» del Workspace se pueden borrar del lugar sin afectar nada (el juego arma el personaje desde los IDs).

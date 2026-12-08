@@ -19,7 +19,7 @@ Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba
 Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, monedas y tienda.
 
 ## Pendientes para la Fase 7 (arte), anotados al cerrar la Fase 3
-- Personaje definitivo: forma 2 aprobada (avatar generado en Studio). Dos candidatos generados el 2026-12-07 (A con defecto en la pierna derecha, B sin defectos visibles); espera la elección de Carlos. Recursos subidos: `docs/AVATARES_SUBIDOS.md`.
+- Personaje definitivo: **candidato B elegido y conectado (2026-12-07)** para jugadores, NPC y creador (`Config/Character.lua`, `AparienciaBoxeador.model.json`). Todos con la misma ropa; el color va en guantes y cinturón. El candidato A queda para archivar (`docs/AVATARES_SUBIDOS.md`). Pendiente: revisar las estaciones del gym con el cuerpo nuevo y la guardia algo abierta en Musculoso/Bestia.
 - Llanta con mazo: la llanta se ve grande para un personaje bajito; el mazo es una pieza simple que se apoya encima de la llanta en el impacto.
 - Bicicleta: el pedaleo casi no se ve de lejos (piernas cortas del personaje); revisar la pose sentada.
 - Pera: queda a la altura de la frente en personajes bajitos; revisar la altura.
@@ -29,7 +29,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-12-07. Dos candidatos de personaje generados (R15 estándar, capturas en docs/referencias/propuesta-personaje/candidatos.jpg, recursos subidos en docs/AVATARES_SUBIDOS.md) y 3 opciones de sonido por tipo para elegir. Espera que Carlos elija; el personaje del juego no cambió.
+[claude] · 2026-12-07. Personaje B en el juego (jugadores, NPC y creador), con guantes y cinturón del color de cada jugador y físico Flaco→Bestia; sonidos de impacto elegidos por Carlos puestos; candidato A marcado para archivar. Capturas en docs/referencias/personaje-b/.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).
@@ -82,7 +82,7 @@ Posiciones en el código: estaciones en `Config/Training.lua → Layout` (fila y
 - [ ] Bloqueo de boxeo: no hay en Mixamo; sigue el hecho a mano.
 - [x] Combate al estilo UBG (2026-11-30, aprobado por el dueño): golpe pesado (clic derecho), guardia en F, finta (F durante la preparación), ventana de contragolpe general (0.8 s, ×1.6) y sin aire (aturdido 2.5 s). El NPC usa todo. Validación rápida IA hecha.
 - [ ] Prueba con mouse y teclado del dueño de los controles nuevos.
-- [x] Sensación de impacto (2026-11-30): pausa, temblor, chispas, anillo del contragolpe y empuje, también cuando pega el NPC. Sonidos provisionales hasta que Carlos elija.
+- [x] Sensación de impacto (2026-11-30): pausa, temblor, chispas, anillo del contragolpe y empuje, también cuando pega el NPC. Sonidos definitivos elegidos por Carlos el 2026-12-07 (uno por tipo, en Config/Combat.lua).
 - [x] Movimiento de boxeo (2026-11-30): caminar 10 en la zona de box, esquives de ~2.9 studs en 0.32 s con frenado suave y animación del mismo largo; NPC igual.
 - [x] Animación de mareo para «sin aire» (Dizzy Idle de Mixamo, 2026-11-30).
 
@@ -179,6 +179,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - Asset 203785492 localizado en `Plugins/RojoManagedPlugin.rbxm`, `Sounds.Notification`. Es del plugin Rojo; no se encontró en propiedades/scripts del lugar ni en src. Plugin intacto según instrucción del dueño; sus avisos pueden seguir en Output.
 - Identidad resuelta: el dueño confirmó el único lugar autorizado, placeId `111090309292395`, universeId `10779249165`. El nombre visible es irrelevante; seleccionar el studio_id cuya entrada MCP tenga ese placeId. No usar otro ID ni un Place1 sin guardar.
 - Graphify resuelto el 2026-11-26: instalado temporalmente con Python nativo 3.12 (el Python MSYS causaba incompatibilidad de dependencias). Grafo automático code-only en `graphify-out/GRAPH_REPORT.md`, `graph.json` y `graph.html`; no usa modelos externos. Las tablas de configuración pueden no generar símbolos AST propios.
+- Personaje B (2026-12-07): los scripts del juego no pueden escribir SurfaceAppearance; vienen en `AparienciaBoxeador.model.json` y el servidor las clona. Si falta esa carpeta en ReplicatedStorage, el personaje sale con la textura simple (manchas) y un aviso en Output. `mcp_sync.py` la copia (Rojo también, por ser plugin).
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso

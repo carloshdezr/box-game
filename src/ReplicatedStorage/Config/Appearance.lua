@@ -1,5 +1,9 @@
 local Appearance = {
  Fields = {"Piel", "Cabello", "Cara", "Shorts"},
+ -- Con el personaje B todos llevan la misma ropa: solo se elige el color (guantes y cinturón).
+ -- Piel, cabello y cara se siguen guardando tal como cada jugador los eligió, pero hoy no cambian el aspecto.
+ Visible = {"Shorts"},
+ Labels = {Shorts="Color (guantes y cinturón)"},
  Piel = {
   {Name="Clara",Color={244,201,163}}, {Name="Media",Color={190,128,85}}, {Name="Oscura",Color={105,66,48}},
  },

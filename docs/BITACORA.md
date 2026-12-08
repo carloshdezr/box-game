@@ -1,5 +1,46 @@
 # Bitácora
 
+## 2026-12-07 · [claude] · Personaje B en el juego, sonidos elegidos y candidato A para archivar
+- Qué hice:
+  - **Personaje B conectado** para jugadores, NPC y vista previa del creador.
+    - `Config/Character.lua` guarda sus 15 mallas, texturas, puntos de unión y articulaciones.
+    - Al arrancar, el servidor arma una plantilla con `AssetService:CreateMeshPartAsync`, usando Motor6D estándar (R15, las mismas 15 articulaciones), y la deja en ReplicatedStorage; `BoxerRig` la clona.
+    - No depende de que el lugar esté guardado.
+  - **Texturas:**
+    - Los scripts del juego no pueden escribir SurfaceAppearance (solo plugins), y con `TextureID` la textura salía con manchas.
+    - Solución: las 15 SurfaceAppearance van hechas en `src/ReplicatedStorage/AparienciaBoxeador.model.json` (formato Rojo) y el servidor las clona en cada pieza.
+    - `tools/mcp_sync.py` ahora copia también las propiedades e hijos de los `.model.json`.
+  - **Misma ropa para todos:** el color de cada jugador (su elección «Shorts» guardada) se ve en los guantes y en un cinturón nuevo sobre la cintura de los shorts.
+    - El creador solo muestra «Color (guantes y cinturón)».
+    - Piel, cabello y cara se siguen guardando tal como cada jugador los eligió, pero hoy no cambian el aspecto.
+  - **Físico:** Flaco → Bestia escala ancho, alto y profundidad de cada pieza y de sus uniones; la cabeza no cambia.
+    - Mide de 5.23 a 5.48 studs de alto y de 3.9 a 5.5 de ancho.
+    - `BaseScale`, `GloveScale` y el cinturón se ajustan en `Config/Character.lua`.
+  - **Sonidos elegidos por Carlos (opción 1 de cada tipo):**
+    - Light Punch 1, heavy Punch, mixkit-impact-of-a-strong-punch y Punch Block.
+    - Van en `Config/Combat.lua → Sounds` (con volumen) y `Impact.Sounds`.
+    - Los 4 cargan en el cliente; el saco y las estaciones siguen con sus sonidos.
+  - **Candidato A:** marcado en `docs/AVATARES_SUBIDOS.md` como «No se usa: ARCHIVAR». Los recursos del B están marcados «EN USO, no archivar». No se generó nada más.
+- Pruebas (en Play, lugar de pruebas):
+  - El jugador aparece como B, con 15 Motor6D, guantes y cinturón de su color guardado (azul).
+  - La vista previa del creador se arma en el cliente.
+  - **Guantes:** en guardia quedan a la altura de la cara, de frente y de lado (`docs/referencias/personaje-b/guantes.jpg`).
+  - **Físico:** los 5 niveles en guardia con colores distintos (`docs/referencias/personaje-b/fisicos.jpg`).
+  - **Contra el NPC (también es B):**
+    - Tu combo: Ligero (5) ×4 y pesado = Pesado (13).
+    - Su golpe con tu guardia = Bloqueado; sin guardia = Ligero.
+    - 15 s con su IA: 13 impactos y vida 63.5 / 68.3.
+  - Consola sin errores de scripts. Solo avisos de recursos externos: 203785492 (plugin Rojo, conocido) y 120053138182375 («se está generando»; no está en el repo).
+- Archivos tocados: BoxerRig, Config/{Character (nuevo), BoxerCatalog, Appearance, Combat}.lua, AparienciaBoxeador.model.json (nuevo), Services/BoxerService, Appearance.client, Boxer.client, tools/mcp_sync.py, docs/{AVATARES_SUBIDOS,BITACORA,ESTADO,DECISIONES}.md, docs/referencias/personaje-b/*.jpg, graphify-out.
+- Cómo probarlo: entra a Play. Te ves como B con guantes y cinturón de tu color. En el ring, el rival también es B.
+- Qué quedó mal o pendiente:
+  - En Musculoso y Bestia la guardia se abre un poco, porque los hombros son más anchos y la animación es la misma.
+  - Si `ReplicatedStorage.AparienciaBoxeador` faltara (lugar sin sincronizar), el personaje sale con la textura simple, que tiene manchas, y Output avisa.
+  - Las estaciones del gym (pera, llanta, bici) no se revisaron con el cuerpo nuevo.
+  - El plugin de Rojo sigue sin conectar: la sincronización se hizo con `mcp_sync` y con ediciones comprobadas byte a byte contra el repo.
+  - Cuando Carlos diga, regresar su rango a Novato.
+- Siguiente paso recomendado: Carlos juega con B (gym y ring) y dice si el tamaño de los guantes, el cinturón y la guardia de Bestia le gustan.
+
 ## 2026-12-07 · [claude] · Sonidos para elegir y 2 candidatos de personaje generados (forma 2)
 - Qué hice:
   - **Sonidos:** busqué en la Creator Store 3 opciones por tipo (ligero, pesado, contragolpe, bloqueado) y comprobé que cargan en el juego. Una de bloqueado, «Blocked Punch 1», está archivada por su creador y se cambió por otra.

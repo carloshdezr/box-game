@@ -1,29 +1,91 @@
-local Players=game:GetService("Players")
+-- Arma el boxeador del juego (Config/Character.lua). El servidor crea una plantilla con las mallas y
+-- texturas al arrancar y la deja en ReplicatedStorage; jugadores, NPC y la vista previa del creador la clonan.
+-- Todos usan la misma ropa: el color elegido por cada jugador va en los guantes y en el cinturón.
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local RunService=game:GetService("RunService")
+local AssetService=game:GetService("AssetService")
 local Config=script.Parent.Config
 local Appearance=require(Config.Appearance)
 local Physique=require(Config.Physique)
 local Catalog=require(Config.BoxerCatalog)
+local Character=require(Config.Character)
 local Settings=require(Config.Boxer)
 local Rig={}
-local function key(c) return table.concat({c.Piel,c.Cabello,c.Cara,c.Shorts},":") end
+local TEMPLATE="BoxeadorPlantilla"
+local building=false
 
-function Rig.Description(data,fallback)
- local c=data.Appearance or Appearance.Default
- local level,strength=Physique.Resolve(data)
- local d=Instance.new("HumanoidDescription")
- if not fallback then for part,id in pairs(Catalog.Body) do d[part]=id end end
- d.Head=Catalog.Head
- d.Face=fallback and Catalog.FallbackFace or Appearance.Cara[c.Cara].Asset
- d.WidthScale,d.DepthScale,d.HeightScale=level.Width+strength,level.Depth,level.Height
- d.HeadScale,d.BodyTypeScale,d.ProportionScale=1,0,0
- local skin=Color3.fromRGB(table.unpack(Appearance.Piel[c.Piel].Color))
- for _,name in ipairs({"HeadColor","TorsoColor","LeftArmColor","RightArmColor","LeftLegColor","RightLegColor"}) do d[name]=skin end
- d:SetAccessories({
-  {AssetId=fallback and Catalog.FallbackHair or Appearance.Cabello[c.Cabello].Asset,AccessoryType=Enum.AccessoryType.Hair},
-  {AssetId=Catalog.Tank,AccessoryType=Enum.AccessoryType.TShirt,Order=1,IsLayered=true},
-  {AssetId=fallback and Catalog.FallbackShorts or Appearance.Shorts[c.Shorts].Asset,AccessoryType=Enum.AccessoryType.Shorts,Order=2,IsLayered=true},
- },true)
- return d
+local function vec(t) return Vector3.new(t[1],t[2],t[3]) end
+local function rotation(t) return #t==12 and CFrame.new(table.unpack(t)).Rotation or CFrame.identity end
+local function key(choice) return tostring(choice.Shorts) end
+local function playerColor(choice)
+ local entry=Appearance.Shorts[(choice or Appearance.Default).Shorts] or Appearance.Shorts[Appearance.Default.Shorts]
+ return Color3.fromRGB(table.unpack(entry.Color))
+end
+local function asset(id) return Content.fromUri("rbxassetid://"..id) end
+
+local function build()
+ local model=Instance.new("Model")
+ model.Name=TEMPLATE
+ local root=Instance.new("Part")
+ root.Name,root.Size,root.Transparency=("HumanoidRootPart"),vec(Character.RootSize),1
+ root.CanCollide,root.CanTouch,root.CanQuery=true,false,true
+ root.TopSurface,root.BottomSurface=Enum.SurfaceType.Smooth,Enum.SurfaceType.Smooth
+ local rootAttachment=Instance.new("Attachment")
+ rootAttachment.Name,rootAttachment.Position,rootAttachment.Parent="RootRigAttachment",vec(Character.RootAttachment),root
+ root.Parent=model
+ model.PrimaryPart=root
+ local looks=ReplicatedStorage:FindFirstChild("AparienciaBoxeador")
+ if not looks then warn("BoxerRig: falta ReplicatedStorage.AparienciaBoxeador; se usa la textura simple") end
+ for name,spec in pairs(Character.Parts) do
+  local part=AssetService:CreateMeshPartAsync(asset(spec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+  part.Name,part.Size=name,vec(spec.Size)
+  part.CFrame=root.CFrame*CFrame.new(vec(spec.Position))
+  -- Solo la raíz choca (la cabeza es grande y se atoraría con las cuerdas); el Humanoid sostiene el cuerpo.
+  part.CanCollide,part.CanTouch,part.CanQuery=false,false,true
+  -- Los scripts del juego no pueden escribir una SurfaceAppearance (solo plugins), pero sí clonarla: vienen
+  -- hechas en AparienciaBoxeador.model.json. Respaldo: la textura de color en la malla (se ve con manchas).
+  local surface=looks and looks:FindFirstChild(name)
+  if surface then surface:Clone().Parent=part else part.TextureID="rbxassetid://"..spec.Color end
+  for attachmentName,t in pairs(spec.Attachments) do
+   local attachment=Instance.new("Attachment")
+   attachment.Name,attachment.CFrame=attachmentName,CFrame.new(vec(t))*rotation(t)
+   attachment.Parent=part
+  end
+  part.Parent=model
+ end
+ for jointName,joint in pairs(Character.Joints) do
+  local parent,child=model[joint[1]],model[joint[2]]
+  local motor=Instance.new("Motor6D")
+  motor.Name,motor.Part0,motor.Part1=jointName,parent,child
+  motor.C0,motor.C1=parent[joint[3]].CFrame,child[joint[3]].CFrame
+  motor.Parent=child
+ end
+ local humanoid=Instance.new("Humanoid")
+ humanoid.RigType,humanoid.HipHeight=Enum.HumanoidRigType.R15,Character.HipHeight
+ humanoid.AutomaticScalingEnabled=false
+ humanoid.Parent=model
+ return model
+end
+
+-- Plantilla compartida. Solo el servidor la construye; el cliente espera a que aparezca.
+function Rig.Template()
+ local existing=ReplicatedStorage:FindFirstChild(TEMPLATE)
+ if existing then return existing end
+ if not RunService:IsServer() then
+  local template=ReplicatedStorage:WaitForChild(TEMPLATE,30)
+  if not template then error("La plantilla del boxeador no llegó") end
+  return template
+ end
+ if building then
+  repeat task.wait() until not building
+  return Rig.Template()
+ end
+ building=true
+ local ok,model=pcall(build)
+ building=false
+ if not ok then error("No se pudo armar el boxeador: "..tostring(model)) end
+ model.Parent=ReplicatedStorage
+ return model
 end
 
 function Rig.Gloves(model)
@@ -31,6 +93,7 @@ function Rig.Gloves(model)
  if old then old:Destroy() end
  local folder=Instance.new("Folder")
  folder.Name,folder.Parent="BoxingGloves",model
+ local color=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
  for _,side in ipairs({"Left","Right"}) do
   local hand=model:FindFirstChild(side.."Hand")
   if hand then
@@ -39,11 +102,11 @@ function Rig.Gloves(model)
     grip=Instance.new("Attachment")
     grip.Name,grip.Parent=side.."GripAttachment",hand
    end
-   local scale=math.clamp(hand.Size.X/0.6,0.85,Catalog.GloveMaximumScale)
+   local scale=math.clamp(hand.Size.X/0.6,0.85,Catalog.GloveMaximumScale)*Character.GloveScale
    local glove=Instance.new("Part")
    glove.Name,glove.Shape=side.."Glove",Enum.PartType.Ball
    glove.Size=Vector3.new(table.unpack(Catalog.GloveSize))*scale
-   glove.Color,glove.Material=Color3.fromRGB(table.unpack(Catalog.GloveColor)),Enum.Material.SmoothPlastic
+   glove.Color,glove.Material=color,Enum.Material.SmoothPlastic
    glove.CanCollide,glove.CanTouch,glove.CanQuery,glove.Massless=false,false,false,true
    local weld=Instance.new("Weld")
    weld.Name,weld.Part0,weld.Part1="HandAttachment",hand,glove
@@ -54,58 +117,95 @@ function Rig.Gloves(model)
  end
 end
 
+-- Cinturón del color del jugador sobre la cintura blanca de los shorts.
+function Rig.Belt(model)
+ local torso=model:FindFirstChild("LowerTorso")
+ if not torso then return end
+ local belt=model:FindFirstChild("Cinturon")
+ if not belt then
+  belt=Instance.new("Part")
+  belt.Name,belt.Material=("Cinturon"),Enum.Material.SmoothPlastic
+  belt.CanCollide,belt.CanTouch,belt.CanQuery,belt.Massless=false,false,false,true
+  local mesh=Instance.new("SpecialMesh")
+  mesh.MeshType,mesh.Parent=Enum.MeshType.Cylinder,belt
+  local weld=Instance.new("Weld")
+  weld.Name,weld.Part0,weld.Part1,weld.Parent="CinturonWeld",torso,belt,belt
+  belt.Parent=model
+ end
+ local spec,scale=Character.Belt,torso.Size/vec(Character.Parts.LowerTorso.Size)
+ -- El cilindro va acostado en X; se gira para que quede de pie alrededor de la cintura.
+ belt.Size=Vector3.new(spec.Height*scale.Y,torso.Size.X*spec.Width,torso.Size.Z*spec.Depth)
+ local weld=belt:FindFirstChild("CinturonWeld")
+ weld.C0=CFrame.new(0,spec.Y*scale.Y,0)*CFrame.Angles(0,0,math.pi/2)
+ belt.CFrame=torso.CFrame*weld.C0
+ belt.Color=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
+end
+
+-- Físico (Flaco → Bestia): ancho, alto y profundidad de cada pieza y de sus puntos de unión.
 function Rig.Scale(model,data)
  local level,strength=Physique.Resolve(data)
  local hum=model:FindFirstChildOfClass("Humanoid")
- if not hum then return end
- for name,value in pairs({BodyWidthScale=level.Width+strength,BodyDepthScale=level.Depth,BodyHeightScale=level.Height,HeadScale=1}) do
-  local number=hum:FindFirstChild(name)
-  if number then number.Value=value end
+ local root=model:FindFirstChild("HumanoidRootPart")
+ if not hum or not root then return end
+ local base=Character.BaseScale
+ local body=Vector3.new(level.Width+strength,level.Height,level.Depth)*base
+ local fixed=Vector3.one*base
+ root.Size=vec(Character.RootSize)*body
+ local rootAttachment=root:FindFirstChild("RootRigAttachment")
+ if rootAttachment then rootAttachment.Position=vec(Character.RootAttachment)*body end
+ for name,spec in pairs(Character.Parts) do
+  local part=model:FindFirstChild(name)
+  if part then
+   local factor=Character.FixedScale[name] and fixed or body
+   part.Size=vec(spec.Size)*factor
+   for attachmentName,t in pairs(spec.Attachments) do
+    local attachment=part:FindFirstChild(attachmentName)
+    if attachment then attachment.CFrame=CFrame.new(vec(t)*factor)*rotation(t) end
+   end
+  end
  end
+ for jointName,joint in pairs(Character.Joints) do
+  local parent,child=model:FindFirstChild(joint[1]),model:FindFirstChild(joint[2])
+  local motor=child and child:FindFirstChild(jointName)
+  if motor and parent then
+   motor.C0,motor.C1=parent[joint[3]].CFrame,child[joint[3]].CFrame
+  end
+ end
+ hum.HipHeight=Character.HipHeight*body.Y
  model:SetAttribute("Fisico",level.Name)
  Rig.Gloves(model)
+ Rig.Belt(model)
 end
 
+-- Cambiar la apariencia solo cambia el color de guantes y cinturón (la ropa es la misma para todos).
 function Rig.Dress(model,choice,data)
  if model:GetAttribute("AppearanceKey")==key(choice) then return end
- local snapshot=table.clone(data or {})
- snapshot.Appearance=choice
- local description=Rig.Description(snapshot)
- local ok,err=pcall(function() model.Humanoid:ApplyDescriptionResetAsync(description) end)
- description:Destroy()
- if not ok then warn("BoxerRig: apariencia no aplicada",err) return end
  model:SetAttribute("AppearanceKey",key(choice))
- Rig.Scale(model,snapshot)
+ model:SetAttribute("ColorJugador",playerColor(choice))
+ Rig.Gloves(model)
+ Rig.Belt(model)
 end
 
 function Rig.Create(data)
- local description=Rig.Description(data)
- local ok,model=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(description,Enum.HumanoidRigType.R15) end)
- description:Destroy()
- if not ok then
-  warn("BoxerRig: catálogo no disponible; usando respaldo",model)
-  description=Rig.Description(data,true)
-  ok,model=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(description,Enum.HumanoidRigType.R15) end)
-  description:Destroy()
- end
- if not ok then error("No se pudo crear el boxeador: "..tostring(model)) end
+ local model=Rig.Template():Clone()
  model.Name,model.PrimaryPart="Boxeador",model.HumanoidRootPart
  model.Humanoid.WalkSpeed=Settings.WalkSpeed
  -- No hay salto en el juego: Espacio es esquivar.
  model.Humanoid.UseJumpPower=false
  model.Humanoid.JumpHeight=0
  model.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
- -- Suppress Roblox's default idle/run controller: it would blend over boxing.
+ -- Sin el control de animación por defecto de Roblox: se mezclaría con las de boxeo.
  local animate=Instance.new("LocalScript")
  animate.Name,animate.Disabled,animate.Parent="Animate",true,model
- -- Local Animators avoid double playback/replication; all clients read server-approved states.
- local animator=model.Humanoid:FindFirstChildOfClass("Animator")
- if animator then animator:Destroy() end
- model:SetAttribute("AppearanceKey",key(data.Appearance or Appearance.Default))
+ local choice=data.Appearance or Appearance.Default
+ model:SetAttribute("AppearanceKey",key(choice))
+ model:SetAttribute("ColorJugador",playerColor(choice))
+ model:SetAttribute("Personaje",Character.Name)
  model:SetAttribute("Boxeador",true)
  Rig.Scale(model,data)
  return model
 end
+
 function Rig.AssemblePreview(model)
  local placed={[model.HumanoidRootPart]=true}
  model.HumanoidRootPart.CFrame=CFrame.identity

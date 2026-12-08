@@ -59,9 +59,9 @@ local function updatePreview()
 	end)
 end
 updatePreview()
-for index, field in ipairs(Config.Fields) do
+for index, field in ipairs(Config.Visible or Config.Fields) do
 	local button = text("TextButton", field, "", UDim2.fromOffset(280, 65+(index-1)*52), UDim2.fromOffset(322, 44))
-	local function label() button.Text = field .. ": " .. Config[field][choice[field]].Name .. "  ›" end
+	local function label() button.Text = (Config.Labels and Config.Labels[field] or field) .. ": " .. Config[field][choice[field]].Name .. "  ›" end
 	label()
 	button.Activated:Connect(function()
 		choice[field] = choice[field] % #Config[field] + 1
@@ -71,7 +71,7 @@ for index, field in ipairs(Config.Fields) do
 end
 local save = text("TextButton", "Confirmar", "Listo, entrar al gym", UDim2.fromOffset(280, 285), UDim2.fromOffset(322, 44))
 save.BackgroundColor3, save.TextColor3 = Theme.Accent, Theme.Background
-local message = text("TextLabel", "Message", "Elige con los botones. Se guardará tu elección.", UDim2.fromOffset(280, 337), UDim2.fromOffset(322, 40))
+local message = text("TextLabel", "Message", "Elige tu color: se ve en los guantes y el cinturón. Se guardará tu elección.", UDim2.fromOffset(280, 337), UDim2.fromOffset(322, 40))
 message.BackgroundTransparency, message.TextWrapped = 1, true
 local pending = false
 save.Activated:Connect(function()

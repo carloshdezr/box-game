@@ -33,6 +33,9 @@ local function template(name, id, volume)
 end
 template("Hit", Combat.Sounds.Hit, Combat.Sounds.HitVolume)
 template("Heavy", Combat.Sounds.Heavy, Combat.Sounds.HeavyVolume)
+for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra", "ImpactoBloqueado" }) do
+	template(name, Combat.Sounds[name][1], Combat.Sounds[name][2])
+end
 template("Whoosh", Combat.Sounds.Whoosh, Combat.Sounds.WhooshVolume)
 task.spawn(function()
 	local list = {}

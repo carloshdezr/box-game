@@ -1,6 +1,8 @@
 # Alternativa a Rojo cuando el plugin no está conectado: genera código Luau que copia a Studio las
 # fuentes EXACTAS del repo (mismo mapa que default.project.json). No inventa ni edita código en Studio:
-# solo crea/actualiza los scripts y remotos a partir de los archivos de src/.
+# solo crea/actualiza los scripts y remotos a partir de los archivos de src/. Los .model.json se copian con sus
+# propiedades e hijos (mismo formato que Rojo), p. ej. las SurfaceAppearance del personaje, que solo un plugin
+# puede escribir.
 # Uso: python tools/mcp_sync.py <carpeta_salida> [archivo1 archivo2 ...]
 #   Sin lista de archivos, incluye todos. Escribe uno o varios sync_N.lua (trozos de ~60 KB) para
 #   ejecutarlos con execute_luau en el modelo de datos Edit.
@@ -28,8 +30,19 @@ def entries(only):
                 elif name.endswith(".lua"):
                     yield chain, name[:-4], "ModuleScript", open(full, encoding="utf-8").read()
                 elif name.endswith(".model.json"):
-                    cls = json.load(open(full, encoding="utf-8"))["ClassName"]
-                    yield chain, name[:-11], cls, None
+                    spec = json.load(open(full, encoding="utf-8"))
+                    yield chain, name[:-11], spec["ClassName"], spec
+
+def lua_value(value):
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, list):
+        return "{" + ", ".join(lua_value(v) for v in value) + "}"
+    return "{" + ", ".join("[%s] = %s" % (json.dumps(k), lua_value(v)) for k, v in value.items()) + "}"
 
 def lua_string(text):
     level = 0
@@ -58,6 +71,19 @@ local function put(chain, name, class, source)
 	end
 	return 1
 end
+-- Propiedades e hijos de un .model.json (formato Rojo).
+local function model(item, spec)
+	for key, value in pairs(spec.Properties or {}) do
+		local ok = pcall(function() item[key] = value end)
+		if not ok then error(item:GetFullName() .. ": no se pudo escribir " .. key) end
+	end
+	for _, childSpec in ipairs(spec.Children or {}) do
+		local child = item:FindFirstChild(childSpec.Name)
+		if child and child.ClassName ~= childSpec.ClassName then child:Destroy() child = nil end
+		if not child then child = Instance.new(childSpec.ClassName) child.Name = childSpec.Name child.Parent = item end
+		model(child, childSpec)
+	end
+end
 local n = 0
 '''
 
@@ -66,8 +92,13 @@ if __name__ == "__main__":
     only = set(a.replace("\\", "/") for a in sys.argv[2:])
     chunks, current, size = [], [], 0
     for chain, name, cls, source in entries(only):
-        line = "n += put(%s, %s, %s, %s)\n" % ("{" + ",".join('"%s"' % c for c in chain) + "}", '"%s"' % name, '"%s"' % cls,
-                                              lua_string(source) if source is not None else "nil")
+        lua_chain = "{" + ",".join('"%s"' % c for c in chain) + "}"
+        if isinstance(source, dict):
+            line = "n += put(%s, %s, %s, nil)\n" % (lua_chain, '"%s"' % name, '"%s"' % cls)
+            if source.get("Properties") or source.get("Children"):
+                line += "model(folder(%s):FindFirstChild(%s), %s)\n" % (lua_chain, '"%s"' % name, lua_value(source))
+        else:
+            line = "n += put(%s, %s, %s, %s)\n" % (lua_chain, '"%s"' % name, '"%s"' % cls, lua_string(source))
         if size + len(line) > 60000 and current:
             chunks.append(current); current, size = [], 0
         current.append(line); size += len(line)

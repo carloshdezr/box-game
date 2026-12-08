@@ -1,5 +1,20 @@
 # Decisiones
 
+## 2026-12-07 · [claude] · Personaje B: cómo se arma, ropa única y sonidos
+- **Qué:**
+  - Carlos eligió el candidato B. Todos usan la misma ropa y el color de cada jugador va en guantes y cinturón (decisión de Carlos).
+  - El cuerpo se arma desde código al arrancar el servidor:
+    - mallas con `AssetService:CreateMeshPartAsync`;
+    - Motor6D R15 estándar;
+    - SurfaceAppearance clonadas de `ReplicatedStorage.AparienciaBoxeador`, que viene de un `.model.json` del repo.
+  - Las elecciones de piel, cabello y cara se conservan en los datos aunque hoy no se vean.
+  - Sonidos de impacto: opción 1 de cada tipo (elección de Carlos).
+- **Por qué así:**
+  - El lugar no se guarda, así que el personaje no puede vivir como modelo en el lugar: tiene que salir del repo.
+  - Los scripts del juego no pueden escribir SurfaceAppearance, y la textura simple (`TextureID`) se ve con manchas; clonar SurfaceAppearance ya hechas sí está permitido.
+  - Motor6D en vez de AnimationConstraint, igual que el personaje anterior, para que las 51 animaciones y el resto del código funcionen sin cambios.
+  - Conservar piel, cabello y cara permite volver a usarlas si más adelante hay variantes del personaje.
+
 ## 2026-12-07 · [claude] · Candidatos de personaje y registro de recursos subidos
 - **Qué:** con el OK de Carlos (máximo 2 candidatos) se generaron dos avatares R15 estándar con la herramienta de Studio, con la ropa incluida y sin guantes (los guantes los pone el juego). Cada recurso subido a la cuenta de Carlos queda anotado en `AVATARES_SUBIDOS.md` para archivarlo si no se usa.
 - **Por qué así:** la ropa incluida da la imagen más parecida a la referencia para elegir. Al conectar el elegido habrá que decidir cómo se cambia el color de los shorts del creador, porque la ropa viene pegada al cuerpo.
