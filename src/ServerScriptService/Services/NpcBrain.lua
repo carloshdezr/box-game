@@ -85,6 +85,14 @@ function Brain:Step()
 		return
 	end
 	local now = workspace:GetServerTimeNow()
+ local timing = CombatConfig.Readability
+ if now < (npc:GetAttribute("AbiertoHasta") or 0) then
+  if self.lastOwnOpen~=npc:GetAttribute("AbiertoInicio") then
+   self.lastOwnOpen=npc:GetAttribute("AbiertoInicio")
+   self.nextAttack=(npc:GetAttribute("AbiertoHasta") or now)+between({timing.PauseMin,timing.PauseMax})
+  end
+  self.combo=0; self:block(false); humanoid:Move(Vector3.zero); return
+ end
 	local reach = CombatConfig.Reach + 1.1
 
 	-- Reacción a tu golpe: la decide al verlo venir y la hace con retraso (a veces tarde).
@@ -110,7 +118,8 @@ function Brain:Step()
 	if now < self.nextThink then return end
 	self.nextThink = now + ai.ThinkSeconds
 	-- Si el rival está sin aire (aturdido), aprovecha: ataca ya.
-	if foeCharacter:GetAttribute("Agotado") then
+	if (foeCharacter:GetAttribute("AbiertoHasta") or 0)>now and self.lastPunish ~= foeCharacter:GetAttribute("AbiertoInicio") then
+  self.lastPunish=foeCharacter:GetAttribute("AbiertoInicio")
 		self.nextAttack, self.openingUntil, self.blockUntil = math.min(self.nextAttack, now), 0, 0
 	end
 	local energy, maximum = npc:GetAttribute("Energia") or 0, npc:GetAttribute("EnergiaMax") or 100
@@ -142,29 +151,20 @@ function Brain:Step()
 	if self.combo == 0 and now >= self.nextAttack and distance <= reach then
 		-- A veces, en vez del combo, el golpe pesado (mismo botón que el jugador: clic derecho).
 		if math.random() < (ai.HeavyChance or 0) and self.combat.Punch(npc, "Heavy") then
-			self.nextAttack = now + between(ai.AttackPause) + 0.6
+			self.nextAttack = now + (npc:GetAttribute("GolpeDuracion") or 0) + between({timing.PauseMin,timing.PauseMax})
 			if math.random() < ai.OpeningChance then self.openingUntil = now + ai.OpeningSeconds end
 			return
 		end
-		self.combo = math.random(ai.ComboMin, ai.ComboMax)
+		self.combo = math.random(timing.BurstMin,timing.BurstMax)
 	end
 	if self.combo > 0 then
 		if distance > reach + 0.5 then
 			self.combo = 0
 		elseif self.combat.Punch(npc) then
 			self.combo -= 1
-			-- A veces amaga: cancela el golpe a medias (el mismo botón que el jugador: guardia durante la preparación).
-			if math.random() < (ai.FeintChance or 0) then
-				task.delay(0.06, function()
-					if self.active and self.combat.Feint(npc) then
-						self.combo = 0
-						self.blockUntil = workspace:GetServerTimeNow() + 0.4
-						self.nextAttack = workspace:GetServerTimeNow() + 0.35
-					end
-				end)
-			end
+			-- Sin fintas automáticas: cada aviso debe conducir a un ataque legible.
 			if self.combo == 0 then
-				self.nextAttack = now + between(ai.AttackPause)
+				self.nextAttack = now + (npc:GetAttribute("GolpeDuracion") or 0) + between({timing.PauseMin,timing.PauseMax})
 				if math.random() < ai.OpeningChance then self.openingUntil = now + ai.OpeningSeconds end
 			end
 		end

@@ -270,13 +270,17 @@ local function onImpact(attacker, character, punch)
 	-- ¿Llega el golpe? Distancia y que esté mirando al rival.
 	local offset = (b.Position - a.Position) * Vector3.new(1, 0, 1)
 	local look = a.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if offset.Magnitude > CombatConfig.Reach + Config.BodyRadius + Config.ReachTolerance then return end
-	if offset.Magnitude > 0.1 and look.Magnitude > 0.01 and offset.Unit:Dot(look.Unit) < Config.FacingDot then return end
+	if combat.ResolvePerfect(defender,attacker) then return end
+ if offset.Magnitude > CombatConfig.Reach + Config.BodyRadius + Config.ReachTolerance then
+ combat.Open(attacker,"Golpe fallado",CombatConfig.Readability.MissOpenSeconds); return end
+	if offset.Magnitude > 0.1 and look.Magnitude > 0.01 and offset.Unit:Dot(look.Unit) < Config.FacingDot then
+ combat.Open(attacker,"Golpe fallado",CombatConfig.Readability.MissOpenSeconds); return end
 	local now = workspace:GetServerTimeNow()
 	local damage = cleanDamage(attacker, defender, punch)
 	-- El contragolpe (esquive a tiempo → golpe más fuerte) lo decide CombatService (Config/Combat → Counter).
 	local result, dealt = combat.ReceiveHit(defender, punch, damage, attacker)
-	if not result or result == "Esquivado" then return end
+	if result == "Esquivado" then combat.Open(attacker,"Golpe fallado",CombatConfig.Readability.MissOpenSeconds); return end
+ if not result then return end
 	if dealt and dealt > 0 then
 		fight.damage[attacker] += dealt
 		local left = math.max(0, vida(defender) - dealt)
@@ -325,6 +329,8 @@ function Fight.Begin(player)
 	fight.brain = Brain.new(npc, player, combat, definition.AI, ring)
 	combat.AddFighter(npc)
 	combat.ResetFighter(player)
+ combat.SetOpponent(player,npc)
+ combat.SetOpponent(npc,player)
 	for _, fighter in ipairs({ player, npc }) do
 		local c = combat.CharacterOf(fighter)
 		c:SetAttribute("EnPelea", true)

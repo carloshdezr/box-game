@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-08 15:42 · [codex] · Fase 4
+- Qué hice: inventarié lo existente y añadí avisos NPC amarillo/rojo .4/.75s, perfecto final .12s con efecto visual .15s, apertura simétrica por fallo/ruptura/sin aire, daño×1.3 y contragolpe×1.6 sin apilar; estado de guardia visible y ráfagas1–3 con pausas1.2–1.8s desde fin del golpe. Sin fintas automáticas del NPC, finta del jugador intacta.
+- Archivos tocados: Config/Combat, CombatService, FightService, NpcBrain, BoxerAnimations, Boxer.client; docs/DISENO_JUEGO, DECISIONES, ESTADO, BITACORA y PRUEBA_LECTURA_COMBATE; graphify-out regenerado (593 nodos/849 aristas).
+- Cómo probarlo: guía PRUEBA_LECTURA_COMBATE. MCP en111090309292395, fuentes exactas y Main/StatsHUD comprobados, tres revisiones Play <2min. Temprano .216s sin premio, perfecto .067s con premio, tarde sin premio y daño. Apertura enemigo2.3→3.0; apertura jugador2.1→2.8; contra3.7. Ruptura1.5s y agotado2.5s. Cliente guante rojo/RightGlove, destello y animaciones≤.21, Bloqueo/GUI coincidentes. IA activa18s con ráfagas y pausas.
+- Qué quedó mal o pendiente: aceptación manual de lectura/sensación y móvil/latencia real. Pruebas de precisión dirigidas por StudioDebug, no recorrido manual. Cámara lenta es visual, no cambia reloj/física del servidor. Primer castigo llegó fuera de ventana (daño normal); repetido dentro dio bonus correcto. Solo avisos previos de plugins, sin errores de juego. Datos44/36/10/5, Semi-pro, puntos0 y apariencia preservados; Studio detenido, sin guardar/publicar.
+- Siguiente paso recomendado: Carlos juega contra NPC, confirma si los avisos dan tiempo suficiente y ajusta Combat.Readability si hace falta. Fase4 abierta.
+
+
 ## 2026-12-08 15:13 · [codex] · Fase 4 / Diseño
 - Qué hice: apliqué el alcance solo boxeo autorizado. Etiqueta antes-solo-boxeo creada y subida antes de editar (49d7d61). Mapa compacto100×120, ring y13 puestos; retirados nueve tipos y sus zonas/UI/controladores. Premios exclusivos y balance ~20–22 s/punto con buen ritmo; límite4/stat/min compartido en Defensa. Limpieza de guardia al ocupar cuerda/pera.
 - Archivos tocados: Config/{Gym,Training}, GymService, ApparatusService, BagService, BoxDrillsService, Main, StudioDebug, clientes Apparatus/Boxer/FightCamera, BoxerKeyframes. Eliminados TreadmillService, Treadmill.client y TreadmillInput. docs/{DISENO_JUEGO,DECISIONES,ESTADO,PROPUESTA_SOLO_BOXEO,PRUEBA_SOLO_BOXEO,BITACORA}; grafo regenerado (583 nodos/830 aristas).

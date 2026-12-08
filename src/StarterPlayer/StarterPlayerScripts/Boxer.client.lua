@@ -161,6 +161,75 @@ local function popup(character, text, color, seconds)
 		{ StudsOffset = Vector3.new(0, 3.6, 0) }):Play()
 	Debris:AddItem(board, seconds)
 end
+-- Señales replicadas del servidor: el cliente no decide ventanas ni premios.
+local function combatSignals(controller, now)
+ local c=controller.character
+ local timing=Combat.Readability
+ local inFight=c:GetAttribute("EnPelea") and not c:GetAttribute("PeleaPausa")
+ local opened=inFight and now<(c:GetAttribute("AbiertoHasta") or 0)
+ local warning=inFight and now<(c:GetAttribute("AvisoHasta") or 0)
+ local heavy=c:GetAttribute("Golpe")==Combat.Heavy.Name
+ if not controller.readLabel then
+  local head=c:FindFirstChild("Head")
+  if not head then return end
+  local gui=Instance.new("BillboardGui")
+  gui.Name="LecturaCombate"; gui.Adornee=head; gui.Size=UDim2.fromOffset(240,32)
+  gui.StudsOffset=Vector3.new(0,1.8,0); gui.AlwaysOnTop=true; gui.Parent=head
+  local label=Instance.new("TextLabel")
+  label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Font=Theme.Font
+  label.TextScaled=true; label.TextStrokeTransparency=0; label.Parent=gui
+  controller.readLabel=label
+  local glow=Instance.new("Highlight")
+  glow.Name="SenalApertura"; glow.Adornee=c; glow.FillTransparency=.75; glow.OutlineTransparency=.1; glow.Parent=c
+  controller.openGlow=glow
+  local glove=Instance.new("Highlight")
+  glove.Name="AvisoGuante"; glove.FillTransparency=.1; glove.OutlineTransparency=0; glove.Parent=c
+  controller.warningGlow=glove
+ end
+ local label=controller.readLabel
+ label.Visible=inFight and (c:GetAttribute("NPC") or opened) or false
+ label.Text=opened and "DESCUBIERTO · ¡ATACA!" or warning and (heavy and "PESADO · ¡ESQUIVA!" or "GOLPE EN CAMINO")
+  or c:GetAttribute("Bloqueando") and "GUARDIA ARRIBA" or "GUARDIA ABAJO"
+ label.TextColor3=opened and timing.OpenColor or warning and (heavy and timing.HeavyColor or timing.LightColor)
+  or c:GetAttribute("Bloqueando") and timing.GuardColor or Theme.Text
+ controller.openGlow.Enabled=opened or false
+ controller.openGlow.FillColor=timing.OpenColor; controller.openGlow.OutlineColor=timing.OpenColor
+ local glove=c:FindFirstChild("BoxingGloves")
+ local side=(c:GetAttribute("Golpe")=="Jab" or c:GetAttribute("Golpe")=="Gancho") and "Left" or "Right"
+ controller.warningGlow.Adornee=glove and glove:FindFirstChild(side.."Glove") or c:FindFirstChild(side.."Hand")
+ controller.warningGlow.Enabled=warning or false
+ controller.warningGlow.FillColor=heavy and timing.HeavyColor or timing.LightColor
+ controller.warningGlow.OutlineColor=controller.warningGlow.FillColor
+ local start=c:GetAttribute("GolpeInicio")
+ if warning and start~=controller.lastWarning then
+  controller.lastWarning=start
+  playAt(heavy and "ImpactoBloqueado" or "Whoosh",c.HumanoidRootPart.Position,
+   heavy and timing.HeavyWarningPitch or timing.WarningPitch)
+ end
+ local openedAt=c:GetAttribute("AbiertoInicio")
+ if opened and openedAt~=controller.lastOpen then
+  controller.lastOpen=openedAt
+  controller.anim.cancelPunch()
+  controller.impactAt=nil
+ end
+ local perfect=c:GetAttribute("EsquivePerfectoInicio")
+ if perfect and perfect~=controller.lastPerfect then
+  controller.lastPerfect=perfect
+  if now-perfect<timing.PerfectFlashSeconds then
+   popup(c,"¡ESQUIVE PERFECTO!",timing.PerfectColor,timing.PerfectOpenSeconds)
+   local flash=Instance.new("Highlight")
+   flash.Name="DestelloPerfecto"; flash.Adornee=c; flash.FillColor=timing.PerfectColor
+   flash.OutlineColor=timing.PerfectColor; flash.FillTransparency=.1; flash.Parent=c
+   TweenService:Create(flash,TweenInfo.new(timing.PerfectFlashSeconds),{FillTransparency=1,OutlineTransparency=1}):Play()
+   Debris:AddItem(flash,timing.PerfectFlashSeconds)
+   playAt("ImpactoContra",c.HumanoidRootPart.Position,timing.PerfectPitch)
+   if player:GetAttribute("EnPelea") then
+    for _,other in pairs(controllers) do if other.character:GetAttribute("EnPelea") then other.anim.slow(now) end end
+   end
+  end
+ end
+end
+
 local function received(controller, punch, kind)
 	local character = controller.character
 	local root = character:FindFirstChild("HumanoidRootPart")
@@ -533,6 +602,7 @@ RunService.PreSimulation:Connect(function(dt)
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
 				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
+				or (now < (character:GetAttribute("AbiertoHasta") or 0) and "Tambaleo")
 				or (fighting and moving and (character:GetAttribute("Bloqueando") and "CaminarBloqueo" or "CaminarPelea"))
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
@@ -551,9 +621,9 @@ RunService.PreSimulation:Connect(function(dt)
 			-- Golpe nuevo: programa el impacto y el silbido.
 			if punch and start ~= controller.lastStart and now - start < (duration or 0) then
 				controller.lastStart = start
-				controller.impactAt = start + duration * (Boxer.ImpactFraction[punch] or 0.4)
+				controller.impactAt = character:GetAttribute("GolpeImpactoEn") or (start + duration * (Boxer.ImpactFraction[punch] or 0.4))
 				controller.impactName = punch
-				if root then playAt("Whoosh", root.Position, 1.1) end
+				if root and not character:GetAttribute("AvisoDuracion") then playAt("Whoosh", root.Position, 1.1) end
 				if controller.isLocal then
 					pending.awaiting, pending.lastStart = false, start
 					local exposed = punch == "Uppercut" and Combat.UppercutExposedSeconds or punch == Combat.Heavy.Name and Combat.Heavy.ExposedSeconds or 0
@@ -652,6 +722,7 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.lastCounter = counterAt
 				if now - counterAt < 0.6 then popup(character, "¡CONTRAGOLPE!", Combat.Counter.GloveGlowColor, 0.9) end
 			end
+			combatSignals(controller, now)
 			-- Esquive de otros jugadores (el propio ya se reprodujo al pulsar).
 			local dodge = character:GetAttribute("EsquiveInicio")
 			if dodge and dodge ~= controller.lastDodge then

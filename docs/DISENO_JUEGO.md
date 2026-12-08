@@ -97,7 +97,7 @@ En la zona de box, los avisos de la pera y del ring usan la tecla **E**: la F qu
   - El combo no avanza.
   - Sirve para engañar al rival: el NPC reacciona al ver empezar tu golpe.
 - **Espacio = esquivar** en la dirección en la que te mueves (A/D son pasos laterales de boxeo). Gasta energía y tiene una espera corta. En la zona de box no hay salto.
-- **Ventana de contragolpe:** si esquivas un golpe que te iba a pegar, durante **0.8 s** tus guantes brillan. Tu primer golpe que conecte en ese tiempo:
+- **Ventana de contragolpe:** en el ring, solo si haces un esquive perfecto en los últimos 0.12 s del aviso de un golpe que te iba a pegar, durante **0.8 s** tus guantes brillan. Tu primer golpe que conecte en ese tiempo:
   - Hace ×1.6 de daño (×1.5 a la guardia si se cubre).
   - Saca «¡CONTRAGOLPE!» y el rival hace la reacción fuerte.
   - Vale en el ring, en el saco doble y en el futuro PvP.
@@ -111,13 +111,16 @@ En la zona de box, los avisos de la pera y del ring usan la tecla **E**: la F qu
   - Mientras no haya animación de mareo se usa el tambaleo hecho a mano.
 - El servidor controla todo; los valores están en `Config/Combat.lua` (`Heavy`, `Feint`, `Counter`, `Stun`, `Guard`).
 
+### Lectura del combate (2026-12-08)
+NPC: aviso amarillo de .40 s antes de ligeros; rojo de .75 s antes de pesado, con sonido y preparación alargada. Guardia arriba/abajo siempre visible. Ráfagas de1–3 golpes y pausas de1.2–1.8s contadas desde fin del ataque; sin fintas automáticas mientras se ajusta esta lectura.
+Perfecto en últimos .12s: destello, sonido distinto, ralentización visual .15s, contragolpe .8s y rival abierto1s. Fallar abre .65s; ruptura1.5s; sin aire2.5s. Aperturas simétricas con guardia baja y señal naranja, daño×1.3; contragolpe×1.6 sin apilar. El NPC aprovecha aperturas del jugador. Reglas y tiempos en Config/Combat.lua; [detalle y prueba](PRUEBA_LECTURA_COMBATE.md). No cambia tiempo del servidor.
 ### Golpes
 - **Jab** (izquierda): rápido, poco daño, gasta poca energía.
 - **Recto** (derecha): un poco más de daño, gira la cadera.
 - **Gancho** (izquierda): daño medio, un poco más lento.
 - **Uppercut** (derecha, cierre del combo): mucho daño, lento y gasta más energía; si fallas quedas expuesto.
 - **Pesado** (clic derecho): el más lento y el que más rompe la guardia; se puede fintar.
-- **Esquive a tiempo:** no te pega y abre la ventana de contragolpe. Aquí está la habilidad.
+- **Esquive perfecto:** la ventana final de 0.12 s da contragolpe; el esquive normal puede evitar daño pero no da ese premio.
 
 ### Que los golpes se sientan bien
 Además de la animación, cada golpe que conecta lleva: sonido de impacto, pequeño temblor de cámara, pausa de impacto muy corta (unas centésimas), partículas o destello, y reacción del objetivo (el saco se balancea, el rival se echa atrás). Esto es lo que más hace que un golpe se sienta potente.

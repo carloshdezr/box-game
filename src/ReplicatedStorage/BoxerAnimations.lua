@@ -1,6 +1,7 @@
 local RunService=game:GetService("RunService")
 local Provider=game:GetService("KeyframeSequenceProvider")
 local Config=require(script.Parent.Config.Boxer)
+local Readability=require(script.Parent.Config.Combat).Readability
 local Sequences=require(script.Parent.BoxerKeyframes)
 local Animations={}
 local Motion=require(script.Parent.BoxingMotion)
@@ -52,7 +53,12 @@ function Animations.Bind(character)
  end
  local mode,lastPunch,activePunch,activeSpeed,frozenUntil
  local controller={}
+ local slowUntil=0
+ local slowSaved={}
+ function controller.slow(now) slowUntil=now+Readability.SlowSeconds end
  function controller.apply(nextMode,now,punch,elapsed,duration,modeSpeed)
+  for t,speed in pairs(slowSaved) do if t.IsPlaying then t:AdjustSpeed(speed) end end
+  table.clear(slowSaved)
   local key=Motion.Key(character)
   if key~=shapeKey then
    shapeKey=key
@@ -90,20 +96,41 @@ function Animations.Bind(character)
   local base=Config.PunchSeconds[punch]
   duration=duration or base
   local started=now-elapsed
+  local warning=character:GetAttribute("AvisoDuracion")
+  local fraction=Config.ImpactFraction[punch]
+  local function mapped()
+   if warning and fraction and elapsed < warning then
+    return elapsed * base * fraction / warning, base * fraction / warning
+   elseif warning and fraction then
+    local speed=base*(1-fraction)/math.max(.001,duration-warning)
+    return base*fraction+(elapsed-warning)*speed,speed
+   end
+   return elapsed*base/duration,base/duration
+  end
   if base and elapsed>=0 and elapsed<duration
    and (not lastPunch or math.abs(started-lastPunch)>0.0001) then
    lastPunch=started
    if activePunch then activePunch:Stop(0.05) end
    activePunch=tracks[punch]
    if activePunch then
-    activeSpeed=base/duration
+    local position
+    position,activeSpeed=mapped()
     activePunch:Play(Config.PunchFadeSeconds or 0.04,1,activeSpeed)
-    activePunch.TimePosition=math.min(elapsed*activeSpeed,base*0.95)
+    activePunch.TimePosition=math.min(position,base*0.95)
    end
+  end
+  if base and warning and activePunch and activePunch.IsPlaying and elapsed>=0 and elapsed<duration and not frozenUntil then
+   local position,speed=mapped()
+   activeSpeed=speed
+   activePunch:AdjustSpeed(speed)
+   activePunch.TimePosition=math.min(position,base*.99)
   end
   if frozenUntil and now>=frozenUntil then
    frozenUntil=nil
    if activePunch and activePunch.IsPlaying then activePunch:AdjustSpeed(activeSpeed or 1) end
+  end
+  if now<slowUntil then
+   for _,t in pairs(tracks) do if t.IsPlaying then slowSaved[t]=t.Speed; t:AdjustSpeed(t.Speed*Readability.SlowAnimationSpeed) end end
   end
  end
  -- Finta: el golpe se corta y vuelve a la guardia.

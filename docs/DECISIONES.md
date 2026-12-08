@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-08 · [codex] · Avisos, perfecto y rival descubierto
+- Pedido del dueño: hacer legibles los tiempos del NPC. Avisos .4/.75s; perfecto últimos .12s; aperturas simétricas por fallo/ruptura/agotamiento. Los valores y colores nuevos viven en Combat.Readability.
+- El servidor valida la amenaza antes de mover el esquive y liga el perfecto al token del ataque; al impacto confirma premio. Esto evita perder el perfecto al salir del alcance y evita premiar ataques cancelados.
+- Apertura baja guardia/cancela ataque; daño×1.3, contragolpe×1.6, usando el mayor sin apilar. El esquive normal ya no da contragolpe en el ring; saco doble conserva su regla de entrenamiento.
+- Se retima la preparación de las pistas existentes sin subir assets; ralentización .15s solo visual para no desincronizar física y validación. Guante rojo/amarillo y texto, apertura naranja y estado explícito de guardia.
+- Pausas obligatorias desde el fin del último golpe, también después de fallar;1–3 ataques. Se suspenden fintas automáticas del NPC para mantener avisos fiables; puede aprovechar una apertura del jugador una vez. Finta del jugador intacta.
+- Guía/evidencia: PRUEBA_LECTURA_COMBATE.md. Ajuste de sensación pendiente del dueño; Fase4 no se cierra.
+
+
 ## 2026-12-08 · [codex] · Alcance aprobado: solo boxeo
 - El dueño aprueba PROPUESTA_SOLO_BOXEO: conservar ring, 13 puestos de cinco tipos y entrada/descanso mínima; retirar nueve clases de equipo no boxístico. Antes de editar se creó y subió antes-solo-boxeo sobre 49d7d61.
 - Mapa100×120 generado desde Config/Gym y GymService; cuerda de saltar pasa a Box. Se mantienen velocidades16/10/6 y excepciones de cansancio/aturdimiento; no cambia combate.

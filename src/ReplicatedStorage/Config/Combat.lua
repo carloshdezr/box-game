@@ -11,6 +11,17 @@ local heavy = {
 	ResetsCombo = true, -- el siguiente clic izquierdo empieza en jab
 }
 return {
+ Readability = {
+  LightWarningSeconds=.4, HeavyWarningSeconds=.75, PerfectWindowSeconds=.12,
+  MissOpenSeconds=.65, PerfectOpenSeconds=1, BrokenOpenSeconds=1.5, ExhaustedOpenSeconds=2.5,
+  OpenDamageMultiplier=1.3, SlowSeconds=.15, SlowAnimationSpeed=.2, PerfectFlashSeconds=.3,
+  BurstMin=1, BurstMax=3, PauseMin=1.2, PauseMax=1.8,
+  LightColor=Color3.fromRGB(255,220,70), HeavyColor=Color3.fromRGB(255,65,65),
+  OpenColor=Color3.fromRGB(255,145,40), PerfectColor=Color3.fromRGB(110,235,255),
+  GuardColor=Color3.fromRGB(110,170,255),
+  WarningPitch=1.4, HeavyWarningPitch=.65, PerfectPitch=1.6,
+ },
+
 	Heavy = heavy,
 	-- Clic izquierdo: el jugador no elige el golpe, sigue esta cadena.
 	Combo = { "Jab", "Recto", "Gancho", "Uppercut" }, -- izq., der., izq., der. (Mixamo, 2026-11-29)

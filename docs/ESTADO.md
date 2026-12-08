@@ -3,7 +3,12 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 15:11
+## Revisión más reciente · 2026-12-08 15:42
+- Implementada lectura de combate: avisos NPC .4/.75s, perfecto .12s, aperturas por fallo/ruptura/sin aire, señales de guardia y ráfagas con pausas. Todo en Config/Combat.Readability; daño autoritativo, sin cambios de datos.
+- Play: temprano/perfecto/tarde diferenciados; daño×1.3 por apertura y×1.6 por contragolpe; apertura del jugador castigable; guante rojo, destello, ralentización visual y estado de guardia comprobados en cliente. IA activa con pausas. Tres revisiones <2min, sin errores nuevos del juego.
+- Pendiente: Carlos prueba sensación con ratón/teclado y móvil. [Guía y mediciones](PRUEBA_LECTURA_COMBATE.md). Studio detenido; fase abierta.
+
+## Revisión previa · 2026-12-08 15:11
 - Alcance solo boxeo aprobado e implementado: 13 puestos, ring y entrada/descanso; mapa 100 × 120. Respaldo remoto: etiqueta antes-solo-boxeo en 49d7d61.
 - Play en placeId 111090309292395, cuatro revisiones menores de 2 minutos: cuerda Stamina +1, pera Velocidad +1, costal Fuerza +1, saco doble y cuerda de esquive Defensa +1. Pruebas controladas con StudioDebug; cruces de cuerda posicionados por diagnóstico, falta recorrido físico manual.
 - Servidor rechaza F/golpes/esquive al ocupar cuerda o pera. Velocidades cliente comprobadas: entrada16 / Box10 / bloqueo6. Sin modelos ni prompts de estaciones retiradas; sin UI de caminadora. Solo avisos previos del plugin en Output.
@@ -40,7 +45,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[codex] · 2026-12-08. Club solo boxeo implementado y revisado; pendiente aceptación manual.
+[codex] · 2026-12-08. Avisos y aperturas de combate implementados; pendiente aceptación manual de la pelea y el club.
 
 ## Mapa actual: club de boxeo
 100 × 120 studs. Ring al noroeste; costales ×3 al noreste; peras ×3 al este; sacos dobles ×2 al oeste; cuerdas para saltar ×3 y de esquive ×2 al sur. Entrada y descanso ocupan la franja final de 20 studs, con un arco hacia boxeo. 13 puestos, todos desde Novato. Config/Gym y Config/Training generan la distribución.
@@ -161,7 +166,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Carlos recorre el club con PRUEBA_SOLO_BOXEO.md, valida controles y pelea NPC; también confirma visualmente la guardia. Fase4 sigue abierta.
+Carlos prueba primero PRUEBA_LECTURA_COMBATE.md (avisos, perfecto, aperturas y pausas); luego completa el recorrido de PRUEBA_SOLO_BOXEO.md. Fase4 sigue abierta.
 
 ## Preguntas pendientes
 - Jugadores por servidor (provisional 12).
