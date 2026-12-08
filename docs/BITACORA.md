@@ -1,5 +1,24 @@
 # Bitácora
 
+## 2026-12-07 · [claude] · Sonidos para elegir y 2 candidatos de personaje generados (forma 2)
+- Qué hice:
+  - **Sonidos:** busqué en la Creator Store 3 opciones por tipo (ligero, pesado, contragolpe, bloqueado) y comprobé que cargan en el juego. Una de bloqueado, «Blocked Punch 1», está archivada por su creador y se cambió por otra.
+    - No puse ninguna definitiva: siguen los provisionales hasta que Carlos elija.
+  - **Personaje:** con el OK de Carlos (máximo 2) generé dos candidatos con la herramienta de Studio. Los dos son R15 estándar con las mismas 15 articulaciones.
+    - **A:** pelo con mechón azul, camiseta con ribete azul, shorts negro y azul. Le falta un pedazo de la pierna derecha entre el short y el tenis (defecto de la generación).
+    - **B:** piel más oscura, todo negro con cintura blanca, tenis blancos. Sin defectos visibles.
+    - Cada uno subió **75 recursos** a la cuenta de Carlos (15 mallas, 45 texturas, 15 jaulas). Están anotados uno por uno en `docs/AVATARES_SUBIDOS.md`, con cómo archivarlos.
+    - Capturas de frente, de lado y en guardia con nuestra animación (la guardia de Mixamo, aplicada a una copia de cada uno, que luego se borró) en `docs/referencias/propuesta-personaje/candidatos*.jpg`.
+    - El personaje del juego NO cambió.
+- Archivos tocados: docs/AVATARES_SUBIDOS.md, docs/referencias/propuesta-personaje/candidatos*.jpg, docs/{BITACORA,ESTADO,DECISIONES}.md.
+- Cómo probarlo: ver `candidatos.jpg` y los modelos «Boxeador Candidato A/B» en el Workspace del lugar de pruebas; escuchar los sonidos con los enlaces que se dieron en la conversación.
+- Qué quedó mal o pendiente:
+  - En Play, poner nuestra animación a los candidatos cerró Studio. Por eso la guardia se armó en modo edición con una copia, sin moverse.
+  - La generación tarda más que el tiempo de espera de la conexión con Studio: la herramienta responde «timeout», pero el avatar sí se genera y se sube.
+  - Faltan los guantes de prueba sobre los candidatos y verlos con el físico Flaco → Bestia.
+  - Studio se reabrió varias veces y el plugin de Rojo sigue sin conectar.
+- Siguiente paso recomendado: Carlos elige sonidos y candidato (o pide otro intento); entonces conectar el elegido al juego conservando lo que cada jugador eligió.
+
 ## 2026-11-30 · [claude] · Sensación de impacto (Parte B de la propuesta, aprobada)
 - Qué hice: un efecto de impacto común para cualquier golpe que conecta con un peleador, también cuando pega el NPC. Todo en `Config/Combat.lua → Impact`, una línea por cosa:
   - Pausa al conectar (ligero 0.04, pesado 0.08, contragolpe 0.11, bloqueado 0.02 s), en la animación del que pega y del que recibe.

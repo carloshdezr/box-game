@@ -19,7 +19,7 @@ Cada fase tiene su criterio de "terminado". No se pasa a la siguiente sin prueba
 Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, monedas y tienda.
 
 ## Pendientes para la Fase 7 (arte), anotados al cerrar la Fase 3
-- Personaje definitivo: propuesta del 2026-11-30 en `docs/PROPUESTA_PERSONAJE_E_IMPACTO.md` (recomendada: avatar R15 generado con la IA de Roblox; respaldo: encargo a un modelador). Espera aprobación.
+- Personaje definitivo: forma 2 aprobada (avatar generado en Studio). Dos candidatos generados el 2026-12-07 (A con defecto en la pierna derecha, B sin defectos visibles); espera la elección de Carlos. Recursos subidos: `docs/AVATARES_SUBIDOS.md`.
 - Llanta con mazo: la llanta se ve grande para un personaje bajito; el mazo es una pieza simple que se apoya encima de la llanta en el impacto.
 - Bicicleta: el pedaleo casi no se ve de lejos (piernas cortas del personaje); revisar la pose sentada.
 - Pera: queda a la altura de la frente en personajes bajitos; revisar la altura.
@@ -29,7 +29,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[claude] · 2026-11-30. Sensación de impacto hecha (Config/Combat.lua → Impact): pausa, temblor según el daño (suave en celular), chispas, anillo del contragolpe y empuje exacto del que recibe, también cuando pega el NPC. Sigue: Carlos elige sonidos y se generan 2 candidatos de personaje (docs/AVATARES_SUBIDOS.md).
+[claude] · 2026-12-07. Dos candidatos de personaje generados (R15 estándar, capturas en docs/referencias/propuesta-personaje/candidatos.jpg, recursos subidos en docs/AVATARES_SUBIDOS.md) y 3 opciones de sonido por tipo para elegir. Espera que Carlos elija; el personaje del juego no cambió.
 
 ## Mapa del gym
 Edificio de unos 260 × 200 studs (`Config/Gym.lua`), entrada y recepción al sur. Tres zonas separadas por pasillos y muros bajos, con letreros grandes. **Solo en la zona de box hay modo pelea** (combo, esquive con Espacio, bloqueo, cámara fija); en el resto se camina y se salta normal. Las 14 estaciones están construidas y **todas se usan desde Novato**. El rango sube el tope de stats y el peso, la intensidad o la resistencia máxima de los aparatos. Capturas: `docs/referencias/fase3-gym/` (gym-aerea, estaciones-box, estaciones-fuerza, estaciones-poses).

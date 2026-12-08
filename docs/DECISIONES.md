@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-07 · [claude] · Candidatos de personaje y registro de recursos subidos
+- **Qué:** con el OK de Carlos (máximo 2 candidatos) se generaron dos avatares R15 estándar con la herramienta de Studio, con la ropa incluida y sin guantes (los guantes los pone el juego). Cada recurso subido a la cuenta de Carlos queda anotado en `AVATARES_SUBIDOS.md` para archivarlo si no se usa.
+- **Por qué así:** la ropa incluida da la imagen más parecida a la referencia para elegir. Al conectar el elegido habrá que decidir cómo se cambia el color de los shorts del creador, porque la ropa viene pegada al cuerpo.
+
 ## 2026-11-30 · [claude] · Sensación de impacto y movimiento exacto
 - **Qué:** Parte B de `PROPUESTA_PERSONAJE_E_IMPACTO.md`, aprobada por Carlos con su empuje (0.3 / 0.6 / 0.8 / 0.2 studs) y temblor con tope y más suave en celular. Valores en `Config/Combat.lua → Impact`. El servidor decide el tipo de impacto (ligero, pesado, contragolpe o bloqueado) y el empuje del NPC; cada cliente dibuja los efectos y mueve a su propio jugador.
 - **Movimiento exacto:** el empuje y los esquives corrigen su velocidad cada cuadro para llegar a la distancia de Config justo al terminar su tiempo. Así el número de Config es lo que se mueve y dura lo mismo que la animación, sin importar el freno del Humanoid.
