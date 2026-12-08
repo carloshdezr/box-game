@@ -7,7 +7,7 @@ return {
 	-- Tamaño general: con el físico «Marcado» (alto 0.87) mide lo mismo que el personaje anterior (~5 studs).
 	BaseScale = 0.96,
 	-- Escala de los guantes respecto al tamaño de la mano (el personaje tiene manos chicas y cabeza grande).
-	GloveScale = 1.25,
+	GloveScale = 1.0, -- 80% del tamaño anterior (1.25); comparación 65% = 0.8125
 	-- Cinturón del color del jugador, sobre la cintura blanca de los shorts (medidas a escala 1).
 	-- Height = grosor, Y = altura sobre el centro de la cadera, Width/Depth = cuánto sobresale de la cintura.
 	Belt = { Height = 0.22, Y = 0.27, Width = 1.2, Depth = 1.22 },

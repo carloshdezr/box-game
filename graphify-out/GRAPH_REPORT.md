@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 597 nodes · 859 edges · 49 communities (23 shown, 26 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.85)
+- 606 nodes · 872 edges · 49 communities (23 shown, 26 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5c6b1ece`
+- Built from commit: `35a7c35e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -49,21 +49,21 @@
 5. `Prueba manual — Fase 3: gym jugable (cerrada el 2026-11-28 por el dueño)` - 14 edges
 6. `characterOf()` - 13 edges
 7. `Fight.Begin()` - 12 edges
-8. `Reglas del proyecto (para cualquier IA: Claude Code, Codex, etc.)` - 11 edges
-9. `stateFor()` - 11 edges
-10. `publish()` - 11 edges
+8. `Combat.Start()` - 11 edges
+9. `publish()` - 11 edges
+10. `stateFor()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `pose()` --calls--> `Sequences.Build()`  [INFERRED]
+  tools/compare_gloves.luau → src/ReplicatedStorage/BoxerKeyframes.lua
 - `setup()` --calls--> `load()`  [INFERRED]
   tools/check-data.lua → src/ServerScriptService/Services/PlayerDataService.lua
-- `Fight.Begin()` --calls--> `Brain.new()`  [INFERRED]
-  src/ServerScriptService/Services/FightService.lua → src/ServerScriptService/Services/NpcBrain.lua
+- `pose()` --calls--> `Rig.AssemblePreview()`  [INFERRED]
+  tools/compare_gloves.luau → src/ReplicatedStorage/BoxerRig.lua
+- `_G.GloveReview.show()` --calls--> `Rig.Scale()`  [INFERRED]
+  tools/compare_gloves.luau → src/ReplicatedStorage/BoxerRig.lua
 - `load()` --calls--> `Schema.New()`  [INFERRED]
   src/ServerScriptService/Services/PlayerDataService.lua → src/ServerScriptService/Services/PlayerDataSchema.lua
-- `makeNpc()` --calls--> `Rig.Create()`  [INFERRED]
-  src/ServerScriptService/Services/FightService.lua → src/ReplicatedStorage/BoxerRig.lua
-- `Rig.Scale()` --calls--> `Physique.Resolve()`  [INFERRED]
-  src/ReplicatedStorage/BoxerRig.lua → src/ReplicatedStorage/Config/Physique.lua
 
 ## Import Cycles
 - None detected.
@@ -83,8 +83,8 @@ Cohesion: 0.08
 Nodes (15): build(), newPart(), onSpeedBag(), playAt(), stationKind(), watchHits(), menuOpen(), step() (+7 more)
 
 ### Community 3 - "BoxDrillsService.lua"
-Cohesion: 0.08
-Nodes (22): Bag.Start(), impact(), notify(), reward(), setupPhysics(), bonus(), Drills.Start(), notify() (+14 more)
+Cohesion: 0.10
+Nodes (17): Bag.Start(), impact(), notify(), reward(), setupPhysics(), bonus(), Drills.Start(), notify() (+9 more)
 
 ### Community 4 - "Estado actual del proyecto"
 Cohesion: 0.06
@@ -107,11 +107,11 @@ Cohesion: 0.20
 Nodes (20): Ranks.LevelCap(), Apparatus.Action(), Apparatus.Begin(), Apparatus.ChangeLevel(), Apparatus.Leave(), Apparatus.SetLevel(), Apparatus.Start(), finish() (+12 more)
 
 ### Community 12 - "Boxer.client.lua"
-Cohesion: 0.14
-Nodes (23): addShake(), burst(), canAct(), canPunch(), combatSignals(), getControls(), impact(), impactSound() (+15 more)
+Cohesion: 0.11
+Nodes (26): Boxer.Start(), Training.Start(), addShake(), burst(), canAct(), canPunch(), combatSignals(), getControls() (+18 more)
 
 ### Community 13 - "BoxerRig.lua"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (18): asset(), build(), key(), playerColor(), Rig.AssemblePreview(), Rig.Belt(), Rig.Create(), Rig.Dress() (+10 more)
 
 ### Community 16 - "Diseño del juego: box-game"
@@ -131,8 +131,8 @@ Cohesion: 0.06
 Nodes (34): 2026-11-26 · [claude] · Commits directos a main, 2026-11-26 · [claude] · Diseño del juego, 2026-11-26 · [claude] · Estructura del repo, 2026-11-26 · [claude] · Fase 1: HUD y pruebas desde MCP, 2026-11-26 · [claude] · Modo práctica y ForgeGUI, 2026-11-26 · [codex] · Datos y stats de Fase 1, 2026-11-26 · [codex] · Espera por candado de otra sesión, 2026-11-26 · [codex] · Fase 1 cerrada y gym de Fase 2 (+26 more)
 
 ### Community 20 - "FightService.lua"
-Cohesion: 0.14
-Nodes (20): bell(), cleanDamage(), cleanup(), Fight.Begin(), Fight.BuildRing(), Fight.Debug(), Fight.Start(), Fight.Stop() (+12 more)
+Cohesion: 0.11
+Nodes (25): bell(), cleanDamage(), cleanup(), Fight.Begin(), Fight.BuildRing(), Fight.Debug(), Fight.Start(), Fight.Stop() (+17 more)
 
 ### Community 22 - "Prueba manual — Fase 3: gym jugable (cerrada el 2026-11-28 por el dueño)"
 Cohesion: 0.07
@@ -151,7 +151,7 @@ Cohesion: 0.22
 Nodes (8): Comandos de prueba para la IA (contexto Server), Controles nuevos al estilo UBG (2026-11-30, unos 6 minutos), Prueba manual — Fase 4: combate contra NPC, Recorrido (unos 6 minutos), Resultado rápido de la IA (2026-11-29), Resultado rápido de la IA — controles nuevos (2026-11-30), Valores fáciles de ajustar, Valores fáciles de ajustar (controles nuevos)
 
 ### Community 46 - "ZoneService.lua"
-Cohesion: 0.38
+Cohesion: 0.47
 Nodes (3): update(), Zone.Find(), Zone.InsideBy()
 
 ### Community 53 - "Parte A — Personaje"
@@ -175,7 +175,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Apparatus.client.lua` be split into smaller, more focused modules?**
   _Cohesion score 0.08403361344537816 - nodes in this community are weakly interconnected._
 - **Should `BoxDrillsService.lua` be split into smaller, more focused modules?**
-  _Cohesion score 0.08170731707317073 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09682539682539683 - nodes in this community are weakly interconnected._
 - **Should `Estado actual del proyecto` be split into smaller, more focused modules?**
   _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
 - **Should `convertir_r15.py` be split into smaller, more focused modules?**

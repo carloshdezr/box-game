@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-08 16:12 · [codex] · Fase 4
+- Qué hice: reduje guantes a80% (Character.GloveScale1.25→1). Comparé100/80/65% en16 capturas reales de Studio/48 vistas estáticas de las KeyframeSequence, Flaco/Bestia, guardia/bloqueo/jab/gancho, frente/lado. Corregí separación frontal de guardia/bloqueo (-.25→+.55) en las tres variantes de la comparación. Galería HTML.
+- Archivos tocados: Config/{Character,BoxingMotion}, tools/compare_gloves.luau, docs/{COMPARACION_GUANTES.md/.html,ESTADO,DECISIONES,BITACORA},16 JPG en referencias/guantes-2026-12-08 y grafo.
+- Cómo probarlo: abrir COMPARACION_GUANTES.html; 100/80/65 izquierda/centro/derecha. Capturas Edit en111090309292395, escenas temporales retiradas. Play <2min:9 golpes validados contraNPC con raíces fijadas para medir, tres tamaños a3/5.3/5.5studs dieron2.3/2.3/0 daño respectivamente. Fuente de alcance usa raíz y Config, guantes sin colisión. Main/StatsHUD y configuración sincronizados por MCP.
+- Qué quedó mal o pendiente: Carlos elige tamaño; normalguardia despejada pero bloqueoFlaco aún cercano/posible roce, no se certifica ausencia total de intersección con cara. Mano visible fuera de guantes80/65%, más al65%; sin retocar mallas. Capturas son poses estáticas interpoladas, no una pelea en movimiento. Persistencia44/36/10/5, Semi-pro, puntos0 y apariencia intacta. Studio detenido, sin guardar/publicar; solo avisos previos de plugin.
+- Siguiente paso recomendado: elegir80/65/100 y ajustar pose de bloqueo y cobertura de manos según esa elección; continuar prueba manual de Fase4.
+
+
 ## 2026-12-08 15:55 · [codex] · Fase 4
 - Qué hice: perfiles NPC/PvP de ayudas, destello PvP tenue .15s sin cámara lenta; CombatMode servidor. Aturdimiento de ataque limpio .3/.5/.6s, interrupción autoritativa y cliente sincronizado; bloqueo sin espera añadida. Tras3 limpios libera .8s sin aturdimiento, recibe daño; gap1.5s/bloqueo reinicia cadena. Elegida inmunidad sobre empujón para funcionar contra cuerdas. Datos sin cambios.
 - Archivos tocados: Config/Combat, CombatService, FightService, Boxer.client; docs/{DISENO_JUEGO,DECISIONES,ESTADO,BITACORA,PRUEBA_LECTURA_COMBATE}; grafo actualizado (597 nodos/859 aristas).

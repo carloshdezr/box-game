@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-08 · [codex] · Guantes provisionales al80%
+- Pedido del dueño: comparar100/80/65% y dejar80%. Character.GloveScale1.25→1.0; alternativa65%=.8125. No cambiar alcance/daño/cooldowns ni mallas de mano.
+- Separación de guardia/bloqueo hacia delante: BoxingMotion.GloveForward y ReadyGloveForward -.25→+.55; corregir signo del objetivo que entraba en la cara. El bloqueo en Flaco sigue justo: no se declara libre de intersección; queda para ajuste visual tras elegir tamaño.
+- Comparaciones con misma pose/cámara y separación ajustada en los tres tamaños. Capturas estáticas de KeyframeSequence del juego, no fotogramas de combate. Mano visible fuera de guante80/65% documentada.
+- Alcance probado idéntico en Play,9 golpes a3/5.3/5.5studs. Guantes decorativos, sin colisión/consulta. Galería COMPARACION_GUANTES.html; Fase4 abierta.
+
+
 ## 2026-12-08 · [codex] · Ayudas de práctica y salida del aturdimiento
 - El dueño limita las ayudas a NPC: perfiles Combat.Modes.NPC/PvP, atributo CombatMode publicado por servidor. Modo desconocido sin ayudas. PvP conserva mecánica/animación; destello .15s tenue, sin cámara lenta ni carteles del rival. NPC mantiene ayudas y destello .30s.
 - Aturdimiento solo de ataques tras golpe limpio: ligero .3s, pesado .5s, contra .6s. Interrumpe el golpe pendiente; F/esquive conservan reglas independientes. Bloquear no añade aturdimiento y limpia la cadena; responder al soltar F, sin eliminar cooldowns normales.

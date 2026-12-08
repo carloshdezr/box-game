@@ -3,7 +3,13 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 15:55
+## Revisión más reciente · 2026-12-08 16:12
+- Guantes80% aplicados (Character.GloveScale1.0), comparación100/80/65% en [galería](COMPARACION_GUANTES.html):16 capturas/48 vistas, Flaco/Bestia, frente/lado, guardia/bloqueo/jab/gancho. Poses estáticas desde KeyframeSequence.
+- Corregida separación frontal de guardia/bloqueo. Guardia normal despejada; bloqueoFlaco sigue justo/posible roce, NO aprobado como libre de intersección. Manos parcialmente visibles al80/65%. Elección y ajuste visual pendientes del dueño.
+- Alcance Play idéntico:100/80/65% conectan a3 y5.3studs (2.3 daño), fallan a5.5; límite5.4. Datos preservados, fuentes sincronizadas, Studio detenido sin escena auxiliar.
+- Detalle: COMPARACION_GUANTES.md. Fase4 abierta.
+
+## Revisión previa · 2026-12-08 15:55
 - Ayudas por modo en Combat.Modes: NPC activadas; PvP ocultas, destello tenue y sin cámara lenta. Atributo CombatMode desde servidor; perfil preparado, no PvP implementado.
 - Aturdimiento de ataques .3/.5/.6s en HitStun; F/esquive disponibles bajo sus reglas normales. Bloqueado sin espera añadida. Tercer limpio libera e inicia .8s sin nuevo aturdimiento; gap1.5s o bloqueo reinicia cadena. Jugador y NPC comparten regla.
 - Dos revisiones Play <2min: limpio impide Punch y permite Block/Dodge; bloqueado permite respuesta; tercero/cuarto no encadenan bloqueo; NPC también restringido; contra .6s. Perfil PvP simulado oculta ayudas y conserva destello tenue sin ralentización. Datos preservados, Studio detenido, sin errores nuevos.
@@ -172,7 +178,7 @@ Histórico de la primera implementación: las comprobaciones siguientes no satis
 - El ejecutable `rojo` en PATH es un shim de Rokit sin manifiesto; el sourcemap pasó usando el binario instalado de Rojo 7.7.1 directamente.
 
 ## Siguiente paso
-Carlos prueba primero PRUEBA_LECTURA_COMBATE.md (avisos, perfecto, aperturas y pausas); luego completa el recorrido de PRUEBA_SOLO_BOXEO.md. Fase4 sigue abierta.
+Carlos elige tamaño en COMPARACION_GUANTES.html y revisa el bloqueo/ajuste de manos; también prueba PRUEBA_LECTURA_COMBATE.md (avisos, perfecto, aperturas y pausas); luego completa el recorrido de PRUEBA_SOLO_BOXEO.md. Fase4 sigue abierta.
 
 ## Preguntas pendientes
 - Jugadores por servidor (provisional 12).
