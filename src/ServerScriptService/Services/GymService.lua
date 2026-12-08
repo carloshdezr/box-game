@@ -24,7 +24,7 @@ function Gym.Build()
 	end
 	-- Letrero: el texto se lee desde el sur (+Z); con side = "Front", desde el norte; "Both", por los dos lados.
 	local function sign(parent, name, pos, text, color, width, height, side)
-		local board = part(parent, name, Vector3.new(width or 10, height or 3, 0.4), pos, color)
+		local board = part(parent, name, Vector3.new(width or 10, height or 3, 0.4), pos, palette.Navy)
 		local first
 		for _, face in ipairs(side == "Both" and { "Back", "Front" } or { side or "Back" }) do
 			local surface = Instance.new("SurfaceGui")
@@ -32,13 +32,20 @@ function Gym.Build()
 			surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 			surface.PixelsPerStud = 40
 			surface.Parent = board
+			-- Letrero con barra dorada arriba y letra de caricatura (revisión visual).
+			local bar = Instance.new("Frame")
+			bar.BorderSizePixel, bar.BackgroundColor3 = 0, palette.Gold
+			bar.Size = UDim2.new(1, 0, 0.1, 0)
+			bar.Parent = surface
 			local label = Instance.new("TextLabel")
 			label.Name = "Label"
-			label.Size = UDim2.fromScale(1, 1)
+			label.Size, label.Position = UDim2.fromScale(0.94, 0.8), UDim2.fromScale(0.03, 0.15)
 			label.BackgroundTransparency = 1
-			label.Text, label.Font, label.TextColor3 = text, Theme.TitleFont, Theme.Text
+			label.Text, label.Font, label.TextColor3 = text, Enum.Font.FredokaOne, Theme.Text
 			label.TextScaled, label.TextWrapped = true, true
 			label.Parent = surface
+			local outline = Instance.new("UIStroke")
+			outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(8, 10, 20), 2, label
 			first = first or label
 		end
 		return first
@@ -48,36 +55,34 @@ function Gym.Build()
  local shell=Instance.new("Folder")
  shell.Name,shell.Parent="Edificio",root
  local W,N,S,H=Building.HalfWidth,Building.North,Building.South,Building.WallHeight
- part(shell,"Piso",Vector3.new(W*2,1,S-N),Vector3.new(0,0,(N+S)/2),palette.FloorHall)
+ part(shell,"Piso",Vector3.new(W*2,1,S-N),Vector3.new(0,0,(N+S)/2),palette.Concrete,Enum.Material.Concrete)
  local box=Building.Zones.Box
  part(shell,"PisoBox",Vector3.new(box.MaxX-box.MinX,1,box.MaxZ-box.MinZ),Vector3.new(0,.03,(box.MinZ+box.MaxZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
- part(shell,"ParedFondo",Vector3.new(W*2,H,1),Vector3.new(0,H/2,N),palette.Wall)
+ part(shell,"ParedFondo",Vector3.new(W*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
  for _,x in ipairs({-W,W}) do
-  part(shell,"ParedLateral",Vector3.new(1,H,S-N),Vector3.new(x,H/2,(N+S)/2),palette.Wall)
-  part(shell,"Franja",Vector3.new(1.1,1,S-N),Vector3.new(x,5,(N+S)/2),palette.Trim)
+  part(shell,"ParedLateral",Vector3.new(1,H,S-N),Vector3.new(x,H/2,(N+S)/2),palette.Brick,Enum.Material.Brick)
  end
  local door=Building.DoorWidth/2
  for _,side in ipairs({-1,1}) do
-  part(shell,"ParedEntrada",Vector3.new(W-door,H,1),Vector3.new(side*(door+(W-door)/2),H/2,S),palette.Wall)
+  part(shell,"ParedEntrada",Vector3.new(W-door,H,1),Vector3.new(side*(door+(W-door)/2),H/2,S),palette.Brick,Enum.Material.Brick)
  end
- part(shell,"Dintel",Vector3.new(Building.DoorWidth,H-12,1),Vector3.new(0,12+(H-12)/2,S),palette.Wall)
+ part(shell,"Dintel",Vector3.new(Building.DoorWidth,H-12,1),Vector3.new(0,12+(H-12)/2,S),palette.Brick,Enum.Material.Brick)
  sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",palette.Dark,28,4,"Both")
  local arch=Building.BoxArches[1]
  local half=arch.Width/2
  for _,side in ipairs({-1,1}) do
-  part(shell,"ParedBox",Vector3.new(W-half,Building.BoxWallHeight,1),Vector3.new(side*(half+(W-half)/2),.5+Building.BoxWallHeight/2,box.MaxZ),palette.Wall)
+  part(shell,"ParedBox",Vector3.new(W-half,Building.BoxWallHeight,1),Vector3.new(side*(half+(W-half)/2),.5+Building.BoxWallHeight/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
  end
- part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.Trim)
+ part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)
  sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,palette.Dark,14,2,"Both")
  sign(shell,"ZonaFondo",Vector3.new(0,17,N+.6),"BOXEO · ENTRENA Y PELEA",palette.Dark,38,4)
  local decor=Instance.new("Folder")
  decor.Name,decor.Parent="Descanso",root
  for _,x in ipairs({-23,23}) do
-  part(decor,"BancoDescanso",Vector3.new(10,.5,2),Vector3.new(x,1.9,48),palette.Dark)
+  part(decor,"BancoDescanso",Vector3.new(10,.5,2),Vector3.new(x,1.9,48),palette.Wood,Enum.Material.WoodPlanks)
   for _,dx in ipairs({-4,4}) do part(decor,"PataBanco",Vector3.new(.4,1.3,1.5),Vector3.new(x+dx,1.05,48),palette.Metal) end
  end
- part(decor,"Bebedero",Vector3.new(2,3,2),Vector3.new(43,2,46),palette.Metal)
- sign(decor,"Descanso",Vector3.new(-24,7,53),"ENTRADA / DESCANSO",palette.Dark,22,3,"Front")
+ sign(decor,"Descanso",Vector3.new(-24,9,53.9),"ZONA DE DESCANSO",palette.Dark,16,2.4,"Front")
 	---------------------------------------------------------------- estaciones que funcionan
 	local stations = {}
 	for _, kind in ipairs(Config.StationOrder) do
@@ -92,40 +97,50 @@ function Gym.Build()
 			model:SetAttribute("Occupied", false)
 			model.Parent = root
 			local color = palette[kind]
-			part(model, "Tapete", Vector3.new(12, 0.2, 15), center + Vector3.new(0, 0.65, 0), color)
+			part(model, "Tapete", Vector3.new(12, 0.2, 15), center + Vector3.new(0, 0.65, 0), palette.Rubber, Enum.Material.Rubber)
+			-- Orilla del color de la estación alrededor del tapete de hule.
+			for _, edge in ipairs({ { Vector3.new(12, 0.22, 0.4), Vector3.new(0, 0.66, 7.3) }, { Vector3.new(12, 0.22, 0.4), Vector3.new(0, 0.66, -7.3) },
+				{ Vector3.new(0.4, 0.22, 15), Vector3.new(5.8, 0.66, 0) }, { Vector3.new(0.4, 0.22, 15), Vector3.new(-5.8, 0.66, 0) } }) do
+				local trim = part(model, "OrillaTapete", edge[1], center + edge[2], color)
+				trim.CanCollide, trim.CanQuery = false, false
+			end
 			local host = part(model, "Uso", Vector3.new(1, 1, 1), center + Vector3.new(0, 3, 5), color)
 			host.Transparency, host.CanCollide = 1, false
 			local label = sign(model, "Letrero", center + Vector3.new(0, 11, -4), display .. "\nLIBRE", palette.Dark)
 			if kind == "Saco" then
-				part(model, "Soporte", Vector3.new(1, 8, 1), center + Vector3.new(0, 4, -3), palette.Dark)
-				part(model, "Brazo", Vector3.new(1, 1, 5), center + Vector3.new(0, 8, -1), palette.Dark)
-				part(model, "Cadena", Vector3.new(0.3, 1, 0.3), center + Vector3.new(0, 7.2, 1), palette.Trim)
-				part(model, "Saco", Vector3.new(3, 4.5, 3), center + Vector3.new(0, 4.5, 1), color)
+				part(model, "Soporte", Vector3.new(1, 8, 1), center + Vector3.new(0, 4, -3), palette.Steel, Enum.Material.Metal)
+				part(model, "BaseSoporte", Vector3.new(3, 0.4, 3), center + Vector3.new(0, 0.95, -3), palette.Steel, Enum.Material.Metal)
+				part(model, "Brazo", Vector3.new(1, 1, 5), center + Vector3.new(0, 8, -1), palette.Steel, Enum.Material.Metal)
+				part(model, "Cadena", Vector3.new(0.3, 1, 0.3), center + Vector3.new(0, 7.2, 1), palette.Metal, Enum.Material.Metal)
+				-- Costal de cuero: cilindro redondeado (la colisión sigue siendo la caja de la pieza).
+				local bag = part(model, "Saco", Vector3.new(3, 4.5, 3), center + Vector3.new(0, 4.5, 1), palette.AccentRed, Enum.Material.Leather)
+				local bagMesh = Instance.new("SpecialMesh")
+				bagMesh.MeshType, bagMesh.Scale, bagMesh.Parent = Enum.MeshType.Head, Vector3.new(1.25, 1, 1.25), bag
 			elseif kind == "CuerdaSaltar" then
 				-- Colchoneta para saltar y un gancho con cuerdas colgadas.
-				part(model, "Colchoneta", Vector3.new(6, 0.3, 6), center + Vector3.new(0, 0.85, 0), palette.Dark)
-				part(model, "Gancho", Vector3.new(0.6, 6, 0.6), center + Vector3.new(4.5, 3.6, -4), palette.Trim)
+				part(model, "Colchoneta", Vector3.new(6, 0.3, 6), center + Vector3.new(0, 0.85, 0), palette.Wood, Enum.Material.WoodPlanks)
+				part(model, "Gancho", Vector3.new(0.6, 6, 0.6), center + Vector3.new(4.5, 3.6, -4), palette.Steel, Enum.Material.Metal)
 				for i = 0, 1 do
 					part(model, "CuerdaColgada", Vector3.new(0.15, 3, 0.15), center + Vector3.new(4.2 + i * 0.6, 5, -3.6), color)
 				end
 			elseif kind == "Pera" then
 				-- Plataforma en un poste y la pera colgada a la altura de la cara.
-				part(model, "Poste", Vector3.new(0.8, 8, 0.8), center + Vector3.new(0, 4.7, -3.6), palette.Dark)
-				part(model, "Brazo", Vector3.new(0.6, 0.6, 2.4), center + Vector3.new(0, 7.3, -2.6), palette.Dark)
-				part(model, "Plataforma", Vector3.new(4, 0.4, 3.4), center + Vector3.new(0, 6.8, -1.6), palette.Trim)
+				part(model, "Poste", Vector3.new(0.8, 8, 0.8), center + Vector3.new(0, 4.7, -3.6), palette.Steel, Enum.Material.Metal)
+				part(model, "Brazo", Vector3.new(0.6, 0.6, 2.4), center + Vector3.new(0, 7.3, -2.6), palette.Steel, Enum.Material.Metal)
+				part(model, "Plataforma", Vector3.new(4, 0.4, 3.4), center + Vector3.new(0, 6.8, -1.6), palette.Wood, Enum.Material.WoodPlanks)
 				part(model, "Giro", Vector3.new(0.3, 0.4, 0.3), center + Vector3.new(0, 6.4, -1.2), palette.Metal)
-				local ball = part(model, "Pera", Vector3.new(1.4, 1.9, 1.4), center + Vector3.new(0, 5.25, -1.2), color)
+				local ball = part(model, "Pera", Vector3.new(1.4, 1.9, 1.4), center + Vector3.new(0, 5.25, -1.2), palette.AccentRed, Enum.Material.Leather)
 				ball.Shape = Enum.PartType.Ball
 				ball.CanCollide = false
 			elseif kind == "SacoDoble" then
 				-- Saco doble: pelota a la altura de la cara con cuerdas elásticas al techo del marco y al piso.
 				for _, x in ipairs({ -3, 3 }) do
-					part(model, "Soporte", Vector3.new(0.5, 10, 0.5), center + Vector3.new(x, 5.7, -1.4), palette.Dark)
+					part(model, "Soporte", Vector3.new(0.5, 10, 0.5), center + Vector3.new(x, 5.7, -1.4), palette.Steel, Enum.Material.Metal)
 				end
-				part(model, "Travesano", Vector3.new(6.5, 0.5, 0.5), center + Vector3.new(0, 10.6, -1.4), palette.Dark)
+				part(model, "Travesano", Vector3.new(6.5, 0.5, 0.5), center + Vector3.new(0, 10.6, -1.4), palette.Steel, Enum.Material.Metal)
 				part(model, "AnclaArriba", Vector3.new(0.5, 0.3, 0.5), center + Vector3.new(0, 10.25, -1.4), palette.Metal)
 				part(model, "AnclaPiso", Vector3.new(0.8, 0.3, 0.8), center + Vector3.new(0, 0.9, -1.4), palette.Metal)
-				local ball = part(model, "SacoDoble", Vector3.new(1.5, 1.5, 1.5), center + Vector3.new(0, 5.3, -1.4), color)
+				local ball = part(model, "SacoDoble", Vector3.new(1.5, 1.5, 1.5), center + Vector3.new(0, 5.3, -1.4), palette.AccentBlue, Enum.Material.Leather)
 				ball.Shape = Enum.PartType.Ball
 				ball.CanCollide = false
 				for _, name in ipairs({ "CuerdaArriba", "CuerdaAbajo" }) do
@@ -135,7 +150,7 @@ function Gym.Build()
 			elseif kind == "CuerdaEsquive" then
 				-- Cuerda de norte a sur a la altura de la cabeza, entre dos postes.
 				for _, z in ipairs({ -7, 7 }) do
-					part(model, "Poste", Vector3.new(0.6, 6.4, 0.6), center + Vector3.new(0, 3.9, z), palette.Dark)
+					part(model, "Poste", Vector3.new(0.6, 6.4, 0.6), center + Vector3.new(0, 3.9, z), palette.Steel, Enum.Material.Metal)
 				end
 				local rope = part(model, "CuerdaCabeza", Vector3.new(0.18, 0.18, 14), center + Vector3.new(0, 5.6, 0), color)
 				rope.CanCollide = false
@@ -153,6 +168,7 @@ function Gym.Build()
 			stations[model.Name] = { Model = model, Host = host, Prompt = prompt, Label = label, Kind = kind }
 		end
 	end
+	require(script.Parent.GymDecor).Build(root)
 	root.Parent = workspace
 	return stations, CFrame.new(origin + Building.SpawnOffset)
 end

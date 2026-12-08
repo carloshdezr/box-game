@@ -289,7 +289,8 @@ function Apparatus.Start(dataService, combatService, stations)
 			-- Letrero junto al aparato con el peso o la velocidad.
 			local board = Instance.new("Part")
 			board.Name, board.Anchored, board.CanCollide = "Pantalla", true, false
-			board.Size, board.Color, board.Material = Vector3.new(4.4, 1.8, 0.2), Theme.Gym.Dark, Enum.Material.SmoothPlastic
+			board.Size, board.Color, board.Material = Vector3.new(4.4, 1.8, 0.2), Theme.Gym.Navy, Enum.Material.SmoothPlastic
+			board.CastShadow, board.CanQuery = false, false
 			board.CFrame = CFrame.new(mat.Position + Vector3.new(-5.2, 3.2, 3))
 			board.Parent = model
 			local gui = Instance.new("SurfaceGui")
@@ -297,8 +298,12 @@ function Apparatus.Start(dataService, combatService, stations)
 			gui.Parent = board
 			local label = Instance.new("TextLabel")
 			label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-			label.Font, label.TextScaled, label.TextColor3 = Theme.TitleFont, true, Theme.Text
+			label.Font, label.TextScaled, label.TextColor3 = Enum.Font.FredokaOne, true, Theme.Text
+			label.Size, label.Position = UDim2.fromScale(0.92, 0.8), UDim2.fromScale(0.04, 0.14)
 			label.Parent = gui
+			local bar = Instance.new("Frame")
+			bar.BorderSizePixel, bar.BackgroundColor3, bar.Size = 0, Theme.Gym.Gold, UDim2.new(1, 0, 0.09, 0)
+			bar.Parent = gui
 			local machine = { station = station, definition = definition, sign = label }
 			machines[id] = machine
 			updateSign(machine)

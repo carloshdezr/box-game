@@ -3,7 +3,12 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 16:12
+## Revisión más reciente · 2026-12-08 · [claude] · Revisión visual autónoma
+- Etapa 1 (guantes 80 %, mano oculta, sin rozar la cara), etapa 2 (mapa decorado: ring completo, gradas con público, pósters, recepción y descanso) y etapa 3 (iluminación cálida con foco del ring) terminadas y subidas.
+- En curso: etapa 4 interfaz, 5 creador y menús, 6 efectos, 7 revisión final. Resumen final en REVISION_VISUAL.html.
+- Jugabilidad, valores y datos sin cambios (44/36/10/5, Semi-pro, apariencia 2/3/1/2).
+
+## Revisión previa · 2026-12-08 16:12
 - Guantes80% aplicados (Character.GloveScale1.0), comparación100/80/65% en [galería](COMPARACION_GUANTES.html):16 capturas/48 vistas, Flaco/Bestia, frente/lado, guardia/bloqueo/jab/gancho. Poses estáticas desde KeyframeSequence.
 - Corregida separación frontal de guardia/bloqueo. Guardia normal despejada; bloqueoFlaco sigue justo/posible roce, NO aprobado como libre de intersección. Manos parcialmente visibles al80/65%. Elección y ajuste visual pendientes del dueño.
 - Alcance Play idéntico:100/80/65% conectan a3 y5.3studs (2.3 daño), fallan a5.5; límite5.4. Datos preservados, fuentes sincronizadas, Studio detenido sin escena auxiliar.

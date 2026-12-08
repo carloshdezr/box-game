@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-08 · [claude] · Fase 7 (revisión visual) · Etapas 2 y 3: mapa e iluminación
+- Qué hice: gimnasio rehecho visualmente sin mover estaciones ni prompts: ladrillo con zoclo y franjas, techo con vigas y lámparas, 12 ventanas, pósters de peleas, banderines y estandartes, gradas con público, racks de guantes, balones, banca con toallas, marcador y reloj. Ring nuevo: lona con logo, faldones «CLUB DE BOXEO», postes con esquinas acolchadas, cuerdas rojo/blanco/azul, escalones con barandal, estructura de focos. Recepción: puertas de vidrio, alfombra con logo, mostrador, casilleros, sillón con mesa, máquina expendedora, garrafón, vitrinas de trofeos, plantas y letrero de inscripciones. Iluminación cálida configurable (Config/Lighting + LightingService). Letreros de máquinas con el mismo estilo.
+- Archivos tocados: GymService, GymDecor (nuevo), FightService (BuildRing), ApparatusService (letrero), Config/Theme, Config/Lighting (nuevo), LightingService (nuevo), Main.server; tools/sync_files.sh (nuevo, revisa sintaxis con selene antes de copiar); capturas despues_* en docs/referencias/revision-visual.
+- Cómo probarlo: Play en 111090309292395. Costales y saco doble detectados como objetivo desde el frente; pelea de prueba contra NPC con daño normal; consola sin errores del juego. Vista con calidad 1 y simulador iPhone (750×381) legibles.
+- Qué quedó mal o pendiente: panel de stats demasiado grande en celular (etapa 4). Aviso previo del asset 203785492 (etapa 6).
+- Siguiente paso recomendado: etapa 4 (interfaz).
+
 ## 2026-12-08 · [claude] · Fase 7 (revisión visual) · Etapa 1: guantes
 - Qué hice: guantes al 80 % (GloveScale 1.0) rediseñados: guante principal ovalado + pulgar + muñequera blanca, alineados con el eje mano-muñeca. La mano se oculta dentro del guante (BoxerCatalog.HideHands), así no se asoma en ninguna animación ni físico. Nueva corrección BoxingMotion.ClearFace: al armar cada animación para un cuerpo, si un guante se mete en la cara el brazo gira desde el hombro hasta dejar 0.05 studs (antes el gancho del Flaco atravesaba la cara y el bloqueo rozaba). Animaciones guardadas por tamaño de cuerpo. Cámara de pelea: ya no se pega a la cabeza al chocar con cuerdas o muros invisibles del ring.
 - Archivos tocados: BoxerRig, Config/BoxerCatalog, BoxingMotion, Config/BoxingMotion, BoxerKeyframes, BoxerAnimations, FightCamera.client; tools/review_gloves.luau y tools/studio_mcp.py (nuevos); capturas en docs/referencias/revision-visual.

@@ -1,0 +1,31 @@
+-- Aplica la iluminación de Config/Lighting.lua al arrancar (solo visual).
+local Lighting = game:GetService("Lighting")
+local Config = require(game:GetService("ReplicatedStorage").Config.Lighting)
+local Service = {}
+
+local function effect(class, name, props)
+	local item = Lighting:FindFirstChild(name)
+	if not item or not item:IsA(class) then
+		item = Instance.new(class)
+		item.Name = name
+	end
+	for key, value in pairs(props) do item[key] = value end
+	item.Parent = Lighting
+	return item
+end
+
+function Service.Start()
+	for key, value in pairs(Config.Properties) do
+		pcall(function() Lighting[key] = value end)
+	end
+	-- El desenfoque de profundidad del lugar por defecto emborrona el fondo del club: se apaga.
+	for _, child in ipairs(Lighting:GetChildren()) do
+		if child:IsA("DepthOfFieldEffect") then child.Enabled = false end
+	end
+	effect("BloomEffect", "Bloom", Config.Bloom)
+	effect("ColorCorrectionEffect", "ColorClub", Config.Color)
+	effect("SunRaysEffect", "SunRays", Config.SunRays)
+	effect("Atmosphere", "Atmosphere", Config.Atmosphere)
+end
+
+return Service

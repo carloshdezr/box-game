@@ -40,11 +40,46 @@ function Fight.BuildRing()
 	local height = 3 -- altura de la lona sobre el piso
 	local palette = Theme.Gym
 	local top = center.Y + height
-	part(model, "Plataforma", Vector3.new(half * 2 + 2, height, half * 2 + 2), CFrame.new(center + Vector3.new(0, height / 2, 0)), palette.Dark)
-	part(model, "Lona", Vector3.new(half * 2, 0.2, half * 2), CFrame.new(center.X, top + 0.1, center.Z), Color3.fromRGB(215, 222, 232), Enum.Material.Fabric)
-	local logo = part(model, "LogoLona", Vector3.new(0.05, 6, 6), CFrame.new(center.X, top + 0.22, center.Z) * CFrame.Angles(0, 0, math.rad(90)),
-		palette.Saco, Enum.Material.Fabric)
-	logo.Shape, logo.CanCollide = Enum.PartType.Cylinder, false
+	local platform = part(model, "Plataforma", Vector3.new(half * 2 + 2, height, half * 2 + 2), CFrame.new(center + Vector3.new(0, height / 2, 0)), palette.Navy)
+	local lona = part(model, "Lona", Vector3.new(half * 2, 0.2, half * 2), CFrame.new(center.X, top + 0.1, center.Z), palette.Canvas, Enum.Material.Fabric)
+	-- Logo del club en la lona y en el faldón de los cuatro lados (revisión visual).
+	local function gui(target, face, pixels, light)
+		local g = Instance.new("SurfaceGui")
+		g.Face, g.SizingMode, g.PixelsPerStud = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, pixels
+		g.LightInfluence = light and 0 or 1
+		g.Parent = target
+		return g
+	end
+	local function label(parent, text, size, position, color, font)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency, l.Text, l.TextScaled = 1, text, true
+		l.Size, l.Position, l.TextColor3 = size, position, color
+		l.Font = font or Enum.Font.FredokaOne
+		l.Parent = parent
+		local outline = Instance.new("UIStroke")
+		outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(10, 12, 24), 3, l
+		return l
+	end
+	local canvas = gui(lona, Enum.NormalId.Top, 24)
+	local circle = Instance.new("Frame")
+	circle.AnchorPoint, circle.Position, circle.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.42, 0.42)
+	circle.BackgroundColor3, circle.BorderSizePixel = palette.AccentRed, 0
+	circle.Parent = canvas
+	local round = Instance.new("UICorner")
+	round.CornerRadius, round.Parent = UDim.new(1, 0), circle
+	local ringStroke = Instance.new("UIStroke")
+	ringStroke.Color, ringStroke.Thickness, ringStroke.Parent = palette.Gold, 10, circle
+	label(circle, "🥊", UDim2.fromScale(0.5, 0.4), UDim2.fromScale(0.25, 0.08), Color3.new(1, 1, 1))
+	label(circle, "CLUB DE BOXEO", UDim2.fromScale(0.84, 0.24), UDim2.fromScale(0.08, 0.5), Color3.new(1, 1, 1))
+	for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right }) do
+		local apron = gui(platform, face, 20)
+		local bar = Instance.new("Frame")
+		bar.BorderSizePixel, bar.BackgroundColor3, bar.Size = 0, palette.AccentRed, UDim2.new(1, 0, 0.14, 0)
+		bar.Parent = apron
+		label(apron, "★ CLUB DE BOXEO ★", UDim2.fromScale(0.7, 0.6), UDim2.fromScale(0.15, 0.25), palette.Gold)
+	end
+	-- Tapete azul alrededor del ring (en el piso).
+	part(model, "TapeteRing", Vector3.new(half * 2 + 6, 0.08, half * 2 + 6), CFrame.new(center.X, center.Y + 0.04, center.Z), palette.AccentBlue, Enum.Material.Rubber).CanCollide = false
 	-- Esquinas: jugador (rojo, sureste), NPC (azul, noroeste) y neutrales (blancas).
 	local corners = {
 		{ name = "Jugador", x = 1, z = 1, color = palette.Saco },
@@ -55,8 +90,10 @@ function Fight.BuildRing()
 	ring.corners = {}
 	for _, c in ipairs(corners) do
 		local at = Vector3.new(center.X + c.x * half, top, center.Z + c.z * half)
-		part(model, "Poste", Vector3.new(0.6, 5, 0.6), CFrame.new(at + Vector3.new(0, 2.5, 0)), palette.Metal, Enum.Material.Metal)
-		part(model, "Almohadilla", Vector3.new(0.9, 3.6, 0.9), CFrame.new(at + Vector3.new(0, 2.6, 0)), c.color)
+		local post = part(model, "Poste", Vector3.new(5, 0.6, 0.6), CFrame.new(at + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, 0, math.pi / 2), palette.Metal, Enum.Material.Metal)
+		post.Shape = Enum.PartType.Cylinder
+		part(model, "Almohadilla", Vector3.new(0.9, 3.6, 0.9), CFrame.new(at + Vector3.new(0, 2.6, 0)), c.color, Enum.Material.Leather)
+		part(model, "TapaPoste", Vector3.new(1, 0.3, 1), CFrame.new(at + Vector3.new(0, 5.05, 0)), palette.Gold, Enum.Material.Metal)
 		-- Banquito dentro de la esquina.
 		local stoolAt = at - Vector3.new(c.x, 0, c.z) * 1.6
 		local seat = part(model, "Banquito", Vector3.new(0.3, 1.5, 1.5), CFrame.new(stoolAt + Vector3.new(0, 1.3, 0)) * CFrame.Angles(0, 0, math.rad(90)), palette.Dark)
@@ -73,9 +110,11 @@ function Fight.BuildRing()
 	for _, h in ipairs({ 1.4, 2.6, 3.8 }) do
 		for _, side in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
 			local at = Vector3.new(center.X + side[1] * half, top + h, center.Z + side[2] * half)
-			local size = side[1] == 0 and Vector3.new(half * 2, 0.22, 0.22) or Vector3.new(0.22, 0.22, half * 2)
-			local rope = part(model, "Cuerda", size, CFrame.new(at), h == 2.6 and palette.Saco or Color3.fromRGB(245, 245, 245))
-			rope.CanCollide = false
+			-- Cuerdas redondas: rojo, blanco y azul de arriba abajo.
+			local turn = side[1] == 0 and CFrame.identity or CFrame.Angles(0, math.pi / 2, 0)
+			local color = h == 3.8 and palette.AccentRed or h == 2.6 and Color3.fromRGB(245, 245, 245) or palette.AccentBlue
+			local rope = part(model, "Cuerda", Vector3.new(half * 2, 0.26, 0.26), CFrame.new(at) * turn, color)
+			rope.Shape, rope.CanCollide = Enum.PartType.Cylinder, false
 		end
 	end
 	-- Paredes invisibles: solo cierran el ring durante la pelea.
@@ -93,8 +132,18 @@ function Fight.BuildRing()
 	local count = 6
 	for i = 1, count do
 		local h = height * (count - i + 1) / count
-		local step = part(model, "Escalon", Vector3.new(3, h, 0.8), CFrame.new(stepsX, center.Y + h / 2, edge + (i - 0.5) * 0.8), palette.Trim)
+		local step = part(model, "Escalon", Vector3.new(3, h, 0.8), CFrame.new(stepsX, center.Y + h / 2, edge + (i - 0.5) * 0.8), palette.Steel, Enum.Material.DiamondPlate)
 		step.CanCollide = false
+	end
+	-- Barandales de los escalones.
+	for _, dx in ipairs({ -1.6, 1.6 }) do
+		local rail = part(model, "Barandal", Vector3.new(0.18, 0.18, count * 0.8 + 0.6), CFrame.new(stepsX + dx, center.Y + height / 2 + 2.2, edge + count * 0.4)
+			* CFrame.Angles(math.atan2(height, count * 0.8), 0, 0), palette.Gold, Enum.Material.Metal)
+		rail.CanCollide = false
+		for _, z in ipairs({ edge + 0.2, edge + count * 0.8 - 0.2 }) do
+			local y = center.Y + height * (1 - (z - edge) / (count * 0.8))
+			part(model, "PosteBarandal", Vector3.new(0.18, 2.2, 0.18), CFrame.new(stepsX + dx, y + 1.1, z), palette.Gold, Enum.Material.Metal).CanCollide = false
+		end
 	end
 	local run = count * 0.8
 	local ramp = Instance.new("WedgePart")
@@ -112,29 +161,49 @@ function Fight.BuildRing()
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = entry
 	ring.prompt = prompt
-	-- Luces sobre el ring.
+	-- Estructura de focos sobre el ring: marco cuadrado colgado del techo con cuatro focos fuertes
+	-- apuntando al centro y uno cenital (valores en Config/Lighting.lua → RingSpots).
+	local Spots = require(ReplicatedStorage.Config.Lighting).RingSpots
+	local trussY = top + Spots.Height
+	local trussHalf = half - 1
+	for _, side in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
+		local size = side[1] == 0 and Vector3.new(trussHalf * 2 + 0.8, 0.8, 0.8) or Vector3.new(0.8, 0.8, trussHalf * 2 + 0.8)
+		part(model, "Estructura", size, CFrame.new(center.X + side[1] * trussHalf, trussY, center.Z + side[2] * trussHalf), palette.Steel, Enum.Material.DiamondPlate).CanCollide = false
+	end
 	for _, c in ipairs({ { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }) do
-		local at = Vector3.new(center.X + c[1] * (half - 2), top + 14, center.Z + c[2] * (half - 2))
-		local lamp = part(model, "Lampara", Vector3.new(1.6, 0.6, 1.6), CFrame.new(at), palette.Dark)
+		local cornerTop = Vector3.new(center.X + c[1] * trussHalf, trussY, center.Z + c[2] * trussHalf)
+		part(model, "CableLampara", Vector3.new(0.15, 8, 0.15), CFrame.new(cornerTop + Vector3.new(0, 4.4, 0)), palette.Dark).CanCollide = false
+		local aim = CFrame.lookAt(cornerTop - Vector3.new(0, 0.9, 0), Vector3.new(center.X, top, center.Z))
+		local lamp = part(model, "Lampara", Vector3.new(1.4, 1.4, 1.8), aim, palette.Dark, Enum.Material.Metal)
 		lamp.CanCollide = false
-		local glow = part(model, "Foco", Vector3.new(1.2, 0.1, 1.2), CFrame.new(at - Vector3.new(0, 0.35, 0)), Color3.fromRGB(255, 244, 214), Enum.Material.Neon)
+		local glow = part(model, "Foco", Vector3.new(1.1, 1.1, 0.1), aim * CFrame.new(0, 0, -0.92), Color3.fromRGB(255, 246, 222), Enum.Material.Neon)
 		glow.CanCollide = false
 		local light = Instance.new("SpotLight")
-		light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Bottom, 75, 28, 1.6
-		light.Color = Color3.fromRGB(255, 240, 210)
+		light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, Spots.Angle, Spots.Range, Spots.Brightness
+		light.Color, light.Shadows = Spots.Color, Spots.Shadows
 		light.Parent = lamp
-		part(model, "CableLampara", Vector3.new(0.15, 6, 0.15), CFrame.new(at + Vector3.new(0, 3.3, 0)), palette.Dark).CanCollide = false
 	end
+	local overhead = part(model, "FocoCenital", Vector3.new(2.4, 0.3, 2.4), CFrame.new(center.X, trussY + 1, center.Z), Color3.fromRGB(255, 246, 222), Enum.Material.Neon)
+	overhead.CanCollide = false
+	for _, side in ipairs({ { 1, 0 }, { -1, 0 } }) do
+		part(model, "BrazoCenital", Vector3.new(trussHalf, 0.4, 0.4), CFrame.new(center.X + side[1] * trussHalf / 2, trussY + 1, center.Z), palette.Steel, Enum.Material.Metal).CanCollide = false
+	end
+	local down = Instance.new("SpotLight")
+	down.Face, down.Angle, down.Range, down.Brightness = Enum.NormalId.Bottom, Spots.OverheadAngle, Spots.Range, Spots.OverheadBrightness
+	down.Color, down.Shadows = Spots.Color, true
+	down.Parent = overhead
 	-- Letrero.
-	local board = part(model, "LetreroRing", Vector3.new(10, 2.4, 0.4), CFrame.new(center.X, top + 9, center.Z + half + 1), palette.Dark)
+	local board = part(model, "LetreroRing", Vector3.new(10, 2.4, 0.4), CFrame.new(center.X, top + 9, center.Z + half + 1), palette.Navy)
 	board.CanCollide = false
 	local gui = Instance.new("SurfaceGui")
 	gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
 	gui.Parent = board
 	local label = Instance.new("TextLabel")
 	label.Size, label.BackgroundTransparency, label.Text = UDim2.fromScale(1, 1), 1, "RING · Pelear contra NPC"
-	label.Font, label.TextScaled, label.TextColor3 = Theme.TitleFont, true, Theme.Text
+	label.Font, label.TextScaled, label.TextColor3 = Enum.Font.FredokaOne, true, palette.Gold
 	label.Parent = gui
+	local outline = Instance.new("UIStroke")
+	outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(8, 10, 20), 2, label
 	local fighters = Instance.new("Folder")
 	fighters.Name, fighters.Parent = "Peleadores", model
 	ring.model, ring.center, ring.half, ring.top, ring.fighters = model, Vector3.new(center.X, top, center.Z), half, top, fighters

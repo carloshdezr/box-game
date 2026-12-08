@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-08 · [claude] · Revisión visual autónoma (etapas 1–3)
+- Trabajo autónomo pedido por el dueño: las decisiones se toman sin consultar y se anotan aquí. No se cambian valores de combate, stats, ganancias, tiempos, controles ni datos guardados.
+- ForgeGUI no está disponible como herramienta en esta sesión: la interfaz se rediseña con UI nativa de Roblox (UICorner, UIStroke, UIGradient, FredokaOne) siguiendo estilo-objetivo.png. Se puede pasar a ForgeGUI después sin tocar lógica.
+- Mapa 100 % procedural desde el repo (GymService + GymDecor nuevo), sin modelos de la Creator Store: evita scripts ajenos, estilos mezclados y dependencias. RECURSOS_USADOS.md queda vacío salvo que se agregue algo después.
+- Logo provisional del juego: «CLUB DE BOXEO» con guante 🥊 sobre círculo rojo con borde dorado (lona, alfombra, faldón del ring y letreros). Paleta: ladrillo, zoclo oscuro, franjas roja/dorada, azul marino para letreros.
+- Manos ocultas dentro del guante (no se recortan mallas) y corrección automática ClearFace: el brazo gira desde el hombro hasta separar el guante de la cara; ningún golpe cambia de alcance porque el alcance usa la raíz.
+- Público de fondo: espectadores de bloques fijos sin scripts ni física (gradas oeste y norte del ring). Puertas de la entrada son decorativas y cerradas.
+- Iluminación en Config/Lighting y LightingService: tarde cálida, ambiente más claro para que se lea en gráficos bajos/celular, foco fuerte sobre el ring (estructura con 4 focos + luz cenital con sombra), DepthOfField apagado (emborronaba letreros), bloom moderado. Lámparas del techo con SpotLight sin sombra para no cargar celulares.
+
 ## 2026-12-08 · [codex] · Guantes provisionales al80%
 - Pedido del dueño: comparar100/80/65% y dejar80%. Character.GloveScale1.25→1.0; alternativa65%=.8125. No cambiar alcance/daño/cooldowns ni mallas de mano.
 - Separación de guardia/bloqueo hacia delante: BoxingMotion.GloveForward y ReadyGloveForward -.25→+.55; corregir signo del objetivo que entraba en la cara. El bloqueo en Flaco sigue justo: no se declara libre de intersección; queda para ajuste visual tras elegir tamaño.
