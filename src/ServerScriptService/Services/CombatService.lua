@@ -71,7 +71,9 @@ local function publish(player, state, now)
 	player:SetAttribute("Guardia", math.floor(state.guard * 10 + 0.5) / 10)
 	player:SetAttribute("GuardiaBloqueadaHasta", now < state.blockLockedUntil and state.blockLockedUntil or nil)
 	if character then
-		character:SetAttribute("Agotado", exhausted or nil)
+		character:SetAttribute("GolpeAturdeHasta", state.hitStunUntil or 0)
+  character:SetAttribute("InmuneAturdimientoHasta", state.hitImmuneUntil or 0)
+  character:SetAttribute("Agotado", exhausted or nil)
 		character:SetAttribute("Cansado", (tired and not exhausted) or nil)
 		character:SetAttribute("Bloqueando", state.blocking or nil)
 		character:SetAttribute("GuardiaRota", staggered or nil)
@@ -189,6 +191,7 @@ function Combat.Punch(player, kind)
 	local now = workspace:GetServerTimeNow()
 	local tolerance = Config.ServerToleranceSeconds
 	if now < state.exhaustedUntil or now < state.staggerUntil or now < (state.openUntil or 0) or state.blocking then return false end
+	if now < (state.hitStunUntil or 0) then return false end
 	if now < state.nextPunch - tolerance then return false end
 	local heavy = kind == "Heavy"
 	if heavy and now < (state.nextHeavy or 0) - tolerance then return false end
@@ -333,6 +336,33 @@ function Combat.TakeCounter(fighter)
 	return true
 end
 
+-- Solo interrumpe ataques. Bloqueo y esquive conservan sus validaciones propias.
+local function hitStun(fighter, state, character, punch, counter, now)
+ local settings = Config.HitStun
+ if now < (state.hitImmuneUntil or 0) then return end
+ if now - (state.lastCleanHit or -math.huge) > settings.ChainGapSeconds then state.cleanChain=0 end
+ state.lastCleanHit=now
+ state.cleanChain=(state.cleanChain or 0)+1
+ if state.cleanChain >= settings.ChainHits then
+  state.cleanChain=0
+  state.hitStunUntil=0
+  state.hitImmuneUntil=now+settings.ImmunitySeconds
+  return -- el tercer golpe ya libera; los siguientes dañan pero no interrumpen
+ end
+ local seconds=counter and settings.CounterSeconds
+  or punch==Config.Heavy.Name and settings.HeavySeconds or settings.LightSeconds
+ state.hitStunUntil=math.max(state.hitStunUntil or 0,now+seconds)
+ local current=state.current
+ if current and current.heavy and state.nextDodge==current.start+current.duration+Config.Heavy.ExposedSeconds then
+  state.nextDodge=now -- cancelar el pesado no debe impedir el esquive de salida
+ end
+ state.punchToken=(state.punchToken or 0)+1
+ state.current=nil
+ state.nextPunch=now -- la espera restante es hitStun, no la del ataque cancelado
+ character:SetAttribute("AvisoHasta",nil)
+ character:SetAttribute("GolpeInterrumpidoInicio",now)
+end
+
 -- Golpe recibido (rival del ring o StudioDebug). Devuelve "Esquivado", "Bloqueado", "Roto" o "Limpio" y el
 -- daño hecho. `cleanDamage` = daño de un golpe limpio ya calculado con los stats (ring); sin él, el de Config.
 -- `attacker` = quien pega: si tiene la ventana de contragolpe abierta, pega más fuerte (y la gasta); si el
@@ -357,7 +387,8 @@ function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 	if dodged then
 		result, damage = "Esquivado", 0
 	elseif state.blocking then
-		state.guard -= Guard.Damage[punch] * (counter and Config.Counter.GuardDamageMultiplier or 1)
+  state.cleanChain, state.hitStunUntil = 0, 0
+  state.guard -= Guard.Damage[punch] * (counter and Config.Counter.GuardDamageMultiplier or 1)
 		state.lastGuardHit = now
 		damage = base * Guard.ChipFraction
 		result = "Bloqueado"
@@ -371,6 +402,7 @@ function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 		end
 	else
 		result, damage = "Limpio", base
+  hitStun(player,state,character,punch,counter,now)
 	end
 	if damage > 0 and not character:GetAttribute("EnPelea") then
 		-- Sin KO fuera del ring hasta la Fase 4: en el gym la vida no baja de MinGymHealth.
@@ -424,12 +456,13 @@ function Combat.ResetFighter(fighter)
 	state.stunned, state.stunImmuneUntil, state.counterUntil = false, 0, nil
 	state.energy = maxEnergy(fighter)
  state.openUntil, state.perfect, state.opponent = 0,nil,nil
+ state.hitStunUntil, state.hitImmuneUntil, state.cleanChain, state.lastCleanHit = 0,0,0,nil
  state.punchToken = (state.punchToken or 0)+1
  state.current, state.nextPunch, state.nextDodge, state.nextHeavy = nil,0,0,0
  state.lastDodge, state.blockResumeAt = -math.huge,0
  local character = characterOf(fighter)
  if character then
-  for _,name in ipairs({"AbiertoHasta","AbiertoInicio","AbiertoMotivo","AvisoHasta","AvisoDuracion","EsquivePerfectoInicio","VentanaContra"}) do character:SetAttribute(name,nil) end
+  for _,name in ipairs({"GolpeInterrumpidoInicio","AbiertoHasta","AbiertoInicio","AbiertoMotivo","AvisoHasta","AvisoDuracion","EsquivePerfectoInicio","VentanaContra"}) do character:SetAttribute(name,nil) end
  end
  publish(fighter, state, workspace:GetServerTimeNow())
 end
@@ -467,6 +500,7 @@ function Combat.Start()
 	Players.PlayerRemoving:Connect(function(player) sessions[player] = nil end)
 	local function track(player)
 		player.CharacterAdded:Connect(function()
+			Combat.ResetFighter(player)
 			local state = stateFor(player)
 			state.blocking, state.exhaustedUntil, state.combo = false, 0, 0
 			state.staggerUntil, state.blockLockedUntil, state.guard = 0, 0, Guard.Max

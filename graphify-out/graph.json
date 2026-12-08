@@ -511,30 +511,6 @@
       "source_location": "L27"
     },
     {
-      "id": "src_serverscriptservice_services_boxerservice_boxer_start",
-      "label": "Boxer.Start()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "Boxer.client.lua",
-      "file_type": "code",
-      "norm_label": "boxer.start()",
-      "source_file": "src/ServerScriptService/Services/BoxerService.lua",
-      "source_location": "L11"
-    },
-    {
-      "id": "src_serverscriptservice_services_trainingservice_training_start",
-      "label": "Training.Start()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "Boxer.client.lua",
-      "file_type": "code",
-      "norm_label": "training.start()",
-      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
-      "source_location": "L6"
-    },
-    {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_addshake",
       "label": "addShake()",
       "_callable": true,
@@ -544,7 +520,7 @@
       "file_type": "code",
       "norm_label": "addshake()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L65"
+      "source_location": "L71"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_burst",
@@ -556,7 +532,7 @@
       "file_type": "code",
       "norm_label": "burst()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L100"
+      "source_location": "L106"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_canact",
@@ -568,7 +544,19 @@
       "file_type": "code",
       "norm_label": "canact()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L343"
+      "source_location": "L351"
+    },
+    {
+      "id": "src_starterplayer_starterplayerscripts_boxer_client_canpunch",
+      "label": "canPunch()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "Boxer.client.lua",
+      "file_type": "code",
+      "norm_label": "canpunch()",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L358"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_combatsignals",
@@ -580,7 +568,7 @@
       "file_type": "code",
       "norm_label": "combatsignals()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L165"
+      "source_location": "L171"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_corner",
@@ -592,7 +580,7 @@
       "file_type": "code",
       "norm_label": "corner()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L493"
+      "source_location": "L507"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_getcontrols",
@@ -604,7 +592,7 @@
       "file_type": "code",
       "norm_label": "getcontrols()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L411"
+      "source_location": "L425"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_impact",
@@ -616,7 +604,7 @@
       "file_type": "code",
       "norm_label": "impact()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L128"
+      "source_location": "L134"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_impactsound",
@@ -628,7 +616,7 @@
       "file_type": "code",
       "norm_label": "impactsound()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L81"
+      "source_location": "L87"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_inbox",
@@ -640,7 +628,7 @@
       "file_type": "code",
       "norm_label": "inbox()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L340"
+      "source_location": "L348"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_inwindup",
@@ -652,7 +640,7 @@
       "file_type": "code",
       "norm_label": "inwindup()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L389"
+      "source_location": "L402"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_minigameopen",
@@ -664,7 +652,19 @@
       "file_type": "code",
       "norm_label": "minigameopen()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L334"
+      "source_location": "L342"
+    },
+    {
+      "id": "src_starterplayer_starterplayerscripts_boxer_client_modeprofile",
+      "label": "modeProfile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "Boxer.client.lua",
+      "file_type": "code",
+      "norm_label": "modeprofile()",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L26"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_playat",
@@ -676,7 +676,7 @@
       "file_type": "code",
       "norm_label": "playat()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L50"
+      "source_location": "L56"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_popup",
@@ -688,7 +688,7 @@
       "file_type": "code",
       "norm_label": "popup()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L150"
+      "source_location": "L156"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_received",
@@ -700,7 +700,7 @@
       "file_type": "code",
       "norm_label": "received()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L233"
+      "source_location": "L241"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_requestdodge",
@@ -712,7 +712,7 @@
       "file_type": "code",
       "norm_label": "requestdodge()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L419"
+      "source_location": "L433"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_requestheavy",
@@ -724,7 +724,7 @@
       "file_type": "code",
       "norm_label": "requestheavy()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L356"
+      "source_location": "L369"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_requestpunch",
@@ -736,7 +736,7 @@
       "file_type": "code",
       "norm_label": "requestpunch()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L363"
+      "source_location": "L376"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_ring",
@@ -748,7 +748,7 @@
       "file_type": "code",
       "norm_label": "ring()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L88"
+      "source_location": "L94"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_sendpunch",
@@ -760,7 +760,7 @@
       "file_type": "code",
       "norm_label": "sendpunch()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L350"
+      "source_location": "L363"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_setblock",
@@ -772,7 +772,19 @@
       "file_type": "code",
       "norm_label": "setblock()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L399"
+      "source_location": "L413"
+    },
+    {
+      "id": "src_starterplayer_starterplayerscripts_boxer_client_showcues",
+      "label": "showCues()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "Boxer.client.lua",
+      "file_type": "code",
+      "norm_label": "showcues()",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L29"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_syncblock",
@@ -784,7 +796,7 @@
       "file_type": "code",
       "norm_label": "syncblock()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L379"
+      "source_location": "L392"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_template",
@@ -796,7 +808,7 @@
       "file_type": "code",
       "norm_label": "template()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L29"
+      "source_location": "L35"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_boxer_client_touchbutton",
@@ -808,19 +820,7 @@
       "file_type": "code",
       "norm_label": "touchbutton()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L562"
-    },
-    {
-      "id": "src_starterplayer_starterplayerscripts_boxer_client_track",
-      "label": "track()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "Boxer.client.lua",
-      "file_type": "code",
-      "norm_label": "track()",
-      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L273"
+      "source_location": "L576"
     },
     {
       "id": "src_replicatedstorage_boxerrig_asset",
@@ -991,6 +991,30 @@
       "source_location": "L12"
     },
     {
+      "id": "src_serverscriptservice_services_boxerservice_boxer_start",
+      "label": "Boxer.Start()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "BoxerRig.lua",
+      "file_type": "code",
+      "norm_label": "boxer.start()",
+      "source_file": "src/ServerScriptService/Services/BoxerService.lua",
+      "source_location": "L11"
+    },
+    {
+      "id": "src_serverscriptservice_services_trainingservice_training_start",
+      "label": "Training.Start()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "BoxerRig.lua",
+      "file_type": "code",
+      "norm_label": "training.start()",
+      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
+      "source_location": "L6"
+    },
+    {
       "id": "src_starterplayer_starterplayerscripts_appearance_client_label",
       "label": "label()",
       "_callable": true,
@@ -1049,6 +1073,18 @@
       "norm_label": "updatepreview()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Appearance.client.lua",
       "source_location": "L46"
+    },
+    {
+      "id": "src_starterplayer_starterplayerscripts_boxer_client_track",
+      "label": "track()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "BoxerRig.lua",
+      "file_type": "code",
+      "norm_label": "track()",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L281"
     },
     {
       "id": "src_starterplayer_starterplayerscripts_ambience_client_play",
@@ -1444,7 +1480,7 @@
       "file_type": "code",
       "norm_label": "fight.debug()",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L401"
+      "source_location": "L402"
     },
     {
       "id": "src_serverscriptservice_services_fightservice_fight_start",
@@ -1456,7 +1492,7 @@
       "file_type": "code",
       "norm_label": "fight.start()",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L437"
+      "source_location": "L438"
     },
     {
       "id": "src_serverscriptservice_services_fightservice_fight_stop",
@@ -1468,7 +1504,7 @@
       "file_type": "code",
       "norm_label": "fight.stop()",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L396"
+      "source_location": "L397"
     },
     {
       "id": "src_serverscriptservice_services_fightservice_finish",
@@ -1601,6 +1637,18 @@
       "norm_label": "walls()",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
       "source_location": "L156"
+    },
+    {
+      "id": "src_serverscriptservice_services_gymservice_gym_build",
+      "label": "Gym.Build()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "FightService.lua",
+      "file_type": "code",
+      "norm_label": "gym.build()",
+      "source_file": "src/ServerScriptService/Services/GymService.lua",
+      "source_location": "L8"
     },
     {
       "id": "src_serverscriptservice_services_bagservice_bag_start",
@@ -1807,18 +1855,6 @@
       "source_location": "L166"
     },
     {
-      "id": "src_serverscriptservice_services_gymservice_gym_build",
-      "label": "Gym.Build()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
-      "file_type": "code",
-      "norm_label": "gym.build()",
-      "source_file": "src/ServerScriptService/Services/GymService.lua",
-      "source_location": "L8"
-    },
-    {
       "id": "src_serverscriptservice_services_npcbrain_between",
       "label": "between()",
       "_callable": true,
@@ -1931,8 +1967,8 @@
       "label": "update()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
+      "community": 46,
+      "community_name": "ZoneService.lua",
       "file_type": "code",
       "norm_label": "update()",
       "source_file": "src/ServerScriptService/Services/ZoneService.lua",
@@ -1943,8 +1979,8 @@
       "label": "Zone.Find()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
+      "community": 46,
+      "community_name": "ZoneService.lua",
       "file_type": "code",
       "norm_label": "zone.find()",
       "source_file": "src/ServerScriptService/Services/ZoneService.lua",
@@ -1955,8 +1991,8 @@
       "label": "Zone.InCombat()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
+      "community": 46,
+      "community_name": "ZoneService.lua",
       "file_type": "code",
       "norm_label": "zone.incombat()",
       "source_file": "src/ServerScriptService/Services/ZoneService.lua",
@@ -1967,8 +2003,8 @@
       "label": "Zone.InsideBy()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
+      "community": 46,
+      "community_name": "ZoneService.lua",
       "file_type": "code",
       "norm_label": "zone.insideby()",
       "source_file": "src/ServerScriptService/Services/ZoneService.lua",
@@ -1979,8 +2015,8 @@
       "label": "Zone.Start()",
       "_callable": true,
       "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
+      "community": 46,
+      "community_name": "ZoneService.lua",
       "file_type": "code",
       "norm_label": "zone.start()",
       "source_file": "src/ServerScriptService/Services/ZoneService.lua",
@@ -1996,7 +2032,7 @@
       "file_type": "code",
       "norm_label": "canblock()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L295"
+      "source_location": "L298"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_characterof",
@@ -2020,7 +2056,7 @@
       "file_type": "code",
       "norm_label": "combat.addfighter()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L411"
+      "source_location": "L443"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_block",
@@ -2032,7 +2068,7 @@
       "file_type": "code",
       "norm_label": "combat.block()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L300"
+      "source_location": "L303"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_dodge",
@@ -2044,7 +2080,7 @@
       "file_type": "code",
       "norm_label": "combat.dodge()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L274"
+      "source_location": "L277"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_feint",
@@ -2056,7 +2092,7 @@
       "file_type": "code",
       "norm_label": "combat.feint()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L243"
+      "source_location": "L246"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_hascounter",
@@ -2068,7 +2104,7 @@
       "file_type": "code",
       "norm_label": "combat.hascounter()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L318"
+      "source_location": "L321"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_isblocking",
@@ -2080,7 +2116,7 @@
       "file_type": "code",
       "norm_label": "combat.isblocking()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L437"
+      "source_location": "L470"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_istired",
@@ -2092,7 +2128,7 @@
       "file_type": "code",
       "norm_label": "combat.istired()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L168"
+      "source_location": "L170"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_lastdodge",
@@ -2104,7 +2140,7 @@
       "file_type": "code",
       "norm_label": "combat.lastdodge()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L174"
+      "source_location": "L176"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_onimpact",
@@ -2116,7 +2152,7 @@
       "file_type": "code",
       "norm_label": "combat.onimpact()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L180"
+      "source_location": "L182"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_open",
@@ -2128,7 +2164,7 @@
       "file_type": "code",
       "norm_label": "combat.open()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L91"
+      "source_location": "L93"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_opencounter",
@@ -2140,7 +2176,7 @@
       "file_type": "code",
       "norm_label": "combat.opencounter()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L311"
+      "source_location": "L314"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_punch",
@@ -2152,7 +2188,7 @@
       "file_type": "code",
       "norm_label": "combat.punch()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L185"
+      "source_location": "L187"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_receivehit",
@@ -2164,7 +2200,7 @@
       "file_type": "code",
       "norm_label": "combat.receivehit()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L341"
+      "source_location": "L371"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_refresh",
@@ -2176,7 +2212,7 @@
       "file_type": "code",
       "norm_label": "combat.refresh()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L163"
+      "source_location": "L165"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_removefighter",
@@ -2188,7 +2224,7 @@
       "file_type": "code",
       "norm_label": "combat.removefighter()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L415"
+      "source_location": "L447"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_resetfighter",
@@ -2200,7 +2236,7 @@
       "file_type": "code",
       "norm_label": "combat.resetfighter()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L420"
+      "source_location": "L452"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_resolveperfect",
@@ -2212,7 +2248,7 @@
       "file_type": "code",
       "norm_label": "combat.resolveperfect()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L128"
+      "source_location": "L130"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_setenergy",
@@ -2224,7 +2260,7 @@
       "file_type": "code",
       "norm_label": "combat.setenergy()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L451"
+      "source_location": "L484"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_setopponent",
@@ -2236,7 +2272,7 @@
       "file_type": "code",
       "norm_label": "combat.setopponent()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L106"
+      "source_location": "L108"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_spendenergy",
@@ -2248,7 +2284,7 @@
       "file_type": "code",
       "norm_label": "combat.spendenergy()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L443"
+      "source_location": "L476"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_start",
@@ -2260,7 +2296,7 @@
       "file_type": "code",
       "norm_label": "combat.start()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L460"
+      "source_location": "L493"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_combat_takecounter",
@@ -2272,7 +2308,19 @@
       "file_type": "code",
       "norm_label": "combat.takecounter()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L324"
+      "source_location": "L327"
+    },
+    {
+      "id": "src_serverscriptservice_services_combatservice_hitstun",
+      "label": "hitStun()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "CombatService.lua",
+      "file_type": "code",
+      "norm_label": "hitstun()",
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L340"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_maxenergy",
@@ -2332,7 +2380,7 @@
       "file_type": "code",
       "norm_label": "recordperfect()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L111"
+      "source_location": "L113"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_spend",
@@ -2344,7 +2392,7 @@
       "file_type": "code",
       "norm_label": "spend()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L155"
+      "source_location": "L157"
     },
     {
       "id": "src_serverscriptservice_services_combatservice_statefor",
@@ -2368,7 +2416,7 @@
       "file_type": "code",
       "norm_label": "stun()",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L142"
+      "source_location": "L144"
     },
     {
       "id": "tools_find_plugin_asset_lz4",
@@ -2884,7 +2932,7 @@
       "file_type": "code",
       "norm_label": "tracknpc()",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L309"
+      "source_location": "L317"
     },
     {
       "id": "src_replicatedstorage_config_appearance",
@@ -3041,17 +3089,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_serverscriptservice_services_trainingservice",
-      "label": "TrainingService.lua",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "Boxer.client.lua",
-      "file_type": "code",
-      "norm_label": "trainingservice.lua",
-      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
-      "source_location": "L1"
-    },
-    {
       "id": "src_starterplayer_starterplayerscripts_boxer_client",
       "label": "Boxer.client.lua",
       "_origin": "ast",
@@ -3148,6 +3185,17 @@
       "file_type": "code",
       "norm_label": "boxerservice.lua",
       "source_file": "src/ServerScriptService/Services/BoxerService.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_serverscriptservice_services_trainingservice",
+      "label": "TrainingService.lua",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "BoxerRig.lua",
+      "file_type": "code",
+      "norm_label": "trainingservice.lua",
+      "source_file": "src/ServerScriptService/Services/TrainingService.lua",
       "source_location": "L1"
     },
     {
@@ -4774,6 +4822,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_replicatedstorage_config_training",
+      "label": "Training.lua",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "FightService.lua",
+      "file_type": "code",
+      "norm_label": "training.lua",
+      "source_file": "src/ReplicatedStorage/Config/Training.lua",
+      "source_location": "L1"
+    },
+    {
       "id": "src_serverscriptservice_services_fightservice",
       "label": "FightService.lua",
       "_origin": "ast",
@@ -4782,6 +4841,17 @@
       "file_type": "code",
       "norm_label": "fightservice.lua",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_serverscriptservice_services_gymservice",
+      "label": "GymService.lua",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "FightService.lua",
+      "file_type": "code",
+      "norm_label": "gymservice.lua",
+      "source_file": "src/ServerScriptService/Services/GymService.lua",
       "source_location": "L1"
     },
     {
@@ -5393,28 +5463,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_replicatedstorage_config_gym",
-      "label": "Gym.lua",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
-      "file_type": "code",
-      "norm_label": "gym.lua",
-      "source_file": "src/ReplicatedStorage/Config/Gym.lua",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_replicatedstorage_config_training",
-      "label": "Training.lua",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
-      "file_type": "code",
-      "norm_label": "training.lua",
-      "source_file": "src/ReplicatedStorage/Config/Training.lua",
-      "source_location": "L1"
-    },
-    {
       "id": "src_serverscriptservice_main_server",
       "label": "Main.server.lua",
       "_origin": "ast",
@@ -5448,17 +5496,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_serverscriptservice_services_gymservice",
-      "label": "GymService.lua",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
-      "file_type": "code",
-      "norm_label": "gymservice.lua",
-      "source_file": "src/ServerScriptService/Services/GymService.lua",
-      "source_location": "L1"
-    },
-    {
       "id": "src_serverscriptservice_services_npcbrain",
       "label": "NpcBrain.lua",
       "_origin": "ast",
@@ -5478,17 +5515,6 @@
       "file_type": "code",
       "norm_label": "studiodebug.lua",
       "source_file": "src/ServerScriptService/Services/StudioDebug.lua",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_serverscriptservice_services_zoneservice",
-      "label": "ZoneService.lua",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
-      "file_type": "code",
-      "norm_label": "zoneservice.lua",
-      "source_file": "src/ServerScriptService/Services/ZoneService.lua",
       "source_location": "L1"
     },
     {
@@ -6197,6 +6223,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_replicatedstorage_config_gym",
+      "label": "Gym.lua",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "ZoneService.lua",
+      "file_type": "code",
+      "norm_label": "gym.lua",
+      "source_file": "src/ReplicatedStorage/Config/Gym.lua",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_serverscriptservice_services_zoneservice",
+      "label": "ZoneService.lua",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "ZoneService.lua",
+      "file_type": "code",
+      "norm_label": "zoneservice.lua",
+      "source_file": "src/ServerScriptService/Services/ZoneService.lua",
+      "source_location": "L1"
+    },
+    {
       "id": "src_serverscriptservice_services_combatservice",
       "label": "CombatService.lua",
       "_origin": "ast",
@@ -6706,6 +6754,17 @@
       "type": "external"
     },
     {
+      "id": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
+      "label": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
+      "community": 20,
+      "community_name": "FightService.lua",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "script_parent_npcbrain",
       "label": "script_parent_npcbrain",
       "community": 20,
@@ -6746,17 +6805,6 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_stats_lua",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
-      "label": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
-      "community": 3,
-      "community_name": "BoxDrillsService.lua",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "c_users_carlos_documents_box_box_game_src_replicatedstorage_config_theme_lua",
       "source_file": "",
       "type": "external"
     },
@@ -7004,6 +7052,18 @@
     }
   ],
   "links": [
+    {
+      "source": "src_replicatedstorage_boxeranimations_animations_bind",
+      "target": "src_replicatedstorage_boxeranimations_asset",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
+      "source_location": "L43",
+      "weight": 1
+    },
     {
       "source": "src_replicatedstorage_boxercombat_combat_dodge",
       "target": "src_replicatedstorage_boxercombat_combat_dodgespec",
@@ -8073,6 +8133,54 @@
       "weight": 1
     },
     {
+      "source": "src_serverscriptservice_services_npcbrain_brain_step",
+      "target": "src_serverscriptservice_services_npcbrain_brain_dodge",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L111",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain_brain_step",
+      "target": "src_serverscriptservice_services_npcbrain_brain_clamp",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L147",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain_brain_step",
+      "target": "src_serverscriptservice_services_npcbrain_brain_block",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L84",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain_brain_step",
+      "target": "src_serverscriptservice_services_npcbrain_between",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L92",
+      "weight": 1
+    },
+    {
       "source": "src_serverscriptservice_services_playerdataschema_schema_validate",
       "target": "src_serverscriptservice_services_playerdataschema_validnumber",
       "relation": "calls",
@@ -8685,6 +8793,54 @@
       "weight": 1
     },
     {
+      "source": "src_replicatedstorage_boxeranimations",
+      "target": "script_parent_config_boxer",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "import",
+      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
+      "source_location": "3",
+      "weight": 1
+    },
+    {
+      "source": "src_replicatedstorage_boxeranimations",
+      "target": "script_parent_config_combat",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "import",
+      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
+      "source_location": "4",
+      "weight": 1
+    },
+    {
+      "source": "src_replicatedstorage_boxeranimations",
+      "target": "script_parent_boxerkeyframes",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "import",
+      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
+      "source_location": "5",
+      "weight": 1
+    },
+    {
+      "source": "src_replicatedstorage_boxeranimations",
+      "target": "script_parent_boxingmotion",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "import",
+      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
+      "source_location": "7",
+      "weight": 1
+    },
+    {
       "source": "src_replicatedstorage_boxercombat",
       "target": "script_parent_config_combat",
       "relation": "imports",
@@ -9246,6 +9402,30 @@
       "context": "import",
       "source_file": "src/ServerScriptService/Services/GymService.lua",
       "source_location": "5",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_replicatedstorage_config_combat",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "import",
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "7",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "c_users_carlos_documents_box_box_game_src_replicatedstorage_boxercombat_lua",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "import",
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "8",
       "weight": 1
     },
     {
@@ -12069,6 +12249,28 @@
       "weight": 1
     },
     {
+      "source": "src_replicatedstorage_boxeranimations",
+      "target": "src_replicatedstorage_boxeranimations_asset",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
+      "source_location": "L10",
+      "weight": 1
+    },
+    {
+      "source": "src_replicatedstorage_boxeranimations",
+      "target": "src_replicatedstorage_boxeranimations_animations_bind",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
+      "source_location": "L34",
+      "weight": 1
+    },
+    {
       "source": "src_replicatedstorage_boxercombat",
       "target": "src_replicatedstorage_boxercombat_combat_speedfactor",
       "relation": "contains",
@@ -12924,6 +13126,94 @@
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/GymService.lua",
       "source_location": "L8",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_between",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L12",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_brain_new",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L16",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_brain_setactive",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L32",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_brain_destroy",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L39",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_brain_clamp",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L45",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_brain_block",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L50",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_brain_dodge",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L57",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_npcbrain",
+      "target": "src_serverscriptservice_services_npcbrain_brain_step",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
+      "source_location": "L71",
       "weight": 1
     },
     {
@@ -13873,18 +14163,6 @@
       "weight": 1
     },
     {
-      "source": "src_replicatedstorage_boxeranimations_animations_bind",
-      "target": "src_replicatedstorage_boxeranimations_asset",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
-      "source_location": "L43",
-      "weight": 1
-    },
-    {
       "source": "src_serverscriptservice_services_combatservice_canblock",
       "target": "src_serverscriptservice_services_combatservice_ready",
       "relation": "calls",
@@ -13893,7 +14171,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L296",
+      "source_location": "L299",
       "weight": 1
     },
     {
@@ -13905,36 +14183,12 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L412",
+      "source_location": "L444",
       "weight": 1
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_block",
       "target": "src_serverscriptservice_services_combatservice_statefor",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L301",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice_combat_block",
-      "target": "src_serverscriptservice_services_combatservice_ready",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L303",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice_combat_block",
-      "target": "src_serverscriptservice_services_combatservice_canblock",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -13946,6 +14200,30 @@
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_block",
+      "target": "src_serverscriptservice_services_combatservice_ready",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L306",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice_combat_block",
+      "target": "src_serverscriptservice_services_combatservice_canblock",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L307",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice_combat_block",
       "target": "src_serverscriptservice_services_combatservice_publish",
       "relation": "calls",
       "_origin": "ast",
@@ -13953,7 +14231,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L305",
+      "source_location": "L308",
       "weight": 1
     },
     {
@@ -13965,24 +14243,12 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L275",
+      "source_location": "L278",
       "weight": 1
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_dodge",
       "target": "src_serverscriptservice_services_combatservice_statefor",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L277",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice_combat_dodge",
-      "target": "src_serverscriptservice_services_combatservice_maxenergy",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -13994,7 +14260,7 @@
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_dodge",
-      "target": "src_serverscriptservice_services_combatservice_recordperfect",
+      "target": "src_serverscriptservice_services_combatservice_maxenergy",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -14006,6 +14272,18 @@
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_dodge",
+      "target": "src_serverscriptservice_services_combatservice_recordperfect",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L286",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice_combat_dodge",
       "target": "src_serverscriptservice_services_combatservice_spend",
       "relation": "calls",
       "_origin": "ast",
@@ -14013,7 +14291,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L287",
+      "source_location": "L290",
       "weight": 1
     },
     {
@@ -14025,7 +14303,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L263",
+      "source_location": "L266",
       "weight": 1
     },
     {
@@ -14037,7 +14315,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L268",
+      "source_location": "L271",
       "weight": 1
     },
     {
@@ -14049,7 +14327,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L269",
+      "source_location": "L272",
       "weight": 1
     },
     {
@@ -14061,7 +14339,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L170",
+      "source_location": "L172",
       "weight": 1
     },
     {
@@ -14073,24 +14351,12 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L103",
+      "source_location": "L105",
       "weight": 1
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_open",
       "target": "src_serverscriptservice_services_combatservice_characterof",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L92",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice_combat_open",
-      "target": "src_serverscriptservice_services_combatservice_statefor",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -14101,6 +14367,18 @@
       "weight": 1
     },
     {
+      "source": "src_serverscriptservice_services_combatservice_combat_open",
+      "target": "src_serverscriptservice_services_combatservice_statefor",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L96",
+      "weight": 1
+    },
+    {
       "source": "src_serverscriptservice_services_combatservice_combat_opencounter",
       "target": "src_serverscriptservice_services_combatservice_statefor",
       "relation": "calls",
@@ -14109,7 +14387,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L312",
+      "source_location": "L315",
       "weight": 1
     },
     {
@@ -14121,24 +14399,12 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L314",
+      "source_location": "L317",
       "weight": 1
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_punch",
       "target": "src_serverscriptservice_services_combatservice_ready",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L186",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice_combat_punch",
-      "target": "src_serverscriptservice_services_combatservice_statefor",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -14150,6 +14416,18 @@
     },
     {
       "source": "src_serverscriptservice_services_combatservice_combat_punch",
+      "target": "src_serverscriptservice_services_combatservice_statefor",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L190",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice_combat_punch",
       "target": "src_serverscriptservice_services_combatservice_combat_istired",
       "relation": "calls",
       "_origin": "ast",
@@ -14157,7 +14435,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L205",
+      "source_location": "L208",
       "weight": 1
     },
     {
@@ -14169,7 +14447,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L219",
+      "source_location": "L222",
       "weight": 1
     },
     {
@@ -14181,7 +14459,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L234",
+      "source_location": "L237",
       "weight": 1
     },
     {
@@ -14193,7 +14471,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L342",
+      "source_location": "L372",
       "weight": 1
     },
     {
@@ -14205,7 +14483,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L344",
+      "source_location": "L374",
       "weight": 1
     },
     {
@@ -14217,7 +14495,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L350",
+      "source_location": "L380",
       "weight": 1
     },
     {
@@ -14229,7 +14507,19 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L370",
+      "source_location": "L401",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice_combat_receivehit",
+      "target": "src_serverscriptservice_services_combatservice_hitstun",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L405",
       "weight": 1
     },
     {
@@ -14241,7 +14531,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L386",
+      "source_location": "L418",
       "weight": 1
     },
     {
@@ -14253,7 +14543,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L406",
+      "source_location": "L438",
       "weight": 1
     },
     {
@@ -14265,7 +14555,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L165",
+      "source_location": "L167",
       "weight": 1
     },
     {
@@ -14277,7 +14567,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L421",
+      "source_location": "L453",
       "weight": 1
     },
     {
@@ -14289,7 +14579,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L425",
+      "source_location": "L457",
       "weight": 1
     },
     {
@@ -14301,7 +14591,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L430",
+      "source_location": "L463",
       "weight": 1
     },
     {
@@ -14313,7 +14603,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L434",
+      "source_location": "L467",
       "weight": 1
     },
     {
@@ -14325,7 +14615,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L133",
+      "source_location": "L135",
       "weight": 1
     },
     {
@@ -14337,7 +14627,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L136",
+      "source_location": "L138",
       "weight": 1
     },
     {
@@ -14349,7 +14639,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L137",
+      "source_location": "L139",
       "weight": 1
     },
     {
@@ -14361,7 +14651,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L452",
+      "source_location": "L485",
       "weight": 1
     },
     {
@@ -14373,7 +14663,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L455",
+      "source_location": "L488",
       "weight": 1
     },
     {
@@ -14385,7 +14675,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L456",
+      "source_location": "L489",
       "weight": 1
     },
     {
@@ -14397,7 +14687,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L107",
+      "source_location": "L109",
       "weight": 1
     },
     {
@@ -14409,7 +14699,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L444",
+      "source_location": "L477",
       "weight": 1
     },
     {
@@ -14421,7 +14711,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L446",
+      "source_location": "L479",
       "weight": 1
     },
     {
@@ -14433,7 +14723,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L447",
+      "source_location": "L480",
       "weight": 1
     },
     {
@@ -14445,7 +14735,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L461",
+      "source_location": "L494",
       "weight": 1
     },
     {
@@ -14457,7 +14747,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L463",
+      "source_location": "L496",
       "weight": 1
     },
     {
@@ -14469,7 +14759,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L464",
+      "source_location": "L497",
       "weight": 1
     },
     {
@@ -14481,7 +14771,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L465",
+      "source_location": "L498",
       "weight": 1
     },
     {
@@ -14493,7 +14783,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L491",
+      "source_location": "L525",
       "weight": 1
     },
     {
@@ -14505,7 +14795,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L492",
+      "source_location": "L526",
       "weight": 1
     },
     {
@@ -14517,7 +14807,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L495",
+      "source_location": "L529",
       "weight": 1
     },
     {
@@ -14529,7 +14819,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L497",
+      "source_location": "L531",
       "weight": 1
     },
     {
@@ -14541,7 +14831,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L517",
+      "source_location": "L551",
       "weight": 1
     },
     {
@@ -14553,7 +14843,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L325",
+      "source_location": "L328",
       "weight": 1
     },
     {
@@ -14565,7 +14855,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L328",
+      "source_location": "L331",
       "weight": 1
     },
     {
@@ -14613,7 +14903,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L118",
+      "source_location": "L120",
       "weight": 1
     },
     {
@@ -14625,7 +14915,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L156",
+      "source_location": "L158",
       "weight": 1
     },
     {
@@ -14637,7 +14927,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L158",
+      "source_location": "L160",
       "weight": 1
     },
     {
@@ -14649,7 +14939,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L159",
+      "source_location": "L161",
       "weight": 1
     },
     {
@@ -14661,7 +14951,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L149",
+      "source_location": "L151",
       "weight": 1
     },
     {
@@ -14673,7 +14963,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L151",
+      "source_location": "L153",
       "weight": 1
     },
     {
@@ -14733,7 +15023,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L344",
+      "source_location": "L345",
       "weight": 1
     },
     {
@@ -14745,7 +15035,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L346",
+      "source_location": "L347",
       "weight": 1
     },
     {
@@ -14757,7 +15047,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L366",
+      "source_location": "L367",
       "weight": 1
     },
     {
@@ -14769,7 +15059,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1
     },
     {
@@ -14781,7 +15071,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L371",
+      "source_location": "L372",
       "weight": 1
     },
     {
@@ -14793,7 +15083,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L374",
+      "source_location": "L375",
       "weight": 1
     },
     {
@@ -14805,7 +15095,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L386",
+      "source_location": "L387",
       "weight": 1
     },
     {
@@ -14817,7 +15107,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L390",
+      "source_location": "L391",
       "weight": 1
     },
     {
@@ -14841,7 +15131,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L405",
+      "source_location": "L406",
       "weight": 1
     },
     {
@@ -14853,7 +15143,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L439",
+      "source_location": "L440",
       "weight": 1
     },
     {
@@ -14865,7 +15155,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L440",
+      "source_location": "L441",
       "weight": 1
     },
     {
@@ -14877,7 +15167,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L449",
+      "source_location": "L450",
       "weight": 1
     },
     {
@@ -14889,7 +15179,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L397",
+      "source_location": "L398",
       "weight": 1
     },
     {
@@ -14989,54 +15279,6 @@
       "weight": 1
     },
     {
-      "source": "src_serverscriptservice_services_npcbrain_brain_step",
-      "target": "src_serverscriptservice_services_npcbrain_brain_dodge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L111",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain_brain_step",
-      "target": "src_serverscriptservice_services_npcbrain_brain_clamp",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L147",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain_brain_step",
-      "target": "src_serverscriptservice_services_npcbrain_brain_block",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L84",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain_brain_step",
-      "target": "src_serverscriptservice_services_npcbrain_between",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "call",
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L92",
-      "weight": 1
-    },
-    {
       "source": "src_starterplayer_starterplayerscripts_boxer_client_canact",
       "target": "src_starterplayer_starterplayerscripts_boxer_client_inbox",
       "relation": "calls",
@@ -15045,7 +15287,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L345",
+      "source_location": "L353",
       "weight": 1
     },
     {
@@ -15057,7 +15299,43 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L346",
+      "source_location": "L354",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client_canpunch",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_canact",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L360",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client_combatsignals",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_modeprofile",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L174",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client_combatsignals",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_showcues",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L175",
       "weight": 1
     },
     {
@@ -15069,7 +15347,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L206",
+      "source_location": "L214",
       "weight": 1
     },
     {
@@ -15081,7 +15359,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L219",
+      "source_location": "L227",
       "weight": 1
     },
     {
@@ -15093,7 +15371,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L141",
+      "source_location": "L147",
       "weight": 1
     },
     {
@@ -15105,7 +15383,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L142",
+      "source_location": "L148",
       "weight": 1
     },
     {
@@ -15117,7 +15395,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L144",
+      "source_location": "L150",
       "weight": 1
     },
     {
@@ -15129,7 +15407,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L84",
+      "source_location": "L90",
       "weight": 1
     },
     {
@@ -15141,7 +15419,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L247",
+      "source_location": "L255",
       "weight": 1
     },
     {
@@ -15153,7 +15431,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L253",
+      "source_location": "L261",
       "weight": 1
     },
     {
@@ -15165,7 +15443,19 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L254",
+      "source_location": "L262",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client_received",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_showcues",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L262",
       "weight": 1
     },
     {
@@ -15177,7 +15467,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L255",
+      "source_location": "L263",
       "weight": 1
     },
     {
@@ -15189,7 +15479,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L257",
+      "source_location": "L265",
       "weight": 1
     },
     {
@@ -15201,7 +15491,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L259",
+      "source_location": "L267",
       "weight": 1
     },
     {
@@ -15213,7 +15503,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L420",
+      "source_location": "L434",
       "weight": 1
     },
     {
@@ -15225,31 +15515,31 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L436",
+      "source_location": "L450",
       "weight": 1
     },
     {
       "source": "src_starterplayer_starterplayerscripts_boxer_client_requestheavy",
-      "target": "src_starterplayer_starterplayerscripts_boxer_client_canact",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_canpunch",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L357",
+      "source_location": "L370",
       "weight": 1
     },
     {
       "source": "src_starterplayer_starterplayerscripts_boxer_client_requestpunch",
-      "target": "src_starterplayer_starterplayerscripts_boxer_client_canact",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_canpunch",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L364",
+      "source_location": "L377",
       "weight": 1
     },
     {
@@ -15261,7 +15551,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L370",
+      "source_location": "L383",
       "weight": 1
     },
     {
@@ -15273,7 +15563,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L402",
+      "source_location": "L416",
       "weight": 1
     },
     {
@@ -15285,7 +15575,19 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L406",
+      "source_location": "L420",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client_showcues",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_modeprofile",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "context": "call",
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L30",
       "weight": 1
     },
     {
@@ -15297,55 +15599,7 @@
       "confidence_score": 1,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L382",
-      "weight": 1
-    },
-    {
-      "source": "src_replicatedstorage_boxeranimations",
-      "target": "script_parent_config_boxer",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "import",
-      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
-      "source_location": "3",
-      "weight": 1
-    },
-    {
-      "source": "src_replicatedstorage_boxeranimations",
-      "target": "script_parent_config_combat",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "import",
-      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
-      "source_location": "4",
-      "weight": 1
-    },
-    {
-      "source": "src_replicatedstorage_boxeranimations",
-      "target": "script_parent_boxerkeyframes",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "import",
-      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
-      "source_location": "5",
-      "weight": 1
-    },
-    {
-      "source": "src_replicatedstorage_boxeranimations",
-      "target": "script_parent_boxingmotion",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "import",
-      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
-      "source_location": "7",
+      "source_location": "L395",
       "weight": 1
     },
     {
@@ -15469,30 +15723,6 @@
       "weight": 1
     },
     {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_replicatedstorage_config_combat",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "import",
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "7",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "c_users_carlos_documents_box_box_game_src_replicatedstorage_boxercombat_lua",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "context": "import",
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "8",
-      "weight": 1
-    },
-    {
       "source": "src_starterplayer_starterplayerscripts_boxer_client",
       "target": "replicatedstorage_waitforchild",
       "relation": "imports",
@@ -15565,28 +15795,6 @@
       "weight": 1
     },
     {
-      "source": "src_replicatedstorage_boxeranimations",
-      "target": "src_replicatedstorage_boxeranimations_asset",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
-      "source_location": "L10",
-      "weight": 1
-    },
-    {
-      "source": "src_replicatedstorage_boxeranimations",
-      "target": "src_replicatedstorage_boxeranimations_animations_bind",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ReplicatedStorage/BoxerAnimations.lua",
-      "source_location": "L34",
-      "weight": 1
-    },
-    {
       "source": "src_serverscriptservice_services_combatservice",
       "target": "src_serverscriptservice_services_combatservice_combat_setopponent",
       "relation": "contains",
@@ -15594,7 +15802,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L106",
+      "source_location": "L108",
       "weight": 1
     },
     {
@@ -15605,7 +15813,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L111",
+      "source_location": "L113",
       "weight": 1
     },
     {
@@ -15616,7 +15824,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L128",
+      "source_location": "L130",
       "weight": 1
     },
     {
@@ -15627,7 +15835,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L142",
+      "source_location": "L144",
       "weight": 1
     },
     {
@@ -15638,7 +15846,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L155",
+      "source_location": "L157",
       "weight": 1
     },
     {
@@ -15649,7 +15857,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L163",
+      "source_location": "L165",
       "weight": 1
     },
     {
@@ -15660,7 +15868,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L168",
+      "source_location": "L170",
       "weight": 1
     },
     {
@@ -15671,7 +15879,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L174",
+      "source_location": "L176",
       "weight": 1
     },
     {
@@ -15693,7 +15901,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L180",
+      "source_location": "L182",
       "weight": 1
     },
     {
@@ -15704,7 +15912,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L185",
+      "source_location": "L187",
       "weight": 1
     },
     {
@@ -15715,7 +15923,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L243",
+      "source_location": "L246",
       "weight": 1
     },
     {
@@ -15726,7 +15934,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L274",
+      "source_location": "L277",
       "weight": 1
     },
     {
@@ -15748,7 +15956,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L295",
+      "source_location": "L298",
       "weight": 1
     },
     {
@@ -15759,7 +15967,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L300",
+      "source_location": "L303",
       "weight": 1
     },
     {
@@ -15770,7 +15978,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L311",
+      "source_location": "L314",
       "weight": 1
     },
     {
@@ -15781,7 +15989,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L318",
+      "source_location": "L321",
       "weight": 1
     },
     {
@@ -15792,7 +16000,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L324",
+      "source_location": "L327",
       "weight": 1
     },
     {
@@ -15808,13 +16016,24 @@
     },
     {
       "source": "src_serverscriptservice_services_combatservice",
+      "target": "src_serverscriptservice_services_combatservice_hitstun",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L340",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice",
       "target": "src_serverscriptservice_services_combatservice_combat_receivehit",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L341",
+      "source_location": "L371",
       "weight": 1
     },
     {
@@ -15836,7 +16055,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L411",
+      "source_location": "L443",
       "weight": 1
     },
     {
@@ -15847,40 +16066,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L415",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice",
-      "target": "src_serverscriptservice_services_combatservice_combat_resetfighter",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L420",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice",
-      "target": "src_serverscriptservice_services_combatservice_combat_isblocking",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L437",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_combatservice",
-      "target": "src_serverscriptservice_services_combatservice_combat_spendenergy",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L443",
+      "source_location": "L447",
       "weight": 1
     },
     {
@@ -15896,13 +16082,46 @@
     },
     {
       "source": "src_serverscriptservice_services_combatservice",
+      "target": "src_serverscriptservice_services_combatservice_combat_resetfighter",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L452",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice",
+      "target": "src_serverscriptservice_services_combatservice_combat_isblocking",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L470",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice",
+      "target": "src_serverscriptservice_services_combatservice_combat_spendenergy",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/ServerScriptService/Services/CombatService.lua",
+      "source_location": "L476",
+      "weight": 1
+    },
+    {
+      "source": "src_serverscriptservice_services_combatservice",
       "target": "src_serverscriptservice_services_combatservice_combat_setenergy",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L451",
+      "source_location": "L484",
       "weight": 1
     },
     {
@@ -15913,7 +16132,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L460",
+      "source_location": "L493",
       "weight": 1
     },
     {
@@ -15935,7 +16154,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L91",
+      "source_location": "L93",
       "weight": 1
     },
     {
@@ -16122,7 +16341,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L396",
+      "source_location": "L397",
       "weight": 1
     },
     {
@@ -16133,7 +16352,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L401",
+      "source_location": "L402",
       "weight": 1
     },
     {
@@ -16144,95 +16363,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/ServerScriptService/Services/FightService.lua",
-      "source_location": "L437",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_between",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L12",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_brain_new",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L16",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_brain_setactive",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L32",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_brain_destroy",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L39",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_brain_clamp",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L45",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_brain_block",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L50",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_brain_dodge",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L57",
-      "weight": 1
-    },
-    {
-      "source": "src_serverscriptservice_services_npcbrain",
-      "target": "src_serverscriptservice_services_npcbrain_brain_step",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "src/ServerScriptService/Services/NpcBrain.lua",
-      "source_location": "L71",
+      "source_location": "L438",
       "weight": 1
     },
     {
@@ -16243,7 +16374,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L100",
+      "source_location": "L106",
       "weight": 1
     },
     {
@@ -16254,7 +16385,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L128",
+      "source_location": "L134",
       "weight": 1
     },
     {
@@ -16265,7 +16396,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L150",
+      "source_location": "L156",
       "weight": 1
     },
     {
@@ -16276,7 +16407,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L165",
+      "source_location": "L171",
       "weight": 1
     },
     {
@@ -16287,7 +16418,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L233",
+      "source_location": "L241",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_modeprofile",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L26",
       "weight": 1
     },
     {
@@ -16298,12 +16440,12 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L273",
+      "source_location": "L281",
       "weight": 1
     },
     {
       "source": "src_starterplayer_starterplayerscripts_boxer_client",
-      "target": "src_starterplayer_starterplayerscripts_boxer_client_template",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_showcues",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -16320,7 +16462,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L309",
+      "source_location": "L317",
       "weight": 1
     },
     {
@@ -16331,7 +16473,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L334",
+      "source_location": "L342",
       "weight": 1
     },
     {
@@ -16342,7 +16484,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L340",
+      "source_location": "L348",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_template",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L35",
       "weight": 1
     },
     {
@@ -16353,7 +16506,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L343",
+      "source_location": "L351",
+      "weight": 1
+    },
+    {
+      "source": "src_starterplayer_starterplayerscripts_boxer_client",
+      "target": "src_starterplayer_starterplayerscripts_boxer_client_canpunch",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
+      "source_location": "L358",
       "weight": 1
     },
     {
@@ -16364,7 +16528,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L350",
+      "source_location": "L363",
       "weight": 1
     },
     {
@@ -16375,7 +16539,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L356",
+      "source_location": "L369",
       "weight": 1
     },
     {
@@ -16386,7 +16550,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L363",
+      "source_location": "L376",
       "weight": 1
     },
     {
@@ -16397,7 +16561,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L379",
+      "source_location": "L392",
       "weight": 1
     },
     {
@@ -16408,7 +16572,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L389",
+      "source_location": "L402",
       "weight": 1
     },
     {
@@ -16419,7 +16583,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L399",
+      "source_location": "L413",
       "weight": 1
     },
     {
@@ -16430,7 +16594,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L411",
+      "source_location": "L425",
       "weight": 1
     },
     {
@@ -16441,7 +16605,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L419",
+      "source_location": "L433",
       "weight": 1
     },
     {
@@ -16452,7 +16616,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L493",
+      "source_location": "L507",
       "weight": 1
     },
     {
@@ -16463,7 +16627,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L50",
+      "source_location": "L56",
       "weight": 1
     },
     {
@@ -16474,7 +16638,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L562",
+      "source_location": "L576",
       "weight": 1
     },
     {
@@ -16485,7 +16649,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L65",
+      "source_location": "L71",
       "weight": 1
     },
     {
@@ -16496,7 +16660,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L81",
+      "source_location": "L87",
       "weight": 1
     },
     {
@@ -16507,7 +16671,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L88",
+      "source_location": "L94",
       "weight": 1
     },
     {
@@ -16591,7 +16755,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "src/ServerScriptService/Services/CombatService.lua",
-      "source_location": "L482",
+      "source_location": "L516",
       "weight": 1
     },
     {
@@ -16711,7 +16875,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua",
-      "source_location": "L318",
+      "source_location": "L326",
       "weight": 1
     },
     {
@@ -16728,5 +16892,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "40751534c2640bb59e4fdb9fbf3ec7376d104fb6"
+  "built_at_commit": "5c6b1ecee1643791fc827873e7fccdf34759a4f6"
 }

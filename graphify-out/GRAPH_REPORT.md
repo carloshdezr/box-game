@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 593 nodes · 849 edges · 48 communities (22 shown, 26 thin omitted)
+- 597 nodes · 859 edges · 49 communities (23 shown, 26 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `40751534`
+- Built from commit: `5c6b1ece`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,6 +37,7 @@
 - Guía histórica — gym anterior (2026-11-26)
 - CLAUDE.md
 - Prueba manual — Fase 4: combate contra NPC
+- ZoneService.lua
 - Parte A — Personaje
 - Recursos subidos a la cuenta de Carlos (avatares generados)
 
@@ -59,15 +60,15 @@
   src/ServerScriptService/Services/FightService.lua → src/ServerScriptService/Services/NpcBrain.lua
 - `load()` --calls--> `Schema.New()`  [INFERRED]
   src/ServerScriptService/Services/PlayerDataService.lua → src/ServerScriptService/Services/PlayerDataSchema.lua
-- `Animations.Bind()` --calls--> `Motion.Key()`  [INFERRED]
-  src/ReplicatedStorage/BoxerAnimations.lua → src/ReplicatedStorage/BoxingMotion.lua
 - `makeNpc()` --calls--> `Rig.Create()`  [INFERRED]
   src/ServerScriptService/Services/FightService.lua → src/ReplicatedStorage/BoxerRig.lua
+- `Rig.Scale()` --calls--> `Physique.Resolve()`  [INFERRED]
+  src/ReplicatedStorage/BoxerRig.lua → src/ReplicatedStorage/Config/Physique.lua
 
 ## Import Cycles
 - None detected.
 
-## Communities (48 total, 26 thin omitted)
+## Communities (49 total, 26 thin omitted)
 
 ### Community 0 - "PlayerDataService.lua"
 Cohesion: 0.14
@@ -82,16 +83,16 @@ Cohesion: 0.08
 Nodes (15): build(), newPart(), onSpeedBag(), playAt(), stationKind(), watchHits(), menuOpen(), step() (+7 more)
 
 ### Community 3 - "BoxDrillsService.lua"
-Cohesion: 0.06
-Nodes (26): Bag.Start(), impact(), notify(), reward(), setupPhysics(), bonus(), Drills.Start(), notify() (+18 more)
+Cohesion: 0.08
+Nodes (22): Bag.Start(), impact(), notify(), reward(), setupPhysics(), bonus(), Drills.Start(), notify() (+14 more)
 
 ### Community 4 - "Estado actual del proyecto"
 Cohesion: 0.06
 Nodes (33): Al EMPEZAR cualquier sesión (en este orden), Al TERMINAR (obligatorio, aunque la sesión sea corta), Commits, Criterio de "terminado" por fase, Durante el trabajo, Estructura de carpetas, Lugar de pruebas en Studio (regla obligatoria), Regla de pruebas (+25 more)
 
 ### Community 5 - "CombatService.lua"
-Cohesion: 0.19
-Nodes (28): canBlock(), characterOf(), Combat.AddFighter(), Combat.Block(), Combat.Dodge(), Combat.Feint(), Combat.HasCounter(), Combat.IsTired() (+20 more)
+Cohesion: 0.18
+Nodes (29): canBlock(), characterOf(), Combat.AddFighter(), Combat.Block(), Combat.Dodge(), Combat.Feint(), Combat.HasCounter(), Combat.IsTired() (+21 more)
 
 ### Community 6 - "convertir_r15.py"
 Cohesion: 0.13
@@ -106,12 +107,12 @@ Cohesion: 0.20
 Nodes (20): Ranks.LevelCap(), Apparatus.Action(), Apparatus.Begin(), Apparatus.ChangeLevel(), Apparatus.Leave(), Apparatus.SetLevel(), Apparatus.Start(), finish() (+12 more)
 
 ### Community 12 - "Boxer.client.lua"
-Cohesion: 0.12
-Nodes (23): Boxer.Start(), Training.Start(), addShake(), burst(), canAct(), combatSignals(), getControls(), impact() (+15 more)
+Cohesion: 0.14
+Nodes (23): addShake(), burst(), canAct(), canPunch(), combatSignals(), getControls(), impact(), impactSound() (+15 more)
 
 ### Community 13 - "BoxerRig.lua"
-Cohesion: 0.10
-Nodes (15): asset(), build(), key(), playerColor(), Rig.AssemblePreview(), Rig.Belt(), Rig.Create(), Rig.Dress() (+7 more)
+Cohesion: 0.09
+Nodes (18): asset(), build(), key(), playerColor(), Rig.AssemblePreview(), Rig.Belt(), Rig.Create(), Rig.Dress() (+10 more)
 
 ### Community 16 - "Diseño del juego: box-game"
 Cohesion: 0.07
@@ -130,8 +131,8 @@ Cohesion: 0.06
 Nodes (34): 2026-11-26 · [claude] · Commits directos a main, 2026-11-26 · [claude] · Diseño del juego, 2026-11-26 · [claude] · Estructura del repo, 2026-11-26 · [claude] · Fase 1: HUD y pruebas desde MCP, 2026-11-26 · [claude] · Modo práctica y ForgeGUI, 2026-11-26 · [codex] · Datos y stats de Fase 1, 2026-11-26 · [codex] · Espera por candado de otra sesión, 2026-11-26 · [codex] · Fase 1 cerrada y gym de Fase 2 (+26 more)
 
 ### Community 20 - "FightService.lua"
-Cohesion: 0.18
-Nodes (19): bell(), cleanDamage(), cleanup(), Fight.Begin(), Fight.BuildRing(), Fight.Debug(), Fight.Start(), Fight.Stop() (+11 more)
+Cohesion: 0.14
+Nodes (20): bell(), cleanDamage(), cleanup(), Fight.Begin(), Fight.BuildRing(), Fight.Debug(), Fight.Start(), Fight.Stop() (+12 more)
 
 ### Community 22 - "Prueba manual — Fase 3: gym jugable (cerrada el 2026-11-28 por el dueño)"
 Cohesion: 0.07
@@ -148,6 +149,10 @@ Nodes (3): Comandos que puede ejecutar la IA por MCP, contexto Server, Prueba ma
 ### Community 34 - "Prueba manual — Fase 4: combate contra NPC"
 Cohesion: 0.22
 Nodes (8): Comandos de prueba para la IA (contexto Server), Controles nuevos al estilo UBG (2026-11-30, unos 6 minutos), Prueba manual — Fase 4: combate contra NPC, Recorrido (unos 6 minutos), Resultado rápido de la IA (2026-11-29), Resultado rápido de la IA — controles nuevos (2026-11-30), Valores fáciles de ajustar, Valores fáciles de ajustar (controles nuevos)
+
+### Community 46 - "ZoneService.lua"
+Cohesion: 0.38
+Nodes (3): update(), Zone.Find(), Zone.InsideBy()
 
 ### Community 53 - "Parte A — Personaje"
 Cohesion: 0.22
@@ -170,7 +175,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Apparatus.client.lua` be split into smaller, more focused modules?**
   _Cohesion score 0.08403361344537816 - nodes in this community are weakly interconnected._
 - **Should `BoxDrillsService.lua` be split into smaller, more focused modules?**
-  _Cohesion score 0.06259426847662142 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08170731707317073 - nodes in this community are weakly interconnected._
 - **Should `Estado actual del proyecto` be split into smaller, more focused modules?**
   _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
 - **Should `convertir_r15.py` be split into smaller, more focused modules?**

@@ -114,6 +114,9 @@ En la zona de box, los avisos de la pera y del ring usan la tecla **E**: la F qu
 ### Lectura del combate (2026-12-08)
 NPC: aviso amarillo de .40 s antes de ligeros; rojo de .75 s antes de pesado, con sonido y preparación alargada. Guardia arriba/abajo siempre visible. Ráfagas de1–3 golpes y pausas de1.2–1.8s contadas desde fin del ataque; sin fintas automáticas mientras se ajusta esta lectura.
 Perfecto en últimos .12s: destello, sonido distinto, ralentización visual .15s, contragolpe .8s y rival abierto1s. Fallar abre .65s; ruptura1.5s; sin aire2.5s. Aperturas simétricas con guardia baja y señal naranja, daño×1.3; contragolpe×1.6 sin apilar. El NPC aprovecha aperturas del jugador. Reglas y tiempos en Config/Combat.lua; [detalle y prueba](PRUEBA_LECTURA_COMBATE.md). No cambia tiempo del servidor.
+### Ayudas por modo y aturdimiento (2026-12-08)
+Config/Combat.Modes limita avisos, brillo, carteles y apertura visual a práctica NPC. PvP los oculta y conserva animación/reglas; el perfecto lleva destello tenue .15s y no cámara lenta. NPC conserva destello .30s y ralentización .15s. CombatMode lo publica el servidor; modo desconocido usa perfil sin ayudas.
+HitStun: limpio ligero .3s, Pesado .5s, contragolpe .6s sin atacar, pero sin bloquear F/esquive por este motivo. Golpe bloqueado: sin espera añadida, responder al soltar F. El tercer limpio seguido libera y da .8s sin aturdimiento (sí recibe daño); bloquear o pasar más de1.5s sin otro limpio reinicia cadena. Jugador/NPC comparten reglas; sin aire, ruptura y apertura conservan sus restricciones independientes.
 ### Golpes
 - **Jab** (izquierda): rápido, poco daño, gasta poca energía.
 - **Recto** (derecha): un poco más de daño, gira la cadera.

@@ -224,7 +224,7 @@ local function cleanup()
 	local player = current.player
 	local character = player.Character
 	if character and character == current.character and character.Parent then
-		for _, name in ipairs({ "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra" }) do
+		for _, name in ipairs({ "CombatMode", "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra" }) do
 			character:SetAttribute(name, nil)
 		end
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -333,6 +333,7 @@ function Fight.Begin(player)
  combat.SetOpponent(npc,player)
 	for _, fighter in ipairs({ player, npc }) do
 		local c = combat.CharacterOf(fighter)
+		c:SetAttribute("CombatMode", "NPC")
 		c:SetAttribute("EnPelea", true)
 		c:SetAttribute("Vida", Config.MaxHealth)
 		c:SetAttribute("VidaMax", Config.MaxHealth)

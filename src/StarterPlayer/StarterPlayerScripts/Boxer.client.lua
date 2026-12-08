@@ -23,6 +23,12 @@ local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Punch = Remotes:WaitForChild("BoxerPunch")
 local Action = Remotes:WaitForChild("BoxerAction")
 local controllers = {}
+local function modeProfile(character)
+ return Combat.Modes[character:GetAttribute("CombatMode")] or Combat.Modes.PvP
+end
+local function showCues(character)
+ return character:GetAttribute("EnPelea") and modeProfile(character).ShowReadabilityCues
+end
 
 ---------------------------------------------------------------- sonidos
 local sounds = {}
@@ -165,6 +171,8 @@ end
 local function combatSignals(controller, now)
  local c=controller.character
  local timing=Combat.Readability
+ local profile=modeProfile(c)
+ local cues=showCues(c)
  local inFight=c:GetAttribute("EnPelea") and not c:GetAttribute("PeleaPausa")
  local opened=inFight and now<(c:GetAttribute("AbiertoHasta") or 0)
  local warning=inFight and now<(c:GetAttribute("AvisoHasta") or 0)
@@ -187,21 +195,21 @@ local function combatSignals(controller, now)
   controller.warningGlow=glove
  end
  local label=controller.readLabel
- label.Visible=inFight and (c:GetAttribute("NPC") or opened) or false
+ label.Visible=cues and inFight and (c:GetAttribute("NPC") or opened) or false
  label.Text=opened and "DESCUBIERTO · ¡ATACA!" or warning and (heavy and "PESADO · ¡ESQUIVA!" or "GOLPE EN CAMINO")
   or c:GetAttribute("Bloqueando") and "GUARDIA ARRIBA" or "GUARDIA ABAJO"
  label.TextColor3=opened and timing.OpenColor or warning and (heavy and timing.HeavyColor or timing.LightColor)
   or c:GetAttribute("Bloqueando") and timing.GuardColor or Theme.Text
- controller.openGlow.Enabled=opened or false
+ controller.openGlow.Enabled=cues and opened or false
  controller.openGlow.FillColor=timing.OpenColor; controller.openGlow.OutlineColor=timing.OpenColor
  local glove=c:FindFirstChild("BoxingGloves")
  local side=(c:GetAttribute("Golpe")=="Jab" or c:GetAttribute("Golpe")=="Gancho") and "Left" or "Right"
  controller.warningGlow.Adornee=glove and glove:FindFirstChild(side.."Glove") or c:FindFirstChild(side.."Hand")
- controller.warningGlow.Enabled=warning or false
+ controller.warningGlow.Enabled=cues and warning or false
  controller.warningGlow.FillColor=heavy and timing.HeavyColor or timing.LightColor
  controller.warningGlow.OutlineColor=controller.warningGlow.FillColor
  local start=c:GetAttribute("GolpeInicio")
- if warning and start~=controller.lastWarning then
+ if cues and warning and start~=controller.lastWarning then
   controller.lastWarning=start
   playAt(heavy and "ImpactoBloqueado" or "Whoosh",c.HumanoidRootPart.Position,
    heavy and timing.HeavyWarningPitch or timing.WarningPitch)
@@ -216,15 +224,15 @@ local function combatSignals(controller, now)
  if perfect and perfect~=controller.lastPerfect then
   controller.lastPerfect=perfect
   if now-perfect<timing.PerfectFlashSeconds then
-   popup(c,"¡ESQUIVE PERFECTO!",timing.PerfectColor,timing.PerfectOpenSeconds)
+   if cues then popup(c,"¡ESQUIVE PERFECTO!",timing.PerfectColor,timing.PerfectOpenSeconds) end
    local flash=Instance.new("Highlight")
    flash.Name="DestelloPerfecto"; flash.Adornee=c; flash.FillColor=timing.PerfectColor
-   flash.OutlineColor=timing.PerfectColor; flash.FillTransparency=.1; flash.Parent=c
-   TweenService:Create(flash,TweenInfo.new(timing.PerfectFlashSeconds),{FillTransparency=1,OutlineTransparency=1}):Play()
-   Debris:AddItem(flash,timing.PerfectFlashSeconds)
+   flash.OutlineColor=timing.PerfectColor; flash.FillTransparency=profile.PerfectFillTransparency; flash.OutlineTransparency=profile.PerfectOutlineTransparency; flash.Parent=c
+   TweenService:Create(flash,TweenInfo.new(profile.PerfectFlashSeconds),{FillTransparency=1,OutlineTransparency=1}):Play()
+   Debris:AddItem(flash,profile.PerfectFlashSeconds)
    playAt("ImpactoContra",c.HumanoidRootPart.Position,timing.PerfectPitch)
-   if player:GetAttribute("EnPelea") then
-    for _,other in pairs(controllers) do if other.character:GetAttribute("EnPelea") then other.anim.slow(now) end end
+   if profile.ShowSlowMotion and player:GetAttribute("EnPelea") then
+    for _,other in pairs(controllers) do if other.character:GetAttribute("EnPelea") and modeProfile(other.character).ShowSlowMotion then other.anim.slow(now) end end
    end
   end
  end
@@ -251,7 +259,7 @@ local function received(controller, punch, kind)
 		playAt("Heavy", point, 0.6)
 		playAt("Hit", point, 0.75)
 		burst(point, outward, { Particles = 26, Flash = 3.4 }, Combat.Feel.BreakColor)
-		popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5)
+		if showCues(character) or controller.isLocal then popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5) end
 		if controller.isLocal then addShake(Combat.Feel.BreakShake, Impact.Shake.Seconds * 2) end
 	else
 		impactSound(class, point)
@@ -347,6 +355,11 @@ local function canAct()
 		and not player:GetAttribute("Aparato")
 end
 
+local function canPunch()
+ local c=player.Character
+ return canAct() and c and workspace:GetServerTimeNow()>=(c:GetAttribute("GolpeAturdeHasta") or 0)
+end
+
 local function sendPunch()
 	pending.awaiting, pending.awaitingSince, pending.queued = true, workspace:GetServerTimeNow(), false
 	Punch:FireServer("Primary")
@@ -354,14 +367,14 @@ end
 -- Golpe pesado (clic derecho): solo si no hay otro golpe en curso ni en espera, y respetando su espera.
 local nextHeavy = 0
 local function requestHeavy()
-	if not canAct() or blockHeld or pending.awaiting then return end
+	if not canPunch() or blockHeld or pending.awaiting then return end
 	local now = workspace:GetServerTimeNow()
 	if now < pending.next - Combat.ServerToleranceSeconds or now < nextHeavy then return end
 	pending.awaiting, pending.awaitingSince, pending.queued = true, now, false
 	Punch:FireServer("Heavy")
 end
 local function requestPunch()
-	if not canAct() or blockHeld then return end
+	if not canPunch() or blockHeld then return end
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
 	local duration = character:GetAttribute("GolpeDuracion") or 0.4
@@ -393,6 +406,7 @@ local function inWindup()
 	if not punch or not start or not duration or not Boxer.ImpactFraction[punch] then return false end
 	if character:GetAttribute("FintaInicio") and character:GetAttribute("FintaInicio") >= start then return false end
 	local now = workspace:GetServerTimeNow()
+	if (character:GetAttribute("GolpeInterrumpidoInicio") or 0)>=start then return false end
 	local fraction = Combat.Feint.LatestFractionByPunch[punch] or Combat.Feint.LatestFraction
 	return now >= start - 0.05 and now <= start + duration * Boxer.ImpactFraction[punch] * fraction
 end
@@ -663,7 +677,7 @@ RunService.PreSimulation:Connect(function(dt)
 			if stunAt and stunAt ~= controller.lastStun then
 				controller.lastStun = stunAt
 				if now - stunAt < 0.6 then
-					popup(character, "¡SIN AIRE!", Combat.Feel.BreakColor, 1.6)
+					if showCues(character) or controller.isLocal then popup(character, "¡SIN AIRE!", Combat.Feel.BreakColor, 1.6) end
 					local root = character:FindFirstChild("HumanoidRootPart")
 					if root then playAt("Heavy", root.Position, 0.5) end
 					if controller.isLocal then
@@ -700,7 +714,7 @@ RunService.PreSimulation:Connect(function(dt)
 			end
 			-- Ventana de contragolpe abierta: los guantes brillan (para todos los que lo ven).
 			local window = character:GetAttribute("VentanaContra")
-			local glowing = window ~= nil and window > now
+			local glowing = showCues(character) and window ~= nil and window > now or false
 			if glowing ~= (controller.glowing or false) then
 				controller.glowing = glowing
 				local gloves = character:FindFirstChild("BoxingGloves")
@@ -720,9 +734,25 @@ RunService.PreSimulation:Connect(function(dt)
 			local counterAt = character:GetAttribute("Contraataque")
 			if counterAt and counterAt ~= controller.lastCounter then
 				controller.lastCounter = counterAt
-				if now - counterAt < 0.6 then popup(character, "¡CONTRAGOLPE!", Combat.Counter.GloveGlowColor, 0.9) end
+				if showCues(character) and now - counterAt < 0.6 then popup(character, "¡CONTRAGOLPE!", Combat.Counter.GloveGlowColor, 0.9) end
 			end
-			combatSignals(controller, now)
+			local interrupted=character:GetAttribute("GolpeInterrumpidoInicio")
+   if interrupted and interrupted~=controller.lastInterrupted then
+    controller.lastInterrupted=interrupted
+    if interrupted >= start then
+     controller.anim.cancelPunch()
+     controller.impactAt=nil
+     if controller.isLocal then
+      pending.awaiting,pending.queued=false,false
+      pending.next=character:GetAttribute("GolpeAturdeHasta") or now
+     end
+    end
+   end
+   -- Un bloqueo o el tercer golpe puede levantar antes la espera del ataque cancelado.
+   if controller.isLocal and interrupted and interrupted>=start then
+    pending.next=character:GetAttribute("GolpeAturdeHasta") or now
+   end
+   combatSignals(controller, now)
 			-- Esquive de otros jugadores (el propio ya se reprodujo al pulsar).
 			local dodge = character:GetAttribute("EsquiveInicio")
 			if dodge and dodge ~= controller.lastDodge then
@@ -737,7 +767,7 @@ RunService.PreSimulation:Connect(function(dt)
 	-- Clic guardado durante el golpe anterior: sale en cuanto se pueda.
 	if pending.awaiting and now - pending.awaitingSince > 0.6 then pending.awaiting = false end
 	if pending.queued and not pending.awaiting and now >= pending.next - Combat.ServerToleranceSeconds then
-		if canAct() and not blockHeld then sendPunch() else pending.queued = false end
+		if canPunch() and not blockHeld then sendPunch() else pending.queued = false end
 	end
 	syncBlock()
 	-- Barra de energía

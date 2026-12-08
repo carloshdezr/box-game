@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-08 15:55 · [codex] · Fase 4
+- Qué hice: perfiles NPC/PvP de ayudas, destello PvP tenue .15s sin cámara lenta; CombatMode servidor. Aturdimiento de ataque limpio .3/.5/.6s, interrupción autoritativa y cliente sincronizado; bloqueo sin espera añadida. Tras3 limpios libera .8s sin aturdimiento, recibe daño; gap1.5s/bloqueo reinicia cadena. Elegida inmunidad sobre empujón para funcionar contra cuerdas. Datos sin cambios.
+- Archivos tocados: Config/Combat, CombatService, FightService, Boxer.client; docs/{DISENO_JUEGO,DECISIONES,ESTADO,BITACORA,PRUEBA_LECTURA_COMBATE}; grafo actualizado (597 nodos/859 aristas).
+- Cómo probarlo: PRUEBA_LECTURA_COMBATE sección nueva. Dos Play <2min en111090309292395, fuentes exactas MCP y Main/StatsHUD comprobados. Ligero .283s restante/Punchfalse/Blocktrue/Dodgetrue; pesado .483/Punchfalse y recupera; bloqueado espera0 y Punchtrue al soltar. Tercer golpe .768s de inmunidad; cuarto no aturde y Punchtrue; respuesta aturde NPC/Punchfalse. Contra real del NPC .583s restante. NPC GUARDIA ARRIBA visible; perfilPvP temporal oculta ayudas, conserva apertura/destello .85 sin lento. Salida limpia modo y esperas.
+- Qué quedó mal o pendiente: aceptación manual y móvil; pruebas de precisión con StudioDebug, perfilPvP simulado, no partidaPvP. Restricciones de ruptura/sin aire/apertura siguen independientes de HitStun. Solo avisos previos de plugins/203785492. Snapshot44/36/10/5, Semi-pro, puntos0, apariencia2/3/1/2 intacto; Studio detenido sin guardar/publicar.
+- Siguiente paso recomendado: Carlos prueba devolver al soltar F y salir de cadenas; ajustar HitStun si la sensación lo pide. No cerrar Fase4 hasta su prueba manual.
+
+
 ## 2026-12-08 15:42 · [codex] · Fase 4
 - Qué hice: inventarié lo existente y añadí avisos NPC amarillo/rojo .4/.75s, perfecto final .12s con efecto visual .15s, apertura simétrica por fallo/ruptura/sin aire, daño×1.3 y contragolpe×1.6 sin apilar; estado de guardia visible y ráfagas1–3 con pausas1.2–1.8s desde fin del golpe. Sin fintas automáticas del NPC, finta del jugador intacta.
 - Archivos tocados: Config/Combat, CombatService, FightService, NpcBrain, BoxerAnimations, Boxer.client; docs/DISENO_JUEGO, DECISIONES, ESTADO, BITACORA y PRUEBA_LECTURA_COMBATE; graphify-out regenerado (593 nodos/849 aristas).

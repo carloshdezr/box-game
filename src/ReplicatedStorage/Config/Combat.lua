@@ -11,6 +11,13 @@ local heavy = {
 	ResetsCombo = true, -- el siguiente clic izquierdo empieza en jab
 }
 return {
+ -- CombatMode lo publica el servidor. Modo desconocido usa PvP: sin ayudas.
+ Modes = {
+  NPC = { ShowReadabilityCues=true, ShowSlowMotion=true, PerfectFlashSeconds=.3, PerfectFillTransparency=.1, PerfectOutlineTransparency=0 },
+  PvP = { ShowReadabilityCues=false, ShowSlowMotion=false, PerfectFlashSeconds=.15, PerfectFillTransparency=.85, PerfectOutlineTransparency=.55 },
+ },
+ HitStun = { LightSeconds=.3, HeavySeconds=.5, CounterSeconds=.6,
+  ChainHits=3, ChainGapSeconds=1.5, ImmunitySeconds=.8 },
  Readability = {
   LightWarningSeconds=.4, HeavyWarningSeconds=.75, PerfectWindowSeconds=.12,
   MissOpenSeconds=.65, PerfectOpenSeconds=1, BrokenOpenSeconds=1.5, ExhaustedOpenSeconds=2.5,

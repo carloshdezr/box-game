@@ -3,7 +3,13 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 15:42
+## Revisión más reciente · 2026-12-08 15:55
+- Ayudas por modo en Combat.Modes: NPC activadas; PvP ocultas, destello tenue y sin cámara lenta. Atributo CombatMode desde servidor; perfil preparado, no PvP implementado.
+- Aturdimiento de ataques .3/.5/.6s en HitStun; F/esquive disponibles bajo sus reglas normales. Bloqueado sin espera añadida. Tercer limpio libera e inicia .8s sin nuevo aturdimiento; gap1.5s o bloqueo reinicia cadena. Jugador y NPC comparten regla.
+- Dos revisiones Play <2min: limpio impide Punch y permite Block/Dodge; bloqueado permite respuesta; tercero/cuarto no encadenan bloqueo; NPC también restringido; contra .6s. Perfil PvP simulado oculta ayudas y conserva destello tenue sin ralentización. Datos preservados, Studio detenido, sin errores nuevos.
+- Pendiente: Carlos valida sensación con controles reales y móvil; PvP real corresponde a Fase6. Guía PRUEBA_LECTURA_COMBATE.md. Fase4 abierta.
+
+## Revisión previa · 2026-12-08 15:42
 - Implementada lectura de combate: avisos NPC .4/.75s, perfecto .12s, aperturas por fallo/ruptura/sin aire, señales de guardia y ráfagas con pausas. Todo en Config/Combat.Readability; daño autoritativo, sin cambios de datos.
 - Play: temprano/perfecto/tarde diferenciados; daño×1.3 por apertura y×1.6 por contragolpe; apertura del jugador castigable; guante rojo, destello, ralentización visual y estado de guardia comprobados en cliente. IA activa con pausas. Tres revisiones <2min, sin errores nuevos del juego.
 - Pendiente: Carlos prueba sensación con ratón/teclado y móvil. [Guía y mediciones](PRUEBA_LECTURA_COMBATE.md). Studio detenido; fase abierta.
@@ -45,7 +51,7 @@ Después de publicar (fuera de la v1): torneos, más rangos, cosméticos, moneda
 - [ ] Desactivar API Services, comprobar «Tu progreso no se está guardando», rechazo de premios y ausencia de sobrescritura; reactivar y recuperar progreso. Trasladada desde Fase 1 por instrucción del dueño el 2026-11-26.
 
 ## Último en trabajar
-[codex] · 2026-12-08. Avisos y aperturas de combate implementados; pendiente aceptación manual de la pelea y el club.
+[codex] · 2026-12-08. Ayudas por modo y aturdimiento con salida de cadenas implementados; falta aceptación manual.
 
 ## Mapa actual: club de boxeo
 100 × 120 studs. Ring al noroeste; costales ×3 al noreste; peras ×3 al este; sacos dobles ×2 al oeste; cuerdas para saltar ×3 y de esquive ×2 al sur. Entrada y descanso ocupan la franja final de 20 studs, con un arco hacia boxeo. 13 puestos, todos desde Novato. Config/Gym y Config/Training generan la distribución.

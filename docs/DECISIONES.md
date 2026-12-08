@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-08 · [codex] · Ayudas de práctica y salida del aturdimiento
+- El dueño limita las ayudas a NPC: perfiles Combat.Modes.NPC/PvP, atributo CombatMode publicado por servidor. Modo desconocido sin ayudas. PvP conserva mecánica/animación; destello .15s tenue, sin cámara lenta ni carteles del rival. NPC mantiene ayudas y destello .30s.
+- Aturdimiento solo de ataques tras golpe limpio: ligero .3s, pesado .5s, contra .6s. Interrumpe el golpe pendiente; F/esquive conservan reglas independientes. Bloquear no añade aturdimiento y limpia la cadena; responder al soltar F, sin eliminar cooldowns normales.
+- Elegida inmunidad al aturdimiento .8s desde el tercer golpe limpio (no inmunidad al daño), en vez de empujón que fallaría contra cuerdas. Gap1.5s o bloqueo reinicia cadena. Misma función jugador/NPC; se limpia al reiniciar/reaparecer.
+- No adelantar PvP: solo perfil preparado y probado con atributos temporales contra NPC. Guía/evidencia PRUEBA_LECTURA_COMBATE.md; Fase4 sigue pendiente de aceptación manual.
+
+
 ## 2026-12-08 · [codex] · Avisos, perfecto y rival descubierto
 - Pedido del dueño: hacer legibles los tiempos del NPC. Avisos .4/.75s; perfecto últimos .12s; aperturas simétricas por fallo/ruptura/agotamiento. Los valores y colores nuevos viven en Combat.Readability.
 - El servidor valida la amenaza antes de mover el esquive y liga el perfecto al token del ataque; al impacto confirma premio. Esto evita perder el perfecto al salir del alcance y evita premiar ataques cancelados.
