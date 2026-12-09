@@ -3,10 +3,11 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 · [claude] · Revisión visual autónoma
-- Etapa 1 (guantes 80 %, mano oculta, sin rozar la cara), etapa 2 (mapa decorado: ring completo, gradas con público, pósters, recepción y descanso) y etapa 3 (iluminación cálida con foco del ring) terminadas y subidas.
-- En curso: etapa 4 interfaz, 5 creador y menús, 6 efectos, 7 revisión final. Resumen final en REVISION_VISUAL.html.
-- Jugabilidad, valores y datos sin cambios (44/36/10/5, Semi-pro, apariencia 2/3/1/2).
+## Revisión más reciente · 2026-12-08 · [claude] · Revisión visual autónoma (terminada)
+- Las 7 etapas están hechas y subidas: guantes 80 % sin mano visible ni roce con la cara; gimnasio decorado (ring completo, gradas con público, pósters, recepción y descanso); iluminación cálida con foco en el ring; interfaz con estilo común (UIKit) en PC y celular; creador nuevo con transiciones; efectos revisados; recorrido completo (cada estación, ganar y perder contra el NPC) con consola limpia.
+- Informe con capturas antes/después y resumen: [REVISION_VISUAL.html](REVISION_VISUAL.html). Decisiones tomadas solo en DECISIONES.md; recursos en RECURSOS_USADOS.md (ninguno nuevo).
+- Pendiente: aviso del recurso externo 203785492, estilo propio para los ProximityPrompt, prueba en teléfono real y con mando. Fase 4 sigue abierta hasta la prueba manual de Carlos.
+- Jugabilidad, valores y datos sin cambios (44/36/10/5, Semi-pro, apariencia 2/3/1/2). Studio detenido, sin guardar ni publicar.
 
 ## Revisión previa · 2026-12-08 16:12
 - Guantes80% aplicados (Character.GloveScale1.0), comparación100/80/65% en [galería](COMPARACION_GUANTES.html):16 capturas/48 vistas, Flaco/Bestia, frente/lado, guardia/bloqueo/jab/gancho. Poses estáticas desde KeyframeSequence.

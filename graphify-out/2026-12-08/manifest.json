@@ -3,8 +3,7 @@
     "mtime": 1795738602.5386646,
     "seen": 1795740389.1420462,
     "ast_hash": "27c4e5eca43275603b3857ad87230e25",
-    "semantic_hash": "27c4e5eca43275603b3857ad87230e25",
-    "ast_empty": true
+    "semantic_hash": "27c4e5eca43275603b3857ad87230e25"
   },
   "src/ReplicatedStorage/Config/Game.lua": {
     "mtime": 1795736207.147266,
@@ -25,10 +24,10 @@
     "semantic_hash": "6b0033a3433889ff1d1938b4f9bea3d8"
   },
   "src/ReplicatedStorage/Config/Theme.lua": {
-    "mtime": 1795928140.4175541,
-    "seen": 1796714057.0867586,
-    "ast_hash": "53e634854c99d2485697344457fb7f20",
-    "semantic_hash": "53e634854c99d2485697344457fb7f20"
+    "mtime": 1796773723.130435,
+    "seen": 1796774181.4798338,
+    "ast_hash": "c9738fb57361931bdbd382a76f0a0f04",
+    "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Training.lua": {
     "mtime": 1796767331.7339518,
@@ -40,20 +39,19 @@
     "mtime": 1795739650.7210739,
     "seen": 1795740389.1430464,
     "ast_hash": "ed28329377050e70d170e50c47769932",
-    "semantic_hash": "ed28329377050e70d170e50c47769932",
-    "ast_empty": true
+    "semantic_hash": "ed28329377050e70d170e50c47769932"
   },
   "src/ServerScriptService/Main.server.lua": {
-    "mtime": 1796767456.4189546,
-    "seen": 1796767960.7096455,
-    "ast_hash": "fbc1535c0c6c760ae582ec681bc71aba",
-    "semantic_hash": "fbc1535c0c6c760ae582ec681bc71aba"
+    "mtime": 1796773604.179846,
+    "seen": 1796774181.479845,
+    "ast_hash": "bd2a005c3758ac2aa4fb63aa072b627f",
+    "semantic_hash": ""
   },
   "src/ServerScriptService/Services/GymService.lua": {
-    "mtime": 1796767393.2269514,
-    "seen": 1796767960.7096455,
-    "ast_hash": "ce622ab96542d0fa18b60face4eb7494",
-    "semantic_hash": "ce622ab96542d0fa18b60face4eb7494"
+    "mtime": 1796773718.7219074,
+    "seen": 1796774181.4798565,
+    "ast_hash": "ad65c9852f8d4b40b6df952afc1e52d2",
+    "semantic_hash": ""
   },
   "src/ServerScriptService/Services/PlayerDataSchema.lua": {
     "mtime": 1795857703.3100019,
@@ -110,16 +108,16 @@
     "semantic_hash": "4c5cb38fbd8995c8d3dc57d709555321"
   },
   "src/ReplicatedStorage/BoxerAnimations.lua": {
-    "mtime": 1796769460.9677982,
-    "seen": 1796769825.2716303,
-    "ast_hash": "16c4bd669508b0699b78ac1c121fa163",
-    "semantic_hash": "16c4bd669508b0699b78ac1c121fa163"
+    "mtime": 1796773075.6192293,
+    "seen": 1796774181.4797769,
+    "ast_hash": "c0e6ba243b0b0c24f19f8147a4c712bb",
+    "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerRig.lua": {
-    "mtime": 1796712754.6601434,
-    "seen": 1796714057.0655951,
-    "ast_hash": "27e52c688221f5f87a3312aeccfbf004",
-    "semantic_hash": "27e52c688221f5f87a3312aeccfbf004"
+    "mtime": 1796772869.904694,
+    "seen": 1796774181.4797847,
+    "ast_hash": "181cdc6ef788d748f699fae3c81b2a88",
+    "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Appearance.lua": {
     "mtime": 1796704707.4440746,
@@ -143,15 +141,13 @@
     "mtime": 1795857702.8011906,
     "seen": 1795858339.1902826,
     "ast_hash": "ed28329377050e70d170e50c47769932",
-    "semantic_hash": "ed28329377050e70d170e50c47769932",
-    "ast_empty": true
+    "semantic_hash": "ed28329377050e70d170e50c47769932"
   },
   "src/ReplicatedStorage/Remotes/ChooseAppearance.model.json": {
     "mtime": 1795857702.275852,
     "seen": 1795858339.1902826,
     "ast_hash": "ed28329377050e70d170e50c47769932",
-    "semantic_hash": "ed28329377050e70d170e50c47769932",
-    "ast_empty": true
+    "semantic_hash": "ed28329377050e70d170e50c47769932"
   },
   "src/ServerScriptService/Services/BoxerService.lua": {
     "mtime": 1796704707.4450765,
@@ -172,16 +168,16 @@
     "semantic_hash": "b38746f0980480319a7c4ea81bf60a93"
   },
   "src/ReplicatedStorage/BoxerKeyframes.lua": {
-    "mtime": 1796767456.423457,
-    "seen": 1796767960.7046409,
-    "ast_hash": "462611ac635a54129e856f230941f50f",
-    "semantic_hash": "462611ac635a54129e856f230941f50f"
+    "mtime": 1796773050.7512312,
+    "seen": 1796774181.479783,
+    "ast_hash": "d89fee2a499f86b67bbb568fde82335b",
+    "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/BoxerCatalog.lua": {
-    "mtime": 1796704707.3931947,
-    "seen": 1796714057.0776556,
-    "ast_hash": "295af3f981f29d64746890ca55fff4a5",
-    "semantic_hash": "295af3f981f29d64746890ca55fff4a5"
+    "mtime": 1796772774.1393626,
+    "seen": 1796774181.4798157,
+    "ast_hash": "872a7e31a1aa4b1ddf7bb36b83220f2d",
+    "semantic_hash": ""
   },
   "tools/prepare-animation-editor.lua": {
     "mtime": 1795861816.837618,
@@ -205,8 +201,7 @@
     "mtime": 1795903674.2841904,
     "seen": 1796714057.0877602,
     "ast_hash": "ed28329377050e70d170e50c47769932",
-    "semantic_hash": "ed28329377050e70d170e50c47769932",
-    "ast_empty": true
+    "semantic_hash": "ed28329377050e70d170e50c47769932"
   },
   "src/ServerScriptService/Services/BagService.lua": {
     "mtime": 1796767393.229008,
@@ -239,9 +234,9 @@
     "semantic_hash": ""
   },
   "docs/BITACORA.md": {
-    "mtime": 1796703247.9522321,
-    "seen": 1796705639.7075567,
-    "ast_hash": "936878cb3ad7cfe1b0b2e34bf4a74826",
+    "mtime": 1796774171.757969,
+    "seen": 1796774181.4799023,
+    "ast_hash": "c3b5e2ed68a741d3d84699df2d312e9d",
     "semantic_hash": ""
   },
   "docs/CUERPOS_FASE_2.md": {
@@ -251,21 +246,21 @@
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
-    "mtime": 1796703247.9683173,
-    "seen": 1796705639.7075603,
-    "ast_hash": "b0f03639729ddb3bcc319781a99c9ab2",
+    "mtime": 1796774171.7569687,
+    "seen": 1796774181.4799075,
+    "ast_hash": "ee4721bfe851f2973fe4d577e4f3c74f",
     "semantic_hash": ""
   },
   "docs/DISENO_JUEGO.md": {
-    "mtime": 1796064852.7865953,
-    "seen": 1796064859.3318102,
-    "ast_hash": "67d3823d3ee809a748b8231d6ded7345",
+    "mtime": 1796770529.7796257,
+    "seen": 1796774181.4799087,
+    "ast_hash": "5d6bbe08bb781d703bbf94861e9cb402",
     "semantic_hash": ""
   },
   "docs/ESTADO.md": {
-    "mtime": 1796703247.9601407,
-    "seen": 1796705639.7075639,
-    "ast_hash": "d383d2464863acb3d6a2e44f55c5dcaf",
+    "mtime": 1796774171.757969,
+    "seen": 1796774181.47991,
+    "ast_hash": "0de13e378b9dec4bbd7afbba411681a4",
     "semantic_hash": ""
   },
   "docs/ESTILO_BOXEADOR.md": {
@@ -299,9 +294,9 @@
     "semantic_hash": ""
   },
   "docs/SUBIR_ANIMACIONES.md": {
-    "mtime": 1796065569.9385617,
-    "seen": 1796065572.1804826,
-    "ast_hash": "3b21d8784d837f9b66154db60b13197b",
+    "mtime": 1796767083.156073,
+    "seen": 1796774181.4799263,
+    "ast_hash": "b45df7b87cf8ae8bd5389c26ef2422a4",
     "semantic_hash": ""
   },
   "docs/referencias/estilo-final/comparacion.html": {
@@ -383,10 +378,10 @@
     "semantic_hash": "ec08dad1f11c91f005b4938fac51724c"
   },
   "src/StarterPlayer/StarterPlayerScripts/FightCamera.client.lua": {
-    "mtime": 1796767456.4224544,
-    "seen": 1796767960.7106454,
-    "ast_hash": "7540f46731a6c5a9a65dc0b67e9b08bb",
-    "semantic_hash": "7540f46731a6c5a9a65dc0b67e9b08bb"
+    "mtime": 1796773148.8899658,
+    "seen": 1796774181.4798748,
+    "ast_hash": "2b9c554200863dd5e047538e1460b3f7",
+    "semantic_hash": ""
   },
   "docs/referencias/fase3-caminadora/corriendo.jpg": {
     "mtime": 1795909625.7138388,
@@ -440,14 +435,13 @@
     "mtime": 1795912557.2371101,
     "seen": 1796714057.0877602,
     "ast_hash": "ed28329377050e70d170e50c47769932",
-    "semantic_hash": "ed28329377050e70d170e50c47769932",
-    "ast_empty": true
+    "semantic_hash": "ed28329377050e70d170e50c47769932"
   },
   "src/ServerScriptService/Services/ApparatusService.lua": {
-    "mtime": 1796767393.2280004,
-    "seen": 1796767960.7096455,
-    "ast_hash": "05b2d9e99c621342fca765b25f64702c",
-    "semantic_hash": "05b2d9e99c621342fca765b25f64702c"
+    "mtime": 1796773730.3902621,
+    "seen": 1796774181.4798465,
+    "ast_hash": "ce004eb48aaf91bfe4d98aa73dfe93ff",
+    "semantic_hash": ""
   },
   "src/StarterPlayer/StarterPlayerScripts/Apparatus.client.lua": {
     "mtime": 1796767456.423457,
@@ -564,10 +558,10 @@
     "semantic_hash": "35f8fc9a3c92b013e08dccfe9d0de1c5"
   },
   "src/ServerScriptService/Services/FightService.lua": {
-    "mtime": 1796770305.3299258,
-    "seen": 1796770549.5952055,
-    "ast_hash": "414831a499aec86fe3a4acd9e2d2bc27",
-    "semantic_hash": "414831a499aec86fe3a4acd9e2d2bc27"
+    "mtime": 1796773570.0864851,
+    "seen": 1796774181.4798536,
+    "ast_hash": "77ca502dca3b4b9ceea2b9a2606a288a",
+    "semantic_hash": ""
   },
   "src/ServerScriptService/Services/NpcBrain.lua": {
     "mtime": 1796769588.8558547,
@@ -765,8 +759,7 @@
     "mtime": 1796705082.9094648,
     "seen": 1796714057.063573,
     "ast_hash": "f1beb7114f359fa3251486c2e1d621fc",
-    "semantic_hash": "f1beb7114f359fa3251486c2e1d621fc",
-    "ast_empty": true
+    "semantic_hash": "f1beb7114f359fa3251486c2e1d621fc"
   },
   "src/ReplicatedStorage/Config/Character.lua": {
     "mtime": 1796770994.6403625,
@@ -823,21 +816,387 @@
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxingMotion.lua": {
-    "mtime": 1796766827.600248,
-    "seen": 1796767960.7056458,
-    "ast_hash": "08ffc6756d65ede6ac1151400de02216",
-    "semantic_hash": "08ffc6756d65ede6ac1151400de02216"
+    "mtime": 1796773050.7512312,
+    "seen": 1796774181.4797864,
+    "ast_hash": "47e251cc11fb49b4c35b2e061456190c",
+    "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/BoxingMotion.lua": {
-    "mtime": 1796771037.2071998,
-    "seen": 1796771666.9603434,
-    "ast_hash": "fadfa18df822377b0267e25d973d0ca2",
-    "semantic_hash": "fadfa18df822377b0267e25d973d0ca2"
+    "mtime": 1796773050.7512312,
+    "seen": 1796774181.479817,
+    "ast_hash": "e6139849617061ec1f6790411b8c5053",
+    "semantic_hash": ""
   },
   "tools/compare_gloves.luau": {
     "mtime": 1796771637.7596953,
     "seen": 1796771666.9648483,
     "ast_hash": "329dda20526392d881a3de83a0fd26ca",
     "semantic_hash": "329dda20526392d881a3de83a0fd26ca"
+  },
+  "src/ReplicatedStorage/Config/Lighting.lua": {
+    "mtime": 1796773598.3146017,
+    "seen": 1796774181.4798286,
+    "ast_hash": "2c13a802c65480c45e41f641559019d0",
+    "semantic_hash": ""
+  },
+  "src/ServerScriptService/Services/GymDecor.lua": {
+    "mtime": 1796773994.879957,
+    "seen": 1796774181.4798548,
+    "ast_hash": "d3be7f8e4622e2893d166fe926947201",
+    "semantic_hash": ""
+  },
+  "src/ServerScriptService/Services/LightingService.lua": {
+    "mtime": 1796773598.3780253,
+    "seen": 1796774181.4798577,
+    "ast_hash": "b3aa2766d0e8766b6b6344ba1b051110",
+    "semantic_hash": ""
+  },
+  "tools/review_gloves.luau": {
+    "mtime": 1796773075.6192293,
+    "seen": 1796774181.4798918,
+    "ast_hash": "26c77711966a953f0970d36e628f7abd",
+    "semantic_hash": ""
+  },
+  "tools/studio_mcp.py": {
+    "mtime": 1796772513.2026086,
+    "seen": 1796774181.4798932,
+    "ast_hash": "2a68d01515997f7a61d62525acdf2623",
+    "semantic_hash": ""
+  },
+  "tools/sync_files.sh": {
+    "mtime": 1796773917.8249915,
+    "seen": 1796774181.4798946,
+    "ast_hash": "0b8e9165efde633f986d78e1d6d3ed7a",
+    "semantic_hash": ""
+  },
+  "docs/COMPARACION_GUANTES.html": {
+    "mtime": 1796771637.7586968,
+    "seen": 1796774181.4799035,
+    "ast_hash": "0d91e17c02224324fc58b522db697507",
+    "semantic_hash": ""
+  },
+  "docs/COMPARACION_GUANTES.md": {
+    "mtime": 1796771643.022576,
+    "seen": 1796774181.4799044,
+    "ast_hash": "9db15902d078ffa8e0f77088400f7fe8",
+    "semantic_hash": ""
+  },
+  "docs/PROPUESTA_SOLO_BOXEO.md": {
+    "mtime": 1796767943.9149127,
+    "seen": 1796774181.479914,
+    "ast_hash": "fbd85a59daef1d326ca469dd5eb9fb0c",
+    "semantic_hash": ""
+  },
+  "docs/PRUEBA_LECTURA_COMBATE.md": {
+    "mtime": 1796770529.776625,
+    "seen": 1796774181.4799218,
+    "ast_hash": "152c853bcd5603fa7a0e67af70e24340",
+    "semantic_hash": ""
+  },
+  "docs/PRUEBA_SOLO_BOXEO.md": {
+    "mtime": 1796768048.406696,
+    "seen": 1796774181.4799232,
+    "ast_hash": "e6f9ccbff759b616fe103b80d2acd2f2",
+    "semantic_hash": ""
+  },
+  "docs/REVISION_PERSONAJE_B.html": {
+    "mtime": 1796714039.979763,
+    "seen": 1796774181.4799242,
+    "ast_hash": "9c62f10d68a1962d7fcf7b76e867c8b6",
+    "semantic_hash": ""
+  },
+  "docs/REVISION_PERSONAJE_B.md": {
+    "mtime": 1796714113.9918191,
+    "seen": 1796774181.4799252,
+    "ast_hash": "651c75bee673f7a7ec95f679ae57ba96",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/bestia-caminar-atras.jpg": {
+    "mtime": 1796713837.0267138,
+    "seen": 1796774181.479929,
+    "ast_hash": "d2819e9d6c981a17b84fc16a067306f6",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/bestia-caminar-frente.jpg": {
+    "mtime": 1796713752.2016635,
+    "seen": 1796774181.4799302,
+    "ast_hash": "ff763b122c423d7414f83cf9c5c3cb9a",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/bestia-caminar-lado.jpg": {
+    "mtime": 1796713795.1044981,
+    "seen": 1796774181.479931,
+    "ast_hash": "77544cea4db35e802c0bc9160cb050eb",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/bestia-guardia-atras.jpg": {
+    "mtime": 1796713722.2701814,
+    "seen": 1796774181.4799323,
+    "ast_hash": "c30ac642b2461cc77fbe1001f32aff05",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/bestia-guardia-frente.jpg": {
+    "mtime": 1796713632.7733936,
+    "seen": 1796774181.4799335,
+    "ast_hash": "1c7e52a71bbdade643dccd8ad813c4e4",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/bestia-guardia-lado.jpg": {
+    "mtime": 1796713664.9588964,
+    "seen": 1796774181.4799342,
+    "ast_hash": "f547142c998958e8928625b782dfc8c4",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/flaco-caminar-atras.jpg": {
+    "mtime": 1796713601.1919665,
+    "seen": 1796774181.479935,
+    "ast_hash": "0981f2e12daa3b7171318a7f42525c78",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/flaco-caminar-frente.jpg": {
+    "mtime": 1796713534.9794297,
+    "seen": 1796774181.4799364,
+    "ast_hash": "e1945eb0bd0ab62c2ee3a84b1a57edbc",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/flaco-caminar-lado.jpg": {
+    "mtime": 1796713565.183195,
+    "seen": 1796774181.4799373,
+    "ast_hash": "d5a2edeb45319735cf744b6692e775fb",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/flaco-guardia-atras.jpg": {
+    "mtime": 1796713505.2442079,
+    "seen": 1796774181.479938,
+    "ast_hash": "b599a1d5fa1d41c718a03d2e751fa8aa",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/flaco-guardia-frente.jpg": {
+    "mtime": 1796713428.7122204,
+    "seen": 1796774181.479939,
+    "ast_hash": "cca32bd3840f7ade3f33cec1545ffdf4",
+    "semantic_hash": ""
+  },
+  "docs/capturas/personaje-b-revision/flaco-guardia-lado.jpg": {
+    "mtime": 1796713466.3805203,
+    "seen": 1796774181.4799402,
+    "ast_hash": "302d042a9cac12183745cdc2f978acf6",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-bloqueo-frente.jpg": {
+    "mtime": 1796771472.002925,
+    "seen": 1796774181.4799867,
+    "ast_hash": "d3f831103efc20dcb87c8657b4faad23",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-bloqueo-lado.jpg": {
+    "mtime": 1796771472.0054336,
+    "seen": 1796774181.4799876,
+    "ast_hash": "a25140f3b2603fcfbbdb9edf2bd05154",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-gancho-frente.jpg": {
+    "mtime": 1796771472.006435,
+    "seen": 1796774181.4799888,
+    "ast_hash": "f2db41e2aa192a27d83d399933657d9f",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-gancho-lado.jpg": {
+    "mtime": 1796771472.0074399,
+    "seen": 1796774181.4799898,
+    "ast_hash": "253277f42861b800f40df83146065e57",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-guardia-frente.jpg": {
+    "mtime": 1796771472.0084398,
+    "seen": 1796774181.4799907,
+    "ast_hash": "04eaebd116213751bc3e40215a0d56a5",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-guardia-lado.jpg": {
+    "mtime": 1796771472.0094395,
+    "seen": 1796774181.4799914,
+    "ast_hash": "24a697cb01975ae8f8c9305ef3fb4641",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-jab-frente.jpg": {
+    "mtime": 1796771472.0108166,
+    "seen": 1796774181.4799926,
+    "ast_hash": "578b2c937a13481a94558e3686dc963c",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/bestia-jab-lado.jpg": {
+    "mtime": 1796771472.0118499,
+    "seen": 1796774181.4799964,
+    "ast_hash": "8791df672aa87f9d6583273b2be86d5a",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-bloqueo-frente.jpg": {
+    "mtime": 1796771472.014143,
+    "seen": 1796774181.4799974,
+    "ast_hash": "e7c455004ae22893738651a70fd654b7",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-bloqueo-lado.jpg": {
+    "mtime": 1796771472.015148,
+    "seen": 1796774181.4799984,
+    "ast_hash": "d92214da2fd499c7c8de724d77de7cd7",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-gancho-frente.jpg": {
+    "mtime": 1796771472.0165133,
+    "seen": 1796774181.4799993,
+    "ast_hash": "d077ddf1fb3c1cff9e92e7ac7b075711",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-gancho-lado.jpg": {
+    "mtime": 1796771472.0165133,
+    "seen": 1796774181.4800003,
+    "ast_hash": "340873efe30e1471213bdaa34d7e969b",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-guardia-frente.jpg": {
+    "mtime": 1796771472.0179348,
+    "seen": 1796774181.4800012,
+    "ast_hash": "7a0bb08238d776a1ea9f97a2fc6e94cf",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-guardia-lado.jpg": {
+    "mtime": 1796771472.01994,
+    "seen": 1796774181.4800024,
+    "ast_hash": "1ab27e3756e1d4575520942fe148ebc2",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-jab-frente.jpg": {
+    "mtime": 1796771472.0210881,
+    "seen": 1796774181.4800034,
+    "ast_hash": "c6e8aa86969732e55f21a864ba4ed62c",
+    "semantic_hash": ""
+  },
+  "docs/referencias/guantes-2026-12-08/flaco-jab-lado.jpg": {
+    "mtime": 1796771472.0220928,
+    "seen": 1796774181.480004,
+    "ast_hash": "64f6c0093fba7ddbaf1dcfbc02731bce",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_aereo.jpg": {
+    "mtime": 1796773100.58016,
+    "seen": 1796774181.4800158,
+    "ast_hash": "ff9c5f68534ed88ac3e6ddd74414a762",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_cel_gym.jpg": {
+    "mtime": 1796773100.5970707,
+    "seen": 1796774181.480017,
+    "ast_hash": "61b4870b59ba8b12e510cfd0c80fb028",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_cel_pelea.jpg": {
+    "mtime": 1796773100.6095326,
+    "seen": 1796774181.480018,
+    "ast_hash": "f77946c7339e9462290d541d8a1bb6fd",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_creador.jpg": {
+    "mtime": 1796773100.6210432,
+    "seen": 1796774181.4800189,
+    "ast_hash": "ff4c41a1e1fb4e63df65ef4339edddda",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_entrada.jpg": {
+    "mtime": 1796773100.6305616,
+    "seen": 1796774181.48002,
+    "ast_hash": "58d50873eed362b277eb962448f97012",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_estaciones.jpg": {
+    "mtime": 1796773100.6427915,
+    "seen": 1796774181.4800208,
+    "ast_hash": "e4602f15a3466ff6d925cfc1e18acd83",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_pelea.jpg": {
+    "mtime": 1796773100.6603777,
+    "seen": 1796774181.4800215,
+    "ast_hash": "3ee1bca027bc5c3e77ee962c211abb8e",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_pelea2.jpg": {
+    "mtime": 1796773100.673045,
+    "seen": 1796774181.4800224,
+    "ast_hash": "f5f1869c73d2c8e5d2ada4f392a03a68",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_recepcion.jpg": {
+    "mtime": 1796773100.6862886,
+    "seen": 1796774181.4800236,
+    "ast_hash": "fcfe393d9f693f540225a3c8030439a6",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/antes_ring.jpg": {
+    "mtime": 1796773100.693789,
+    "seen": 1796774181.4800246,
+    "ast_hash": "02072a374d98f9b9fae1d6f2102093e0",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_aereo.jpg": {
+    "mtime": 1796773973.6178937,
+    "seen": 1796774181.4800255,
+    "ast_hash": "5b546f36e6bad36165e58785eddc86f1",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_box.jpg": {
+    "mtime": 1796773973.6394572,
+    "seen": 1796774181.4800267,
+    "ast_hash": "05e0d8649b261f7ec9d3cddd6cacbd9a",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_cel_gym.jpg": {
+    "mtime": 1796774138.1039758,
+    "seen": 1796774181.4800277,
+    "ast_hash": "66677f5879b8204f7f807431e0225fb0",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_cel_ring.jpg": {
+    "mtime": 1796774138.124721,
+    "seen": 1796774181.4800284,
+    "ast_hash": "c4642f1ce96349369d35b21add796c95",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_entrada.jpg": {
+    "mtime": 1796773985.7994814,
+    "seen": 1796774181.4800293,
+    "ast_hash": "092203540664f15c6d580b9ae8a8a1d2",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_estaciones.jpg": {
+    "mtime": 1796773973.6747553,
+    "seen": 1796774181.4800305,
+    "ast_hash": "aa3fdd35e30c05b9cbe93013b8576f79",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_guantes_frente.jpg": {
+    "mtime": 1796773100.7198708,
+    "seen": 1796774181.4800315,
+    "ast_hash": "0166cb4dd3d9a868446b04dd5adc2924",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_guantes_lado.jpg": {
+    "mtime": 1796773100.7388494,
+    "seen": 1796774181.4800324,
+    "ast_hash": "f8156607aa0d6b2643be2628f7b51ccd",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_recepcion.jpg": {
+    "mtime": 1796773973.6913073,
+    "seen": 1796774181.4800334,
+    "ast_hash": "1e8b254397c36c86891c9f002d398464",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/despues_ring.jpg": {
+    "mtime": 1796773973.7101824,
+    "seen": 1796774181.4800344,
+    "ast_hash": "d4f7ebad61083993b63a1b84304d733f",
+    "semantic_hash": ""
   }
 }

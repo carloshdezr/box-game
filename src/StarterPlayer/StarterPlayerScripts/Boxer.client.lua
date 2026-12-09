@@ -733,13 +733,16 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.glowing = glowing
 				local gloves = character:FindFirstChild("BoxingGloves")
 				for _, glove in ipairs(gloves and gloves:GetChildren() or {}) do
-					if glove:IsA("BasePart") then
+					-- La muñequera blanca no brilla: así se sigue leyendo la forma del guante.
+					if glove:IsA("BasePart") and not glove.Name:find("Munequera") then
 						if glowing then
 							glove:SetAttribute("ColorOriginal", glove:GetAttribute("ColorOriginal") or glove.Color)
+							glove:SetAttribute("MaterialOriginal", glove:GetAttribute("MaterialOriginal") or glove.Material.Name)
 							glove.Color, glove.Material = Combat.Counter.GloveGlowColor, Enum.Material.Neon
 						else
 							glove.Color = glove:GetAttribute("ColorOriginal") or glove.Color
-							glove.Material = Enum.Material.SmoothPlastic
+							local material = glove:GetAttribute("MaterialOriginal")
+							glove.Material = material and Enum.Material[material] or Enum.Material.SmoothPlastic
 						end
 					end
 				end

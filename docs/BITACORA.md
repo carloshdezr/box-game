@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-08 · [claude] · Fase 7 (revisión visual) · Etapas 6 y 7: efectos y revisión final
+- Qué hice: revisé chispas, destellos, temblor y sonidos (ya consistentes; sonidos elegidos por Carlos, sin cambios). Corregí el brillo del contragolpe (los guantes vuelven a su material original y la muñequera no brilla) y los contornos de texto que quedaban como letrero fantasma al desvanecerse. Recorrido como jugador nuevo: creador (mostrado solo en el cliente), entrada, mapa, costal (3 golpes registrados), saco doble, pera, cuerda de saltar, cuerda de esquives, pelea con KO a favor y KO en contra. Informe final con capturas antes/después en PC y celular.
+- Archivos tocados: Boxer.client, UIKit, FightHUD; docs/REVISION_VISUAL.html y docs/RECURSOS_USADOS.md (nuevos), DECISIONES, ESTADO, BITACORA; capturas despues_* en docs/referencias/revision-visual.
+- Cómo probarlo: abrir docs/REVISION_VISUAL.html. En Studio, Play en 111090309292395: consola sin errores del juego (solo avisos del plugin y del recurso externo 203785492). Datos releídos al final: 44/36/10/5, Semi-pro, puntos 0, apariencia 2/3/1/2.
+- Qué quedó mal o pendiente: aviso 203785492 (no está en el repo ni en el lugar); ProximityPrompt con estilo de Roblox; falta probar en un teléfono real y con mando.
+- Siguiente paso recomendado: Carlos juega 5 minutos en PC y celular y anota lo que no le guste del look; luego retomar la prueba manual de la Fase 4.
+
 ## 2026-12-08 · [claude] · Fase 7 (revisión visual) · Etapas 4 y 5: interfaz y creador
 - Qué hice: módulo UIKit con el estilo común. Panel de stats nuevo (insignia de rango, letra y barra por stat, rebote al subir). Energía y guardia con brillo y cambio de color, ayuda de teclas en cápsula, aviso de zona y «+1 stat» con rebote y color del stat. HUD de pelea: paneles con estela de daño y sacudida al recibir golpe, reloj destacado, letreros grandes con rebote, resultado con animación y mensaje distinto al ganar o perder. Avisos sobre la cabeza («¡SIN AIRE!», «¡CONTRAGOLPE!», «¡ESQUIVE PERFECTO!», «DESCUBIERTO») con contorno y rebote. Avisos de entrenamiento como toast. Botones táctiles grandes y botones de pera/cuerda con el mismo estilo. Creador de personaje rehecho con transiciones.
 - Archivos tocados: ReplicatedStorage/UIKit (nuevo), Config/Theme, StatsHUD, Boxer.client, FightHUD, Training.client, Apparatus.client, Stations.client, Appearance.client, FightService (altura del letrero del ring).
