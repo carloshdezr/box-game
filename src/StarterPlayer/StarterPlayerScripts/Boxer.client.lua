@@ -646,9 +646,10 @@ RunService.PreSimulation:Connect(function(dt)
 				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
 				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
 				or (now < (character:GetAttribute("AbiertoHasta") or 0) and "Tambaleo")
-				or (fighting and moving and (character:GetAttribute("Bloqueando") and "CaminarBloqueo" or "CaminarPelea"))
+				-- La guardia (guantes en la cara) solo mientras se mantiene F; si no, pose relajada también en box y ring.
+				or (fighting and moving and character:GetAttribute("Bloqueando") and "CaminarBloqueo")
 				or (character:GetAttribute("Bloqueando") and "Bloqueo")
-				or (moving and "Correr" or (fighting and "Guardia" or "Parado"))
+				or (moving and "Correr" or "Parado")
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
 			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]
 			local modeSpeed = 1

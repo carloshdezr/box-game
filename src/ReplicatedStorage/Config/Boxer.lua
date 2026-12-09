@@ -45,6 +45,8 @@ return {
 	AnimationFadeSeconds = 0.08,
 	DizzyBlendSeconds = 0.3, -- mezcla al entrar y salir del mareo (de vuelta a la guardia)
 	PunchFadeSeconds = 0.07, -- mezcla de la guardia al golpe (la postura de Mixamo es más de perfil)
+	PunchFadeFromRestSeconds = 0.09, -- desde la pose relajada (brazos abajo) los guantes suben al golpe
+	PunchReturnSeconds = 0.14, -- al final del golpe se mezcla de vuelta a la pose base
 	GuardBlendSeconds = 0.4, -- mezcla entre Parado y Guardia al entrar/salir de la zona de box
 	AnimationIds = { CaminarPelea = 0, CaminarBloqueo = 0, Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Recto = 0, Pesado = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
 		BancaPose = 0, Banca = 0, BancaFallo = 0, MancuernasPose = 0, Mancuernas = 0, MancuernasFallo = 0,

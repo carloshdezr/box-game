@@ -117,7 +117,9 @@ function Animations.Bind(character)
    if activePunch then
     local position
     position,activeSpeed=mapped()
-    activePunch:Play(Config.PunchFadeSeconds or 0.04,1,activeSpeed)
+    -- Desde la pose relajada los guantes suben un poco más suave al iniciar el golpe.
+    local fromRest=(mode=="Parado" or mode=="Correr")
+    activePunch:Play(fromRest and (Config.PunchFadeFromRestSeconds or 0.08) or (Config.PunchFadeSeconds or 0.04),1,activeSpeed)
     activePunch.TimePosition=math.min(position,base*0.95)
    end
   end
@@ -126,6 +128,11 @@ function Animations.Bind(character)
    activeSpeed=speed
    activePunch:AdjustSpeed(speed)
    activePunch.TimePosition=math.min(position,base*.99)
+  end
+  -- Al final del golpe se mezcla de vuelta a la pose base (relajada o guardia) en vez de saltar.
+  if activePunch and activePunch.IsPlaying and not frozenUntil and base and duration and elapsed>=duration-(Config.PunchReturnSeconds or 0.14) then
+   activePunch:Stop(Config.PunchReturnSeconds or 0.14)
+   activePunch=nil
   end
   if frozenUntil and now>=frozenUntil then
    frozenUntil=nil
