@@ -176,7 +176,9 @@ local function buildRing(info, index)
 	end
 	for _, c in ipairs({ { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }) do
 		local cornerTop = Vector3.new(center.X + c[1] * trussHalf, trussY, center.Z + c[2] * trussHalf)
-		part(model, "CableLampara", Vector3.new(0.15, 8, 0.15), CFrame.new(cornerTop + Vector3.new(0, 4.4, 0)), palette.Dark).CanCollide = false
+		-- Cable hasta el techo (Config/Gym → WallHeight).
+		local cable = math.max(Building.Origin.Y + Building.WallHeight - cornerTop.Y, 1)
+		part(model, "CableLampara", Vector3.new(0.15, cable, 0.15), CFrame.new(cornerTop + Vector3.new(0, cable / 2, 0)), palette.Dark).CanCollide = false
 		local aim = CFrame.lookAt(cornerTop - Vector3.new(0, 0.9, 0), Vector3.new(center.X, top, center.Z))
 		local lamp = part(model, "Lampara", Vector3.new(1.4, 1.4, 1.8), aim, palette.Dark, Enum.Material.Metal)
 		lamp.CanCollide = false
@@ -231,11 +233,12 @@ local function buildRing(info, index)
 	model:SetAttribute("Numero", index)
 	model:SetAttribute("Fila", 0)
 	CollectionService:AddTag(model, "Ring")
-	-- Fila sur del pasillo: el ring se arma igual y se gira 180° sobre su centro (escalones, letrero y
-	-- salida quedan del lado del pasillo). Las posiciones guardadas se giran igual.
-	if info.Flip then
+	-- El ring se arma con los escalones al sur y luego se gira sobre su centro (Turn en grados; Flip = 180)
+	-- para que escalones, letrero y salida den al pasillo. Las posiciones guardadas se giran igual.
+	local degrees = info.Turn or (info.Flip and 180) or 0
+	if degrees ~= 0 then
 		local pivot = CFrame.new(center.X, center.Y, center.Z)
-		local turn = pivot * CFrame.Angles(0, math.pi, 0) * pivot:Inverse()
+		local turn = pivot * CFrame.Angles(0, math.rad(degrees), 0) * pivot:Inverse()
 		for _, p in ipairs(model:GetDescendants()) do
 			if p:IsA("BasePart") then p.CFrame = turn * p.CFrame end
 		end

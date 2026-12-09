@@ -93,9 +93,9 @@ function Gym.Build()
  end
  part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)
  sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,Theme.UI.Red,13,2.6,"Both","🥊")
- -- Colgado del techo sobre el pasillo de los rings.
- local hangZ=Building.CorridorZ
- sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"PASILLO DE RINGS · 16 RINGS",Theme.UI.Purple,26,3.2,"Both","🥊")
+ -- Colgado del techo sobre el pasillo, donde empieza el tramo de rings.
+ local hangZ=Building.RingHallZ-2
+ sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–16 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","🥊")
  -- Letrero «GYM» colgado sobre la franja de estaciones, de cara a quien entra por el arco.
  sign(shell,"ZonaGym",Vector3.new(0,18.4,30),"GYM · ENTRENA TUS STATS",Theme.UI.Green,24,3.2,"Both","💪")
  for _,x in ipairs({-9,9}) do

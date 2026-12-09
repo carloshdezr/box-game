@@ -1,5 +1,37 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Cuarta vuelta: mapa más grande con pasillo central
+- Qué hice:
+  - Config/Gym:
+    - 248 de ancho; de z 84 (entrada) a z −340 (fondo); techo de 30.
+    - Lobby de z 35 a 84.
+    - Pasillo central de 28 de ancho (Corridor) del arco al fondo.
+    - 16 rings en dos columnas (x ±56, cada 40 desde z −30), con giro Turn ±90.
+    - StatZones y estaciones (Config/Training → Layout) en una fila a cada lado del pasillo.
+  - FightService.buildRing: el giro ahora es cualquier ángulo (Turn; Flip sigue = 180); el cable de los focos llega al techo.
+  - ZoneService pone EnPasillo en el personaje y CombatService usa WalkSpeed.Corridor (24, cansado 16).
+  - GymDecor:
+    - lámparas en cuadrícula en lobby y gym, y en líneas a lo largo de los rings;
+    - ventanas cada 22, con luz solo en una de cada dos;
+    - pósters y banderines recolocados;
+    - gradas de 5 filas detrás de cada ring y gradas chicas vacías entre ring y ring;
+    - tres filas de bancas entre el pasillo y cada ring, en la mitad sin escalones;
+    - alfombra del pasillo con orillas doradas y número de los rings en el piso;
+    - plantas y alfombra del lobby recolocadas.
+  - GymService: letrero «RINGS 1–16 · SIGUE EL PASILLO» donde empiezan los rings.
+  - LeaderboardService: Top 10 en (60, 56). La tienda quedó en (−60, 56).
+- Archivos tocados: Config/Gym, Config/Training, Config/Combat, FightService, ZoneService, CombatService, GymService, GymDecor, LeaderboardService; docs.
+- Cómo probarlo: Play en 111090309292395. Camina del spawn por el arco y sigue la alfombra roja hasta el fondo. Los números del piso dicen qué ring está a cada lado.
+  - Comprobado: velocidad 16 en el lobby, 24 en el pasillo y 10 fuera de él dentro de la zona de box.
+  - Pelea en el Ring 1 (izquierda, z −30) y en el Ring 16 (derecha, z −310); la salida queda junto a los escalones del lado del pasillo (x ±37.2).
+  - Caminar hacia el ring sin pelear se frena en la orilla.
+  - Rendimiento: piezas 2806 → 3467 (se bajó el público de adorno de 213 a unos 90 y se quitó una pata por banca; sin eso eran 4258), luces 142 → 193, 60 fps en Studio y en el simulador de iPhone 17 Pro.
+  - Consola solo con el aviso 203785492.
+  - Datos: 44/36/10/5, Semi-pro, Victorias 1, sin monedas.
+- Qué quedó mal o pendiente:
+  - Studio se reconectó con otro id (mismo lugar 111090309292395); no afectó nada.
+  - Falta probar en un teléfono real y con varias personas.
+
 ## 2026-12-09 · [claude] · Tercera vuelta: golpe cargado rápido, remate anime, monedas, cajas y mapa nuevo
 - Qué hice (un commit por etapa):
   - Etapa 1: pesado cargado.

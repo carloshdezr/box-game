@@ -1,5 +1,22 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Cuarta vuelta: pasillo central y mapa más grande
+- Medidas:
+  - El ancho lo marca el gym: dos estaciones por stat a cada lado del pasillo más zonas de 45–60 dan 248 (antes 236).
+  - El largo lo marcan los rings: 8 por columna cada 40 (28 de ring + 12 libres). Eso son 424 studs de punta a punta.
+  - Se dejaron 40 entre rings y no 36: el pedido era «bastante espacio» y la velocidad del pasillo compensa la distancia.
+- Rings:
+  - Columnas en x ±56. Quedan 28 studs entre el pasillo y la orilla del ring para tres filas de bancas, y caben gradas de 5 filas antes de la pared.
+  - Los rings miran al pasillo con un giro de ±90° del mismo armado de siempre (Turn). Las esquinas, la salida y las paredes invisibles se giran con él; como el ring es cuadrado, la revisión de «dentro del ring» no cambia.
+  - Numerados por pares desde el gym (impares a la izquierda, pares a la derecha), para que los más cercanos tengan número bajo. El número va pintado en el piso del pasillo.
+  - Las bancas van en la mitad del lado del pasillo sin escalones, así los escalones y el punto de salida quedan libres.
+- Velocidad: en el pasillo se camina a 24 en vez de 10, porque la zona de box hace caminar como boxeador. Se decidió en el servidor (ZoneService → EnPasillo, CombatService), como el resto de las velocidades. No aplica en pelea, cubriéndote ni aturdido.
+- Rendimiento:
+  - El público de adorno es lo que más piezas suma (~6 por persona). Se bajó la densidad en las gradas grandes (0.22 → 0.09) y las gradas chicas van vacías.
+  - Las lámparas del tramo de rings van solo en líneas (los rings traen sus focos) y las ventanas llevan luz una de cada dos.
+  - StreamingEnabled ya estaba activo, así que el celular no carga el fondo si estás en el lobby.
+- Techo de 30: las lámparas cuelgan a 22 con alcance 32, y los cables de los focos de los rings llegan hasta el techo.
+
 ## 2026-12-09 · [claude] · Tercera vuelta: pesado rápido, remate, economía, cajas y mapa
 - Pesado cargado:
   - La carga reemplaza la preparación. Con carga ≥ 0.2, el impacto llega 0.13 s después de soltar y el resto del golpe es la recuperación normal.

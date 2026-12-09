@@ -3,7 +3,21 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Tercera vuelta: golpe cargado, remate, monedas, cajas y mapa (terminado)
+## Revisión más reciente · 2026-12-09 · [claude] · Cuarta vuelta: mapa más grande con pasillo central (terminado)
+- Plano nuevo:
+  - lobby al frente, más amplio;
+  - pasillo central de 28 de ancho hasta el fondo, donde se camina más rápido;
+  - gym a los dos lados del pasillo;
+  - 16 rings en dos columnas de 8 mirando al pasillo, con bancas y gradas;
+  - edificio de 248 × 424 con techo de 30.
+- Informe con vista aérea antes/después: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba. Decisiones en DECISIONES.md.
+- Pendiente:
+  - probar en un teléfono real y con varias personas;
+  - el aviso del recurso 203785492;
+  - lo del dueño al publicar (Developer Products de las cajas, Player Emulator, cuestionario de madurez).
+- Datos guardados intactos: 44/36/10/5, Semi-pro, Victorias 1. Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Tercera vuelta: golpe cargado, remate, monedas, cajas y mapa (terminado)
 - Las 5 etapas están hechas y subidas, cada una con su commit:
   - el pesado cargado sale al instante al soltar;
   - remate anime en el KO, equipable;

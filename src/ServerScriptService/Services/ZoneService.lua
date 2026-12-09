@@ -53,6 +53,15 @@ local function update(player)
 		-- Cambia la velocidad al caminar (más lenta en la zona de box).
 		if combat and combat.Refresh then combat.Refresh(player) end
 	end
+	-- Pasillo central: velocidad extra al caminar (CombatService lee EnPasillo).
+	local corridor = Building.Corridor
+	local p = root.Position - Building.Origin
+	local inCorridor = corridor and math.abs(p.X) <= corridor.HalfWidth and p.Z >= corridor.MinZ and p.Z <= corridor.MaxZ
+		and p.Y < 8 and not character:GetAttribute("EnPelea") or nil
+	if character:GetAttribute("EnPasillo") ~= inCorridor then
+		character:SetAttribute("EnPasillo", inCorridor)
+		if combat and combat.Refresh then combat.Refresh(player) end
+	end
 	local jump = fighting and 0 or Building.JumpHeight
 	if humanoid.JumpHeight ~= jump then humanoid.JumpHeight = jump end
 end

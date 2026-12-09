@@ -99,23 +99,34 @@ local function ceiling(root)
 		end
 		return false
 	end
+	-- Lobby y gym: cuadrícula completa. Tramo de rings: dos líneas entre el pasillo y las bancas (cada 20)
+	-- y una más tenue detrás de las gradas (cada 40); los rings ya traen sus focos.
 	local spots = {}
 	for x = -W + 12, W - 12, 22 do
-		for _, z in ipairs({ 2, 20, Building.CorridorZ, 48, 58 }) do
+		for _, z in ipairs({ 72, 50, 26, 4 }) do
+			table.insert(spots, { x, z, 1.15 })
+		end
+	end
+	local hall = Building.RingHallZ
+	for z = hall - 14, N + 10, -20 do
+		for _, x in ipairs({ -24, 24 }) do
 			if not overRing(x, z) then table.insert(spots, { x, z, 1.15 }) end
 		end
 	end
+	for z = hall - 24, N + 10, -40 do
+		for _, x in ipairs({ -(W - 18), W - 18 }) do table.insert(spots, { x, z, 0.9 }) end
+	end
 	for _, s in ipairs(spots) do
 		local x, z = s[1], s[2]
-		local y = H - 6
-		part(folder, "Cable", Vector3.new(0.12, 5, 0.12), at(x, y + 3, z), C.Wainscot)
+		local y = H - 8
+		part(folder, "Cable", Vector3.new(0.12, H - y, 0.12), at(x, y + (H - y) / 2, z), C.Wainscot)
 		local shade = cylinderY(folder, "Pantalla", 2.6, 1, at(x, y, z), C.Wainscot, Enum.Material.Metal)
 		shade.CastShadow = false
 		local bulb = part(folder, "Foco", Vector3.new(2.1, 0.12, 2.1), at(x, y - 0.55, z), Color3.fromRGB(255, 236, 200), Enum.Material.Neon)
 		bulb.Shape = Enum.PartType.Cylinder
 		bulb.CFrame = CFrame.new(O + Vector3.new(x, y - 0.55, z)) * CFrame.Angles(0, 0, math.pi / 2)
 		local light = Instance.new("SpotLight")
-		light.Name, light.Face, light.Angle, light.Range = "Luz", Enum.NormalId.Left, 95, 26
+		light.Name, light.Face, light.Angle, light.Range = "Luz", Enum.NormalId.Left, 95, 32
 		light.Brightness, light.Color, light.Shadows = s[3], Color3.fromRGB(255, 226, 186), false
 		light.Parent = bulb
 	end
@@ -157,19 +168,24 @@ local function walls(root)
 	end
 	-- Ventanas altas en las paredes laterales: marco, travesaños y vidrio claro que ilumina hacia dentro.
 	for _, side in ipairs({ -1, 1 }) do
-		for _, z in ipairs({ -80, -62, -44, -26, -8, 10, 26, 45, 58 }) do
+		local count = 0
+		for z = N + 20, S - 10, 22 do
+			count += 1
 			local x = side * (W - 0.55)
-			local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(x - side, 14, z))
+			local cf = CFrame.lookAt(Vector3.new(x, 17, z), Vector3.new(x - side, 17, z))
 			part(folder, "MarcoVentana", Vector3.new(9, 6.6, 0.3), cf, C.Wainscot, Enum.Material.Metal)
 			local glass = part(folder, "Ventana", Vector3.new(8.2, 5.8, 0.2), cf * CFrame.new(0, 0, -0.12), C.Window, Enum.Material.SmoothPlastic)
 			surface(glass, Enum.NormalId.Front, 20, function(gui)
 				local sky = frame(gui, Color3.new(1, 1, 1))
 				gradient(sky, Color3.fromRGB(150, 205, 255), Color3.fromRGB(255, 244, 222), 90)
 			end, true)
-			local light = Instance.new("SurfaceLight")
-			light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, 70, 12, 0.4
-			light.Color, light.Shadows = Color3.fromRGB(220, 235, 255), false
-			light.Parent = glass
+			-- Luz solo en una de cada dos ventanas (rendimiento: el edificio es largo).
+			if count % 2 == 1 then
+				local light = Instance.new("SurfaceLight")
+				light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, 70, 14, 0.5
+				light.Color, light.Shadows = Color3.fromRGB(220, 235, 255), false
+				light.Parent = glass
+			end
 			part(folder, "Parteluz", Vector3.new(0.25, 5.8, 0.25), cf * CFrame.new(0, 0, -0.3), C.Wainscot, Enum.Material.Metal)
 			part(folder, "Travesano", Vector3.new(8.2, 0.25, 0.25), cf * CFrame.new(0, 0, -0.3), C.Wainscot, Enum.Material.Metal)
 			part(folder, "Repisa", Vector3.new(9.4, 0.3, 0.8), cf * CFrame.new(0, -3.4, -0.4), C.Cream, Enum.Material.Concrete)
@@ -214,11 +230,10 @@ local function placePosters(root)
 	folder.Name, folder.Parent = "Posters", root
 	local list = {}
 	-- Pared del fondo (norte), mirando al sur, arriba de las gradas; el centro es del letrero grande.
-	for i, x in ipairs({ -80, -40, 40, 80 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 13, N + 0.6), Vector3.new(x, 13, N + 2)), i }) end
-	-- Pared este, mirando al oeste, entre ventanas.
-	for i, z in ipairs({ -35, -17, 1, 17 }) do table.insert(list, { CFrame.lookAt(Vector3.new(W - 0.6, 8.6, z), Vector3.new(W - 2, 8.6, z)), i + 2 }) end
-	-- Pared oeste detrás de las gradas, más altos.
-	for i, z in ipairs({ -17, 1, 17 }) do table.insert(list, { CFrame.lookAt(Vector3.new(-W + 0.6, 9.4, z), Vector3.new(-W + 2, 9.4, z)), i + 3 }) end
+	for i, x in ipairs({ -80, -40, 40, 80 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 14, N + 0.6), Vector3.new(x, 14, N + 2)), i }) end
+	-- Paredes laterales, debajo de las ventanas: en el gym y detrás de las gradas de los rings.
+	for i, z in ipairs({ 17, -1, -50, -130, -210, -290 }) do table.insert(list, { CFrame.lookAt(Vector3.new(W - 0.6, 9, z), Vector3.new(W - 2, 9, z)), i + 2 }) end
+	for i, z in ipairs({ 17, -1, -90, -170, -250 }) do table.insert(list, { CFrame.lookAt(Vector3.new(-W + 0.6, 9, z), Vector3.new(-W + 2, 9, z)), i + 3 }) end
 	-- (La pared de la zona de box ya no lleva pósters: arriba es de vidrio para ver los rings.)
 	for _, item in ipairs(list) do
 		poster(folder, item[1], posters[(item[2] - 1) % #posters + 1])
@@ -231,10 +246,11 @@ local function banners(root)
 	folder.Name, folder.Parent = "Banderines", root
 	local colors = { C.AccentRed, Color3.new(1, 1, 1), C.AccentBlue, C.Gold }
 	-- Tiras de banderitas triangulares cruzando la zona de box.
-	local lines = {
-		{ Vector3.new(-W + 1, 15.5, Building.CorridorZ), Vector3.new(W - 1, 15.5, Building.CorridorZ) },
-		{ Vector3.new(-W + 1, 14.5, 12), Vector3.new(W - 1, 14.5, 12) },
-	}
+	-- Una de lado a lado sobre el gym y varias cruzando el pasillo en el tramo de rings.
+	local lines = { { Vector3.new(-W + 1, 19, 0), Vector3.new(W - 1, 19, 0) } }
+	for _, z in ipairs({ -50, -130, -210, -290 }) do
+		table.insert(lines, { Vector3.new(-40, 20, z), Vector3.new(40, 20, z) })
+	end
 	for _, line in ipairs(lines) do
 		local a, b = line[1], line[2]
 		local length = (b - a).Magnitude
@@ -365,7 +381,7 @@ local function lobby(root)
 	end
 	-- Tapete de bienvenida y alfombra con el logo.
 	part(folder, "TapeteEntrada", Vector3.new(14, 0.08, 3), at(0, FLOOR + 0.04, S - 2.5), C.Rubber, Enum.Material.Fabric)
-	local rug = part(folder, "Alfombra", Vector3.new(10, 0.06, 16), at(0, FLOOR + 0.03, 44) * CFrame.Angles(0, -math.pi / 2, 0), C.AccentRed, Enum.Material.Fabric)
+	local rug = part(folder, "Alfombra", Vector3.new(10, 0.06, 16), at(0, FLOOR + 0.03, 56) * CFrame.Angles(0, -math.pi / 2, 0), C.AccentRed, Enum.Material.Fabric)
 	surface(rug, Enum.NormalId.Top, 20, function(gui)
 		local bg = frame(gui, C.AccentRed)
 		local inner = frame(bg, C.Navy, { Size = UDim2.fromScale(0.92, 0.88), Position = UDim2.fromScale(0.04, 0.06) })
@@ -446,7 +462,7 @@ local function lobby(root)
 		text(bg, "Costal · Pera · Cuerda · Esquives · Ring", { Size = UDim2.fromScale(0.86, 0.26), Position = UDim2.fromScale(0.07, 0.62), TextColor3 = C.Cream, TextWrapped = true })
 	end)
 	-- Plantas en macetas.
-	for _, p in ipairs({ { -W + 2.5, 53.6 }, { -10, 53 }, { 10, 53 }, { W - 6, 37 }, { -W + 2.5, 36.8 } }) do
+	for _, p in ipairs({ { -W + 2.5, 60 }, { -16, 78 }, { 16, 78 }, { W - 6, 37 }, { -W + 2.5, 36.8 }, { -W + 3, 80 }, { W - 3, 80 }, { -16, 40 }, { 16, 40 } }) do
 		cylinderY(folder, "Maceta", 1.6, 1.4, at(p[1], FLOOR + 0.7, p[2]), Color3.fromRGB(196, 110, 70), Enum.Material.Concrete)
 		local leaves = ball(folder, "Planta", 2.4, at(p[1], FLOOR + 2.4, p[2]), C.Plant, Enum.Material.Grass)
 		leaves.Size = Vector3.new(2.4, 2.8, 2.4)
@@ -493,36 +509,84 @@ local function stand(folder, center, length, rows, facing, seed, crowd)
 	return seed
 end
 
--- Gradas detrás (norte) de cada ring de la fila, mirando al sur; pocas personas de adorno para que haya lugar.
+-- Gradas detrás de cada ring (del lado de la pared), mirando al pasillo, y gradas chicas de dos filas en el
+-- espacio entre ring y ring, mirando al ring del norte. Poca gente de adorno (rendimiento: con 16 rings
+-- cada persona de adorno son ~6 piezas; las gradas chicas van vacías).
 local function ringStands(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Gradas", root
 	local seed = 101
+	local lastZ = math.huge
+	for _, info in ipairs(Building.Rings) do lastZ = math.min(lastZ, info.Z) end
 	for _, info in ipairs(Building.Rings) do
-		-- Solo la fila norte lleva gradas (detrás de la fila sur está el gym).
-		if info.Flip then continue end
-		local platform = info.Size / 2
-		seed = stand(folder, Vector3.new(info.X, 0, info.Z - platform - 2), Building.StandWidth or info.Size, Building.StandRows or 4, Vector3.new(0, 0, 1), seed, 0.22)
+		local toCorridor = info.X < 0 and 1 or -1
+		local back = info.X - toCorridor * (info.Size / 2 + 2)
+		seed = stand(folder, Vector3.new(back, 0, info.Z), Building.StandWidth or info.Size, Building.StandRows or 4, Vector3.new(toCorridor, 0, 0), seed, 0.09)
+		if info.Z > lastZ then
+			-- Hueco hasta el ring siguiente (al norte): la grada chica mira hacia él.
+			local nextEdge = info.Z - Building.RingPitch + info.Size / 2
+			seed = stand(folder, Vector3.new(info.X, 0, nextEdge + 3), 20, 2, Vector3.new(0, 0, -1), seed, nil)
+		end
 	end
 end
 
--- Área para ver las peleas: dos filas de bancas frente a cada ring (al lado de sus escalones), mirando al ring.
+-- Bancas entre el pasillo y cada ring: tres filas escalonadas mirando al ring, en la mitad del lado del
+-- pasillo que no tiene escalones (los escalones y la salida quedan libres).
 local function viewing(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "AreaEspectadores", root
 	for _, info in ipairs(Building.Rings) do
-		-- Frente del ring = lado del pasillo (sur para la fila norte; norte para la fila sur, que va girada).
-		local dir = info.Flip and -1 or 1
-		local front = info.Z + dir * info.Size / 2
-		for row, dz in ipairs({ 4.5, 8 }) do
-			local x, z = info.X - dir * 3.5, front + dir * dz
+		local side = info.X < 0 and -1 or 1 -- lado del edificio
+		local stairsSide = -math.sin(math.rad(info.Turn or 0)) -- z de los escalones respecto al centro (±1)
+		local z = info.Z - stairsSide * 7
+		local inner = math.abs(info.X) - info.Size / 2
+		for row, d in ipairs({ 6, 10.5, 15 }) do
+			local x = side * (inner - d)
 			local height = FLOOR + 1.5 + (row - 1) * 0.5
-			part(folder, "BancaEspectador", Vector3.new(12, 0.45, 1.8), at(x, height, z), C.Wood, Enum.Material.WoodPlanks, true)
-			part(folder, "RespaldoBanca", Vector3.new(12, 1.2, 0.3), at(x, height + 0.8, z + dir * 0.85), C.Wood, Enum.Material.WoodPlanks, true)
-			for _, dx in ipairs({ -5, 0, 5 }) do
-				part(folder, "PataBanca", Vector3.new(0.3, height - FLOOR, 1.4), at(x + dx, FLOOR + (height - FLOOR) / 2, z), C.Steel, Enum.Material.Metal)
+			part(folder, "BancaEspectador", Vector3.new(1.8, 0.45, 11), at(x, height, z), C.Wood, Enum.Material.WoodPlanks, true)
+			part(folder, "RespaldoBanca", Vector3.new(0.3, 1.2, 11), at(x - side * 0.85, height + 0.8, z), C.Wood, Enum.Material.WoodPlanks, true)
+			for _, dz in ipairs({ -4.5, 4.5 }) do
+				part(folder, "PataBanca", Vector3.new(1.4, height - FLOOR, 0.3), at(x, FLOOR + (height - FLOOR) / 2, z + dz), C.Steel, Enum.Material.Metal)
 			end
 		end
+	end
+end
+
+---------------------------------------------------------------- pasillo central
+-- Alfombra roja con orillas doradas del arco del lobby al fondo, y en el piso el número de los dos rings
+-- de cada par para ubicarse al caminar.
+local function corridor(root)
+	local info = Building.Corridor
+	if not info then return end
+	local folder = Instance.new("Folder")
+	folder.Name, folder.Parent = "Pasillo", root
+	local length = info.MaxZ - info.MinZ
+	local mid = (info.MaxZ + info.MinZ) / 2
+	local width = info.HalfWidth * 2
+	local rug = part(folder, "AlfombraPasillo", Vector3.new(width - 2, 0.06, length - 1), at(0, FLOOR + 0.06, mid), Color3.fromRGB(150, 38, 44), Enum.Material.Fabric)
+	rug.CastShadow = false
+	for _, x in ipairs({ -info.HalfWidth + 1, info.HalfWidth - 1 }) do
+		local edge = part(folder, "OrillaPasillo", Vector3.new(0.6, 0.08, length - 1), at(x, FLOOR + 0.07, mid), C.Gold, Enum.Material.Metal)
+		edge.CastShadow = false
+	end
+	local pairs_ = {}
+	for i, ring in ipairs(Building.Rings) do
+		local key = tostring(ring.Z)
+		pairs_[key] = pairs_[key] or { Z = ring.Z }
+		pairs_[key][ring.X < 0 and "L" or "R"] = i
+	end
+	for _, pair in pairs(pairs_) do
+		-- Girada como la alfombra del lobby para que se lea de frente caminando hacia el fondo.
+		local mark = part(folder, "MarcaRings", Vector3.new(7, 0.02, width - 6), at(0, FLOOR + 0.1, pair.Z) * CFrame.Angles(0, -math.pi / 2, 0), C.Gold)
+		mark.Transparency = 1
+		surface(mark, Enum.NormalId.Top, 20, function(gui)
+			-- Una etiqueta por lado (con una sola, TextScaled la partía en dos renglones).
+			for i, value in ipairs({ "◀ RING " .. (pair.L or 0), "RING " .. (pair.R or 0) .. " ▶" }) do
+				local label = text(gui, value, { TextColor3 = C.Gold, Size = UDim2.fromScale(0.44, 0.42), Position = UDim2.fromScale(i == 1 and 0.03 or 0.53, 0.29),
+					TextXAlignment = i == 1 and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right })
+				stroke(label, Color3.fromRGB(60, 10, 14), 3)
+			end
+		end)
 	end
 end
 
@@ -576,6 +640,7 @@ function Decor.Build(root)
 	banners(root)
 	ringStands(root)
 	viewing(root)
+	corridor(root)
 	equipment(root)
 	lobby(root)
 	crateShop(root)

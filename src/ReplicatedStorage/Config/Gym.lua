@@ -1,36 +1,40 @@
--- Club de boxeo (2026-12-09, tercera vuelta): al frente el LOBBY (entrada, spawn, tienda de cajas y Top 10),
--- detrás el GYM (franja con las estaciones agrupadas por stat) y detrás un PASILLO largo con 8 rings de cada
--- lado, con bancas en el pasillo para ver las peleas. Medidas en studs, relativas a Origin;
--- el norte es -Z (fondo) y la entrada está al sur (+Z). Todas las estaciones miran al norte.
-local ringXs = { -100.75, -74.25, -47.75, -21.25, 21.25, 47.75, 74.25, 100.75 } -- hueco al centro: paso gym → pasillo
-local RingRowSouth, RingRowNorth = -8, -64 -- filas de rings a los lados del pasillo
+-- Club de boxeo (2026-12-09, cuarta vuelta): al frente el LOBBY (entrada, spawn, tienda de cajas y Top 10);
+-- de ahí sale un PASILLO central largo y ancho que cruza el GYM por en medio (estaciones a los dos lados,
+-- agrupadas por stat) y sigue recto hasta el fondo entre dos columnas de 8 rings que miran al pasillo.
+-- Medidas en studs, relativas a Origin; el norte es -Z (fondo) y la entrada está al sur (+Z).
+local CorridorHalf = 14 -- pasillo de 28 de ancho (x de -14 a 14)
+local RingX = 56 -- centro de cada columna de rings (orilla interior a 42: 28 studs de bancas hasta el pasillo)
+local RingFirstZ, RingPitch = -30, 40 -- 28 de ring + 12 de espacio entre ring y ring
 local rings = {}
-for i, x in ipairs(ringXs) do -- fila sur (junto al gym): giradas, sus escalones dan al pasillo
-	table.insert(rings, { Name = i == 1 and "Ring" or ("Ring" .. i), X = x, Z = RingRowSouth, Size = 28, Flip = true })
+for i = 1, 16 do
+	-- Numerados por pares desde el gym: impares a la izquierda (oeste), pares a la derecha (este).
+	-- Turn: grados de giro; con 90 los escalones, el letrero y la salida miran al este (al pasillo).
+	local left = i % 2 == 1
+	local row = math.floor((i - 1) / 2)
+	table.insert(rings, { Name = i == 1 and "Ring" or ("Ring" .. i), X = left and -RingX or RingX,
+		Z = RingFirstZ - row * RingPitch, Size = 28, Turn = left and 90 or -90 })
 end
-for i, x in ipairs(ringXs) do -- fila norte: escalones hacia el pasillo (sur)
-	table.insert(rings, { Name = "Ring" .. (i + 8), X = x, Z = RingRowNorth, Size = 28 })
-end
+local North = RingFirstZ - 7 * RingPitch - 14 - 16 -- 16 studs detrás del último par de rings
 return {
 	Origin = Vector3.new(0, 20, 0),
-	HalfWidth = 118, -- ancho total 236 studs (ocho rings por fila con paso al centro)
-	North = -94, -- pared del fondo, detrás de las gradas de la fila norte
-	South = 66, -- pared de la entrada (lobby de z 35 a 66)
-	WallHeight = 22,
+	HalfWidth = 124, -- ancho total 248 studs
+	North = North, -- pared del fondo (-340)
+	South = 84, -- pared de la entrada (lobby de z 35 a 84)
+	WallHeight = 30, -- techos altos
 	DoorWidth = 24,
-	SpawnOffset = Vector3.new(0, 4, 56),
+	SpawnOffset = Vector3.new(0, 4, 70),
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
-  Box={MinX=-118,MaxX=118,MinZ=-94,MaxZ=35}, -- gym + pasillo de rings
-  Recepcion={MinX=-118,MaxX=118,MinZ=35,MaxZ=66}, -- lobby
+  Box={MinX=-124,MaxX=124,MinZ=North,MaxZ=35}, -- gym + rings
+  Recepcion={MinX=-124,MaxX=124,MinZ=35,MaxZ=84}, -- lobby
  },
  ZoneOrder={"Box","Recepcion"},
 	-- La zona de box es un cuarto: paredes altas y solo se entra por estos arcos (letrero "ZONA DE BOX").
 	-- La pared es de ladrillo hasta BoxWallBrick y vidrio arriba, para ver los rings desde la entrada.
 	BoxWallHeight = 12,
 	BoxWallBrick = 4.5,
- BoxArches = { {Wall="Sur",At=0,Width=14} },
-	ArchHeight = 9,
+ BoxArches = { {Wall="Sur",At=0,Width=24} }, -- el pasillo central entra por aquí
+	ArchHeight = 10,
 	-- Zona de transición: entras al pasar el arco (EnterMargin studs adentro) y sales solo al
 	-- alejarte (ExitMargin studs afuera), para que caminar por la orilla no cambie de modo.
 	EnterMargin = 1.5,
@@ -67,21 +71,26 @@ return {
 		Box = "ZONA DE BOX",
 		Recepcion = "LOBBY",
 	},
-	-- Rings: 16 (8 por lado del pasillo), tamaño de siempre (28). Flip = girado 180° (escalones al norte).
+	-- Rings: 16, del tamaño de siempre (28), en dos columnas a los lados del pasillo, mirando al pasillo.
 	Rings = rings,
-	CorridorZ = (RingRowSouth + RingRowNorth) / 2, -- centro del pasillo de los rings
-	RingRowSouth = RingRowSouth,
-	RingRowNorth = RingRowNorth,
+	RingX = RingX,
+	RingPitch = RingPitch,
+	-- Pasillo central: del arco del lobby a la pared del fondo. Al caminar en él se va más rápido
+	-- (Config/Combat → WalkSpeed.Corridor) para que el último ring no quede lejos.
+	Corridor = { HalfWidth = CorridorHalf, MinZ = North, MaxZ = 35 },
+	CorridorZ = RingFirstZ - 3.5 * RingPitch, -- centro del tramo de rings (letreros y adornos)
+	RingHallZ = RingFirstZ + 14 + 10, -- donde empieza el tramo de rings (z = -6)
 	-- Tienda de cajas en el lobby (mostrador con ProximityPrompt «TiendaCajas»).
-	Shop = { X = -52, Z = 50 },
-	StandRows = 4, -- filas de grada detrás de cada ring
-	StandWidth = 24, -- ancho de cada grada (los rings van cada 26.5 studs)
+	Shop = { X = -60, Z = 56 },
+	StandRows = 5, -- filas de grada detrás de cada ring (lado de la pared)
+	StandWidth = 26, -- largo de cada grada
 	-- Zonas de entrenamiento por stat: piso de color y letrero colgado. X = centro, Width = ancho.
+	-- Mitad oeste: Fuerza y Velocidad; mitad este: Stamina y Defensa (el pasillo queda libre en medio).
 	StatZones = {
-		{ Stat = "Fuerza", X = -82.25, Width = 45 },
-		{ Stat = "Velocidad", X = -32.25, Width = 45 },
-		{ Stat = "Stamina", X = 17.75, Width = 45 },
-		{ Stat = "Defensa", X = 75, Width = 59.5 },
+		{ Stat = "Fuerza", X = -83.5, Width = 45 },
+		{ Stat = "Velocidad", X = -38.5, Width = 45 },
+		{ Stat = "Stamina", X = 38.5, Width = 45 },
+		{ Stat = "Defensa", X = 89.75, Width = 59.5 },
 	},
-	StationRow = 20, -- todas las estaciones en una fila (z del centro del tapete)
+	StationRow = 14, -- las estaciones van en una fila a cada lado del pasillo (z del centro del tapete)
 }
