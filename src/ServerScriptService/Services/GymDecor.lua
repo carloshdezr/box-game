@@ -91,14 +91,16 @@ local function ceiling(root)
 	for z = N + 10, S - 5, 20 do
 		part(folder, "Travesano", Vector3.new(W * 2, 0.8, 0.7), at(0, H - 1.8, z), C.Steel, Enum.Material.Metal)
 	end
-	-- Lámparas colgantes industriales. Sobre el ring no: ahí van los focos del ring.
-	local ring = Building.Rings[1]
+	-- Lámparas colgantes industriales. Sobre los rings no: ahí van los focos de cada ring.
 	local function overRing(x, z)
-		return math.abs(x - ring.X) < ring.Size / 2 + 2 and math.abs(z - ring.Z) < ring.Size / 2 + 2
+		for _, ring in ipairs(Building.Rings) do
+			if math.abs(x - ring.X) < ring.Size / 2 + 2 and math.abs(z - ring.Z) < ring.Size / 2 + 2 then return true end
+		end
+		return false
 	end
 	local spots = {}
-	for _, x in ipairs({ -32, -8, 16, 38 }) do
-		for _, z in ipairs({ -52, -30, -8, 18 }) do
+	for _, x in ipairs({ -60, -36, -12, 12, 36, 60 }) do
+		for _, z in ipairs({ -64, -44, -24, -4, 18 }) do
 			if not overRing(x, z) then table.insert(spots, { x, z, 1.15 }) end
 		end
 	end
@@ -125,18 +127,9 @@ local function walls(root)
 	folder.Name, folder.Parent = "Paredes", root
 	local band, stripe = 4.5, 0.45
 	-- Cara interior de cada pared: { centro, largo, normal hacia dentro }
-	local A = Building.Arena
-	local doorLeft, doorRight = A.DoorX - A.DoorWidth / 2, A.DoorX + A.DoorWidth / 2
 	local faces = {
-		-- Pared del fondo (las dos caras: gimnasio y arena), sin la puerta de la arena.
-		{ Vector3.new((doorLeft - W) / 2, 0, N + 0.5), doorLeft + W, Vector3.new(0, 0, 1) },
-		{ Vector3.new((doorRight + W) / 2, 0, N + 0.5), W - doorRight, Vector3.new(0, 0, 1) },
-		{ Vector3.new((doorLeft - W) / 2, 0, N - 0.5), doorLeft + W, Vector3.new(0, 0, -1) },
-		{ Vector3.new((doorRight + W) / 2, 0, N - 0.5), W - doorRight, Vector3.new(0, 0, -1) },
-		-- Arena: pared norte y laterales.
-		{ Vector3.new(0, 0, A.North + 0.5), W * 2, Vector3.new(0, 0, 1) },
-		{ Vector3.new(-W + 0.5, 0, (N + A.North) / 2), N - A.North, Vector3.new(1, 0, 0) },
-		{ Vector3.new(W - 0.5, 0, (N + A.North) / 2), N - A.North, Vector3.new(-1, 0, 0) },
+		-- Pared del fondo (detrás de la fila de rings) y paredes laterales.
+		{ Vector3.new(0, 0, N + 0.5), W * 2, Vector3.new(0, 0, 1) },
 		{ Vector3.new(-W + 0.5, 0, (N + S) / 2), S - N, Vector3.new(1, 0, 0) },
 		{ Vector3.new(W - 0.5, 0, (N + S) / 2), S - N, Vector3.new(-1, 0, 0) },
 	}
@@ -164,7 +157,7 @@ local function walls(root)
 	end
 	-- Ventanas altas en las paredes laterales: marco, travesaños y vidrio claro que ilumina hacia dentro.
 	for _, side in ipairs({ -1, 1 }) do
-		for _, z in ipairs({ -56, -38, -20, -2, 16, 45 }) do
+		for _, z in ipairs({ -104, -86, -68, -50, -32, -14, 4, 22, 45 }) do
 			local x = side * (W - 0.55)
 			local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(x - side, 14, z))
 			part(folder, "MarcoVentana", Vector3.new(9, 6.6, 0.3), cf, C.Wainscot, Enum.Material.Metal)
@@ -220,15 +213,13 @@ local function placePosters(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Posters", root
 	local list = {}
-	-- Pared del fondo (norte), mirando al sur; deja libre el centro (letrero grande).
-	-- (x 30–45 queda libre para el tablero de victorias, LeaderboardService)
-	for i, x in ipairs({ -44, 24 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 8.6, N + 0.6), Vector3.new(x, 8.6, N + 2)), i }) end
+	-- Pared del fondo (norte), mirando al sur, arriba de las gradas; el centro es del letrero grande.
+	for i, x in ipairs({ -60, -36, 36, 60 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 13, N + 0.6), Vector3.new(x, 13, N + 2)), i }) end
 	-- Pared este, mirando al oeste, entre ventanas.
 	for i, z in ipairs({ -47, -29, -11, 7, 25 }) do table.insert(list, { CFrame.lookAt(Vector3.new(W - 0.6, 8.6, z), Vector3.new(W - 2, 8.6, z)), i + 2 }) end
 	-- Pared oeste detrás de las gradas, más altos.
 	for i, z in ipairs({ -29, -11, 7, 25 }) do table.insert(list, { CFrame.lookAt(Vector3.new(-W + 0.6, 9.4, z), Vector3.new(-W + 2, 9.4, z)), i + 3 }) end
-	-- Recepción: pared de la zona de box (cara sur) y pared de entrada.
-	for i, x in ipairs({ -40, -30, 30, 40 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 8.2, BOX.MaxZ + 0.6), Vector3.new(x, 8.2, BOX.MaxZ + 2)), i + 1 }) end
+	-- (La pared de la zona de box ya no lleva pósters: arriba es de vidrio para ver los rings.)
 	for _, item in ipairs(list) do
 		poster(folder, item[1], posters[(item[2] - 1) % #posters + 1])
 	end
@@ -309,50 +300,6 @@ local function spectator(parent, cframe, seed)
 		arm.CastShadow = false
 	end
 end
-local function bleachers(root)
-	local folder = Instance.new("Folder")
-	folder.Name, folder.Parent = "Gradas", root
-	local ring = Building.Rings[1]
-	local platform = ring.Size / 2 - 2 -- media plataforma (12)
-	-- Grada oeste: de la pared hasta 2 studs antes del ring, mirando al este (hacia el ring).
-	local westFront = ring.X - platform - 3
-	local rows = 3
-	local seed = 7
-	for row = 1, rows do
-		local x = westFront - (row - 0.5) * 2.6
-		local height = row * 1.4
-		local length = ring.Size + 6
-		part(folder, "Escalon", Vector3.new(2.6, height, length), at(x, FLOOR + height / 2, ring.Z), C.Wainscot, Enum.Material.Concrete, true)
-		part(folder, "Asiento", Vector3.new(2.2, 0.35, length), at(x + 0.1, FLOOR + height + 0.18, ring.Z), row % 2 == 0 and C.AccentRed or C.AccentBlue, Enum.Material.SmoothPlastic, true)
-		for z = ring.Z - length / 2 + 1.5, ring.Z + length / 2 - 1.5, 2.3 do
-			seed += 1
-			if Random.new(seed):NextNumber() < 0.72 then
-				spectator(folder, CFrame.new(x + 0.1, FLOOR + height + 0.35, z) * CFrame.Angles(0, -math.pi / 2, 0), seed)
-			end
-		end
-	end
-	-- Grada norte, detrás del ring, mirando al sur.
-	local northFront = ring.Z - platform - 2.5
-	for row = 1, 2 do
-		local z = northFront - (row - 0.5) * 2.6
-		local height = row * 1.4
-		local length = ring.Size + 2
-		part(folder, "Escalon", Vector3.new(length, height, 2.6), at(ring.X + 2, FLOOR + height / 2, z), C.Wainscot, Enum.Material.Concrete, true)
-		part(folder, "Asiento", Vector3.new(length, 0.35, 2.2), at(ring.X + 2, FLOOR + height + 0.18, z + 0.1), row % 2 == 0 and C.AccentBlue or C.AccentRed, Enum.Material.SmoothPlastic, true)
-		for x = ring.X + 2 - length / 2 + 1.5, ring.X + 2 + length / 2 - 1.5, 2.3 do
-			seed += 1
-			if Random.new(seed):NextNumber() < 0.7 then
-				spectator(folder, CFrame.new(x, FLOOR + height + 0.35, z + 0.1), seed)
-			end
-		end
-	end
-	-- Barandal bajo entre el público y el ring (separa sin estorbar al caminar alrededor del ring).
-	part(folder, "Barandal", Vector3.new(0.25, 0.25, ring.Size + 6), at(westFront + 0.6, FLOOR + 2.6, ring.Z), C.Gold, Enum.Material.Metal, true)
-	for z = ring.Z - ring.Size / 2 - 2, ring.Z + ring.Size / 2 + 2, 4 do
-		part(folder, "Poste", Vector3.new(0.25, 2.6, 0.25), at(westFront + 0.6, FLOOR + 1.3, z), C.Gold, Enum.Material.Metal, true)
-	end
-end
-
 ---------------------------------------------------------------- equipo de box de adorno
 local function equipment(root)
 	local folder = Instance.new("Folder")
@@ -383,8 +330,8 @@ local function equipment(root)
 		part(folder, "PataBanca", Vector3.new(1.6, 1.4, 0.3), at(-W + 2.2, FLOOR + 0.7, z + 2.5), C.Steel, Enum.Material.Metal)
 		part(folder, "Toalla", Vector3.new(1.4, 0.15, 1.2), at(-W + 2.2, FLOOR + 1.88, z - 1), Color3.new(1, 1, 1), Enum.Material.Fabric)
 	end
-	-- Marcador del round en la pared del fondo, detrás del ring y arriba de la grada.
-	local board = part(folder, "Marcador", Vector3.new(12, 2.6, 0.4), at(Building.Rings[1].X, 13.5, N + 0.8), Color3.fromRGB(16, 16, 22))
+	-- Marcador del round en la pared del fondo, arriba de las gradas y abajo del letrero grande.
+	local board = part(folder, "Marcador", Vector3.new(12, 2.6, 0.4), at(0, 12, N + 0.8), Color3.fromRGB(16, 16, 22))
 	surface(board, Enum.NormalId.Back, 40, function(gui)
 		local bg = frame(gui, Color3.fromRGB(14, 14, 20))
 		text(bg, "ROUND 1 · 3:00", { Size = UDim2.fromScale(0.9, 0.7), Position = UDim2.fromScale(0.05, 0.15), TextColor3 = Color3.fromRGB(255, 70, 60), Font = Enum.Font.Arcade })
@@ -547,58 +494,14 @@ local function stand(folder, center, length, rows, facing, seed, crowd)
 	return seed
 end
 
-local function arena(root)
+-- Gradas detrás (norte) de cada ring de la fila, mirando al sur; pocas personas de adorno para que haya lugar.
+local function ringStands(root)
 	local folder = Instance.new("Folder")
-	folder.Name, folder.Parent = "Arena", root
-	local A = Building.Arena
-	local AN = A.North
-	part(folder, "TechoArena", Vector3.new(W * 2 + 2, 1, N - AN + 1), at(0, H + 0.5, (N + AN) / 2 - 0.5), C.Ceiling, Enum.Material.Concrete, true)
-	for x = -W + 10, W - 10, 20 do
-		part(folder, "Viga", Vector3.new(0.9, 1.4, N - AN), at(x, H - 0.7, (N + AN) / 2), C.Steel, Enum.Material.DiamondPlate)
-	end
-	for z = AN + 10, N - 5, 20 do
-		part(folder, "Travesano", Vector3.new(W * 2, 0.8, 0.7), at(0, H - 1.8, z), C.Steel, Enum.Material.Metal)
-	end
-	-- Lámparas en el pasillo de entrada y entre los dos rings.
-	for _, spot in ipairs({ { -36, -72 }, { -12, -72 }, { 12, -72 }, { 36, -72 }, { 0, -90 }, { 0, -110 } }) do
-		local x, z, y = spot[1], spot[2], H - 6
-		part(folder, "Cable", Vector3.new(0.12, 5, 0.12), at(x, y + 3, z), C.Wainscot)
-		local shade = cylinderY(folder, "Pantalla", 2.6, 1, at(x, y, z), C.Wainscot, Enum.Material.Metal)
-		shade.CastShadow = false
-		local bulb = part(folder, "Foco", Vector3.new(0.12, 2.1, 2.1), at(x, y - 0.55, z) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(255, 236, 200), Enum.Material.Neon)
-		bulb.Shape = Enum.PartType.Cylinder
-		local light = Instance.new("SpotLight")
-		light.Name, light.Face, light.Angle, light.Range = "Luz", Enum.NormalId.Left, 95, 28
-		light.Brightness, light.Color, light.Shadows = 1.2, Color3.fromRGB(255, 226, 186), false
-		light.Parent = bulb
-	end
-	-- Marco de la puerta (dorado) y letrero «ARENA» encima, visible desde el gimnasio.
-	local left, right = A.DoorX - A.DoorWidth / 2, A.DoorX + A.DoorWidth / 2
-	for _, z in ipairs({ N + 0.7, N - 0.7 }) do
-		for _, x in ipairs({ left, right }) do
-			part(folder, "MarcoPuerta", Vector3.new(0.6, A.DoorHeight, 0.5), at(x, A.DoorHeight / 2 + FLOOR, z), C.Gold, Enum.Material.Metal)
-		end
-		part(folder, "MarcoPuerta", Vector3.new(A.DoorWidth + 0.6, 0.6, 0.5), at(A.DoorX, A.DoorHeight + 0.2, z), C.Gold, Enum.Material.Metal)
-	end
-	for _, face in ipairs({ { N + 0.75, "ARENA · RINGS 2 Y 3", Enum.NormalId.Back }, { N - 0.75, "GIMNASIO · RING 1", Enum.NormalId.Front } }) do
-		local board = part(folder, "Letrero", Vector3.new(A.DoorWidth + 2, 2.4, 0.3), at(A.DoorX, A.DoorHeight + 2, face[1]), C.Dark or C.Wainscot)
-		surface(board, face[3], 40, function(gui)
-			local stripe = frame(gui, C.AccentRed, { Size = UDim2.fromScale(1, 0.12) })
-			stripe.Position = UDim2.fromScale(0, 0.88)
-			text(gui, face[2], { TextColor3 = C.Gold, Size = UDim2.fromScale(0.94, 0.72), Position = UDim2.fromScale(0.03, 0.1) })
-		end, true)
-	end
-	-- Gradas: atrás (norte) de cada ring y a los lados exteriores. Vacías casi todas para los jugadores.
+	folder.Name, folder.Parent = "Gradas", root
 	local seed = 101
-	for _, info in ipairs({ Building.Rings[2], Building.Rings[3] }) do
-		local platform = info.Size / 2 -- orilla del tapete
-		seed = stand(folder, Vector3.new(info.X, 0, info.Z - platform - 2), info.Size + 4, 4, Vector3.new(0, 0, 1), seed, 0.18)
-		local outer = info.X < 0 and -1 or 1
-		seed = stand(folder, Vector3.new(info.X + outer * (platform + 1.5), 0, info.Z - 1), info.Size - 2, 2, Vector3.new(-outer, 0, 0), seed, 0.25)
-	end
-	-- Pósters de peleas en la pared norte, arriba de las gradas.
-	for i, x in ipairs({ -36, -12, 12, 36 }) do
-		poster(folder, CFrame.lookAt(Vector3.new(x, 13, AN + 0.6), Vector3.new(x, 13, AN + 2)), posters[(i % #posters) + 1], 5)
+	for _, info in ipairs(Building.Rings) do
+		local platform = info.Size / 2
+		seed = stand(folder, Vector3.new(info.X, 0, info.Z - platform - 2), info.Size, Building.StandRows or 4, Vector3.new(0, 0, 1), seed, 0.22)
 	end
 end
 
@@ -607,8 +510,7 @@ function Decor.Build(root)
 	walls(root)
 	placePosters(root)
 	banners(root)
-	bleachers(root)
-	arena(root)
+	ringStands(root)
 	equipment(root)
 	lobby(root)
 end

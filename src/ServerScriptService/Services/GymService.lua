@@ -63,17 +63,8 @@ function Gym.Build()
  part(shell,"Piso",Vector3.new(W*2,1,S-N),Vector3.new(0,0,(N+S)/2),palette.Concrete,Enum.Material.Concrete)
  local box=Building.Zones.Box
  part(shell,"PisoBox",Vector3.new(box.MaxX-box.MinX,1,box.MaxZ-box.MinZ),Vector3.new(0,.03,(box.MinZ+box.MaxZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
- -- Pared del fondo con la puerta a la arena (Config/Gym.lua → Arena) y las paredes de la arena.
- local arena=Building.Arena
- local left,right=arena.DoorX-arena.DoorWidth/2,arena.DoorX+arena.DoorWidth/2
- part(shell,"ParedFondo",Vector3.new(left+W,H,1),Vector3.new((left-W)/2,H/2,N),palette.Brick,Enum.Material.Brick)
- part(shell,"ParedFondo",Vector3.new(W-right,H,1),Vector3.new((right+W)/2,H/2,N),palette.Brick,Enum.Material.Brick)
- part(shell,"DintelArena",Vector3.new(arena.DoorWidth,H-arena.DoorHeight,1),Vector3.new(arena.DoorX,arena.DoorHeight+(H-arena.DoorHeight)/2,N),palette.Brick,Enum.Material.Brick)
- local AN=arena.North
- part(shell,"ParedArena",Vector3.new(W*2,H,1),Vector3.new(0,H/2,AN),palette.Brick,Enum.Material.Brick)
- for _,x in ipairs({-W,W}) do
-  part(shell,"ParedArena",Vector3.new(1,H,N-AN),Vector3.new(x,H/2,(N+AN)/2),palette.Brick,Enum.Material.Brick)
- end
+ -- Pared del fondo (detrás de la fila de rings).
+ part(shell,"ParedFondo",Vector3.new(W*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
  for _,x in ipairs({-W,W}) do
   part(shell,"ParedLateral",Vector3.new(1,H,S-N),Vector3.new(x,H/2,(N+S)/2),palette.Brick,Enum.Material.Brick)
  end
@@ -85,12 +76,30 @@ function Gym.Build()
  sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",Theme.UI.Red,24,4.4,"Both","🥊")
  local arch=Building.BoxArches[1]
  local half=arch.Width/2
+ -- Ladrillo abajo y vidrio arriba: desde la entrada se ve la fila de rings del fondo.
+ local brick=Building.BoxWallBrick or Building.BoxWallHeight
  for _,side in ipairs({-1,1}) do
-  part(shell,"ParedBox",Vector3.new(W-half,Building.BoxWallHeight,1),Vector3.new(side*(half+(W-half)/2),.5+Building.BoxWallHeight/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
+  local x=side*(half+(W-half)/2)
+  part(shell,"ParedBox",Vector3.new(W-half,brick,1),Vector3.new(x,.5+brick/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
+  local glassHeight=Building.BoxWallHeight-brick
+  if glassHeight>0 then
+   local glass=part(shell,"VidrioBox",Vector3.new(W-half,glassHeight,0.4),Vector3.new(x,.5+brick+glassHeight/2,box.MaxZ),Color3.fromRGB(190,225,255),Enum.Material.Glass)
+   glass.Transparency,glass.CastShadow=0.75,false
+   part(shell,"MarcoVidrio",Vector3.new(W-half,0.5,1.2),Vector3.new(x,.5+Building.BoxWallHeight-0.25,box.MaxZ),palette.Gold,Enum.Material.Metal)
+   for i=0,math.floor((W-half)/10) do
+    part(shell,"MarcoVidrio",Vector3.new(0.5,glassHeight,1.1),Vector3.new(side*(half+i*10),.5+brick+glassHeight/2,box.MaxZ),palette.Steel,Enum.Material.Metal)
+   end
+  end
  end
  part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)
  sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,Theme.UI.Red,13,2.6,"Both","🥊")
- sign(shell,"ZonaFondo",Vector3.new(0,17,N+.6),"BOXEO · ENTRENA Y PELEA",Theme.UI.Purple,30,4,"Back","🏆")
+ -- Colgado del techo sobre el pasillo de los rings (en la pared del fondo lo tapaban los letreros de los rings).
+ local hangZ=Building.Rings[1].Z+Building.Rings[1].Size/2+8
+ sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"BOXEO · ENTRENA Y PELEA",Theme.UI.Purple,24,3.2,"Both","🏆")
+ for _,x in ipairs({-9,9}) do
+  local cable=part(shell,"CableLetrero",Vector3.new(0.12,H-20,0.12),Vector3.new(x,20+(H-20)/2,hangZ),palette.Steel,Enum.Material.Metal)
+  cable.CanCollide,cable.CanQuery=false,false
+ end
  local decor=Instance.new("Folder")
  decor.Name,decor.Parent="Descanso",root
  for _,x in ipairs({-23,23}) do

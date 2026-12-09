@@ -1,21 +1,23 @@
--- Club de boxeo compacto (2026-12-08). Medidas en studs, relativas a Origin;
+-- Club de boxeo (2026-12-09: más ancho y más hondo para la fila de rings del fondo). Medidas en studs, relativas a Origin;
 -- el norte es -Z (fondo) y la entrada está al sur (+Z). Todas las estaciones miran al norte.
 return {
 	Origin = Vector3.new(0, 20, 0),
-	HalfWidth = 50, -- ancho total 100 studs
-	North = -65, -- pared del fondo
+	HalfWidth = 78, -- ancho total 156 studs (cinco rings en fila)
+	North = -116, -- pared del fondo, detrás de las gradas de los rings
 	South = 55, -- pared de la entrada
 	WallHeight = 22,
 	DoorWidth = 24,
 	SpawnOffset = Vector3.new(0, 4, 48),
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
-  Box={MinX=-50,MaxX=50,MinZ=-125,MaxZ=35}, -- incluye la arena del norte (Arena)
-  Recepcion={MinX=-50,MaxX=50,MinZ=35,MaxZ=55},
+  Box={MinX=-78,MaxX=78,MinZ=-116,MaxZ=35}, -- incluye la fila de rings del fondo
+  Recepcion={MinX=-78,MaxX=78,MinZ=35,MaxZ=55},
  },
  ZoneOrder={"Box","Recepcion"},
 	-- La zona de box es un cuarto: paredes altas y solo se entra por estos arcos (letrero "ZONA DE BOX").
+	-- La pared es de ladrillo hasta BoxWallBrick y vidrio arriba, para ver los rings desde la entrada.
 	BoxWallHeight = 12,
+	BoxWallBrick = 4.5,
  BoxArches = { {Wall="Sur",At=0,Width=14} },
 	ArchHeight = 9,
 	-- Zona de transición: entras al pasar el arco (EnterMargin studs adentro) y sales solo al
@@ -54,12 +56,14 @@ return {
 		Box = "ZONA DE BOX",
 		Recepcion = "ENTRADA / DESCANSO",
 	},
-	-- Rings (2026-12-08): el 1 en el gimnasio y el 2 y 3 en la arena del norte, cada uno con su pelea.
+	-- Rings (2026-12-09): fila de cinco al fondo del gimnasio, todos a la vista, cada uno con su pelea y su fila.
+	-- Entre las estaciones y los rings queda un pasillo para ver las peleas; detrás de cada ring, gradas.
 	Rings = {
-		{ Name = "Ring", X = -24, Z = -43, Size = 28 },
-		{ Name = "Ring2", X = -24, Z = -95, Size = 28 },
-		{ Name = "Ring3", X = 24, Z = -95, Size = 28 },
+		{ Name = "Ring", X = -60, Z = -84, Size = 28 },
+		{ Name = "Ring2", X = -30, Z = -84, Size = 28 },
+		{ Name = "Ring3", X = 0, Z = -84, Size = 28 },
+		{ Name = "Ring4", X = 30, Z = -84, Size = 28 },
+		{ Name = "Ring5", X = 60, Z = -84, Size = 28 },
 	},
-	-- Arena: sala nueva detrás de la pared del fondo, con gradas; se entra por una puerta en esa pared.
-	Arena = { North = -125, DoorX = 10, DoorWidth = 14, DoorHeight = 11 },
+	StandRows = 4, -- filas de grada detrás de cada ring
 }

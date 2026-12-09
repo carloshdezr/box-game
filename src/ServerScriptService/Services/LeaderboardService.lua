@@ -16,9 +16,10 @@ local Settings = {
 	StoreName = "BoxVictorias_v1",
 	RefreshSeconds = 180,
 	Size = 10,
-	-- Tablero en la pared del fondo de la zona de box, a la derecha de la puerta de la arena.
-	BoardX = 37,
-	BoardY = 12,
+	-- Tablero de pie en el lado oeste del gimnasio (donde estaba el ring 1), mirando a la entrada.
+	BoardX = -26,
+	BoardY = 7.2,
+	BoardZ = -48,
 	BoardWidth = 12,
 	BoardHeight = 9,
 }
@@ -62,7 +63,21 @@ local function buildBoard()
 	local board = Instance.new("Part")
 	board.Name, board.Anchored, board.CanCollide, board.CanQuery = "Tablero", true, false, false
 	board.Size = Vector3.new(Settings.BoardWidth, Settings.BoardHeight, 0.3)
-	board.CFrame = CFrame.new(origin + Vector3.new(Settings.BoardX, Settings.BoardY, N + 0.8))
+	board.CFrame = CFrame.new(origin + Vector3.new(Settings.BoardX, Settings.BoardY, Settings.BoardZ or (N + 0.8)))
+	-- Dos patas de metal hasta el piso.
+	for _, dx in ipairs({ -Settings.BoardWidth / 2 + 1, Settings.BoardWidth / 2 - 1 }) do
+		local legHeight = Settings.BoardY - Settings.BoardHeight / 2 + 1
+		local leg = Instance.new("Part")
+		leg.Name, leg.Anchored, leg.CanCollide = "Pata", true, true
+		leg.Size, leg.Color, leg.Material = Vector3.new(0.5, legHeight + 0.6, 0.5), Theme.Gym.Steel, Enum.Material.Metal
+		leg.CFrame = board.CFrame * CFrame.new(dx, -Settings.BoardHeight / 2 - legHeight / 2 + 0.6, -0.3)
+		leg.Parent = model
+	end
+	local foot = Instance.new("Part")
+	foot.Name, foot.Anchored, foot.CanCollide = "Base", true, true
+	foot.Size, foot.Color, foot.Material = Vector3.new(Settings.BoardWidth, 0.5, 2.4), Theme.Gym.Steel, Enum.Material.Metal
+	foot.CFrame = CFrame.new(origin + Vector3.new(Settings.BoardX, 0.75, (Settings.BoardZ or N) - 0.3))
+	foot.Parent = model
 	board.Transparency, board.CastShadow = 1, false
 	board.Parent = model
 	local PPS = 40
