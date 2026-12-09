@@ -96,15 +96,19 @@ local function newPart(color, shape)
 end
 local function beam(part, a, b, thickness)
 	local length = (b - a).Magnitude
-	part.Size = Vector3.new(thickness, thickness, math.max(length, 0.05))
+	part.Size = Vector3.new(thickness, thickness, math.max(length + thickness * 0.6, 0.05)) -- se traslapan un poco para no dejar huecos
 	part.CFrame = CFrame.lookAt((a + b) / 2, b)
 end
+local RopeSegments = 16
 local function build(kind)
  local set={kind=kind,parts={}}
  if kind=="Cuerda" then
-  set.parts.sideL=newPart(Theme.Gym.CuerdaSaltar)
-  set.parts.bottom=newPart(Theme.Gym.CuerdaSaltar)
-  set.parts.sideR=newPart(Theme.Gym.CuerdaSaltar)
+  -- Cuerda real: una curva delgada de RopeSegments tramos que gira, y un mango en cada mano.
+  for i=1,RopeSegments do set.parts["tramo"..i]=newPart(Theme.Gym.CuerdaSaltar) end
+  for _,side in ipairs({"L","R"}) do
+   set.parts["mango"..side]=newPart(Color3.fromRGB(38,38,46))
+   set.parts["punta"..side]=newPart(Theme.Gym.CuerdaSaltar)
+  end
  end
  return set
 end
@@ -186,11 +190,28 @@ RunService.RenderStepped:Connect(function()
 				local angle = now < start and 0 or (now - start) / cycle * 2 * math.pi
 				local up, forward = root.CFrame.UpVector, root.CFrame.LookVector
 				local radius = Config.Stations.CuerdaSaltar.RopeRadius
-				local offset = (-up * math.cos(angle) - forward * math.sin(angle)) * radius
-				local bottomL, bottomR = a + offset - across * 0.2, b + offset + across * 0.2
-				beam(set.parts.sideL, a, bottomL, 0.1)
-				beam(set.parts.bottom, bottomL, bottomR, 0.1)
-				beam(set.parts.sideR, b, bottomR, 0.1)
+				-- Mangos: salen del puño hacia abajo y un poco hacia afuera; la cuerda nace en la punta.
+				local tips = {}
+				for side, hand in pairs({ L = a, R = b }) do
+					local out = side == "L" and -across or across
+					local dir = (-up * 0.85 + out * 0.45 + forward * 0.15).Unit
+					local base, tip = hand + dir * 0.15, hand + dir * 0.85
+					beam(set.parts["mango" .. side], base, tip, 0.2)
+					beam(set.parts["punta" .. side], tip - dir * 0.08, tip + dir * 0.08, 0.26)
+					tips[side] = tip + dir * 0.06
+				end
+				-- Arco: cada punto se aleja del eje entre los mangos según sin(πt) en la dirección que gira,
+				-- y se abre un poco hacia los lados para que la cuerda pase holgada por los pies.
+				local p0, p1 = tips.L, tips.R
+				local swing = -up * math.cos(angle) - forward * math.sin(angle)
+				local previous = p0
+				for i = 1, RopeSegments do
+					local t = i / RopeSegments
+					local bulge = math.sin(math.pi * t)
+					local point = p0:Lerp(p1, t) + swing * radius * bulge ^ 0.75 + across * (t - 0.5) * 1.2 * bulge
+					beam(set.parts["tramo" .. i], previous, point, 0.07)
+					previous = point
+				end
 
 			end
 		end
