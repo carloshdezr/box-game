@@ -21,7 +21,10 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 		if action == "SetStat" then
 			return playerData.SetStat(player, name, value)
 		elseif action == "SetWins" then
-			return playerData.SetWins(player, name)
+			local ok = playerData.SetWins(player, name)
+			-- También corrige el Top 10 global (si no, seguiría mostrando las victorias de prueba).
+			if ok then require(script.Parent.LeaderboardService).WriteScore(player) end
+			return ok
 		elseif action == "Economy" then
 			-- Llama una función de EconomyService (la misma copia que arrancó Main).
 			local economy = require(script.Parent.EconomyService)

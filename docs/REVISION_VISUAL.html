@@ -15,6 +15,54 @@ img{width:100%;display:block} figcaption{padding:8px 12px;font-size:14px;color:#
 <header><h1>🥊 Revisión visual autónoma · Club de Boxeo</h1><div>2026-12-09 · [claude] · lugar de pruebas 111090309292395</div></header>
 <main>
 <div class="resumen">
+<h2 style="border:0;margin:4px 0">Tercera vuelta: golpe cargado, remate anime, monedas, cajas y mapa nuevo (2026-12-09)</h2>
+<h3>Qué hice</h3>
+<ul>
+<li><b>Golpe cargado:</b> la carga es solo la preparación. Al soltar, el guante llega en 0.13 s; un pesado normal tarda 0.47 s. Con carga completa hay más pausa de impacto y temblor, y hasta +30 % de daño.</li>
+<li><b>Remate anime:</b> el golpe del KO activa una escena de 1.8 s con cámara lenta, acercamiento, líneas de velocidad, destello, onda de choque y sonido, y el rival sale volando. La pelea ya está en pausa por el KO, así que no rompe el control ni se puede abusar. El remate es un estilo equipable: uno por defecto y cinco que salen en cajas.</li>
+<li><b>Monedas:</b> se ganan por jugar:
+<ul>
+<li>40 por pelea terminada y +35 por ganar;</li>
+<li>+1 por golpe y +2 por esquive en el ring, con tope por pelea;</li>
+<li>+6 por cada punto de stat entrenado.</li>
+</ul>
+Hay un tope de 900 por hora, y las peleas de menos de 25 s no dan nada. Las monedas salen en el HUD con número flotante.</li>
+<li><b>Cajas:</b>
+<ul>
+<li>Caja básica: 600 monedas.</li>
+<li>Dos cajas premium con Robux: los IDs de producto están vacíos en Config y salen como «Próximamente».</li>
+<li>Probabilidades exactas por rareza y por objeto, visibles antes de comprar.</li>
+<li>Con PolicyService, las cajas de Robux se ocultan y se rechazan a quien no se le permiten.</li>
+<li>Ruleta horizontal decidida por el servidor, con tic que se espacia, rebote, destello por rareza y botón Saltar.</li>
+<li>Inventario para equipar. Los demás ven tus guantes.</li>
+<li>18 guantes y 6 remates, solo cosméticos. Propuesta completa en <a href="ECONOMIA.md">ECONOMIA.md</a>.</li>
+</ul></li>
+<li><b>Mapa nuevo:</b>
+<ul>
+<li>Al frente, el lobby: entrada, spawn, mostrador de la tienda de cajas y Top 10.</li>
+<li>Detrás, el gym: franja de estaciones por stat.</li>
+<li>Detrás del gym, un pasillo con 16 rings, 8 por lado, del tamaño de siempre, con bancas para ver.</li>
+<li>La fila sur va girada para que sus escalones den al pasillo, y tiene un paso al centro para llegar del gym al pasillo.</li>
+<li>Siguen las paredes del ring, la fila y la salida al pasillo.</li>
+</ul></li>
+</ul>
+<h3>Qué quedó pendiente</h3>
+<ul>
+<li>Al publicar:
+<ul>
+<li>crear los dos Developer Products y poner sus IDs en Config/Cosmetics;</li>
+<li>probar las cajas con Test → Player Emulator cambiando el país;</li>
+<li>declarar las cajas en el cuestionario de madurez.</li>
+</ul></li>
+<li>Probar con 2–3 personas: varias peleas a la vez, la fila, y ver los guantes y el remate de otro jugador.</li>
+<li>Probar en un teléfono real.</li>
+<li>Sigue el aviso del recurso 203785492.</li>
+</ul>
+<p>Datos guardados: 44/36/10/5, Semi-pro, Victorias 1. Las monedas y los objetos de prueba se borraron y el Top 10 se corrigió a 1. Los campos nuevos (Monedas, Cosmeticos, Recibos) son opcionales: nada de lo viejo se borra.</p>
+</div>
+<section><h2>1 · Mapa nuevo</h2><p>Lobby al frente, gym en franja y pasillo con 16 rings detrás.</p><div class="grid"><figure><a href="referencias/revision-visual/r3_mapa_aereo.jpg"><img src="referencias/revision-visual/r3_mapa_aereo.jpg" loading="lazy" alt="Vista aérea (sin techo): lobby, gym por stat, fila sur girada, pasillo con bancas y fila norte con gradas"></a><figcaption>Vista aérea (sin techo): lobby, gym por stat, fila sur girada, pasillo con bancas y fila norte con gradas</figcaption></figure><figure><a href="referencias/revision-visual/r3_lobby.jpg"><img src="referencias/revision-visual/r3_lobby.jpg" loading="lazy" alt="Lobby desde el spawn: arco a la zona de box y el gym detrás"></a><figcaption>Lobby desde el spawn: arco a la zona de box y el gym detrás</figcaption></figure><figure><a href="referencias/revision-visual/r3_pasillo_rings.jpg"><img src="referencias/revision-visual/r3_pasillo_rings.jpg" loading="lazy" alt="Pasillo de rings: escalones de los dos lados y bancas para ver"></a><figcaption>Pasillo de rings: escalones de los dos lados y bancas para ver</figcaption></figure><figure><a href="referencias/revision-visual/r3_top10_lobby.jpg"><img src="referencias/revision-visual/r3_top10_lobby.jpg" loading="lazy" alt="Top 10 en el lobby, de cara a la entrada"></a><figcaption>Top 10 en el lobby, de cara a la entrada</figcaption></figure></div></section><section><h2>2 · Remate anime</h2><p>El golpe del KO con el estilo equipado (aquí Sakura, rosa).</p><div class="grid"><figure><a href="referencias/revision-visual/r3_remate_sakura.jpg"><img src="referencias/revision-visual/r3_remate_sakura.jpg" loading="lazy" alt="Remate Sakura: acercamiento, líneas de velocidad y conteo del KO"></a><figcaption>Remate Sakura: acercamiento, líneas de velocidad y conteo del KO</figcaption></figure><figure><a href="referencias/revision-visual/r3_guantes_lava.jpg"><img src="referencias/revision-visual/r3_guantes_lava.jpg" loading="lazy" alt="Guantes Lava (épico, neón) en el ring"></a><figcaption>Guantes Lava (épico, neón) en el ring</figcaption></figure><figure><a href="referencias/revision-visual/r3_cel_remate.jpg"><img src="referencias/revision-visual/r3_cel_remate.jpg" loading="lazy" alt="Remate en el celular (iPhone 17 Pro)"></a><figcaption>Remate en el celular (iPhone 17 Pro)</figcaption></figure></div></section><section><h2>3 · Monedas</h2><p>Contador arriba a la derecha y número flotante al ganarlas.</p><div class="grid"><figure><a href="referencias/revision-visual/r3_monedas_flotantes.jpg"><img src="referencias/revision-visual/r3_monedas_flotantes.jpg" loading="lazy" alt="«+112 💰 ¡Victoria!» al terminar una pelea ganada"></a><figcaption>«+112 💰 ¡Victoria!» al terminar una pelea ganada</figcaption></figure><figure><a href="referencias/revision-visual/r3_cel_hud.jpg"><img src="referencias/revision-visual/r3_cel_hud.jpg" loading="lazy" alt="HUD en el celular: monedas, Mis cosas y Cajas"></a><figcaption>HUD en el celular: monedas, Mis cosas y Cajas</figcaption></figure></div></section><section><h2>4 · Cajas, ruleta e inventario</h2><p>Probabilidades visibles antes de comprar; premio decidido por el servidor.</p><div class="grid"><figure><a href="referencias/revision-visual/r3_mostrador_tienda.jpg"><img src="referencias/revision-visual/r3_mostrador_tienda.jpg" loading="lazy" alt="Mostrador de la tienda en el lobby (E para abrir)"></a><figcaption>Mostrador de la tienda en el lobby (E para abrir)</figcaption></figure><figure><a href="referencias/revision-visual/r3_tienda_cajas.jpg"><img src="referencias/revision-visual/r3_tienda_cajas.jpg" loading="lazy" alt="Tienda: caja básica con monedas y premium con Robux («Próximamente» hasta poner los IDs)"></a><figcaption>Tienda: caja básica con monedas y premium con Robux («Próximamente» hasta poner los IDs)</figcaption></figure><figure><a href="referencias/revision-visual/r3_tienda_restringida.jpg"><img src="referencias/revision-visual/r3_tienda_restringida.jpg" loading="lazy" alt="Si PolicyService restringe cajas pagadas: solo la básica"></a><figcaption>Si PolicyService restringe cajas pagadas: solo la básica</figcaption></figure><figure><a href="referencias/revision-visual/r3_ruleta_girando.jpg"><img src="referencias/revision-visual/r3_ruleta_girando.jpg" loading="lazy" alt="Ruleta girando (casillas con el color de su rareza)"></a><figcaption>Ruleta girando (casillas con el color de su rareza)</figcaption></figure><figure><a href="referencias/revision-visual/r3_ruleta_premio.jpg"><img src="referencias/revision-visual/r3_ruleta_premio.jpg" loading="lazy" alt="Premio en la línea central, con Equipar y Cerrar"></a><figcaption>Premio en la línea central, con Equipar y Cerrar</figcaption></figure><figure><a href="referencias/revision-visual/r3_inventario.jpg"><img src="referencias/revision-visual/r3_inventario.jpg" loading="lazy" alt="Inventario: equipado, conseguidos y bloqueados"></a><figcaption>Inventario: equipado, conseguidos y bloqueados</figcaption></figure><figure><a href="referencias/revision-visual/r3_cel_tienda.jpg"><img src="referencias/revision-visual/r3_cel_tienda.jpg" loading="lazy" alt="Tienda en el celular"></a><figcaption>Tienda en el celular</figcaption></figure><figure><a href="referencias/revision-visual/r3_cel_ruleta.jpg"><img src="referencias/revision-visual/r3_cel_ruleta.jpg" loading="lazy" alt="Ruleta en el celular (escalada para que quepan más casillas)"></a><figcaption>Ruleta en el celular (escalada para que quepan más casillas)</figcaption></figure></div></section>
+<hr>
+<div class="resumen">
 <h2 style="border:0;margin:4px 0">Segunda vuelta de ajustes: pose, progreso, pesado cargable, ring, esquives, plano y mochila (2026-12-09)</h2>
 <h3>Qué hice</h3>
 <ul>

@@ -1,5 +1,74 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Tercera vuelta: golpe cargado rápido, remate anime, monedas, cajas y mapa nuevo
+- Qué hice (un commit por etapa):
+  - Etapa 1: pesado cargado.
+    - Al soltar con carga ≥ 0.2, el impacto llega en 0.13 s (Config/Combat → Heavy.Charge.ReleaseImpactSeconds); antes iba a 0.47 s.
+    - La animación sigue desde el brazo atrás hasta el impacto que marca el servidor (GolpeImpactoEn) y luego se recupera.
+    - Pausa de impacto extra según la carga (ImpactHitstopBonus).
+  - Etapa 2: remate anime.
+    - FightService marca el ring (RemateInicio, RemateEstilo, RemateDir, RemateGanador) en el golpe del KO.
+    - Finisher.client nuevo dibuja la escena:
+      - cámara lenta de animaciones;
+      - cámara dramática y FOV;
+      - líneas de velocidad, destello, onda de choque y sonido;
+      - quien mira de cerca ve la onda y oye el sonido.
+    - El rival sale volando con Rig.Launch (LinearVelocity 0.35 s): al NPC lo lanza el servidor y a un jugador su propio cliente.
+    - Catálogo en Config/Cosmetics.lua, nuevo.
+  - Etapa 3: monedas.
+    - EconomyService, nuevo: Award con tope de 900 por hora y FightEnded (terminar, ganar, golpes y esquives con tope; nada si dura menos de 25 s).
+    - Monedas por entrenar: por cada punto entero de stat.
+    - Economy.client, nuevo: contador con número flotante.
+    - Datos: campos opcionales nuevos (Monedas, Cosmeticos, Recibos) en el mismo esquema v1, con validación.
+  - Etapa 4: cajas.
+    - Tienda con probabilidades por rareza y por objeto.
+    - Caja básica con monedas; Campeón y Leyenda con Developer Products (ProductId 0 → «Próximamente»).
+    - PolicyService (ArePaidRandomItemsRestricted): se ocultan en el cliente y se rechazan en el servidor.
+    - ProcessReceipt con recibos guardados (una entrega por recibo; se confirma solo si quedó guardado).
+    - Ruleta (Crates.client, nuevo):
+      - premio y relleno sorteados en el servidor con las probabilidades reales;
+      - tic que se espacia, rebote, destello por rareza y botón Saltar;
+      - escala en pantallas bajas.
+    - Inventario para equipar; Rig.StyleGloves aplica color, material, neón y chispas, y se ve para todos.
+    - Repetidos devuelven monedas.
+    - Docs: docs/ECONOMIA.md.
+  - Etapa 5: mapa.
+    - Config/Gym: 236 de ancho (z de −94 a 66).
+    - Lobby de z 35 a 66: spawn, mostrador «Tienda de cajas» con ProximityPrompt TiendaCajas y Top 10.
+    - Gym igual (franja por stat en z 20).
+    - Pasillo en z −36 con 16 rings, 8 por lado:
+      - la fila sur va girada 180° (Flip) para que sus escalones, letrero y salida den al pasillo;
+      - hay un hueco al centro para pasar del gym al pasillo.
+    - Bancas en el pasillo y gradas solo detrás de la fila norte.
+- Archivos tocados:
+  - Configuración: Config/Combat, Config/Fight, Config/Gym, Config/Cosmetics (nuevo).
+  - Compartidos: BoxerAnimations, BoxerRig.
+  - Cliente: Boxer.client, Finisher.client, Economy.client y Crates.client (los tres nuevos).
+  - Servidor: CombatService, FightService, EconomyService (nuevo), PlayerDataSchema, PlayerDataService, StudioDebug (Economy, ResetEconomy, SetWins que corrige el Top 10), LeaderboardService (WriteScore, posición), GymService, GymDecor, Main.
+  - Remotes: Monedas, Cajas, Equipar, CajaAbierta.
+  - Docs.
+- Cómo probarlo: Play en 111090309292395.
+  - Mantén clic derecho y suelta: el golpe sale al instante.
+  - Pelea y noquea al NPC: escena del remate.
+  - Termina una pelea de más de 25 s: «+N 💰».
+  - En el lobby, E en el mostrador naranja (o el botón 📦 Cajas): abre la básica con 600 monedas, mira la ruleta y equipa desde «Mis cosas».
+  - Camina por el arco, cruza el gym y entra al pasillo de rings por el paso central.
+  - Comprobado:
+    - Pesado normal: impacto a 0.47 s. Cargado: 0.13 s tras soltar, daño 6 → 7.7.
+    - Remate: FOV 70 → 48 y el NPC vuela unos 14.5 studs hasta las cuerdas.
+    - Monedas: abandono 0, perder 58, ganar 135, entrenar +6 por punto, tope 900.
+    - 200 000 tiradas simuladas por caja coinciden con las probabilidades.
+    - Equipar algo no comprado se rechaza; el clic repetido se frena; el repetido devuelve 60.
+    - Con la región restringida solo queda la básica y «Comprar» responde «no disponible en tu región».
+    - Peleas en Ring3 (fila sur) y Ring12 (fila norte): salida al pasillo en z −27 y −46. La pared del ring bloquea desde los escalones.
+    - Simulador iPhone 17 Pro: HUD, tienda, ruleta y remate.
+    - Consola solo con el aviso 203785492.
+- Qué quedó mal o pendiente:
+  - Las pruebas sumaron victorias (llegó a 5 en el Top 10) y Defensa estaba en 6 al cargar esta sesión. Se dejaron Victorias 1 (también en el tablero global, con WriteScore) y Defensa 5, y se borraron monedas y objetos de prueba (ResetEconomy).
+  - Al publicar, el dueño crea los Developer Products, prueba con Player Emulator y declara las cajas en el cuestionario de madurez.
+  - Falta probar con varias personas y en un teléfono real.
+  - En Studio, a veces la captura de pantalla salía sin el mundo 3D; se arregló reiniciando Play. No afecta al juego.
+
 ## 2026-12-09 · [claude] · Segunda vuelta: pose relajada en box, progreso, pesado cargable, ring cerrado, salida, esquives, plano de 8 rings y mochila
 - Qué hice (un commit por etapa):
   - Etapa 1: pose relajada por defecto en box y ring; guardia solo con F; golpes desde brazos abajo con mezcla de ida y vuelta (Config/Boxer → PunchFadeFromRestSeconds, PunchReturnSeconds).

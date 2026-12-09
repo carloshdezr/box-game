@@ -15,6 +15,7 @@ local Combat = require(Config:WaitForChild("Combat"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 local UI = Theme.UI
 local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local CrateFunction = Remotes:WaitForChild("Cajas")
 local EquipEvent = Remotes:WaitForChild("Equipar")
@@ -132,7 +133,7 @@ end
 ---------------------------------------------------------------- botones del HUD (debajo de las monedas)
 local buttons = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -Theme.Margin, 0, Theme.Margin + 54),
 	Size = UDim2.fromOffset(170, 48), BackgroundTransparency = 1 }, new("ScreenGui", { Name = "CajasHUD", ResetOnSpawn = false, DisplayOrder = 6 }, player.PlayerGui))
-Kit.AutoScale(buttons)
+Kit.AutoScale(buttons, 1.3)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 8) }, buttons)
 local shopButton = new("TextButton", { Name = "Tienda", Size = UDim2.fromOffset(81, 48), Text = "📦 Cajas", TextSize = 18 }, buttons)
 Kit.Button(shopButton, UI.Orange)
@@ -276,6 +277,21 @@ closeRoll.Activated:Connect(function() rollBack.Visible = false end)
 local skipping = false
 skip.Activated:Connect(function() skipping = true end)
 
+-- En pantallas bajas (celular) la ruleta se escala para que se vean más casillas y el título no se tape.
+local rollScale = Instance.new("UIScale")
+rollScale.Parent = window
+local function layoutRoll()
+	local s = math.clamp(camera.ViewportSize.Y / 720, 0.55, 1)
+	rollScale.Scale = s
+	window.Size = UDim2.new(0.92 / s, 0, 0, 190)
+	rollTitle.AnchorPoint, rollTitle.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.45, -100 * s)
+	rollTitle.TextSize = math.floor(36 * math.max(s, 0.7))
+	marker.Size = UDim2.fromOffset(4, 220 * s)
+	skip.Position = UDim2.new(0.5, 0, 0.45, 112 * s)
+	result.Position = UDim2.new(0.5, 0, 0.45, 104 * s)
+	return s
+end
+
 local CELL, GAP = Cosmetics.Roulette.CellWidth, 8
 local current
 spin = function(data)
@@ -294,7 +310,7 @@ spin = function(data)
 		end
 	end
 	strip.Size = UDim2.new(0, #data.Strip * (CELL + GAP), 1, -20)
-	local width = window.AbsoluteSize.X
+	local width = window.AbsoluteSize.X / layoutRoll()
 	-- Dónde queda el centro de la casilla ganadora: un poco desviado (suspenso) y luego rebota al centro.
 	local winnerCenter = (Cosmetics.Roulette.WinnerIndex - 1) * (CELL + GAP) + CELL / 2
 	local overshoot = (math.random() * 0.7 - 0.35) * CELL
@@ -422,3 +438,17 @@ buildInventory()
 game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
 	if prompt.Name == "TiendaCajas" then buildShop() shopBack.Visible = true end
 end)
+
+-- Al empezar una pelea se cierran la tienda y el inventario (la ruleta en curso sigue).
+local function watchFight(character)
+	character:GetAttributeChangedSignal("EnPelea"):Connect(function()
+		local fighting = character:GetAttribute("EnPelea") == true
+		if fighting then
+			shopBack.Visible, detailBack.Visible, invBack.Visible = false, false, false
+		end
+		-- En pelea se esconden los botones de cajas (en celular quedan junto a los de combate).
+		buttons.Visible = not fighting
+	end)
+end
+if player.Character then watchFight(player.Character) end
+player.CharacterAdded:Connect(watchFight)

@@ -1,5 +1,39 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Tercera vuelta: pesado rápido, remate, economía, cajas y mapa
+- Pesado cargado:
+  - La carga reemplaza la preparación. Con carga ≥ 0.2, el impacto llega 0.13 s después de soltar y el resto del golpe es la recuperación normal.
+  - El servidor manda la hora del impacto (GolpeImpactoEn) y la animación la sigue.
+  - Sigue siendo esquivable porque el que carga queda vulnerable mientras carga (no puede cubrirse ni esquivar), y el aviso rojo del NPC no cambia porque el NPC no carga.
+- Remate:
+  - Es solo visual y dura 1.8 s (máx. 2).
+  - La pelea ya está en pausa por el KO (PeleaPausa), así que no hay control que romper ni forma de repetirlo: solo se dispara una vez por KO, desde el servidor.
+  - La cámara lenta es de animaciones; la física no se puede frenar por cliente en Roblox.
+  - La escena completa la ve quien pelea. Los demás ven la onda y oyen el sonido para no moverles la cámara.
+  - El vuelo usa LinearVelocity 0.35 s con PlatformStand, porque el Humanoid frenaba la velocidad suelta.
+- Economía:
+  - Las monedas no se venden por Robux. Así la caja básica no es un «objeto aleatorio pagado» y queda para todos, incluso donde las cajas pagadas están restringidas.
+  - El tope por hora va en memoria del servidor, en ventana móvil. Salir y entrar a otro servidor lo reinicia; es aceptable porque el tope es generoso y las peleas cortas no pagan.
+- Datos: Monedas, Cosmeticos {Guantes, Remates, Guante, Remate} y Recibos son opcionales dentro del esquema v1. Validación de tipo y tamaño: listas de hasta 300 objetos y 200 recibos.
+- Cajas:
+  - El servidor sortea el premio y también las casillas de relleno, con las mismas probabilidades, antes de que el cliente gire. La ruleta solo lo muestra.
+  - Dentro de una rareza, todos los objetos valen lo mismo; el % por objeto es la probabilidad de la rareza entre el número de objetos.
+  - Los exclusivos solo salen en cajas premium.
+  - Los repetidos devuelven monedas para que abrir nunca sea perder del todo.
+- Robux:
+  - Developer Products con ProductId vacío (0) en Config. Con 0 la caja se ve como «Próximamente» y el servidor no la vende.
+  - ProcessReceipt entrega una vez por PurchaseId, guarda el recibo y solo responde PurchaseGranted si el guardado salió bien.
+  - Para comprar, el cliente lo pide al servidor y el servidor revisa PolicyService antes de mostrar la compra.
+- PolicyService: si la consulta falla, se trata como restringido (se ocultan las de Robux).
+- Guantes: el servidor pone GuanteEstilo en el personaje y Rig.StyleGloves cambia color y material (Neon, Foil, Glass) y añade chispas a los míticos. La muñequera blanca no cambia. No hay mallas ni texturas nuevas, porque no se sube nada a la cuenta.
+- Mapa:
+  - Para que quepan 8 rings por lado del tamaño de siempre (28) y quede un paso del gym al pasillo, el ancho pasó de 220 a 236 y los rings van en x ±21.25 a ±100.75 (cada 26.5), con un hueco de 14 al centro.
+  - La fila sur se arma igual que siempre y se gira 180° sobre su centro, con las esquinas y la salida guardadas giradas también. Así no hubo que reescribir el armado del ring.
+  - El lobby quedó en 31 de fondo; en 37 se veía vacío.
+- Tienda y botones:
+  - Las ventanas de cajas se cierran al empezar una pelea, y los botones Cajas/Mis cosas se esconden durante la pelea (en celular quedan junto a los de combate).
+  - El número flotante de monedas sale a la izquierda de la pastilla, porque abajo lo tapaban los botones.
+
 ## 2026-12-09 · [claude] · Segunda vuelta: pose, progreso, pesado cargable, ring, esquives y plano
 - Pose: la base en box y ring es la misma pose relajada de fuera ("Parado"/"Correr"); "Guardia" ya no se usa como pose de reposo. La caminata con bloqueo sigue siendo "CaminarBloqueo". Vale también para el NPC, para que en los dos se lea igual cuándo está cubierto.
 - Números de progreso: los manda el servidor después de aplicar topes (por minuto y de rango), así muestran lo que de verdad sumó. Se redondean a dos decimales. El panel sigue mostrando enteros; la barrita del chip enseña la fracción hacia el siguiente punto.

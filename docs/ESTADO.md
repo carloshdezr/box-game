@@ -3,7 +3,25 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Segunda vuelta de ajustes (terminado)
+## Revisión más reciente · 2026-12-09 · [claude] · Tercera vuelta: golpe cargado, remate, monedas, cajas y mapa (terminado)
+- Las 5 etapas están hechas y subidas, cada una con su commit:
+  - el pesado cargado sale al instante al soltar;
+  - remate anime en el KO, equipable;
+  - monedas por jugar con tope por hora;
+  - cajas de guantes y remates con probabilidades visibles, PolicyService, ruleta e inventario;
+  - mapa nuevo: lobby, gym y pasillo con 16 rings.
+- Economía propuesta en [ECONOMIA.md](ECONOMIA.md). Precios, probabilidades y montos están en Config/Cosmetics.lua.
+- Informe: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba. Decisiones en DECISIONES.md.
+- Pendiente del dueño al publicar:
+  - crear los Developer Products (Caja Campeón y Caja Leyenda) y poner sus IDs en Config/Cosmetics;
+  - probar con Player Emulator;
+  - declarar las cajas en el cuestionario de madurez.
+- Pendiente:
+  - probar con varias personas y en un teléfono real;
+  - el aviso del recurso 203785492.
+- Datos guardados: 44/36/10/5, Semi-pro, Victorias 1 (también en el Top 10). Los campos nuevos son opcionales y quedaron vacíos. Studio detenido, sin guardar ni publicar; no se creó nada en la cuenta.
+
+## Revisión anterior · 2026-12-09 · [claude] · Segunda vuelta de ajustes (terminado)
 - Las 8 etapas están hechas y subidas, cada una con su commit:
   - pose relajada en box y ring, guardia solo con F;
   - números de progreso al entrenar y panel que reacciona;

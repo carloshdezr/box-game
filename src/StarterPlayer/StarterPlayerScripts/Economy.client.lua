@@ -11,7 +11,7 @@ local player = Players.LocalPlayer
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local gui = Instance.new("ScreenGui")
-gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "MonedasHUD", false, 6
+gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "MonedasHUD", false, 7
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local holder = Instance.new("Frame")
@@ -57,11 +57,11 @@ player:GetAttributeChangedSignal("Monedas"):Connect(refresh)
 shown = player:GetAttribute("Monedas") or 0
 amount.Text = format(shown)
 
--- Número flotante: «+40 💰» y el motivo, salen debajo de la pastilla y suben.
+-- Número flotante: «+40 💰» y el motivo, salen a la izquierda de la pastilla y suben.
 local function float(value, reason)
 	local label = Instance.new("TextLabel")
-	label.Name, label.BackgroundTransparency, label.AnchorPoint = "MonedasGanadas", 1, Vector2.new(1, 0)
-	label.Position, label.Size = UDim2.new(1, -6, 1, 6), UDim2.fromOffset(260, 30)
+	label.Name, label.BackgroundTransparency, label.AnchorPoint = "MonedasGanadas", 1, Vector2.new(1, 0.5)
+	label.Position, label.Size = UDim2.new(0, -10, 0.5, 0), UDim2.fromOffset(260, 30)
 	label.TextXAlignment, label.Text = Enum.TextXAlignment.Right, "+" .. value .. " 💰"
 	label.Parent = holder
 	Kit.Title(label, 26, UI.Gold)
@@ -76,7 +76,7 @@ local function float(value, reason)
 	end
 	Kit.Pop(label, 0.4)
 	Kit.Pop(pill, 0.85)
-	TweenService:Create(label, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(1, -6, 1, 46) }):Play()
+	TweenService:Create(label, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, -10, 0.5, -34) }):Play()
 	local stroke = label:FindFirstChildOfClass("UIStroke")
 	TweenService:Create(label, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.1), { TextTransparency = 1 }):Play()
 	if stroke then TweenService:Create(stroke, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.1), { Transparency = 1 }):Play() end

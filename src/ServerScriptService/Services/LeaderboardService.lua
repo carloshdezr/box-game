@@ -52,6 +52,12 @@ local function writeScore(player)
 	if not ok then warn("[Tablero] " .. tostring(err)) end
 end
 
+-- Escribe el valor actual de Victorias en el tablero global (StudioDebug lo usa tras corregir datos de prueba).
+function Service.WriteScore(player)
+	writeScore(player)
+	nextRefresh = math.min(nextRefresh, os.clock() + 2)
+end
+
 ---------------------------------------------------------------- tablero físico
 local function buildBoard()
 	local N = Building.North
