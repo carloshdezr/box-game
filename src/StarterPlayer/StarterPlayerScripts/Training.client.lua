@@ -49,3 +49,45 @@ State.OnClientEvent:Connect(function(kind, message)
 		task.delay(0.3, function() if mine == version then notice.Visible = false end end)
 	end)
 end)
+
+-- Números de progreso: cada acción que suma (costal, pera, cuerda, esquive) saca «+0.5 💪 Fuerza»
+-- sobre la cabeza con el color del stat; sube y se desvanece. El servidor manda lo que de verdad sumó.
+local UI = Theme.UI
+local function formatAmount(amount)
+	local text = string.format("%.2f", amount):gsub("0+$", ""):gsub("%.$", "")
+	return text
+end
+local stack = 0
+local function floatGain(stat, amount)
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	if not head then return end
+	stack = (stack + 1) % 3
+	local board = Instance.new("BillboardGui")
+	board.Name, board.Adornee, board.AlwaysOnTop, board.LightInfluence = "NumeroProgreso", head, true, 0
+	board.Size, board.StudsOffsetWorldSpace = UDim2.fromOffset(240, 46), Vector3.new((stack - 1) * 0.9, 2.6, 0)
+	board.MaxDistance, board.Parent = 80, player:WaitForChild("PlayerGui")
+	local label = Instance.new("TextLabel")
+	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	label.Text = "+" .. formatAmount(amount) .. " " .. (UI.StatIcons[stat] or "") .. " " .. stat
+	label.Font, label.TextScaled, label.TextColor3 = Kit.TitleFont, true, UI.StatColors[stat] or Theme.Accent
+	label.Parent = board
+	local stroke = Kit.TextStroke(label, UI.Ink, 3)
+	local scale = Instance.new("UIScale")
+	scale.Scale, scale.Parent = 0.5, label
+	TweenService:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	local rise = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(board, rise, { StudsOffsetWorldSpace = board.StudsOffsetWorldSpace + Vector3.new(0, 2.4, 0) }):Play()
+	task.delay(0.55, function()
+		local fade = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(label, fade, { TextTransparency = 1 }):Play()
+		if stroke then TweenService:Create(stroke, fade, { Transparency = 1 }):Play() end
+	end)
+	task.delay(1.2, function() board:Destroy() end)
+end
+State.OnClientEvent:Connect(function(kind, gains)
+	if kind ~= "Gain" or type(gains) ~= "table" then return end
+	for stat, amount in pairs(gains) do
+		if type(amount) == "number" and amount > 0 then floatGain(stat, amount) end
+	end
+end)

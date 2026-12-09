@@ -555,11 +555,6 @@ guardText.Size, guardText.BackgroundTransparency, guardText.ZIndex = UDim2.fromS
 guardText.Font, guardText.TextSize, guardText.TextColor3 = Kit.TitleFont, 11, Theme.Text
 Kit.TextStroke(guardText, UI.Ink, 1.5)
 guardText.Parent = guardBar
-local gain = Instance.new("TextLabel")
-gain.AnchorPoint, gain.Size, gain.Position = Vector2.new(0.5, 1), UDim2.fromOffset(300, 30), UDim2.new(0.5, 0, 0, -26)
-gain.BackgroundTransparency, gain.Font, gain.TextSize, gain.TextColor3 = 1, Kit.TitleFont, 24, Theme.Accent
-gain.Text, gain.Parent = "", bar
-Kit.TextStroke(gain, UI.Ink, 2.5)
 
 -- Aviso de zona ("Zona de box") arriba al centro.
 local zoneNotice = Instance.new("TextLabel")
@@ -574,22 +569,7 @@ Kit.AutoScale(zoneNotice)
 local wasBoxing, zoneVersion = false, 0
 local hintVersion, hintTouch = 0, nil
 
-local gainVersion = 0
-for _, stat in ipairs({ "Fuerza", "Velocidad", "Stamina", "Defensa" }) do
-	local last = player:GetAttribute(stat)
-	player:GetAttributeChangedSignal(stat):Connect(function()
-		local value = player:GetAttribute(stat)
-		if type(value) == "number" and type(last) == "number" and value > last then
-			gainVersion += 1
-			local version = gainVersion
-			gain.Text = "+" .. tostring(math.floor(value - last + 0.5)) .. " " .. (UI.StatIcons[stat] or "") .. " " .. stat
-			gain.TextColor3 = UI.StatColors[stat] or Theme.Accent
-			Kit.Pop(gain, 0.5)
-			task.delay(1.2, function() if version == gainVersion then gain.Text = "" end end)
-		end
-		last = value
-	end)
-end
+-- El «+1» junto a la barra se reemplazó por números flotantes sobre la cabeza en cada acción (Training.client).
 
 -- Botones táctiles grandes (solo celular), con ícono y rebote.
 -- Estilo Blade Ball / simuladores: círculo de color con un ícono grande y la palabra chica debajo.

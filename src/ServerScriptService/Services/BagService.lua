@@ -71,6 +71,7 @@ local function reward(player, punch, tired)
 	end
 	if now - state.windowStart >= 60 then state.windowStart, state.gained = now, {} end
 	local cap = Stats.RankCaps[data.Rango]
+	local gains, progressLeft = {}, {}
 	local capped, limited = 0, false
 	local rewards = Config.Rewards[punch]
 	for stat, amount in pairs(rewards) do
@@ -85,8 +86,11 @@ local function reward(player, punch, tired)
 			local whole = math.floor(total + 1e-6)
 			state.fraction[stat] = math.max(0, total - whole)
 			if whole >= 1 then playerData.SetStat(player, stat, math.min(data[stat] + whole, cap)) end
+			if amount > 0 then gains[stat], progressLeft[stat] = amount, state.fraction[stat] end
 		end
 	end
+	-- Número flotante «+0.5 💪 Fuerza» y reacción del panel: lo que de verdad sumó esta acción.
+	if next(gains) and player.Parent then ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Gain", gains, progressLeft) end
 	local count = 0
 	for _ in pairs(rewards) do count += 1 end
 	if capped == count then notify(player, Training.MaxMessage)

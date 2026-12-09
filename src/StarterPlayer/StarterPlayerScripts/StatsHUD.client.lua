@@ -112,7 +112,33 @@ for index, name in ipairs(Stats.Names) do
 	value.Size, value.Position, value.TextXAlignment = UDim2.new(1, -30, 1, 0), UDim2.fromOffset(28, 0), Enum.TextXAlignment.Center
 	Kit.TextStroke(value, UI.Ink, 2)
 	rows[name].chip = value
+	-- Barrita de progreso hacia el siguiente punto (los entrenamientos suman en decimales).
+	local track = Instance.new("Frame")
+	track.Name, track.AnchorPoint, track.Position = "Progreso", Vector2.new(0, 1), UDim2.new(0, 30, 1, -3)
+	track.Size, track.BackgroundColor3, track.BackgroundTransparency, track.BorderSizePixel = UDim2.new(1, -38, 0, 4), UI.Ink, 0.5, 0
+	track.Parent = chip
+	Kit.Corner(track, UDim.new(1, 0))
+	local fill = Instance.new("Frame")
+	fill.Name, fill.Size, fill.BackgroundColor3, fill.BorderSizePixel = "Relleno", UDim2.fromScale(0, 1), Color3.new(1, 1, 1), 0
+	fill.Parent = track
+	Kit.Corner(fill, UDim.new(1, 0))
+	rows[name].chipFrame, rows[name].progress = chip, fill
 end
+-- Cada acción de entrenamiento: el chip del stat rebota, brilla y su barrita avanza.
+local TweenService = game:GetService("TweenService")
+ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TrainingState").OnClientEvent:Connect(function(kind, gains, left)
+	if kind ~= "Gain" or type(gains) ~= "table" then return end
+	for stat in pairs(gains) do
+		local row = rows[stat]
+		if row and row.chipFrame then
+			Kit.Pop(row.chipFrame, 1.12)
+			row.chipFrame.BackgroundTransparency = 0.1
+			TweenService:Create(row.chipFrame, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.55 }):Play()
+			local fraction = type(left) == "table" and tonumber(left[stat]) or 0
+			TweenService:Create(row.progress, TweenInfo.new(0.25, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1) }):Play()
+		end
+	end
+end)
 -- Por defecto se ve compacto (lo mínimo en pantalla); tocar o hacer clic en el panel muestra las barras.
 local compact = nil
 local expanded = false
