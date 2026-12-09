@@ -35,6 +35,25 @@ function Schema.Validate(data)
 	if data.Victorias ~= nil and (not validNumber(data.Victorias) or data.Victorias < 0 or data.Victorias % 1 ~= 0) then
 		return false
 	end
+	-- Economía (2026-12-09): campos opcionales nuevos. Los registros sin ellos siguen siendo válidos.
+	if data.Monedas ~= nil and (not validNumber(data.Monedas) or data.Monedas < 0 or data.Monedas % 1 ~= 0) then
+		return false
+	end
+	local function stringList(list, max)
+		if type(list) ~= "table" or #list > max then return false end
+		for key, value in pairs(list) do
+			if type(key) ~= "number" or type(value) ~= "string" or #value > 40 then return false end
+		end
+		return true
+	end
+	if data.Cosmeticos ~= nil then
+		local c = data.Cosmeticos
+		if type(c) ~= "table" or not stringList(c.Guantes or {}, 300) or not stringList(c.Remates or {}, 300)
+			or (c.Guante ~= nil and type(c.Guante) ~= "string") or (c.Remate ~= nil and type(c.Remate) ~= "string") then
+			return false
+		end
+	end
+	if data.Recibos ~= nil and not stringList(data.Recibos, 200) then return false end
 	return true
 end
 

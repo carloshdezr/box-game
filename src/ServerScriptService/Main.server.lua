@@ -19,4 +19,7 @@ require(Services.BoxDrillsService).Start(PlayerData, Combat, stations)
 local Fight = require(Services.FightService)
 Fight.Start(Combat)
 require(Services.LeaderboardService).Start(PlayerData, Fight)
+local Economy = require(Services.EconomyService)
+Economy.Start(PlayerData)
+Fight.OnEnd = Economy.FightEnded
 require(Services.StudioDebug).Start(PlayerData, Combat, Apparatus, Fight)

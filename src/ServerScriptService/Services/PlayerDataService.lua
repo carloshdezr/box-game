@@ -27,6 +27,11 @@ local function publish(player, data)
 	end
 	player:SetAttribute("AparienciaElegida", data.Appearance ~= nil)
 	player:SetAttribute("Victorias", data.Victorias or 0)
+	player:SetAttribute("Monedas", data.Monedas or 0)
+	local c = data.Cosmeticos
+	player:SetAttribute("GuanteEquipado", c and c.Guante or nil)
+	player:SetAttribute("RemateEquipado", c and c.Remate or nil)
+	player:SetAttribute("Inventario", c and table.concat(c.Guantes or {}, ",") .. "|" .. table.concat(c.Remates or {}, ",") or "|")
 end
 
 local function update(key, callback, deadline)
@@ -80,6 +85,7 @@ local function save(player, session, release)
 	if result then
 		session.released = release
 		status(player, "Listo")
+		return true
 	else
 		-- A failed save may be temporary. The next autosave still verifies ownership.
 		status(player, "Error")
@@ -213,6 +219,99 @@ function Service.SetWins(player, value)
 	session.data.Victorias = math.floor(value)
 	publish(player, session.data)
 	return true
+end
+
+-- Economía (2026-12-09). Solo cosméticos y monedas; nunca toca stats ni rango.
+local function ready(player)
+	local session = sessions[player]
+	if not session or not session.loaded or session.finishing or closing
+		or player:GetAttribute("EstadoDatos") ~= "Listo" then
+		return nil
+	end
+	return session
+end
+
+function Service.GetCoins(player)
+	local session = ready(player)
+	return session and (session.data.Monedas or 0) or nil
+end
+
+function Service.AddCoins(player, amount)
+	local session = ready(player)
+	if not session or type(amount) ~= "number" or amount ~= amount or amount <= 0 then return nil end
+	session.data.Monedas = (session.data.Monedas or 0) + math.floor(amount)
+	publish(player, session.data)
+	return session.data.Monedas
+end
+
+function Service.SpendCoins(player, amount)
+	local session = ready(player)
+	if not session or type(amount) ~= "number" or amount < 0 or (session.data.Monedas or 0) < amount then return false end
+	session.data.Monedas = (session.data.Monedas or 0) - math.floor(amount)
+	publish(player, session.data)
+	return true
+end
+
+local LISTS = { Guante = "Guantes", Remate = "Remates" }
+function Service.Owns(player, kind, id)
+	local session = ready(player)
+	local c = session and session.data.Cosmeticos
+	return c ~= nil and LISTS[kind] ~= nil and table.find(c[LISTS[kind]] or {}, id) ~= nil
+end
+
+-- Agrega un objeto. Devuelve true si es nuevo, false si ya lo tenía, nil si no se pudo.
+function Service.GrantItem(player, kind, id)
+	local session = ready(player)
+	if not session or not LISTS[kind] or type(id) ~= "string" then return nil end
+	session.data.Cosmeticos = session.data.Cosmeticos or { Guantes = {}, Remates = {} }
+	local list = session.data.Cosmeticos[LISTS[kind]] or {}
+	session.data.Cosmeticos[LISTS[kind]] = list
+	if table.find(list, id) then return false end
+	table.insert(list, id)
+	publish(player, session.data)
+	return true
+end
+
+-- Equipa un objeto que tienes (o el de siempre, que todos tienen: defaultId).
+function Service.Equip(player, kind, id, defaultId)
+	local session = ready(player)
+	if not session or not LISTS[kind] then return false end
+	if id ~= defaultId and not Service.Owns(player, kind, id) then return false end
+	session.data.Cosmeticos = session.data.Cosmeticos or { Guantes = {}, Remates = {} }
+	session.data.Cosmeticos[kind] = id ~= defaultId and id or nil
+	publish(player, session.data)
+	return true
+end
+
+-- Compras con Robux: recibos ya entregados (se guardan los últimos 200) para no dar dos veces.
+function Service.HasReceipt(player, receiptId)
+	local session = ready(player)
+	return session ~= nil and table.find(session.data.Recibos or {}, receiptId) ~= nil
+end
+
+function Service.AddReceipt(player, receiptId)
+	local session = ready(player)
+	if not session then return false end
+	session.data.Recibos = session.data.Recibos or {}
+	table.insert(session.data.Recibos, receiptId)
+	while #session.data.Recibos > 200 do table.remove(session.data.Recibos, 1) end
+	return true
+end
+
+-- Solo pruebas en Studio: borra los campos de economía (el registro queda como antes de existir).
+function Service.ResetEconomy(player)
+	local session = ready(player)
+	if not session then return false end
+	session.data.Monedas, session.data.Cosmeticos, session.data.Recibos = nil, nil, nil
+	publish(player, session.data)
+	return true
+end
+
+-- Guarda ya (las compras con Robux solo se confirman cuando quedaron guardadas).
+function Service.SaveNow(player)
+	local session = ready(player)
+	if not session then return false end
+	return save(player, session, false) == true
 end
 
 -- Cambia el rango (por ahora solo lo usa StudioDebug para probar los candados; en la Fase 5 lo usarán

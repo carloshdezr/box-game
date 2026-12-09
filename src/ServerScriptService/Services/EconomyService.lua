@@ -1,0 +1,189 @@
+-- Economía (2026-12-09): monedas por jugar, cajas de guantes y remates, inventario y equipar.
+-- Todo es cosmético: nada aquí toca daño, velocidad ni stats. Valores en Config/Cosmetics.lua.
+-- El servidor decide el premio ANTES de que el cliente gire la ruleta; el cliente solo lo muestra.
+-- Cajas con Robux: Developer Products (IDs en Config, vacíos hasta publicar) y solo si PolicyService lo permite.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
+local PolicyService = game:GetService("PolicyService")
+local Cosmetics = require(ReplicatedStorage.Config.Cosmetics)
+local Stats = require(ReplicatedStorage.Config.Stats)
+local Rig = require(ReplicatedStorage.BoxerRig)
+
+local Economy = {}
+local playerData
+local earned = {} -- [player] = { {t, amount}, ... } de la última hora (anti-farmeo)
+local rng = Random.new()
+
+local function remote(name, class)
+	local folder = ReplicatedStorage:WaitForChild("Remotes")
+	local r = folder:FindFirstChild(name)
+	if not r then
+		r = Instance.new(class)
+		r.Name, r.Parent = name, folder
+	end
+	return r
+end
+
+local CoinsEvent, CrateFunction, EquipEvent, CrateShown
+
+---------------------------------------------------------------- monedas
+-- Suma monedas respetando el tope por hora. Devuelve lo que de verdad sumó.
+function Economy.Award(player, amount, reason)
+	if type(amount) ~= "number" or amount <= 0 then return 0 end
+	local now = os.clock()
+	local list = earned[player] or {}
+	earned[player] = list
+	local total = 0
+	for i = #list, 1, -1 do
+		if now - list[i][1] > 3600 then table.remove(list, i) else total += list[i][2] end
+	end
+	local room = Cosmetics.Coins.HourlyCap - total
+	amount = math.floor(math.min(amount, room))
+	if amount <= 0 then return 0 end
+	if not playerData.AddCoins(player, amount) then return 0 end
+	table.insert(list, { now, amount })
+	CoinsEvent:FireClient(player, amount, reason)
+	return amount
+end
+
+-- Pelea terminada (la llama FightService). stats = { seconds, won, hits, dodges, abandoned }.
+function Economy.FightEnded(player, stats)
+	local coins = Cosmetics.Coins
+	if stats.abandoned or (stats.seconds or 0) < coins.MinFightSeconds then return 0 end
+	local amount = coins.FightFinished + (stats.won and coins.FightWon or 0)
+		+ math.min(stats.hits or 0, coins.HitsCap) * coins.PerHit
+		+ math.min(stats.dodges or 0, coins.DodgesCap) * coins.PerDodge
+	return Economy.Award(player, amount, stats.won and "¡Victoria!" or "Pelea terminada")
+end
+
+---------------------------------------------------------------- cajas
+local function rollRarity(crate)
+	local roll = rng:NextNumber() * 100
+	local acc = 0
+	for _, rarity in ipairs(Cosmetics.RarityOrder) do
+		acc += crate.Odds[rarity] or 0
+		if roll < acc and (crate.Odds[rarity] or 0) > 0 then return rarity end
+	end
+	for i = #Cosmetics.RarityOrder, 1, -1 do
+		local rarity = Cosmetics.RarityOrder[i]
+		if (crate.Odds[rarity] or 0) > 0 then return rarity end
+	end
+end
+
+local function rollItem(crate)
+	local rarity = rollRarity(crate)
+	local pool = Cosmetics.Pool(crate, rarity)
+	local pick = pool[rng:NextInteger(1, #pool)]
+	return { Kind = pick.Kind, Id = pick.Id, Rarity = rarity }
+end
+
+-- Abre una caja ya pagada: decide el premio, lo entrega y arma la tira de la ruleta.
+-- Las casillas de relleno se sortean con las mismas probabilidades reales de la caja.
+local function open(player, crate)
+	local prize = rollItem(crate)
+	local isNew = playerData.GrantItem(player, prize.Kind, prize.Id)
+	if isNew == nil then return nil end
+	local refund = 0
+	if isNew == false then
+		refund = Cosmetics.DuplicateRefund[prize.Rarity] or 0
+		playerData.AddCoins(player, refund)
+	end
+	local strip = {}
+	for i = 1, Cosmetics.Roulette.Cells do
+		strip[i] = i == Cosmetics.Roulette.WinnerIndex and prize or rollItem(crate)
+	end
+	return { Crate = crate.Id, Prize = prize, Strip = strip, Duplicate = not isNew, Refund = refund }
+end
+
+local function allowedPaid(player)
+	return player:GetAttribute("CajasPagadasPermitidas") == true
+end
+
+local function onCrateRequest(player, action, crateId)
+	if action ~= "Abrir" then return nil end
+	local crate = Cosmetics.CrateById[crateId]
+	if not crate or crate.Currency ~= "Monedas" then return { Error = "Esa caja no se compra con monedas" } end
+	if not playerData.SpendCoins(player, crate.Price) then return { Error = "No te alcanzan las monedas" } end
+	local result = open(player, crate)
+	if not result then
+		playerData.AddCoins(player, crate.Price) -- algo falló: se devuelve el precio
+		return { Error = "No se pudo abrir la caja, intenta otra vez" }
+	end
+	return result
+end
+
+-- Developer Products: se entrega solo una vez por recibo y solo cuando quedó guardado.
+local function processReceipt(info)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	if not player then return Enum.ProductPurchaseDecision.NotProcessedYet end
+	local crate
+	for _, c in ipairs(Cosmetics.Crates) do
+		if c.ProductId and c.ProductId ~= 0 and c.ProductId == info.ProductId then crate = c end
+	end
+	if not crate then return Enum.ProductPurchaseDecision.NotProcessedYet end
+	local receipt = tostring(info.PurchaseId)
+	if playerData.HasReceipt(player, receipt) then
+		return playerData.SaveNow(player) and Enum.ProductPurchaseDecision.PurchaseGranted or Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local result = open(player, crate)
+	if not result then return Enum.ProductPurchaseDecision.NotProcessedYet end
+	playerData.AddReceipt(player, receipt)
+	if not playerData.SaveNow(player) then return Enum.ProductPurchaseDecision.NotProcessedYet end
+	CrateShown:FireClient(player, result)
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
+---------------------------------------------------------------- equipar y aspecto
+local function applyGloves(player)
+	local character = player.Character
+	if not character then return end
+	character:SetAttribute("GuanteEstilo", player:GetAttribute("GuanteEquipado"))
+	character:SetAttribute("RemateEstilo", player:GetAttribute("RemateEquipado"))
+	Rig.StyleGloves(character)
+end
+
+local function onEquip(player, kind, id)
+	if kind ~= "Guante" and kind ~= "Remate" or type(id) ~= "string" then return end
+	local default = kind == "Guante" and Cosmetics.DefaultGlove or Cosmetics.DefaultFinisher
+	if not Cosmetics.Item(kind, id) then return end
+	if playerData.Equip(player, kind, id, default) then applyGloves(player) end
+end
+
+local function track(player)
+	-- Cajas con Robux solo si las reglas de su país lo permiten (si no se puede saber, se ocultan).
+	task.spawn(function()
+		local ok, info = pcall(function() return PolicyService:GetPolicyInfoForPlayerAsync(player) end)
+		player:SetAttribute("CajasPagadasPermitidas", ok and info and info.ArePaidRandomItemsRestricted == false or false)
+	end)
+	player.CharacterAdded:Connect(function() task.defer(applyGloves, player) end)
+	player:GetAttributeChangedSignal("GuanteEquipado"):Connect(function() applyGloves(player) end)
+	player:GetAttributeChangedSignal("RemateEquipado"):Connect(function() applyGloves(player) end)
+	-- Monedas por entrenar: por cada punto entero de stat que sube (el entrenamiento suma en decimales).
+	for _, stat in ipairs(Stats.Names) do
+		local last = player:GetAttribute(stat)
+		player:GetAttributeChangedSignal(stat):Connect(function()
+			local value = player:GetAttribute(stat)
+			if type(value) == "number" and type(last) == "number" and value > last then
+				Economy.Award(player, (value - last) * Cosmetics.Coins.TrainingPerPoint, "Entrenamiento")
+			end
+			last = value
+		end)
+	end
+end
+
+function Economy.Start(dataService)
+	playerData = dataService
+	CoinsEvent = remote("Monedas", "RemoteEvent")
+	CrateFunction = remote("Cajas", "RemoteFunction")
+	EquipEvent = remote("Equipar", "RemoteEvent")
+	CrateShown = remote("CajaAbierta", "RemoteEvent")
+	CrateFunction.OnServerInvoke = onCrateRequest
+	EquipEvent.OnServerEvent:Connect(onEquip)
+	MarketplaceService.ProcessReceipt = processReceipt
+	Players.PlayerAdded:Connect(track)
+	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
+	Players.PlayerRemoving:Connect(function(player) earned[player] = nil end)
+end
+
+return Economy
