@@ -50,6 +50,8 @@ El personaje entrena físicamente con equipo de boxeo, sin pesas, cardio de máq
 Todos se usan desde Novato. Cuerda/pera permiten Q/E para nivel y Espacio para salir; mientras se ocupan, sus controles tienen prioridad y el servidor rechaza guardia, golpes de combate y esquives. El golpe al saco doble solo inicia el regreso: no otorga un segundo stat.
 Se retiran banca, mancuernas, sentadilla, dominadas, peso muerto, llanta, abdominales, caminadoras y bicicletas, sus zonas, prompts y UI exclusivos. Se conservan dos bancas de descanso y agua; no son press de banca.
 
+**Rings y tablas (2026-12-08):** hay 3 rings. El 1 está en el gimnasio; el 2 y el 3, en una arena nueva al norte (el mapa crece a 100 × 180 studs) con gradas para ver las peleas. Cada ring tiene su pelea, un letrero LIBRE / OCUPADO y una fila; al liberarse, el primero de la fila lo tiene apartado 20 s. Sobre cada jugador se ven su nombre y su rango. La tabla de Roblox muestra Rango y Victorias, y en la pared hay un tablero con el top 10 global de victorias.
+
 ### Movimiento y energía
 Entrada/descanso: velocidad 16. Boxeo: 10; con F mantenida: 6. Se conservan las excepciones existentes por cansancio/aturdimiento y la transición con histéresis en el arco. Los controles de ring, daño y animaciones de combate no cambian.
 La energía se gasta y recupera en el servidor. Cansado reduce el premio a 35%; los fallos no dan premio. La ocupación se libera al salir, morir o desconectarse.
@@ -212,6 +214,8 @@ No entra en la v1 (ideas para después, aquí para no perderlas):
 
 ## 12. Monetización
 No entra en la v1. Cuando entre, la idea es solo cosmética para el boxeador (guantes, shorts, cabello, tatuajes, entradas, efectos) y quizá un boost temporal de entrenamiento. Nada que haga ganar peleas por pagar.
+
+**Apuestas con Robux: descartadas (2026-12-08).** Las reglas de Roblox no permiten apostar Robux ni nada que se compre con Robux en resultados al azar o de peleas entre jugadores. No habrá apuestas de ningún tipo con dinero real.
 
 ## 13. Preguntas abiertas
 - Número máximo de jugadores por servidor (provisional: 12).

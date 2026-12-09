@@ -15,6 +15,33 @@ img{width:100%;display:block} figcaption{padding:8px 12px;font-size:14px;color:#
 <header><h1>🥊 Revisión visual autónoma · Club de Boxeo</h1><div>2026-12-08 · [claude] · lugar de pruebas 111090309292395</div></header>
 <main>
 <div class="resumen">
+<h2 style="border:0;margin:4px 0">Mejoras por etapas: personaje, interfaz, rango, tablero y tres rings (2026-12-08)</h2>
+<h3>Qué hice</h3>
+<ul>
+<li><b>Personaje:</b> la cabeza queda al 85 % (comparada con 100 % y 75 %). Sigue siendo chibi, se ve más proporcionada y los guantes quedan más lejos de la cara en las 14 animaciones revisadas.</li>
+<li><b>Interfaz más suave:</b> paneles translúcidos color pizarra sin borde dorado, solo una sombra difusa; esquinas de 18; colores pastel; panel de stats compacto (rango y cuatro chips) que se abre con clic o toque; barras solo con número; la ayuda de teclas aparece unos segundos y se desvanece; el aviso se ajusta al texto.</li>
+<li><b>Rango sobre la cabeza:</b> nombre y una insignia de color por rango (Novato verde, Amateur azul, Semi-pro dorado). Tamaño fijo en pantalla para que se lea de lejos; se ocultan todas mientras peleas.</li>
+<li><b>Leaderboard:</b> la tabla de Roblox (arriba a la derecha) muestra Rango y Victorias. En la pared del fondo hay un tablero con el top 10 global de victorias (OrderedDataStore). Se lee cada 3 minutos y otra vez unos segundos después de cada victoria.</li>
+<li><b>Tres rings:</b> nueva arena detrás de la pared del fondo (puerta con letrero «ARENA · RINGS 2 Y 3») con dos rings más y gradas que se suben caminando. Cada ring tiene su propia pelea, un letrero LIBRE / OCUPADO / APARTADO con foco de color y su fila. Si está ocupado te formas, y cuando se libera el primero de la fila lo tiene apartado 20 s.</li>
+</ul>
+<h3>Qué decidí solo (detalle en DECISIONES.md)</h3>
+<ul>
+<li>Las victorias se guardan como campo opcional nuevo (Victorias). No cambia nada de lo que ya estaba guardado.</li>
+<li>Tu propia etiqueta no se muestra sobre tu cabeza: tu rango ya está en el panel.</li>
+<li>Los rings 2 y 3 van en una sala nueva porque el gimnasio ya no tenía espacio sin mover las estaciones.</li>
+</ul>
+<h3>Qué quedó pendiente</h3>
+<ul>
+<li>La fila se probó con un ring marcado como ocupado a mano (Studio solo tiene un jugador). Falta probar dos peleas reales a la vez con varias personas.</li>
+<li>La pelea de prueba sumó 1 victoria a tu cuenta en el lugar de pruebas (es el único dato nuevo).</li>
+<li>Opcional: registrar el almacén BoxVictorias_v1 en Creator Hub para que Roblox muestre también la pestaña Global en su tabla. Requiere el juego publicado.</li>
+<li>Sigue el aviso del recurso 203785492.</li>
+</ul>
+<p>Combate y datos guardados sin cambios: 44/36/10/5, Semi-pro, apariencia 2/3/1/2 (más el contador nuevo Victorias = 1).</p>
+</div>
+<section><h2>Mejora 1 · Cabeza al 85 %</h2><p>Comparación de 100 %, 85 % y 75 % en guardia y jab. Queda 85 %.</p><div class="grid"><figure><a href="referencias/revision-visual/cabeza_comparacion_guardia.jpg"><img src="referencias/revision-visual/cabeza_comparacion_guardia.jpg" loading="lazy" alt="100 / 85 / 75 % · guardia"></a><figcaption>100 / 85 / 75 % · guardia</figcaption></figure><figure><a href="referencias/revision-visual/cabeza_comparacion_jab.jpg"><img src="referencias/revision-visual/cabeza_comparacion_jab.jpg" loading="lazy" alt="100 / 85 / 75 % · jab"></a><figcaption>100 / 85 / 75 % · jab</figcaption></figure></div></section><section><h2>Mejora 2 · Interfaz más suave</h2><p>Menos texto, sin cajas negras con borde dorado, chips compactos y sombras suaves.</p><div class="grid"><figure><a href="referencias/revision-visual/pulido_despues_boton_pc.jpg"><img src="referencias/revision-visual/pulido_despues_boton_pc.jpg" loading="lazy" alt="Antes · gimnasio"></a><figcaption>Antes · gimnasio</figcaption></figure><figure><a href="referencias/revision-visual/suave_gym_pc.jpg"><img src="referencias/revision-visual/suave_gym_pc.jpg" loading="lazy" alt="Después · gimnasio"></a><figcaption>Después · gimnasio</figcaption></figure><figure><a href="referencias/revision-visual/pulido_despues_pelea.jpg"><img src="referencias/revision-visual/pulido_despues_pelea.jpg" loading="lazy" alt="Antes · pelea"></a><figcaption>Antes · pelea</figcaption></figure><figure><a href="referencias/revision-visual/suave_pelea_pc.jpg"><img src="referencias/revision-visual/suave_pelea_pc.jpg" loading="lazy" alt="Después · pelea"></a><figcaption>Después · pelea</figcaption></figure></div></section><section><h2>Mejora 3 · Rango sobre la cabeza</h2><p>Nombre y una insignia del color del rango. Se ocultan durante tu pelea.</p><div class="grid"><figure><a href="referencias/revision-visual/rango_cabeza.jpg"><img src="referencias/revision-visual/rango_cabeza.jpg" loading="lazy" alt="Nombre e insignia Semi-pro"></a><figcaption>Nombre e insignia Semi-pro</figcaption></figure></div></section><section><h2>Mejora 4 · Tablero de victorias</h2><p>Top 10 global (OrderedDataStore) en la pared del fondo; la tabla de Roblox muestra Rango y Victorias.</p><div class="grid"><figure><a href="referencias/revision-visual/tablero_victorias.jpg"><img src="referencias/revision-visual/tablero_victorias.jpg" loading="lazy" alt="Tablero con el top 10"></a><figcaption>Tablero con el top 10</figcaption></figure></div></section><section><h2>Mejora 5 · Tres rings</h2><p>Arena nueva con los rings 2 y 3, gradas, letrero de estado y fila por ring.</p><div class="grid"><figure><a href="referencias/revision-visual/arena_rings.jpg"><img src="referencias/revision-visual/arena_rings.jpg" loading="lazy" alt="Arena · rings 2 y 3 con gradas"></a><figcaption>Arena · rings 2 y 3 con gradas</figcaption></figure><figure><a href="referencias/revision-visual/arena_pelea_ring2.jpg"><img src="referencias/revision-visual/arena_pelea_ring2.jpg" loading="lazy" alt="Pelea en el ring 2 (foco rojo = ocupado)"></a><figcaption>Pelea en el ring 2 (foco rojo = ocupado)</figcaption></figure><figure><a href="referencias/revision-visual/arena_puerta_ocupado.jpg"><img src="referencias/revision-visual/arena_puerta_ocupado.jpg" loading="lazy" alt="Puerta de la arena · el Ring 3 marca OCUPADO"></a><figcaption>Puerta de la arena · el Ring 3 marca OCUPADO</figcaption></figure></div></section>
+<h2 style="margin-top:48px">Pulido visual final (anterior)</h2>
+<div class="resumen">
 <h2 style="border:0;margin:4px 0">Pulido visual final antes de publicar (2026-12-08)</h2>
 <h3>Qué hice</h3>
 <ul>

@@ -3,7 +3,21 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 · [claude] · Pulido visual final antes de publicar (terminado)
+## Revisión más reciente · 2026-12-08 · [claude] · Personaje, interfaz suave, rango, leaderboard y tres rings (terminado)
+- Las 5 etapas están hechas y subidas, cada una con su commit:
+  - cabeza al 85 %;
+  - interfaz suave y mínima;
+  - nombre y rango sobre la cabeza;
+  - leaderstats (Rango, Victorias) y tablero top 10 global con OrderedDataStore;
+  - tres rings (arena nueva al norte con gradas, peleas simultáneas, letrero de estado y fila por ring).
+- Informe con capturas: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba. Las decisiones están en DECISIONES.md. Las apuestas con Robux quedan descartadas en DISENO_JUEGO.md.
+- Pendiente:
+  - probar con varios jugadores (Team Test) las peleas simultáneas y la fila;
+  - opcional: registrar BoxVictorias_v1 en Creator Hub;
+  - el aviso del recurso 203785492.
+- Combate sin cambios. Los datos guardados se conservan: 44/36/10/5, Semi-pro, apariencia 2/3/1/2, más el campo nuevo Victorias = 1 por la prueba de KO. Studio detenido, sin guardar ni publicar.
+
+## Revisión previa · 2026-12-08 · [claude] · Pulido visual final antes de publicar (terminado)
 - Hechas las 5 etapas:
   - un letrero chico y bajo por aparato, sin pantallas duplicadas;
   - pelea limpia, con los letreros grandes ocultos solo para quien pelea;

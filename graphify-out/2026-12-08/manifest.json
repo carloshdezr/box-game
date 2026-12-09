@@ -24,9 +24,9 @@
     "semantic_hash": "6b0033a3433889ff1d1938b4f9bea3d8"
   },
   "src/ReplicatedStorage/Config/Theme.lua": {
-    "mtime": 1796774530.2269778,
-    "seen": 1796775117.2535217,
-    "ast_hash": "7a74665279b2604ace8c84cf765622fd",
+    "mtime": 1796788190.8446672,
+    "seen": 1796789094.9808722,
+    "ast_hash": "009263e9a99a310a8a56350b1f842eef",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/Config/Training.lua": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/GymService.lua": {
-    "mtime": 1796773718.7219074,
-    "seen": 1796774181.4798565,
-    "ast_hash": "ad65c9852f8d4b40b6df952afc1e52d2",
+    "mtime": 1796788598.137148,
+    "seen": 1796789094.9809062,
+    "ast_hash": "e9f4a0b60bd2287d1ea15aa3117dc95e",
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/PlayerDataSchema.lua": {
@@ -78,9 +78,9 @@
     "semantic_hash": "8134cb697d2523d1fbc3ae3a031b69f0"
   },
   "src/StarterPlayer/StarterPlayerScripts/StatsHUD.client.lua": {
-    "mtime": 1796774530.2269778,
-    "seen": 1796775117.2535686,
-    "ast_hash": "fbf329064cad9d93653333848cb0574c",
+    "mtime": 1796788713.2968786,
+    "seen": 1796789094.9809353,
+    "ast_hash": "0e055082a99dd05c8dea3db7075ad5b6",
     "semantic_hash": ""
   },
   "src/StarterPlayer/StarterPlayerScripts/Training.client.lua": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "src/StarterPlayer/StarterPlayerScripts/Boxer.client.lua": {
-    "mtime": 1796774957.745569,
-    "seen": 1796775117.2535644,
-    "ast_hash": "83371eb3bddc99a3a49ff2082fc2a065",
+    "mtime": 1796788684.74869,
+    "seen": 1796789094.980926,
+    "ast_hash": "8aecb992993b119395029229bf1670cb",
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/BoxerKeyframes.lua": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "docs/BITACORA.md": {
-    "mtime": 1796775113.7975934,
-    "seen": 1796775117.253592,
-    "ast_hash": "ca8f6e3ed51c84299ff3ac7b3385bd9e",
+    "mtime": 1796789058.14707,
+    "seen": 1796789094.9809659,
+    "ast_hash": "e2a773dae7a5ff9f2895a718b9dbcea9",
     "semantic_hash": ""
   },
   "docs/CUERPOS_FASE_2.md": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
-    "mtime": 1796774914.2872744,
-    "seen": 1796775117.2535973,
-    "ast_hash": "b99a2023714ad7fd588745607d4b3af6",
+    "mtime": 1796789058.1481478,
+    "seen": 1796789094.9809728,
+    "ast_hash": "2303fe839f69a6332295710271735280",
     "semantic_hash": ""
   },
   "docs/DISENO_JUEGO.md": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "docs/ESTADO.md": {
-    "mtime": 1796775113.7985985,
-    "seen": 1796775117.2535994,
-    "ast_hash": "364883104927d131ff7ac9d61c2cb401",
+    "mtime": 1796789058.1481478,
+    "seen": 1796789094.9809759,
+    "ast_hash": "fc522bacadea8e57b8035054a27fec26",
     "semantic_hash": ""
   },
   "docs/ESTILO_BOXEADOR.md": {
@@ -438,9 +438,9 @@
     "semantic_hash": "ed28329377050e70d170e50c47769932"
   },
   "src/ServerScriptService/Services/ApparatusService.lua": {
-    "mtime": 1796773730.3902621,
-    "seen": 1796774181.4798465,
-    "ast_hash": "ce004eb48aaf91bfe4d98aa73dfe93ff",
+    "mtime": 1796788138.0537193,
+    "seen": 1796789094.9808931,
+    "ast_hash": "4d4b340f7a4f6e15c4d7675eba4c0446",
     "semantic_hash": ""
   },
   "src/StarterPlayer/StarterPlayerScripts/Apparatus.client.lua": {
@@ -558,9 +558,9 @@
     "semantic_hash": "35f8fc9a3c92b013e08dccfe9d0de1c5"
   },
   "src/ServerScriptService/Services/FightService.lua": {
-    "mtime": 1796774607.5325816,
-    "seen": 1796775117.2535458,
-    "ast_hash": "4c3ffcf8432a9a36e6f625bf6594b671",
+    "mtime": 1796788469.8008952,
+    "seen": 1796789094.9809024,
+    "ast_hash": "f2ed4ddc0751197513b446d93ef71a47",
     "semantic_hash": ""
   },
   "src/ServerScriptService/Services/NpcBrain.lua": {
@@ -570,9 +570,9 @@
     "semantic_hash": "c3828e782b04e482b09f96d555b11837"
   },
   "src/StarterPlayer/StarterPlayerScripts/FightHUD.client.lua": {
-    "mtime": 1796774843.85384,
-    "seen": 1796775117.2535667,
-    "ast_hash": "f096a1e343d73fa84c7680fd021d0a00",
+    "mtime": 1796788239.335171,
+    "seen": 1796789094.9809296,
+    "ast_hash": "688eb6ea6824e7e176e9d173aa32317c",
     "semantic_hash": ""
   },
   "docs/PRUEBA_FASE_4.md": {
@@ -1200,21 +1200,21 @@
     "semantic_hash": ""
   },
   "src/ReplicatedStorage/UIKit.lua": {
-    "mtime": 1796774843.8523364,
-    "seen": 1796775117.2535353,
-    "ast_hash": "d21272bafd65a6146edb639467690609",
+    "mtime": 1796788430.2432332,
+    "seen": 1796789094.9808893,
+    "ast_hash": "1aa67ad4376a4daeab43f9fd888ebae9",
     "semantic_hash": ""
   },
   "docs/RECURSOS_USADOS.md": {
-    "mtime": 1796775099.2058673,
-    "seen": 1796775117.253615,
-    "ast_hash": "32b7b267d01d285ded90caa9668d58ca",
+    "mtime": 1796789066.5955608,
+    "seen": 1796789094.9809964,
+    "ast_hash": "6df4f4f505e6413ef41487e08bca13b5",
     "semantic_hash": ""
   },
   "docs/REVISION_VISUAL.html": {
-    "mtime": 1796775099.2042608,
-    "seen": 1796775117.253619,
-    "ast_hash": "9b833ce233d1c641327aa9c8e738effb",
+    "mtime": 1796789020.9873974,
+    "seen": 1796789094.9810016,
+    "ast_hash": "6c359b19243afa202fcf8955ffef2cb4",
     "semantic_hash": ""
   },
   "docs/referencias/revision-visual/despues_cel_creador.jpg": {
@@ -1287,6 +1287,108 @@
     "mtime": 1796774890.9989207,
     "seen": 1796775117.2537506,
     "ast_hash": "e3534362c4bff5bee510e85139d94689",
+    "semantic_hash": ""
+  },
+  "src/StarterPlayer/StarterPlayerScripts/Prompts.client.lua": {
+    "mtime": 1796788954.4790394,
+    "seen": 1796789094.9809315,
+    "ast_hash": "e53af85b9f407ddf60d061854ab4e477",
+    "semantic_hash": ""
+  },
+  "docs/PROMPT_PENDIENTE.md": {
+    "mtime": 1796789058.149153,
+    "seen": 1796789094.9809792,
+    "ast_hash": "f2c9a5a60e8fb2d1d09a207af43b0158",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_antes_cel_estacion.jpg": {
+    "mtime": 1796788768.1994288,
+    "seen": 1796789094.9811828,
+    "ast_hash": "62b3aae06920b58a7062ef793c17afd9",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_antes_letreros.jpg": {
+    "mtime": 1796788078.82045,
+    "seen": 1796789094.9811842,
+    "ast_hash": "af8f7e61a6e3d0a20cd0bdd3d78ffa75",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_antes_pelea.jpg": {
+    "mtime": 1796788262.4852755,
+    "seen": 1796789094.9811854,
+    "ast_hash": "d2eaae2f4894a6104e82d1cef30f3cb3",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_boton_pc.jpg": {
+    "mtime": 1796788990.4115782,
+    "seen": 1796789094.9811869,
+    "ast_hash": "23fc3c5553d9f59b211997d7d4b2a5f0",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_cel_creador.jpg": {
+    "mtime": 1796788822.5286293,
+    "seen": 1796789094.981188,
+    "ast_hash": "fe21591ffc32d61ae555a34920469efd",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_cel_estacion.jpg": {
+    "mtime": 1796788768.156589,
+    "seen": 1796789094.9811895,
+    "ast_hash": "a9df74ffd8345d9b5c7801248caea43e",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_cel_pelea.jpg": {
+    "mtime": 1796788954.4178462,
+    "seen": 1796789094.9811907,
+    "ast_hash": "d6f082733f0d2df64f304c5caf31d3f5",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_cel_toast.jpg": {
+    "mtime": 1796788768.1786628,
+    "seen": 1796789094.9811916,
+    "ast_hash": "3f0ade2a97201ebcc24c1123ebdbcd37",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_estaciones.jpg": {
+    "mtime": 1796788377.234645,
+    "seen": 1796789094.981193,
+    "ast_hash": "191d278549f51f2b0c8a0236ff5e5a01",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_gana.jpg": {
+    "mtime": 1796788954.3499787,
+    "seen": 1796789094.9811945,
+    "ast_hash": "3c42e30bb1f42fa358c7bc33a63cf5a3",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_pelea.jpg": {
+    "mtime": 1796788340.26468,
+    "seen": 1796789094.9811954,
+    "ast_hash": "e7806a0faac4e3fb8e74ade2e979154f",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_pera_uso.jpg": {
+    "mtime": 1796788954.3932495,
+    "seen": 1796789094.9811969,
+    "ast_hash": "e65eac9701612e424a77fc60abca3871",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_despues_pierde.jpg": {
+    "mtime": 1796788954.3693933,
+    "seen": 1796789094.981198,
+    "ast_hash": "428b43c869948ac7614992236274b17c",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_letreros_paso1.jpg": {
+    "mtime": 1796788262.5059178,
+    "seen": 1796789094.9811993,
+    "ast_hash": "833c30ea3914b38e24d9269c414d2800",
+    "semantic_hash": ""
+  },
+  "docs/referencias/revision-visual/pulido_toast_pc.jpg": {
+    "mtime": 1796788581.4369593,
+    "seen": 1796789094.9812007,
+    "ast_hash": "29f0576fbe0b37c40381a031643b3658",
     "semantic_hash": ""
   }
 }

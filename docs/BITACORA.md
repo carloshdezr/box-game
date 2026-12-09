@@ -1,5 +1,33 @@
 # Bitácora
 
+## 2026-12-08 · [claude] · Mejoras por etapas: personaje, interfaz suave, rango, leaderboard y tres rings
+- Qué hice:
+  - Etapa 1: cabeza al 85 % (comparada con 100 y 75 %, herramienta tools/compare_heads.luau).
+  - Etapa 2: interfaz más suave (paneles sin borde, sombra difusa, colores pastel, stats compactos que se abren con clic, menos texto, ayuda que se desvanece).
+  - Etapa 3: nombre y rango sobre la cabeza con color por rango.
+  - Etapa 4: leaderstats con Rango y Victorias, campo opcional Victorias, OrderedDataStore y tablero top 10 en la pared.
+  - Etapa 5: arena nueva con rings 2 y 3, gradas, peleas simultáneas, letrero LIBRE/OCUPADO/APARTADO y fila por ring.
+  - Cada etapa tiene su commit. Apuestas con Robux anotadas como descartadas en DISENO_JUEGO.md.
+- Archivos tocados:
+  - Config/Character, BoxerRig, Config/Theme, UIKit, Config/Training, Config/Gym, Config/Fight;
+  - StatsHUD, Boxer.client, Training.client, Prompts.client, Appearance.client, FightHUD, NameTags.client (nuevo);
+  - PlayerDataSchema, PlayerDataService, FightService, LeaderboardService (nuevo), GymService, GymDecor, Main.server;
+  - tools/compare_heads.luau;
+  - docs.
+- Cómo probarlo: Play en 111090309292395.
+  - Panel de stats compacto: clic para abrirlo.
+  - Pelea en el Ring 1 (FightStart).
+  - Arena por la puerta de la pared del fondo: StudioDebug "Fight" con PelearEn 2/3, OcuparFalso ±n, LiberarFila n y Cartel para probar la fila.
+  - El tablero está en la pared del fondo, a la derecha de la puerta.
+  - La consola solo muestra el aviso 203785492.
+  - Datos releídos: 44/36/10/5, Semi-pro, apariencia 2/3/1/2, Victorias 1.
+- Qué quedó mal o pendiente:
+  - La fila y las peleas simultáneas reales con varios jugadores no se pudieron probar (Studio con un jugador).
+  - La prueba de KO sumó 1 victoria al dueño en el lugar de pruebas.
+  - Opcional: registrar BoxVictorias_v1 en Creator Hub para la pestaña Global de Roblox (necesita el juego publicado).
+  - Las rampas de las gradas se revisaron con rayos, no caminando (MoveTo no aplica en la zona de box).
+- Siguiente paso recomendado: Carlos prueba con 2–3 personas en un servidor de prueba (Team Test) las peleas simultáneas, la fila y las etiquetas.
+
 ## 2026-12-08 · [claude] · Fase 7 (pulido visual final) · Letreros, pelea limpia, tapetes, interfaz y revisión
 - Qué hice: dejé un solo letrero por aparato: chico (5.4–6.4 × 1.8), bajo (7.4), sobre dos patas al fondo del tapete y corrido a un lado del poste central. Las pantallas duplicadas de la pera y la cuerda se quitaron; el mismo letrero muestra el nombre o, en uso, el ritmo y los segundos por acción. Durante la pelea el cliente que pelea oculta los letreros grandes, el marcador de pared, los banderines y los letreros de estaciones, y los regresa al terminar. Los tapetes se tiñen por stat, con orilla gruesa y emblema pintado. Los ProximityPrompt tienen estilo propio (Prompts.client): tecla dorada, acción, objeto y barra de mantener; en celular dicen TOCA y se pueden tocar. El panel de stats pasa a una sola fila en celular y la ayuda de teclado solo aparece en PC. En UIKit, Pop y los botones respetan la escala automática. Recorrido final en PC y en el simulador de iPhone 17 Pro.
 - Archivos tocados: GymService, ApparatusService, FightService, Config/Theme (StationStat), UIKit, FightHUD, StatsHUD, Boxer.client, Prompts.client (nuevo); docs/REVISION_VISUAL.html, DECISIONES, ESTADO, BITACORA, PROMPT_PENDIENTE; capturas pulido_* en docs/referencias/revision-visual.

@@ -1,5 +1,17 @@
 # Decisiones
 
+## 2026-12-08 · [claude] · Personaje, interfaz suave, rango, tablero y tres rings
+- Cabeza al 85 % (Character.HeadScale): sigue chibi y aleja los guantes de la cara en las 14 animaciones. 75 % ya no se veía estilo anime.
+- Interfaz: paneles pizarra translúcidos (0.2) sin borde dorado, solo una sombra negra difusa; esquinas de 18; paleta pastel en Theme.UI. El panel de stats arranca compacto en todas las pantallas y se abre con clic o toque. Energía y guardia muestran solo el número. La ayuda de teclas aparece 7 s cuando cambia y se desvanece. Kit.Show/Kit.Hide sirven para aparecer y desaparecer con tween.
+- Etiqueta sobre la cabeza: BillboardGui por jugador, dibujado en cada cliente, con tamaño fijo en pantalla (se lee de lejos) y hasta 90 studs. No se ve la propia (ya está en el panel) y todas se ocultan mientras peleas (atributo EnPelea). Colores en Theme.UI.RankColors.
+- Victorias: campo opcional nuevo en los datos (Victorias, entero ≥ 0) dentro del mismo esquema v1. Los registros sin él siguen siendo válidos y no se toca ningún campo existente. Solo cuenta las peleas ganadas en el ring (FightService.OnWin); la pelea no cambia.
+- Top global: OrderedDataStore BoxVictorias_v1 con clave tostring(UserId), como pide la guía de Roblox (borrado automático por RTBF). Se escribe al cargar los datos (con 0) y en cada victoria. El tablero se lee cada 180 s y 8 s después de una victoria. Los nombres se cachean.
+- Tablero físico en la pared del fondo (x 30–45). Se quitaron dos pósters de esa pared para dejarle espacio.
+- Tres rings: el gimnasio ya no tenía espacio, así que el 2 y el 3 van en una arena nueva al norte (Config/Gym.lua → Arena, zona de box hasta z = -125). Se entra por una puerta en la pared del fondo. Las gradas tienen escalones sólidos y una rampa invisible, porque en la zona de box no se salta.
+- FightService ahora lleva un registro por ring (r.fight, r.queue, r.hold). Las reglas de pelea no cambiaron, solo pasan el ring como parámetro. Con un ring ocupado, el prompt pasa a «Formarse en la fila» (una fila por jugador). Al liberarse, el primero de la fila tiene el ring apartado 20 s (Config/Fight.lua → QueueHoldSeconds).
+- FightHUD sigue al ring donde peleas (etiqueta Ring). Hay una campana por ring con sonido 3D y el foco de estado se oculta mientras peleas.
+- Apuestas con Robux descartadas: las reglas de Roblox no lo permiten (anotado en DISENO_JUEGO.md).
+
 ## 2026-12-08 · [claude] · Pulido visual final
 - Un letrero por estación, chico y bajo sobre patas al fondo del tapete. En la pera, el costal y la cuerda de esquive va corrido a la derecha del poste central; en la cuerda de saltar, a la izquierda (el gancho está a la derecha); en el saco doble, al centro. En los aparatos de ritmo el mismo letrero muestra el ritmo mientras se usan, en lugar de una pantalla aparte.
 - Texto libre de aparatos: «Acércate para usar», no «E para usar», para que también sirva en celular.
