@@ -52,6 +52,8 @@ return {
 			Defensa = Color3.fromRGB(98, 162, 255),
 		},
 		StatIcons = { Fuerza = "F", Velocidad = "V", Stamina = "S", Defensa = "D" },
+		-- Color de la insignia de rango (sobre la cabeza, tablero y panel).
+		RankColors = { Novato = Color3.fromRGB(120, 196, 140), Amateur = Color3.fromRGB(88, 158, 255), ["Semi-pro"] = Color3.fromRGB(240, 168, 40) },
 	},
 	Boxer = {
 		Hair = Color3.fromRGB(39, 29, 31),
