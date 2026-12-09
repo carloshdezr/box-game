@@ -16,6 +16,8 @@ return {
 	HipHeight = 1.8804,
 	-- La cabeza no crece con el físico (como antes): solo con BaseScale.
 	FixedScale = { Head = true },
+	-- Tamaño de la cabeza respecto a la malla original (1 = cabeza grande chibi). Solo visual.
+	HeadScale = 0.85,
 	Parts = {
 		LowerTorso = { Mesh = 140227526932344, Color = 93683894678101, Roughness = 106089865755579, Metalness = 110106968703017,
 			Size = {1.3097,0.6831,0.8866}, Position = {0.0041,-0.8328,-0.1473},

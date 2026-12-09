@@ -177,6 +177,7 @@ function Rig.Scale(model,data)
  local base=Character.BaseScale
  local body=Vector3.new(level.Width+strength,level.Height,level.Depth)*base
  local fixed=Vector3.one*base
+ local headScale=Character.HeadScale or 1
  root.Size=vec(Character.RootSize)*body
  local rootAttachment=root:FindFirstChild("RootRigAttachment")
  if rootAttachment then rootAttachment.Position=vec(Character.RootAttachment)*body end
@@ -184,6 +185,7 @@ function Rig.Scale(model,data)
   local part=model:FindFirstChild(name)
   if part then
    local factor=Character.FixedScale[name] and fixed or body
+   if name=="Head" then factor=fixed*headScale end
    part.Size=vec(spec.Size)*factor
    for attachmentName,t in pairs(spec.Attachments) do
     local attachment=part:FindFirstChild(attachmentName)
