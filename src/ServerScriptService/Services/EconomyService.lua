@@ -100,9 +100,20 @@ local function allowedPaid(player)
 	return player:GetAttribute("CajasPagadasPermitidas") == true
 end
 
+local lastOpen = {}
 local function onCrateRequest(player, action, crateId)
-	if action ~= "Abrir" then return nil end
 	local crate = Cosmetics.CrateById[crateId]
+	if action == "Comprar" then
+		-- Caja con Robux: solo si PolicyService lo permite y el producto ya existe (ID en Config).
+		if not crate or not crate.Premium then return { Error = "Caja no válida" } end
+		if not allowedPaid(player) then return { Error = "Esta caja no está disponible en tu región" } end
+		if not crate.ProductId or crate.ProductId == 0 then return { Error = "Próximamente" } end
+		MarketplaceService:PromptProductPurchase(player, crate.ProductId)
+		return { Prompted = true }
+	end
+	if action ~= "Abrir" then return nil end
+	if lastOpen[player] and os.clock() - lastOpen[player] < 1 then return { Error = "Espera un momento" } end
+	lastOpen[player] = os.clock()
 	if not crate or crate.Currency ~= "Monedas" then return { Error = "Esa caja no se compra con monedas" } end
 	if not playerData.SpendCoins(player, crate.Price) then return { Error = "No te alcanzan las monedas" } end
 	local result = open(player, crate)
@@ -111,6 +122,14 @@ local function onCrateRequest(player, action, crateId)
 		return { Error = "No se pudo abrir la caja, intenta otra vez" }
 	end
 	return result
+end
+
+-- Solo pruebas en Studio (StudioDebug): abre una caja como si la comprara y gira la ruleta en su pantalla.
+function Economy.DebugOpen(player, crateId)
+	local crate = Cosmetics.CrateById[crateId]
+	local result = crate and open(player, crate)
+	if result then CrateShown:FireClient(player, result) end
+	return result and (result.Prize.Kind .. ":" .. result.Prize.Id .. ":" .. result.Prize.Rarity) or "error"
 end
 
 -- Developer Products: se entrega solo una vez por recibo y solo cuando quedó guardado.
@@ -183,7 +202,7 @@ function Economy.Start(dataService)
 	MarketplaceService.ProcessReceipt = processReceipt
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
-	Players.PlayerRemoving:Connect(function(player) earned[player] = nil end)
+	Players.PlayerRemoving:Connect(function(player) earned[player], lastOpen[player] = nil, nil end)
 end
 
 return Economy
