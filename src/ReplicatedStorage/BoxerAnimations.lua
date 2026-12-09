@@ -120,7 +120,10 @@ function Animations.Bind(character)
    activePunch=tracks[punch]
    charged=nil
    if activePunch and fromHold and fraction and not warning then
-    charged={hold=fromHold,impactTime=base*fraction,impactElapsed=duration*fraction}
+    -- El impacto llega cuando dice el servidor (GolpeImpactoEn): con carga, casi al instante.
+    local impactAt=character:GetAttribute("GolpeImpactoEn")
+    local impactElapsed=impactAt and math.max(0.05,impactAt-started) or duration*fraction
+    charged={hold=fromHold,impactTime=base*fraction,impactElapsed=impactElapsed}
     if not activePunch.IsPlaying then activePunch:Play(0.05,1,0) end
    end
    if activePunch and charged then
@@ -144,7 +147,8 @@ function Animations.Bind(character)
    activePunch.TimePosition=math.min(position,base*.99)
   end
   if charged and activePunch and activePunch.IsPlaying and not frozenUntil and elapsed>=charged.impactElapsed then
-   activeSpeed=base and duration and base/duration or 1
+   -- Tras el impacto, la recuperación ocupa el resto del tiempo del golpe.
+   activeSpeed=base and duration and (base*(1-(fraction or 0.6)))/math.max(0.05,duration-charged.impactElapsed) or 1
    activePunch:AdjustSpeed(activeSpeed)
    charged=nil
   end

@@ -795,7 +795,9 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.lastImpact = impactAt
 				if now - impactAt < 0.4 then
 					local class = character:GetAttribute("ImpactoClase") or "Ligero"
-					controller.anim.hitstop(Combat.Impact.Hitstop[class] or 0, now)
+					-- Pesado cargado: un poco más de pausa de impacto para que se sienta el golpe.
+					local charged = character:GetAttribute("Golpe") == Combat.Heavy.Name and (character:GetAttribute("GolpeCarga") or 0) or 0
+					controller.anim.hitstop((Combat.Impact.Hitstop[class] or 0) + Combat.Heavy.Charge.ImpactHitstopBonus * charged, now)
 					if controller.isLocal then
 						addShake(Shared.ShakeFor(character:GetAttribute("ImpactoDano")) * Combat.Impact.ShakeAttacker)
 					end

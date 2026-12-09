@@ -215,6 +215,13 @@ function Combat.Punch(player, kind)
 	local duration = Shared.PunchDuration(name, player:GetAttribute("Velocidad"), tired)
 	local impactDelay = duration * Boxer.ImpactFraction[name]
  local warning = character:GetAttribute("NPC") and (heavy and Config.Readability.HeavyWarningSeconds or Config.Readability.LightWarningSeconds)
+	-- Pesado cargado: la carga ya fue la preparación; al soltar el guante sale de golpe (más rápido que un
+	-- pesado normal) y luego se recupera igual que siempre.
+	local release = Config.Heavy.Charge
+	if heavy and not warning and charge >= release.FastReleaseFrom then
+		duration = release.ReleaseImpactSeconds + duration * (1 - Boxer.ImpactFraction[name])
+		impactDelay = release.ReleaseImpactSeconds
+	end
  if warning then duration = duration - impactDelay + warning; impactDelay = warning end
  local start = math.max(now, state.nextPunch)
 	local exposed = heavy and Config.Heavy.ExposedSeconds or (name == "Uppercut" and Config.UppercutExposedSeconds or 0)
@@ -459,6 +466,8 @@ function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 	-- Datos para la sensación de impacto (Config.Impact): tipo, daño base y dirección del golpe.
 	local class = Shared.ImpactClass(punch, result, counter)
 	local feltDamage = (Config.PunchDamage[punch] or 0) * (counter and Config.Counter.DamageMultiplier or 1)
+	local chargeOf = punch == Config.Heavy.Name and attacker and characterOf(attacker)
+	if chargeOf then feltDamage *= 1 + Config.Heavy.Charge.DamageBonus * (chargeOf:GetAttribute("GolpeCarga") or 0) end
 	local attackerCharacter = attacker and characterOf(attacker)
 	local attackerRoot = attackerCharacter and attackerCharacter:FindFirstChild("HumanoidRootPart")
 	local root = character:FindFirstChild("HumanoidRootPart")

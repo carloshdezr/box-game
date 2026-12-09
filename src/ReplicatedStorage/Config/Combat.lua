@@ -18,6 +18,9 @@ local heavy = {
 		PushBonus = 0.30, -- +30 % de empuje con carga completa
 		ExtraCost = 6, -- energía extra con carga completa (proporcional), además de Cost
 		AutoReleaseSeconds = 1.4, -- si la mantienes de más, el golpe sale solo
+		FastReleaseFrom = 0.2, -- desde esta carga (0 a 1) el golpe sale rápido al soltar
+		ReleaseImpactSeconds = 0.13, -- del soltar al impacto (un pesado normal tarda ~0.5 s en preparar)
+		ImpactHitstopBonus = 0.05, -- pausa de impacto extra con carga completa (se siente el golpe)
 		WindupFraction = 0.45, -- hasta qué punto de la preparación del pesado se echa el brazo atrás
 		GlowColor = Color3.fromRGB(255, 120, 40),
 		SoundPitchFrom = 0.55, SoundPitchTo = 1.35, -- el silbido de carga sube de tono
