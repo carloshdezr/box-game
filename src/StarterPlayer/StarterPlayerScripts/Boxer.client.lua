@@ -279,7 +279,7 @@ local function received(controller, punch, kind)
 	end
 	-- Retroceso del propio jugador (el del NPC lo hace el servidor).
 	if controller.isLocal and not character:GetAttribute("KO") then
-		Shared.Shove(root, direction, Impact.Push[class] or 0, Impact.PushSeconds)
+		Shared.Shove(root, direction, (Impact.Push[class] or 0) * (character:GetAttribute("GolpeRecibidoEmpuje") or 1), Impact.PushSeconds)
 	end
 end
 
@@ -379,8 +379,23 @@ local function requestHeavy()
 	pending.awaiting, pending.awaitingSince, pending.queued = true, now, false
 	Punch:FireServer("Heavy")
 end
+-- Carga del pesado: mantener clic derecho (o el botón PESADO) y soltar para pegar.
+local charging = false
+local function startHeavyCharge()
+	if charging or not canPunch() or blockHeld or pending.awaiting then return end
+	local now = workspace:GetServerTimeNow()
+	if now < pending.next - Combat.ServerToleranceSeconds or now < nextHeavy then return end
+	charging = true
+	Action:FireServer("HeavyCharge", true)
+end
+local function releaseHeavyCharge()
+	if not charging then return end
+	charging = false
+	requestHeavy()
+	if not pending.awaiting then Action:FireServer("HeavyCharge", false) end
+end
 local function requestPunch()
-	if not canPunch() or blockHeld then return end
+	if not canPunch() or blockHeld or charging then return end
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
 	local duration = character:GetAttribute("GolpeDuracion") or 0.4
@@ -437,7 +452,7 @@ local function getControls()
 end
 
 local function requestDodge()
-	if not canAct() then return end
+	if not canAct() or charging then return end -- cargando el pesado no se puede esquivar
 	local now = workspace:GetServerTimeNow()
 	if now < nextDodge or (player:GetAttribute("Energia") or 0) < Combat.DodgeCost then return end
 	local character = player.Character
@@ -484,9 +499,12 @@ end
 Input.InputBegan:Connect(function(input, processed)
 	if processed or Input:GetFocusedTextBox() then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then requestPunch() end
-	if input.UserInputType == Enum.UserInputType.MouseButton2 then requestHeavy() end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then startHeavyCharge() end
 end)
-Input.WindowFocusReleased:Connect(function() setBlock(false) end)
+Input.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then releaseHeavyCharge() end
+end)
+Input.WindowFocusReleased:Connect(function() setBlock(false) releaseHeavyCharge() end)
 -- Guardia: F mantenida, solo en la zona de box (fuera de ella la F queda para los aparatos).
 ContextActionService:BindActionAtPriority("BoxerGuard", function(_, state)
 	if state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
@@ -516,7 +534,7 @@ local hint = Instance.new("TextLabel")
 hint.Name, hint.AutomaticSize = "Ayuda", Enum.AutomaticSize.X
 hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(0, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
 hint.TextColor3, hint.TextSize = Theme.Text, 14
-hint.Text, hint.Parent = "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor", gui
+hint.Text, hint.Parent = "Clic: combo · Clic derecho (mantener y soltar): pesado cargado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor", gui
 Kit.Panel(hint, { Radius = UDim.new(1, 0), Transparency = 0.6 })
 Kit.Title(hint, 14, Theme.Text)
 Kit.TextStroke(hint, UI.Ink, 2)
@@ -596,7 +614,13 @@ local hitButton = touchButton("Golpear", "🥊", "GOLPE", 108, UDim2.new(1, -22,
 local dodgeButton = touchButton("Esquivar", "💨", "ESQUIVA", 76, UDim2.new(1, -142, 1, -30), UI.Blue)
 local blockButton = touchButton("Bloquear", "🛡️", "BLOQUEO", 76, UDim2.new(1, -32, 1, -154), UI.Purple)
 local heavyButton = touchButton("Pesado", "💥", "PESADO", 76, UDim2.new(1, -132, 1, -134), UI.Orange)
-heavyButton.Activated:Connect(requestHeavy)
+-- Mantener el botón carga el pesado; al soltar sale el golpe.
+heavyButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then startHeavyCharge() end
+end)
+heavyButton.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then releaseHeavyCharge() end
+end)
 hitButton.Activated:Connect(requestPunch)
 dodgeButton.Activated:Connect(requestDodge)
 blockButton.InputBegan:Connect(function(input)
@@ -607,6 +631,42 @@ blockButton.InputEnded:Connect(function(input)
 end)
 
 ---------------------------------------------------------------- ciclo por cuadro
+local function chargeVisual(controller, character, root, progress)
+	local gloves = character:FindFirstChild("BoxingGloves")
+	local glove = gloves and gloves:FindFirstChild("RightGlove")
+	if progress and glove then
+		if not controller.chargeLight then
+			local light = Instance.new("PointLight")
+			light.Name, light.Color, light.Range, light.Brightness = "CargaPesado", Combat.Heavy.Charge.GlowColor, 6, 0
+			light.Parent = glove
+			controller.chargeLight = light
+			glove:SetAttribute("ColorCarga", glove.Color)
+			local sound = sounds.Whoosh and sounds.Whoosh:Clone()
+			if sound and root then
+				sound.Name, sound.Looped, sound.Volume = "SonidoCarga", true, (Combat.Sounds.WhooshVolume or 0.5) * 0.8
+				sound.Parent = root
+				sound:Play()
+				controller.chargeSound = sound
+			end
+		end
+		local charge = Combat.Heavy.Charge
+		controller.chargeLight.Brightness = 0.6 + progress * 2.2
+		local base = glove:GetAttribute("ColorCarga") or glove.Color
+		glove.Color = base:Lerp(charge.GlowColor, 0.25 + 0.6 * progress)
+		if controller.chargeSound then
+			controller.chargeSound.PlaybackSpeed = charge.SoundPitchFrom + (charge.SoundPitchTo - charge.SoundPitchFrom) * progress
+		end
+	elseif controller.chargeLight then
+		controller.chargeLight:Destroy()
+		controller.chargeLight = nil
+		if glove and glove:GetAttribute("ColorCarga") then
+			glove.Color = glove:GetAttribute("ColorCarga")
+			glove:SetAttribute("ColorCarga", nil)
+		end
+		if controller.chargeSound then controller.chargeSound:Destroy() controller.chargeSound = nil end
+	end
+end
+
 RunService.PreSimulation:Connect(function(dt)
 	local now = workspace:GetServerTimeNow()
 	for _, controller in pairs(controllers) do
@@ -722,6 +782,11 @@ RunService.PreSimulation:Connect(function(dt)
 					end
 				end
 			end
+			-- Carga del pesado (para todos): el brazo se echa atrás, el guante derecho brilla y sube un silbido.
+			local chargeAt = character:GetAttribute("CargaInicio")
+			local chargeProgress = chargeAt and math.clamp((now - chargeAt) / Combat.Heavy.Charge.MaxSeconds, 0, 1) or nil
+			controller.anim.charge(chargeProgress)
+			chargeVisual(controller, character, root, chargeProgress)
 			-- Ventana de contragolpe abierta: los guantes brillan (para todos los que lo ven).
 			local window = character:GetAttribute("VentanaContra")
 			local glowing = showCues(character) and window ~= nil and window > now or false
@@ -842,7 +907,7 @@ RunService.PreSimulation:Connect(function(dt)
 	local kind = stationModel and stationModel:GetAttribute("StationType")
 	local apparatusConfig = kind and Training.Apparatus.Stations[kind]
 	local hintText = (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
-		or (boxing and "Clic golpe · Clic der. pesado · F guardia · Espacio esquiva")
+		or (boxing and "Clic golpe · Mantén clic der. pesado · Mantén F guardia · Espacio esquiva")
 		or "Clic derecho: girar la cámara · Entra a la zona de box para entrenar"
 	-- La ayuda de teclado solo en PC, y solo unos segundos cada vez que cambia (menos texto en pantalla).
 	if hintText ~= hint.Text or Input.TouchEnabled ~= hintTouch then

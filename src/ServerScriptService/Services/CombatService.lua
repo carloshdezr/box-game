@@ -195,6 +195,12 @@ function Combat.Punch(player, kind)
 	if now < state.nextPunch - tolerance then return false end
 	local heavy = kind == "Heavy"
 	if heavy and now < (state.nextHeavy or 0) - tolerance then return false end
+	-- Carga del pesado (0 a 1): la mide el servidor desde que empezó a cargar.
+	local charge = 0
+	if heavy and state.chargeStart then
+		charge = math.clamp((now - state.chargeStart) / Config.Heavy.Charge.MaxSeconds, 0, 1)
+	end
+	Combat.StopCharge(player)
 	if now - state.lastPunchEnd > Config.ComboResetSeconds then state.combo = 0 end
 	local comboBefore = state.combo
 	local name
@@ -219,12 +225,13 @@ function Combat.Punch(player, kind)
 		-- Expuesto: tampoco puede esquivar hasta que pase.
 		state.nextDodge = math.max(state.nextDodge, start + duration + exposed)
 	end
-	spend(player, state, Config.PunchCost[name], now)
+	spend(player, state, Config.PunchCost[name] + (heavy and Config.Heavy.Charge.ExtraCost * charge or 0), now)
  if now < state.exhaustedUntil then return false end
+	character:SetAttribute("GolpeCarga", heavy and charge > 0 and charge or nil)
 	-- Golpe en curso (la finta puede cancelarlo antes del impacto).
 	state.punchToken = (state.punchToken or 0) + 1
 	local token = state.punchToken
-	state.current = { name = name, start = start, duration = duration, token = token, combo = comboBefore, heavy = heavy, impactAt = start + impactDelay }
+	state.current = { name = name, start = start, duration = duration, token = token, combo = comboBefore, heavy = heavy, charge = charge, impactAt = start + impactDelay }
 	character:SetAttribute("GolpeImpactoEn", start + impactDelay)
  character:SetAttribute("AvisoHasta", warning and start + warning or nil)
  character:SetAttribute("AvisoDuracion", warning)
@@ -240,6 +247,41 @@ function Combat.Punch(player, kind)
 		end
 	end)
 	return true
+end
+
+-- Carga del golpe pesado (mantener clic derecho). Mismas condiciones que para golpear.
+function Combat.StartCharge(player)
+	local ok, character = ready(player)
+	if not ok then return false end
+	local state = stateFor(player)
+	local now = workspace:GetServerTimeNow()
+	local tolerance = Config.ServerToleranceSeconds
+	if state.chargeStart or state.blocking then return false end
+	if now < state.exhaustedUntil or now < state.staggerUntil or now < (state.openUntil or 0) then return false end
+	if now < (state.hitStunUntil or 0) or now < state.nextPunch - tolerance or now < (state.nextHeavy or 0) - tolerance then return false end
+	state.chargeStart = now
+	state.chargeToken = (state.chargeToken or 0) + 1
+	local token = state.chargeToken
+	character:SetAttribute("CargaInicio", now)
+	-- Si la mantiene de más, el golpe sale solo.
+	task.delay(Config.Heavy.Charge.AutoReleaseSeconds, function()
+		if state.chargeToken == token and state.chargeStart then Combat.Punch(player, "Heavy") Combat.StopCharge(player) end
+	end)
+	return true
+end
+
+function Combat.StopCharge(player)
+	local state = sessions[player]
+	if not state or not state.chargeStart then return end
+	state.chargeStart = nil
+	state.chargeToken = (state.chargeToken or 0) + 1
+	local character = characterOf(player)
+	if character then character:SetAttribute("CargaInicio", nil) end
+end
+
+function Combat.IsCharging(player)
+	local state = sessions[player]
+	return state ~= nil and state.chargeStart ~= nil
 end
 
 -- Finta: cancela el golpe en curso si todavía se está preparando. Devuelve true si se canceló.
@@ -280,6 +322,7 @@ function Combat.Dodge(player, direction)
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
 	if now < state.exhaustedUntil or now < state.staggerUntil or now < state.nextDodge - Config.ServerToleranceSeconds then return false end
+	if state.chargeStart then return false end -- cargando el pesado: vulnerable, sin esquive
 	if (state.energy or maxEnergy(player)) < Config.DodgeCost then return false end
 	state.nextDodge = now + Config.DodgeCooldownSeconds
 	state.lastDodge = now
@@ -303,7 +346,7 @@ end
 function Combat.Block(player, held)
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
-	state.wantBlock = (held == true and ready(player)) and true or false
+	state.wantBlock = (held == true and ready(player) and not state.chargeStart) and true or false
 	state.blocking = state.wantBlock and canBlock(player, state, now)
 	publish(player, state, now)
 	return state.blocking
@@ -403,6 +446,7 @@ function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 	else
 		result, damage = "Limpio", base
   hitStun(player,state,character,punch,counter,now)
+		Combat.StopCharge(player) -- un golpe limpio corta la carga
 	end
 	if damage > 0 and not character:GetAttribute("EnPelea") then
 		-- Sin KO fuera del ring hasta la Fase 4: en el gym la vida no baja de MinGymHealth.
@@ -420,13 +464,17 @@ function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	local direction = (attackerRoot and root) and ((root.Position - attackerRoot.Position) * Vector3.new(1, 0, 1)) or Vector3.zero
 	direction = direction.Magnitude > 0.01 and direction.Unit or (root and -root.CFrame.LookVector or Vector3.zero)
+	-- Pesado cargado: más empuje (Config.Heavy.Charge.PushBonus).
+	local attackerCharge = (punch == Config.Heavy.Name and attackerCharacter) and (attackerCharacter:GetAttribute("GolpeCarga") or 0) or 0
+	local pushScale = 1 + Config.Heavy.Charge.PushBonus * attackerCharge
+	character:SetAttribute("GolpeRecibidoEmpuje", pushScale ~= 1 and pushScale or nil)
 	if result ~= "Esquivado" then
 		character:SetAttribute("GolpeRecibidoClase", class)
 		character:SetAttribute("GolpeRecibidoDano", feltDamage)
 		character:SetAttribute("GolpeRecibidoDir", direction)
 		-- Retroceso: el NPC lo mueve el servidor; un jugador se mueve en su propio cliente (como el esquive).
 		if not player:IsA("Player") and root and not character:GetAttribute("KO") then
-			Shared.Shove(root, direction, Config.Impact.Push[class] or 0, Config.Impact.PushSeconds)
+			Shared.Shove(root, direction, (Config.Impact.Push[class] or 0) * pushScale, Config.Impact.PushSeconds)
 		end
 		if attackerCharacter then
 			attackerCharacter:SetAttribute("ImpactoClase", class)
@@ -451,6 +499,7 @@ end
 -- Energía y guardia llenas, sin agotamiento ni guardia rota (al empezar una pelea).
 function Combat.ResetFighter(fighter)
 	local state = stateFor(fighter)
+	Combat.StopCharge(fighter)
 	state.blocking, state.wantBlock, state.exhaustedUntil, state.combo = false, false, 0, 0
 	state.staggerUntil, state.blockLockedUntil, state.guard = 0, 0, Guard.Max
 	state.stunned, state.stunImmuneUntil, state.counterUntil = false, 0, nil
@@ -491,11 +540,17 @@ function Combat.SetEnergy(player, value)
 end
 
 function Combat.Start()
-	Remotes.BoxerPunch.OnServerEvent:Connect(function(player, kind) Combat.Punch(player, kind == "Heavy" and "Heavy" or nil) end)
+	Remotes.BoxerPunch.OnServerEvent:Connect(function(player, kind)
+		Combat.Punch(player, kind == "Heavy" and "Heavy" or nil)
+		if kind == "Heavy" then Combat.StopCharge(player) end -- si no pudo salir, la carga igual se suelta
+	end)
 	Remotes.BoxerAction.OnServerEvent:Connect(function(player, action, value)
 		if action == "Dodge" then Combat.Dodge(player, value)
 		elseif action == "Feint" then Combat.Feint(player)
-		elseif action == "Block" then Combat.Block(player, value == true) end
+		elseif action == "Block" then Combat.Block(player, value == true)
+		elseif action == "HeavyCharge" then
+			if value == true then Combat.StartCharge(player) else Combat.StopCharge(player) end
+		end
 	end)
 	Players.PlayerRemoving:Connect(function(player) sessions[player] = nil end)
 	local function track(player)

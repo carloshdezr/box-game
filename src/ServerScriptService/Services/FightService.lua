@@ -432,6 +432,11 @@ local function onImpact(attacker, character, punch)
 		return
 	end
 	local damage = cleanDamage(attacker, defender, punch)
+	-- Pesado cargado: hasta +30 % de daño (Config/Combat → Heavy.Charge).
+	if punch == CombatConfig.Heavy.Name then
+		local charge = character:GetAttribute("GolpeCarga") or 0
+		damage *= 1 + CombatConfig.Heavy.Charge.DamageBonus * charge
+	end
 	-- El contragolpe (esquive a tiempo → golpe más fuerte) lo decide CombatService (Config/Combat → Counter).
 	local result, dealt = combat.ReceiveHit(defender, punch, damage, attacker)
 	if result == "Esquivado" then

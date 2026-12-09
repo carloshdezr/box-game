@@ -9,6 +9,19 @@ local heavy = {
 	CooldownSeconds = 1.1, -- entre un pesado y el siguiente
 	ExposedSeconds = 0.35, -- tras el pesado no puedes golpear ni esquivar
 	ResetsCombo = true, -- el siguiente clic izquierdo empieza en jab
+	-- Carga: mantener clic derecho (o el botón PESADO) echa el brazo atrás; al soltar sale el golpe.
+	-- Más carga = más daño y empuje. Mientras cargas no puedes cubrirte ni esquivar (eres vulnerable),
+	-- y un golpe limpio te corta la carga. El NPC no carga: su aviso rojo sigue igual.
+	Charge = {
+		MaxSeconds = 0.6, -- carga completa
+		DamageBonus = 0.30, -- +30 % de daño con carga completa (proporcional a la carga)
+		PushBonus = 0.30, -- +30 % de empuje con carga completa
+		ExtraCost = 6, -- energía extra con carga completa (proporcional), además de Cost
+		AutoReleaseSeconds = 1.4, -- si la mantienes de más, el golpe sale solo
+		WindupFraction = 0.45, -- hasta qué punto de la preparación del pesado se echa el brazo atrás
+		GlowColor = Color3.fromRGB(255, 120, 40),
+		SoundPitchFrom = 0.55, SoundPitchTo = 1.35, -- el silbido de carga sube de tono
+	},
 }
 return {
  -- CombatMode lo publica el servidor. Modo desconocido usa PvP: sin ayudas.

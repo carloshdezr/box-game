@@ -1,7 +1,8 @@
 local RunService=game:GetService("RunService")
 local Provider=game:GetService("KeyframeSequenceProvider")
 local Config=require(script.Parent.Config.Boxer)
-local Readability=require(script.Parent.Config.Combat).Readability
+local CombatConfig=require(script.Parent.Config.Combat)
+local Readability=CombatConfig.Readability
 local Sequences=require(script.Parent.BoxerKeyframes)
 local Animations={}
 local Motion=require(script.Parent.BoxingMotion)
@@ -53,7 +54,7 @@ function Animations.Bind(character)
    else warn("BoxerAnimations",name,track) end
   end
  end
- local mode,lastPunch,activePunch,activeSpeed,frozenUntil
+ local mode,lastPunch,activePunch,activeSpeed,frozenUntil,chargeHold,charged
  local controller={}
  local slowUntil=0
  local slowSaved={}
@@ -112,9 +113,22 @@ function Animations.Bind(character)
   if base and elapsed>=0 and elapsed<duration
    and (not lastPunch or math.abs(started-lastPunch)>0.0001) then
    lastPunch=started
-   if activePunch then activePunch:Stop(0.05) end
+   -- Pesado cargado: el golpe arranca desde el brazo echado atrás y llega al impacto a tiempo.
+   local fromHold=(punch==CombatConfig.Heavy.Name) and chargeHold or nil
+   chargeHold=nil
+   if activePunch and activePunch~=tracks[punch] then activePunch:Stop(0.05) end
    activePunch=tracks[punch]
-   if activePunch then
+   charged=nil
+   if activePunch and fromHold and fraction and not warning then
+    charged={hold=fromHold,impactTime=base*fraction,impactElapsed=duration*fraction}
+    if not activePunch.IsPlaying then activePunch:Play(0.05,1,0) end
+   end
+   if activePunch and charged then
+    local c=charged
+    activeSpeed=(c.impactTime-c.hold)/math.max(0.01,c.impactElapsed)
+    activePunch:AdjustSpeed(activeSpeed)
+    activePunch.TimePosition=math.min(c.hold+elapsed*activeSpeed,base*0.95)
+   elseif activePunch then
     local position
     position,activeSpeed=mapped()
     -- Desde la pose relajada los guantes suben un poco más suave al iniciar el golpe.
@@ -128,6 +142,11 @@ function Animations.Bind(character)
    activeSpeed=speed
    activePunch:AdjustSpeed(speed)
    activePunch.TimePosition=math.min(position,base*.99)
+  end
+  if charged and activePunch and activePunch.IsPlaying and not frozenUntil and elapsed>=charged.impactElapsed then
+   activeSpeed=base and duration and base/duration or 1
+   activePunch:AdjustSpeed(activeSpeed)
+   charged=nil
   end
   -- Al final del golpe se mezcla de vuelta a la pose base (relajada o guardia) en vez de saltar.
   if activePunch and activePunch.IsPlaying and not frozenUntil and base and duration and elapsed>=duration-(Config.PunchReturnSeconds or 0.14) then
@@ -145,7 +164,24 @@ function Animations.Bind(character)
  -- Finta: el golpe se corta y vuelve a la guardia.
  function controller.cancelPunch(blend)
   if activePunch then activePunch:Stop(blend or 0.12) end
-  activePunch,frozenUntil=nil,nil
+  activePunch,frozenUntil,charged=nil,nil,nil
+ end
+ -- Carga del pesado: el brazo se queda echado atrás (progreso 0 a 1); nil = se soltó sin golpe.
+ function controller.charge(progress)
+  local track=tracks[CombatConfig.Heavy.Name]
+  if not track then return end
+  if progress then
+   if activePunch==track then return end
+   local hold=(Config.PunchSeconds[CombatConfig.Heavy.Name] or 0.8)*(Config.ImpactFraction[CombatConfig.Heavy.Name] or 0.6)
+    *CombatConfig.Heavy.Charge.WindupFraction*(0.35+0.65*math.sqrt(progress))
+   if not track.IsPlaying then track:Play(0.12,1,0) end
+   track:AdjustSpeed(0)
+   track.TimePosition=hold
+   chargeHold=hold
+  elseif chargeHold then
+   chargeHold=nil
+   if activePunch~=track and track.IsPlaying then track:Stop(0.15) end
+  end
  end
  function controller.hitstop(seconds,now)
   if activePunch and activePunch.IsPlaying then
