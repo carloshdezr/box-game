@@ -10,6 +10,7 @@ local Physique=require(Config.Physique)
 local Catalog=require(Config.BoxerCatalog)
 local Character=require(Config.Character)
 local Settings=require(Config.Boxer)
+local Cosmetics=require(Config.Cosmetics)
 local Rig={}
 local TEMPLATE="BoxeadorPlantilla"
 local building=false
@@ -148,6 +149,37 @@ function Rig.Gloves(model)
    if Catalog.HideHands then hand.Transparency=1 end
   end
  end
+ Rig.StyleGloves(model)
+end
+
+-- Guante cosmético equipado (atributo GuanteEstilo, lo pone el servidor; Config/Cosmetics.lua).
+-- Solo cambia el aspecto: color, material, brillo y chispas. La muñequera blanca no cambia.
+function Rig.StyleGloves(model)
+ local folder=model:FindFirstChild("BoxingGloves")
+ if not folder then return end
+ local style=Cosmetics.GloveById[model:GetAttribute("GuanteEstilo") or ""]
+ local base=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
+ for _,p in ipairs(folder:GetChildren()) do
+  if p:IsA("BasePart") and not p.Name:find("Munequera") then
+   local color=style and style.Color or base
+   local material=(style and style.Neon and Enum.Material.Neon) or (style and style.Material and Enum.Material[style.Material]) or Enum.Material.SmoothPlastic
+   p.Color,p.Material=color,material
+   p.Transparency=(style and style.Material=="Glass") and 0.25 or 0
+   p:SetAttribute("ColorOriginal",nil) p:SetAttribute("MaterialOriginal",nil)
+   local sparks=p:FindFirstChild("ChispasGuante")
+   if style and style.Particles and not p.Name:find("Pulgar") then
+    if not sparks then
+     sparks=Instance.new("ParticleEmitter")
+     sparks.Name="ChispasGuante"
+     sparks.Rate,sparks.Lifetime,sparks.Speed=8,NumberRange.new(0.4,0.8),NumberRange.new(0.5,1.5)
+     sparks.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,0.18),NumberSequenceKeypoint.new(1,0)})
+     sparks.LightEmission,sparks.SpreadAngle=1,Vector2.new(180,180)
+     sparks.Parent=p
+    end
+    sparks.Color=ColorSequence.new(style.Particles)
+   elseif sparks then sparks:Destroy() end
+  end
+ end
 end
 
 -- Cinturón del color del jugador sobre la cintura blanca de los shorts.
@@ -219,6 +251,24 @@ function Rig.Dress(model,choice,data)
  model:SetAttribute("ColorJugador",playerColor(choice))
  Rig.Gloves(model)
  Rig.Belt(model)
+end
+
+-- Lanza al rival hacia atrás un instante (el Humanoid frena la velocidad suelta, por eso va con LinearVelocity).
+function Rig.Launch(model,velocity,seconds)
+ local root=model:FindFirstChild("HumanoidRootPart")
+ local hum=model:FindFirstChildOfClass("Humanoid")
+ if not root or not hum then return end
+ local att=Instance.new("Attachment")
+ att.Name,att.Parent="LanzamientoRemate",root
+ local lv=Instance.new("LinearVelocity")
+ lv.Attachment0,lv.VectorVelocity,lv.MaxForce=att,velocity,math.huge
+ lv.RelativeTo=Enum.ActuatorRelativeTo.World
+ lv.Parent=att
+ hum.PlatformStand=true
+ task.delay(seconds,function()
+  att:Destroy()
+  if hum.Parent then hum.PlatformStand=false end
+ end)
 end
 
 function Rig.Create(data)

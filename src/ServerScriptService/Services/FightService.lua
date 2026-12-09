@@ -367,6 +367,10 @@ local function finish(f, winner, method)
 	bell(r)
 	-- Victoria para el tablero (solo cuenta; no cambia la pelea).
 	if winner == player and Fight.OnWin then task.spawn(Fight.OnWin, player) end
+	-- Monedas por jugar: terminar, ganar, golpes y esquives (EconomyService, con tope por hora).
+	if Fight.OnEnd and player.Parent == Players then
+		task.spawn(Fight.OnEnd, player, { seconds = os.clock() - f.startTime, won = winner == player, hits = f.hits, dodges = f.dodges })
+	end
 	for _, fighter in ipairs({ player, npc }) do
 		local character = combat.CharacterOf(fighter)
 		if character then
@@ -419,12 +423,13 @@ local function cleanup(f)
 	if player.Parent == Players then player:SetAttribute("EnPelea", nil) end
 	r.model:SetAttribute("Jugador", nil)
 	r.model:SetAttribute("Rival", nil)
+	r.model:SetAttribute("RemateInicio", nil)
 	setState(r, "Libre", nil)
 	r.prompt.Enabled = true
 	callNext(r)
 end
 
-local function knockout(f, loser)
+local function knockout(f, loser, attackerCharacter)
 	if f.ko or f.over then return end
 	f.ko = true
 	local r = f.ring
@@ -432,6 +437,28 @@ local function knockout(f, loser)
 	pause(f, true)
 	local character = combat.CharacterOf(loser)
 	character:SetAttribute("KO", true)
+	-- Remate anime (Config/Fight → Finisher): el golpe del KO activa la escena corta en todos los clientes
+	-- con el estilo equipado del ganador (el NPC usa el de siempre). El rival sale volando hacia atrás.
+	local winnerCharacter = combat.CharacterOf(winner)
+	if winnerCharacter and attackerCharacter ~= false then
+		local style = winner == f.player and f.player:GetAttribute("RemateEquipado") or nil
+		local a, b = winnerCharacter:FindFirstChild("HumanoidRootPart"), character:FindFirstChild("HumanoidRootPart")
+		local dir = (a and b) and ((b.Position - a.Position) * Vector3.new(1, 0, 1)) or Vector3.zero
+		dir = dir.Magnitude > 0.01 and dir.Unit or Vector3.new(0, 0, 1)
+		r.model:SetAttribute("RemateEstilo", style or "golpe_final")
+		r.model:SetAttribute("RemateGanador", winnerCharacter.Name)
+		r.model:SetAttribute("RemateDir", dir)
+		r.model:SetAttribute("RemateInicio", workspace:GetServerTimeNow())
+		-- Vuelo hacia atrás: al NPC lo mueve el servidor; un jugador se mueve en su propio cliente.
+		-- Primero la cámara lenta (el rival queda suspendido) y luego sale volando.
+		if not loser:IsA("Player") and b then
+			local finisher = Config.Finisher
+			task.delay(finisher.SlowSeconds, function()
+				if not b.Parent then return end
+				Rig.Launch(character, dir * finisher.LaunchSpeed + Vector3.new(0, finisher.LaunchUp, 0), finisher.LaunchSeconds)
+			end)
+		end
+	end
 	setState(r, "KO", nil)
 	task.spawn(function()
 		for count = 1, 10 do
@@ -472,15 +499,17 @@ local function onImpact(attacker, character, punch)
 	-- El contragolpe (esquive a tiempo → golpe más fuerte) lo decide CombatService (Config/Combat → Counter).
 	local result, dealt = combat.ReceiveHit(defender, punch, damage, attacker)
 	if result == "Esquivado" then
+		if defender == f.player then f.dodges += 1 end
 		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
 		return
 	end
 	if not result then return end
+	if attacker == f.player and result == "Limpio" then f.hits += 1 end
 	if dealt and dealt > 0 then
 		f.damage[attacker] += dealt
 		local left = math.max(0, vida(defender) - dealt)
 		defenderCharacter:SetAttribute("Vida", math.floor(left * 10 + 0.5) / 10)
-		if left <= 0 then knockout(f, defender) end
+		if left <= 0 then knockout(f, defender, character) end
 	end
 end
 
@@ -548,7 +577,8 @@ function Fight.Begin(player, r)
 	r.hold = nil
 	r.prompt.Enabled = false
 	local npc, definition = makeNpc(Config.Level)
-	local f = { ring = r, player = player, character = character, npc = npc, round = 0, damage = { [player] = 0, [npc] = 0 } }
+	local f = { ring = r, player = player, character = character, npc = npc, round = 0, damage = { [player] = 0, [npc] = 0 },
+		hits = 0, dodges = 0, startTime = os.clock() } -- golpes y esquives del jugador (monedas)
 	r.fight = f
 	npc.Parent = r.fighters
 	npc.HumanoidRootPart:SetNetworkOwner(nil)

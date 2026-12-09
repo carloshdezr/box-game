@@ -1,0 +1,121 @@
+-- Cosméticos (guantes y remates), cajas y monedas. SOLO cosméticos: nada aquí cambia daño, velocidad ni stats.
+-- Propuesta y razones en docs/ECONOMIA.md. Precios, probabilidades y montos se ajustan aquí.
+local C = Color3.fromRGB
+
+local Cosmetics = {}
+
+-- Rarezas de menor a mayor: color del borde/fondo y brillo en la ruleta y el inventario.
+Cosmetics.RarityOrder = { "Comun", "Raro", "Epico", "Legendario", "Mitico" }
+Cosmetics.Rarities = {
+	Comun = { Name = "Común", Color = C(176, 184, 196), Glow = 0 },
+	Raro = { Name = "Raro", Color = C(70, 150, 255), Glow = 0.2 },
+	Epico = { Name = "Épico", Color = C(170, 80, 255), Glow = 0.45 },
+	Legendario = { Name = "Legendario", Color = C(255, 176, 30), Glow = 0.75 },
+	Mitico = { Name = "Mítico", Color = C(255, 60, 90), Glow = 1 },
+}
+
+-- Guantes. Color = color del guante; Material y Neon opcionales; Particles = chispas (solo Mítico).
+-- Exclusive = solo sale en cajas premium. Default = lo tienen todos desde el inicio (no sale en cajas).
+Cosmetics.Gloves = {
+	{ Id = "clasico", Name = "Clásico", Rarity = "Comun", Default = true }, -- el color de siempre (no cambia nada)
+	{ Id = "azul", Name = "Azul eléctrico", Rarity = "Comun", Color = C(40, 90, 230) },
+	{ Id = "negro", Name = "Negro mate", Rarity = "Comun", Color = C(32, 32, 38) },
+	{ Id = "blanco", Name = "Blanco", Rarity = "Comun", Color = C(240, 240, 244) },
+	{ Id = "verde", Name = "Verde", Rarity = "Comun", Color = C(40, 170, 80) },
+	{ Id = "morado", Name = "Morado", Rarity = "Raro", Color = C(120, 50, 200) },
+	{ Id = "naranja", Name = "Naranja fuego", Rarity = "Raro", Color = C(255, 120, 20) },
+	{ Id = "rosa", Name = "Rosa", Rarity = "Raro", Color = C(255, 110, 180) },
+	{ Id = "turquesa", Name = "Turquesa", Rarity = "Raro", Color = C(30, 200, 190) },
+	{ Id = "cromo", Name = "Cromo", Rarity = "Epico", Color = C(200, 205, 215), Material = "Foil" },
+	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Color = C(40, 240, 255), Neon = true },
+	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Color = C(255, 60, 200), Neon = true },
+	{ Id = "lava", Name = "Lava", Rarity = "Epico", Color = C(255, 80, 20), Neon = true },
+	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Color = C(255, 196, 40), Material = "Foil" },
+	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Color = C(170, 230, 255), Material = "Glass" },
+	{ Id = "corona", Name = "Corona del campeón", Rarity = "Legendario", Color = C(255, 215, 80), Neon = true, Exclusive = true },
+	{ Id = "dragon", Name = "Dragón", Rarity = "Mitico", Color = C(220, 30, 30), Neon = true, Particles = C(255, 140, 30) },
+	{ Id = "galaxia", Name = "Galaxia", Rarity = "Mitico", Color = C(110, 40, 255), Neon = true, Particles = C(210, 190, 255), Exclusive = true },
+}
+
+-- Remates (KO final). Color = destello y onda; Lines = líneas de velocidad; Pitch = tono del sonido épico.
+Cosmetics.Finishers = {
+	{ Id = "golpe_final", Name = "Golpe final", Rarity = "Comun", Default = true, Color = C(255, 255, 255), Lines = C(255, 255, 255), Pitch = 1 },
+	{ Id = "rayo", Name = "Rayo", Rarity = "Raro", Color = C(255, 230, 60), Lines = C(255, 240, 120), Pitch = 1.1 },
+	{ Id = "sakura", Name = "Sakura", Rarity = "Epico", Color = C(255, 150, 200), Lines = C(255, 200, 230), Pitch = 1.15 },
+	{ Id = "tormenta", Name = "Tormenta", Rarity = "Epico", Color = C(60, 160, 255), Lines = C(160, 210, 255), Pitch = 0.95 },
+	{ Id = "sol_rojo", Name = "Sol rojo", Rarity = "Legendario", Color = C(255, 70, 40), Lines = C(255, 180, 60), Pitch = 0.85 },
+	{ Id = "supernova", Name = "Supernova", Rarity = "Mitico", Color = C(190, 120, 255), Lines = C(255, 255, 255), Pitch = 0.75, Exclusive = true },
+}
+
+-- Cajas. Odds en porcentaje por rareza (suman 100). Price = monedas; ProductId = Developer Product (Robux).
+-- Los ProductId van en 0: el dueño los crea al publicar y los pone aquí. Con 0 la caja se ve pero no se vende.
+Cosmetics.Crates = {
+	{
+		Id = "basica", Name = "Caja básica", Currency = "Monedas", Price = 600, Premium = false,
+		Color = C(90, 140, 230),
+		Odds = { Comun = 70, Raro = 22, Epico = 6.5, Legendario = 1.3, Mitico = 0.2 },
+	},
+	{
+		Id = "campeon", Name = "Caja Campeón", Currency = "Robux", ProductId = 0, RobuxPrice = 99, Premium = true,
+		Color = C(255, 150, 30),
+		Odds = { Comun = 0, Raro = 55, Epico = 32, Legendario = 10.5, Mitico = 2.5 },
+	},
+	{
+		Id = "leyenda", Name = "Caja Leyenda", Currency = "Robux", ProductId = 0, RobuxPrice = 249, Premium = true,
+		Color = C(220, 50, 90),
+		Odds = { Comun = 0, Raro = 0, Epico = 60, Legendario = 32, Mitico = 8 },
+	},
+}
+
+-- Repetido: si te sale algo que ya tienes, recibes estas monedas en su lugar.
+Cosmetics.DuplicateRefund = { Comun = 60, Raro = 150, Epico = 350, Legendario = 900, Mitico = 2000 }
+
+-- Monedas por jugar (no solo por ganar). Anti-farmeo: tope por hora y nada por peleas cortas.
+Cosmetics.Coins = {
+	FightFinished = 40, -- por terminar una pelea (aunque pierdas)
+	FightWon = 35, -- extra por ganar
+	PerHit = 1, -- por golpe limpio conectado en el ring (máx. HitsCap por pelea)
+	HitsCap = 30,
+	PerDodge = 2, -- por esquive que evita un golpe en el ring (máx. DodgesCap por pelea)
+	DodgesCap = 15,
+	TrainingPerPoint = 6, -- por cada punto entero de stat ganado entrenando
+	MinFightSeconds = 25, -- peleas más cortas (abandono al instante) no dan nada
+	HourlyCap = 900, -- tope de monedas por hora (ventana móvil de 60 min)
+	StartingCoins = 0,
+}
+
+-- Ruleta (cliente): duración del giro, casillas y casilla ganadora.
+Cosmetics.Roulette = {
+	Cells = 46, -- casillas en la tira
+	WinnerIndex = 40, -- en qué casilla cae el premio
+	SpinSeconds = 5.2,
+	CellWidth = 132,
+}
+
+-- Lookups
+Cosmetics.GloveById, Cosmetics.FinisherById = {}, {}
+for _, item in ipairs(Cosmetics.Gloves) do Cosmetics.GloveById[item.Id] = item end
+for _, item in ipairs(Cosmetics.Finishers) do Cosmetics.FinisherById[item.Id] = item end
+Cosmetics.CrateById = {}
+for _, crate in ipairs(Cosmetics.Crates) do Cosmetics.CrateById[crate.Id] = crate end
+Cosmetics.DefaultGlove, Cosmetics.DefaultFinisher = "clasico", "golpe_final"
+
+-- Objetos que pueden salir en una caja, por rareza (los premium incluyen los exclusivos).
+function Cosmetics.Pool(crate, rarity)
+	local list = {}
+	for kind, items in pairs({ Guante = Cosmetics.Gloves, Remate = Cosmetics.Finishers }) do
+		for _, item in ipairs(items) do
+			if item.Rarity == rarity and not item.Default and (crate.Premium or not item.Exclusive) then
+				table.insert(list, { Kind = kind, Id = item.Id })
+			end
+		end
+	end
+	table.sort(list, function(a, b) return a.Kind .. a.Id < b.Kind .. b.Id end)
+	return list
+end
+
+function Cosmetics.Item(kind, id)
+	return (kind == "Guante" and Cosmetics.GloveById or Cosmetics.FinisherById)[id]
+end
+
+return Cosmetics
