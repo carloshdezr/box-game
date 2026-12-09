@@ -142,6 +142,39 @@ local function showFlash(text)
 	TweenService:Create(flash, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1 }):Play()
 end
 
+---------------------------------------------------------------- pelea limpia
+-- Durante la pelea se esconden (solo en esta pantalla) los letreros grandes y banderines que se ven desde
+-- el ring, para que solo queden el ring, el rival y el HUD. Al terminar vuelven como estaban.
+local SignNames = { LetreroRing = true, ZonaBox = true, ZonaFondo = true, Entrada = true, Descanso = true,
+	Letrero = true, PataLetrero = true, Marcador = true, Estandarte = true }
+local hiddenParts, hiddenGuis = {}, {}
+local function setSignsHidden(hide)
+	if hide then
+		for _, root in ipairs({ workspace:FindFirstChild("GymFromRepo"), ring }) do
+			for _, item in ipairs(root and root:GetDescendants() or {}) do
+				if item:IsA("BasePart") and SignNames[item.Name] and not hiddenParts[item] then
+					hiddenParts[item] = item.Transparency
+					item.Transparency = 1
+					for _, child in ipairs(item:GetChildren()) do
+						if child:IsA("SurfaceGui") and child.Enabled then
+							child.Enabled = false
+							table.insert(hiddenGuis, child)
+						end
+					end
+				end
+			end
+		end
+	else
+		for item, transparency in pairs(hiddenParts) do
+			if item.Parent then item.Transparency = transparency end
+		end
+		for _, child in ipairs(hiddenGuis) do
+			if child.Parent then child.Enabled = true end
+		end
+		hiddenParts, hiddenGuis = {}, {}
+	end
+end
+
 ---------------------------------------------------------------- ciclo
 local lastState, fightStart, lastCounter = nil, nil, nil
 local function fill(meter, value, maximum)
@@ -154,6 +187,7 @@ RunService.RenderStepped:Connect(function()
 		-- Durante la pelea se esconde el panel de stats para que no tape las barras.
 		local stats = player.PlayerGui:FindFirstChild("StatsHUD")
 		if stats then stats.Enabled = not fighting end
+		setSignsHidden(fighting)
 	end
 	gui.Enabled = fighting
 	if not fighting then lastState, lastLife = nil, {} return end
