@@ -4,7 +4,6 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Training = require(ReplicatedStorage.Config.Training)
 local Stats = require(ReplicatedStorage.Config.Stats)
-local Theme = require(ReplicatedStorage.Config.Theme)
 local Ranks = require(ReplicatedStorage.Ranks)
 local Remotes = ReplicatedStorage.Remotes
 local Config = Training.Apparatus
@@ -27,8 +26,7 @@ end
 local function updateSign(machine, player)
  local definition,level=machine.definition,machine.level
  machine.sign.Text=level and string.format("%s %d\n%.2f s por acción",definition.SignTitle,level,period(definition,level))
-  or ((Training.DisplayNames[machine.station.Kind] or machine.station.Kind).."\nE para usar")
- machine.sign.TextColor3=Theme.Text
+  or ((Training.DisplayNames[machine.station.Kind] or machine.station.Kind).."\nAcércate para usar")
 end
 
 local function play(character, name, duration)
@@ -284,26 +282,11 @@ function Apparatus.Start(dataService, combatService, stations)
 	for id, station in pairs(stations) do
 		local definition = Config.Stations[station.Kind]
 		if definition then
-			local model = station.Model
-			local mat = model:FindFirstChild("Tapete")
-			-- Letrero junto al aparato con el peso o la velocidad.
-			local board = Instance.new("Part")
-			board.Name, board.Anchored, board.CanCollide = "Pantalla", true, false
-			board.Size, board.Color, board.Material = Vector3.new(4.4, 1.8, 0.2), Theme.Gym.Navy, Enum.Material.SmoothPlastic
-			board.CastShadow, board.CanQuery = false, false
-			board.CFrame = CFrame.new(mat.Position + Vector3.new(-5.2, 3.2, 3))
-			board.Parent = model
-			local gui = Instance.new("SurfaceGui")
-			gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
-			gui.Parent = board
-			local label = Instance.new("TextLabel")
-			label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-			label.Font, label.TextScaled, label.TextColor3 = Enum.Font.FredokaOne, true, Theme.Text
-			label.Size, label.Position = UDim2.fromScale(0.92, 0.8), UDim2.fromScale(0.04, 0.14)
-			label.Parent = gui
-			local bar = Instance.new("Frame")
-			bar.BorderSizePixel, bar.BackgroundColor3, bar.Size = 0, Theme.Gym.Gold, UDim2.new(1, 0, 0.09, 0)
-			bar.Parent = gui
+			-- Un solo letrero por aparato (pulido final): el letrero de la estación muestra el nombre cuando
+			-- está libre y el nivel y la velocidad mientras alguien lo usa. Los avisos LIBRE/OCUPADA van a una
+			-- etiqueta suelta para no pisar ese texto.
+			local label = station.Label
+			station.Label = Instance.new("TextLabel")
 			local machine = { station = station, definition = definition, sign = label }
 			machines[id] = machine
 			updateSign(machine)

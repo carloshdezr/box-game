@@ -50,6 +50,46 @@ function Gym.Build()
 		end
 		return first
 	end
+	-- Letrero de estación (pulido final): uno solo por aparato, chico y bajo, sobre dos patas al fondo del
+	-- tapete y con la franja del color de la estación. Los servicios siguen escribiendo «Nombre\nDetalle» en
+	-- la etiqueta que devuelve (oculta); aquí se reparte en título y detalle.
+	local function stationSign(parent, center, text, color, height)
+		local board = part(parent, "Letrero", Vector3.new(6.4, 1.8, 0.3), center + Vector3.new(0, height, -7.6), palette.Navy)
+		board.CanCollide, board.CanQuery, board.CastShadow = false, false, false
+		for _, x in ipairs({ -2.7, 2.7 }) do
+			local legHeight = height - 0.9 - 0.5
+			local leg = part(parent, "PataLetrero", Vector3.new(0.25, legHeight, 0.25), center + Vector3.new(x, 0.5 + legHeight / 2, -7.6), palette.Steel, Enum.Material.Metal)
+			leg.CanQuery = false
+		end
+		local surface = Instance.new("SurfaceGui")
+		surface.Face, surface.SizingMode, surface.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 50
+		surface.LightInfluence, surface.Brightness = 0.4, 1.2
+		surface.Parent = board
+		local stripe = Instance.new("Frame")
+		stripe.BorderSizePixel, stripe.BackgroundColor3, stripe.Size = 0, color or palette.Gold, UDim2.new(1, 0, 0.12, 0)
+		stripe.Parent = surface
+		local function line(name, size, position, textColor)
+			local l = Instance.new("TextLabel")
+			l.Name, l.Size, l.Position, l.BackgroundTransparency = name, size, position, 1
+			l.Font, l.TextScaled, l.TextColor3 = Enum.Font.FredokaOne, true, textColor
+			l.Parent = surface
+			local outline = Instance.new("UIStroke")
+			outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(8, 10, 20), 2, l
+			return l
+		end
+		local title = line("Titulo", UDim2.fromScale(0.92, 0.46), UDim2.fromScale(0.04, 0.16), Theme.Text)
+		local detail = line("Detalle", UDim2.fromScale(0.86, 0.3), UDim2.fromScale(0.07, 0.64), palette.Gold)
+		local source = Instance.new("TextLabel")
+		source.Name, source.Visible, source.Parent = "Label", false, surface
+		local function split()
+			local first, second = string.match(source.Text, "^([^\n]*)\n?(.*)$")
+			title.Text, detail.Text = string.upper(first or ""), second or ""
+		end
+		source:GetPropertyChangedSignal("Text"):Connect(split)
+		source.Text = text
+		split()
+		return source
+	end
 
 
  local shell=Instance.new("Folder")
@@ -97,16 +137,48 @@ function Gym.Build()
 			model:SetAttribute("Occupied", false)
 			model.Parent = root
 			local color = palette[kind]
-			part(model, "Tapete", Vector3.new(12, 0.2, 15), center + Vector3.new(0, 0.65, 0), palette.Rubber, Enum.Material.Rubber)
-			-- Orilla del color de la estación alrededor del tapete de hule.
-			for _, edge in ipairs({ { Vector3.new(12, 0.22, 0.4), Vector3.new(0, 0.66, 7.3) }, { Vector3.new(12, 0.22, 0.4), Vector3.new(0, 0.66, -7.3) },
-				{ Vector3.new(0.4, 0.22, 15), Vector3.new(5.8, 0.66, 0) }, { Vector3.new(0.4, 0.22, 15), Vector3.new(-5.8, 0.66, 0) } }) do
-				local trim = part(model, "OrillaTapete", edge[1], center + edge[2], color)
+			-- Tapete teñido con el color del stat que entrena, orilla gruesa de ese color y, al frente, el
+			-- emblema del stat pintado en el piso (pulido final: antes eran tapetes negros lisos).
+			local stat = palette.StationStat[kind]
+			local statColor = stat and Theme.UI.StatColors[stat] or color
+			local mat = part(model, "Tapete", Vector3.new(12, 0.2, 15), center + Vector3.new(0, 0.65, 0), palette.Rubber:Lerp(statColor, 0.3), Enum.Material.Rubber)
+			for _, edge in ipairs({ { Vector3.new(12, 0.22, 0.6), Vector3.new(0, 0.66, 7.2) }, { Vector3.new(12, 0.22, 0.6), Vector3.new(0, 0.66, -7.2) },
+				{ Vector3.new(0.6, 0.22, 15), Vector3.new(5.7, 0.66, 0) }, { Vector3.new(0.6, 0.22, 15), Vector3.new(-5.7, 0.66, 0) } }) do
+				local trim = part(model, "OrillaTapete", edge[1], center + edge[2], statColor)
 				trim.CanCollide, trim.CanQuery = false, false
+			end
+			if stat then
+				-- Pieza invisible girada para que el dibujo se lea de frente desde el sur.
+				local canvas = part(model, "EmblemaPiso", Vector3.new(15, 0.02, 12), center + Vector3.new(0, 0.77, 0), statColor)
+				canvas.CFrame = CFrame.new(canvas.Position) * CFrame.Angles(0, -math.pi / 2, 0)
+				canvas.Transparency, canvas.CanCollide, canvas.CanQuery, canvas.CanTouch = 1, false, false, false
+				local floorArt = Instance.new("SurfaceGui")
+				floorArt.Face = Enum.NormalId.Top
+				floorArt.SizingMode, floorArt.PixelsPerStud = Enum.SurfaceGuiSizingMode.PixelsPerStud, 24
+				floorArt.Parent = canvas
+				local inner = Instance.new("Frame")
+				inner.BackgroundTransparency, inner.Size, inner.Position = 1, UDim2.new(1, -36, 1, -36), UDim2.fromOffset(18, 18)
+				inner.Parent = floorArt
+				local innerLine = Instance.new("UIStroke")
+				innerLine.Color, innerLine.Thickness, innerLine.Transparency, innerLine.Parent = statColor, 3, 0.45, inner
+				local badge = Instance.new("Frame")
+				badge.Size, badge.Position = UDim2.fromOffset(62, 62), UDim2.new(0, 30, 1, -92)
+				badge.BackgroundColor3, badge.Parent = statColor, floorArt
+				local round = Instance.new("UICorner")
+				round.CornerRadius, round.Parent = UDim.new(1, 0), badge
+				local letter = Instance.new("TextLabel")
+				letter.BackgroundTransparency, letter.Size, letter.Text = 1, UDim2.fromScale(1, 1), Theme.UI.StatIcons[stat]
+				letter.Font, letter.TextScaled, letter.TextColor3, letter.Parent = Enum.Font.FredokaOne, true, Color3.new(1, 1, 1), badge
+				local word = Instance.new("TextLabel")
+				word.BackgroundTransparency, word.Size, word.Position = 1, UDim2.fromOffset(170, 40), UDim2.new(0, 102, 1, -81)
+				word.Text, word.Font, word.TextScaled = string.upper(stat), Enum.Font.FredokaOne, true
+				word.TextXAlignment, word.TextColor3, word.TextTransparency = Enum.TextXAlignment.Left, statColor, 0.1
+				-- En la cuerda de esquive las marcas del piso cruzarían la palabra: ahí va solo el emblema.
+				word.Parent = kind ~= "CuerdaEsquive" and floorArt or nil
 			end
 			local host = part(model, "Uso", Vector3.new(1, 1, 1), center + Vector3.new(0, 3, 5), color)
 			host.Transparency, host.CanCollide = 1, false
-			local label = sign(model, "Letrero", center + Vector3.new(0, 11, -4), display .. "\nLIBRE", palette.Dark)
+			local label = stationSign(model, center, display .. "\nLIBRE", statColor, kind == "CuerdaEsquive" and 8.4 or 7.4)
 			if kind == "Saco" then
 				part(model, "Soporte", Vector3.new(1, 8, 1), center + Vector3.new(0, 4, -3), palette.Steel, Enum.Material.Metal)
 				part(model, "BaseSoporte", Vector3.new(3, 0.4, 3), center + Vector3.new(0, 0.95, -3), palette.Steel, Enum.Material.Metal)

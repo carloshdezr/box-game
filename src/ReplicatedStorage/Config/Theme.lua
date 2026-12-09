@@ -76,6 +76,8 @@ return {
 		SacoDoble = Color3.fromRGB(230, 80, 120),
 		CuerdaEsquive = Color3.fromRGB(250, 180, 60),
 		Rubber = Color3.fromRGB(28, 28, 30),
+		-- Stat que entrena cada estación: da el color del tapete, la orilla y el letrero (pulido final).
+		StationStat = { Saco = "Fuerza", Pera = "Velocidad", CuerdaSaltar = "Stamina", SacoDoble = "Defensa", CuerdaEsquive = "Defensa" },
 		-- Edificio grande (zonas)
 		FloorHall = Color3.fromRGB(231, 224, 206),
 		FloorBox = Color3.fromRGB(196, 150, 104),
