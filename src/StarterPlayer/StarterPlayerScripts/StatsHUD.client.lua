@@ -46,16 +46,14 @@ local header = Instance.new("Frame")
 header.Name, header.LayoutOrder, header.BackgroundTransparency = "Rango", 0, 1
 header.Size = UDim2.new(1, 0, 0, 34)
 header.Parent = panel
-local caption = text(header, "RANGO", 12, UI.Muted)
-caption.Size, caption.Position = UDim2.fromOffset(60, 34), UDim2.fromOffset(0, 0)
 local badge = Instance.new("Frame")
 badge.Name = "Insignia"
-badge.AnchorPoint, badge.Position, badge.Size = Vector2.new(1, 0.5), UDim2.new(1, 0, 0.5, 0), UDim2.fromOffset(140, 28)
+badge.AnchorPoint, badge.Position, badge.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(150, 28)
 badge.Parent = header
 badge.BorderSizePixel = 0
 Kit.Gradient(badge, Color3.fromRGB(255, 226, 120), Color3.fromRGB(230, 150, 30))
 Kit.Corner(badge, UDim.new(1, 0))
-Kit.Stroke(badge, UI.Ink, 2, 0)
+Kit.Stroke(badge, UI.Shadow, 2, 0.6)
 local rank = text(badge, "—", 18, Color3.new(1, 1, 1), UI.TitleFont)
 rank.Name = "Rango"
 rank.Size, rank.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
@@ -79,7 +77,6 @@ for index, name in ipairs(Stats.Names) do
 	icon.TextColor3, icon.BorderSizePixel, icon.BackgroundColor3 = Color3.new(1, 1, 1), 0, color
 	Kit.TextStroke(icon, UI.Ink, 2)
 	Kit.Corner(icon, UDim.new(1, 0))
-	Kit.Stroke(icon, UI.Ink, 2, 0)
 	icon.Parent = row
 	local label = text(row, name, 15, Theme.Text)
 	label.Size, label.Position = UDim2.new(1, -40, 0, 18), UDim2.fromOffset(38, 0)
@@ -111,7 +108,7 @@ for index, name in ipairs(Stats.Names) do
 	chip.BackgroundColor3, chip.BackgroundTransparency, chip.BorderSizePixel = UI.BarBack, 0.2, 0
 	chip.Parent = compactRow
 	Kit.Corner(chip, UDim.new(1, 0))
-	Kit.Stroke(chip, color, 2, 0.1)
+	Kit.Stroke(chip, color, 2, 0.45)
 	local letter = text(chip, UI.StatIcons[name] or "", 15, color, UI.TitleFont)
 	letter.Size, letter.Position, letter.TextXAlignment = UDim2.fromOffset(16, 28), UDim2.fromOffset(6, 0), Enum.TextXAlignment.Center
 	local value = text(chip, "—", 16, Color3.new(1, 1, 1), UI.TitleFont)
@@ -119,9 +116,11 @@ for index, name in ipairs(Stats.Names) do
 	Kit.TextStroke(value, UI.Ink, 1)
 	rows[name].chip = value
 end
+-- Por defecto se ve compacto (lo mínimo en pantalla); tocar o hacer clic en el panel muestra las barras.
 local compact = nil
+local expanded = false
 local function applyLayout()
-	local now = Kit.IsCompact()
+	local now = not expanded
 	if now == compact then return end
 	compact = now
 	compactRow.Visible = now
@@ -137,6 +136,14 @@ local function watchViewport()
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchViewport)
 watchViewport()
+panel.Active = true
+panel.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		expanded = not expanded
+		applyLayout()
+		Kit.Pop(panel, 0.92)
+	end
+end)
 
 local notice = text(panel, "", 13, Theme.Warning)
 notice.Name, notice.LayoutOrder = "EstadoDatos", #Stats.Names + 3

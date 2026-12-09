@@ -15,11 +15,14 @@ local TweenService = game:GetService("TweenService")
 -- Aviso tipo «toast»: sube desde abajo con rebote y se desvanece.
 local notice = Instance.new("TextLabel")
 notice.Name, notice.AnchorPoint = "Notice", Vector2.new(0.5, 1)
-notice.Position, notice.Size = UDim2.new(0.5, 0, 1, -96), UDim2.fromOffset(520, 0)
-notice.AutomaticSize = Enum.AutomaticSize.Y
+notice.Position, notice.Size = UDim2.new(0.5, 0, 1, -96), UDim2.fromOffset(0, 0)
+-- Se ajusta al texto (hasta 480 px de ancho) para no tapar más de lo necesario.
+notice.AutomaticSize = Enum.AutomaticSize.XY
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize, limit.Parent = Vector2.new(480, 220), notice
 notice.TextSize, notice.TextColor3, notice.TextWrapped = 18, Theme.Text, true
 notice.Visible, notice.Parent = false, gui
-Kit.Panel(notice, { Thickness = 2 })
+Kit.Panel(notice, { Radius = UDim.new(0, 22) })
 Kit.Title(notice, 18, Theme.Text)
 local padding = Instance.new("UIPadding")
 padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
@@ -35,8 +38,8 @@ State.OnClientEvent:Connect(function(kind, message)
 	local mine = version
 	notice.Text, notice.Visible = message, true
 	notice.TextTransparency, notice.BackgroundTransparency = 0, Kit.Colors.PanelTransparency
-	local stroke = notice:FindFirstChildOfClass("UIStroke")
-	if stroke then stroke.Transparency = 0.15 end
+	local stroke = notice:FindFirstChild("UIStroke")
+	if stroke then stroke.Transparency = Kit.Colors.ShadowTransparency end
 	Kit.Pop(notice, 0.7)
 	task.delay(Config.NoticeSeconds, function()
 		if mine ~= version then return end

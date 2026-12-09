@@ -64,7 +64,7 @@ local function panel(anchorX, offsetX, align, accent)
 	frame.Size, frame.AnchorPoint = UDim2.fromOffset(290, 74), Vector2.new(anchorX, 0)
 	frame.Position = UDim2.new(0.5, offsetX, 0, 0)
 	frame.Parent = top
-	Kit.Panel(frame, { StrokeColor = accent })
+	Kit.Panel(frame)
 	local name = label(frame, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 4), nil, "", 18, Theme.Text)
 	name.TextXAlignment = align
 	local lifeBack, life, lifeBar = bar(frame, 30, UI.Red, 18, true)
@@ -80,7 +80,7 @@ local rival = panel(0, 50, Enum.TextXAlignment.Right, UI.Red)
 local roundBox = Instance.new("Frame")
 roundBox.Size, roundBox.AnchorPoint, roundBox.Position = UDim2.fromOffset(92, 78), Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, -2)
 roundBox.Parent = top
-Kit.Panel(roundBox, { Thickness = 3, StrokeTransparency = 0 })
+Kit.Panel(roundBox)
 local roundText = label(roundBox, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), nil, "R1/3", 18, Theme.Accent)
 local clock = label(roundBox, UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 32), nil, "1:00", 32, Theme.Text)
 
@@ -99,7 +99,7 @@ Kit.AutoScale(flash)
 local result = Instance.new("Frame")
 result.Size, result.AnchorPoint, result.Position = UDim2.fromOffset(440, 220), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 result.Visible, result.Parent = false, gui
-Kit.Panel(result, { Thickness = 3, StrokeTransparency = 0 })
+Kit.Panel(result, { Thickness = 4 })
 Kit.AutoScale(result)
 local ribbon = Instance.new("Frame")
 ribbon.Size, ribbon.Position, ribbon.BorderSizePixel = UDim2.new(1, 0, 0, 6), UDim2.fromOffset(0, 0), 0
@@ -188,6 +188,7 @@ RunService.RenderStepped:Connect(function()
 		local stats = player.PlayerGui:FindFirstChild("StatsHUD")
 		if stats then stats.Enabled = not fighting end
 		setSignsHidden(fighting)
+		if fighting then Kit.Pop(top, 0.85) end
 	end
 	gui.Enabled = fighting
 	if not fighting then lastState, lastLife = nil, {} return end

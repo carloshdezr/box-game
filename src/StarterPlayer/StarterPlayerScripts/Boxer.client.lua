@@ -517,7 +517,7 @@ hint.Name, hint.AutomaticSize = "Ayuda", Enum.AutomaticSize.X
 hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(0, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
 hint.TextColor3, hint.TextSize = Theme.Text, 14
 hint.Text, hint.Parent = "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor", gui
-Kit.Panel(hint, { Radius = UDim.new(1, 0), Thickness = 1, StrokeTransparency = 0.45, Transparency = 0.2 })
+Kit.Panel(hint, { Radius = UDim.new(1, 0), Transparency = 0.4 })
 Kit.Body(hint, 14)
 local hintPadding = Instance.new("UIPadding")
 hintPadding.PaddingLeft, hintPadding.PaddingRight, hintPadding.Parent = UDim.new(0, 16), UDim.new(0, 16), hint
@@ -568,6 +568,7 @@ zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
 Kit.TextStroke(zoneNotice, UI.Ink, 3)
 Kit.AutoScale(zoneNotice)
 local wasBoxing, zoneVersion = false, 0
+local hintVersion, hintTouch = 0, nil
 
 local gainVersion = 0
 for _, stat in ipairs({ "Fuerza", "Velocidad", "Stamina", "Defensa" }) do
@@ -594,12 +595,12 @@ local function touchButton(name, text, size, position, color)
 	button.TextSize, button.TextWrapped = size >= 100 and 20 or 15, true
 	button.Visible, button.Parent = Input.TouchEnabled, gui
 	Kit.Button(button, color, { Round = true, Transparency = 0.12, NoHover = true })
-	Kit.Stroke(button, Color3.new(1, 1, 1), 3, 0.35)
+	Kit.Stroke(button, Color3.new(1, 1, 1), 2, 0.55)
 	return button
 end
 local hitButton = touchButton("Golpear", "GOLPE", 108, UDim2.new(1, -22, 1, -34), UI.Red)
 local dodgeButton = touchButton("Esquivar", "ESQUIVA", 76, UDim2.new(1, -142, 1, -30), UI.Blue)
-local blockButton = touchButton("Bloquear", "BLOQUEO", 76, UDim2.new(1, -32, 1, -154), Color3.fromRGB(120, 92, 220))
+local blockButton = touchButton("Bloquear", "BLOQUEO", 76, UDim2.new(1, -32, 1, -154), UI.Purple)
 local heavyButton = touchButton("Pesado", "PESADO", 76, UDim2.new(1, -132, 1, -134), UI.Orange)
 heavyButton.Activated:Connect(requestHeavy)
 hitButton.Activated:Connect(requestPunch)
@@ -795,7 +796,7 @@ RunService.PreSimulation:Connect(function(dt)
 		local character = player.Character
 		local exhausted = character and character:GetAttribute("Agotado")
 		fill.BackgroundColor3 = exhausted and UI.Red or ratio < Combat.TiredFraction and Theme.Accent or UI.Green
-		barText.Text = exhausted and "¡SIN AIRE! Espera…" or ("Energía " .. math.floor(energy) .. " / " .. math.floor(maximum))
+		barText.Text = exhausted and "¡SIN AIRE!" or tostring(math.floor(energy))
 	end
 	-- Barra de guardia
 	local guard, guardMax = player:GetAttribute("Guardia"), player:GetAttribute("GuardiaMax")
@@ -804,10 +805,10 @@ RunService.PreSimulation:Connect(function(dt)
 		local locked = player:GetAttribute("GuardiaBloqueadaHasta")
 		if locked and locked > now then
 			guardFill.BackgroundColor3 = Combat.Feel.BreakColor
-			guardText.Text = string.format("GUARDIA ROTA %.1f s", locked - now)
+			guardText.Text = string.format("ROTA %.1f", locked - now)
 		else
 			guardFill.BackgroundColor3 = Combat.Feel.BlockColor
-			guardText.Text = "Guardia " .. math.floor(guard)
+			guardText.Text = ""
 		end
 	end
 	bar.Visible = not minigameOpen()
@@ -845,10 +846,22 @@ RunService.PreSimulation:Connect(function(dt)
 	local stationModel = stationId and gymModel and gymModel:FindFirstChild(stationId)
 	local kind = stationModel and stationModel:GetAttribute("StationType")
 	local apparatusConfig = kind and Training.Apparatus.Stations[kind]
-	hint.Text = (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
-		or (boxing and "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor")
-		or "Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear"
-	-- La ayuda de teclado solo en PC; en pantalla táctil la barra de energía baja a la orilla.
-	hint.Visible = not Input.TouchEnabled
+	local hintText = (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
+		or (boxing and "Clic golpe · Clic der. pesado · F guardia · Espacio esquiva")
+		or "Clic derecho: girar la cámara · Entra a la zona de box para entrenar"
+	-- La ayuda de teclado solo en PC, y solo unos segundos cada vez que cambia (menos texto en pantalla).
+	if hintText ~= hint.Text or Input.TouchEnabled ~= hintTouch then
+		hint.Text, hintTouch = hintText, Input.TouchEnabled
+		hintVersion += 1
+		local version = hintVersion
+		if Input.TouchEnabled then
+			hint.Visible = false
+		else
+			Kit.Show(hint, 0.25)
+			task.delay(Training.HintSeconds or 7, function()
+				if version == hintVersion then Kit.Hide(hint, 0.5) end
+			end)
+		end
+	end
 	bar.Position = UDim2.new(0.5, 0, 1, Input.TouchEnabled and -16 or -50)
 end)

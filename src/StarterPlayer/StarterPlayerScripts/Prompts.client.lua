@@ -35,7 +35,7 @@ local function build(prompt, inputType)
 	card.Position, card.Size = UDim2.fromScale(0.5, 0.5), UDim2.new(1, -12, 1, -12)
 	card.AutoButtonColor = false
 	card.Parent = board
-	Kit.Panel(card, { Thickness = 2 })
+	Kit.Panel(card)
 	local touch = inputType == Enum.ProximityPromptInputType.Touch and UserInputService.TouchEnabled
 	local key = Instance.new("TextLabel")
 	key.Name, key.AnchorPoint = "Tecla", Vector2.new(0, 0.5)
@@ -44,8 +44,7 @@ local function build(prompt, inputType)
 	key.TextColor3, key.TextScaled = UI.Ink, true
 	key.Font = Kit.TitleFont
 	key.Parent = card
-	Kit.Corner(key, UDim.new(0, 10))
-	Kit.Stroke(key, UI.Ink, 2, 0.1)
+	Kit.Corner(key, UDim.new(0, 14))
 	local keyPad = Instance.new("UIPadding")
 	keyPad.PaddingTop, keyPad.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
 	keyPad.PaddingLeft, keyPad.PaddingRight = UDim.new(0, 5), UDim.new(0, 5)

@@ -48,7 +48,7 @@ return {
 				EnergyPerLevel = 0.5, BadCost = 2,
 				RopeRadius = 2.6,
 				SignTitle = "VELOCIDAD",
-				Hint = "Clic cuando la cuerda pase por los pies · Q / E: velocidad · Espacio: bajarte",
+				Hint = "Clic al pasar la cuerda · Q / E velocidad · Espacio salir",
 			},
 			-- Pera de velocidad (Amateur, zona de box): clic izquierdo = mano izquierda y clic derecho =
 			-- mano derecha (solo aquí). La pera rebota a un ritmo; pega en cada rebote alternando manos.
@@ -67,7 +67,7 @@ return {
 				EnergyPerLevel = 0.3, BadCost = 1,
 				SignTitle = "RITMO",
 				HitPart = "Pera", HitFraction = 0.45,
-				Hint = "Clic izq.: mano izquierda · Clic der.: mano derecha · alterna al ritmo · Q / E: ritmo · Espacio: bajarte",
+				Hint = "Clic izq. / der. alternando al ritmo · Q / E ritmo · Espacio salir",
 			},
 		},
   Hint="Clic: ritmo · Q / E: nivel · Espacio: salir",

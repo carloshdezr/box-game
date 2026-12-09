@@ -28,7 +28,7 @@ local panel = Instance.new("Frame")
 panel.Name, panel.Size = "Panel", UDim2.fromOffset(WIDTH, HEIGHT)
 panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 panel.Parent = gui
-Kit.Panel(panel, { Thickness = 3, StrokeTransparency = 0, Transparency = 0 })
+Kit.Panel(panel, { Transparency = 0.04, Thickness = 4 })
 local scale = Instance.new("UIScale")
 scale.Parent = panel
 local fit = 1

@@ -60,7 +60,7 @@ function Kit.Gradient(object, top, bottom, rotation)
 	return gradient
 end
 
--- Marco de panel: degradado azul marino, esquinas redondas y borde dorado.
+-- Panel suave: pizarra translúcida, esquinas muy redondas y una sombra difusa en vez de borde.
 function Kit.Panel(frame, options)
 	options = options or {}
 	frame.BorderSizePixel = 0
@@ -72,7 +72,9 @@ function Kit.Panel(frame, options)
 		Kit.Gradient(frame, options.Top or UI.PanelTop, options.Bottom or UI.PanelBottom)
 	end
 	Kit.Corner(frame, options.Radius)
-	if options.Stroke ~= false then Kit.Stroke(frame, options.StrokeColor or UI.Gold, options.Thickness or 2, options.StrokeTransparency or 0.15) end
+	if options.Stroke ~= false then
+		Kit.Stroke(frame, options.StrokeColor or UI.Shadow, options.Thickness or 3, options.StrokeTransparency or UI.ShadowTransparency)
+	end
 	return frame
 end
 
@@ -93,9 +95,9 @@ end
 -- Barra con fondo oscuro, relleno con brillo y una estela blanca que baja despacio (vida perdida).
 function Kit.Bar(back, fill, color, options)
 	options = options or {}
-	back.BorderSizePixel, back.BackgroundColor3, back.BackgroundTransparency = 0, UI.BarBack, 0.1
+	back.BorderSizePixel, back.BackgroundColor3, back.BackgroundTransparency = 0, UI.BarBack, 0.35
 	Kit.Corner(back, UDim.new(1, 0))
-	Kit.Stroke(back, UI.Ink, options.Thickness or 2, 0.1)
+	Kit.Stroke(back, UI.Shadow, options.Thickness or 2, 0.6)
 	back.ClipsDescendants = false
 	fill.BorderSizePixel, fill.BackgroundTransparency = 0, 0
 	Kit.Corner(fill, UDim.new(1, 0))
@@ -165,7 +167,7 @@ function Kit.Button(button, color, options)
 	shade.Color, shade.Rotation = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 205)), 90
 	button.BackgroundColor3 = color
 	Kit.Corner(button, options.Radius or (options.Round and UDim.new(1, 0)) or UI.Radius)
-	Kit.Stroke(button, options.StrokeColor or UI.Ink, options.Thickness or 3, 0.05)
+	Kit.Stroke(button, options.StrokeColor or UI.Shadow, options.Thickness or 3, options.StrokeTransparency or 0.6)
 	button.Font = UI.TitleFont
 	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
 	Kit.TextStroke(button, UI.Ink, options.TextStroke or 2)
@@ -199,6 +201,39 @@ function Kit.Fade(object, transparency, seconds)
 	local tween = TweenService:Create(object, TweenInfo.new(seconds or 0.25, Enum.EasingStyle.Quad), goal)
 	tween:Play()
 	return tween
+end
+
+-- Aparecer y desaparecer suave (fondo, texto y sombras con tween). Recuerda la transparencia original.
+local function remember(item)
+	if item:GetAttribute("KitBase") then return end
+	item:SetAttribute("KitBase", true)
+	if item:IsA("GuiObject") then item:SetAttribute("KitBg", item.BackgroundTransparency) end
+	if item:IsA("TextLabel") or item:IsA("TextButton") then item:SetAttribute("KitText", item.TextTransparency) end
+	if item:IsA("UIStroke") and item.Name ~= "ContornoTexto" then item:SetAttribute("KitStroke", item.Transparency) end
+end
+local function fadeAll(object, hide, seconds)
+	local info = TweenInfo.new(seconds or 0.22, Enum.EasingStyle.Quad, hide and Enum.EasingDirection.In or Enum.EasingDirection.Out)
+	local items = object:GetDescendants()
+	table.insert(items, object)
+	for _, item in ipairs(items) do
+		remember(item)
+		if item:IsA("GuiObject") then
+			TweenService:Create(item, info, { BackgroundTransparency = hide and 1 or item:GetAttribute("KitBg") }):Play()
+		end
+		if item:IsA("TextLabel") or item:IsA("TextButton") then
+			TweenService:Create(item, info, { TextTransparency = hide and 1 or item:GetAttribute("KitText") }):Play()
+		end
+		if item:IsA("UIStroke") and item.Name ~= "ContornoTexto" then
+			TweenService:Create(item, info, { Transparency = hide and 1 or item:GetAttribute("KitStroke") }):Play()
+		end
+	end
+end
+function Kit.Show(object, seconds)
+	object.Visible = true
+	fadeAll(object, false, seconds)
+end
+function Kit.Hide(object, seconds)
+	fadeAll(object, true, seconds)
 end
 
 -- Escala según la pantalla: en celular (pantallas bajas) los paneles se reducen para no tapar el juego.
