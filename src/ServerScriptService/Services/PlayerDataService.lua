@@ -26,6 +26,7 @@ local function publish(player, data)
 		player:SetAttribute("Apariencia" .. field, data.Appearance and data.Appearance[field])
 	end
 	player:SetAttribute("AparienciaElegida", data.Appearance ~= nil)
+	player:SetAttribute("Victorias", data.Victorias or 0)
 end
 
 local function update(key, callback, deadline)
@@ -191,6 +192,18 @@ function Service.SetStat(player, name, value)
 	session.data[name] = math.clamp(value, Stats.InitialStat, Stats.RankCaps[session.data.Rango])
 	publish(player, session.data)
 	return true
+end
+
+-- Suma una victoria (peleas ganadas en el ring). Solo agrega el campo Victorias; no toca stats ni rango.
+function Service.AddWin(player)
+	local session = sessions[player]
+	if not session or not session.loaded or session.finishing or closing
+		or player:GetAttribute("EstadoDatos") ~= "Listo" then
+		return nil
+	end
+	session.data.Victorias = (session.data.Victorias or 0) + 1
+	publish(player, session.data)
+	return session.data.Victorias
 end
 
 -- Cambia el rango (por ahora solo lo usa StudioDebug para probar los candados; en la Fase 5 lo usarán

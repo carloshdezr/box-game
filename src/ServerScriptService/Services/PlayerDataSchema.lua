@@ -31,6 +31,10 @@ function Schema.Validate(data)
 	end
 	-- Optional field keeps every v1 record compatible; invalid choices fail closed.
 	if data.Appearance ~= nil and not Appearance.Validate(data.Appearance) then return false end
+	-- Victorias (2026-12-08): campo opcional, entero >= 0. Los registros sin él siguen siendo válidos.
+	if data.Victorias ~= nil and (not validNumber(data.Victorias) or data.Victorias < 0 or data.Victorias % 1 ~= 0) then
+		return false
+	end
 	return true
 end
 

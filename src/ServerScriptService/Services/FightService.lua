@@ -273,6 +273,8 @@ local function finish(winner, method)
 	model:SetAttribute("DanoRival", math.floor(fight.damage[npc] + 0.5))
 	setState("Resultado", workspace:GetServerTimeNow() + Config.ResultSeconds)
 	bell()
+	-- Victoria para el tablero (solo cuenta; no cambia la pelea).
+	if winner == player and Fight.OnWin then task.spawn(Fight.OnWin, player) end
 	for _, fighter in ipairs({ player, npc }) do
 		local character = combat.CharacterOf(fighter)
 		if character then

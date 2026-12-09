@@ -211,7 +211,8 @@ local function placePosters(root)
 	folder.Name, folder.Parent = "Posters", root
 	local list = {}
 	-- Pared del fondo (norte), mirando al sur; deja libre el centro (letrero grande).
-	for i, x in ipairs({ -44, 24, 36, 46 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 8.6, N + 0.6), Vector3.new(x, 8.6, N + 2)), i }) end
+	-- (x 30–45 queda libre para el tablero de victorias, LeaderboardService)
+	for i, x in ipairs({ -44, 24 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 8.6, N + 0.6), Vector3.new(x, 8.6, N + 2)), i }) end
 	-- Pared este, mirando al oeste, entre ventanas.
 	for i, z in ipairs({ -47, -29, -11, 7, 25 }) do table.insert(list, { CFrame.lookAt(Vector3.new(W - 0.6, 8.6, z), Vector3.new(W - 2, 8.6, z)), i + 2 }) end
 	-- Pared oeste detrás de las gradas, más altos.
