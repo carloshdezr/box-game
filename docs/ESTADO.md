@@ -3,6 +3,22 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
+## Revisión más reciente · 2026-12-09 · [claude] · Ajustes finales (terminado)
+- Las 7 etapas están hechas y subidas, cada una con su commit:
+  - brazos relajados en reposo y al caminar;
+  - cara del mismo tono que el cuerpo;
+  - etiqueta de rango también sobre tu personaje;
+  - cuerda de saltar real con mangos;
+  - interfaz estilo juegos populares (paneles translúcidos, íconos grandes, contorno grueso, botones redondos, botón de usar limpio);
+  - letreros nuevos con placa de color e ícono, y tablero Top 10 renovado;
+  - cinco rings en fila al fondo del gimnasio, a la vista desde la entrada, con gradas, fila y estado por ring.
+- Informe con capturas antes/después: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba. Las decisiones y los patrones tomados de cada juego están en DECISIONES.md.
+- Pendiente:
+  - probar con varias personas (Team Test) dos peleas a la vez y la fila;
+  - probar en un teléfono real;
+  - el aviso del recurso 203785492.
+- Combate sin cambios y datos guardados intactos: 44/36/10/5, Semi-pro, Victorias 1. Studio detenido, sin guardar ni publicar.
+
 ## Revisión más reciente · 2026-12-08 · [claude] · Personaje, interfaz suave, rango, leaderboard y tres rings (terminado)
 - Las 5 etapas están hechas y subidas, cada una con su commit:
   - cabeza al 85 %;

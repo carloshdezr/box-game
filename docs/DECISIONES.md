@@ -13,6 +13,12 @@
   - Simuladores top en general: letra gruesa FredokaOne con contorno oscuro grueso (Kit.Title: grosor = tamaño / 8, entre 2 y 5), íconos emoji en vez de letras (💪 Fuerza, ⚡ Velocidad, 🏃 Stamina, 🛡️ Defensa, 🏆 rango), botones redondos con borde blanco.
 - Íconos con emoji de texto: se ven en PC y celular, no hay que subir imágenes (regla: no subir nada a la cuenta) y no usan recursos de la Creator Store. Donde no cabe un emoji (pisos 3D) se usa la letra (Theme.UI.StatLetters). 🔋 se descartó para Stamina porque se veía como un signo ±.
 - Botón de usar: círculo dorado con la tecla (👆 en celular) y un círculo blanco que crece mientras mantienes; el texto va sobre una píldora azul con 55 % de transparencia. Tocar en cualquier parte sigue equivaliendo a mantener la tecla.
+- Letreros: módulo compartido ReplicatedStorage/SignKit. La pieza es invisible y lo que se ve es una placa redonda con degradado del color del stat, borde blanco, brillo arriba y un medallón circular con el emoji del stat. En las estaciones el título es solo el aparato (PERA, CUERDA...), porque el stat ya lo dicen el color y el ícono, y abajo va el estado o el ritmo. Son más chicos (4.9–5.6 × 1.55) y más bajos (7.2).
+- Rings: cinco en fila (x −60, −30, 0, 30, 60; z −84), del tamaño de siempre (28) para no cambiar el espacio de pelea. Por eso el gimnasio pasó de 100 a 156 studs de ancho y la pared del fondo a z = −116. No caben seis de tamaño normal sin hacerlo todavía más ancho.
+- Se quitaron la arena del norte, su puerta y sus paredes (Config/Gym ya no tiene Arena). Las gradas van detrás (norte) de cada ring, con 4 filas y rampa invisible; el pasillo entre las estaciones y los rings (unos 16 studs) sirve para ver de pie. No se puso barandal: en la zona de box no se salta y bloquearía el paso.
+- Para verlos desde la entrada, la pared de la zona de box es de ladrillo hasta 4.5 studs y de vidrio arriba (Config/Gym → BoxWallBrick). Se quitaron los pósters de esa pared.
+- «Boxeo · Entrena y pelea» cuelga del techo sobre el pasillo (en la pared del fondo lo tapaba el letrero del Ring 3). El marcador de pared va al centro, arriba de las gradas.
+- Tablero Top 10: de pie, con patas, en el lado oeste (x −26, z −48), donde estaba el ring 1, mirando a la entrada. En la pared del fondo lo taparían las gradas.
 
 ## 2026-12-08 · [claude] · Personaje, interfaz suave, rango, tablero y tres rings
 - Cabeza al 85 % (Character.HeadScale): sigue chibi y aleja los guantes de la cara en las 14 animaciones. 75 % ya no se veía estilo anime.

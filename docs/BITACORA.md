@@ -1,5 +1,33 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Ajustes finales: pose, cara, etiqueta propia, cuerda, interfaz, letreros y fila de rings
+- Qué hice (un commit por etapa):
+  - Etapa 1: brazos relajados a los lados en reposo y al caminar fuera de pelea (BoxerKeyframes: Parado y Correr). La guardia no cambia.
+  - Etapa 2: tinte en la SurfaceAppearance de la cabeza para igualar la piel de la cara con el cuerpo (Config/Character → SkinMatch).
+  - Etapa 3: etiqueta de nombre y rango también sobre tu personaje; se oculta en tu pelea.
+  - Etapa 4: cuerda de saltar de 16 tramos delgados en arco que gira, con mangos.
+  - Etapa 5: interfaz estilo juegos populares: Theme y UIKit (paneles azules translúcidos, borde claro, contorno grueso, Kit.IconBubble), panel de stats con burbujas de emoji, energía con ícono, botones de celular redondos con ícono, botón de usar limpio y transparente, creador con cinta e íconos.
+  - Etapa 6: letreros con SignKit (nuevo): placa redonda del color del stat con medallón e ícono grande en estaciones, entrada, zona de box, fondo, descanso y rings; tablero Top 10 en panel azul con medallas.
+  - Etapa 7: sin arena ni pared extra. Cinco rings en fila al fondo (Config/Gym: HalfWidth 78, North −116), gradas detrás de cada ring, pasillo para ver, pared de la zona de box con vidrio arriba, letrero del fondo colgado sobre el pasillo y Top 10 de pie donde estaba el ring 1.
+- Archivos tocados:
+  - BoxerKeyframes, BoxerRig, Config/Character, Config/Theme, Config/Gym, UIKit, SignKit (nuevo);
+  - NameTags.client, Apparatus.client, StatsHUD, Training.client, Prompts.client, Boxer.client, Appearance.client;
+  - GymService, GymDecor, FightService (solo el letrero del ring), LeaderboardService (solo el tablero);
+  - docs: REVISION_VISUAL.html, DECISIONES, ESTADO, BITACORA; capturas ajuste_* en docs/referencias/revision-visual.
+- Cómo probarlo: Play en 111090309292395.
+  - Fuera de la zona de box: brazos abajo y balanceo al caminar; tu etiqueta sobre la cabeza.
+  - Cuerda de saltar: entra a una estación de cuerda y mira el arco con mangos.
+  - Desde la entrada se ven los cinco rings a través del vidrio. StudioDebug "Fight" con PelearEn 1–5 y OcuparFalso ±n para el letrero y la fila.
+  - Simulador iPhone 17 Pro: botones redondos con ícono, panel compacto, creador y pelea.
+  - Comprobado: pelea en los rings 5 y 2 (PC y celular), Ring 3 marcado OCUPADO, etiqueta oculta en pelea, creador en celular. Consola solo con el aviso 203785492.
+  - Datos: 44/36/10/5, Semi-pro, Victorias 1 (sin cambios).
+- Qué quedó mal o pendiente:
+  - La búsqueda web casi no tenía análisis de la interfaz de esos juegos; los patrones salen de cómo se ven y de la guía de UI de Roblox (anotado en DECISIONES).
+  - Peleas simultáneas reales y fila con varias personas siguen sin probar (Studio con un jugador).
+  - Probar en un teléfono real; el aviso 203785492 sigue.
+  - Studio se quedó una vez sin dibujar la vista 3D y se reinició sin guardar.
+- Siguiente paso recomendado: Carlos juega 5 minutos en PC y celular, y prueba con 2–3 personas (Team Test) dos peleas a la vez y la fila.
+
 ## 2026-12-08 · [claude] · Mejoras por etapas: personaje, interfaz suave, rango, leaderboard y tres rings
 - Qué hice:
   - Etapa 1: cabeza al 85 % (comparada con 100 y 75 %, herramienta tools/compare_heads.luau).
