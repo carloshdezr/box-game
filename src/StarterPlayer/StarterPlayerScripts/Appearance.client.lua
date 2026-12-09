@@ -243,7 +243,7 @@ save.Activated:Connect(function()
 	Choose:FireServer(choice)
 	task.delay(Settings.AppearanceRetrySeconds, function()
 		pending = false
-		save.Text = "¡LISTO, A ENTRENAR!"
+		save.Text = "🥊 ¡LISTO, A ENTRENAR!"
 	end)
 end)
 Choose.OnClientEvent:Connect(function(ok)

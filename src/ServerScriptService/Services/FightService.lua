@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Config.Fight)
 local CombatConfig = require(ReplicatedStorage.Config.Combat)
 local Building = require(ReplicatedStorage.Config.Gym)
+local SignKit = require(ReplicatedStorage:WaitForChild("SignKit"))
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Rig = require(ReplicatedStorage.BoxerRig)
 local Brain = require(script.Parent.NpcBrain)
@@ -194,27 +195,29 @@ local function buildRing(info, index)
 	down.Face, down.Angle, down.Range, down.Brightness = Enum.NormalId.Bottom, Spots.OverheadAngle, Spots.Range, Spots.OverheadBrightness
 	down.Color, down.Shadows = Spots.Color, true
 	down.Parent = overhead
-	-- Letrero.
-	local board = part(model, "LetreroRing", Vector3.new(10, 3.4, 0.4), CFrame.new(center.X, top + 10.5, center.Z + half + 1.5), palette.Navy)
-	board.CanCollide, board.CanQuery = false, false
-	local gui = Instance.new("SurfaceGui")
-	gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
-	gui.Parent = board
-	local label = Instance.new("TextLabel")
-	label.Size, label.Position, label.BackgroundTransparency = UDim2.fromScale(1, 0.62), UDim2.fromScale(0, 0.04), 1
-	label.Font, label.TextScaled, label.TextColor3 = Enum.Font.FredokaOne, true, palette.Gold
-	label.Text = "RING " .. index
-	label.Parent = gui
-	local outline = Instance.new("UIStroke")
-	outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(8, 10, 20), 2, label
-	-- Estado del ring (LIBRE / OCUPADO · fila) en una pastilla de color debajo del nombre.
+	-- Letrero estilo juegos populares (SignKit): placa dorada «RING n» con medallón de guante y, debajo, una
+	-- píldora con el estado (LIBRE / OCUPADO / APARTADO · fila) que cambia de color.
+	local board = part(model, "LetreroRing", Vector3.new(8.4, 3.4, 0.3), CFrame.new(center.X, top + 10.5, center.Z + half + 1.5), palette.Gold)
+	board.Transparency, board.CastShadow, board.CanCollide, board.CanQuery = 1, false, false, false
+	local PPS = 40
+	local gui = SignKit.Surface(board, Enum.NormalId.Back, PPS)
+	local holder = Instance.new("Frame")
+	holder.Name, holder.BackgroundTransparency, holder.Size = "Nombre", 1, UDim2.fromScale(1, 0.62)
+	holder.Parent = gui
+	SignKit.Plate(holder, { Color = Color3.fromRGB(255, 190, 60), Icon = "🥊", Title = "RING " .. index, Height = 3.4 * 0.62 * PPS })
 	local pill = Instance.new("TextLabel")
-	pill.Name, pill.AnchorPoint, pill.Position = "Estado", Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.64)
-	pill.Size, pill.BorderSizePixel = UDim2.fromScale(0.8, 0.32), 0
+	pill.Name, pill.AnchorPoint, pill.Position = "Estado", Vector2.new(0.5, 0), UDim2.fromScale(0.55, 0.66)
+	pill.Size, pill.BorderSizePixel = UDim2.fromScale(0.62, 0.3), 0
 	pill.Font, pill.TextScaled, pill.TextColor3 = Enum.Font.FredokaOne, true, Color3.new(1, 1, 1)
 	pill.Parent = gui
 	local pillCorner = Instance.new("UICorner")
 	pillCorner.CornerRadius, pillCorner.Parent = UDim.new(1, 0), pill
+	local pillBorder = Instance.new("UIStroke")
+	pillBorder.Color, pillBorder.Thickness, pillBorder.Parent = Color3.new(1, 1, 1), 4, pill
+	local pillText = Instance.new("UIStroke")
+	pillText.ApplyStrokeMode, pillText.Color, pillText.Thickness, pillText.Parent = Enum.ApplyStrokeMode.Contextual, Color3.fromRGB(16, 18, 32), 3, pill
+	local pillPad = Instance.new("UIPadding")
+	pillPad.PaddingTop, pillPad.PaddingBottom, pillPad.Parent = UDim.new(0, 6), UDim.new(0, 6), pill
 	-- Foco de color en lo alto del poste de la esquina del jugador: verde libre, rojo ocupado.
 	local lamp = part(model, "LuzEstado", Vector3.new(1.2, 1.2, 1.2), CFrame.new(center.X + half, top + 6, center.Z + half), Color3.fromRGB(80, 220, 120), Enum.Material.Neon)
 	lamp.Shape, lamp.CanCollide, lamp.CanQuery = Enum.PartType.Ball, false, false

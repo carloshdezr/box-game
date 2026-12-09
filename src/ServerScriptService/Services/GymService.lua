@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Config.Training)
 local Building = require(ReplicatedStorage.Config.Gym)
 local Theme = require(ReplicatedStorage.Config.Theme)
+local SignKit = require(ReplicatedStorage.SignKit)
 local Gym = {}
 
 function Gym.Build()
@@ -22,70 +23,32 @@ function Gym.Build()
 		p.Parent = parent
 		return p
 	end
-	-- Letrero: el texto se lee desde el sur (+Z); con side = "Front", desde el norte; "Both", por los dos lados.
-	local function sign(parent, name, pos, text, color, width, height, side)
-		local board = part(parent, name, Vector3.new(width or 10, height or 3, 0.4), pos, palette.Navy)
-		local first
-		for _, face in ipairs(side == "Both" and { "Back", "Front" } or { side or "Back" }) do
-			local surface = Instance.new("SurfaceGui")
-			surface.Face = Enum.NormalId[face]
-			surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-			surface.PixelsPerStud = 40
-			surface.Parent = board
-			-- Letrero con barra dorada arriba y letra de caricatura (revisión visual).
-			local bar = Instance.new("Frame")
-			bar.BorderSizePixel, bar.BackgroundColor3 = 0, palette.Gold
-			bar.Size = UDim2.new(1, 0, 0.1, 0)
-			bar.Parent = surface
-			local label = Instance.new("TextLabel")
-			label.Name = "Label"
-			label.Size, label.Position = UDim2.fromScale(0.94, 0.8), UDim2.fromScale(0.03, 0.15)
-			label.BackgroundTransparency = 1
-			label.Text, label.Font, label.TextColor3 = text, Enum.Font.FredokaOne, Theme.Text
-			label.TextScaled, label.TextWrapped = true, true
-			label.Parent = surface
-			local outline = Instance.new("UIStroke")
-			outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(8, 10, 20), 2, label
-			first = first or label
-		end
-		return first
+	-- Letreros estilo juegos populares (SignKit): placa redonda de color con medallón e ícono grande, sobre una
+	-- pieza invisible. side: "Back" se lee desde el sur (+Z), "Front" desde el norte, "Both" por los dos lados.
+	local function sign(parent, name, pos, text, color, width, height, side, icon)
+		local board = part(parent, name, Vector3.new(width or 10, height or 3, 0.3), pos, color or palette.Gold)
+		local plates = SignKit.Board(board, { Color = color or Theme.UI.Red, Icon = icon, Title = text }, side or "Back", 40)
+		return plates[1].Title
 	end
-	-- Letrero de estación (pulido final): uno solo por aparato, chico y bajo, sobre dos patas al fondo del
-	-- tapete y con la franja del color de la estación. Los servicios siguen escribiendo «Nombre\nDetalle» en
-	-- la etiqueta que devuelve (oculta); aquí se reparte en título y detalle.
+	-- Letrero de estación: placa chica del color del stat con su ícono, sobre dos patas al fondo del tapete.
+	-- Los servicios siguen escribiendo «Nombre\nDetalle» en la etiqueta oculta que devuelve; aquí se reparte en
+	-- título (solo el aparato: el stat ya lo dicen el ícono y el color) y detalle (LIBRE, ritmo...).
 	-- side: corrimiento en X para no quedar detrás del poste central del aparato (0 = al centro).
-	local function stationSign(parent, center, text, color, height, side)
-		local width = side == 0 and 6.4 or 5.4
-		local board = part(parent, "Letrero", Vector3.new(width, 1.8, 0.3), center + Vector3.new(side, height, -7.6), palette.Navy)
-		board.CanCollide, board.CanQuery, board.CastShadow = false, false, false
-		for _, x in ipairs({ side - width / 2 + 0.5, side + width / 2 - 0.5 }) do
-			local legHeight = height - 0.9 - 0.5
-			local leg = part(parent, "PataLetrero", Vector3.new(0.25, legHeight, 0.25), center + Vector3.new(x, 0.5 + legHeight / 2, -7.6), palette.Steel, Enum.Material.Metal)
+	local function stationSign(parent, center, text, color, height, side, icon)
+		local width = side == 0 and 5.6 or 4.9
+		local board = part(parent, "Letrero", Vector3.new(width, 1.55, 0.2), center + Vector3.new(side, height, -7.6), color)
+		local plate = SignKit.Board(board, { Color = color, Icon = icon, Title = "", Detail = "" }, "Back", 60)[1]
+		for _, x in ipairs({ side - width / 2 + 0.9, side + width / 2 - 0.6 }) do
+			local legHeight = height - 0.8 - 0.5
+			local leg = part(parent, "PataLetrero", Vector3.new(0.2, legHeight, 0.2), center + Vector3.new(x, 0.5 + legHeight / 2, -7.6), palette.Steel, Enum.Material.Metal)
 			leg.CanQuery = false
 		end
-		local surface = Instance.new("SurfaceGui")
-		surface.Face, surface.SizingMode, surface.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 50
-		surface.LightInfluence, surface.Brightness = 0.4, 1.2
-		surface.Parent = board
-		local stripe = Instance.new("Frame")
-		stripe.BorderSizePixel, stripe.BackgroundColor3, stripe.Size = 0, color or palette.Gold, UDim2.new(1, 0, 0.12, 0)
-		stripe.Parent = surface
-		local function line(name, size, position, textColor)
-			local l = Instance.new("TextLabel")
-			l.Name, l.Size, l.Position, l.BackgroundTransparency = name, size, position, 1
-			l.Font, l.TextScaled, l.TextColor3 = Enum.Font.FredokaOne, true, textColor
-			l.Parent = surface
-			local outline = Instance.new("UIStroke")
-			outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(8, 10, 20), 2, l
-			return l
-		end
-		local title = line("Titulo", UDim2.fromScale(0.92, 0.46), UDim2.fromScale(0.04, 0.16), Theme.Text)
-		local detail = line("Detalle", UDim2.fromScale(0.86, 0.3), UDim2.fromScale(0.07, 0.64), palette.Gold)
 		local source = Instance.new("TextLabel")
-		source.Name, source.Visible, source.Parent = "Label", false, surface
+		source.Name, source.Visible, source.Parent = "Label", false, board
 		local function split()
 			local first, second = string.match(source.Text, "^([^\n]*)\n?(.*)$")
-			title.Text, detail.Text = string.upper(first or ""), second or ""
+			first = string.match(first or "", "^(.-)%s*·") or first or ""
+			plate.Title.Text, plate.Detail.Text = string.upper(first), second or ""
 		end
 		source:GetPropertyChangedSignal("Text"):Connect(split)
 		source.Text = text
@@ -119,22 +82,22 @@ function Gym.Build()
   part(shell,"ParedEntrada",Vector3.new(W-door,H,1),Vector3.new(side*(door+(W-door)/2),H/2,S),palette.Brick,Enum.Material.Brick)
  end
  part(shell,"Dintel",Vector3.new(Building.DoorWidth,H-12,1),Vector3.new(0,12+(H-12)/2,S),palette.Brick,Enum.Material.Brick)
- sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",palette.Dark,28,4,"Both")
+ sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",Theme.UI.Red,24,4.4,"Both","🥊")
  local arch=Building.BoxArches[1]
  local half=arch.Width/2
  for _,side in ipairs({-1,1}) do
   part(shell,"ParedBox",Vector3.new(W-half,Building.BoxWallHeight,1),Vector3.new(side*(half+(W-half)/2),.5+Building.BoxWallHeight/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
  end
  part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)
- sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,palette.Dark,14,2,"Both")
- sign(shell,"ZonaFondo",Vector3.new(0,17,N+.6),"BOXEO · ENTRENA Y PELEA",palette.Dark,38,4)
+ sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,Theme.UI.Red,13,2.6,"Both","🥊")
+ sign(shell,"ZonaFondo",Vector3.new(0,17,N+.6),"BOXEO · ENTRENA Y PELEA",Theme.UI.Purple,30,4,"Back","🏆")
  local decor=Instance.new("Folder")
  decor.Name,decor.Parent="Descanso",root
  for _,x in ipairs({-23,23}) do
   part(decor,"BancoDescanso",Vector3.new(10,.5,2),Vector3.new(x,1.9,48),palette.Wood,Enum.Material.WoodPlanks)
   for _,dx in ipairs({-4,4}) do part(decor,"PataBanco",Vector3.new(.4,1.3,1.5),Vector3.new(x+dx,1.05,48),palette.Metal) end
  end
- sign(decor,"Descanso",Vector3.new(-24,9,53.9),"ZONA DE DESCANSO",palette.Dark,16,2.4,"Front")
+ sign(decor,"Descanso",Vector3.new(-24,9,53.9),"ZONA DE DESCANSO",Theme.UI.Green,14,2.4,"Front","💤")
 	---------------------------------------------------------------- estaciones que funcionan
 	local stations = {}
 	for _, kind in ipairs(Config.StationOrder) do
@@ -190,8 +153,8 @@ function Gym.Build()
 			end
 			local host = part(model, "Uso", Vector3.new(1, 1, 1), center + Vector3.new(0, 3, 5), color)
 			host.Transparency, host.CanCollide = 1, false
-			local label = stationSign(model, center, display .. "\nLIBRE", statColor, 7.4,
-				(kind == "SacoDoble" and 0) or (kind == "CuerdaSaltar" and -3.2) or 3.2)
+			local label = stationSign(model, center, display .. "\nLIBRE", statColor, 7.2,
+				(kind == "SacoDoble" and 0) or (kind == "CuerdaSaltar" and -3.2) or 3.2, stat and Theme.UI.StatIcons[stat])
 			if kind == "Saco" then
 				part(model, "Soporte", Vector3.new(1, 8, 1), center + Vector3.new(0, 4, -3), palette.Steel, Enum.Material.Metal)
 				part(model, "BaseSoporte", Vector3.new(3, 0.4, 3), center + Vector3.new(0, 0.95, -3), palette.Steel, Enum.Material.Metal)

@@ -9,6 +9,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Building = require(ReplicatedStorage.Config.Gym)
 local Theme = require(ReplicatedStorage.Config.Theme)
+local SignKit = require(ReplicatedStorage:WaitForChild("SignKit"))
 local Service = {}
 
 local Settings = {
@@ -18,8 +19,8 @@ local Settings = {
 	-- Tablero en la pared del fondo de la zona de box, a la derecha de la puerta de la arena.
 	BoardX = 37,
 	BoardY = 12,
-	BoardWidth = 15,
-	BoardHeight = 10,
+	BoardWidth = 12,
+	BoardHeight = 9,
 }
 Service.Settings = Settings
 
@@ -56,52 +57,68 @@ local function buildBoard()
 	local origin = Building.Origin
 	local model = Instance.new("Model")
 	model.Name = "TableroVictorias"
+	-- Tablero estilo juegos populares: panel azul redondo con borde blanco sobre una pieza invisible, título en
+	-- placa dorada con trofeo, medallas 🥇🥈🥉 y letra gruesa con contorno (antes: caja negra con marco).
 	local board = Instance.new("Part")
-	board.Name, board.Anchored, board.CanCollide = "Tablero", true, false
-	board.Size = Vector3.new(Settings.BoardWidth, Settings.BoardHeight, 0.5)
+	board.Name, board.Anchored, board.CanCollide, board.CanQuery = "Tablero", true, false, false
+	board.Size = Vector3.new(Settings.BoardWidth, Settings.BoardHeight, 0.3)
 	board.CFrame = CFrame.new(origin + Vector3.new(Settings.BoardX, Settings.BoardY, N + 0.8))
-	board.Color, board.Material = Color3.fromRGB(22, 26, 44), Enum.Material.SmoothPlastic
+	board.Transparency, board.CastShadow = 1, false
 	board.Parent = model
-	local frame = Instance.new("Part")
-	frame.Name, frame.Anchored, frame.CanCollide = "Marco", true, false
-	frame.Size = board.Size + Vector3.new(0.8, 0.8, -0.2)
-	frame.CFrame = board.CFrame * CFrame.new(0, 0, -0.2)
-	frame.Color, frame.Material = Theme.Gym.Gold, Enum.Material.Metal
-	frame.Parent = model
-	local gui = Instance.new("SurfaceGui")
-	gui.Name, gui.Face = "Pantalla", Enum.NormalId.Back
-	gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.SurfaceGuiSizingMode.PixelsPerStud, 40, 0
-	gui.Parent = board
+	local PPS = 40
+	local gui = SignKit.Surface(board, Enum.NormalId.Back, PPS)
+	gui.Name = "Pantalla"
 	local UI = Theme.UI
-	local function label(parent, text, size, position, color, align, font)
+	local ink = Color3.fromRGB(16, 18, 32)
+	local function outline(object, thickness, contextual)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color, stroke.Thickness = contextual and ink or Color3.new(1, 1, 1), thickness
+		stroke.ApplyStrokeMode = contextual and Enum.ApplyStrokeMode.Contextual or Enum.ApplyStrokeMode.Border
+		stroke.Parent = object
+	end
+	local function round(object, radius)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius, corner.Parent = radius or UDim.new(0, 36), object
+	end
+	local function label(parent, text, size, position, color, align)
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency, l.Text, l.TextScaled = 1, text, true
 		l.Size, l.Position, l.TextColor3 = size, position, color
-		l.Font, l.TextXAlignment = font or UI.TitleFont, align or Enum.TextXAlignment.Center
+		l.Font, l.TextXAlignment = UI.TitleFont, align or Enum.TextXAlignment.Center
 		l.Parent = parent
+		outline(l, 3, true)
 		return l
 	end
-	label(gui, "TOP 10 · VICTORIAS", UDim2.fromScale(0.9, 0.11), UDim2.fromScale(0.05, 0.03), UI.Gold)
-	local stripe = Instance.new("Frame")
-	stripe.BorderSizePixel, stripe.BackgroundColor3 = 0, UI.Gold
-	stripe.Size, stripe.Position = UDim2.fromScale(0.9, 0.006), UDim2.fromScale(0.05, 0.15)
-	stripe.Parent = gui
+	local panel = Instance.new("Frame")
+	panel.Name, panel.BorderSizePixel = "Panel", 0
+	panel.Position, panel.Size = UDim2.fromScale(0.02, 0.1), UDim2.fromScale(0.96, 0.88)
+	panel.BackgroundColor3, panel.BackgroundTransparency = Color3.new(1, 1, 1), 0.1
+	panel.Parent = gui
+	local shade = Instance.new("UIGradient")
+	shade.Color, shade.Rotation, shade.Parent = ColorSequence.new(UI.PanelTop, UI.PanelBottom), 90, panel
+	round(panel)
+	outline(panel, 10)
+	local header = Instance.new("Frame")
+	header.Name, header.BackgroundTransparency = "Titulo", 1
+	header.AnchorPoint, header.Position, header.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0), UDim2.fromScale(0.78, 0.17)
+	header.Parent = gui
+	SignKit.Plate(header, { Color = UI.Gold, Icon = UI.RankIcon or "🏆", Title = "TOP 10 · VICTORIAS", Height = Settings.BoardHeight * 0.17 * PPS })
 	local list = {}
+	local medals = { "🥇", "🥈", "🥉" }
 	for i = 1, Settings.Size do
-		local y = 0.18 + (i - 1) * 0.074
+		local y = 0.13 + (i - 1) * 0.076
 		local row = Instance.new("Frame")
-		row.BorderSizePixel, row.Size, row.Position = 0, UDim2.fromScale(0.9, 0.066), UDim2.fromScale(0.05, y)
-		row.BackgroundColor3, row.BackgroundTransparency = Color3.new(1, 1, 1), i % 2 == 0 and 0.96 or 0.92
-		row.Parent = gui
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius, corner.Parent = UDim.new(0.3, 0), row
-		local medal = i == 1 and UI.Gold or i == 2 and Color3.fromRGB(205, 214, 230) or i == 3 and Color3.fromRGB(222, 150, 92) or UI.Muted
-		label(row, tostring(i), UDim2.fromScale(0.1, 0.9), UDim2.fromScale(0.01, 0.05), medal)
-		local name = label(row, "—", UDim2.fromScale(0.66, 0.8), UDim2.fromScale(0.13, 0.1), Color3.new(1, 1, 1), Enum.TextXAlignment.Left, UI.BodyFont)
-		local wins = label(row, "", UDim2.fromScale(0.2, 0.9), UDim2.fromScale(0.78, 0.05), UI.Gold, Enum.TextXAlignment.Right)
+		row.BorderSizePixel, row.Size, row.Position = 0, UDim2.fromScale(0.9, 0.068), UDim2.fromScale(0.05, y)
+		row.BackgroundColor3, row.BackgroundTransparency = Color3.new(1, 1, 1), i <= 3 and 0.78 or 0.88
+		row.Parent = panel
+		round(row, UDim.new(1, 0))
+		local place = label(row, medals[i] or tostring(i), UDim2.fromScale(0.1, 0.9), UDim2.fromScale(0.015, 0.05), Color3.new(1, 1, 1))
+		place.Name = "Puesto"
+		local name = label(row, "—", UDim2.fromScale(0.64, 0.78), UDim2.fromScale(0.14, 0.11), Color3.new(1, 1, 1), Enum.TextXAlignment.Left)
+		local wins = label(row, "", UDim2.fromScale(0.2, 0.86), UDim2.fromScale(0.77, 0.07), UI.Gold, Enum.TextXAlignment.Right)
 		list[i] = { name = name, wins = wins }
 	end
-	local foot = label(gui, "", UDim2.fromScale(0.9, 0.05), UDim2.fromScale(0.05, 0.93), UI.Muted, nil, UI.BodyFont)
+	local foot = label(panel, "", UDim2.fromScale(0.9, 0.05), UDim2.fromScale(0.05, 0.9), UI.Muted)
 	local folder = workspace:FindFirstChild("GymFromRepo") or workspace
 	model.Parent = folder
 	return list, foot
@@ -128,7 +145,7 @@ local function refreshBoard(list, foot)
 	for i, line in ipairs(list) do
 		local row = rows[i]
 		line.name.Text = row and nameOf(row.userId) or "—"
-		line.wins.Text = row and tostring(row.wins) or ""
+		line.wins.Text = row and ("🥊 " .. tostring(row.wins)) or ""
 	end
 	foot.Text = store and (updated and ("Se actualiza cada " .. math.floor(Settings.RefreshSeconds / 60) .. " min") or "Sin conexión al tablero")
 		or "Sin conexión al tablero"
