@@ -99,8 +99,8 @@ local function ceiling(root)
 		return false
 	end
 	local spots = {}
-	for _, x in ipairs({ -60, -36, -12, 12, 36, 60 }) do
-		for _, z in ipairs({ -64, -44, -24, -4, 18 }) do
+	for x = -W + 12, W - 12, 22 do
+		for _, z in ipairs({ 2, 20 }) do
 			if not overRing(x, z) then table.insert(spots, { x, z, 1.15 }) end
 		end
 	end
@@ -157,7 +157,7 @@ local function walls(root)
 	end
 	-- Ventanas altas en las paredes laterales: marco, travesaños y vidrio claro que ilumina hacia dentro.
 	for _, side in ipairs({ -1, 1 }) do
-		for _, z in ipairs({ -104, -86, -68, -50, -32, -14, 4, 22, 45 }) do
+		for _, z in ipairs({ -44, -26, -8, 10, 26, 45 }) do
 			local x = side * (W - 0.55)
 			local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(x - side, 14, z))
 			part(folder, "MarcoVentana", Vector3.new(9, 6.6, 0.3), cf, C.Wainscot, Enum.Material.Metal)
@@ -214,11 +214,11 @@ local function placePosters(root)
 	folder.Name, folder.Parent = "Posters", root
 	local list = {}
 	-- Pared del fondo (norte), mirando al sur, arriba de las gradas; el centro es del letrero grande.
-	for i, x in ipairs({ -60, -36, 36, 60 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 13, N + 0.6), Vector3.new(x, 13, N + 2)), i }) end
+	for i, x in ipairs({ -80, -40, 40, 80 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 13, N + 0.6), Vector3.new(x, 13, N + 2)), i }) end
 	-- Pared este, mirando al oeste, entre ventanas.
-	for i, z in ipairs({ -47, -29, -11, 7, 25 }) do table.insert(list, { CFrame.lookAt(Vector3.new(W - 0.6, 8.6, z), Vector3.new(W - 2, 8.6, z)), i + 2 }) end
+	for i, z in ipairs({ -35, -17, 1, 17 }) do table.insert(list, { CFrame.lookAt(Vector3.new(W - 0.6, 8.6, z), Vector3.new(W - 2, 8.6, z)), i + 2 }) end
 	-- Pared oeste detrás de las gradas, más altos.
-	for i, z in ipairs({ -29, -11, 7, 25 }) do table.insert(list, { CFrame.lookAt(Vector3.new(-W + 0.6, 9.4, z), Vector3.new(-W + 2, 9.4, z)), i + 3 }) end
+	for i, z in ipairs({ -17, 1, 17 }) do table.insert(list, { CFrame.lookAt(Vector3.new(-W + 0.6, 9.4, z), Vector3.new(-W + 2, 9.4, z)), i + 3 }) end
 	-- (La pared de la zona de box ya no lleva pósters: arriba es de vidrio para ver los rings.)
 	for _, item in ipairs(list) do
 		poster(folder, item[1], posters[(item[2] - 1) % #posters + 1])
@@ -232,9 +232,8 @@ local function banners(root)
 	local colors = { C.AccentRed, Color3.new(1, 1, 1), C.AccentBlue, C.Gold }
 	-- Tiras de banderitas triangulares cruzando la zona de box.
 	local lines = {
-		{ Vector3.new(-W + 1, 15.5, -20), Vector3.new(W - 1, 15.5, -20) },
-		{ Vector3.new(-W + 1, 15.5, 4), Vector3.new(W - 1, 15.5, 4) },
-		{ Vector3.new(-W + 1, 14.5, 26), Vector3.new(W - 1, 14.5, 26) },
+		{ Vector3.new(-W + 1, 15.5, 0), Vector3.new(W - 1, 15.5, 0) },
+		{ Vector3.new(-W + 1, 14.5, 30), Vector3.new(W - 1, 14.5, 30) },
 	}
 	for _, line in ipairs(lines) do
 		local a, b = line[1], line[2]
@@ -255,8 +254,8 @@ local function banners(root)
 	end
 	-- Estandartes colgando de las vigas sobre la zona de box.
 	local hanging = {
-		{ -44, -6, "CAMPEÓN", C.AccentRed }, { -44, 14, "DISCIPLINA", C.AccentBlue },
-		{ 41, -40, "FUERZA", C.AccentRed }, { 41, -18, "VELOCIDAD", C.Gold }, { 41, 6, "CORAZÓN", C.AccentBlue },
+		{ -W + 5, 2, "CAMPEÓN", C.AccentRed }, { -W + 5, 30, "DISCIPLINA", C.AccentBlue },
+		{ W - 5, 2, "CORAZÓN", C.AccentBlue }, { W - 5, 30, "VELOCIDAD", C.Gold },
 	}
 	for _, h in ipairs(hanging) do
 		local x, z = h[1], h[2]
@@ -305,7 +304,7 @@ local function equipment(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Equipo", root
 	-- Repisa de guantes colgados en la pared de la zona de box (cara norte), a los lados del arco.
-	for _, x in ipairs({ -42, 44 }) do
+	for _, x in ipairs({ -50, 50 }) do
 		local z = BOX.MaxZ - 0.7
 		part(folder, "Tablero", Vector3.new(8, 3.2, 0.3), at(x, 6.5, z), C.Wood, Enum.Material.WoodPlanks)
 		for i = 0, 3 do
@@ -501,7 +500,25 @@ local function ringStands(root)
 	local seed = 101
 	for _, info in ipairs(Building.Rings) do
 		local platform = info.Size / 2
-		seed = stand(folder, Vector3.new(info.X, 0, info.Z - platform - 2), info.Size, Building.StandRows or 4, Vector3.new(0, 0, 1), seed, 0.22)
+		seed = stand(folder, Vector3.new(info.X, 0, info.Z - platform - 2), Building.StandWidth or info.Size, Building.StandRows or 4, Vector3.new(0, 0, 1), seed, 0.22)
+	end
+end
+
+-- Área para ver las peleas: dos filas de bancas frente a cada ring (al lado de sus escalones), mirando al ring.
+local function viewing(root)
+	local folder = Instance.new("Folder")
+	folder.Name, folder.Parent = "AreaEspectadores", root
+	for _, info in ipairs(Building.Rings) do
+		local front = info.Z + info.Size / 2
+		for row, dz in ipairs({ 6, 10 }) do
+			local x, z = info.X - 3.5, front + dz
+			local height = FLOOR + 1.5 + (row - 1) * 0.5
+			part(folder, "BancaEspectador", Vector3.new(12, 0.45, 1.8), at(x, height, z), C.Wood, Enum.Material.WoodPlanks, true)
+			part(folder, "RespaldoBanca", Vector3.new(12, 1.2, 0.3), at(x, height + 0.8, z + 0.85), C.Wood, Enum.Material.WoodPlanks, true)
+			for _, dx in ipairs({ -5, 0, 5 }) do
+				part(folder, "PataBanca", Vector3.new(0.3, height - FLOOR, 1.4), at(x + dx, FLOOR + (height - FLOOR) / 2, z), C.Steel, Enum.Material.Metal)
+			end
+		end
 	end
 end
 
@@ -511,6 +528,7 @@ function Decor.Build(root)
 	placePosters(root)
 	banners(root)
 	ringStands(root)
+	viewing(root)
 	equipment(root)
 	lobby(root)
 end

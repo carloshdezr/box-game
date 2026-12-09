@@ -1,17 +1,18 @@
--- Club de boxeo (2026-12-09: más ancho y más hondo para la fila de rings del fondo). Medidas en studs, relativas a Origin;
+-- Club de boxeo (2026-12-09, segunda vuelta: más ancho y menos hondo; ocho rings al fondo y las estaciones
+-- en una sola fila agrupadas por stat). Medidas en studs, relativas a Origin;
 -- el norte es -Z (fondo) y la entrada está al sur (+Z). Todas las estaciones miran al norte.
 return {
 	Origin = Vector3.new(0, 20, 0),
-	HalfWidth = 78, -- ancho total 156 studs (cinco rings en fila)
-	North = -116, -- pared del fondo, detrás de las gradas de los rings
+	HalfWidth = 110, -- ancho total 220 studs (ocho rings en fila)
+	North = -54, -- pared del fondo, detrás de las gradas de los rings
 	South = 55, -- pared de la entrada
 	WallHeight = 22,
 	DoorWidth = 24,
 	SpawnOffset = Vector3.new(0, 4, 48),
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
-  Box={MinX=-78,MaxX=78,MinZ=-116,MaxZ=35}, -- incluye la fila de rings del fondo
-  Recepcion={MinX=-78,MaxX=78,MinZ=35,MaxZ=55},
+  Box={MinX=-110,MaxX=110,MinZ=-54,MaxZ=35}, -- incluye la fila de rings del fondo
+  Recepcion={MinX=-110,MaxX=110,MinZ=35,MaxZ=55},
  },
  ZoneOrder={"Box","Recepcion"},
 	-- La zona de box es un cuarto: paredes altas y solo se entra por estos arcos (letrero "ZONA DE BOX").
@@ -56,14 +57,26 @@ return {
 		Box = "ZONA DE BOX",
 		Recepcion = "ENTRADA / DESCANSO",
 	},
-	-- Rings (2026-12-09): fila de cinco al fondo del gimnasio, todos a la vista, cada uno con su pelea y su fila.
-	-- Entre las estaciones y los rings queda un pasillo para ver las peleas; detrás de cada ring, gradas.
+	-- Rings: fila de ocho al fondo, todos a la vista, cada uno con su pelea y su fila. Tamaño de siempre (28).
+	-- Entre los rings y las estaciones queda un área con bancas para ver las peleas; detrás de cada ring, gradas.
 	Rings = {
-		{ Name = "Ring", X = -60, Z = -84, Size = 28 },
-		{ Name = "Ring2", X = -30, Z = -84, Size = 28 },
-		{ Name = "Ring3", X = 0, Z = -84, Size = 28 },
-		{ Name = "Ring4", X = 30, Z = -84, Size = 28 },
-		{ Name = "Ring5", X = 60, Z = -84, Size = 28 },
+		{ Name = "Ring", X = -92.75, Z = -22, Size = 28 },
+		{ Name = "Ring2", X = -66.25, Z = -22, Size = 28 },
+		{ Name = "Ring3", X = -39.75, Z = -22, Size = 28 },
+		{ Name = "Ring4", X = -13.25, Z = -22, Size = 28 },
+		{ Name = "Ring5", X = 13.25, Z = -22, Size = 28 },
+		{ Name = "Ring6", X = 39.75, Z = -22, Size = 28 },
+		{ Name = "Ring7", X = 66.25, Z = -22, Size = 28 },
+		{ Name = "Ring8", X = 92.75, Z = -22, Size = 28 },
 	},
 	StandRows = 4, -- filas de grada detrás de cada ring
+	StandWidth = 24, -- ancho de cada grada (los rings van cada 26.5 studs)
+	-- Zonas de entrenamiento por stat: piso de color y letrero colgado. X = centro, Width = ancho.
+	StatZones = {
+		{ Stat = "Fuerza", X = -82.25, Width = 45 },
+		{ Stat = "Velocidad", X = -32.25, Width = 45 },
+		{ Stat = "Stamina", X = 17.75, Width = 45 },
+		{ Stat = "Defensa", X = 75, Width = 59.5 },
+	},
+	StationRow = 20, -- todas las estaciones en una fila (z del centro del tapete)
 }

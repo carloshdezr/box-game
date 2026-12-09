@@ -17,9 +17,9 @@ local Settings = {
 	RefreshSeconds = 180,
 	Size = 10,
 	-- Tablero de pie en el lado oeste del gimnasio (donde estaba el ring 1), mirando a la entrada.
-	BoardX = -26,
+	BoardX = -62,
 	BoardY = 7.2,
-	BoardZ = -48,
+	BoardZ = 41, -- en la recepción, de cara a quien entra (en el fondo lo tapaban las gradas)
 	BoardWidth = 12,
 	BoardHeight = 9,
 }

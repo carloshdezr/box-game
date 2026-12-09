@@ -107,6 +107,26 @@ function Gym.Build()
   for _,dx in ipairs({-4,4}) do part(decor,"PataBanco",Vector3.new(.4,1.3,1.5),Vector3.new(x+dx,1.05,48),palette.Metal) end
  end
  sign(decor,"Descanso",Vector3.new(-24,9,53.9),"ZONA DE DESCANSO",Theme.UI.Green,14,2.4,"Front","💤")
+	---------------------------------------------------------------- zonas de color por stat
+	-- Piso teñido con orilla y letrero colgado (FUERZA rojo, VELOCIDAD amarillo, STAMINA verde, DEFENSA azul).
+	local zoneFolder = Instance.new("Folder")
+	zoneFolder.Name, zoneFolder.Parent = "ZonasStat", root
+	for _, zone in ipairs(Building.StatZones or {}) do
+		local color = Theme.UI.StatColors[zone.Stat]
+		local z, depth = Building.StationRow or 20, 22
+		local floor = part(zoneFolder, "PisoZona" .. zone.Stat, Vector3.new(zone.Width, 0.1, depth), Vector3.new(zone.X, 0.56, z), palette.FloorBox:Lerp(color, 0.35), Enum.Material.SmoothPlastic)
+		floor.CanQuery = false
+		for _, edge in ipairs({ { zone.Width, 0.6, 0, depth / 2 }, { zone.Width, 0.6, 0, -depth / 2 }, { 0.6, depth, zone.Width / 2, 0 }, { 0.6, depth, -zone.Width / 2, 0 } }) do
+			local strip = part(zoneFolder, "OrillaZona", Vector3.new(edge[1], 0.12, edge[2]), Vector3.new(zone.X + edge[3], 0.57, z + edge[4]), color, Enum.Material.SmoothPlastic)
+			strip.CanQuery = false
+		end
+		local title = string.upper(zone.Stat)
+		sign(zoneFolder, "LetreroZona" .. zone.Stat, Vector3.new(zone.X, 14.5, z - 4), title, color, math.min(zone.Width * 0.45, 20), 3, "Both", Theme.UI.StatIcons[zone.Stat])
+		for _, dx in ipairs({ -6, 6 }) do
+			local cable = part(zoneFolder, "CableLetrero", Vector3.new(0.12, H - 16, 0.12), Vector3.new(zone.X + dx, 16 + (H - 16) / 2, z - 4), palette.Steel, Enum.Material.Metal)
+			cable.CanCollide, cable.CanQuery = false, false
+		end
+	end
 	---------------------------------------------------------------- estaciones que funcionan
 	local stations = {}
 	for _, kind in ipairs(Config.StationOrder) do

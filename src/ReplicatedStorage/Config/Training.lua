@@ -2,11 +2,12 @@
 return {
  StationOrder = { "Saco", "Pera", "CuerdaSaltar", "SacoDoble", "CuerdaEsquive" },
  Layout = {
-  Saco = { Zone="Box", Row=-48, Cols={10,26,42} },
-  Pera = { Zone="Box", Row=-22, Cols={10,26,42} },
-  CuerdaSaltar = { Zone="Box", Row=12, Cols={-32,-16,0} },
-  SacoDoble = { Zone="Box", Row=-10, Cols={-32,-16} },
-  CuerdaEsquive = { Zone="Box", Row=12, Cols={20,38} },
+  -- Una fila agrupada por stat (de oeste a este): Fuerza, Velocidad, Stamina y Defensa (Config/Gym → StatZones).
+  Saco = { Zone="Box", Row=20, Cols={-96.75,-82.25,-67.75} },
+  Pera = { Zone="Box", Row=20, Cols={-46.75,-32.25,-17.75} },
+  CuerdaSaltar = { Zone="Box", Row=20, Cols={3.25,17.75,32.25} },
+  SacoDoble = { Zone="Box", Row=20, Cols={53.25,67.75} },
+  CuerdaEsquive = { Zone="Box", Row=20, Cols={82.25,96.75} },
  },
  DisplayNames = { Saco="Costal pesado · Fuerza", Pera="Pera · Velocidad",
   CuerdaSaltar="Cuerda · Stamina", SacoDoble="Saco doble · Defensa", CuerdaEsquive="Esquives · Defensa" },
