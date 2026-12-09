@@ -206,6 +206,15 @@ function Service.AddWin(player)
 	return session.data.Victorias
 end
 
+-- Solo pruebas (StudioDebug): deja Victorias en un número (para deshacer victorias de prueba).
+function Service.SetWins(player, value)
+	local session = sessions[player]
+	if not session or not session.loaded or type(value) ~= "number" or value < 0 then return false end
+	session.data.Victorias = math.floor(value)
+	publish(player, session.data)
+	return true
+end
+
 -- Cambia el rango (por ahora solo lo usa StudioDebug para probar los candados; en la Fase 5 lo usarán
 -- las peleas). Si bajas de rango, los stats se recortan al tope del nuevo rango para que el guardado
 -- siga siendo válido.

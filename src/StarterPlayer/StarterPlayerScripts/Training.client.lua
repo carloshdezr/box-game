@@ -91,3 +91,21 @@ State.OnClientEvent:Connect(function(kind, gains)
 		if type(amount) == "number" and amount > 0 then floatGain(stat, amount) end
 	end
 end)
+
+-- Salida del ring al terminar la pelea: fundido a negro, el servidor te pone junto al ring y se aclara.
+local FightConfig = require(ReplicatedStorage.Config:WaitForChild("Fight"))
+local fade = Instance.new("Frame")
+fade.Name, fade.Size, fade.BackgroundColor3, fade.BackgroundTransparency = "FundidoRing", UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 1
+fade.BorderSizePixel, fade.ZIndex, fade.Visible, fade.Parent = 0, 50, false, gui
+gui.IgnoreGuiInset = true
+player:GetAttributeChangedSignal("TransicionRing"):Connect(function()
+	local seconds = FightConfig.ExitFadeSeconds or 0.35
+	fade.Visible, fade.BackgroundTransparency = true, 1
+	TweenService:Create(fade, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 0 }):Play()
+	task.delay(seconds + 0.15, function()
+		local out = TweenService:Create(fade, TweenInfo.new(seconds * 1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
+		out:Play()
+		out.Completed:Wait()
+		if fade.BackgroundTransparency >= 0.99 then fade.Visible = false end
+	end)
+end)

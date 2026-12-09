@@ -279,6 +279,36 @@ local function walls(r, on)
 	for _, wall in ipairs(r.walls) do wall.CanCollide = true end
 end
 
+-- Salida del ring al terminar: fundido en la pantalla del jugador y aparece junto a los escalones.
+-- Si ese lugar está ocupado prueba a los lados; si no hay espacio, al spawn.
+local function exitSpot(r, character)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local base = r.outside
+	for _, dx in ipairs({ 0, 3, -3, 6, -6 }) do
+		local spot = base * CFrame.new(dx, 0, 0)
+		local hits = workspace:GetPartBoundsInBox(spot * CFrame.new(0, 1.5, 0), Vector3.new(2.5, 4, 2.5), params)
+		local blocked = false
+		for _, hit in ipairs(hits) do
+			if hit.CanCollide and hit.Transparency < 1 or hit.Parent:FindFirstChildOfClass("Humanoid") then blocked = true break end
+		end
+		if not blocked then return spot end
+	end
+	local spawn = workspace:FindFirstChildOfClass("SpawnLocation")
+	return spawn and spawn.CFrame * CFrame.new(0, 3, 0) or base
+end
+
+local function exitRing(r, player, character)
+	player:SetAttribute("TransicionRing", workspace:GetServerTimeNow())
+	task.delay(Config.ExitFadeSeconds or 0.35, function()
+		if player.Parent ~= Players or player.Character ~= character or not character.Parent then return end
+		if character:GetAttribute("EnPelea") then return end -- ya empezó otra pelea
+		local spot = exitSpot(r, character)
+		character:PivotTo(spot + Vector3.new(0, 1.5, 0))
+	end)
+end
+
 local function insideRing(r, position)
 	local offset = position - r.center
 	return math.abs(offset.X) <= r.half + 1 and math.abs(offset.Z) <= r.half + 1 and offset.Y > -2
@@ -364,7 +394,7 @@ local function callNext(r)
 	end)
 end
 
--- Limpia todo: el NPC se va y vuelves a tu esquina con la vida llena (las paredes siguen cerradas).
+-- Limpia todo: el NPC se va y sales del ring (junto a los escalones) con la vida llena.
 local function cleanup(f)
 	local r = f.ring
 	if r.fight ~= f then return end
@@ -383,7 +413,7 @@ local function cleanup(f)
 		if humanoid then humanoid.Health = humanoid.MaxHealth end
 		if player.Parent == Players then
 			combat.ResetFighter(player)
-			place(r, character, r.corners.Jugador)
+			exitRing(r, player, character)
 		end
 	end
 	if player.Parent == Players then player:SetAttribute("EnPelea", nil) end

@@ -6,7 +6,8 @@ return {
 	RestSeconds = 8, -- descanso entre rounds, cada uno en su esquina
 	IntroSeconds = 3, -- «ROUND 1» antes de la campana
 	CountSeconds = 0.5, -- cada número del conteo de KO (1 a 10)
-	ResultSeconds = 6, -- pantalla de resultado antes de volver a tu esquina
+	ResultSeconds = 6, -- pantalla de resultado antes de salir del ring
+	ExitFadeSeconds = 0.35, -- fundido a negro antes de aparecer junto al ring (y otro tanto al volver)
 	MaxHealth = 100,
 
 	-- Daño: golpe limpio = PunchDamage (Config/Combat) × DamageScale × (1 + Fuerza / FuerzaDivisor) ÷ (1 + Defensa / DefensaDivisor).

@@ -20,6 +20,8 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 		end
 		if action == "SetStat" then
 			return playerData.SetStat(player, name, value)
+		elseif action == "SetWins" then
+			return playerData.SetWins(player, name)
 		elseif action == "FightStart" and fight then
 			-- Empieza la pelea contra el NPC (como pulsar «Pelear contra NPC» en el ring).
 			return fight.Begin(player)
