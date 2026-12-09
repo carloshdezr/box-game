@@ -451,6 +451,24 @@ local function getControls()
 	return ok and controls or nil
 end
 
+-- ¿Estoy en el carril de una cuerda de esquive? Devuelve la cuerda y mi posición relativa.
+local function slipLane(position)
+	local gym = workspace:FindFirstChild("GymFromRepo")
+	if not gym then return nil end
+	for _, model in ipairs(gym:GetChildren()) do
+		if model:GetAttribute("StationType") == "CuerdaEsquive" then
+			local rope = model:FindFirstChild("CuerdaCabeza")
+			if rope then
+				local relative = rope.CFrame:PointToObjectSpace(position)
+				local half = rope.Size.Z / 2
+				if math.abs(relative.Z) <= half and math.abs(relative.X) <= Training.BoxDrills.SlipRope.LaneWidth then
+					return { rope = rope, lateral = relative.X, along = relative.Z, half = half }
+				end
+			end
+		end
+	end
+	return nil
+end
 local function requestDodge()
 	if not canAct() or charging then return end -- cargando el pesado no se puede esquivar
 	local now = workspace:GetServerTimeNow()
@@ -487,6 +505,20 @@ local function requestDodge()
 		elseif forward > 0 then
 			name, direction = "EsquiveAbajo", look
 		end
+	end
+	-- Cuerda de esquive: dentro de su carril, el esquive siempre cruza por debajo al otro lado
+	-- y avanza un poco a lo largo de la cuerda (sin depender de la cámara ni de A/D).
+	local lane = slipLane(root.Position)
+	if lane then
+		local across = lane.rope.CFrame.RightVector * (lane.lateral > 0 and -1 or 1)
+		local alongDir = lane.rope.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if alongDir:Dot(root.CFrame.LookVector) < 0 then alongDir = -alongDir end
+		-- Hacia el centro de la cuerda si ya estás en la punta.
+		if math.abs(lane.along) > lane.half - 1.5 then
+			alongDir = lane.rope.CFrame.LookVector * Vector3.new(1, 0, 1) * (lane.along > 0 and 1 or -1)
+		end
+		direction = (across + alongDir.Unit * Training.BoxDrills.SlipRope.AdvanceWeight).Unit
+		name = direction:Dot(root.CFrame.RightVector) < 0 and "EsquiveIzq" or "EsquiveDer"
 	end
 	Action:FireServer("Dodge", name)
 	-- Paso de esquive (distancia y duración en Config/Combat.lua → Dodge; la animación dura lo mismo).

@@ -95,11 +95,13 @@ return {
 			LaneWidth = 3.2, -- distancia a los lados de la cuerda en que cuenta
 			DeadZone = 0.4,
 			DodgeSeconds = 0.5, -- el cruce cuenta si empezaste un esquive hace menos de esto
-			MinAdvance = 1.2, -- hay que avanzar a lo largo de la cuerda entre pasadas
+			MinAdvance = 0.9, -- hay que avanzar a lo largo de la cuerda entre pasadas
+			AdvanceWeight = 0.5, -- dentro del carril el esquive cruza y avanza solo (≈1.2 studs por pasada)
 		},
 		Messages = {
 			Advance = "Avanza a lo largo de la cuerda mientras esquivas",
-			RopeHit = "¡La cuerda te pegó! Esquiva por debajo (A/D + Espacio)",
+			RopeHit = "¡La cuerda te pegó! Para cruzar usa el esquive",
+			SlipStart = "Presiona ESPACIO (o 💨 ESQUIVA) para pasar por debajo de la cuerda",
 			BagHit = "¡Te pegó el saco! Esquiva cuando regrese",
 		},
 	},

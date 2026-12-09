@@ -147,3 +147,67 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 end)
+
+---------------------------------------------------------------- guía en pantalla de la cuerda de esquive
+-- Mientras estás en el carril de una cuerda de esquive aparece una píldora grande con la tecla
+-- (ESPACIO en PC, 💨 ESQUIVA en celular) y qué hacer. Late cuando ya puedes esquivar otra vez.
+local Input = game:GetService("UserInputService")
+local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
+local UI = Theme.UI
+local SlipRope = Training.BoxDrills.SlipRope
+local coachGui = Instance.new("ScreenGui")
+coachGui.Name, coachGui.ResetOnSpawn, coachGui.DisplayOrder = "GuiaEsquives", false, 9
+coachGui.Parent = player:WaitForChild("PlayerGui")
+local coach = Instance.new("Frame")
+coach.Name, coach.AnchorPoint, coach.Position = "Guia", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -118)
+coach.Size, coach.Visible, coach.Parent = UDim2.fromOffset(430, 62), false, coachGui
+Kit.Panel(coach, { Radius = UDim.new(1, 0) })
+Kit.AutoScale(coach)
+local key = Instance.new("TextLabel")
+key.Name, key.AnchorPoint, key.Position, key.Size = "Tecla", Vector2.new(0, 0.5), UDim2.new(0, 8, 0.5, 0), UDim2.fromOffset(128, 48)
+key.BackgroundColor3, key.BackgroundTransparency, key.Parent = UI.Gold, 0, coach
+key.Font, key.TextScaled, key.TextColor3 = Kit.TitleFont, true, Color3.new(1, 1, 1)
+Kit.Corner(key, UDim.new(1, 0))
+Kit.Stroke(key, Color3.new(1, 1, 1), 3, 0)
+Kit.TextStroke(key, UI.Ink, 3)
+local keyPad = Instance.new("UIPadding")
+keyPad.PaddingLeft, keyPad.PaddingRight, keyPad.PaddingTop, keyPad.PaddingBottom = UDim.new(0, 10), UDim.new(0, 10), UDim.new(0, 6), UDim.new(0, 6)
+keyPad.Parent = key
+local words = Instance.new("TextLabel")
+words.Name, words.BackgroundTransparency, words.Position, words.Size = "Texto", 1, UDim2.fromOffset(146, 6), UDim2.new(1, -160, 1, -12)
+words.Font, words.TextScaled, words.TextColor3, words.TextXAlignment = Kit.TitleFont, true, Color3.new(1, 1, 1), Enum.TextXAlignment.Left
+words.Parent = coach
+Kit.TextStroke(words, UI.Ink, 3)
+local keyScale = Instance.new("UIScale")
+keyScale.Parent = key
+
+local function inLane(position)
+	for _, data in pairs(ropes) do
+		local rope = data.rope
+		if rope.Parent then
+			local relative = rope.CFrame:PointToObjectSpace(position)
+			if math.abs(relative.Z) <= rope.Size.Z / 2 and math.abs(relative.X) <= SlipRope.LaneWidth then return true end
+		end
+	end
+	return false
+end
+
+local shown = false
+RunService.RenderStepped:Connect(function()
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local show = root ~= nil and not character:GetAttribute("EnPelea") and inLane(root.Position)
+	if show ~= shown then
+		shown = show
+		coach.Visible = show
+		if show then Kit.Pop(coach, 0.7) end
+	end
+	if not show then return end
+	local touch = Input.TouchEnabled
+	key.Text = touch and "💨 ESQUIVA" or "ESPACIO"
+	-- ¿Ya se puede esquivar? (energía y espera del esquive). Si sí, la tecla late en dorado.
+	local ready = (player:GetAttribute("Energia") or 0) >= Combat.DodgeCost
+	words.Text = ready and (touch and "¡Toca para pasar por debajo!" or "¡Presiona para pasar por debajo!") or "Recupera energía…"
+	key.BackgroundColor3 = ready and UI.Gold or Color3.fromRGB(120, 120, 130)
+	keyScale.Scale = ready and (1 + 0.06 * math.sin(os.clock() * 7)) or 1
+end)

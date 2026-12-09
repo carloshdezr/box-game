@@ -1,8 +1,9 @@
 -- Zona de box, estaciones que se usan con el modo pelea (sin F):
 --  · Saco doble: golpeas con el combo y el saco regresa rápido hacia ti. Si esquivas (Espacio) cuando
 --    regresa, ganas Defensa extra y sube la racha; si te pega, pierdes la racha.
---  · Cuerda de esquive: cuerda a la altura de la cabeza. Avanzas a lo largo de ella pasándola de un lado
---    al otro por debajo con un esquive (A/D + Espacio). Da Defensa. Cruzarla sin esquivar = te pega.
+--  · Cuerda de esquive: cuerda a la altura de la cabeza. «E · Empezar» te pone en la punta del carril;
+--    cada esquive (Espacio / botón ESQUIVA) te pasa por debajo al otro lado y avanzas. Da Defensa.
+--    Cruzarla caminando sin esquivar = te pega.
 -- El servidor decide los tiempos, si esquivaste, lo que se gana, el máximo por minuto y el tope del rango.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -163,8 +164,25 @@ local function setupRope(station)
 	local rope = station.Model:FindFirstChild("CuerdaCabeza")
 	if not rope then return end
 	table.insert(ropes, { station = station, part = rope, half = rope.Size.Z / 2 })
-	station.Label.Text = "ESQUIVES · DEFENSA\nPásala por debajo"
-	if station.Prompt then station.Prompt:Destroy() station.Prompt = nil end
+	station.Label.Text = "ESQUIVES · DEFENSA\nEspacio para pasar por debajo"
+	-- «Empezar»: te pone en la punta del carril, junto a la cuerda y mirando a lo largo de ella.
+	local prompt = station.Prompt
+	if prompt then
+		prompt.ActionText, prompt.HoldDuration = "Empezar esquives", 0.2
+		prompt.Triggered:Connect(function(player)
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if not root or character:GetAttribute("EnPelea") then return end
+			local half = rope.Size.Z / 2
+			local floorY = rope.Position.Y - 5.6 + 0.8
+			local startLocal = Vector3.new(1.6, 0, half - 1)
+			local start = rope.CFrame:PointToWorldSpace(startLocal)
+			local ahead = rope.CFrame:PointToWorldSpace(startLocal - Vector3.new(0, 0, 4))
+			start, ahead = Vector3.new(start.X, floorY + 3, start.Z), Vector3.new(ahead.X, floorY + 3, ahead.Z)
+			character:PivotTo(CFrame.lookAt(start, ahead))
+			ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", Config.Messages.SlipStart)
+		end)
+	end
 end
 
 local function watchRope(player, now)
