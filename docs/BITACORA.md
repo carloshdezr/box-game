@@ -1,5 +1,30 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Segunda vuelta: pose relajada en box, progreso, pesado cargable, ring cerrado, salida, esquives, plano de 8 rings y mochila
+- Qué hice (un commit por etapa):
+  - Etapa 1: pose relajada por defecto en box y ring; guardia solo con F; golpes desde brazos abajo con mezcla de ida y vuelta (Config/Boxer → PunchFadeFromRestSeconds, PunchReturnSeconds).
+  - Etapa 2: TrainingState "Gain" desde BagService, ApparatusService y BoxDrillsService con lo que sumó cada acción; número flotante sobre la cabeza (Training.client) y chip con barrita de progreso (StatsHUD). Se quitó el «+1» viejo junto a la barra.
+  - Etapa 3: pesado cargable (Config/Combat → Heavy.Charge): BoxerAction "HeavyCharge", carga medida en el servidor, +30 % daño (FightService) y empuje (CombatService) con carga completa, energía extra, sin bloqueo ni esquive al cargar, golpe limpio corta la carga, auto-suelta a 1.4 s. Animación de brazo atrás, brillo y silbido en el cliente.
+  - Etapa 4: paredes invisibles del ring siempre sólidas.
+  - Etapa 5: salida al terminar con fundido (Training.client) y punto libre junto a los escalones o spawn (FightService → exitRing). Atajo StudioDebug "SetWins" (solo pruebas).
+  - Etapa 6: esquives: prompt «Empezar esquives», esquive automático que cruza y avanza dentro del carril (Boxer.client), guía en pantalla (Stations.client).
+  - Etapa 7: plano de 220 × 109: estaciones en una fila por stat con zonas de color, ocho rings, bancas para ver, Top 10 en la recepción.
+  - Etapa 8: mochila desactivada (CoreUI.client nuevo).
+- Archivos tocados: Config/Boxer, Config/Combat, Config/Fight, Config/Gym, Config/Training, BoxerAnimations, Boxer.client, Training.client, StatsHUD, Stations.client, CoreUI.client (nuevo), CombatService, FightService, BagService, ApparatusService, BoxDrillsService, PlayerDataService (SetWins), StudioDebug, GymService, GymDecor, LeaderboardService; docs.
+- Cómo probarlo: Play en 111090309292395.
+  - En box: brazos abajo; mantén F para la guardia; clic para el jab.
+  - Golpea un costal: sale «+0.04 💪 Fuerza» y el chip rojo rebota.
+  - Mantén clic derecho medio segundo y suelta: brazo atrás, guante naranja y golpe fuerte.
+  - Intenta subir a un ring sin pelear: no entras. Pelea (E en los escalones) y al terminar apareces abajo.
+  - Esquives: E en una estación azul de ESQUIVES y luego Espacio varias veces.
+  - Comprobado en Play y en el simulador de iPhone 17 Pro: daño del pesado 6 → 7.7 con carga completa; pared del ring bloquea; salida del ring 3 y del 8; esquives con racha 5 y +0.07 Defensa por pasada; mochila apagada. Consola solo con el aviso 203785492.
+  - Datos: 44/36/10/5, Semi-pro, Victorias 1.
+- Qué quedó mal o pendiente:
+  - Una pelea de prueba de la sesión anterior había sumado una victoria (2); se devolvió a 1 con SetWins. El tablero global puede mostrar 2 hasta la próxima victoria real.
+  - Al empezar la sesión Fuerza aparecía en 45 (un golpe de prueba anterior); se dejó en 44.
+  - Falta probar con varias personas y en teléfono real.
+- Siguiente paso recomendado: Carlos juega 5 minutos (box, pesado cargado, esquives, una pelea) en PC y celular, y una prueba con 2–3 personas.
+
 ## 2026-12-09 · [claude] · Ajustes finales: pose, cara, etiqueta propia, cuerda, interfaz, letreros y fila de rings
 - Qué hice (un commit por etapa):
   - Etapa 1: brazos relajados a los lados en reposo y al caminar fuera de pelea (BoxerKeyframes: Parado y Correr). La guardia no cambia.

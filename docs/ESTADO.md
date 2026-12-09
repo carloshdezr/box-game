@@ -3,6 +3,20 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
+## Revisión más reciente · 2026-12-09 · [claude] · Segunda vuelta de ajustes (terminado)
+- Las 8 etapas están hechas y subidas, cada una con su commit:
+  - pose relajada en box y ring, guardia solo con F;
+  - números de progreso al entrenar y panel que reacciona;
+  - golpe pesado cargable (+30 % máx., vulnerable al cargar; valores en Config/Combat → Heavy.Charge);
+  - ring cerrado para quien no pelea;
+  - salida automática del ring al terminar;
+  - ejercicio de esquives arreglado, con guía en pantalla;
+  - gimnasio reacomodado: zonas por stat, ocho rings, bancas para ver;
+  - mochila de Roblox desactivada.
+- Informe: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba. Decisiones en DECISIONES.md.
+- Pendiente: probar con varias personas y en un teléfono real; aviso del recurso 203785492.
+- Datos guardados intactos: 44/36/10/5, Semi-pro, Victorias 1. Studio detenido, sin guardar ni publicar.
+
 ## Revisión más reciente · 2026-12-09 · [claude] · Ajustes finales (terminado)
 - Las 7 etapas están hechas y subidas, cada una con su commit:
   - brazos relajados en reposo y al caminar;
