@@ -53,10 +53,12 @@ function Gym.Build()
 	-- Letrero de estación (pulido final): uno solo por aparato, chico y bajo, sobre dos patas al fondo del
 	-- tapete y con la franja del color de la estación. Los servicios siguen escribiendo «Nombre\nDetalle» en
 	-- la etiqueta que devuelve (oculta); aquí se reparte en título y detalle.
-	local function stationSign(parent, center, text, color, height)
-		local board = part(parent, "Letrero", Vector3.new(6.4, 1.8, 0.3), center + Vector3.new(0, height, -7.6), palette.Navy)
+	-- side: corrimiento en X para no quedar detrás del poste central del aparato (0 = al centro).
+	local function stationSign(parent, center, text, color, height, side)
+		local width = side == 0 and 6.4 or 5.4
+		local board = part(parent, "Letrero", Vector3.new(width, 1.8, 0.3), center + Vector3.new(side, height, -7.6), palette.Navy)
 		board.CanCollide, board.CanQuery, board.CastShadow = false, false, false
-		for _, x in ipairs({ -2.7, 2.7 }) do
+		for _, x in ipairs({ side - width / 2 + 0.5, side + width / 2 - 0.5 }) do
 			local legHeight = height - 0.9 - 0.5
 			local leg = part(parent, "PataLetrero", Vector3.new(0.25, legHeight, 0.25), center + Vector3.new(x, 0.5 + legHeight / 2, -7.6), palette.Steel, Enum.Material.Metal)
 			leg.CanQuery = false
@@ -178,7 +180,8 @@ function Gym.Build()
 			end
 			local host = part(model, "Uso", Vector3.new(1, 1, 1), center + Vector3.new(0, 3, 5), color)
 			host.Transparency, host.CanCollide = 1, false
-			local label = stationSign(model, center, display .. "\nLIBRE", statColor, kind == "CuerdaEsquive" and 8.4 or 7.4)
+			local label = stationSign(model, center, display .. "\nLIBRE", statColor, 7.4,
+				(kind == "SacoDoble" and 0) or (kind == "CuerdaSaltar" and -3.2) or 3.2)
 			if kind == "Saco" then
 				part(model, "Soporte", Vector3.new(1, 8, 1), center + Vector3.new(0, 4, -3), palette.Steel, Enum.Material.Metal)
 				part(model, "BaseSoporte", Vector3.new(3, 0.4, 3), center + Vector3.new(0, 0.95, -3), palette.Steel, Enum.Material.Metal)
@@ -236,6 +239,7 @@ function Gym.Build()
 			prompt.KeyboardKeyCode = Enum.KeyCode.E
 			prompt.HoldDuration, prompt.MaxActivationDistance = Config.PromptHoldSeconds, Config.PromptDistance
 			prompt.RequiresLineOfSight = false
+			prompt.Style = Enum.ProximityPromptStyle.Custom -- lo dibuja Prompts.client.lua con el estilo del club
 			prompt.Parent = host
 			stations[model.Name] = { Model = model, Host = host, Prompt = prompt, Label = label, Kind = kind }
 		end

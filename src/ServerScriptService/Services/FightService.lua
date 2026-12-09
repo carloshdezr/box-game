@@ -159,6 +159,7 @@ function Fight.BuildRing()
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "Pelear", "Pelear contra NPC", "Ring"
 	prompt.KeyboardKeyCode, prompt.HoldDuration, prompt.MaxActivationDistance = Config.PromptKey, 0.3, 8
 	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- lo dibuja Prompts.client.lua con el estilo del club
 	prompt.Parent = entry
 	ring.prompt = prompt
 	-- Estructura de focos sobre el ring: marco cuadrado colgado del techo con cuatro focos fuertes

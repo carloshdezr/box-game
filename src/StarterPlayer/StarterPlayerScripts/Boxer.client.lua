@@ -848,4 +848,7 @@ RunService.PreSimulation:Connect(function(dt)
 	hint.Text = (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
 		or (boxing and "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor")
 		or "Clic derecho: girar la cámara · Espacio: saltar · Entra a la zona de box para pelear"
+	-- La ayuda de teclado solo en PC; en pantalla táctil la barra de energía baja a la orilla.
+	hint.Visible = not Input.TouchEnabled
+	bar.Position = UDim2.new(0.5, 0, 1, Input.TouchEnabled and -16 or -50)
 end)

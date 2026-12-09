@@ -140,6 +140,8 @@ function Kit.SetBar(bar, fraction)
 	end
 end
 
+-- Objetos con escala automática (AutoScale) y su multiplicador en celular.
+local scaled = {}
 local function scaleOf(object)
 	local scale = object:FindFirstChild("EscalaKit")
 	if not scale then
@@ -149,6 +151,9 @@ local function scaleOf(object)
 	end
 	return scale
 end
+
+-- Escala «en reposo»: la de AutoScale si el objeto la tiene; si no, 1. Pop y los botones regresan a ella.
+local restingScale
 
 -- Botón grande con degradado, borde y rebote al tocarlo (celular y PC).
 function Kit.Button(button, color, options)
@@ -169,21 +174,22 @@ function Kit.Button(button, color, options)
 		TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value }):Play()
 	end
 	button.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(0.9, 0.08) end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(restingScale(button) * 0.9, 0.08) end
 	end)
 	button.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(1, 0.18) end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(restingScale(button), 0.18) end
 	end)
-	button.MouseEnter:Connect(function() if not options.NoHover then to(1.04, 0.12) end end)
-	button.MouseLeave:Connect(function() to(1, 0.12) end)
+	button.MouseEnter:Connect(function() if not options.NoHover then to(restingScale(button) * 1.04, 0.12) end end)
+	button.MouseLeave:Connect(function() to(restingScale(button), 0.12) end)
 	return button
 end
 
 -- Aparece con un rebote (escala 0.6 → 1) y, si se pide, se desvanece al final.
 function Kit.Pop(object, from)
 	local scale = scaleOf(object)
-	scale.Scale = from or 0.6
-	TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	local rest = restingScale(object)
+	scale.Scale = (from or 0.6) * rest
+	TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = rest }):Play()
 end
 
 function Kit.Fade(object, transparency, seconds)
@@ -196,7 +202,6 @@ function Kit.Fade(object, transparency, seconds)
 end
 
 -- Escala según la pantalla: en celular (pantallas bajas) los paneles se reducen para no tapar el juego.
-local scaled = {}
 function Kit.CurrentScale()
 	local camera = workspace.CurrentCamera
 	local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
@@ -205,6 +210,9 @@ end
 -- compactBoost: cuánto más grande se ve en celular (para textos chicos que deben leerse).
 local function valueFor(base, boost)
 	return base < 0.8 and base * boost or base
+end
+restingScale = function(object)
+	return scaled[object] and valueFor(Kit.CurrentScale(), scaled[object]) or 1
 end
 function Kit.AutoScale(object, compactBoost)
 	scaled[object] = compactBoost or 1

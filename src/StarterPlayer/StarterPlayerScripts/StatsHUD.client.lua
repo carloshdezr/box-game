@@ -95,8 +95,51 @@ for index, name in ipairs(Stats.Names) do
 	fill.Parent = back
 	rows[name] = { value = value, bar = Kit.Bar(back, fill, color, { Thickness = 1 }), last = nil }
 end
+-- Modo compacto (celular): en vez de cuatro filas con barra, una sola fila con los cuatro valores.
+local compactRow = Instance.new("Frame")
+compactRow.Name, compactRow.LayoutOrder, compactRow.BackgroundTransparency = "Compacto", #Stats.Names + 1, 1
+compactRow.Size, compactRow.Visible = UDim2.new(1, 0, 0, 30), false
+compactRow.Parent = panel
+local chipLayout = Instance.new("UIListLayout")
+chipLayout.FillDirection, chipLayout.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
+chipLayout.SortOrder, chipLayout.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 6)
+chipLayout.VerticalAlignment, chipLayout.Parent = Enum.VerticalAlignment.Center, compactRow
+for index, name in ipairs(Stats.Names) do
+	local color = UI.StatColors[name] or UI.Gold
+	local chip = Instance.new("Frame")
+	chip.Name, chip.LayoutOrder, chip.Size = name, index, UDim2.fromOffset(48, 28)
+	chip.BackgroundColor3, chip.BackgroundTransparency, chip.BorderSizePixel = UI.BarBack, 0.2, 0
+	chip.Parent = compactRow
+	Kit.Corner(chip, UDim.new(1, 0))
+	Kit.Stroke(chip, color, 2, 0.1)
+	local letter = text(chip, UI.StatIcons[name] or "", 15, color, UI.TitleFont)
+	letter.Size, letter.Position, letter.TextXAlignment = UDim2.fromOffset(16, 28), UDim2.fromOffset(6, 0), Enum.TextXAlignment.Center
+	local value = text(chip, "—", 16, Color3.new(1, 1, 1), UI.TitleFont)
+	value.Size, value.Position, value.TextXAlignment = UDim2.new(1, -24, 1, 0), UDim2.fromOffset(20, 0), Enum.TextXAlignment.Center
+	Kit.TextStroke(value, UI.Ink, 1)
+	rows[name].chip = value
+end
+local compact = nil
+local function applyLayout()
+	local now = Kit.IsCompact()
+	if now == compact then return end
+	compact = now
+	compactRow.Visible = now
+	divider.Visible = not now
+	for _, name in ipairs(Stats.Names) do
+		panel[name].Visible = not now
+	end
+end
+local function watchViewport()
+	local camera = workspace.CurrentCamera
+	if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyLayout) end
+	applyLayout()
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchViewport)
+watchViewport()
+
 local notice = text(panel, "", 13, Theme.Warning)
-notice.Name, notice.LayoutOrder = "EstadoDatos", #Stats.Names + 2
+notice.Name, notice.LayoutOrder = "EstadoDatos", #Stats.Names + 3
 notice.Size, notice.TextWrapped = UDim2.new(1, 0, 0, 36), true
 
 local function refresh()
@@ -106,8 +149,9 @@ local function refresh()
 	for name, row in pairs(rows) do
 		local value = player:GetAttribute(name)
 		row.value.Text = value and tostring(value) or "—"
+		row.chip.Text = row.value.Text
 		Kit.SetBar(row.bar, (value or 0) / cap)
-		if type(value) == "number" and type(row.last) == "number" and value > row.last then Kit.Pop(row.value, 1.4) end
+		if type(value) == "number" and type(row.last) == "number" and value > row.last then Kit.Pop(compact and row.chip or row.value, 1.4) end
 		row.last = value
 	end
 	local state = player:GetAttribute("EstadoDatos")
