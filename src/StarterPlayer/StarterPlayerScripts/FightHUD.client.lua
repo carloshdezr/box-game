@@ -8,6 +8,8 @@ local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Fight"))
 local Theme = require(ReplicatedStorage.Config:WaitForChild("Theme"))
+local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
+local UI = Kit.Colors
 local player = Players.LocalPlayer
 local ring = workspace:WaitForChild("Ring", 60)
 if not ring then return end
@@ -33,82 +35,117 @@ local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "FightHUD", false, 8, false
 gui.IgnoreGuiInset = false
 gui.Parent = player:WaitForChild("PlayerGui")
-local function corner(object, radius)
-	local c = Instance.new("UICorner")
-	c.CornerRadius, c.Parent = UDim.new(0, radius or Theme.CornerRadius), object
-end
 local function label(parent, size, position, anchor, text, textSize, color, font)
 	local l = Instance.new("TextLabel")
 	l.Size, l.Position, l.AnchorPoint = size, position, anchor or Vector2.zero
 	l.BackgroundTransparency, l.Text, l.TextSize = 1, text or "", textSize or 16
-	l.TextColor3, l.Font = color or Theme.Text, font or Theme.TitleFont
-	l.TextStrokeTransparency, l.Parent = 0.5, parent
+	l.TextColor3, l.Font = color or Theme.Text, font or Kit.TitleFont
+	l.Parent = parent
+	Kit.TextStroke(l, UI.Ink, math.clamp(math.floor((textSize or 16) / 12), 1, 4))
 	return l
 end
-local function bar(parent, y, color, height)
+local function bar(parent, y, color, height, trail)
 	local back = Instance.new("Frame")
-	back.Size, back.Position, back.BackgroundColor3, back.BorderSizePixel = UDim2.new(1, -16, 0, height), UDim2.fromOffset(8, y), Theme.Muted, 0
+	back.Size, back.Position = UDim2.new(1, -20, 0, height), UDim2.fromOffset(10, y)
 	back.Parent = parent
-	corner(back, 6)
 	local fill = Instance.new("Frame")
-	fill.Size, fill.BackgroundColor3, fill.BorderSizePixel, fill.Parent = UDim2.fromScale(1, 1), color, 0, back
-	corner(fill, 6)
-	return back, fill
+	fill.Size, fill.Parent = UDim2.fromScale(1, 1), back
+	return back, fill, Kit.Bar(back, fill, color, { Trail = trail })
 end
--- Panel de cada peleador: nombre, vida (roja) y energía (verde).
-local function panel(anchorX, offsetX, align)
+-- Contenedor superior: los dos paneles y el reloj se escalan juntos en celular.
+local top = Instance.new("Frame")
+top.Name, top.BackgroundTransparency = "Marcador", 1
+top.AnchorPoint, top.Position, top.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 6), UDim2.fromOffset(680, 78)
+top.Parent = gui
+Kit.AutoScale(top, 1.15)
+-- Panel de cada peleador: nombre, vida (roja con estela) y energía (verde).
+local function panel(anchorX, offsetX, align, accent)
 	local frame = Instance.new("Frame")
-	frame.Size, frame.AnchorPoint = UDim2.fromOffset(270, 66), Vector2.new(anchorX, 0)
-	frame.Position = UDim2.new(0.5, offsetX, 0, 8)
-	frame.BackgroundColor3, frame.BackgroundTransparency, frame.Parent = Theme.Background, 0.2, gui
-	corner(frame)
-	local name = label(frame, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 4), nil, "", 16, Theme.Text)
+	frame.Size, frame.AnchorPoint = UDim2.fromOffset(290, 74), Vector2.new(anchorX, 0)
+	frame.Position = UDim2.new(0.5, offsetX, 0, 0)
+	frame.Parent = top
+	Kit.Panel(frame, { StrokeColor = accent })
+	local name = label(frame, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 4), nil, "", 18, Theme.Text)
 	name.TextXAlignment = align
-	local _, life = bar(frame, 28, Color3.fromRGB(235, 70, 70), 14)
-	local _, energy = bar(frame, 48, Theme.Success, 9)
+	local lifeBack, life, lifeBar = bar(frame, 30, UI.Red, 18, true)
+	local _, energy, energyBar = bar(frame, 54, UI.Green, 10)
 	life.AnchorPoint = Vector2.new(anchorX == 1 and 1 or 0, 0)
 	life.Position = UDim2.fromScale(anchorX == 1 and 1 or 0, 0)
+	lifeBar.trail.AnchorPoint, lifeBar.trail.Position = life.AnchorPoint, life.Position
 	energy.AnchorPoint, energy.Position = life.AnchorPoint, life.Position
-	return { name = name, life = life, energy = energy }
+	return { name = name, life = lifeBar, energy = energyBar, frame = frame, lifeBack = lifeBack }
 end
-local mine = panel(1, -46, Enum.TextXAlignment.Left)
-local rival = panel(0, 46, Enum.TextXAlignment.Right)
+local mine = panel(1, -50, Enum.TextXAlignment.Left, UI.Blue)
+local rival = panel(0, 50, Enum.TextXAlignment.Right, UI.Red)
 local roundBox = Instance.new("Frame")
-roundBox.Size, roundBox.AnchorPoint, roundBox.Position = UDim2.fromOffset(84, 66), Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
-roundBox.BackgroundColor3, roundBox.BackgroundTransparency, roundBox.Parent = Theme.Background, 0.05, gui
-corner(roundBox)
-local roundText = label(roundBox, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), nil, "R1/3", 16, Theme.Accent)
-local clock = label(roundBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 28), nil, "1:00", 26, Theme.Text, Enum.Font.GothamBlack)
+roundBox.Size, roundBox.AnchorPoint, roundBox.Position = UDim2.fromOffset(92, 78), Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, -2)
+roundBox.Parent = top
+Kit.Panel(roundBox, { Thickness = 3, StrokeTransparency = 0 })
+local roundText = label(roundBox, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), nil, "R1/3", 18, Theme.Accent)
+local clock = label(roundBox, UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 32), nil, "1:00", 32, Theme.Text)
 
 -- Letrero grande al centro y aviso corto.
-local banner = label(gui, UDim2.fromOffset(700, 90), UDim2.fromScale(0.5, 0.32), Vector2.new(0.5, 0.5), "", 64, Theme.Accent, Enum.Font.GothamBlack)
-banner.TextStrokeTransparency, banner.TextStrokeColor3 = 0, Color3.new(0, 0, 0)
-local sub = label(gui, UDim2.fromOffset(700, 34), UDim2.fromScale(0.5, 0.40), Vector2.new(0.5, 0.5), "", 26, Theme.Text, Enum.Font.GothamBold)
-sub.TextStrokeTransparency = 0.2
-local flash = label(gui, UDim2.fromOffset(500, 44), UDim2.fromScale(0.5, 0.58), Vector2.new(0.5, 0.5), "", 34, Color3.fromRGB(255, 150, 60), Enum.Font.GothamBlack)
-flash.TextStrokeTransparency, flash.TextTransparency = 0, 1
+local banner = label(gui, UDim2.fromOffset(760, 100), UDim2.fromScale(0.5, 0.32), Vector2.new(0.5, 0.5), "", 76, Theme.Accent)
+Kit.TextStroke(banner, UI.Ink, 5)
+Kit.AutoScale(banner)
+local sub = label(gui, UDim2.fromOffset(700, 36), UDim2.fromScale(0.5, 0.41), Vector2.new(0.5, 0.5), "", 28, Theme.Text)
+Kit.AutoScale(sub)
+local flash = label(gui, UDim2.fromOffset(560, 50), UDim2.fromScale(0.5, 0.58), Vector2.new(0.5, 0.5), "", 40, UI.Orange)
+flash.TextTransparency = 1
+Kit.TextStroke(flash, UI.Ink, 3)
+Kit.AutoScale(flash)
 
 -- Resultado.
 local result = Instance.new("Frame")
-result.Size, result.AnchorPoint, result.Position = UDim2.fromOffset(420, 200), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-result.BackgroundColor3, result.BackgroundTransparency, result.Visible, result.Parent = Theme.Background, 0.05, false, gui
-corner(result)
-local resultTitle = label(result, UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 14), nil, "", 44, Theme.Accent, Enum.Font.GothamBlack)
-local resultMethod = label(result, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 74), nil, "", 22, Theme.Text)
-local resultDamage = label(result, UDim2.new(1, -20, 0, 44), UDim2.fromOffset(10, 104), nil, "", 18, Theme.Text, Theme.Font)
+result.Size, result.AnchorPoint, result.Position = UDim2.fromOffset(440, 220), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+result.Visible, result.Parent = false, gui
+Kit.Panel(result, { Thickness = 3, StrokeTransparency = 0 })
+Kit.AutoScale(result)
+local ribbon = Instance.new("Frame")
+ribbon.Size, ribbon.Position, ribbon.BorderSizePixel = UDim2.new(1, 0, 0, 6), UDim2.fromOffset(0, 0), 0
+ribbon.BackgroundColor3, ribbon.Parent = UI.Gold, result
+Kit.Corner(ribbon, 3)
+local resultTitle = label(result, UDim2.new(1, 0, 0, 60), UDim2.fromOffset(0, 16), nil, "", 52, Theme.Accent)
+local resultMethod = label(result, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 80), nil, "", 22, Theme.Text)
+local resultDamage = label(result, UDim2.new(1, -24, 0, 48), UDim2.fromOffset(12, 112), nil, "", 17, Theme.Text, Kit.BodyFont)
 resultDamage.TextWrapped = true
-local resultBack = label(result, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 162), nil, "Regresas a tu esquina con la vida llena", 15, Theme.Muted, Theme.Font)
-resultBack.TextColor3 = Color3.fromRGB(170, 180, 200)
+local resultBack = label(result, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 176), nil, "Regresas a tu esquina con la vida llena", 15, UI.Muted, Kit.BodyFont)
+
+-- Rebote cada vez que cambia el letrero grande.
+local lastBanner = ""
+local function bannerPop()
+	if banner.Text ~= lastBanner then
+		lastBanner = banner.Text
+		if banner.Text ~= "" then Kit.Pop(banner, 1.6) end
+	end
+end
+local lastLife = {}
+local function shakePanel(entry, key, value)
+	if lastLife[key] and value < lastLife[key] - 0.001 then
+		local frame = entry.frame
+		entry.base = entry.base or frame.Position
+		local base = entry.base
+		task.spawn(function()
+			for i = 1, 4 do
+				frame.Position = base + UDim2.fromOffset((i % 2 == 0 and -1 or 1) * (5 - i), 0)
+				task.wait(0.03)
+			end
+			frame.Position = base
+		end)
+	end
+	lastLife[key] = value
+end
 
 local function showFlash(text)
 	flash.Text, flash.TextTransparency = text, 0
+	Kit.Pop(flash, 0.5)
 	TweenService:Create(flash, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1 }):Play()
 end
 
 ---------------------------------------------------------------- ciclo
 local lastState, fightStart, lastCounter = nil, nil, nil
-local function fill(frame, value, maximum)
-	frame.Size = UDim2.fromScale(math.clamp((value or 0) / math.max(maximum or 1, 1), 0, 1), 1)
+local function fill(meter, value, maximum)
+	Kit.SetBar(meter, (value or 0) / math.max(maximum or 1, 1))
 end
 RunService.RenderStepped:Connect(function()
 	local state = ring:GetAttribute("Estado")
@@ -119,17 +156,21 @@ RunService.RenderStepped:Connect(function()
 		if stats then stats.Enabled = not fighting end
 	end
 	gui.Enabled = fighting
-	if not fighting then lastState = nil return end
+	if not fighting then lastState, lastLife = nil, {} return end
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
 	local npc = ring:FindFirstChild("Peleadores") and ring.Peleadores:FindFirstChild("Rival")
 	-- Barras
 	mine.name.Text = player.DisplayName
-	if character then fill(mine.life, character:GetAttribute("Vida"), character:GetAttribute("VidaMax")) end
+	if character then
+		fill(mine.life, character:GetAttribute("Vida"), character:GetAttribute("VidaMax"))
+		shakePanel(mine, "mine", character:GetAttribute("Vida") or 0)
+	end
 	fill(mine.energy, player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax"))
 	rival.name.Text = ring:GetAttribute("Rival") or "Rival"
 	if npc then
 		fill(rival.life, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
+		shakePanel(rival, "rival", npc:GetAttribute("Vida") or 0)
 		fill(rival.energy, npc:GetAttribute("Energia"), npc:GetAttribute("EnergiaMax"))
 	end
 	-- Round y tiempo
@@ -143,6 +184,7 @@ RunService.RenderStepped:Connect(function()
 		if state == "Round" then fightStart = now end
 		lastState = state
 	end
+	if state == "Resultado" and not result.Visible then Kit.Pop(result, 0.5) end
 	result.Visible = state == "Resultado"
 	if state == "Presentacion" then
 		banner.Text, sub.Text = "ROUND " .. round, "contra " .. (ring:GetAttribute("Rival") or "el rival")
@@ -161,11 +203,13 @@ RunService.RenderStepped:Connect(function()
 		banner.Text, sub.Text = "", ""
 		local winner = ring:GetAttribute("Ganador")
 		resultTitle.Text = winner == "Jugador" and "¡GANASTE!" or winner == "Rival" and "PERDISTE" or "EMPATE"
-		resultTitle.TextColor3 = winner == "Jugador" and Theme.Accent or winner == "Rival" and Theme.Warning or Theme.Text
+		resultTitle.TextColor3 = winner == "Jugador" and Theme.Accent or winner == "Rival" and UI.Red or Theme.Text
 		resultMethod.Text = "por " .. (ring:GetAttribute("Metodo") == "KO" and "KO" or "decisión")
-		resultDamage.Text = string.format("Daño que hiciste: %d · daño que recibiste: %d\nPerder no quita stats.",
-			ring:GetAttribute("DanoJugador") or 0, ring:GetAttribute("DanoRival") or 0)
+		resultDamage.Text = string.format("Daño que hiciste: %d · daño que recibiste: %d%s",
+			ring:GetAttribute("DanoJugador") or 0, ring:GetAttribute("DanoRival") or 0,
+			winner == "Rival" and "\nPerder no quita stats: ¡entrena y vuelve!" or "")
 	end
+	bannerPop()
 	-- Contraataque (esquive a tiempo + golpe que conecta).
 	local counter = character and character:GetAttribute("Contraataque")
 	if counter and counter ~= lastCounter then

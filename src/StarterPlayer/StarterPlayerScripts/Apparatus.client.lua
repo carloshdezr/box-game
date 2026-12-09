@@ -11,6 +11,7 @@ local Theme = require(ReplicatedStorage.Config:WaitForChild("Theme"))
 local Combat = require(ReplicatedStorage.Config:WaitForChild("Combat"))
 local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ApparatusInput")
 local Config = Training.Apparatus
+local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 local player = Players.LocalPlayer
 
 local function onApparatus()
@@ -54,11 +55,10 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local function levelButton(name, text, x, delta)
 	local button = Instance.new("TextButton")
 	button.Name, button.Text = name, text
-	button.AnchorPoint, button.Size, button.Position = Vector2.new(1, 1), UDim2.fromOffset(62, 62), UDim2.new(1, x, 1, -150)
-	button.BackgroundColor3, button.BackgroundTransparency = Theme.Background, 0.15
-	button.TextColor3, button.Font, button.TextSize = Theme.Text, Theme.TitleFont, 34
-	local c = Instance.new("UICorner")
-	c.CornerRadius, c.Parent = UDim.new(1, 0), button
+	button.AnchorPoint, button.Size, button.Position = Vector2.new(1, 1), UDim2.fromOffset(68, 68), UDim2.new(1, x, 1, -150)
+	button.TextSize = 36
+	Kit.Button(button, Color3.fromRGB(40, 54, 96), { Round = true, Transparency = 0.12, NoHover = true })
+	Kit.Stroke(button, Kit.Colors.Gold, 3, 0.2)
 	button.Activated:Connect(function() Remote:FireServer("Level", delta) end)
 	button.Parent = gui
 end
@@ -68,10 +68,9 @@ levelButton("Subir", "+", -40, 1)
 local rightButton = Instance.new("TextButton")
 rightButton.Name, rightButton.Text, rightButton.Visible = "ManoDerecha", "DER", false
 rightButton.AnchorPoint, rightButton.Size, rightButton.Position = Vector2.new(1, 1), UDim2.fromOffset(96, 96), UDim2.new(1, -24, 1, -250)
-rightButton.BackgroundColor3, rightButton.BackgroundTransparency = Theme.Gym.Pera, 0.15
-rightButton.TextColor3, rightButton.Font, rightButton.TextSize = Theme.Text, Theme.TitleFont, 20
-local rightCorner = Instance.new("UICorner")
-rightCorner.CornerRadius, rightCorner.Parent = UDim.new(1, 0), rightButton
+rightButton.TextSize = 22
+Kit.Button(rightButton, Kit.Colors.Orange, { Round = true, Transparency = 0.12, NoHover = true })
+Kit.Stroke(rightButton, Color3.new(1, 1, 1), 3, 0.35)
 rightButton.Activated:Connect(function() if onSpeedBag() then action("Der") end end)
 rightButton.Parent = gui
 task.spawn(function()

@@ -19,6 +19,7 @@ local Boxer = require(ReplicatedStorage.Config.Boxer)
 local BoxingMotion = require(ReplicatedStorage.Config.BoxingMotion)
 local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
 local Training = require(ReplicatedStorage.Config:WaitForChild("Training"))
+local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Punch = Remotes:WaitForChild("BoxerPunch")
 local Action = Remotes:WaitForChild("BoxerAction")
@@ -161,10 +162,14 @@ local function popup(character, text, color, seconds)
 	board.Adornee, board.Parent = head, head
 	local label = Instance.new("TextLabel")
 	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-	label.Font, label.TextScaled, label.Text = Enum.Font.GothamBlack, true, text
-	label.TextColor3, label.TextStrokeTransparency, label.Parent = color, 0, board
+	label.Font, label.TextScaled, label.Text = Kit.TitleFont, true, text
+	label.TextColor3, label.Parent = color, board
+	Kit.TextStroke(label, Kit.Colors.Ink, 3)
+	Kit.Pop(label, 0.4)
 	TweenService:Create(board, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{ StudsOffset = Vector3.new(0, 3.6, 0) }):Play()
+	TweenService:Create(label, TweenInfo.new(seconds * 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, seconds * 0.65),
+		{ TextTransparency = 1 }):Play()
 	Debris:AddItem(board, seconds)
 end
 -- Señales replicadas del servidor: el cliente no decide ventanas ni premios.
@@ -184,8 +189,9 @@ local function combatSignals(controller, now)
   gui.Name="LecturaCombate"; gui.Adornee=head; gui.Size=UDim2.fromOffset(240,32)
   gui.StudsOffset=Vector3.new(0,1.8,0); gui.AlwaysOnTop=true; gui.Parent=head
   local label=Instance.new("TextLabel")
-  label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Font=Theme.Font
-  label.TextScaled=true; label.TextStrokeTransparency=0; label.Parent=gui
+  label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Font=Kit.TitleFont
+  label.TextScaled=true; label.Parent=gui
+  Kit.TextStroke(label,Kit.Colors.Ink,2)
   controller.readLabel=label
   local glow=Instance.new("Highlight")
   glow.Name="SenalApertura"; glow.Adornee=c; glow.FillTransparency=.75; glow.OutlineTransparency=.1; glow.Parent=c
@@ -504,58 +510,63 @@ end, false, Enum.ContextActionPriority.Default.Value + 50, Enum.KeyCode.Space, E
 ---------------------------------------------------------------- interfaz
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.Parent = "BoxerControls", false, player:WaitForChild("PlayerGui")
-local function corner(object)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, Theme.CornerRadius)
-	c.Parent = object
-end
+local UI = Kit.Colors
+-- Ayuda de teclas (solo PC) en una cápsula abajo al centro.
 local hint = Instance.new("TextLabel")
-hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(560, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
-hint.BackgroundColor3, hint.TextColor3, hint.Font, hint.TextSize = Theme.Background, Theme.Text, Theme.Font, 14
-hint.BackgroundTransparency = 0.25
+hint.Name, hint.AutomaticSize = "Ayuda", Enum.AutomaticSize.X
+hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(0, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
+hint.TextColor3, hint.TextSize = Theme.Text, 14
 hint.Text, hint.Parent = "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor", gui
+Kit.Panel(hint, { Radius = UDim.new(1, 0), Thickness = 1, StrokeTransparency = 0.45, Transparency = 0.2 })
+Kit.Body(hint, 14)
+local hintPadding = Instance.new("UIPadding")
+hintPadding.PaddingLeft, hintPadding.PaddingRight, hintPadding.Parent = UDim.new(0, 16), UDim.new(0, 16), hint
 hint.Visible = not Input.TouchEnabled
-corner(hint)
 
+-- Energía (verde → amarilla al cansarse → roja sin aire) y guardia encima.
 local bar = Instance.new("Frame")
 bar.Name, bar.AnchorPoint = "Energia", Vector2.new(0.5, 1)
-bar.Size, bar.Position = UDim2.fromOffset(260, 16), UDim2.new(0.5, 0, 1, Input.TouchEnabled and -14 or -48)
-bar.BackgroundColor3, bar.BorderSizePixel, bar.Parent = Theme.Muted, 0, gui
-corner(bar)
+bar.Size, bar.Position = UDim2.fromOffset(300, 18), UDim2.new(0.5, 0, 1, Input.TouchEnabled and -16 or -50)
+bar.Parent = gui
 local fill = Instance.new("Frame")
-fill.Name, fill.Size, fill.BorderSizePixel = "Relleno", UDim2.fromScale(1, 1), 0
-fill.BackgroundColor3, fill.Parent = Theme.Success, bar
-corner(fill)
+fill.Name, fill.Size = "Relleno", UDim2.fromScale(1, 1)
+fill.Parent = bar
+local energyBar = Kit.Bar(bar, fill, Theme.Success)
+Kit.AutoScale(bar, 1.35)
 local barText = Instance.new("TextLabel")
-barText.Size, barText.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-barText.Font, barText.TextSize, barText.TextColor3 = Theme.TitleFont, 12, Theme.Text
-barText.TextStrokeTransparency, barText.Parent = 0.4, bar
+barText.Size, barText.BackgroundTransparency, barText.ZIndex = UDim2.fromScale(1, 1), 1, bar.ZIndex + 3
+barText.Font, barText.TextSize, barText.TextColor3 = Kit.TitleFont, 14, Theme.Text
+Kit.TextStroke(barText, UI.Ink, 2)
+barText.Parent = bar
 local guardBar = Instance.new("Frame")
 guardBar.Name, guardBar.AnchorPoint = "Guardia", Vector2.new(0.5, 1)
-guardBar.Size, guardBar.Position = UDim2.fromOffset(180, 12), UDim2.new(0.5, 0, 0, -6)
-guardBar.BackgroundColor3, guardBar.BorderSizePixel, guardBar.Parent = Theme.Muted, 0, bar
-corner(guardBar)
+guardBar.Size, guardBar.Position = UDim2.fromOffset(200, 13), UDim2.new(0.5, 0, 0, -7)
+guardBar.Parent = bar
 local guardFill = Instance.new("Frame")
-guardFill.Name, guardFill.Size, guardFill.BorderSizePixel = "Relleno", UDim2.fromScale(1, 1), 0
-guardFill.BackgroundColor3, guardFill.Parent = Combat.Feel.BlockColor, guardBar
-corner(guardFill)
+guardFill.Name, guardFill.Size = "Relleno", UDim2.fromScale(1, 1)
+guardFill.Parent = guardBar
+local guardMeter = Kit.Bar(guardBar, guardFill, Combat.Feel.BlockColor, { Thickness = 1.5 })
 local guardText = Instance.new("TextLabel")
-guardText.Size, guardText.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-guardText.Font, guardText.TextSize, guardText.TextColor3 = Theme.TitleFont, 10, Theme.Text
-guardText.TextStrokeTransparency, guardText.Parent = 0.4, guardBar
+guardText.Size, guardText.BackgroundTransparency, guardText.ZIndex = UDim2.fromScale(1, 1), 1, guardBar.ZIndex + 3
+guardText.Font, guardText.TextSize, guardText.TextColor3 = Kit.TitleFont, 11, Theme.Text
+Kit.TextStroke(guardText, UI.Ink, 1.5)
+guardText.Parent = guardBar
 local gain = Instance.new("TextLabel")
-gain.AnchorPoint, gain.Size, gain.Position = Vector2.new(0.5, 1), UDim2.fromOffset(260, 26), UDim2.new(0.5, 0, 0, -22)
-gain.BackgroundTransparency, gain.Font, gain.TextSize, gain.TextColor3 = 1, Theme.TitleFont, 18, Theme.Accent
-gain.TextStrokeTransparency, gain.Text, gain.Parent = 0.3, "", bar
+gain.AnchorPoint, gain.Size, gain.Position = Vector2.new(0.5, 1), UDim2.fromOffset(300, 30), UDim2.new(0.5, 0, 0, -26)
+gain.BackgroundTransparency, gain.Font, gain.TextSize, gain.TextColor3 = 1, Kit.TitleFont, 24, Theme.Accent
+gain.Text, gain.Parent = "", bar
+Kit.TextStroke(gain, UI.Ink, 2.5)
 
 -- Aviso de zona ("Zona de box") arriba al centro.
 local zoneNotice = Instance.new("TextLabel")
 zoneNotice.Name, zoneNotice.AnchorPoint = "AvisoZona", Vector2.new(0.5, 0)
-zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(420, 54), UDim2.new(0.5, 0, 0, 70)
-zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Enum.Font.GothamBlack, 40
-zoneNotice.TextColor3, zoneNotice.TextStrokeColor3 = Theme.Accent, Color3.new(0, 0, 0)
-zoneNotice.TextTransparency, zoneNotice.TextStrokeTransparency = 1, 1
+zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(520, 60), UDim2.new(0.5, 0, 0, 70)
+zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Kit.TitleFont, 44
+zoneNotice.TextColor3 = Theme.Accent
+zoneNotice.TextTransparency = 1
 zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
+Kit.TextStroke(zoneNotice, UI.Ink, 3)
+Kit.AutoScale(zoneNotice)
 local wasBoxing, zoneVersion = false, 0
 
 local gainVersion = 0
@@ -567,26 +578,29 @@ for _, stat in ipairs({ "Fuerza", "Velocidad", "Stamina", "Defensa" }) do
 			gainVersion += 1
 			local version = gainVersion
 			gain.Text = "+" .. tostring(math.floor(value - last + 0.5)) .. " " .. stat
+			gain.TextColor3 = UI.StatColors[stat] or Theme.Accent
+			Kit.Pop(gain, 0.5)
 			task.delay(1.2, function() if version == gainVersion then gain.Text = "" end end)
 		end
 		last = value
 	end)
 end
 
+-- Botones táctiles grandes (solo celular), con ícono y rebote.
 local function touchButton(name, text, size, position, color)
 	local button = Instance.new("TextButton")
-	button.Name, button.Text, button.AutoButtonColor = name, text, true
+	button.Name, button.Text = name, text
 	button.Size, button.Position, button.AnchorPoint = UDim2.fromOffset(size, size), position, Vector2.new(1, 1)
-	button.BackgroundColor3, button.TextColor3, button.Font, button.TextSize = color, Theme.Text, Theme.TitleFont, 15
-	button.BackgroundTransparency, button.Visible, button.Parent = 0.15, Input.TouchEnabled, gui
-	local c = Instance.new("UICorner")
-	c.CornerRadius, c.Parent = UDim.new(1, 0), button
+	button.TextSize, button.TextWrapped = size >= 100 and 20 or 15, true
+	button.Visible, button.Parent = Input.TouchEnabled, gui
+	Kit.Button(button, color, { Round = true, Transparency = 0.12, NoHover = true })
+	Kit.Stroke(button, Color3.new(1, 1, 1), 3, 0.35)
 	return button
 end
-local hitButton = touchButton("Golpear", "GOLPE", 96, UDim2.new(1, -24, 1, -40), Theme.Gym.Saco)
-local dodgeButton = touchButton("Esquivar", "ESQUIVA", 66, UDim2.new(1, -132, 1, -40), Theme.Muted)
-local blockButton = touchButton("Bloquear", "BLOQUEO", 66, UDim2.new(1, -40, 1, -146), Theme.Gym.Pesas)
-local heavyButton = touchButton("Pesado", "PESADO", 66, UDim2.new(1, -132, 1, -146), Theme.Accent)
+local hitButton = touchButton("Golpear", "GOLPE", 108, UDim2.new(1, -22, 1, -34), UI.Red)
+local dodgeButton = touchButton("Esquivar", "ESQUIVA", 76, UDim2.new(1, -142, 1, -30), UI.Blue)
+local blockButton = touchButton("Bloquear", "BLOQUEO", 76, UDim2.new(1, -32, 1, -154), Color3.fromRGB(120, 92, 220))
+local heavyButton = touchButton("Pesado", "PESADO", 76, UDim2.new(1, -132, 1, -134), UI.Orange)
 heavyButton.Activated:Connect(requestHeavy)
 hitButton.Activated:Connect(requestPunch)
 dodgeButton.Activated:Connect(requestDodge)
@@ -774,16 +788,16 @@ RunService.PreSimulation:Connect(function(dt)
 	local energy, maximum = player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax")
 	if energy and maximum and maximum > 0 then
 		local ratio = math.clamp(energy / maximum, 0, 1)
-		fill.Size = UDim2.fromScale(ratio, 1)
+		Kit.SetBar(energyBar, ratio)
 		local character = player.Character
 		local exhausted = character and character:GetAttribute("Agotado")
-		fill.BackgroundColor3 = exhausted and Theme.Warning or ratio < Combat.TiredFraction and Theme.Accent or Theme.Success
+		fill.BackgroundColor3 = exhausted and UI.Red or ratio < Combat.TiredFraction and Theme.Accent or UI.Green
 		barText.Text = exhausted and "¡SIN AIRE! Espera…" or ("Energía " .. math.floor(energy) .. " / " .. math.floor(maximum))
 	end
 	-- Barra de guardia
 	local guard, guardMax = player:GetAttribute("Guardia"), player:GetAttribute("GuardiaMax")
 	if guard and guardMax and guardMax > 0 then
-		guardFill.Size = UDim2.fromScale(math.clamp(guard / guardMax, 0, 1), 1)
+		Kit.SetBar(guardMeter, guard / guardMax)
 		local locked = player:GetAttribute("GuardiaBloqueadaHasta")
 		if locked and locked > now then
 			guardFill.BackgroundColor3 = Combat.Feel.BreakColor
@@ -812,13 +826,14 @@ RunService.PreSimulation:Connect(function(dt)
 		local fade = TweenInfo.new(Gym.MessageFadeSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		if boxing then
 			zoneNotice.Text, zoneNotice.Visible = Gym.EnterMessage, true
-			TweenService:Create(zoneNotice, fade, { TextTransparency = 0, TextStrokeTransparency = 0.2 }):Play()
+			TweenService:Create(zoneNotice, fade, { TextTransparency = 0 }):Play()
+			Kit.Pop(zoneNotice, 0.7)
 			task.delay(Gym.MessageFadeSeconds + Gym.EnterMessageSeconds, function()
 				if version ~= zoneVersion then return end
-				TweenService:Create(zoneNotice, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+				TweenService:Create(zoneNotice, fade, { TextTransparency = 1 }):Play()
 			end)
 		else
-			TweenService:Create(zoneNotice, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			TweenService:Create(zoneNotice, fade, { TextTransparency = 1 }):Play()
 		end
 	end
 	-- Ayuda de teclas según la estación (Config/Training.lua → Hint).

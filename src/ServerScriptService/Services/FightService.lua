@@ -193,8 +193,8 @@ function Fight.BuildRing()
 	down.Color, down.Shadows = Spots.Color, true
 	down.Parent = overhead
 	-- Letrero.
-	local board = part(model, "LetreroRing", Vector3.new(10, 2.4, 0.4), CFrame.new(center.X, top + 9, center.Z + half + 1), palette.Navy)
-	board.CanCollide = false
+	local board = part(model, "LetreroRing", Vector3.new(10, 2.4, 0.4), CFrame.new(center.X, top + 15.5, center.Z + half + 1), palette.Navy)
+	board.CanCollide, board.CanQuery = false, false
 	local gui = Instance.new("SurfaceGui")
 	gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
 	gui.Parent = board

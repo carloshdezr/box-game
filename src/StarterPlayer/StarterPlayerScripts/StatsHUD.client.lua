@@ -1,8 +1,12 @@
 -- Punto de entrada del cliente. Solo muestra y pide; nunca decide resultados.
+-- Panel de stats: insignia de rango, cada stat con ícono, valor y barra hasta el tope del rango.
 local Players = game:GetService("Players")
-local Config = game:GetService("ReplicatedStorage"):WaitForChild("Config")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = ReplicatedStorage:WaitForChild("Config")
 local Theme = require(Config:WaitForChild("Theme"))
 local Stats = require(Config:WaitForChild("Stats"))
+local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
+local UI = Theme.UI
 local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
@@ -10,61 +14,101 @@ gui.Name = "StatsHUD"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
+local WIDTH = 236
 local panel = Instance.new("Frame")
 panel.Name = "Stats"
 panel.Position = UDim2.fromOffset(Theme.Margin, Theme.Margin)
-panel.Size = UDim2.new(1, -Theme.Margin * 2, 0, 0)
+panel.Size = UDim2.fromOffset(WIDTH, 0)
 panel.AutomaticSize = Enum.AutomaticSize.Y
-panel.BackgroundColor3 = Theme.Background
-panel.BorderSizePixel = 0
 panel.Parent = gui
-local limit = Instance.new("UISizeConstraint")
-limit.MaxSize = Vector2.new(Theme.PanelWidth, math.huge)
-limit.Parent = panel
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, Theme.CornerRadius)
-corner.Parent = panel
+Kit.Panel(panel)
+Kit.AutoScale(panel)
 local padding = Instance.new("UIPadding")
-padding.PaddingTop = UDim.new(0, Theme.Padding)
-padding.PaddingBottom = UDim.new(0, Theme.Padding)
-padding.PaddingLeft = UDim.new(0, Theme.Padding)
-padding.PaddingRight = UDim.new(0, Theme.Padding)
+padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 10), UDim.new(0, 12)
+padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
 padding.Parent = panel
 local layout = Instance.new("UIListLayout")
-layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.SortOrder, layout.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 6)
 layout.Parent = panel
 
-local function label(name, order, height)
+local function text(parent, value, size, color, font)
 	local item = Instance.new("TextLabel")
-	item.Name = name
-	item.LayoutOrder = order
-	item.Size = UDim2.new(1, 0, 0, height or Theme.RowHeight)
 	item.BackgroundTransparency = 1
-	item.Font = Theme.Font
-	item.TextSize = Theme.TextSize
-	item.TextColor3 = Theme.Text
+	item.Text, item.TextSize, item.TextColor3 = value or "", size, color or Theme.Text
+	item.Font = font or UI.BodyFont
 	item.TextXAlignment = Enum.TextXAlignment.Left
-	item.TextWrapped = true
-	item.Parent = panel
+	item.Parent = parent
 	return item
 end
 
-local rank = label("Rango", 0)
-rank.Font = Theme.TitleFont
-rank.TextSize = Theme.TitleSize
-rank.TextColor3 = Theme.Accent
+-- Insignia de rango.
+local header = Instance.new("Frame")
+header.Name, header.LayoutOrder, header.BackgroundTransparency = "Rango", 0, 1
+header.Size = UDim2.new(1, 0, 0, 34)
+header.Parent = panel
+local caption = text(header, "RANGO", 12, UI.Muted)
+caption.Size, caption.Position = UDim2.fromOffset(60, 34), UDim2.fromOffset(0, 0)
+local badge = Instance.new("Frame")
+badge.Name = "Insignia"
+badge.AnchorPoint, badge.Position, badge.Size = Vector2.new(1, 0.5), UDim2.new(1, 0, 0.5, 0), UDim2.fromOffset(140, 28)
+badge.Parent = header
+badge.BorderSizePixel = 0
+Kit.Gradient(badge, Color3.fromRGB(255, 226, 120), Color3.fromRGB(230, 150, 30))
+Kit.Corner(badge, UDim.new(1, 0))
+Kit.Stroke(badge, UI.Ink, 2, 0)
+local rank = text(badge, "—", 18, Color3.new(1, 1, 1), UI.TitleFont)
+rank.Name = "Rango"
+rank.Size, rank.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
+Kit.TextStroke(rank, UI.Ink, 2)
+
+local divider = Instance.new("Frame")
+divider.LayoutOrder, divider.BorderSizePixel = 1, 0
+divider.Size, divider.BackgroundColor3, divider.BackgroundTransparency = UDim2.new(1, 0, 0, 2), UI.Gold, 0.6
+divider.Parent = panel
+
 local rows = {}
 for index, name in ipairs(Stats.Names) do
-	rows[name] = label(name, index)
+	local color = UI.StatColors[name] or UI.Gold
+	local row = Instance.new("Frame")
+	row.Name, row.LayoutOrder, row.BackgroundTransparency = name, index + 1, 1
+	row.Size = UDim2.new(1, 0, 0, 34)
+	row.Parent = panel
+	local icon = Instance.new("TextLabel")
+	icon.Size, icon.Position = UDim2.fromOffset(30, 30), UDim2.fromOffset(0, 2)
+	icon.Text, icon.TextSize, icon.Font = UI.StatIcons[name] or "", 18, UI.TitleFont
+	icon.TextColor3, icon.BorderSizePixel, icon.BackgroundColor3 = Color3.new(1, 1, 1), 0, color
+	Kit.TextStroke(icon, UI.Ink, 2)
+	Kit.Corner(icon, UDim.new(1, 0))
+	Kit.Stroke(icon, UI.Ink, 2, 0)
+	icon.Parent = row
+	local label = text(row, name, 15, Theme.Text)
+	label.Size, label.Position = UDim2.new(1, -40, 0, 18), UDim2.fromOffset(38, 0)
+	local value = text(row, "—", 16, color, UI.TitleFont)
+	value.Size, value.Position = UDim2.new(1, -40, 0, 18), UDim2.fromOffset(38, 0)
+	value.TextXAlignment = Enum.TextXAlignment.Right
+	Kit.TextStroke(value, UI.Ink, 1)
+	local back = Instance.new("Frame")
+	back.Size, back.Position = UDim2.new(1, -40, 0, 8), UDim2.fromOffset(38, 22)
+	back.Parent = row
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.Parent = back
+	rows[name] = { value = value, bar = Kit.Bar(back, fill, color, { Thickness = 1 }), last = nil }
 end
-local notice = label("EstadoDatos", #Stats.Names + 1, Theme.WarningHeight)
-notice.TextColor3 = Theme.Warning
+local notice = text(panel, "", 13, Theme.Warning)
+notice.Name, notice.LayoutOrder = "EstadoDatos", #Stats.Names + 2
+notice.Size, notice.TextWrapped = UDim2.new(1, 0, 0, 36), true
 
 local function refresh()
-	rank.Text = "Rango: " .. (player:GetAttribute("Rango") or "—")
+	local rankName = player:GetAttribute("Rango")
+	rank.Text = rankName and string.upper(rankName) or "—"
+	local cap = Stats.RankCaps[rankName or Stats.InitialRank] or 100
 	for name, row in pairs(rows) do
 		local value = player:GetAttribute(name)
-		row.Text = name .. ": " .. (value and tostring(value) or "—")
+		row.value.Text = value and tostring(value) or "—"
+		Kit.SetBar(row.bar, (value or 0) / cap)
+		if type(value) == "number" and type(row.last) == "number" and value > row.last then Kit.Pop(row.value, 1.4) end
+		row.last = value
 	end
 	local state = player:GetAttribute("EstadoDatos")
 	notice.Visible = state ~= "Listo"
@@ -74,6 +118,9 @@ end
 for _, name in ipairs(Stats.Names) do
 	player:GetAttributeChangedSignal(name):Connect(refresh)
 end
-player:GetAttributeChangedSignal("Rango"):Connect(refresh)
+player:GetAttributeChangedSignal("Rango"):Connect(function()
+	refresh()
+	Kit.Pop(badge, 0.7)
+end)
 player:GetAttributeChangedSignal("EstadoDatos"):Connect(refresh)
 refresh()

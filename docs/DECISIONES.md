@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-08 · [claude] · Interfaz y creador (etapas 4–5)
+- Estilo único en ReplicatedStorage/UIKit (colores en Theme.UI): paneles azul marino con borde dorado, títulos FredokaOne con contorno, barras con brillo y estela de daño, botones con rebote. Toda pantalla nueva debe usar UIKit.
+- UIGradient tiñe también el texto: en objetos con texto se usa color liso o un sombreado blanco→gris; los degradados de color van solo en marcos sin texto.
+- Íconos de stats con letras (F/V/S/D) en círculos de color: los emoji se veían grises o como cuadros en Roblox.
+- Celular: escala automática por altura de pantalla (mínimo 0.62) y refuerzo para textos que deben leerse (energía ×1.35, marcador de pelea ×1.15, avisos ×1.2). Botones táctiles 108/76 px con colores por acción (golpe rojo, esquiva azul, pesado naranja, bloqueo morado).
+- Las barras de stats muestran el avance hacia el tope del rango actual (Stats.RankCaps); solo es visual.
+- El letrero «RING · Pelear contra NPC» sube por encima de la estructura de focos y deja de bloquear la cámara de pelea.
+- Creador: muestras de color redondas (el único campo visible hoy es el color), vista previa que gira y reintenta si la plantilla tarda, consejo de cómo subir de rango, entrada con rebote y salida encogiéndose.
+
 ## 2026-12-08 · [claude] · Revisión visual autónoma (etapas 1–3)
 - Trabajo autónomo pedido por el dueño: las decisiones se toman sin consultar y se anotan aquí. No se cambian valores de combate, stats, ganancias, tiempos, controles ni datos guardados.
 - ForgeGUI no está disponible como herramienta en esta sesión: la interfaz se rediseña con UI nativa de Roblox (UICorner, UIStroke, UIGradient, FredokaOne) siguiendo estilo-objetivo.png. Se puede pasar a ForgeGUI después sin tocar lógica.

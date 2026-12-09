@@ -1,55 +1,108 @@
+-- Creador de personaje: vista previa girando, opciones con muestras de color o flechas, y botón de entrar.
+-- Solo pide la elección al servidor (ChooseAppearance); el servidor valida y guarda.
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config").Appearance)
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Settings = require(ReplicatedStorage.Config.Boxer)
 local Rig = require(ReplicatedStorage:WaitForChild("BoxerRig"))
+local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
+local UI = Kit.Colors
 local Choose = ReplicatedStorage.Remotes.ChooseAppearance
 local choice = table.clone(Config.Default)
+
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "AppearanceCreator", false, 20
+gui.IgnoreGuiInset = true
 gui.Parent = player:WaitForChild("PlayerGui")
+-- Fondo oscuro que tapa el gimnasio detrás del menú.
+local shade = Instance.new("Frame")
+shade.Name, shade.Size, shade.BorderSizePixel = "Fondo", UDim2.fromScale(1, 1), 0
+shade.BackgroundColor3, shade.BackgroundTransparency, shade.Parent = UI.Ink, 0.35, gui
+
+local WIDTH, HEIGHT = Theme.CreatorWidth, Theme.CreatorHeight
 local panel = Instance.new("Frame")
-panel.Name, panel.Size = "Panel", UDim2.fromOffset(Theme.CreatorWidth, Theme.CreatorHeight)
+panel.Name, panel.Size = "Panel", UDim2.fromOffset(WIDTH, HEIGHT)
 panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-panel.BackgroundColor3, panel.Parent = Theme.Background, gui
+panel.Parent = gui
+Kit.Panel(panel, { Thickness = 3, StrokeTransparency = 0, Transparency = 0 })
 local scale = Instance.new("UIScale")
 scale.Parent = panel
+local fit = 1
 local function resize()
 	local size = workspace.CurrentCamera.ViewportSize
-	scale.Scale = math.min(1, (size.X-24)/Theme.CreatorWidth, (size.Y-30)/Theme.CreatorHeight)
+	fit = math.min(1, (size.X - 24) / WIDTH, (size.Y - 24) / HEIGHT)
+	scale.Scale = fit
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 resize()
-local function text(class, name, value, position, size)
-	local item = Instance.new(class)
-	item.Name, item.Text, item.Position, item.Size = name, value, position, size
-	item.BackgroundColor3, item.TextColor3, item.Font, item.TextSize = Theme.Muted, Theme.Text, Theme.Font, Theme.TextSize
-	item.Parent = panel
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius, corner.Parent = UDim.new(0, Theme.CornerRadius), item
+
+local function text(parent, value, size, color, font, position, dimensions)
+	local item = Instance.new("TextLabel")
+	item.BackgroundTransparency = 1
+	item.Text, item.TextSize, item.TextColor3 = value, size, color or Theme.Text
+	item.Font = font or Kit.BodyFont
+	item.Position, item.Size = position, dimensions
+	item.Parent = parent
 	return item
 end
-text("TextLabel", "Title", "CREA TU BOXEADOR", UDim2.fromOffset(14, 12), UDim2.fromOffset(592, 36)).Font = Theme.TitleFont
+
+-- Encabezado con franja roja y título.
+local header = Instance.new("Frame")
+header.Name, header.Size, header.BorderSizePixel = "Encabezado", UDim2.new(1, 0, 0, 54), 0
+header.Parent = panel
+Kit.Gradient(header, UI.Red:Lerp(Color3.new(1, 1, 1), 0.15), UI.Red:Lerp(Color3.new(0, 0, 0), 0.25))
+Kit.Corner(header, UI.Radius)
+local headerBottom = Instance.new("Frame") -- tapa las esquinas redondas de abajo de la franja
+headerBottom.Size, headerBottom.Position, headerBottom.BorderSizePixel = UDim2.new(1, 0, 0, 12), UDim2.new(0, 0, 1, -12), 0
+headerBottom.Parent = header
+Kit.Gradient(headerBottom, UI.Red:Lerp(Color3.new(0, 0, 0), 0.2), UI.Red:Lerp(Color3.new(0, 0, 0), 0.25))
+local goldLine = Instance.new("Frame")
+goldLine.Size, goldLine.Position, goldLine.BorderSizePixel = UDim2.new(1, 0, 0, 3), UDim2.new(0, 0, 1, 0), 0
+goldLine.BackgroundColor3, goldLine.Parent = UI.Gold, header
+local title = text(header, "🥊  CREA TU BOXEADOR", 30, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1))
+title.Name = "Title"
+Kit.TextStroke(title, UI.Ink, 3)
+
+-- Vista previa: escenario con degradado y el boxeador girando despacio.
+local stage = Instance.new("Frame")
+stage.Name, stage.Position, stage.Size = "Escenario", UDim2.fromOffset(16, 70), UDim2.fromOffset(250, HEIGHT - 86)
+stage.BorderSizePixel = 0
+stage.Parent = panel
+Kit.Gradient(stage, Color3.fromRGB(58, 82, 150), Color3.fromRGB(20, 26, 52))
+Kit.Corner(stage, 10)
+Kit.Stroke(stage, UI.Gold, 2, 0.4)
 local viewport = Instance.new("ViewportFrame")
-viewport.Name, viewport.Position, viewport.Size = "Preview", UDim2.fromOffset(14, 60), UDim2.fromOffset(250, 310)
-viewport.BackgroundColor3, viewport.Ambient, viewport.LightColor = Theme.Background, Color3.new(0.8,0.8,0.8), Color3.new(1,1,1)
-viewport.Parent = panel
+viewport.Name, viewport.Size, viewport.BackgroundTransparency = "Preview", UDim2.fromScale(1, 1), 1
+viewport.Ambient, viewport.LightColor, viewport.LightDirection = Color3.fromRGB(190, 190, 200), Color3.new(1, 1, 1), Vector3.new(-1, -1, -1)
+viewport.Parent = stage
 local world = Instance.new("WorldModel")
 world.Parent = viewport
 local camera = Instance.new("Camera")
-camera.CFrame, camera.Parent = CFrame.lookAt(Vector3.new(4, 2, -9), Vector3.new(0, 0.4, 0)), viewport
+camera.CFrame, camera.Parent = CFrame.lookAt(Vector3.new(3, 1.6, -7), Vector3.new(0, 0.2, 0)), viewport
 viewport.CurrentCamera = camera
+local floorTag = text(stage, "VISTA PREVIA", 12, UI.Muted, Kit.TitleFont, UDim2.new(0, 0, 1, -24), UDim2.new(1, 0, 0, 20))
+floorTag.TextTransparency = 0.2
+
 local preview
 local previewRevision = 0
-local function updatePreview()
+local updatePreview
+function updatePreview()
 	previewRevision = previewRevision + 1
 	local revision, selected = previewRevision, table.clone(choice)
 	if player:GetAttribute("AparienciaElegida") then return end
 	task.spawn(function()
 		local ok, model = pcall(Rig.Create, { Appearance = selected })
-		if not ok then warn("Vista previa no disponible", model) return end
+		if not ok then
+			-- La plantilla puede tardar en llegar del servidor: se reintenta mientras el menú siga abierto.
+			task.delay(2, function()
+				if revision == previewRevision and gui.Enabled and not player:GetAttribute("AparienciaElegida") then updatePreview() end
+			end)
+			return
+		end
 		if revision ~= previewRevision or player:GetAttribute("AparienciaElegida") then model:Destroy() return end
 		if preview then preview:Destroy() end
 		preview = model
@@ -59,20 +112,120 @@ local function updatePreview()
 	end)
 end
 updatePreview()
-for index, field in ipairs(Config.Visible or Config.Fields) do
-	local button = text("TextButton", field, "", UDim2.fromOffset(280, 65+(index-1)*52), UDim2.fromOffset(322, 44))
-	local function label() button.Text = (Config.Labels and Config.Labels[field] or field) .. ": " .. Config[field][choice[field]].Name .. "  ›" end
-	label()
-	button.Activated:Connect(function()
-		choice[field] = choice[field] % #Config[field] + 1
-		label()
-		updatePreview()
-	end)
+local spin = 0
+RunService.RenderStepped:Connect(function(dt)
+	if not gui.Enabled or not preview or not preview.Parent then return end
+	spin += dt * 0.6
+	local root = preview:FindFirstChild("HumanoidRootPart")
+	if root then preview:PivotTo(CFrame.new(root.Position) * CFrame.Angles(0, math.sin(spin) * 0.6, 0)) end
+end)
+
+-- Opciones (columna derecha).
+local options = Instance.new("Frame")
+options.Name, options.BackgroundTransparency = "Opciones", 1
+options.Position, options.Size = UDim2.fromOffset(284, 70), UDim2.fromOffset(WIDTH - 300, HEIGHT - 150)
+options.Parent = panel
+local list = Instance.new("UIListLayout")
+list.SortOrder, list.Padding, list.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 12), options
+
+-- string.upper no convierte vocales con acento (UTF-8).
+local function upper(value)
+	local accents = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" }
+	local result = string.upper(value)
+	for lower, capital in pairs(accents) do result = result:gsub(lower, capital) end
+	return result
 end
-local save = text("TextButton", "Confirmar", "Listo, entrar al gym", UDim2.fromOffset(280, 285), UDim2.fromOffset(322, 44))
-save.BackgroundColor3, save.TextColor3 = Theme.Accent, Theme.Background
-local message = text("TextLabel", "Message", "Elige tu color: se ve en los guantes y el cinturón. Se guardará tu elección.", UDim2.fromOffset(280, 337), UDim2.fromOffset(322, 40))
-message.BackgroundTransparency, message.TextWrapped = 1, true
+local function hasColors(field)
+	for _, entry in ipairs(Config[field]) do
+		if not entry.Color then return false end
+	end
+	return true
+end
+local refreshers = {}
+for index, field in ipairs(Config.Visible or Config.Fields) do
+	local group = Instance.new("Frame")
+	group.Name, group.LayoutOrder, group.BackgroundTransparency = field, index, 1
+	group.Size = UDim2.new(1, 0, 0, 96)
+	group.Parent = options
+	local caption = text(group, upper(Config.Labels and Config.Labels[field] or field), 16, UI.Gold, Kit.TitleFont,
+		UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 20))
+	caption.TextXAlignment = Enum.TextXAlignment.Left
+	Kit.TextStroke(caption, UI.Ink, 1)
+	local current = text(group, "", 15, Theme.Text, Kit.BodyFont, UDim2.fromOffset(0, 74), UDim2.new(1, 0, 0, 20))
+	current.TextXAlignment = Enum.TextXAlignment.Left
+	local function pick(value)
+		choice[field] = value
+		for _, refresh in ipairs(refreshers) do refresh() end
+		updatePreview()
+	end
+	if hasColors(field) then
+		-- Muestras de color redondas; la elegida crece y se marca en dorado.
+		local swatches = {}
+		for option, entry in ipairs(Config[field]) do
+			local swatch = Instance.new("TextButton")
+			swatch.Name, swatch.Text = entry.Name, ""
+			swatch.Size, swatch.Position = UDim2.fromOffset(44, 44), UDim2.fromOffset(4 + (option - 1) * 58, 26)
+			swatch.Parent = group
+			Kit.Button(swatch, Color3.fromRGB(entry.Color[1], entry.Color[2], entry.Color[3]), { Round = true, Thickness = 3 })
+			swatch.Activated:Connect(function() pick(option) end)
+			swatches[option] = swatch
+		end
+		table.insert(refreshers, function()
+			for option, swatch in ipairs(swatches) do
+				local selected = choice[field] == option
+				local stroke = swatch:FindFirstChildOfClass("UIStroke")
+				stroke.Color, stroke.Thickness = selected and UI.Gold or UI.Ink, selected and 4 or 3
+				swatch.Size = selected and UDim2.fromOffset(50, 50) or UDim2.fromOffset(44, 44)
+			end
+			current.Text = "Elegido: " .. Config[field][choice[field]].Name
+		end)
+	else
+		-- Flechas ‹ › para recorrer las opciones.
+		local function arrow(name, glyph, x, delta)
+			local button = Instance.new("TextButton")
+			button.Name, button.Text, button.TextSize = name, glyph, 28
+			button.Size, button.Position = UDim2.fromOffset(44, 44), UDim2.fromOffset(x, 26)
+			button.Parent = group
+			Kit.Button(button, Color3.fromRGB(40, 54, 96), { Round = true })
+			button.Activated:Connect(function()
+				local count = #Config[field]
+				pick((choice[field] - 1 + delta) % count + 1)
+			end)
+		end
+		arrow("Anterior", "‹", 0, -1)
+		arrow("Siguiente", "›", 240, 1)
+		local value = text(group, "", 18, Theme.Text, Kit.TitleFont, UDim2.fromOffset(52, 26), UDim2.fromOffset(180, 44))
+		table.insert(refreshers, function()
+			value.Text = Config[field][choice[field]].Name
+			current.Text = ""
+		end)
+	end
+end
+for _, refresh in ipairs(refreshers) do refresh() end
+
+-- Consejo para jugadores nuevos.
+local tip = Instance.new("Frame")
+tip.Name = "Consejo"
+tip.Position, tip.Size = UDim2.fromOffset(284, HEIGHT - 226), UDim2.fromOffset(WIDTH - 300, 92)
+tip.BackgroundColor3, tip.BackgroundTransparency, tip.BorderSizePixel = UI.Ink, 0.45, 0
+tip.Parent = panel
+Kit.Corner(tip, 10)
+Kit.Stroke(tip, UI.Gold, 1, 0.6)
+local tipTitle = text(tip, "CÓMO SUBIR DE RANGO", 14, UI.Gold, Kit.TitleFont, UDim2.fromOffset(12, 8), UDim2.new(1, -24, 0, 18))
+tipTitle.TextXAlignment = Enum.TextXAlignment.Left
+local tipBody = text(tip, "Costal = Fuerza · Pera = Velocidad · Cuerda = Stamina · Saco doble y esquives = Defensa. Luego pelea en el ring.",
+	13, Theme.Text, Kit.BodyFont, UDim2.fromOffset(12, 30), UDim2.new(1, -24, 0, 56))
+tipBody.TextWrapped, tipBody.TextXAlignment, tipBody.TextYAlignment = true, Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+
+local save = Instance.new("TextButton")
+save.Name, save.Text, save.TextSize = "Confirmar", "¡LISTO, A ENTRENAR!", 22
+save.Position, save.Size = UDim2.fromOffset(284, HEIGHT - 120), UDim2.fromOffset(WIDTH - 300, 56)
+save.Parent = panel
+Kit.Button(save, UI.Gold, { Thickness = 3 })
+local message = text(panel, "Elige tu color: se ve en los guantes y el cinturón. Se guardará tu elección.", 14, UI.Muted, Kit.BodyFont,
+	UDim2.fromOffset(284, HEIGHT - 56), UDim2.fromOffset(WIDTH - 300, 40))
+message.Name, message.TextWrapped = "Message", true
+
 local pending = false
 save.Activated:Connect(function()
 	if pending or player:GetAttribute("EstadoDatos") ~= "Listo" then return end
@@ -81,16 +234,40 @@ save.Activated:Connect(function()
 	Choose:FireServer(choice)
 	task.delay(Settings.AppearanceRetrySeconds, function()
 		pending = false
-		save.Text = "Listo, entrar al gym"
+		save.Text = "¡LISTO, A ENTRENAR!"
 	end)
 end)
 Choose.OnClientEvent:Connect(function(ok)
 	pending = false
 	if not ok then message.Text = "No se pudo elegir. Revisa el estado de tus datos." end
 end)
+
+-- Entrada y salida suaves: el panel rebota al abrir y se encoge con fundido al cerrar.
+local open = false
 local function refresh()
-	gui.Enabled = player:GetAttribute("EstadoDatos") == "Listo" and not player:GetAttribute("AparienciaElegida")
+	local wanted = player:GetAttribute("EstadoDatos") == "Listo" and not player:GetAttribute("AparienciaElegida")
+	if wanted == open then return end
+	open = wanted
+	if wanted then
+		gui.Enabled = true
+		if not preview or not preview.Parent then updatePreview() end
+		shade.BackgroundTransparency = 1
+		TweenService:Create(shade, TweenInfo.new(0.3), { BackgroundTransparency = 0.35 }):Play()
+		scale.Scale = fit * 0.7
+		TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fit }):Play()
+	else
+		TweenService:Create(shade, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+		local close = TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
+		close:Play()
+		close.Completed:Once(function()
+			if not open then
+				gui.Enabled = false
+				scale.Scale = fit
+			end
+		end)
+	end
 end
+gui.Enabled = false
 player:GetAttributeChangedSignal("EstadoDatos"):Connect(refresh)
 player:GetAttributeChangedSignal("AparienciaElegida"):Connect(refresh)
 refresh()

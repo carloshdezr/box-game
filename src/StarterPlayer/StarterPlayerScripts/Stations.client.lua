@@ -33,12 +33,16 @@ local function popup(character, text, color)
 	board.Adornee, board.Parent = head, head
 	local label = Instance.new("TextLabel")
 	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-	label.Font, label.TextScaled, label.Text = Enum.Font.GothamBlack, true, text
+	label.Font, label.TextScaled, label.Text = Enum.Font.FredokaOne, true, text
 	label.TextColor3, label.TextStrokeTransparency, label.Parent = color, 0, board
+	local stroke = Instance.new("UIStroke")
+	stroke.Color, stroke.Thickness, stroke.Parent = Color3.fromRGB(10, 12, 24), 3, label
+	label.TextStrokeTransparency = 1
+	TweenService:Create(stroke, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
 	TweenService:Create(board, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{ StudsOffset = Vector3.new(0, 3.4, 0) }):Play()
 	TweenService:Create(label, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-		{ TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		{ TextTransparency = 1 }):Play()
 	Debris:AddItem(board, 1)
 end
 

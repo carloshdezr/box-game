@@ -1,0 +1,235 @@
+-- Estilo común de la interfaz (HUD, avisos, botones táctiles, menús). Solo visual: no decide nada del juego.
+-- Paleta del club: azul marino, borde dorado, rojo de acento; títulos en FredokaOne (estilo anime).
+local TweenService = game:GetService("TweenService")
+local Theme = require(script.Parent:WaitForChild("Config"):WaitForChild("Theme"))
+
+local Kit = {}
+local UI = Theme.UI
+Kit.Colors = UI
+Kit.TitleFont = UI.TitleFont
+Kit.BodyFont = UI.BodyFont
+
+local function ensure(parent, class)
+	local found = parent:FindFirstChildOfClass(class)
+	if not found then
+		found = Instance.new(class)
+		found.Parent = parent
+	end
+	return found
+end
+
+function Kit.Corner(object, radius)
+	local corner = ensure(object, "UICorner")
+	corner.CornerRadius = typeof(radius) == "UDim" and radius or UDim.new(0, radius or UI.Radius)
+	return corner
+end
+
+function Kit.Stroke(object, color, thickness, transparency)
+	local stroke = ensure(object, "UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color, stroke.Thickness, stroke.Transparency = color or UI.Gold, thickness or 2, transparency or 0
+	return stroke
+end
+
+-- Contorno del texto (no del marco): da el look de letrero anime.
+function Kit.TextStroke(label, color, thickness)
+	local holder = label:FindFirstChild("ContornoTexto")
+	if not holder then
+		holder = Instance.new("UIStroke")
+		holder.Name = "ContornoTexto"
+		holder.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+		holder.Parent = label
+	end
+	holder.Color, holder.Thickness = color or UI.Ink, thickness or 2
+	label.TextStrokeTransparency = 1
+	-- El contorno sigue al texto cuando se desvanece (si no, queda un letrero fantasma).
+	if not label:GetAttribute("ContornoLigado") then
+		label:SetAttribute("ContornoLigado", true)
+		local function follow() holder.Transparency = label.TextTransparency end
+		label:GetPropertyChangedSignal("TextTransparency"):Connect(follow)
+		follow()
+	end
+	return holder
+end
+
+function Kit.Gradient(object, top, bottom, rotation)
+	local gradient = ensure(object, "UIGradient")
+	gradient.Color = ColorSequence.new(top, bottom)
+	gradient.Rotation = rotation or 90
+	object.BackgroundColor3 = Color3.new(1, 1, 1)
+	return gradient
+end
+
+-- Marco de panel: degradado azul marino, esquinas redondas y borde dorado.
+function Kit.Panel(frame, options)
+	options = options or {}
+	frame.BorderSizePixel = 0
+	frame.BackgroundTransparency = options.Transparency or UI.PanelTransparency
+	if frame:IsA("TextLabel") or frame:IsA("TextButton") then
+		-- UIGradient también tiñe el texto: en objetos con texto se usa color liso.
+		frame.BackgroundColor3 = (options.Top or UI.PanelTop):Lerp(options.Bottom or UI.PanelBottom, 0.55)
+	else
+		Kit.Gradient(frame, options.Top or UI.PanelTop, options.Bottom or UI.PanelBottom)
+	end
+	Kit.Corner(frame, options.Radius)
+	if options.Stroke ~= false then Kit.Stroke(frame, options.StrokeColor or UI.Gold, options.Thickness or 2, options.StrokeTransparency or 0.15) end
+	return frame
+end
+
+function Kit.Title(label, size, color)
+	label.Font = UI.TitleFont
+	if size then label.TextSize = size end
+	label.TextColor3 = color or label.TextColor3
+	Kit.TextStroke(label, UI.Ink, size and math.clamp(math.floor(size / 14), 1, 4) or 2)
+	return label
+end
+
+function Kit.Body(label, size)
+	label.Font = UI.BodyFont
+	if size then label.TextSize = size end
+	return label
+end
+
+-- Barra con fondo oscuro, relleno con brillo y una estela blanca que baja despacio (vida perdida).
+function Kit.Bar(back, fill, color, options)
+	options = options or {}
+	back.BorderSizePixel, back.BackgroundColor3, back.BackgroundTransparency = 0, UI.BarBack, 0.1
+	Kit.Corner(back, UDim.new(1, 0))
+	Kit.Stroke(back, UI.Ink, options.Thickness or 2, 0.1)
+	back.ClipsDescendants = false
+	fill.BorderSizePixel, fill.BackgroundTransparency = 0, 0
+	Kit.Corner(fill, UDim.new(1, 0))
+	-- El degradado solo sombrea (blanco → gris): el color real es BackgroundColor3 y se puede cambiar en vivo.
+	local shade = ensure(fill, "UIGradient")
+	shade.Color, shade.Rotation = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170)), 90
+	fill.BackgroundColor3 = color
+	fill.ZIndex = back.ZIndex + 2
+	local trail
+	if options.Trail then
+		trail = Instance.new("Frame")
+		trail.Name = "Estela"
+		trail.BorderSizePixel, trail.BackgroundColor3, trail.BackgroundTransparency = 0, UI.Trail, 0.15
+		trail.Size, trail.AnchorPoint, trail.Position = fill.Size, fill.AnchorPoint, fill.Position
+		trail.ZIndex = back.ZIndex + 1
+		Kit.Corner(trail, UDim.new(1, 0))
+		trail.Parent = back
+	end
+	return { back = back, fill = fill, trail = trail, value = -1 }
+end
+
+-- Mueve la barra con suavidad. La estela espera un poco y luego alcanza al relleno.
+function Kit.SetBar(bar, fraction)
+	fraction = math.clamp(fraction or 0, 0, 1)
+	if math.abs(fraction - bar.value) < 0.001 then return end
+	local first = bar.value < 0
+	local dropping = fraction < bar.value
+	bar.value = fraction
+	local size = UDim2.fromScale(fraction, 1)
+	if first then
+		bar.fill.Size = size
+		if bar.trail then bar.trail.Size = size end
+		return
+	end
+	TweenService:Create(bar.fill, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = size }):Play()
+	if bar.trail then
+		if dropping then
+			TweenService:Create(bar.trail, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.35), { Size = size }):Play()
+		else
+			bar.trail.Size = size
+		end
+	end
+end
+
+local function scaleOf(object)
+	local scale = object:FindFirstChild("EscalaKit")
+	if not scale then
+		scale = Instance.new("UIScale")
+		scale.Name = "EscalaKit"
+		scale.Parent = object
+	end
+	return scale
+end
+
+-- Botón grande con degradado, borde y rebote al tocarlo (celular y PC).
+function Kit.Button(button, color, options)
+	options = options or {}
+	button.AutoButtonColor = false
+	button.BorderSizePixel, button.BackgroundTransparency = 0, options.Transparency or 0.05
+	-- Sombreado suave (blanco → gris claro) que no tiñe el texto blanco de color.
+	local shade = ensure(button, "UIGradient")
+	shade.Color, shade.Rotation = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 205)), 90
+	button.BackgroundColor3 = color
+	Kit.Corner(button, options.Radius or (options.Round and UDim.new(1, 0)) or UI.Radius)
+	Kit.Stroke(button, options.StrokeColor or UI.Ink, options.Thickness or 3, 0.05)
+	button.Font = UI.TitleFont
+	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
+	Kit.TextStroke(button, UI.Ink, options.TextStroke or 2)
+	local scale = scaleOf(button)
+	local function to(value, seconds)
+		TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value }):Play()
+	end
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(0.9, 0.08) end
+	end)
+	button.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(1, 0.18) end
+	end)
+	button.MouseEnter:Connect(function() if not options.NoHover then to(1.04, 0.12) end end)
+	button.MouseLeave:Connect(function() to(1, 0.12) end)
+	return button
+end
+
+-- Aparece con un rebote (escala 0.6 → 1) y, si se pide, se desvanece al final.
+function Kit.Pop(object, from)
+	local scale = scaleOf(object)
+	scale.Scale = from or 0.6
+	TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+end
+
+function Kit.Fade(object, transparency, seconds)
+	local goal = {}
+	if object:IsA("TextLabel") or object:IsA("TextButton") then goal.TextTransparency = transparency end
+	if object:IsA("GuiObject") and object.BackgroundTransparency < 1 then goal.BackgroundTransparency = transparency end
+	local tween = TweenService:Create(object, TweenInfo.new(seconds or 0.25, Enum.EasingStyle.Quad), goal)
+	tween:Play()
+	return tween
+end
+
+-- Escala según la pantalla: en celular (pantallas bajas) los paneles se reducen para no tapar el juego.
+local scaled = {}
+function Kit.CurrentScale()
+	local camera = workspace.CurrentCamera
+	local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
+	return math.clamp(math.min(viewport.Y / UI.ReferenceHeight, viewport.X / UI.ReferenceWidth), UI.MinScale, 1)
+end
+-- compactBoost: cuánto más grande se ve en celular (para textos chicos que deben leerse).
+local function valueFor(base, boost)
+	return base < 0.8 and base * boost or base
+end
+function Kit.AutoScale(object, compactBoost)
+	scaled[object] = compactBoost or 1
+	local scale = scaleOf(object)
+	scale.Scale = valueFor(Kit.CurrentScale(), scaled[object])
+	object.Destroying:Connect(function() scaled[object] = nil end)
+	return scale
+end
+local function rescale()
+	local value = Kit.CurrentScale()
+	for object, multiplier in pairs(scaled) do
+		local scale = object:FindFirstChild("EscalaKit")
+		if scale then scale.Scale = valueFor(value, multiplier) end
+	end
+end
+local function watchCamera()
+	local camera = workspace.CurrentCamera
+	if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale) end
+	rescale()
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+watchCamera()
+
+function Kit.IsCompact()
+	return Kit.CurrentScale() < 0.8
+end
+
+return Kit
