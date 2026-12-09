@@ -21,14 +21,14 @@ gui.Parent = player:WaitForChild("PlayerGui")
 -- Fondo oscuro que tapa el gimnasio detrás del menú.
 local shade = Instance.new("Frame")
 shade.Name, shade.Size, shade.BorderSizePixel = "Fondo", UDim2.fromScale(1, 1), 0
-shade.BackgroundColor3, shade.BackgroundTransparency, shade.Parent = UI.Ink, 0.35, gui
+shade.BackgroundColor3, shade.BackgroundTransparency, shade.Parent = UI.Ink, 0.55, gui
 
 local WIDTH, HEIGHT = Theme.CreatorWidth, Theme.CreatorHeight
 local panel = Instance.new("Frame")
 panel.Name, panel.Size = "Panel", UDim2.fromOffset(WIDTH, HEIGHT)
 panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 panel.Parent = gui
-Kit.Panel(panel, { Transparency = 0.04, Thickness = 4 })
+Kit.Panel(panel, { Transparency = 0.22, Thickness = 3 })
 local scale = Instance.new("UIScale")
 scale.Parent = panel
 local fit = 1
@@ -50,19 +50,14 @@ local function text(parent, value, size, color, font, position, dimensions)
 	return item
 end
 
--- Encabezado con franja roja y título.
+-- Encabezado: cinta roja redonda que sobresale del panel (como los títulos de Pet Simulator 99).
 local header = Instance.new("Frame")
-header.Name, header.Size, header.BorderSizePixel = "Encabezado", UDim2.new(1, 0, 0, 54), 0
+header.Name, header.BorderSizePixel = "Encabezado", 0
+header.AnchorPoint, header.Position, header.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, -14), UDim2.new(0.7, 0, 0, 58)
 header.Parent = panel
-Kit.Gradient(header, UI.Red:Lerp(Color3.new(1, 1, 1), 0.15), UI.Red:Lerp(Color3.new(0, 0, 0), 0.25))
-Kit.Corner(header, UI.Radius)
-local headerBottom = Instance.new("Frame") -- tapa las esquinas redondas de abajo de la franja
-headerBottom.Size, headerBottom.Position, headerBottom.BorderSizePixel = UDim2.new(1, 0, 0, 12), UDim2.new(0, 0, 1, -12), 0
-headerBottom.Parent = header
-Kit.Gradient(headerBottom, UI.Red:Lerp(Color3.new(0, 0, 0), 0.2), UI.Red:Lerp(Color3.new(0, 0, 0), 0.25))
-local goldLine = Instance.new("Frame")
-goldLine.Size, goldLine.Position, goldLine.BorderSizePixel = UDim2.new(1, 0, 0, 3), UDim2.new(0, 0, 1, 0), 0
-goldLine.BackgroundColor3, goldLine.Parent = UI.Gold, header
+Kit.Gradient(header, UI.Red:Lerp(Color3.new(1, 1, 1), 0.2), UI.Red:Lerp(Color3.new(0, 0, 0), 0.15))
+Kit.Corner(header, UDim.new(1, 0))
+Kit.Stroke(header, Color3.new(1, 1, 1), 3, 0.2)
 local title = text(header, "🥊  CREA TU BOXEADOR", 30, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1))
 title.Name = "Title"
 Kit.TextStroke(title, UI.Ink, 3)
@@ -150,7 +145,7 @@ for index, field in ipairs(Config.Visible or Config.Fields) do
 	local caption = text(group, upper(Config.Labels and Config.Labels[field] or field), 16, UI.Gold, Kit.TitleFont,
 		UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 20))
 	caption.TextXAlignment = Enum.TextXAlignment.Left
-	Kit.TextStroke(caption, UI.Ink, 1)
+	Kit.TextStroke(caption, UI.Ink, 2)
 	local current = text(group, "", 15, Theme.Text, Kit.BodyFont, UDim2.fromOffset(0, 74), UDim2.new(1, 0, 0, 20))
 	current.TextXAlignment = Enum.TextXAlignment.Left
 	local function pick(value)
@@ -207,21 +202,35 @@ for _, refresh in ipairs(refreshers) do refresh() end
 local tip = Instance.new("Frame")
 tip.Name = "Consejo"
 tip.Position, tip.Size = UDim2.fromOffset(284, HEIGHT - 226), UDim2.fromOffset(WIDTH - 300, 92)
-tip.BackgroundColor3, tip.BackgroundTransparency, tip.BorderSizePixel = UI.Ink, 0.45, 0
+tip.BackgroundColor3, tip.BackgroundTransparency, tip.BorderSizePixel = UI.PanelTop, 0.6, 0
 tip.Parent = panel
-Kit.Corner(tip, 10)
-Kit.Stroke(tip, UI.Gold, 1, 0.6)
-local tipTitle = text(tip, "CÓMO SUBIR DE RANGO", 14, UI.Gold, Kit.TitleFont, UDim2.fromOffset(12, 8), UDim2.new(1, -24, 0, 18))
+Kit.Corner(tip, 16)
+Kit.Stroke(tip, Color3.new(1, 1, 1), 2, 0.6)
+local tipTitle = text(tip, "CÓMO SUBIR DE RANGO", 14, UI.Gold, Kit.TitleFont, UDim2.fromOffset(12, 6), UDim2.new(1, -24, 0, 18))
 tipTitle.TextXAlignment = Enum.TextXAlignment.Left
-local tipBody = text(tip, "Costal = Fuerza · Pera = Velocidad · Cuerda = Stamina · Saco doble y esquives = Defensa. Luego pelea en el ring.",
-	13, Theme.Text, Kit.BodyFont, UDim2.fromOffset(12, 30), UDim2.new(1, -24, 0, 56))
-tipBody.TextWrapped, tipBody.TextXAlignment, tipBody.TextYAlignment = true, Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+Kit.TextStroke(tipTitle, UI.Ink, 2)
+-- Íconos grandes en vez de un párrafo: aparato → stat.
+local tipRow = Instance.new("Frame")
+tipRow.Name, tipRow.BackgroundTransparency = "Iconos", 1
+tipRow.Position, tipRow.Size = UDim2.fromOffset(8, 26), UDim2.new(1, -16, 0, 62)
+tipRow.Parent = tip
+local tipLayout = Instance.new("UIListLayout")
+tipLayout.FillDirection, tipLayout.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
+tipLayout.Padding, tipLayout.Parent = UDim.new(0, 6), tipRow
+for _, item in ipairs({ { "Fuerza", "Costal" }, { "Velocidad", "Pera" }, { "Stamina", "Cuerda" }, { "Defensa", "Saco doble" } }) do
+	local cell = Instance.new("Frame")
+	cell.BackgroundTransparency, cell.Size, cell.Parent = 1, UDim2.new(0.25, -6, 1, 0), tipRow
+	local bubble = Kit.IconBubble(cell, UI.StatIcons[item[1]], UI.StatColors[item[1]], 36)
+	bubble.AnchorPoint, bubble.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
+	local word = text(cell, item[2], 13, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 40), UDim2.new(1, 0, 0, 18))
+	Kit.TextStroke(word, UI.Ink, 2)
+end
 
 local save = Instance.new("TextButton")
-save.Name, save.Text, save.TextSize = "Confirmar", "¡LISTO, A ENTRENAR!", 22
+save.Name, save.Text, save.TextSize = "Confirmar", "🥊 ¡LISTO, A ENTRENAR!", 24
 save.Position, save.Size = UDim2.fromOffset(284, HEIGHT - 120), UDim2.fromOffset(WIDTH - 300, 56)
 save.Parent = panel
-Kit.Button(save, UI.Gold, { Thickness = 3 })
+Kit.Button(save, UI.Green, { Round = true, Thickness = 3 })
 local message = text(panel, "Elige tu color: se ve en los guantes y el cinturón. Se guardará tu elección.", 14, UI.Muted, Kit.BodyFont,
 	UDim2.fromOffset(284, HEIGHT - 56), UDim2.fromOffset(WIDTH - 300, 40))
 message.Name, message.TextWrapped = "Message", true

@@ -73,7 +73,7 @@ function Kit.Panel(frame, options)
 	end
 	Kit.Corner(frame, options.Radius)
 	if options.Stroke ~= false then
-		Kit.Stroke(frame, options.StrokeColor or UI.Shadow, options.Thickness or 3, options.StrokeTransparency or UI.ShadowTransparency)
+		Kit.Stroke(frame, options.StrokeColor or UI.PanelStroke, options.Thickness or 2, options.StrokeTransparency or UI.PanelStrokeTransparency)
 	end
 	return frame
 end
@@ -82,8 +82,26 @@ function Kit.Title(label, size, color)
 	label.Font = UI.TitleFont
 	if size then label.TextSize = size end
 	label.TextColor3 = color or label.TextColor3
-	Kit.TextStroke(label, UI.Ink, size and math.clamp(math.floor(size / 14), 1, 4) or 2)
+	-- Contorno grueso estilo caricatura (como en los simuladores populares).
+	Kit.TextStroke(label, UI.Ink, size and math.clamp(math.floor(size / 8), 2, 5) or 3)
 	return label
+end
+
+-- Ícono grande en círculo de color (emoji encima con contorno). Para chips de stats, rango y botones.
+function Kit.IconBubble(parent, icon, color, size)
+	local bubble = Instance.new("TextLabel")
+	bubble.Name, bubble.Size, bubble.BorderSizePixel = "Icono", UDim2.fromOffset(size, size), 0
+	bubble.BackgroundColor3, bubble.BackgroundTransparency = color, 0.05
+	bubble.Text, bubble.TextScaled, bubble.Font = icon, true, UI.TitleFont
+	bubble.TextColor3 = Color3.new(1, 1, 1)
+	Kit.Corner(bubble, UDim.new(1, 0))
+	Kit.Stroke(bubble, Color3.new(1, 1, 1), math.max(2, math.floor(size / 14)), 0.2)
+	local pad = Instance.new("UIPadding")
+	local p = UDim.new(0, math.floor(size * 0.16))
+	pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = p, p, p, p
+	pad.Parent = bubble
+	bubble.Parent = parent
+	return bubble
 end
 
 function Kit.Body(label, size)
@@ -167,10 +185,11 @@ function Kit.Button(button, color, options)
 	shade.Color, shade.Rotation = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 205)), 90
 	button.BackgroundColor3 = color
 	Kit.Corner(button, options.Radius or (options.Round and UDim.new(1, 0)) or UI.Radius)
-	Kit.Stroke(button, options.StrokeColor or UI.Shadow, options.Thickness or 3, options.StrokeTransparency or 0.6)
+	-- Borde blanco grueso y semitransparente: el botón «redondo con color» de los simuladores.
+	Kit.Stroke(button, options.StrokeColor or Color3.new(1, 1, 1), options.Thickness or 3, options.StrokeTransparency or 0.35)
 	button.Font = UI.TitleFont
 	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
-	Kit.TextStroke(button, UI.Ink, options.TextStroke or 2)
+	Kit.TextStroke(button, UI.Ink, options.TextStroke or 3)
 	local scale = scaleOf(button)
 	local function to(value, seconds)
 		TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value }):Play()

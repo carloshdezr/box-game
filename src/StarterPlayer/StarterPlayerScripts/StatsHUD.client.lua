@@ -14,7 +14,7 @@ gui.Name = "StatsHUD"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local WIDTH = 236
+local WIDTH = 290
 local panel = Instance.new("Frame")
 panel.Name = "Stats"
 panel.Position = UDim2.fromOffset(Theme.Margin, Theme.Margin)
@@ -53,11 +53,11 @@ badge.Parent = header
 badge.BorderSizePixel = 0
 Kit.Gradient(badge, Color3.fromRGB(255, 226, 120), Color3.fromRGB(230, 150, 30))
 Kit.Corner(badge, UDim.new(1, 0))
-Kit.Stroke(badge, UI.Shadow, 2, 0.6)
+Kit.Stroke(badge, Color3.new(1, 1, 1), 2, 0.3)
 local rank = text(badge, "—", 18, Color3.new(1, 1, 1), UI.TitleFont)
 rank.Name = "Rango"
 rank.Size, rank.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
-Kit.TextStroke(rank, UI.Ink, 2)
+Kit.TextStroke(rank, UI.Ink, 3)
 
 local divider = Instance.new("Frame")
 divider.LayoutOrder, divider.BorderSizePixel = 1, 0
@@ -71,19 +71,15 @@ for index, name in ipairs(Stats.Names) do
 	row.Name, row.LayoutOrder, row.BackgroundTransparency = name, index + 1, 1
 	row.Size = UDim2.new(1, 0, 0, 34)
 	row.Parent = panel
-	local icon = Instance.new("TextLabel")
-	icon.Size, icon.Position = UDim2.fromOffset(30, 30), UDim2.fromOffset(0, 2)
-	icon.Text, icon.TextSize, icon.Font = UI.StatIcons[name] or "", 18, UI.TitleFont
-	icon.TextColor3, icon.BorderSizePixel, icon.BackgroundColor3 = Color3.new(1, 1, 1), 0, color
-	Kit.TextStroke(icon, UI.Ink, 2)
-	Kit.Corner(icon, UDim.new(1, 0))
-	icon.Parent = row
-	local label = text(row, name, 15, Theme.Text)
+	local icon = Kit.IconBubble(row, UI.StatIcons[name] or "", color, 32)
+	icon.Position = UDim2.fromOffset(0, 1)
+	local label = text(row, name, 15, Theme.Text, UI.TitleFont)
+	Kit.TextStroke(label, UI.Ink, 2)
 	label.Size, label.Position = UDim2.new(1, -40, 0, 18), UDim2.fromOffset(38, 0)
 	local value = text(row, "—", 16, color, UI.TitleFont)
 	value.Size, value.Position = UDim2.new(1, -40, 0, 18), UDim2.fromOffset(38, 0)
 	value.TextXAlignment = Enum.TextXAlignment.Right
-	Kit.TextStroke(value, UI.Ink, 1)
+	Kit.TextStroke(value, UI.Ink, 2)
 	local back = Instance.new("Frame")
 	back.Size, back.Position = UDim2.new(1, -40, 0, 8), UDim2.fromOffset(38, 22)
 	back.Parent = row
@@ -103,17 +99,18 @@ chipLayout.SortOrder, chipLayout.Padding = Enum.SortOrder.LayoutOrder, UDim.new(
 chipLayout.VerticalAlignment, chipLayout.Parent = Enum.VerticalAlignment.Center, compactRow
 for index, name in ipairs(Stats.Names) do
 	local color = UI.StatColors[name] or UI.Gold
+	-- Chip estilo simulador: burbuja de color con el ícono grande y el número con contorno al lado.
 	local chip = Instance.new("Frame")
-	chip.Name, chip.LayoutOrder, chip.Size = name, index, UDim2.fromOffset(48, 28)
-	chip.BackgroundColor3, chip.BackgroundTransparency, chip.BorderSizePixel = UI.BarBack, 0.2, 0
+	chip.Name, chip.LayoutOrder, chip.Size = name, index, UDim2.fromOffset(62, 30)
+	chip.BackgroundColor3, chip.BackgroundTransparency, chip.BorderSizePixel = color, 0.55, 0
 	chip.Parent = compactRow
 	Kit.Corner(chip, UDim.new(1, 0))
-	Kit.Stroke(chip, color, 2, 0.45)
-	local letter = text(chip, UI.StatIcons[name] or "", 15, color, UI.TitleFont)
-	letter.Size, letter.Position, letter.TextXAlignment = UDim2.fromOffset(16, 28), UDim2.fromOffset(6, 0), Enum.TextXAlignment.Center
-	local value = text(chip, "—", 16, Color3.new(1, 1, 1), UI.TitleFont)
-	value.Size, value.Position, value.TextXAlignment = UDim2.new(1, -24, 1, 0), UDim2.fromOffset(20, 0), Enum.TextXAlignment.Center
-	Kit.TextStroke(value, UI.Ink, 1)
+	Kit.Stroke(chip, Color3.new(1, 1, 1), 2, 0.55)
+	local bubble = Kit.IconBubble(chip, UI.StatIcons[name] or "", color, 30)
+	bubble.Position = UDim2.fromOffset(-2, 0)
+	local value = text(chip, "—", 18, Color3.new(1, 1, 1), UI.TitleFont)
+	value.Size, value.Position, value.TextXAlignment = UDim2.new(1, -30, 1, 0), UDim2.fromOffset(28, 0), Enum.TextXAlignment.Center
+	Kit.TextStroke(value, UI.Ink, 2)
 	rows[name].chip = value
 end
 -- Por defecto se ve compacto (lo mínimo en pantalla); tocar o hacer clic en el panel muestra las barras.
@@ -151,7 +148,7 @@ notice.Size, notice.TextWrapped = UDim2.new(1, 0, 0, 36), true
 
 local function refresh()
 	local rankName = player:GetAttribute("Rango")
-	rank.Text = rankName and string.upper(rankName) or "—"
+	rank.Text = (UI.RankIcon or "") .. " " .. (rankName and string.upper(rankName) or "—")
 	local cap = Stats.RankCaps[rankName or Stats.InitialRank] or 100
 	for name, row in pairs(rows) do
 		local value = player:GetAttribute(name)

@@ -39,7 +39,7 @@ State.OnClientEvent:Connect(function(kind, message)
 	notice.Text, notice.Visible = message, true
 	notice.TextTransparency, notice.BackgroundTransparency = 0, Kit.Colors.PanelTransparency
 	local stroke = notice:FindFirstChild("UIStroke")
-	if stroke then stroke.Transparency = Kit.Colors.ShadowTransparency end
+	if stroke then stroke.Transparency = Kit.Colors.PanelStrokeTransparency end
 	Kit.Pop(notice, 0.7)
 	task.delay(Config.NoticeSeconds, function()
 		if mine ~= version then return end

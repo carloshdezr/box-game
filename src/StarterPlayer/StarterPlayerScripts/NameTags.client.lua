@@ -22,7 +22,7 @@ local function build(other, character)
 	if tags[other] then tags[other].board:Destroy() end
 	local board = Instance.new("BillboardGui")
 	board.Name, board.Adornee, board.AlwaysOnTop = "EtiquetaJugador", head, false
-	board.Size, board.StudsOffsetWorldSpace = UDim2.fromOffset(220, 56), Vector3.new(0, 2.4, 0)
+	board.Size, board.StudsOffsetWorldSpace = UDim2.fromOffset(220, 56), Vector3.new(0, 1.9, 0)
 	board.MaxDistance, board.LightInfluence, board.ResetOnSpawn = TagDistance, 0, false
 	local name = Instance.new("TextLabel")
 	name.Name, name.BackgroundTransparency = "Nombre", 1

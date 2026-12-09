@@ -26,9 +26,13 @@ return {
 	UI = {
 		TitleFont = Enum.Font.FredokaOne,
 		BodyFont = Enum.Font.GothamBold,
-		PanelTop = Color3.fromRGB(48, 54, 82),
-		PanelBottom = Color3.fromRGB(30, 34, 54),
-		PanelTransparency = 0.2,
+		-- Estilo de simuladores populares (2026-12-09): paneles azules translúcidos con borde claro tipo
+		-- vidrio, nada de cajas negras; letra gruesa con contorno; íconos grandes (emoji) en vez de letras.
+		PanelTop = Color3.fromRGB(78, 112, 200),
+		PanelBottom = Color3.fromRGB(44, 64, 136),
+		PanelTransparency = 0.45,
+		PanelStroke = Color3.fromRGB(255, 255, 255),
+		PanelStrokeTransparency = 0.55,
 		Shadow = Color3.fromRGB(0, 0, 0),
 		ShadowTransparency = 0.72,
 		Gold = Color3.fromRGB(255, 203, 87),
@@ -51,7 +55,10 @@ return {
 			Stamina = Color3.fromRGB(96, 216, 142),
 			Defensa = Color3.fromRGB(98, 162, 255),
 		},
-		StatIcons = { Fuerza = "F", Velocidad = "V", Stamina = "S", Defensa = "D" },
+		StatIcons = { Fuerza = "💪", Velocidad = "⚡", Stamina = "🏃", Defensa = "🛡️" },
+		-- Letra corta del stat (donde no cabe un emoji, p. ej. pisos y letreros 3D).
+		StatLetters = { Fuerza = "F", Velocidad = "V", Stamina = "S", Defensa = "D" },
+		RankIcon = "🏆",
 		-- Color de la insignia de rango (sobre la cabeza, tablero y panel).
 		RankColors = { Novato = Color3.fromRGB(120, 196, 140), Amateur = Color3.fromRGB(88, 158, 255), ["Semi-pro"] = Color3.fromRGB(240, 168, 40) },
 	},

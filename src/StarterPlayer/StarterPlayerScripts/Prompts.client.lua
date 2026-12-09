@@ -28,52 +28,61 @@ local function build(prompt, inputType)
 	local rest = Kit.IsCompact() and math.clamp(Kit.CurrentScale() * 1.15, 0.6, 1) or 1
 	local board = Instance.new("BillboardGui")
 	board.Name, board.Adornee, board.AlwaysOnTop, board.Active = "BotonUsar", prompt.Parent, true, true
-	board.Size, board.StudsOffset, board.LightInfluence = UDim2.fromOffset(250, 70), Vector3.new(0, 2.6, 0), 0
+	board.Size, board.StudsOffset, board.LightInfluence = UDim2.fromOffset(240, 66), Vector3.new(0, 2.6, 0), 0
 	board.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	-- Estilo «limpio» de los simuladores populares: tecla en círculo dorado grande y, al lado, el texto con
+	-- contorno sobre una píldora muy transparente (sin tarjeta oscura). Toda la zona se puede tocar.
 	local card = Instance.new("TextButton")
 	card.Name, card.Text, card.AnchorPoint = "Tarjeta", "", Vector2.new(0.5, 0.5)
 	card.Position, card.Size = UDim2.fromScale(0.5, 0.5), UDim2.new(1, -12, 1, -12)
-	card.AutoButtonColor = false
+	card.AutoButtonColor, card.BackgroundTransparency = false, 1
 	card.Parent = board
-	Kit.Panel(card)
 	local touch = inputType == Enum.ProximityPromptInputType.Touch and UserInputService.TouchEnabled
+	local keySize = 54
+	local pill = Instance.new("Frame")
+	pill.Name, pill.AnchorPoint = "Pildora", Vector2.new(0, 0.5)
+	pill.Position, pill.Size = UDim2.new(0, keySize * 0.5, 0.5, 0), UDim2.new(1, -keySize * 0.5, 0, 44)
+	pill.BackgroundColor3, pill.BackgroundTransparency, pill.BorderSizePixel = UI.PanelBottom, 0.55, 0
+	pill.Parent = card
+	Kit.Corner(pill, UDim.new(1, 0))
+	Kit.Stroke(pill, Color3.new(1, 1, 1), 2, 0.6)
 	local key = Instance.new("TextLabel")
 	key.Name, key.AnchorPoint = "Tecla", Vector2.new(0, 0.5)
-	key.Position, key.Size = UDim2.new(0, 8, 0.5, 0), UDim2.fromOffset(touch and 58 or 44, 44)
-	key.BackgroundColor3, key.BorderSizePixel, key.Text = UI.Gold, 0, keyText(prompt, inputType)
-	key.TextColor3, key.TextScaled = UI.Ink, true
+	key.Position, key.Size = UDim2.new(0, 0, 0.5, 0), UDim2.fromOffset(keySize, keySize)
+	key.BackgroundColor3, key.BorderSizePixel, key.Text = UI.Gold, 0, touch and "👆" or keyText(prompt, inputType)
+	key.TextColor3, key.TextScaled, key.ZIndex = Color3.new(1, 1, 1), true, 3
 	key.Font = Kit.TitleFont
 	key.Parent = card
-	Kit.Corner(key, UDim.new(0, 14))
+	Kit.Corner(key, UDim.new(1, 0))
+	Kit.Stroke(key, Color3.new(1, 1, 1), 3, 0)
+	Kit.TextStroke(key, UI.Ink, 3)
 	local keyPad = Instance.new("UIPadding")
-	keyPad.PaddingTop, keyPad.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
-	keyPad.PaddingLeft, keyPad.PaddingRight = UDim.new(0, 5), UDim.new(0, 5)
+	keyPad.PaddingTop, keyPad.PaddingBottom = UDim.new(0, 10), UDim.new(0, 10)
+	keyPad.PaddingLeft, keyPad.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
 	keyPad.Parent = key
-	local left = (touch and 58 or 44) + 18
+	-- Progreso de «mantener»: un círculo blanco que crece dentro de la tecla.
+	local fill = Instance.new("Frame")
+	fill.Name, fill.AnchorPoint, fill.Position = "Progreso", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	fill.Size, fill.BackgroundColor3, fill.BackgroundTransparency = UDim2.fromScale(0, 0), Color3.new(1, 1, 1), 0.45
+	fill.BorderSizePixel, fill.ZIndex = 0, 2
+	fill.Parent = card
+	fill.Position = UDim2.new(0, keySize / 2, 0.5, 0)
+	Kit.Corner(fill, UDim.new(1, 0))
+	local left = keySize + 10
 	local action = Instance.new("TextLabel")
 	action.Name, action.BackgroundTransparency = "Accion", 1
-	action.Position, action.Size = UDim2.new(0, left, 0, 7), UDim2.new(1, -left - 10, 0.5, -2)
+	action.Position, action.Size = UDim2.new(0, left, 0.5, -19), UDim2.new(1, -left - 14, 0, 22)
 	action.Text, action.TextScaled, action.TextXAlignment = prompt.ActionText, true, Enum.TextXAlignment.Left
-	action.TextColor3 = UI.Gold
 	action.Parent = card
-	Kit.Title(action, nil, UI.Gold)
+	Kit.Title(action, nil, Color3.new(1, 1, 1))
+	Kit.TextStroke(action, UI.Ink, 3)
 	local object = Instance.new("TextLabel")
 	object.Name, object.BackgroundTransparency = "Objeto", 1
-	object.Position, object.Size = UDim2.new(0, left, 0.5, 3), UDim2.new(1, -left - 10, 0.5, -12)
+	object.Position, object.Size = UDim2.new(0, left, 0.5, 4), UDim2.new(1, -left - 14, 0, 15)
 	object.Text, object.TextScaled, object.TextXAlignment = prompt.ObjectText, true, Enum.TextXAlignment.Left
-	object.TextColor3, object.Font = UI.Muted or Color3.fromRGB(200, 205, 220), Kit.BodyFont
+	object.TextColor3, object.Font = UI.Gold, Kit.TitleFont
 	object.Parent = card
-	-- Barra de «mantener»: se llena mientras se sostiene la tecla o el dedo.
-	local track = Instance.new("Frame")
-	track.Name, track.AnchorPoint = "Progreso", Vector2.new(0.5, 1)
-	track.Position, track.Size = UDim2.new(0.5, 0, 1, -4), UDim2.new(1, -24, 0, 4)
-	track.BackgroundColor3, track.BackgroundTransparency, track.BorderSizePixel = UI.BarBack, 0.3, 0
-	track.Parent = card
-	Kit.Corner(track, UDim.new(1, 0))
-	local fill = Instance.new("Frame")
-	fill.Size, fill.BackgroundColor3, fill.BorderSizePixel = UDim2.fromScale(0, 1), UI.Gold, 0
-	fill.Parent = track
-	Kit.Corner(fill, UDim.new(1, 0))
+	Kit.TextStroke(object, UI.Ink, 2)
 	local scale = Instance.new("UIScale")
 	scale.Scale = 0.6 * rest
 	scale.Parent = card
@@ -82,7 +91,7 @@ local function build(prompt, inputType)
 
 	local connections = {}
 	local function holdTween(goal, seconds)
-		TweenService:Create(fill, TweenInfo.new(seconds, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(goal, 1) }):Play()
+		TweenService:Create(fill, TweenInfo.new(seconds, Enum.EasingStyle.Linear), { Size = UDim2.fromOffset(keySize * goal, keySize * goal) }):Play()
 	end
 	table.insert(connections, prompt.PromptButtonHoldBegan:Connect(function()
 		holdTween(1, math.max(prompt.HoldDuration, 0.05))

@@ -179,7 +179,7 @@ function Gym.Build()
 				local round = Instance.new("UICorner")
 				round.CornerRadius, round.Parent = UDim.new(1, 0), badge
 				local letter = Instance.new("TextLabel")
-				letter.BackgroundTransparency, letter.Size, letter.Text = 1, UDim2.fromScale(1, 1), Theme.UI.StatIcons[stat]
+				letter.BackgroundTransparency, letter.Size, letter.Text = 1, UDim2.fromScale(1, 1), Theme.UI.StatLetters[stat]
 				letter.Font, letter.TextScaled, letter.TextColor3, letter.Parent = Enum.Font.FredokaOne, true, Color3.new(1, 1, 1), badge
 				local word = Instance.new("TextLabel")
 				word.BackgroundTransparency, word.Size, word.Position = 1, UDim2.fromOffset(170, 40), UDim2.new(0, 102, 1, -81)

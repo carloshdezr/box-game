@@ -517,8 +517,9 @@ hint.Name, hint.AutomaticSize = "Ayuda", Enum.AutomaticSize.X
 hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(0, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
 hint.TextColor3, hint.TextSize = Theme.Text, 14
 hint.Text, hint.Parent = "Clic: combo · Clic derecho: golpe pesado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor", gui
-Kit.Panel(hint, { Radius = UDim.new(1, 0), Transparency = 0.4 })
-Kit.Body(hint, 14)
+Kit.Panel(hint, { Radius = UDim.new(1, 0), Transparency = 0.6 })
+Kit.Title(hint, 14, Theme.Text)
+Kit.TextStroke(hint, UI.Ink, 2)
 local hintPadding = Instance.new("UIPadding")
 hintPadding.PaddingLeft, hintPadding.PaddingRight, hintPadding.Parent = UDim.new(0, 16), UDim.new(0, 16), hint
 hint.Visible = not Input.TouchEnabled
@@ -538,6 +539,9 @@ barText.Size, barText.BackgroundTransparency, barText.ZIndex = UDim2.fromScale(1
 barText.Font, barText.TextSize, barText.TextColor3 = Kit.TitleFont, 14, Theme.Text
 Kit.TextStroke(barText, UI.Ink, 2)
 barText.Parent = bar
+-- Ícono de energía grande en la punta izquierda de la barra (como las barras de Bee Swarm).
+local energyIcon = Kit.IconBubble(bar, "⚡", Theme.Success, 32)
+energyIcon.AnchorPoint, energyIcon.Position, energyIcon.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0, 0, 0.5, 0), bar.ZIndex + 4
 local guardBar = Instance.new("Frame")
 guardBar.Name, guardBar.AnchorPoint = "Guardia", Vector2.new(0.5, 1)
 guardBar.Size, guardBar.Position = UDim2.fromOffset(200, 13), UDim2.new(0.5, 0, 0, -7)
@@ -578,7 +582,7 @@ for _, stat in ipairs({ "Fuerza", "Velocidad", "Stamina", "Defensa" }) do
 		if type(value) == "number" and type(last) == "number" and value > last then
 			gainVersion += 1
 			local version = gainVersion
-			gain.Text = "+" .. tostring(math.floor(value - last + 0.5)) .. " " .. stat
+			gain.Text = "+" .. tostring(math.floor(value - last + 0.5)) .. " " .. (UI.StatIcons[stat] or "") .. " " .. stat
 			gain.TextColor3 = UI.StatColors[stat] or Theme.Accent
 			Kit.Pop(gain, 0.5)
 			task.delay(1.2, function() if version == gainVersion then gain.Text = "" end end)
@@ -588,20 +592,30 @@ for _, stat in ipairs({ "Fuerza", "Velocidad", "Stamina", "Defensa" }) do
 end
 
 -- Botones táctiles grandes (solo celular), con ícono y rebote.
-local function touchButton(name, text, size, position, color)
+-- Estilo Blade Ball / simuladores: círculo de color con un ícono grande y la palabra chica debajo.
+local function touchButton(name, icon, text, size, position, color)
 	local button = Instance.new("TextButton")
-	button.Name, button.Text = name, text
+	button.Name, button.Text = name, ""
 	button.Size, button.Position, button.AnchorPoint = UDim2.fromOffset(size, size), position, Vector2.new(1, 1)
-	button.TextSize, button.TextWrapped = size >= 100 and 20 or 15, true
 	button.Visible, button.Parent = Input.TouchEnabled, gui
-	Kit.Button(button, color, { Round = true, Transparency = 0.12, NoHover = true })
-	Kit.Stroke(button, Color3.new(1, 1, 1), 2, 0.55)
+	Kit.Button(button, color, { Round = true, Transparency = 0.25, NoHover = true })
+	local glyph = Instance.new("TextLabel")
+	glyph.Name, glyph.BackgroundTransparency, glyph.Text = "Icono", 1, icon
+	glyph.AnchorPoint, glyph.Position, glyph.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.14), UDim2.fromScale(0.56, 0.5)
+	glyph.TextScaled, glyph.Font, glyph.TextColor3 = true, Kit.TitleFont, Color3.new(1, 1, 1)
+	glyph.Parent = button
+	local word = Instance.new("TextLabel")
+	word.Name, word.BackgroundTransparency, word.Text = "Texto", 1, text
+	word.AnchorPoint, word.Position, word.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.64), UDim2.fromScale(0.8, 0.2)
+	word.TextScaled, word.Parent = true, button
+	Kit.Title(word, nil, Color3.new(1, 1, 1))
+	Kit.TextStroke(word, UI.Ink, 2)
 	return button
 end
-local hitButton = touchButton("Golpear", "GOLPE", 108, UDim2.new(1, -22, 1, -34), UI.Red)
-local dodgeButton = touchButton("Esquivar", "ESQUIVA", 76, UDim2.new(1, -142, 1, -30), UI.Blue)
-local blockButton = touchButton("Bloquear", "BLOQUEO", 76, UDim2.new(1, -32, 1, -154), UI.Purple)
-local heavyButton = touchButton("Pesado", "PESADO", 76, UDim2.new(1, -132, 1, -134), UI.Orange)
+local hitButton = touchButton("Golpear", "🥊", "GOLPE", 108, UDim2.new(1, -22, 1, -34), UI.Red)
+local dodgeButton = touchButton("Esquivar", "💨", "ESQUIVA", 76, UDim2.new(1, -142, 1, -30), UI.Blue)
+local blockButton = touchButton("Bloquear", "🛡️", "BLOQUEO", 76, UDim2.new(1, -32, 1, -154), UI.Purple)
+local heavyButton = touchButton("Pesado", "💥", "PESADO", 76, UDim2.new(1, -132, 1, -134), UI.Orange)
 heavyButton.Activated:Connect(requestHeavy)
 hitButton.Activated:Connect(requestPunch)
 dodgeButton.Activated:Connect(requestDodge)

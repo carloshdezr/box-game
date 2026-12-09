@@ -1,5 +1,19 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Ajustes finales: pose, cara, etiqueta propia, cuerda e interfaz de juegos populares
+- Pose en reposo: el rig descansa en pose A, así que los brazos se bajan con +z en el hombro izquierdo y −z en el derecho (30°), codo a 16°. Guantes a la altura de la cadera; al caminar el brazo va de −26° a +28° hacia adelante y atrás. En la zona de pelea sigue la guardia.
+- Cara: la textura horneada de la cabeza venía más clara y anaranjada que la del cuerpo (promedio de piel 117/69/48 contra ≈105/58/38). Se tiñe solo la SurfaceAppearance de la cabeza con Color = (0.9, 0.74, 0.76) (Config/Character.lua → SkinMatch), elegido comparando cuatro tintes en la luz del gimnasio. El creador solo ofrece un tono de piel desde el modelo con texturas horneadas (Piel se guarda pero está oculta en Config/Appearance.lua), así que ese es el único tono que hay que igualar. Si algún día se vuelve a elegir piel, el tinte se multiplica por el tono elegido.
+- Etiqueta sobre la cabeza también en tu propio personaje; se sigue ocultando durante tu pelea. Bajó a 1.9 studs sobre la cabeza.
+- Cuerda de saltar: 16 tramos delgados (0.07) que forman un arco sin(πt) desde la punta de cada mango; el arco gira alrededor del eje entre los mangos con el ritmo del servidor. Mangos oscuros con punta rosa saliendo del puño.
+- Interfaz estilo juegos populares. La búsqueda web no encontró análisis detallados de estas interfaces; los patrones salen de cómo se ven esos juegos y de la guía de UI de Roblox (contraste y legibilidad):
+  - Pet Simulator 99: chips de stats con burbuja redonda de color y un ícono grande, el número al lado con contorno grueso; título del menú en una cinta redonda que sobresale del panel (creador).
+  - Bee Swarm Simulator: barras con un ícono grande en la punta (energía ⚡); paneles azules translúcidos con borde claro en lugar de cajas negras.
+  - Blade Ball: botones de acción en celular como círculos de color con un ícono grande y la palabra chica debajo (🥊 golpe, 💨 esquiva, 🛡️ bloqueo, 💥 pesado), abajo a la derecha.
+  - Untitled Boxing Game: HUD mínimo durante el juego; el botón de usar es limpio y transparente (tecla en círculo + texto con contorno, sin tarjeta).
+  - Simuladores top en general: letra gruesa FredokaOne con contorno oscuro grueso (Kit.Title: grosor = tamaño / 8, entre 2 y 5), íconos emoji en vez de letras (💪 Fuerza, ⚡ Velocidad, 🏃 Stamina, 🛡️ Defensa, 🏆 rango), botones redondos con borde blanco.
+- Íconos con emoji de texto: se ven en PC y celular, no hay que subir imágenes (regla: no subir nada a la cuenta) y no usan recursos de la Creator Store. Donde no cabe un emoji (pisos 3D) se usa la letra (Theme.UI.StatLetters). 🔋 se descartó para Stamina porque se veía como un signo ±.
+- Botón de usar: círculo dorado con la tecla (👆 en celular) y un círculo blanco que crece mientras mantienes; el texto va sobre una píldora azul con 55 % de transparencia. Tocar en cualquier parte sigue equivaliendo a mantener la tecla.
+
 ## 2026-12-08 · [claude] · Personaje, interfaz suave, rango, tablero y tres rings
 - Cabeza al 85 % (Character.HeadScale): sigue chibi y aleja los guantes de la cara en las 14 animaciones. 75 % ya no se veía estilo anime.
 - Interfaz: paneles pizarra translúcidos (0.2) sin borde dorado, solo una sombra negra difusa; esquinas de 18; paleta pastel en Theme.UI. El panel de stats arranca compacto en todas las pantallas y se abre con clic o toque. Energía y guardia muestran solo el número. La ayuda de teclas aparece 7 s cuando cambia y se desvanece. Kit.Show/Kit.Hide sirven para aparecer y desaparecer con tween.
