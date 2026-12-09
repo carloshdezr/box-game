@@ -18,6 +18,11 @@ return {
 	FixedScale = { Head = true },
 	-- Tamaño de la cabeza respecto a la malla original (1 = cabeza grande chibi). Solo visual.
 	HeadScale = 0.85,
+	-- Tinte por pieza para que la piel de la cara coincida con la del cuerpo (2026-12-08). Promedio de piel:
+	-- cabeza (117, 69, 48) contra torso y brazos (≈105, 58, 38); el tinte se ajustó en captura hasta igualar
+	-- la razón verde/rojo y azul/rojo de la mejilla con la del brazo (el tinte actúa más fuerte que la razón lineal).
+	-- Si algún día se tiñe la piel por jugador, se multiplica este valor por el tono elegido.
+	SkinMatch = { Head = Color3.new(0.9, 0.74, 0.76) },
 	Parts = {
 		LowerTorso = { Mesh = 140227526932344, Color = 93683894678101, Roughness = 106089865755579, Metalness = 110106968703017,
 			Size = {1.3097,0.6831,0.8866}, Position = {0.0041,-0.8328,-0.1473},

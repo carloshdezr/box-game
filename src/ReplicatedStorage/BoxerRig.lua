@@ -48,7 +48,13 @@ local function build()
   -- Los scripts del juego no pueden escribir una SurfaceAppearance (solo plugins), pero sí clonarla: vienen
   -- hechas en AparienciaBoxeador.model.json. Respaldo: la textura de color en la malla (se ve con manchas).
   local surface=looks and looks:FindFirstChild(name)
-  if surface then surface:Clone().Parent=part else part.TextureID="rbxassetid://"..spec.Color end
+  if surface then
+   local copy=surface:Clone()
+   -- La textura de la cara viene más clara y anaranjada que la del cuerpo: se tiñe para igualar el tono
+   -- (Config/Character.lua → SkinMatch, medido promediando la piel de cada textura).
+   if Character.SkinMatch and Character.SkinMatch[name] then copy.Color=Character.SkinMatch[name] end
+   copy.Parent=part
+  else part.TextureID="rbxassetid://"..spec.Color end
   for attachmentName,t in pairs(spec.Attachments) do
    local attachment=Instance.new("Attachment")
    attachment.Name,attachment.CFrame=attachmentName,CFrame.new(vec(t))*rotation(t)
