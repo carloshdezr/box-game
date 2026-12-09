@@ -119,13 +119,14 @@ local function buildRing(info, index)
 			rope.Shape, rope.CanCollide = Enum.PartType.Cylinder, false
 		end
 	end
-	-- Paredes invisibles: solo cierran el ring durante la pelea.
+	-- Paredes invisibles a la altura de las cuerdas, siempre sólidas: nadie se mete al ring caminando.
+	-- Los peleadores entran y salen solo por el sistema del ring (place / exitRing).
 	ring.walls = {}
 	for _, side in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
 		local at = Vector3.new(center.X + side[1] * (half + 0.3), top + 4, center.Z + side[2] * (half + 0.3))
 		local size = side[1] == 0 and Vector3.new(half * 2 + 1, 8, 0.4) or Vector3.new(0.4, 8, half * 2 + 1)
 		local wall = part(model, "MuroRing", size, CFrame.new(at), Color3.new(1, 1, 1))
-		wall.Transparency, wall.CanCollide, wall.CanQuery = 1, false, false
+		wall.Transparency, wall.CanCollide, wall.CanQuery = 1, true, false
 		table.insert(ring.walls, wall)
 	end
 	-- Escalones en la esquina del jugador (bajan hacia el sur) con rampa invisible para caminar.
@@ -274,7 +275,8 @@ local function bell(r)
 end
 
 local function walls(r, on)
-	for _, wall in ipairs(r.walls) do wall.CanCollide = on end
+	-- Siempre cerradas: se ignora «on» (antes se abrían al terminar la pelea y cualquiera podía entrar).
+	for _, wall in ipairs(r.walls) do wall.CanCollide = true end
 end
 
 local function insideRing(r, position)
@@ -362,7 +364,7 @@ local function callNext(r)
 	end)
 end
 
--- Limpia todo: el NPC se va, se abren las paredes y vuelves a tu esquina con la vida llena.
+-- Limpia todo: el NPC se va y vuelves a tu esquina con la vida llena (las paredes siguen cerradas).
 local function cleanup(f)
 	local r = f.ring
 	if r.fight ~= f then return end
