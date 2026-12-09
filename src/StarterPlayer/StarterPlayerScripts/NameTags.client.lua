@@ -1,5 +1,5 @@
 -- Nombre y rango sobre la cabeza de cada jugador (solo visual, se dibuja en cada cliente).
--- Insignia con el color del rango (Theme.UI.RankColors). La tuya no se muestra (ya la ves en el panel).
+-- Insignia con el color del rango (Theme.UI.RankColors). También sobre tu propio personaje.
 -- Mientras peleas en el ring se ocultan todas para que no estorben; se ven hasta TagDistance studs.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -55,15 +55,6 @@ local function build(other, character)
 end
 
 local function watch(other)
-	-- La propia solo en Studio con el atributo EtiquetaPropiaDebug (para capturas de prueba).
-	if other == player then
-		player:GetAttributeChangedSignal("EtiquetaPropiaDebug"):Connect(function()
-			if RunService:IsStudio() and player:GetAttribute("EtiquetaPropiaDebug") and player.Character then
-				task.spawn(build, player, player.Character)
-			end
-		end)
-		return
-	end
 	other.CharacterAdded:Connect(function(character) task.spawn(build, other, character) end)
 	if other.Character then task.spawn(build, other, other.Character) end
 end
