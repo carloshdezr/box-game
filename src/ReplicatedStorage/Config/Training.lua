@@ -102,7 +102,6 @@ return {
 		Messages = {
 			Advance = "Avanza a lo largo de la cuerda mientras esquivas",
 			RopeHit = "¡La cuerda te pegó! Para cruzar usa el esquive",
-			SlipStart = "Presiona ESPACIO (o 💨 ESQUIVA) para pasar por debajo de la cuerda",
 			BagHit = "¡Te pegó el saco! Esquiva cuando regrese",
 		},
 	},

@@ -179,8 +179,7 @@ local function setupRope(station)
 			local start = rope.CFrame:PointToWorldSpace(startLocal)
 			local ahead = rope.CFrame:PointToWorldSpace(startLocal - Vector3.new(0, 0, 4))
 			start, ahead = Vector3.new(start.X, floorY + 3, start.Z), Vector3.new(ahead.X, floorY + 3, ahead.Z)
-			character:PivotTo(CFrame.lookAt(start, ahead))
-			ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", Config.Messages.SlipStart)
+			character:PivotTo(CFrame.lookAt(start, ahead)) -- la guía en pantalla (Stations.client) explica qué presionar
 		end)
 	end
 end
