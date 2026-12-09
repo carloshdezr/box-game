@@ -3,10 +3,22 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-08 · [claude] · Revisión visual autónoma (terminada)
+## Revisión más reciente · 2026-12-08 · [claude] · Pulido visual final antes de publicar (terminado)
+- Hechas las 5 etapas:
+  - un letrero chico y bajo por aparato, sin pantallas duplicadas;
+  - pelea limpia, con los letreros grandes ocultos solo para quien pelea;
+  - tapetes teñidos por stat, con orilla y emblema;
+  - ProximityPrompt con el estilo UIKit y táctiles;
+  - panel de stats compacto en celular, ayuda de teclado solo en PC y escala correcta de los avisos;
+  - recorrido en PC y en el simulador de celular, con la consola limpia.
+- Informe actualizado: [REVISION_VISUAL.html](REVISION_VISUAL.html), con el pulido arriba. Las decisiones están en DECISIONES.md. No se usaron recursos nuevos.
+- Pendiente: el aviso del recurso 203785492 y la prueba en un teléfono real y con mando. La Fase 4 sigue abierta hasta la prueba manual de Carlos.
+- Jugabilidad, valores y datos sin cambios: 44/36/10/5, Semi-pro, apariencia 2/3/1/2. Studio detenido, sin guardar ni publicar.
+
+## Revisión previa · 2026-12-08 · [claude] · Revisión visual autónoma (terminada)
 - Las 7 etapas están hechas y subidas: guantes 80 % sin mano visible ni roce con la cara; gimnasio decorado (ring completo, gradas con público, pósters, recepción y descanso); iluminación cálida con foco en el ring; interfaz con estilo común (UIKit) en PC y celular; creador nuevo con transiciones; efectos revisados; recorrido completo (cada estación, ganar y perder contra el NPC) con consola limpia.
 - Informe con capturas antes/después y resumen: [REVISION_VISUAL.html](REVISION_VISUAL.html). Decisiones tomadas solo en DECISIONES.md; recursos en RECURSOS_USADOS.md (ninguno nuevo).
-- Pendiente: aviso del recurso externo 203785492, estilo propio para los ProximityPrompt, prueba en teléfono real y con mando. Fase 4 sigue abierta hasta la prueba manual de Carlos.
+- Pendiente entonces: aviso del recurso externo 203785492, estilo propio para los ProximityPrompt (resuelto en el pulido final), prueba en teléfono real y con mando. Fase 4 sigue abierta hasta la prueba manual de Carlos.
 - Jugabilidad, valores y datos sin cambios (44/36/10/5, Semi-pro, apariencia 2/3/1/2). Studio detenido, sin guardar ni publicar.
 
 ## Revisión previa · 2026-12-08 16:12

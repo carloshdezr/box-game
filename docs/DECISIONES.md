@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-08 · [claude] · Pulido visual final
+- Un letrero por estación, chico y bajo sobre patas al fondo del tapete. En la pera, el costal y la cuerda de esquive va corrido a la derecha del poste central; en la cuerda de saltar, a la izquierda (el gancho está a la derecha); en el saco doble, al centro. En los aparatos de ritmo el mismo letrero muestra el ritmo mientras se usan, en lugar de una pantalla aparte.
+- Texto libre de aparatos: «Acércate para usar», no «E para usar», para que también sirva en celular.
+- Pelea limpia solo en el cliente del que pelea (FightHUD): se ocultan LetreroRing, ZonaBox, ZonaFondo, Entrada, Descanso, Marcador, Estandarte, Letrero y PataLetrero, y se restauran al terminar. El servidor no cambia y los demás jugadores siguen viendo todo.
+- Tapetes con el color del stat (Theme.Gym.StationStat y Theme.UI.StatColors), no con el del aparato: enseña qué entrena cada estación y coincide con el panel de stats. En la cuerda de esquive el piso lleva solo el emblema, para que las marcas amarillas no crucen la palabra.
+- ProximityPrompt con Style = Custom en el servidor; los dibuja Prompts.client.lua con UIKit. Tocar o hacer clic en la tarjeta equivale a mantener la tecla. «TOCA» solo aparece si hay pantalla táctil. En celular la tarjeta se reduce con la escala de UIKit.
+- Panel de stats en celular (Kit.IsCompact): una fila con el rango y los cuatro valores en vez de cuatro filas con barras, para no tapar el juego.
+- UIKit: Pop y la reacción de los botones vuelven a la escala automática del objeto, no a 1. Antes los avisos crecían de más en celular después de aparecer.
+
 ## 2026-12-08 · [claude] · Interfaz y creador (etapas 4–5)
 - Estilo único en ReplicatedStorage/UIKit (colores en Theme.UI): paneles azul marino con borde dorado, títulos FredokaOne con contorno, barras con brillo y estela de daño, botones con rebote. Toda pantalla nueva debe usar UIKit.
 - UIGradient tiñe también el texto: en objetos con texto se usa color liso o un sombreado blanco→gris; los degradados de color van solo en marcos sin texto.

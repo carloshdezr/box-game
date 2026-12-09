@@ -1,3 +1,7 @@
+# ✅ HECHO · 2026-12-08 · [claude]
+
+Pulido visual final terminado. Resultado y capturas en [REVISION_VISUAL.html](REVISION_VISUAL.html); detalle en BITACORA.md y DECISIONES.md.
+
 # Prompt pendiente (dejado por Carlos desde el celular)
 
 PROMPT MAESTRO — PULIDO VISUAL FINAL ANTES DE PUBLICAR

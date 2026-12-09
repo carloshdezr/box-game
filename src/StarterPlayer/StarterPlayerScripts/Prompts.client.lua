@@ -13,7 +13,7 @@ local player = Players.LocalPlayer
 local GamepadNames = { ButtonX = "X", ButtonY = "Y", ButtonA = "A", ButtonB = "B", ButtonL1 = "LB", ButtonR1 = "RB" }
 
 local function keyText(prompt, inputType)
-	if inputType == Enum.ProximityPromptInputType.Touch then return "TOCA" end
+	if inputType == Enum.ProximityPromptInputType.Touch and UserInputService.TouchEnabled then return "TOCA" end
 	if inputType == Enum.ProximityPromptInputType.Gamepad then
 		return GamepadNames[prompt.GamepadKeyCode.Name] or prompt.GamepadKeyCode.Name
 	end
@@ -36,7 +36,7 @@ local function build(prompt, inputType)
 	card.AutoButtonColor = false
 	card.Parent = board
 	Kit.Panel(card, { Thickness = 2 })
-	local touch = inputType == Enum.ProximityPromptInputType.Touch
+	local touch = inputType == Enum.ProximityPromptInputType.Touch and UserInputService.TouchEnabled
 	local key = Instance.new("TextLabel")
 	key.Name, key.AnchorPoint = "Tecla", Vector2.new(0, 0.5)
 	key.Position, key.Size = UDim2.new(0, 8, 0.5, 0), UDim2.fromOffset(touch and 58 or 44, 44)

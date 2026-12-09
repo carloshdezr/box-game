@@ -6,7 +6,7 @@
   "4": "Estado actual del proyecto",
   "5": "CombatService.lua",
   "6": "convertir_r15.py",
-  "7": "StatsHUD.client.lua",
+  "7": "UIKit.lua",
   "8": "ReplicatedStorage/BoxingMotion.lua",
   "9": "Game.lua",
   "10": "Persistence.lua",
@@ -71,5 +71,6 @@
   "69": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_playerdataservice_lua",
   "70": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua",
   "71": "c_users_carlos_documents_box_box_game_src_serverscriptservice_services_zoneservice_lua",
-  "72": "Lighting.lua"
+  "72": "Lighting.lua",
+  "73": "Recursos usados de la Creator Store"
 }
