@@ -1,18 +1,28 @@
--- Club de boxeo (2026-12-09, segunda vuelta: más ancho y menos hondo; ocho rings al fondo y las estaciones
--- en una sola fila agrupadas por stat). Medidas en studs, relativas a Origin;
+-- Club de boxeo (2026-12-09, tercera vuelta): al frente el LOBBY (entrada, spawn, tienda de cajas y Top 10),
+-- detrás el GYM (franja con las estaciones agrupadas por stat) y detrás un PASILLO largo con 8 rings de cada
+-- lado, con bancas en el pasillo para ver las peleas. Medidas en studs, relativas a Origin;
 -- el norte es -Z (fondo) y la entrada está al sur (+Z). Todas las estaciones miran al norte.
+local ringXs = { -100.75, -74.25, -47.75, -21.25, 21.25, 47.75, 74.25, 100.75 } -- hueco al centro: paso gym → pasillo
+local RingRowSouth, RingRowNorth = -8, -64 -- filas de rings a los lados del pasillo
+local rings = {}
+for i, x in ipairs(ringXs) do -- fila sur (junto al gym): giradas, sus escalones dan al pasillo
+	table.insert(rings, { Name = i == 1 and "Ring" or ("Ring" .. i), X = x, Z = RingRowSouth, Size = 28, Flip = true })
+end
+for i, x in ipairs(ringXs) do -- fila norte: escalones hacia el pasillo (sur)
+	table.insert(rings, { Name = "Ring" .. (i + 8), X = x, Z = RingRowNorth, Size = 28 })
+end
 return {
 	Origin = Vector3.new(0, 20, 0),
-	HalfWidth = 110, -- ancho total 220 studs (ocho rings en fila)
-	North = -54, -- pared del fondo, detrás de las gradas de los rings
-	South = 55, -- pared de la entrada
+	HalfWidth = 118, -- ancho total 236 studs (ocho rings por fila con paso al centro)
+	North = -94, -- pared del fondo, detrás de las gradas de la fila norte
+	South = 66, -- pared de la entrada (lobby de z 35 a 66)
 	WallHeight = 22,
 	DoorWidth = 24,
-	SpawnOffset = Vector3.new(0, 4, 48),
+	SpawnOffset = Vector3.new(0, 4, 56),
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
-  Box={MinX=-110,MaxX=110,MinZ=-54,MaxZ=35}, -- incluye la fila de rings del fondo
-  Recepcion={MinX=-110,MaxX=110,MinZ=35,MaxZ=55},
+  Box={MinX=-118,MaxX=118,MinZ=-94,MaxZ=35}, -- gym + pasillo de rings
+  Recepcion={MinX=-118,MaxX=118,MinZ=35,MaxZ=66}, -- lobby
  },
  ZoneOrder={"Box","Recepcion"},
 	-- La zona de box es un cuarto: paredes altas y solo se entra por estos arcos (letrero "ZONA DE BOX").
@@ -55,20 +65,15 @@ return {
 	CheckSeconds = 0.1,
 	Signs = {
 		Box = "ZONA DE BOX",
-		Recepcion = "ENTRADA / DESCANSO",
+		Recepcion = "LOBBY",
 	},
-	-- Rings: fila de ocho al fondo, todos a la vista, cada uno con su pelea y su fila. Tamaño de siempre (28).
-	-- Entre los rings y las estaciones queda un área con bancas para ver las peleas; detrás de cada ring, gradas.
-	Rings = {
-		{ Name = "Ring", X = -92.75, Z = -22, Size = 28 },
-		{ Name = "Ring2", X = -66.25, Z = -22, Size = 28 },
-		{ Name = "Ring3", X = -39.75, Z = -22, Size = 28 },
-		{ Name = "Ring4", X = -13.25, Z = -22, Size = 28 },
-		{ Name = "Ring5", X = 13.25, Z = -22, Size = 28 },
-		{ Name = "Ring6", X = 39.75, Z = -22, Size = 28 },
-		{ Name = "Ring7", X = 66.25, Z = -22, Size = 28 },
-		{ Name = "Ring8", X = 92.75, Z = -22, Size = 28 },
-	},
+	-- Rings: 16 (8 por lado del pasillo), tamaño de siempre (28). Flip = girado 180° (escalones al norte).
+	Rings = rings,
+	CorridorZ = (RingRowSouth + RingRowNorth) / 2, -- centro del pasillo de los rings
+	RingRowSouth = RingRowSouth,
+	RingRowNorth = RingRowNorth,
+	-- Tienda de cajas en el lobby (mostrador con ProximityPrompt «TiendaCajas»).
+	Shop = { X = -52, Z = 50 },
 	StandRows = 4, -- filas de grada detrás de cada ring
 	StandWidth = 24, -- ancho de cada grada (los rings van cada 26.5 studs)
 	-- Zonas de entrenamiento por stat: piso de color y letrero colgado. X = centro, Width = ancho.

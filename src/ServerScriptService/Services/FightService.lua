@@ -231,6 +231,17 @@ local function buildRing(info, index)
 	model:SetAttribute("Numero", index)
 	model:SetAttribute("Fila", 0)
 	CollectionService:AddTag(model, "Ring")
+	-- Fila sur del pasillo: el ring se arma igual y se gira 180° sobre su centro (escalones, letrero y
+	-- salida quedan del lado del pasillo). Las posiciones guardadas se giran igual.
+	if info.Flip then
+		local pivot = CFrame.new(center.X, center.Y, center.Z)
+		local turn = pivot * CFrame.Angles(0, math.pi, 0) * pivot:Inverse()
+		for _, p in ipairs(model:GetDescendants()) do
+			if p:IsA("BasePart") then p.CFrame = turn * p.CFrame end
+		end
+		for name, cf in pairs(ring.corners) do ring.corners[name] = turn * cf end
+		ring.outside = turn * ring.outside
+	end
 	model.Parent = workspace
 	return ring
 end

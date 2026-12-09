@@ -204,12 +204,12 @@ local function play(ring)
 end
 
 local function watch(ring)
-	if not ring:IsA("Model") or not ring.Name:match("^Ring%d+$") then return end
+	if not ring:IsA("Model") or not ring.Name:match("^Ring%d*$") then return end
 	ring:GetAttributeChangedSignal("RemateInicio"):Connect(function() play(ring) end)
 end
 for _, child in ipairs(workspace:GetDescendants()) do
-	if child:IsA("Model") and child.Name:match("^Ring%d+$") then watch(child) end
+	if child:IsA("Model") and child.Name:match("^Ring%d*$") then watch(child) end
 end
 workspace.DescendantAdded:Connect(function(child)
-	if child:IsA("Model") and child.Name:match("^Ring%d+$") then watch(child) end
+	if child:IsA("Model") and child.Name:match("^Ring%d*$") then watch(child) end
 end)

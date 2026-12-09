@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Building = require(ReplicatedStorage.Config.Gym)
 local Theme = require(ReplicatedStorage.Config.Theme)
+local SignKit = require(ReplicatedStorage.SignKit)
 local Decor = {}
 
 local C = Theme.Gym
@@ -100,11 +101,10 @@ local function ceiling(root)
 	end
 	local spots = {}
 	for x = -W + 12, W - 12, 22 do
-		for _, z in ipairs({ 2, 20 }) do
+		for _, z in ipairs({ 2, 20, Building.CorridorZ, 48, 58 }) do
 			if not overRing(x, z) then table.insert(spots, { x, z, 1.15 }) end
 		end
 	end
-	for _, x in ipairs({ -30, 0, 30 }) do table.insert(spots, { x, 45, 0.95 }) end
 	for _, s in ipairs(spots) do
 		local x, z = s[1], s[2]
 		local y = H - 6
@@ -157,7 +157,7 @@ local function walls(root)
 	end
 	-- Ventanas altas en las paredes laterales: marco, travesaños y vidrio claro que ilumina hacia dentro.
 	for _, side in ipairs({ -1, 1 }) do
-		for _, z in ipairs({ -44, -26, -8, 10, 26, 45 }) do
+		for _, z in ipairs({ -80, -62, -44, -26, -8, 10, 26, 45, 58 }) do
 			local x = side * (W - 0.55)
 			local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(x - side, 14, z))
 			part(folder, "MarcoVentana", Vector3.new(9, 6.6, 0.3), cf, C.Wainscot, Enum.Material.Metal)
@@ -232,8 +232,8 @@ local function banners(root)
 	local colors = { C.AccentRed, Color3.new(1, 1, 1), C.AccentBlue, C.Gold }
 	-- Tiras de banderitas triangulares cruzando la zona de box.
 	local lines = {
-		{ Vector3.new(-W + 1, 15.5, 0), Vector3.new(W - 1, 15.5, 0) },
-		{ Vector3.new(-W + 1, 14.5, 30), Vector3.new(W - 1, 14.5, 30) },
+		{ Vector3.new(-W + 1, 15.5, Building.CorridorZ), Vector3.new(W - 1, 15.5, Building.CorridorZ) },
+		{ Vector3.new(-W + 1, 14.5, 12), Vector3.new(W - 1, 14.5, 12) },
 	}
 	for _, line in ipairs(lines) do
 		local a, b = line[1], line[2]
@@ -499,6 +499,8 @@ local function ringStands(root)
 	folder.Name, folder.Parent = "Gradas", root
 	local seed = 101
 	for _, info in ipairs(Building.Rings) do
+		-- Solo la fila norte lleva gradas (detrás de la fila sur está el gym).
+		if info.Flip then continue end
 		local platform = info.Size / 2
 		seed = stand(folder, Vector3.new(info.X, 0, info.Z - platform - 2), Building.StandWidth or info.Size, Building.StandRows or 4, Vector3.new(0, 0, 1), seed, 0.22)
 	end
@@ -509,17 +511,62 @@ local function viewing(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "AreaEspectadores", root
 	for _, info in ipairs(Building.Rings) do
-		local front = info.Z + info.Size / 2
-		for row, dz in ipairs({ 6, 10 }) do
-			local x, z = info.X - 3.5, front + dz
+		-- Frente del ring = lado del pasillo (sur para la fila norte; norte para la fila sur, que va girada).
+		local dir = info.Flip and -1 or 1
+		local front = info.Z + dir * info.Size / 2
+		for row, dz in ipairs({ 4.5, 8 }) do
+			local x, z = info.X - dir * 3.5, front + dir * dz
 			local height = FLOOR + 1.5 + (row - 1) * 0.5
 			part(folder, "BancaEspectador", Vector3.new(12, 0.45, 1.8), at(x, height, z), C.Wood, Enum.Material.WoodPlanks, true)
-			part(folder, "RespaldoBanca", Vector3.new(12, 1.2, 0.3), at(x, height + 0.8, z + 0.85), C.Wood, Enum.Material.WoodPlanks, true)
+			part(folder, "RespaldoBanca", Vector3.new(12, 1.2, 0.3), at(x, height + 0.8, z + dir * 0.85), C.Wood, Enum.Material.WoodPlanks, true)
 			for _, dx in ipairs({ -5, 0, 5 }) do
 				part(folder, "PataBanca", Vector3.new(0.3, height - FLOOR, 1.4), at(x + dx, FLOOR + (height - FLOOR) / 2, z), C.Steel, Enum.Material.Metal)
 			end
 		end
 	end
+end
+
+---------------------------------------------------------------- tienda de cajas (lobby)
+-- Mostrador con letrero, tres cajas de exhibición de los colores de las cajas y un ProximityPrompt
+-- «TiendaCajas» que abre la tienda (Crates.client.lua). Solo cosméticos.
+local function crateShop(root)
+	local shop = Building.Shop
+	if not shop then return end
+	local folder = Instance.new("Folder")
+	folder.Name, folder.Parent = "TiendaCajas", root
+	local x, z = shop.X, shop.Z
+	part(folder, "Mostrador", Vector3.new(14, 3.6, 3), at(x, FLOOR + 1.8, z), C.Navy, Enum.Material.SmoothPlastic, true)
+	part(folder, "Cubierta", Vector3.new(14.4, 0.3, 3.4), at(x, FLOOR + 3.75, z), C.Gold, Enum.Material.Metal, true)
+	local front = part(folder, "FrenteTienda", Vector3.new(13.4, 1.6, 0.1), at(x, FLOOR + 2.1, z + 1.55), Color3.fromRGB(255, 150, 40))
+	surface(front, Enum.NormalId.Back, 40, function(gui)
+		local bg = frame(gui, Color3.fromRGB(255, 150, 40))
+		gradient(bg, Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200), 90)
+		stroke(text(bg, "📦 CAJAS DE GUANTES Y REMATES", { Size = UDim2.fromScale(0.94, 0.8), Position = UDim2.fromScale(0.03, 0.1) }), Color3.new(0, 0, 0), 2)
+	end)
+	-- Cajas de exhibición sobre el mostrador (colores de Config/Cosmetics → Crates).
+	local crates = require(ReplicatedStorage.Config.Cosmetics).Crates
+	for i, crate in ipairs(crates) do
+		local cx = x + (i - 2) * 4.2
+		local box = part(folder, "CajaExhibicion", Vector3.new(2.4, 2.4, 2.4), at(cx, FLOOR + 5.1, z) * CFrame.Angles(0, math.rad(20 * (i - 2)), 0), crate.Color, Enum.Material.SmoothPlastic)
+		part(folder, "ListonCaja", Vector3.new(2.5, 2.5, 0.4), box.CFrame - O, C.Gold, Enum.Material.Metal)
+		local glow = Instance.new("PointLight")
+		glow.Color, glow.Range, glow.Brightness, glow.Parent = crate.Color, 8, 1.2, box
+	end
+	-- Letrero grande colgado arriba.
+	local board = part(folder, "LetreroTienda", Vector3.new(16, 3.6, 0.3), at(x, FLOOR + 11, z - 0.5), C.Gold)
+	board.Transparency = 1
+	SignKit.Board(board, { Color = Color3.fromRGB(255, 150, 40), Icon = "📦", Title = "TIENDA DE CAJAS" }, "Both", 40)
+	for _, dx in ipairs({ -6, 6 }) do
+		part(folder, "CableLetrero", Vector3.new(0.12, H - 13, 0.12), at(x + dx, 13 + (H - 13) / 2 + FLOOR, z - 0.5), C.Steel, Enum.Material.Metal)
+	end
+	local host = part(folder, "PuntoTienda", Vector3.new(2, 2, 2), at(x, FLOOR + 3, z + 2.5), C.Gold)
+	host.Transparency, host.CanCollide = 1, false
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name, prompt.ActionText, prompt.ObjectText = "TiendaCajas", "Ver cajas", "Tienda"
+	prompt.KeyboardKeyCode, prompt.HoldDuration, prompt.MaxActivationDistance = Enum.KeyCode.E, 0.2, 10
+	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom
+	prompt.Parent = host
 end
 
 function Decor.Build(root)
@@ -531,6 +578,7 @@ function Decor.Build(root)
 	viewing(root)
 	equipment(root)
 	lobby(root)
+	crateShop(root)
 end
 
 return Decor
