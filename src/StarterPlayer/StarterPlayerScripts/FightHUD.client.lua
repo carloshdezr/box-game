@@ -11,24 +11,36 @@ local Theme = require(ReplicatedStorage.Config:WaitForChild("Theme"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 local UI = Kit.Colors
 local player = Players.LocalPlayer
-local ring = workspace:WaitForChild("Ring", 60)
-if not ring then return end
+local CollectionService = game:GetService("CollectionService")
+-- Hay varios rings (etiqueta "Ring"); el HUD sigue al ring donde peleas.
+if not workspace:WaitForChild("Ring", 60) then return end
+local ring = workspace.Ring
+local function myRing()
+	for _, candidate in ipairs(CollectionService:GetTagged("Ring")) do
+		if candidate:GetAttribute("Jugador") == player.UserId then return candidate end
+	end
+	return nil
+end
 
----------------------------------------------------------------- campana
-local bell = Instance.new("Sound")
-bell.Name, bell.SoundId, bell.Volume = "Campana", Config.Sounds.Bell, 0.8
-bell.RollOffMinDistance, bell.RollOffMaxDistance = 30, 160
-bell.Parent = ring:WaitForChild("Lona", 10) or ring
-task.spawn(function()
-	pcall(function() ContentProvider:PreloadAsync({ bell }) end)
-	if not bell.IsLoaded then bell.SoundId = Config.Sounds.BellFallback end
-end)
-local lastBell = ring:GetAttribute("Campana")
-ring:GetAttributeChangedSignal("Campana"):Connect(function()
-	local at = ring:GetAttribute("Campana")
-	if at and at ~= lastBell and workspace:GetServerTimeNow() - at < 1 then bell:Play() end
-	lastBell = at
-end)
+---------------------------------------------------------------- campana (una por ring, se oye cerca de él)
+local function setupBell(target)
+	local bell = Instance.new("Sound")
+	bell.Name, bell.SoundId, bell.Volume = "Campana", Config.Sounds.Bell, 0.8
+	bell.RollOffMinDistance, bell.RollOffMaxDistance = 30, 160
+	bell.Parent = target:WaitForChild("Lona", 10) or target
+	task.spawn(function()
+		pcall(function() ContentProvider:PreloadAsync({ bell }) end)
+		if not bell.IsLoaded then bell.SoundId = Config.Sounds.BellFallback end
+	end)
+	local lastBell = target:GetAttribute("Campana")
+	target:GetAttributeChangedSignal("Campana"):Connect(function()
+		local at = target:GetAttribute("Campana")
+		if at and at ~= lastBell and workspace:GetServerTimeNow() - at < 1 then bell:Play() end
+		lastBell = at
+	end)
+end
+for _, target in ipairs(CollectionService:GetTagged("Ring")) do task.spawn(setupBell, target) end
+CollectionService:GetInstanceAddedSignal("Ring"):Connect(setupBell)
 
 ---------------------------------------------------------------- interfaz
 local gui = Instance.new("ScreenGui")
@@ -146,11 +158,13 @@ end
 -- Durante la pelea se esconden (solo en esta pantalla) los letreros grandes y banderines que se ven desde
 -- el ring, para que solo queden el ring, el rival y el HUD. Al terminar vuelven como estaban.
 local SignNames = { LetreroRing = true, ZonaBox = true, ZonaFondo = true, Entrada = true, Descanso = true,
-	Letrero = true, PataLetrero = true, Marcador = true, Estandarte = true }
+	Letrero = true, PataLetrero = true, Marcador = true, Estandarte = true, LuzEstado = true }
 local hiddenParts, hiddenGuis = {}, {}
 local function setSignsHidden(hide)
 	if hide then
-		for _, root in ipairs({ workspace:FindFirstChild("GymFromRepo"), ring }) do
+		local roots = CollectionService:GetTagged("Ring")
+		table.insert(roots, workspace:FindFirstChild("GymFromRepo"))
+		for _, root in ipairs(roots) do
 			for _, item in ipairs(root and root:GetDescendants() or {}) do
 				if item:IsA("BasePart") and SignNames[item.Name] and not hiddenParts[item] then
 					hiddenParts[item] = item.Transparency
@@ -181,6 +195,7 @@ local function fill(meter, value, maximum)
 	Kit.SetBar(meter, (value or 0) / math.max(maximum or 1, 1))
 end
 RunService.RenderStepped:Connect(function()
+	ring = myRing() or ring
 	local state = ring:GetAttribute("Estado")
 	local fighting = ring:GetAttribute("Jugador") == player.UserId and state ~= "Libre"
 	if gui.Enabled ~= fighting then

@@ -10,7 +10,7 @@ return {
 	SpawnOffset = Vector3.new(0, 4, 48),
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
-  Box={MinX=-50,MaxX=50,MinZ=-65,MaxZ=35},
+  Box={MinX=-50,MaxX=50,MinZ=-125,MaxZ=35}, -- incluye la arena del norte (Arena)
   Recepcion={MinX=-50,MaxX=50,MinZ=35,MaxZ=55},
  },
  ZoneOrder={"Box","Recepcion"},
@@ -54,6 +54,12 @@ return {
 		Box = "ZONA DE BOX",
 		Recepcion = "ENTRADA / DESCANSO",
 	},
-	-- Ring de la Fase 4 (espacio reservado y marcado).
-	Ring = { X = -24, Z = -43, Size = 28 },
+	-- Rings (2026-12-08): el 1 en el gimnasio y el 2 y 3 en la arena del norte, cada uno con su pelea.
+	Rings = {
+		{ Name = "Ring", X = -24, Z = -43, Size = 28 },
+		{ Name = "Ring2", X = -24, Z = -95, Size = 28 },
+		{ Name = "Ring3", X = 24, Z = -95, Size = 28 },
+	},
+	-- Arena: sala nueva detrás de la pared del fondo, con gradas; se entra por una puerta en esa pared.
+	Arena = { North = -125, DoorX = 10, DoorWidth = 14, DoorHeight = 11 },
 }

@@ -1,5 +1,7 @@
--- Fase 4: ring y pelea contra NPC.
--- Ring en la zona de box (Config/Gym.lua → Ring): plataforma, lona, cuerdas, 4 esquinas con banquito,
+-- Fase 4: rings y pelea contra NPC. Desde 2026-12-08 hay varios rings (Config/Gym.lua → Rings), cada uno con
+-- su propia pelea, su letrero LIBRE/OCUPADO y su fila: si está ocupado te formas y, al quedar libre, el
+-- primero de la fila tiene el ring apartado unos segundos (Config/Fight.lua → QueueHoldSeconds).
+-- Cada ring (Config/Gym.lua → Rings): plataforma, lona, cuerdas, 4 esquinas con banquito,
 -- escalones y luces. Se sube por la esquina del jugador (sureste) y ahí sale «Pelear contra NPC».
 -- La pelea: 3 rounds (Config/Fight.lua), campana, descanso en las esquinas, KO con conteo o decisión
 -- por daño hecho. El NPC usa el mismo CombatService que el jugador (NpcBrain solo aprieta los botones).
@@ -16,8 +18,7 @@ local Rig = require(ReplicatedStorage.BoxerRig)
 local Brain = require(script.Parent.NpcBrain)
 local Fight = {}
 local combat
-local ring = {} -- piezas y posiciones del ring
-local fight -- pelea en curso (o nil)
+local rings = {} -- un registro por ring: piezas, posiciones, pelea en curso (r.fight) y fila (r.queue)
 
 ---------------------------------------------------------------- construcción del ring
 local function part(parent, name, size, cframe, color, material)
@@ -29,12 +30,12 @@ local function part(parent, name, size, cframe, color, material)
 	return p
 end
 
-function Fight.BuildRing()
-	local old = workspace:FindFirstChild("Ring")
+local function buildRing(info, index)
+	local old = workspace:FindFirstChild(info.Name)
 	if old then old:Destroy() end
 	local model = Instance.new("Model")
-	model.Name = "Ring"
-	local info = Building.Ring
+	model.Name = info.Name
+	local ring = { index = index, queue = {} }
 	local center = Building.Origin + Vector3.new(info.X, 0.5, info.Z) -- 0.5 = encima del piso
 	local half = info.Size / 2 - 3 -- media lona (11)
 	local height = 3 -- altura de la lona sobre el piso
@@ -194,59 +195,105 @@ function Fight.BuildRing()
 	down.Color, down.Shadows = Spots.Color, true
 	down.Parent = overhead
 	-- Letrero.
-	local board = part(model, "LetreroRing", Vector3.new(10, 2.4, 0.4), CFrame.new(center.X, top + 15.5, center.Z + half + 1), palette.Navy)
+	local board = part(model, "LetreroRing", Vector3.new(10, 3.4, 0.4), CFrame.new(center.X, top + 10.5, center.Z + half + 1.5), palette.Navy)
 	board.CanCollide, board.CanQuery = false, false
 	local gui = Instance.new("SurfaceGui")
 	gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
 	gui.Parent = board
 	local label = Instance.new("TextLabel")
-	label.Size, label.BackgroundTransparency, label.Text = UDim2.fromScale(1, 1), 1, "RING · Pelear contra NPC"
+	label.Size, label.Position, label.BackgroundTransparency = UDim2.fromScale(1, 0.62), UDim2.fromScale(0, 0.04), 1
 	label.Font, label.TextScaled, label.TextColor3 = Enum.Font.FredokaOne, true, palette.Gold
+	label.Text = "RING " .. index
 	label.Parent = gui
 	local outline = Instance.new("UIStroke")
 	outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(8, 10, 20), 2, label
+	-- Estado del ring (LIBRE / OCUPADO · fila) en una pastilla de color debajo del nombre.
+	local pill = Instance.new("TextLabel")
+	pill.Name, pill.AnchorPoint, pill.Position = "Estado", Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.64)
+	pill.Size, pill.BorderSizePixel = UDim2.fromScale(0.8, 0.32), 0
+	pill.Font, pill.TextScaled, pill.TextColor3 = Enum.Font.FredokaOne, true, Color3.new(1, 1, 1)
+	pill.Parent = gui
+	local pillCorner = Instance.new("UICorner")
+	pillCorner.CornerRadius, pillCorner.Parent = UDim.new(1, 0), pill
+	-- Foco de color en lo alto del poste de la esquina del jugador: verde libre, rojo ocupado.
+	local lamp = part(model, "LuzEstado", Vector3.new(1.2, 1.2, 1.2), CFrame.new(center.X + half, top + 6, center.Z + half), Color3.fromRGB(80, 220, 120), Enum.Material.Neon)
+	lamp.Shape, lamp.CanCollide, lamp.CanQuery = Enum.PartType.Ball, false, false
+	ring.statusPill, ring.statusLamp = pill, lamp
 	local fighters = Instance.new("Folder")
 	fighters.Name, fighters.Parent = "Peleadores", model
 	ring.model, ring.center, ring.half, ring.top, ring.fighters = model, Vector3.new(center.X, top, center.Z), half, top, fighters
 	model:SetAttribute("Estado", "Libre")
+	model:SetAttribute("EsRing", true)
+	model:SetAttribute("Numero", index)
+	model:SetAttribute("Fila", 0)
+	CollectionService:AddTag(model, "Ring")
 	model.Parent = workspace
-	return model
+	return ring
+end
+
+---------------------------------------------------------------- letrero LIBRE / OCUPADO y fila
+local FreeColor, BusyColor, HeldColor = Color3.fromRGB(70, 200, 110), Color3.fromRGB(225, 70, 70), Color3.fromRGB(240, 170, 40)
+local function updateSign(r)
+	-- Quita de la fila a quien ya se fue o está peleando en otro ring.
+	for i = #r.queue, 1, -1 do
+		local queued = r.queue[i]
+		if queued.Parent ~= Players or queued:GetAttribute("EnPelea") then table.remove(r.queue, i) end
+	end
+	local busy = r.fight ~= nil
+	local held = not busy and r.hold and r.hold.untilTime > os.clock()
+	local text = busy and "OCUPADO" or held and "APARTADO" or "LIBRE"
+	if #r.queue > 0 then text ..= " · FILA " .. #r.queue end
+	r.statusPill.Text = text
+	r.statusPill.BackgroundColor3 = busy and BusyColor or held and HeldColor or FreeColor
+	r.statusLamp.Color = busy and BusyColor or held and HeldColor or FreeColor
+	r.model:SetAttribute("Fila", #r.queue)
+	r.prompt.ActionText = busy and "Formarse en la fila" or "Pelear contra NPC"
+	r.prompt.ObjectText = "Ring " .. r.index
+end
+
+function Fight.BuildRing()
+	for index, info in ipairs(Building.Rings) do
+		rings[index] = buildRing(info, index)
+		updateSign(rings[index])
+	end
+	return rings
 end
 
 ---------------------------------------------------------------- pelea
-local function setState(state, ends)
-	ring.model:SetAttribute("Estado", state)
-	ring.model:SetAttribute("Fin", ends)
+-- Cada pelea vive en su ring: f = r.fight = { ring = r, player, character, npc, brain, round, damage, ... }.
+local function setState(r, state, ends)
+	r.model:SetAttribute("Estado", state)
+	r.model:SetAttribute("Fin", ends)
 end
 
-local function bell()
-	ring.model:SetAttribute("Campana", workspace:GetServerTimeNow())
+local function bell(r)
+	r.model:SetAttribute("Campana", workspace:GetServerTimeNow())
 end
 
-local function walls(on)
-	for _, wall in ipairs(ring.walls) do wall.CanCollide = on end
+local function walls(r, on)
+	for _, wall in ipairs(r.walls) do wall.CanCollide = on end
 end
 
-local function insideRing(position)
-	local offset = position - ring.center
-	return math.abs(offset.X) <= ring.half + 1 and math.abs(offset.Z) <= ring.half + 1 and offset.Y > -2
+local function insideRing(r, position)
+	local offset = position - r.center
+	return math.abs(offset.X) <= r.half + 1 and math.abs(offset.Z) <= r.half + 1 and offset.Y > -2
 end
 
-local function place(character, cframe)
+local function place(r, character, cframe)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root then return end
-	local y = ring.top + 0.2 + humanoid.HipHeight + root.Size.Y / 2
+	local y = r.top + 0.2 + humanoid.HipHeight + root.Size.Y / 2
 	character:PivotTo(CFrame.new(cframe.Position.X, y, cframe.Position.Z) * cframe.Rotation)
 end
 
-local function pause(on)
-	for _, fighter in ipairs({ fight.player, fight.npc }) do
+local function pause(f, on)
+	for _, fighter in ipairs({ f.player, f.npc }) do
 		local character = combat.CharacterOf(fighter)
 		if character then character:SetAttribute("PeleaPausa", on or nil) end
 		if on then combat.Block(fighter, false) end
 	end
-	fight.brain:SetActive(not on)
+	f.brain:SetActive(not on)
 end
 
 -- Daño de un golpe limpio según los stats: más Fuerza del que pega, menos con la Defensa del que recibe.
@@ -260,19 +307,29 @@ local function vida(fighter)
 	return combat.CharacterOf(fighter):GetAttribute("Vida") or 0
 end
 
-local function finish(winner, method)
-	if not fight or fight.over then return end
-	fight.over = true
-	fight.brain:SetActive(false)
-	local player, npc = fight.player, fight.npc
+-- Pelea en la que está este peleador (jugador o NPC), en cualquier ring.
+local function fightOf(fighter)
+	for _, r in ipairs(rings) do
+		local f = r.fight
+		if f and (f.player == fighter or f.npc == fighter) then return f end
+	end
+	return nil
+end
+
+local function finish(f, winner, method)
+	if f.over then return end
+	f.over = true
+	f.brain:SetActive(false)
+	local r = f.ring
+	local player, npc = f.player, f.npc
 	local result = winner == player and "Jugador" or winner == npc and "Rival" or "Empate"
-	local model = ring.model
+	local model = r.model
 	model:SetAttribute("Ganador", result)
 	model:SetAttribute("Metodo", method)
-	model:SetAttribute("DanoJugador", math.floor(fight.damage[player] + 0.5))
-	model:SetAttribute("DanoRival", math.floor(fight.damage[npc] + 0.5))
-	setState("Resultado", workspace:GetServerTimeNow() + Config.ResultSeconds)
-	bell()
+	model:SetAttribute("DanoJugador", math.floor(f.damage[player] + 0.5))
+	model:SetAttribute("DanoRival", math.floor(f.damage[npc] + 0.5))
+	setState(r, "Resultado", workspace:GetServerTimeNow() + Config.ResultSeconds)
+	bell(r)
 	-- Victoria para el tablero (solo cuenta; no cambia la pelea).
 	if winner == player and Fight.OnWin then task.spawn(Fight.OnWin, player) end
 	for _, fighter in ipairs({ player, npc }) do
@@ -284,18 +341,36 @@ local function finish(winner, method)
 	end
 end
 
+-- Al quedar libre, el primero de la fila tiene el ring apartado unos segundos.
+local function callNext(r)
+	updateSign(r)
+	local nextPlayer = r.queue[1]
+	if not nextPlayer then r.hold = nil return end
+	table.remove(r.queue, 1)
+	r.hold = { player = nextPlayer, untilTime = os.clock() + Config.QueueHoldSeconds }
+	ReplicatedStorage.Remotes.TrainingState:FireClient(nextPlayer, "Notice", string.format(Config.Messages.YourTurn, r.index, Config.QueueHoldSeconds))
+	updateSign(r)
+	local hold = r.hold
+	task.delay(Config.QueueHoldSeconds + 0.1, function()
+		if r.hold == hold then
+			r.hold = nil
+			if not r.fight then callNext(r) end
+		end
+	end)
+end
+
 -- Limpia todo: el NPC se va, se abren las paredes y vuelves a tu esquina con la vida llena.
-local function cleanup()
-	local current = fight
-	if not current then return end
-	fight = nil
-	current.brain:Destroy()
-	combat.RemoveFighter(current.npc)
-	current.npc:Destroy()
-	walls(false)
-	local player = current.player
+local function cleanup(f)
+	local r = f.ring
+	if r.fight ~= f then return end
+	r.fight = nil
+	f.brain:Destroy()
+	combat.RemoveFighter(f.npc)
+	f.npc:Destroy()
+	walls(r, false)
+	local player = f.player
 	local character = player.Character
-	if character and character == current.character and character.Parent then
+	if character and character == f.character and character.Parent then
 		for _, name in ipairs({ "CombatMode", "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra" }) do
 			character:SetAttribute(name, nil)
 		end
@@ -303,38 +378,40 @@ local function cleanup()
 		if humanoid then humanoid.Health = humanoid.MaxHealth end
 		if player.Parent == Players then
 			combat.ResetFighter(player)
-			place(character, ring.corners.Jugador)
+			place(r, character, r.corners.Jugador)
 		end
 	end
 	if player.Parent == Players then player:SetAttribute("EnPelea", nil) end
-	ring.model:SetAttribute("Jugador", nil)
-	ring.model:SetAttribute("Rival", nil)
-	setState("Libre", nil)
-	ring.prompt.Enabled = true
+	r.model:SetAttribute("Jugador", nil)
+	r.model:SetAttribute("Rival", nil)
+	setState(r, "Libre", nil)
+	r.prompt.Enabled = true
+	callNext(r)
 end
 
-local function knockout(loser)
-	if fight.ko or fight.over then return end
-	fight.ko = true
-	local winner = loser == fight.player and fight.npc or fight.player
-	pause(true)
+local function knockout(f, loser)
+	if f.ko or f.over then return end
+	f.ko = true
+	local r = f.ring
+	local winner = loser == f.player and f.npc or f.player
+	pause(f, true)
 	local character = combat.CharacterOf(loser)
 	character:SetAttribute("KO", true)
-	setState("KO", nil)
+	setState(r, "KO", nil)
 	task.spawn(function()
 		for count = 1, 10 do
-			if not fight or fight.over then return end
-			ring.model:SetAttribute("Conteo", count)
+			if r.fight ~= f or f.over then return end
+			r.model:SetAttribute("Conteo", count)
 			task.wait(Config.CountSeconds)
 		end
-		if fight and not fight.over then finish(winner, "KO") end
+		if r.fight == f and not f.over then finish(f, winner, "KO") end
 	end)
 end
 
 local function onImpact(attacker, character, punch)
-	if not fight or fight.over or fight.ko then return end
-	local defender = attacker == fight.player and fight.npc or attacker == fight.npc and fight.player
-	if not defender then return end
+	local f = fightOf(attacker)
+	if not f or f.over or f.ko then return end
+	local defender = attacker == f.player and f.npc or f.player
 	local defenderCharacter = combat.CharacterOf(defender)
 	local a = character:FindFirstChild("HumanoidRootPart")
 	local b = defenderCharacter and defenderCharacter:FindFirstChild("HumanoidRootPart")
@@ -342,22 +419,28 @@ local function onImpact(attacker, character, punch)
 	-- ¿Llega el golpe? Distancia y que esté mirando al rival.
 	local offset = (b.Position - a.Position) * Vector3.new(1, 0, 1)
 	local look = a.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if combat.ResolvePerfect(defender,attacker) then return end
- if offset.Magnitude > CombatConfig.Reach + Config.BodyRadius + Config.ReachTolerance then
- combat.Open(attacker,"Golpe fallado",CombatConfig.Readability.MissOpenSeconds); return end
+	if combat.ResolvePerfect(defender, attacker) then return end
+	if offset.Magnitude > CombatConfig.Reach + Config.BodyRadius + Config.ReachTolerance then
+		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
+		return
+	end
 	if offset.Magnitude > 0.1 and look.Magnitude > 0.01 and offset.Unit:Dot(look.Unit) < Config.FacingDot then
- combat.Open(attacker,"Golpe fallado",CombatConfig.Readability.MissOpenSeconds); return end
-	local now = workspace:GetServerTimeNow()
+		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
+		return
+	end
 	local damage = cleanDamage(attacker, defender, punch)
 	-- El contragolpe (esquive a tiempo → golpe más fuerte) lo decide CombatService (Config/Combat → Counter).
 	local result, dealt = combat.ReceiveHit(defender, punch, damage, attacker)
-	if result == "Esquivado" then combat.Open(attacker,"Golpe fallado",CombatConfig.Readability.MissOpenSeconds); return end
- if not result then return end
+	if result == "Esquivado" then
+		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
+		return
+	end
+	if not result then return end
 	if dealt and dealt > 0 then
-		fight.damage[attacker] += dealt
+		f.damage[attacker] += dealt
 		local left = math.max(0, vida(defender) - dealt)
 		defenderCharacter:SetAttribute("Vida", math.floor(left * 10 + 0.5) / 10)
-		if left <= 0 then knockout(defender) end
+		if left <= 0 then knockout(f, defender) end
 	end
 end
 
@@ -377,32 +460,63 @@ local function makeNpc(level)
 	return npc, definition
 end
 
-function Fight.Begin(player)
-	if fight then
-		ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", Config.Messages.Busy)
-		return false
+local function notice(player, text)
+	ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", text)
+end
+
+-- Ring libre para este jugador: libre y sin apartar (o apartado para él).
+local function available(r, player)
+	if r.fight then return false end
+	return not r.hold or r.hold.player == player or r.hold.untilTime <= os.clock()
+end
+
+-- r es el ring donde se pulsó «Pelear»; sin r (pruebas) se usa el primer ring disponible.
+function Fight.Begin(player, r)
+	if not r then
+		for _, candidate in ipairs(rings) do
+			if available(candidate, player) then r = candidate break end
+		end
+		if not r then notice(player, Config.Messages.Busy) return false end
 	end
+	if player:GetAttribute("EnPelea") then return false end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 or not character:GetAttribute("Boxeador") then return false end
 	if player:GetAttribute("EstadoDatos") ~= "Listo" or not player:GetAttribute("AparienciaElegida") then
-		ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", Config.Messages.NotReady)
+		notice(player, Config.Messages.NotReady)
 		return false
 	end
 	if player:GetAttribute("TrainingStation") then
-		ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", Config.Messages.Training)
+		notice(player, Config.Messages.Training)
 		return false
 	end
-	ring.prompt.Enabled = false
+	if not available(r, player) then
+		-- Ocupado o apartado: a la fila de este ring (una sola fila por jugador).
+		for _, other in ipairs(rings) do
+			local at = table.find(other.queue, player)
+			if at and other ~= r then table.remove(other.queue, at) updateSign(other) end
+		end
+		if not table.find(r.queue, player) then table.insert(r.queue, player) end
+		updateSign(r)
+		notice(player, string.format(Config.Messages.Queued, r.index, table.find(r.queue, player)))
+		return false
+	end
+	for _, other in ipairs(rings) do
+		local at = table.find(other.queue, player)
+		if at then table.remove(other.queue, at) updateSign(other) end
+	end
+	r.hold = nil
+	r.prompt.Enabled = false
 	local npc, definition = makeNpc(Config.Level)
-	fight = { player = player, character = character, npc = npc, round = 0, damage = { [player] = 0, [npc] = 0 } }
-	npc.Parent = ring.fighters
+	local f = { ring = r, player = player, character = character, npc = npc, round = 0, damage = { [player] = 0, [npc] = 0 } }
+	r.fight = f
+	npc.Parent = r.fighters
 	npc.HumanoidRootPart:SetNetworkOwner(nil)
-	fight.brain = Brain.new(npc, player, combat, definition.AI, ring)
+	f.brain = Brain.new(npc, player, combat, definition.AI, r)
 	combat.AddFighter(npc)
 	combat.ResetFighter(player)
- combat.SetOpponent(player,npc)
- combat.SetOpponent(npc,player)
+	combat.SetOpponent(player, npc)
+	combat.SetOpponent(npc, player)
 	for _, fighter in ipairs({ player, npc }) do
 		local c = combat.CharacterOf(fighter)
 		c:SetAttribute("CombatMode", "NPC")
@@ -411,71 +525,83 @@ function Fight.Begin(player)
 		c:SetAttribute("VidaMax", Config.MaxHealth)
 	end
 	player:SetAttribute("EnPelea", true)
-	-- Nadie más puede quedarse dentro del ring durante la pelea.
+	-- Nadie más puede quedarse dentro de este ring durante la pelea.
 	for _, other in ipairs(Players:GetPlayers()) do
 		local root = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart")
-		if root and insideRing(root.Position) then other.Character:PivotTo(ring.outside) end
+		if root and insideRing(r, root.Position) then other.Character:PivotTo(r.outside) end
 	end
-	walls(true)
-	ring.model:SetAttribute("Jugador", player.UserId)
-	ring.model:SetAttribute("Rival", definition.Name)
-	ring.model:SetAttribute("Rounds", Config.Rounds)
-	ring.model:SetAttribute("Conteo", nil)
-	ring.model:SetAttribute("Ganador", nil)
-	local current = fight
+	walls(r, true)
+	r.model:SetAttribute("Jugador", player.UserId)
+	r.model:SetAttribute("Rival", definition.Name)
+	r.model:SetAttribute("Rounds", Config.Rounds)
+	r.model:SetAttribute("Conteo", nil)
+	r.model:SetAttribute("Ganador", nil)
+	updateSign(r)
 	task.spawn(function()
 		local function alive()
-			return fight == current and not current.over
+			return r.fight == f and not f.over
 		end
 		-- Espera hasta el fin de la fase (atributo Fin del ring; FinRound en pruebas lo adelanta).
 		local function waitPhase()
-			while alive() and not current.ko and workspace:GetServerTimeNow() < (ring.model:GetAttribute("Fin") or 0) do task.wait(0.1) end
+			while alive() and not f.ko and workspace:GetServerTimeNow() < (r.model:GetAttribute("Fin") or 0) do task.wait(0.1) end
 		end
 		for round = 1, Config.Rounds do
-			if not alive() or current.ko then break end
-			current.round = round
-			ring.model:SetAttribute("Round", round)
+			if not alive() or f.ko then break end
+			f.round = round
+			r.model:SetAttribute("Round", round)
 			-- Cada uno a su esquina; presentación o descanso.
-			pause(true)
-			place(current.character, ring.corners.Jugador)
-			place(npc, ring.corners.Rival)
+			pause(f, true)
+			place(r, f.character, r.corners.Jugador)
+			place(r, npc, r.corners.Rival)
 			local now = workspace:GetServerTimeNow()
 			local waitTime = round == 1 and Config.IntroSeconds or Config.RestSeconds
-			setState(round == 1 and "Presentacion" or "Descanso", now + waitTime)
+			setState(r, round == 1 and "Presentacion" or "Descanso", now + waitTime)
 			waitPhase()
-			if not alive() or current.ko then break end
-			bell()
-			pause(false)
+			if not alive() or f.ko then break end
+			bell(r)
+			pause(f, false)
 			now = workspace:GetServerTimeNow()
-			setState("Round", now + Config.RoundSeconds)
+			setState(r, "Round", now + Config.RoundSeconds)
 			waitPhase()
-			if not alive() or current.ko then break end
-			bell()
+			if not alive() or f.ko then break end
+			bell(r)
 		end
 		-- Decisión: quien hizo más daño.
-		while alive() and current.ko do task.wait(0.1) end -- el conteo de KO termina la pelea
+		while alive() and f.ko do task.wait(0.1) end -- el conteo de KO termina la pelea
 		if alive() then
-			local a, b = current.damage[player], current.damage[npc]
-			finish(a > b and player or b > a and npc or nil, "Decisión")
+			local a, b = f.damage[player], f.damage[npc]
+			finish(f, a > b and player or b > a and npc or nil, "Decisión")
 		end
-		if fight == current then
+		if r.fight == f then
 			task.wait(Config.ResultSeconds)
-			if fight == current then cleanup() end
+			cleanup(f)
 		end
 	end)
 	return true
 end
 
 function Fight.Stop()
-	cleanup()
+	for _, r in ipairs(rings) do
+		if r.fight and r.fight.fake then
+			r.fight = nil
+			updateSign(r)
+		elseif r.fight then
+			cleanup(r.fight)
+		end
+	end
 end
 
--- Solo pruebas (StudioDebug): estado actual y atajos.
+-- Solo pruebas (StudioDebug): estado y atajos sobre la primera pelea en curso.
 function Fight.Debug(action, value)
+	local fight
+	for _, r in ipairs(rings) do
+		if r.fight and not r.fight.fake then fight = r.fight break end
+	end
 	if action == "Estado" then
 		if not fight then return "sin pelea" end
-		return string.format("estado=%s round=%s vidaJ=%.1f vidaR=%.1f danoJ=%.1f danoR=%.1f", tostring(ring.model:GetAttribute("Estado")),
-			tostring(fight.round), vida(fight.player), vida(fight.npc), fight.damage[fight.player], fight.damage[fight.npc])
+		return string.format("ring=%d estado=%s round=%s vidaJ=%.1f vidaR=%.1f danoJ=%.1f danoR=%.1f", fight.ring.index,
+			tostring(fight.ring.model:GetAttribute("Estado")), tostring(fight.round), vida(fight.player), vida(fight.npc),
+			fight.damage[fight.player], fight.damage[fight.npc])
 	elseif action == "VidaRival" and fight then
 		fight.npc:SetAttribute("Vida", value)
 		return true
@@ -483,7 +609,7 @@ function Fight.Debug(action, value)
 		combat.CharacterOf(fight.player):SetAttribute("Vida", value)
 		return true
 	elseif action == "FinRound" and fight then
-		ring.model:SetAttribute("Fin", workspace:GetServerTimeNow())
+		fight.ring.model:SetAttribute("Fin", workspace:GetServerTimeNow())
 		return true
 	elseif action == "IA" and fight then
 		fight.brain.disabled = value == false
@@ -503,6 +629,27 @@ function Fight.Debug(action, value)
 		return combat.Punch(fight.npc)
 	elseif action == "Rival" then
 		return fight and fight.npc
+	elseif action == "Rings" then
+		return rings
+	elseif action == "PelearEn" or action == "OcuparFalso" then
+		-- PelearEn: el primer jugador pulsa «Pelear» en el ring «value». OcuparFalso: marca el ring como
+		-- ocupado sin pelea real (solo para probar la fila con un jugador); con value negativo lo desocupa.
+		if action == "PelearEn" then return Fight.Begin(Players:GetPlayers()[1], rings[value]) end
+		local r = rings[math.abs(value)]
+		if not r then return false end
+		r.fight = value > 0 and { ring = r, fake = true } or nil
+		updateSign(r)
+		return true
+	elseif action == "Cartel" then
+		local list = {}
+		for i, r in ipairs(rings) do
+			table.insert(list, string.format("ring%d %s | %s | %s", i, tostring(r.model:GetAttribute("Estado")), r.statusPill.Text, r.prompt.ActionText))
+		end
+		return table.concat(list, " / ")
+	elseif action == "LiberarFila" then
+		-- Simula que el ring «value» acaba de quedar libre (llama al primero de la fila).
+		local r = rings[value]
+		if r and not r.fight then callNext(r) return true end
 	end
 	return false
 end
@@ -510,19 +657,30 @@ end
 function Fight.Start(combatService)
 	combat = combatService
 	Fight.BuildRing()
-	ring.prompt.Triggered:Connect(function(player) Fight.Begin(player) end)
+	for _, r in ipairs(rings) do
+		r.prompt.Triggered:Connect(function(player) Fight.Begin(player, r) end)
+	end
 	combat.OnImpact(onImpact)
+	Players.PlayerRemoving:Connect(function(player)
+		for _, r in ipairs(rings) do
+			local at = table.find(r.queue, player)
+			if at then table.remove(r.queue, at) updateSign(r) end
+		end
+	end)
 	-- Vigilancia: si el jugador se va, muere o cambia de personaje, la pelea se cancela.
 	RunService.Heartbeat:Connect(function()
-		local current = fight
-		if not current then return end
-		local player = current.player
-		local humanoid = current.character and current.character:FindFirstChildOfClass("Humanoid")
-		if player.Parent ~= Players or player.Character ~= current.character or not humanoid or humanoid.Health <= 0 then
-			cleanup()
-			return
+		for _, r in ipairs(rings) do
+			local f = r.fight
+			if f and not f.fake then
+				local player = f.player
+				local humanoid = f.character and f.character:FindFirstChildOfClass("Humanoid")
+				if player.Parent ~= Players or player.Character ~= f.character or not humanoid or humanoid.Health <= 0 then
+					cleanup(f)
+				else
+					f.brain:Step()
+				end
+			end
 		end
-		current.brain:Step()
 	end)
 end
 

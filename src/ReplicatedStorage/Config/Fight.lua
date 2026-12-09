@@ -64,8 +64,12 @@ return {
 		Bell = "rbxassetid://135309651997361", -- Boxing Bell (Creator Store)
 		BellFallback = "rbxassetid://1093200386",
 	},
+	-- Segundos que el ring queda apartado para el primero de la fila cuando se libera.
+	QueueHoldSeconds = 20,
 	Messages = {
-		Busy = "El ring está ocupado",
+		Busy = "Todos los rings están ocupados",
+		Queued = "Estás en la fila del Ring %d (puesto %d)",
+		YourTurn = "¡Ring %d libre! Es tu turno (%d s)",
 		NotReady = "Espera a que cargue tu progreso",
 		Training = "Bájate del aparato primero",
 	},

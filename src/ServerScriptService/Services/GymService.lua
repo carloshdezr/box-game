@@ -100,7 +100,17 @@ function Gym.Build()
  part(shell,"Piso",Vector3.new(W*2,1,S-N),Vector3.new(0,0,(N+S)/2),palette.Concrete,Enum.Material.Concrete)
  local box=Building.Zones.Box
  part(shell,"PisoBox",Vector3.new(box.MaxX-box.MinX,1,box.MaxZ-box.MinZ),Vector3.new(0,.03,(box.MinZ+box.MaxZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
- part(shell,"ParedFondo",Vector3.new(W*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
+ -- Pared del fondo con la puerta a la arena (Config/Gym.lua → Arena) y las paredes de la arena.
+ local arena=Building.Arena
+ local left,right=arena.DoorX-arena.DoorWidth/2,arena.DoorX+arena.DoorWidth/2
+ part(shell,"ParedFondo",Vector3.new(left+W,H,1),Vector3.new((left-W)/2,H/2,N),palette.Brick,Enum.Material.Brick)
+ part(shell,"ParedFondo",Vector3.new(W-right,H,1),Vector3.new((right+W)/2,H/2,N),palette.Brick,Enum.Material.Brick)
+ part(shell,"DintelArena",Vector3.new(arena.DoorWidth,H-arena.DoorHeight,1),Vector3.new(arena.DoorX,arena.DoorHeight+(H-arena.DoorHeight)/2,N),palette.Brick,Enum.Material.Brick)
+ local AN=arena.North
+ part(shell,"ParedArena",Vector3.new(W*2,H,1),Vector3.new(0,H/2,AN),palette.Brick,Enum.Material.Brick)
+ for _,x in ipairs({-W,W}) do
+  part(shell,"ParedArena",Vector3.new(1,H,N-AN),Vector3.new(x,H/2,(N+AN)/2),palette.Brick,Enum.Material.Brick)
+ end
  for _,x in ipairs({-W,W}) do
   part(shell,"ParedLateral",Vector3.new(1,H,S-N),Vector3.new(x,H/2,(N+S)/2),palette.Brick,Enum.Material.Brick)
  end
