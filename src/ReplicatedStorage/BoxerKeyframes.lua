@@ -89,7 +89,9 @@ local bike = { Root = {0,0,0}, Waist = {-28,0,0}, Neck = {22,0,0}, LeftShoulder 
 local upperBody={Waist=true,Neck=true,LeftShoulder=true,RightShoulder=true,LeftElbow=true,RightElbow=true}
 local guardArms={Waist=guard.Waist,Neck=guard.Neck,LeftShoulder=guard.LeftShoulder,RightShoulder=guard.RightShoulder,
  LeftElbow=guard.LeftElbow,RightElbow=guard.RightElbow}
-local relaxedArms={Waist={0,0,0},Neck={0,0,0},LeftShoulder={2,0,-7},RightShoulder={2,0,7},LeftElbow={14},RightElbow={14}}
+-- Brazos relajados abajo, a los lados, guantes a la altura de la cadera (el rig descansa en pose A:
+-- +z en el hombro izquierdo y -z en el derecho bajan los brazos).
+local relaxedArms={Waist={0,0,0},Neck={0,0,0},LeftShoulder={4,0,30},RightShoulder={4,0,-30},LeftElbow={16},RightElbow={16}}
 -- {normalized time, overrides, vertical root shift, marker, easing}
 local clips={
  Guardia={loop=true,frames={
@@ -224,16 +226,16 @@ local clips={
   LeftKnee={-20},RightKnee={-18},LeftHip={-4,0,-4},RightHip={12,0,4},
  }),frames={{0,{},-0.1},{0.5,{Waist={-14},LeftKnee={-23},RightKnee={-21}},-0.13},{1,{},-0.1}}},
  Correr={loop=true,base={
-  Root={8,0,0},Waist={-5,0,0},Neck={-3,0,0},LeftElbow={75},RightElbow={75},
-  LeftShoulder={-35,0,-5},RightShoulder={40,0,5},
+  Root={4,0,0},Waist={-3,0,0},Neck={-2,0,0},LeftElbow={22},RightElbow={22},
+  LeftShoulder={-26,0,28},RightShoulder={28,0,-28},
   LeftHip={40},RightHip={-35},LeftKnee={-15},RightKnee={-65},LeftAnkle={5},RightAnkle={20},
  },frames={
-  {0,{},0},{0.25,{Root={8,5},Waist={-5,-8},LeftHip={0},RightHip={5},LeftKnee={-65},RightKnee={-20},
-   LeftShoulder={0,0,-5},RightShoulder={0,0,5}},0.1},
-  {0.5,{Root={8,0},LeftHip={-35},RightHip={40},LeftKnee={-65},RightKnee={-15},
-   LeftShoulder={40,0,-5},RightShoulder={-35,0,5},LeftAnkle={20},RightAnkle={5}},0},
-  {0.75,{Root={8,-5},Waist={-5,8},LeftHip={5},RightHip={0},LeftKnee={-20},RightKnee={-65},
-   LeftShoulder={0,0,-5},RightShoulder={0,0,5}},0.1},{1,{},0},
+  {0,{},0},{0.25,{Root={4,4},Waist={-3,-6},LeftHip={0},RightHip={5},LeftKnee={-65},RightKnee={-20},
+   LeftShoulder={0,0,29},RightShoulder={0,0,-29},LeftElbow={18},RightElbow={18}},0.1},
+  {0.5,{Root={4,0},LeftHip={-35},RightHip={40},LeftKnee={-65},RightKnee={-15},
+   LeftShoulder={28,0,28},RightShoulder={-26,0,-28},LeftAnkle={20},RightAnkle={5}},0},
+  {0.75,{Root={4,-4},Waist={-3,6},LeftHip={5},RightHip={0},LeftKnee={-20},RightKnee={-65},
+   LeftShoulder={0,0,29},RightShoulder={0,0,-29},LeftElbow={18},RightElbow={18}},0.1},{1,{},0},
  }},
  -- Subir/bajar los guantes al entrar/salir de la zona de box. Solo torso y brazos: las piernas
  -- siguen caminando o paradas debajo.
@@ -251,9 +253,9 @@ local clips={
  -- Parado (fuera de la zona de box): de pie, relajado, brazos abajo.
  Parado={loop=true,base={
   Root={0,0,0},Waist={0,0,0},Neck={0,0,0},
-  LeftShoulder={2,0,-7},RightShoulder={2,0,7},LeftElbow={14},RightElbow={14},
+  LeftShoulder={4,0,30},RightShoulder={4,0,-30},LeftElbow={16},RightElbow={16},
   LeftHip={0,0,-2},RightHip={0,0,2},LeftKnee={-3},RightKnee={-3},LeftAnkle={2},RightAnkle={2},
- },frames={{0,{},0},{0.5,{Waist={-2},Neck={2},LeftElbow={17},RightElbow={17}},-0.02},{1,{},0}}},
+ },frames={{0,{},0},{0.5,{Waist={-2},Neck={2},LeftShoulder={6,0,28},RightShoulder={6,0,-28},LeftElbow={20},RightElbow={20}},-0.02},{1,{},0}}},
  Cansado={loop=true,base={
   Root={0,0,0},Waist={-32,0,0},Neck={15,0,0},
   LeftShoulder={22,0,-8},RightShoulder={22,0,8},LeftElbow={20},RightElbow={20},
