@@ -144,7 +144,8 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 		elseif action == "LowPoly" then
 			-- Vista previa del personaje low-poly SOLO en Studio: name = true lo activa, false regresa al del juego.
 			-- Rehace al jugador (y el NPC de la siguiente pelea sale igual). No guarda nada.
-			workspace:SetAttribute("PersonajePrueba", name and "Boxeador LowPoly" or nil)
+			-- name puede ser el nombre de otro personaje en prueba (p. ej. "Boxeador A").
+			workspace:SetAttribute("PersonajePrueba", type(name) == "string" and name or (name and "Boxeador LowPoly" or nil))
 			if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
 				player.Character:FindFirstChildOfClass("Humanoid").Health = 0
 			end

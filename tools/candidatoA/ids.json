@@ -1,0 +1,31 @@
+{
+ "Head": 129492923332275,
+ "UpperTorso": 101739608627166,
+ "LowerTorso": 92472916498787,
+ "LeftUpperLeg": 135132918331554,
+ "RightUpperLeg": 125166790464993,
+ "LeftLowerLeg": 75078623356810,
+ "RightLowerLeg": 107228190002240,
+ "LeftFoot": 130579777176455,
+ "RightFoot": 137955467986182,
+ "LeftLowerArm": 75670124098380,
+ "RightLowerArm": 120203906168548,
+ "LeftUpperArm": 98647369330151,
+ "RightUpperArm": 117546595758565,
+ "LeftHand": 77170279118345,
+ "RightHand": 87391662879335,
+ "BandaModelo": 138407400501505,
+ "BandaPieza": {
+  "Mesh": 104184162750369,
+  "Size": [
+   1.335,
+   0.215,
+   1.4786
+  ],
+  "Offset": [
+   0.0014,
+   0.1075,
+   0.0442
+  ]
+ }
+}

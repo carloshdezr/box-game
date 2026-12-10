@@ -1,94 +1,85 @@
--- Personaje del juego: «Boxeador Anime C», generado con la herramienta de avatar de Studio
--- (2026-12-10, elegido por Carlos; reemplaza al B). Sus recursos están en docs/AVATARES_SUBIDOS.md.
--- El servidor arma una plantilla con estas piezas al arrancar (AssetService), así no depende de que
--- el lugar esté guardado. Todos llevan la misma ropa; el color de cada jugador va en guantes y cinturón.
--- Size/Position/Attachments son las medidas originales de la malla (escala 1); BoxerRig las multiplica por
--- BaseScale, por el físico y por PartScale.
+-- Personaje del juego: «Boxeador A», el primer candidato generado con la herramienta de avatar de Studio
+-- (2026-11-30), elegido por Carlos el 2026-12-10 como cuerpo base, con texturas repintadas (ropa estilo del
+-- candidato D, cara de la referencia, sombreado de dos tonos) y banda roja aparte. ARCHIVO GENERADO por
+-- tools/candidatoA/generar_config.py. Recursos en docs/AVATARES_SUBIDOS.md.
 return {
-	Name = "Boxeador C",
-	-- Tamaño general: con el físico «Marcado» (alto 0.87) mide ~5 studs, como el personaje anterior.
-	BaseScale = 0.96,
-	-- Escala de los guantes respecto al tamaño de la mano.
-	GloveScale = 0.88,
-	-- Cinturón del color del jugador, sobre la cintura blanca de los shorts (medidas a escala 1).
-	-- Height = grosor, Y = altura sobre el centro de la cadera, Width/Depth = cuánto sobresale de la cintura.
-	Belt = { Height = 0.2, Y = 0.42, Width = 1.06, Depth = 1.1 },
+	Name = "Boxeador A",
+	Looks = "AparienciaBoxeadorA",
+	BaseScale = 0.9591,
+	GloveScale = 0.8,
+	Belt = { Height = 0.18, Y = 0.3, Width = 1.04, Depth = 1.08 },
 	RootSize = {2,2,1},
-	RootAttachment = {-0.0045,-0.7773,0.0177},
-	-- Altura de cadera de la malla original; BoxerRig la recalcula con la cadena de la pierna ya escalada.
-	HipHeight = 2.5311,
-	-- La cabeza no crece con el físico: solo con BaseScale y HeadScale.
+	RootAttachment = {0.0035,-0.7488,-0.1034},
+	HipHeight = 2.1828,
 	FixedScale = { Head = true },
-	-- Tamaño de la cabeza respecto a la malla original. Solo visual.
-	HeadScale = 0.85,
-	-- Proporciones (2026-12-10, variante V3 elegida entre 4 comparadas): multiplicador {ancho, alto, profundidad}
-	-- por pieza, sobre tamaño y puntos de unión. Piernas +12 %, cadera 88 %, hombros 110 %, antebrazos y tobillos
-	-- más delgados. Capturas en docs/referencias/personaje-c/.
+	HeadScale = 0.8,
 	PartScale = {
-		UpperTorso = {1.1, 1, 1},
-		LowerTorso = {0.88, 1, 0.94},
-		LeftLowerArm = {0.84, 1, 0.84}, RightLowerArm = {0.84, 1, 0.84},
-		LeftUpperLeg = {0.94, 1.12, 0.94}, RightUpperLeg = {0.94, 1.12, 0.94},
-		LeftLowerLeg = {0.85, 1.12, 0.88}, RightLowerLeg = {0.85, 1.12, 0.88},
+		UpperTorso = {1.06,1,1},
+		LowerTorso = {0.92,1,0.96},
+		LeftLowerArm = {0.88,1,0.88},
+		RightLowerArm = {0.88,1,0.88},
+		LeftUpperLeg = {0.94,1.14,0.94},
+		RightUpperLeg = {0.94,1.14,0.94},
+		LeftLowerLeg = {1,1.1,1},
+		RightLowerLeg = {1,1.1,1},
 	},
-	-- Cuánto del ancho y la profundidad del físico (Flaco → Bestia) recibe cada pieza (1 = todo; la altura
-	-- la reciben todas menos la cabeza). Así el físico crece en hombros y brazos, no en cadera ni pies.
 	PhysiqueWeight = {
 		UpperTorso = 1, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.9, RightLowerArm = 0.9,
 		LeftHand = 0.6, RightHand = 0.6, LowerTorso = 0.45,
 		LeftUpperLeg = 0.6, RightUpperLeg = 0.6, LeftLowerLeg = 0.5, RightLowerLeg = 0.5, LeftFoot = 0.25, RightFoot = 0.25,
 	},
-	-- Tinte por pieza para que la piel de la cara coincida con la del cuerpo. Con C la cara salía apenas
-	-- más amarilla (razón verde/rojo 0.61 contra 0.57 del cuerpo).
-	SkinMatch = { Head = Color3.new(1, 0.95, 0.95) },
 	Parts = {
-		LowerTorso = { Mesh = 128797135025571, Color = 128655033279936, Roughness = 88949365654475, Metalness = 101866623060725,
-			Size = {1.373,0.7322,0.9532}, Position = {-0.0052,-0.8681,0.0095},
-			Attachments = { LeftHipRigAttachment={-0.3585,-0.1318,0.0175}, RightHipRigAttachment={0.3606,-0.1319,0.0153}, RootRigAttachment={0.0007,0.0908,0.0083}, WaistBackAttachment={0.0036,-0.0333,0.4239}, WaistCenterAttachment={-0.0028,0.1902,-0.009}, WaistFrontAttachment={-0.0092,0.1559,-0.442}, WaistRigAttachment={0.0087,0.5716,-0.0322} } },
-		UpperTorso = { Mesh = 135179712721369, Color = 82465074801859, Roughness = 115169669430757, Metalness = 136630728640781,
-			Size = {1.7021,2.7761,1.0836}, Position = {-0.0224,0.8326,0.0536},
-			Attachments = { BodyBackAttachment={-0.0058,-0.3603,0.4907}, BodyFrontAttachment={0.0285,0.1263,-0.5274}, LeftCollarAttachment={-0.5679,0.1791,0.0499}, LeftShoulderRigAttachment={-0.7209,-0.193,0.0589}, NeckAttachment={0.0159,0.3236,-0.0493}, NeckRigAttachment={0.0162,0.2357,0.0347}, RightCollarAttachment={0.5994,0.1796,0.0538}, RightShoulderRigAttachment={0.769,-0.1974,0.0563}, WaistRigAttachment={0.0259,-1.1291,-0.0763} } },
-		Head = { Mesh = 99195156213122, Color = 74623955216807, Roughness = 120589878422649, Metalness = 86342215884222,
-			Size = {1.0311,1.4576,1.2196}, Position = {-0.0053,1.7405,0.01},
-			Attachments = { FaceCenterAttachment={-0.0476,0.0686,0.0256}, FaceFrontAttachment={-0.1107,0.0663,-0.5816}, HairAttachment={0.0116,0.5539,-0.0555}, HatAttachment={0.0116,0.5539,-0.0555}, NeckRigAttachment={-0.0009,-0.6722,0.0782} } },
-		LeftUpperArm = { Mesh = 133508812450173, Color = 139786185571117, Roughness = 135766677258977, Metalness = 86959344821418,
-			Size = {0.726,1.1218,0.7435}, Position = {-1.0529,0.398,0.094},
-			Attachments = { LeftElbowRigAttachment={-0.1832,-0.4084,0.041}, LeftShoulderAttachment={0.0345,0.4635,-0.0338}, LeftShoulderRigAttachment={0.3096,0.2416,0.0184} } },
-		LeftLowerArm = { Mesh = 131532946994284, Color = 115579663643446, Roughness = 124618822640189, Metalness = 86959344821418,
-			Size = {0.7165,0.7982,0.5231}, Position = {-1.4249,-0.256,0.0826},
-			Attachments = { LeftElbowRigAttachment={0.1888,0.2456,0.0524}, LeftWristRigAttachment={-0.2222,-0.2762,-0.0483} } },
-		LeftHand = { Mesh = 124708572880186, Color = 95921976009301, Roughness = 132537562090399, Metalness = 120332059495500,
-			Size = {0.4993,0.7806,0.7812}, Position = {-1.7892,-0.8362,-0.0927},
-			Attachments = { LeftGripAttachment={0.0012,-0.0806,0.0072,0.7856,0,0.6188,-0.6188,0,0.7856,0,-1,0}, LeftWristRigAttachment={0.1421,0.304,0.127} } },
-		RightUpperArm = { Mesh = 77107775218918, Color = 93124300162395, Roughness = 132952249016339, Metalness = 91535912968973,
-			Size = {0.7327,1.1171,0.7484}, Position = {1.0566,0.41,0.0962},
-			Attachments = { RightElbowRigAttachment={0.176,-0.4158,0.0381}, RightShoulderAttachment={-0.0594,0.4702,-0.0341}, RightShoulderRigAttachment={-0.3099,0.2253,0.0137} } },
-		RightLowerArm = { Mesh = 80051767005758, Color = 101770464871045, Roughness = 131657536071122, Metalness = 86959344821418,
-			Size = {0.7365,0.7822,0.5189}, Position = {1.4159,-0.2505,0.0842},
-			Attachments = { RightElbowRigAttachment={-0.1834,0.2447,0.0501}, RightWristRigAttachment={0.2276,-0.2765,-0.0469} } },
-		RightHand = { Mesh = 105945306568829, Color = 71369555896245, Roughness = 71982151218517, Metalness = 134996285642986,
-			Size = {0.5015,0.7685,0.7804}, Position = {1.7881,-0.8427,-0.0949},
-			Attachments = { RightGripAttachment={-0.011,-0.062,0.0065,0.7853,0,-0.6191,0.6191,0,0.7853,0,-1,0}, RightWristRigAttachment={-0.1446,0.3156,0.1322} } },
-		LeftUpperLeg = { Mesh = 98631620855807, Color = 120351503528083, Roughness = 108371601290236, Metalness = 86342215884222,
-			Size = {0.7395,1.1365,0.7954}, Position = {-0.3805,-1.4841,0.0291},
-			Attachments = { LeftHipRigAttachment={0.0168,0.4842,-0.0021}, LeftKneeRigAttachment={0.0168,-0.522,0.0439} } },
-		LeftLowerLeg = { Mesh = 120608588404758, Color = 117826535808287, Roughness = 82424495957516, Metalness = 86959344821418,
-			Size = {0.5019,1.169,0.6123}, Position = {-0.391,-2.5555,0.1234},
-			Attachments = { LeftAnkleRigAttachment={0.0272,-0.5449,0.0361}, LeftKneeRigAttachment={0.0272,0.5495,-0.0504} } },
-		LeftFoot = { Mesh = 80559411948335, Color = 128763358134213, Roughness = 133800204979218, Metalness = 86959344821418,
-			Size = {0.4955,0.4731,1.1084}, Position = {-0.3879,-3.2945,-0.0653},
-			Attachments = { LeftAnkleRigAttachment={0.0242,0.1941,0.2248}, LeftFootAttachment={0.0203,-0.2188,0.0818,0.9984,0,0.0571,0,1,0,-0.0571,0,0.9984} } },
-		RightUpperLeg = { Mesh = 85975098702831, Color = 104607288815593, Roughness = 80884432201347, Metalness = 86342215884222,
-			Size = {1.3928,2.3943,0.7892}, Position = {0.0407,-2.0979,0.026},
-			Attachments = { RightHipRigAttachment={0.3147,1.0979,-0.0012}, RightKneeRigAttachment={0.3147,0.0985,0.0504} } },
-		RightLowerLeg = { Mesh = 120930708673730, Color = 104691019740362, Roughness = 130796844132220, Metalness = 86959344821418,
-			Size = {0.497,1.1736,0.6105}, Position = {0.3765,-2.545,0.1238},
-			Attachments = { RightAnkleRigAttachment={-0.0211,-0.548,0.0363}, RightKneeRigAttachment={-0.0211,0.5456,-0.0474} } },
-		RightFoot = { Mesh = 106999444119818, Color = 72829029266823, Roughness = 93865201118202, Metalness = 86959344821418,
-			Size = {0.4944,0.4621,1.1106}, Position = {0.3695,-3.3002,-0.0644},
-			Attachments = { RightAnkleRigAttachment={-0.0141,0.2072,0.2244}, RightFootAttachment={-0.0172,-0.2121,0.0982,0.9993,0,-0.0365,0,1,0,0.0365,0,0.9993} } },
+		LowerTorso = { Mesh = 137466098583873, Color = 92472916498787, Roughness = 107220861233765, Metalness = 71683780887761,
+			Size = {1.3437,0.7391,0.9783}, Position = {0.0051,-0.8366,-0.1544},
+			Attachments = { LeftHipRigAttachment={-0.3587,-0.1586,0.0425}, RightHipRigAttachment={0.3506,-0.1634,0.0452}, RootRigAttachment={-0.0016,0.0878,0.051}, WaistBackAttachment={0.0003,0.1789,0.4489}, WaistCenterAttachment={-0.0034,0.2039,-0.0088}, WaistFrontAttachment={-0.007,0.2289,-0.4666}, WaistRigAttachment={-0.0009,0.5182,0.0318} } },
+		UpperTorso = { Mesh = 108123138543268, Color = 101739608627166, Roughness = 85318081735870, Metalness = 120845048905207,
+			Size = {1.4869,3.0322,1.3149}, Position = {-0.0069,0.9521,0.0123},
+			Attachments = { BodyBackAttachment={0.0085,-0.6013,0.4749}, BodyFrontAttachment={0.0147,-0.6217,-0.564}, LeftCollarAttachment={-0.5143,-0.0449,0.0322}, LeftShoulderRigAttachment={-0.6309,-0.4102,0.0598}, NeckAttachment={0.0031,0.0771,-0.0068}, NeckRigAttachment={0.0063,-0.0405,-0.0112}, RightCollarAttachment={0.5315,-0.0448,0.0277}, RightShoulderRigAttachment={0.646,-0.3985,0.058}, WaistRigAttachment={0.0111,-1.2705,-0.1349} } },
+		Head = { Mesh = 89355868547648, Color = 129492923332275, Roughness = 85141579322280, Metalness = 100591964077555,
+			Size = {1.4037,1.9246,1.5626}, Position = {-0.0017,1.8562,0.0027},
+			Attachments = { FaceCenterAttachment={0.0545,-0.1095,-0.0754}, FaceFrontAttachment={0.0846,-0.1421,-0.7277}, HairAttachment={0.0278,0.7777,-0.0754}, HatAttachment={0.0278,0.7777,-0.0754}, NeckRigAttachment={0.0011,-0.9446,-0.0017} } },
+		LeftUpperArm = { Mesh = 105406706900926, Color = 98647369330151, Roughness = 100985066146681, Metalness = 120875943031655,
+			Size = {0.5745,1.0446,0.6135}, Position = {-0.8758,0.3163,0.0646},
+			Attachments = { LeftElbowRigAttachment={-0.1455,-0.3989,-0.0021}, LeftShoulderAttachment={0.0067,0.4247,0.0338}, LeftShoulderRigAttachment={0.2379,0.2255,0.0075} } },
+		LeftLowerArm = { Mesh = 137290325731289, Color = 75670124098380, Roughness = 85965016417929, Metalness = 75771546647212,
+			Size = {0.6673,0.7893,0.5695}, Position = {-1.1709,-0.309,0.0253},
+			Attachments = { LeftElbowRigAttachment={0.1496,0.2264,0.0373}, LeftWristRigAttachment={-0.1945,-0.2978,-0.0954} } },
+		LeftHand = { Mesh = 88775166188180, Color = 77170279118345, Roughness = 71322569472608, Metalness = 92484388119251,
+			Size = {0.4688,0.7393,0.58}, Position = {-1.4552,-0.9405,-0.119},
+			Attachments = { LeftGripAttachment={0.0034,-0.0179,-0.0588,0.836,0,0.5487,-0.5487,0,0.836,0,-1,0}, LeftWristRigAttachment={0.0898,0.3337,0.0488} } },
+		RightUpperArm = { Mesh = 89139583646015, Color = 117546595758565, Roughness = 77142690807013, Metalness = 118111669286104,
+			Size = {0.5823,1.0363,0.6142}, Position = {0.9046,0.3314,0.0647},
+			Attachments = { RightElbowRigAttachment={0.1224,-0.4136,-0.0056}, RightShoulderAttachment={-0.0425,0.4197,0.037}, RightShoulderRigAttachment={-0.2655,0.2222,0.0056} } },
+		RightLowerArm = { Mesh = 124414137682357, Color = 120203906168548, Roughness = 79168701785755, Metalness = 139711950612914,
+			Size = {0.6773,0.789,0.57}, Position = {1.1661,-0.3027,0.0252},
+			Attachments = { RightElbowRigAttachment={-0.1392,0.2205,0.0339}, RightWristRigAttachment={0.2126,-0.3036,-0.0977} } },
+		RightHand = { Mesh = 84044582237141, Color = 87391662879335, Roughness = 79915365115921, Metalness = 103169394978288,
+			Size = {0.4676,0.7515,0.5792}, Position = {1.4558,-0.9356,-0.1187},
+			Attachments = { RightGripAttachment={-0.0167,-0.0118,-0.0638,0.8303,0,-0.5573,0.5573,0,0.8303,0,-1,0}, RightWristRigAttachment={-0.0771,0.3293,0.0462} } },
+		LeftUpperLeg = { Mesh = 89786284819412, Color = 135132918331554, Roughness = 77244102297946, Metalness = 118739456332315,
+			Size = {0.754,0.9735,0.8345}, Position = {-0.3762,-1.3561,-0.0864},
+			Attachments = { LeftHipRigAttachment={0.0226,0.3609,-0.0255}, LeftKneeRigAttachment={0.0226,-0.4765,0.0316} } },
+		LeftLowerLeg = { Mesh = 129041042512879, Color = 75078623356810, Roughness = 83387966228129, Metalness = 118905726083399,
+			Size = {0.5807,1.0289,0.7347}, Position = {-0.348,-2.2839,-0.0545},
+			Attachments = { LeftAnkleRigAttachment={-0.0056,-0.4386,0.0578}, LeftKneeRigAttachment={-0.0056,0.4513,-0.0004} } },
+		LeftFoot = { Mesh = 135779206130916, Color = 130579777176455, Roughness = 133814392298188, Metalness = 120559210525588,
+			Size = {0.5802,0.5007,1.1353}, Position = {-0.4088,-2.9324,-0.2163},
+			Attachments = { LeftAnkleRigAttachment={0.0552,0.2099,0.2197}, LeftFootAttachment={0.0368,-0.2275,0.0588} } },
+		RightUpperLeg = { Mesh = 126662987127165, Color = 125166790464993, Roughness = 124196437809309, Metalness = 137596214901774,
+			Size = {1.2194,1.9274,0.8297}, Position = {0.14,-1.864,-0.0842},
+			Attachments = { RightHipRigAttachment={0.2157,0.864,-0.0251}, RightKneeRigAttachment={0.2157,0.0477,0.0273} } },
+		RightLowerLeg = { Mesh = 93471086735405, Color = 107228190002240, Roughness = 110648391795869, Metalness = 101703525704018,
+			Size = {0.58,1.0436,0.7294}, Position = {0.3436,-2.2846,-0.057},
+			Attachments = { RightAnkleRigAttachment={0.012,-0.446,0.0623}, RightKneeRigAttachment={0.012,0.4684,0.0001} } },
+		RightFoot = { Mesh = 111815973447982, Color = 137955467986182, Roughness = 74891652699666, Metalness = 137385138798348,
+			Size = {0.5822,0.5051,1.1333}, Position = {0.4056,-2.935,-0.2159},
+			Attachments = { RightAnkleRigAttachment={-0.05,0.2044,0.2213}, RightFootAttachment={-0.0383,-0.228,0.0526} } },
 	},
-	-- Articulación = { pieza padre, pieza hija, attachment (mismo nombre en las dos) }.
+	-- Banda roja de la frente: pieza aparte soldada a la cabeza (crece con ella).
+	Pieces = {
+		{ Part = "Head", Name = "Banda", Mesh = 104184162750369, Role = "Banda", Size = {1.335,0.215,1.4786}, Offset = {0.0014,0.1075,0.0442},
+			Color = {214,30,40}, Material = "SmoothPlastic" },
+	},
 	Joints = {
 		Root = { "HumanoidRootPart", "LowerTorso", "RootRigAttachment" },
 		Waist = { "LowerTorso", "UpperTorso", "WaistRigAttachment" },

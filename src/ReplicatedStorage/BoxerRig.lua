@@ -20,10 +20,13 @@ local function specFor(model)
 end
 -- Personaje low-poly (Config/CharacterLowPoly.lua): en revisión. Solo se usa en Studio si workspace tiene el
 -- atributo PersonajePrueba con su nombre (StudioDebug «LowPoly»); el juego publicado sigue con Config/Character.
-local lowPolyModule=Config:FindFirstChild("CharacterLowPoly")
-if lowPolyModule then
- local ok,spec=pcall(require,lowPolyModule)
- if ok then Rig.Specs[spec.Name]=spec else warn("BoxerRig: CharacterLowPoly",spec) end
+-- Igual con otros personajes en prueba que se agreguen a esta lista.
+for _,moduleName in ipairs({"CharacterLowPoly"}) do
+ local module=Config:FindFirstChild(moduleName)
+ if module then
+  local ok,spec=pcall(require,module)
+  if ok then Rig.Specs[spec.Name]=spec else warn("BoxerRig: "..moduleName,spec) end
+ end
 end
 local function activeSpec()
  local name=RunService:IsStudio() and workspace:GetAttribute("PersonajePrueba")
@@ -65,8 +68,10 @@ local function build(Character)
  movementAttachment.Name,movementAttachment.Parent="RootAttachment",root
  root.Parent=model
  model.PrimaryPart=root
- local looks=ReplicatedStorage:FindFirstChild("AparienciaBoxeador")
- if not looks then warn("BoxerRig: falta ReplicatedStorage.AparienciaBoxeador; se usa la textura simple") end
+ -- Carpeta con una SurfaceAppearance por pieza (cada personaje puede traer la suya: Character.Looks).
+ local looksName=Character.Looks or "AparienciaBoxeador"
+ local looks=ReplicatedStorage:FindFirstChild(looksName)
+ if not looks and not Character.Flat then warn("BoxerRig: falta ReplicatedStorage."..looksName.."; se usa la textura simple") end
  for name,spec in pairs(Character.Parts) do
   local part=AssetService:CreateMeshPartAsync(asset(spec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
   part.Name,part.Size=name,vec(spec.Size)
@@ -109,6 +114,9 @@ local function build(Character)
    local parent=model[info.Part]
    local piece=flatPart(info.Mesh,vec(info.Size),info.Role)
    piece.Name=info.Name
+   -- Color fijo (personajes con textura: p. ej. la banda de la frente); en el low-poly lo pone Rig.Paint.
+   if info.Color then piece.Color=rgb(info.Color) end
+   if info.Material then piece.Material=Enum.Material[info.Material] end
    piece:SetAttribute("BaseSize",vec(info.Size))
    piece:SetAttribute("BaseOffset",vec(info.Offset))
    if info.Group then piece:SetAttribute("Grupo",info.Group) piece:SetAttribute("Indice",info.Index) end

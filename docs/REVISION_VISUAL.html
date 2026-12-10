@@ -12,8 +12,42 @@ section{margin:28px 0} h2{color:#ffc23c;border-bottom:2px solid #2c3a6e;padding-
 figure{margin:0;background:#1b2547;border-radius:10px;overflow:hidden;border:1px solid #2c3a6e}
 img{width:100%;display:block} figcaption{padding:8px 12px;font-size:14px;color:#b0bad6}
 </style></head><body>
-<header><h1>🥊 Revisión visual autónoma · Club de Boxeo</h1><div>2026-12-09 · [claude] · lugar de pruebas 111090309292395</div></header>
+<header><h1>🥊 Revisión visual autónoma · Club de Boxeo</h1><div>2026-12-10 · [claude] · lugar de pruebas 111090309292395</div></header>
 <main>
+<div class="resumen">
+<h2 style="border:0;margin:4px 0">Décima vuelta: el candidato A es el personaje del juego (2026-12-10)</h2>
+<ul>
+<li><b>Cuerpo:</b> el del candidato A, sin cambiar sus mallas. Solo se ajustaron proporciones: cabeza 80 %, muslos +14 %, botas +10 %, antebrazos más delgados y guantes 0.80.</li>
+<li><b>Cara y pelo:</b> cara de la referencia repintada en su textura (cejas marcadas, ojos simples, boca recta). Su pelo en picos pasó a negro, sin el mechón azul. La banda roja es una pieza aparte, ajustada a su frente.</li>
+<li><b>Ropa estilo D:</b> camiseta sin mangas blanca con ribete rojo, short rojo con cintura blanca y franja lateral, vendas blancas, botas rojas con cuello, agujetas y suela blancos.</li>
+<li><b>Filtro anime:</b> sombreado de dos tonos horneado en la textura, colores limpios y contorno del juego. Los guantes y el cinturón conservan el color del creador porque son piezas aparte.</li>
+<li><b>En el juego:</b> lo usan el jugador y el NPC. Probado en pelea con guardia, golpes, esquive y KO, en Flaco y en Bestia, y en celular (iPhone 17 Pro, 60 fps). Los datos guardados no cambiaron.</li>
+</ul>
+<h3>Lista de revisión (lo que se revisó y lo que se corrigió)</h3>
+<ul>
+<li><b>Cara:</b> se quitaron los restos de los ojos y la sonrisa del A. Ojos, cejas y boca nuevos, dibujados solo en la parte de enfrente; el mechón del frente queda sobre la banda. Probado a 1024 px (Roblox baja las imágenes a 1024): se ve igual.</li>
+<li><b>Pelo:</b> borde limpio con filtro 3D; antes tenía escalones y rayas de piel. Nuca con puntas chicas (antes quedaba calva atrás) y patilla natural. No flota ni se mete en la cabeza porque es la malla original.</li>
+<li><b>Banda:</b> primera versión despegada de la frente por las puntas del pelo. Ahora se mide desde dentro del cráneo y queda pegada. Se ve completa alrededor de la cabeza, como en la referencia.</li>
+<li><b>Cuello y hombros:</b> ribete rojo continuo en cuello y sisas.</li>
+<li><b>Cintura:</b> cintura blanca del short bajo el cinturón del color del creador.</li>
+<li><b>Short:</b> se quitaron las manchas blancas sueltas, que eran píxeles claros del A. Franja lateral calculada por geometría.</li>
+<li><b>Rodillas:</b> manchas blancas y rojas sueltas porque se confundía la piel clara con tela. Ahora el borde del short y el de la bota se calculan por altura alrededor de la pierna, con límite para sectores raros.</li>
+<li><b>Botas:</b> parche de piel en la bota del lado interno (corregido). Escalón entre la caña y el pie al adelgazar la pierna: la caña se dejó del ancho original. Cuello, agujetas y suela blancos.</li>
+<li><b>Pierna derecha:</b> no hay hueco entre el short y la bota. La bota alta y el muslo más largo cubren la rodilla en reposo, guardia, golpe y esquive.</li>
+<li><b>Manos:</b> vendas blancas; en pelea las tapan los guantes.</li>
+<li><b>Flaco a Bestia:</b> crecen hombros, brazos y torso; la cabeza y la banda no cambian.</li>
+<li><b>Contorno:</b> se ve en todo el cuerpo, en el NPC también.</li>
+</ul>
+<h3>Lo que queda (honesto)</h3>
+<ul>
+<li>En el short, donde el muslo se mete en la cadera, el contorno anime dibuja una línea negra quebrada. Se nota más en Bestia y al agacharse. La causa es el Highlight de Roblox con piezas que se cruzan; se arreglaría rehaciendo esa malla.</li>
+<li>El borde de arriba de la bota sigue la orilla de la malla del A, que es un poco irregular.</li>
+<li>El KO se probó poniendo el atributo KO al NPC. En la prueba el NPC esquivaba casi todos los golpes y no se llegó al KO por golpes.</li>
+</ul>
+</div>
+<section><h2>0 · Referencia, original y resultado</h2><div class="grid"><figure><a href="referencias/personaje-objetivo.png"><img src="referencias/personaje-objetivo.png" loading="lazy" alt="Referencia low-poly: cara, pelo y banda"></a><figcaption>Referencia low-poly: cara, pelo y banda</figcaption></figure><figure><a href="referencias/candidatos-anime/candidato_D.jpg"><img src="referencias/candidatos-anime/candidato_D.jpg" loading="lazy" alt="Candidato D: estilo de ropa"></a><figcaption>Candidato D: estilo de ropa</figcaption></figure><figure><a href="referencias/personaje-a/antes_despues.jpg"><img src="referencias/personaje-a/antes_despues.jpg" loading="lazy" alt="Candidato A original contra repintado (frente y tres cuartos; la banda se agregó después)"></a><figcaption>Candidato A original contra repintado (frente y tres cuartos; la banda se agregó después)</figcaption></figure><figure><a href="referencias/personaje-a/render_frente_lado_espalda.jpg"><img src="referencias/personaje-a/render_frente_lado_espalda.jpg" loading="lazy" alt="Frente, tres cuartos, lado y espalda"></a><figcaption>Frente, tres cuartos, lado y espalda</figcaption></figure><figure><a href="referencias/personaje-a/render_cabeza_banda.jpg"><img src="referencias/personaje-a/render_cabeza_banda.jpg" loading="lazy" alt="Cabeza de cerca: cara, banda y nuca"></a><figcaption>Cabeza de cerca: cara, banda y nuca</figcaption></figure><figure><a href="referencias/personaje-a/render_piernas_antes_despues.jpg"><img src="referencias/personaje-a/render_piernas_antes_despues.jpg" loading="lazy" alt="Rodillas y botas: antes y después del arreglo"></a><figcaption>Rodillas y botas: antes y después del arreglo</figcaption></figure></div></section>
+<section><h2>1 · En Studio: reposo, guardia, golpe, esquive y KO</h2><div class="grid"><figure><a href="referencias/personaje-a/studio_cara.jpg"><img src="referencias/personaje-a/studio_cara.jpg" loading="lazy" alt="Cara de cerca en el juego"></a><figcaption>Cara de cerca en el juego</figcaption></figure><figure><a href="referencias/personaje-a/studio_frente.jpg"><img src="referencias/personaje-a/studio_frente.jpg" loading="lazy" alt="Frente, con las proporciones finales"></a><figcaption>Frente, con las proporciones finales</figcaption></figure><figure><a href="referencias/personaje-a/studio_guardia.jpg"><img src="referencias/personaje-a/studio_guardia.jpg" loading="lazy" alt="Guardia contra el NPC (los dos son el A)"></a><figcaption>Guardia contra el NPC (los dos son el A)</figcaption></figure><figure><a href="referencias/personaje-a/studio_golpe.jpg"><img src="referencias/personaje-a/studio_golpe.jpg" loading="lazy" alt="Golpe"></a><figcaption>Golpe</figcaption></figure><figure><a href="referencias/personaje-a/studio_esquive.jpg"><img src="referencias/personaje-a/studio_esquive.jpg" loading="lazy" alt="Esquive agachado"></a><figcaption>Esquive agachado</figcaption></figure><figure><a href="referencias/personaje-a/studio_ko.jpg"><img src="referencias/personaje-a/studio_ko.jpg" loading="lazy" alt="KO del NPC"></a><figcaption>KO del NPC</figcaption></figure><figure><a href="referencias/personaje-a/studio_piernas_antes.jpg"><img src="referencias/personaje-a/studio_piernas_antes.jpg" loading="lazy" alt="Antes: manchas en rodillas y bota sin corregir"></a><figcaption>Antes: manchas en rodillas y bota sin corregir</figcaption></figure></div></section>
+<section><h2>2 · Flaco, Bestia y celular</h2><div class="grid"><figure><a href="referencias/personaje-a/studio_flaco.jpg"><img src="referencias/personaje-a/studio_flaco.jpg" loading="lazy" alt="Flaco"></a><figcaption>Flaco</figcaption></figure><figure><a href="referencias/personaje-a/studio_bestia.jpg"><img src="referencias/personaje-a/studio_bestia.jpg" loading="lazy" alt="Bestia"></a><figcaption>Bestia</figcaption></figure><figure><a href="referencias/personaje-a/studio_celular.jpg"><img src="referencias/personaje-a/studio_celular.jpg" loading="lazy" alt="iPhone 17 Pro en pelea (60 fps)"></a><figcaption>iPhone 17 Pro en pelea (60 fps)</figcaption></figure></div></section>
 <div class="resumen">
 <h2 style="border:0;margin:4px 0">Novena vuelta: pase de arte en todo el gym, solo con materiales de Roblox (2026-12-09)</h2>
 <ul>

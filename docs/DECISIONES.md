@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Personaje del juego: candidato A repintado
+- **Cuerpo:** las mallas del A sin cambios (sólido y conectado, decisión de Carlos). Lo demás va en las texturas, más una pieza nueva: la banda.
+- **Pelo:** se queda el pelo en picos del A, pintado de negro, en vez de adaptar el pelo facetado de ChatGPT. El estilo facetado choca con el cuerpo liso del A y quedaría como un casco pegado; el del A ya es de picos como la referencia. La banda roja es una pieza aparte (malla propia), como pidió Carlos.
+- **Ropa estilo D:** tiene prioridad sobre los colores de la referencia, por el cambio que pidió Carlos.
+- **Filtro anime:** el sombreado de dos tonos va horneado en las texturas (luz fija de arriba y adelante). Los guantes y el cinturón no llevan textura, así que el color del creador no se rompe.
+- **Proporciones:** cabeza 80 % (antes 85 %), muslos +14 %, botas +10 % de alto, antebrazos 88 % de ancho y guantes 0.80, para que cabeza, cuerpo, piernas y guantes se vean como un solo diseño. La caña de la bota no se adelgaza (hacía escalón con el pie).
+- **Bordes de ropa por geometría:** el borde del short y el de la bota se calculan por altura alrededor de cada pierna, no por el color original del A. El color confundía piel clara con tela y dejaba manchas.
+- **Texturas a 1024:** Roblox baja las imágenes a 1024×1024 (la cabeza del A era de 4096). Se probó la cara a 1024 y se ve igual, así que no se partió la textura.
+- **Configuración:** `Config/Character.lua` es generado (`tools/candidatoA/generar_config.py`). Cada personaje trae su carpeta de apariencia (`Looks`), así que la del C sigue en el repo y se puede volver a él copiando `tools/candidatoA/CharacterC_archivado.lua`.
+
 ## 2026-12-10 · [claude] · Low-poly: las piezas R15 invisibles y su malla como pieza soldada
 - Dentro de un Humanoid, Roblox pinta las 15 piezas R15 con tono de piel e ignora su Color. Pasa con el personaje low-poly, que va sin textura, de color plano.
 - Por eso, en el low-poly, las piezas R15 quedan invisibles (solo articulaciones y animación) y cada malla se ve como pieza soldada encima (`Cuerpo_<parte>`), igual que las demás piezas de color. No cambia el diseño ni las animaciones. El C no se toca (usa texturas).

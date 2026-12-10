@@ -1,5 +1,35 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · El candidato A repintado es el personaje del juego (cara de la referencia, ropa estilo D, banda aparte)
+- Decisión de Carlos: el low-poly se ve flaco y desconectado y no se usa (sus mallas v1 y v2 quedan para archivar). El cuerpo es el del candidato A; se le cambiaron la cara, el pelo, la ropa y el filtro anime.
+- **Texturas:** bajé de Studio las 15 texturas y mallas del A (EditableImage/EditableMesh). En Blender horneé la posición y la normal 3D de cada texel y repinté en 3D con numpy (`tools/candidatoA/`):
+  - ropa estilo D: camiseta sin mangas blanca con ribete rojo, short rojo con cintura blanca y franja lateral, vendas blancas, botas rojas con cuello, agujetas y suela blancos;
+  - cara de la referencia (cejas marcadas, ojos simples, boca recta), dibujada solo en la parte de enfrente; se borraron los ojos y la sonrisa del A;
+  - pelo negro sin el mechón azul, con borde limpio (filtro 3D) y nuca con puntas;
+  - sombreado de dos tonos horneado; los guantes y el cinturón siguen en el color del creador porque son piezas aparte.
+- **Banda roja:** malla nueva ajustada al cráneo (se mide desde dentro de la cabeza para no quedar despegada por los picos del pelo). Va como pieza soldada a la cabeza (`Pieces` en la config) y crece con ella.
+- **Subidas** con OK de Carlos (Open Cloud, desde `tools/lowpoly/exportar/candidatoA/`): 15 imágenes, 4 imágenes v2 de las piernas y el modelo de la banda. IDs en `docs/AVATARES_SUBIDOS.md` y `tools/candidatoA/ids.json`. Roblox guarda las imágenes a 1024 px; probé la cara a 1024 y se ve igual.
+- **Proporciones** (comparadas en Play): cabeza 80 %, muslos +14 %, botas +10 %, antebrazos 88 % y guantes 0.80. Al adelgazar la caña de la bota se veía un escalón contra el pie, así que la caña quedó con su ancho original. Alto: 4.97 studs, como el C.
+- **Iteraciones de revisión:**
+  - manchas blancas sueltas en el short y las botas (píxeles claros del A);
+  - manchas en las rodillas (piel clara confundida con tela): los bordes del short y de la bota ahora salen por geometría, alrededor de cada pierna;
+  - parche de piel en la bota interna, corregido con un límite para los sectores raros.
+- **Código:**
+  - `Config/Character.lua` ahora es el A, generado por `tools/candidatoA/generar_config.py`;
+  - `AparienciaBoxeadorA.model.json` tiene las SurfaceAppearance nuevas;
+  - `BoxerRig`: cada personaje puede traer su carpeta de apariencia (`Looks`) y las piezas pueden traer su color (`Color`/`Material`);
+  - `StudioDebug` → `LowPoly` acepta el nombre de un personaje de prueba.
+  - El C quedó en `tools/candidatoA/CharacterC_archivado.lua`.
+- **Pruebas** (Play, lugar de pruebas):
+  - pelea contra el NPC (los dos son el A): guardia, bloqueo, golpes, esquive agachado, caminar y KO (con el atributo KO al NPC);
+  - Flaco y Bestia;
+  - celular (iPhone 17 Pro): 60 fps, controles visibles;
+  - nada se atraviesa salvo una línea del contorno donde el muslo entra en la cadera (ver ESTADO);
+  - consola sin errores nuevos.
+- Datos de Carlos intactos (Fuerza 45, Velocidad 36, Stamina 10, Defensa 5, Semi-pro, 5 victorias, Apariencia igual). Las monedas se regresaron a 399 después de las peleas.
+- Capturas y lista de revisión en `docs/REVISION_VISUAL.html` (décima vuelta) y `docs/referencias/personaje-a/`.
+- Studio detenido, sin guardar ni publicar; simulador en vista normal.
+
 ## 2026-12-10 · [claude] · Low-poly: mallas subidas, IDs anotadas y vista previa en Studio comparada con el original
 - Carlos aprobó la carpeta `tools\lowpoly\exportar` y la subida pasó.
   - **v1** (modelo 100118317800288): el importador de Roblox giró cada malla 180°, con la cara hacia atrás.

@@ -4,23 +4,56 @@ Registro de todo lo que la herramienta de Studio «generar avatar» sube como re
 
 Autorización de Carlos (2026-11-30): **máximo 2 candidatos**. El personaje del juego no cambia hasta que Carlos elija uno.
 
+**Decisión final (2026-12-10, más tarde): el personaje del juego es el candidato A** como cuerpo base, con texturas repintadas (cara de la referencia low-poly, ropa estilo D) y una banda roja aparte. Las subidas nuevas tuvieron OK de Carlos. El C deja de usarse. **Las mallas low-poly v1 y v2 quedan para ARCHIVAR.**
+
 **Nueva autorización (2026-12-10): máximo 3 candidatos más (C, D y E), estilo anime shōnen.**
 
-**Elección (2026-12-10): Carlos eligió el candidato C**, que ya es el personaje del juego (`src/ReplicatedStorage/Config/Character.lua` y `AparienciaBoxeador.model.json`). **D y E no se van a usar: sus recursos quedan para ARCHIVAR.** El B dejó de usarse en el juego; no se archiva mientras Carlos no lo decida.
+**Elección (2026-12-10): Carlos eligió el candidato C**, que fue el personaje del juego hasta la decisión final de ese mismo día (`src/ReplicatedStorage/Config/Character.lua` y `AparienciaBoxeador.model.json`). **D y E no se van a usar: sus recursos quedan para ARCHIVAR.** El B dejó de usarse en el juego; no se archiva mientras Carlos no lo decida.
 
-**Elección (2026-12-07): Carlos eligió el candidato B**, que fue el personaje del juego hasta el 2026-12-10 (`src/ReplicatedStorage/Config/Character.lua`). **El candidato A no se va a usar: sus 75 recursos quedan para archivar.** No se generará nada más.
+**Elección (2026-12-07): Carlos eligió el candidato B**, que fue el personaje del juego hasta el 2026-12-10 (`src/ReplicatedStorage/Config/Character.lua`). (Esa decisión de archivar el A se revirtió el 2026-12-10: ver la decisión final arriba). No se generará nada más.
 
 | # | Fecha | Candidato | Recurso subido (tipo · ID) | Estado |
 |---|---|---|---|---|
-| 1 | 2026-11-30 | Candidato A («Boxeador Candidato A») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-07) |
-| 2 | 2026-11-30 | Candidato B («Boxeador Candidato B») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Ya no se usa en el juego (reemplazado por C el 2026-12-10). No archivar sin decisión de Carlos |
-| 3 | 2026-12-10 | Candidato C («Boxeador Anime C») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **EN USO: personaje del juego. NO archivar** (decisión de Carlos, 2026-12-10) |
+| 1 | 2026-11-30 | Candidato A («Boxeador Candidato A») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **EN USO desde 2026-12-10: cuerpo del personaje del juego. NO archivar** sus mallas ni texturas de rugosidad y metal. Sus 15 texturas de color originales y sus 15 jaulas ya no se usan (se pueden archivar) |
+| 2 | 2026-11-30 | Candidato B («Boxeador Candidato B») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Ya no se usa en el juego (reemplazado por C y luego por A el 2026-12-10). No archivar sin decisión de Carlos |
+| 3 | 2026-12-10 | Candidato C («Boxeador Anime C») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Ya no se usa: reemplazado por el A el 2026-12-10 (decisión de Carlos). Su configuración queda en `tools/candidatoA/CharacterC_archivado.lua`. No archivar sin decisión de Carlos |
 | 4 | 2026-12-10 | Candidato D («Boxeador Anime D») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-10) |
 | 5 | 2026-12-10 | Candidato E («Boxeador Anime E») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-10) |
 | 6 | 2026-12-10 | Low-poly v1 de prueba («Boxeador LowPoly mallas», modelo 100118317800288) | 1 modelo + 32 mallas | **No se usa: ARCHIVAR** (salió girado 180°; se volvió a subir como v2) |
-| 7 | 2026-12-10 | Low-poly v2 («Boxeador LowPoly mallas v2», modelo 117923835770207) | 1 modelo + 32 mallas (lista abajo) | Vista previa en Studio; **el juego sigue con el C** hasta que Carlos apruebe |
+| 7 | 2026-12-10 | Low-poly v2 («Boxeador LowPoly mallas v2», modelo 117923835770207) | 1 modelo + 32 mallas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-10: se ve muy flaco y desconectado) |
+| 8 | 2026-12-10 | Personaje del juego: candidato A repintado («BoxeadorA … color») | 19 imágenes + 1 modelo de la banda (lista abajo) | **EN USO: personaje del juego. NO archivar**, salvo las 4 texturas de pierna v1 marcadas abajo |
 
-## Candidato A — «Boxeador Candidato A» (2026-11-30) — PARA ARCHIVAR
+
+
+## Personaje del juego: candidato A repintado (2026-12-10) — EN USO
+
+Texturas de color repintadas (subidas como imagen; Roblox las guarda a 1024×1024), con la ropa estilo D, la cara de la referencia y el sombreado de dos tonos. Las mallas, la rugosidad y el metal son los del candidato A. Archivos en `tools/lowpoly/exportar/candidatoA/`; configuración generada con `tools/candidatoA/generar_config.py`.
+
+| Pieza | Tipo | ID | Estado |
+|---|---|---|---|
+| Head | Textura de color | [129492923332275](https://create.roblox.com/store/asset/129492923332275) | En uso |
+| UpperTorso | Textura de color | [101739608627166](https://create.roblox.com/store/asset/101739608627166) | En uso |
+| LowerTorso | Textura de color | [92472916498787](https://create.roblox.com/store/asset/92472916498787) | En uso |
+| LeftUpperArm | Textura de color | [98647369330151](https://create.roblox.com/store/asset/98647369330151) | En uso |
+| LeftLowerArm | Textura de color | [75670124098380](https://create.roblox.com/store/asset/75670124098380) | En uso |
+| LeftHand | Textura de color | [77170279118345](https://create.roblox.com/store/asset/77170279118345) | En uso |
+| RightUpperArm | Textura de color | [117546595758565](https://create.roblox.com/store/asset/117546595758565) | En uso |
+| RightLowerArm | Textura de color | [120203906168548](https://create.roblox.com/store/asset/120203906168548) | En uso |
+| RightHand | Textura de color | [87391662879335](https://create.roblox.com/store/asset/87391662879335) | En uso |
+| LeftUpperLeg | Textura de color | [135132918331554](https://create.roblox.com/store/asset/135132918331554) | En uso |
+| LeftLowerLeg | Textura de color | [75078623356810](https://create.roblox.com/store/asset/75078623356810) | En uso |
+| LeftFoot | Textura de color | [130579777176455](https://create.roblox.com/store/asset/130579777176455) | En uso |
+| RightUpperLeg | Textura de color | [125166790464993](https://create.roblox.com/store/asset/125166790464993) | En uso |
+| RightLowerLeg | Textura de color | [107228190002240](https://create.roblox.com/store/asset/107228190002240) | En uso |
+| RightFoot | Textura de color | [137955467986182](https://create.roblox.com/store/asset/137955467986182) | En uso |
+| LeftUpperLeg | Textura de color v1 | [79225466014930](https://create.roblox.com/store/asset/79225466014930) | **No se usa: ARCHIVAR** (reemplazada por la v2 por manchas en rodillas y botas) |
+| RightUpperLeg | Textura de color v1 | [137677111046766](https://create.roblox.com/store/asset/137677111046766) | **No se usa: ARCHIVAR** (reemplazada por la v2 por manchas en rodillas y botas) |
+| LeftLowerLeg | Textura de color v1 | [72797891187574](https://create.roblox.com/store/asset/72797891187574) | **No se usa: ARCHIVAR** (reemplazada por la v2 por manchas en rodillas y botas) |
+| RightLowerLeg | Textura de color v1 | [120212754593736](https://create.roblox.com/store/asset/120212754593736) | **No se usa: ARCHIVAR** (reemplazada por la v2 por manchas en rodillas y botas) |
+| Banda | Modelo | [138407400501505](https://create.roblox.com/store/asset/138407400501505) | En uso (se usa su malla) |
+| Banda | Malla (dentro del modelo) | 104184162750369 | En uso |
+
+## Candidato A — «Boxeador Candidato A» (2026-11-30) — EN USO (mallas, rugosidad y metal)
 Prompt: boxeador estilo Roblox con toque anime, cabeza grande, extremidades redondeadas con músculo suave, pelo negro con mechón azul, camiseta negra sin mangas con ribete azul, shorts negro/azul, vendas, tenis altos; sin guantes. Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones).
 
 | Pieza | Tipo | ID |
@@ -101,7 +134,7 @@ Prompt: boxeador estilo Roblox con toque anime, cabeza grande, extremidades redo
 | UpperTorso | Textura de metal | [120845048905207](https://create.roblox.com/store/asset/120845048905207) |
 | UpperTorso | Jaula (WrapTarget) | [93801657041929](https://create.roblox.com/store/asset/93801657041929) |
 
-## Candidato B — «Boxeador Candidato B» (2026-11-30) — reemplazado por C; no archivar sin decisión de Carlos
+## Candidato B — «Boxeador Candidato B» (2026-11-30) — reemplazado; no archivar sin decisión de Carlos
 Prompt: boxeador estilo Roblox con estilo anime, proporciones un poco chibi, ojos anime grandes y sonrisa confiada, cuerpo atlético con hombros, brazos y pantorrillas redondeados, pelo negro con reflejos azules, camiseta deportiva negra sin mangas con franjas azules, shorts negros con franjas azules y cintura blanca, vendas, tenis altos negro y blanco; sin guantes. Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones).
 
 | Pieza | Tipo | ID |
@@ -182,7 +215,7 @@ Prompt: boxeador estilo Roblox con estilo anime, proporciones un poco chibi, ojo
 | UpperTorso | Textura de metal | 130143375064687 |
 | UpperTorso | Textura de rugosidad | 138310579612396 |
 
-## Candidato C — «Boxeador Anime C» (2026-12-10) — EN USO, no archivar (mallas y texturas de color, rugosidad y metal; las jaulas no se usan hoy)
+## Candidato C — «Boxeador Anime C» (2026-12-10) — reemplazado por A; no archivar sin decisión de Carlos
 Prompt: boxeador anime shōnen estilo Roblox, cuerpo atlético con proporciones naturales (cabeza no tan grande, no chibi), pelo negro en picos con reflejos azules, ojos anime expresivos, sonrisa segura, camiseta negra sin mangas con franjas azules, shorts negros con ribete azul y cintura blanca, vendas blancas, tenis altos negro y blanco, colores limpios, piel trigueña igual en cara y cuerpo; sin guantes. (Primer intento falló al enviarse: no generó ni subió nada.) Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones AnimationConstraint, iguales a B).
 
 | Pieza | Malla | Textura de color | Rugosidad | Metal | Jaula (WrapTarget) |
@@ -248,7 +281,7 @@ Prompt: boxeador anime shōnen estilo Roblox, sin camiseta, cuerpo atlético mar
 ## Cómo archivarlos
 En el Creator Hub (create.roblox.com) → Creaciones → Desarrollo (mallas, imágenes) → busca el ID → menú «⋯» → Archivar. Archivar no borra el recurso, pero deja de estar disponible. **Archiva solo los de los candidatos A, D y E**: si archivas uno del C, esa pieza dejará de verse en el juego. Ojo: algunas texturas de metal del C se repiten en varias piezas (por ejemplo 86959344821418), y ninguna es de D o E. Los modelos «Boxeador Candidato A/B» del Workspace se pueden borrar del lugar sin afectar nada (el juego arma el personaje desde los IDs).
 
-## Low-poly v2 — «Boxeador LowPoly mallas v2» (2026-12-10)
+## Low-poly v2 — «Boxeador LowPoly mallas v2» (2026-12-10) — PARA ARCHIVAR
 Subida por Open Cloud (OK de Carlos solo para mallas) desde `tools/lowpoly/exportar/personaje_lowpoly.glb`: el modelo de ChatGPT armado para R15 sin cambios de diseño (`tools/lowpoly/armar_chatgpt.py`). Modelo contenedor: [117923835770207](https://create.roblox.com/store/asset/117923835770207). Las IDs también están en `tools/lowpoly/exportar/ids.json` y en `src/ReplicatedStorage/Config/CharacterLowPoly.lua`.
 
 La v1 (modelo [100118317800288](https://create.roblox.com/store/asset/100118317800288)) salió girada 180° por el importador; sus 32 mallas no se usan: ARCHIVAR.

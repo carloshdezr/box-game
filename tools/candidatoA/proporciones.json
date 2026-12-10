@@ -1,0 +1,46 @@
+{
+ "HeadScale": 0.8,
+ "GloveScale": 0.8,
+ "PartScale": {
+  "UpperTorso": [
+   1.06,
+   1,
+   1
+  ],
+  "LowerTorso": [
+   0.92,
+   1,
+   0.96
+  ],
+  "LeftLowerArm": [
+   0.88,
+   1,
+   0.88
+  ],
+  "RightLowerArm": [
+   0.88,
+   1,
+   0.88
+  ],
+  "LeftUpperLeg": [
+   0.94,
+   1.14,
+   0.94
+  ],
+  "RightUpperLeg": [
+   0.94,
+   1.14,
+   0.94
+  ],
+  "LeftLowerLeg": [
+   1,
+   1.1,
+   1
+  ],
+  "RightLowerLeg": [
+   1,
+   1.1,
+   1
+  ]
+ }
+}

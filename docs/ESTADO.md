@@ -3,7 +3,19 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Low-poly subido y en vista previa en Studio (sin conectar al juego)
+## Revisión más reciente · 2026-12-10 · [claude] · Personaje del juego: candidato A repintado
+- **El personaje del juego es el candidato A** (jugadores, NPC y vista previa del creador). Lleva la cara de la referencia, ropa estilo D, pelo negro con banda roja y sombreado de dos tonos. Config en `src/ReplicatedStorage/Config/Character.lua`, generada por `tools/candidatoA/`.
+- Los guantes y el cinturón usan el color del creador; crece de Flaco a Bestia (la cabeza no crece); funcionan todas las animaciones y el contorno anime.
+- Datos guardados sin cambios.
+- El C quedó archivado en `tools/candidatoA/CharacterC_archivado.lua`. El low-poly no se usa: sus mallas, para archivar (`docs/AVATARES_SUBIDOS.md`).
+- Pendientes / detalles conocidos:
+  - donde el muslo entra en la cadera, el contorno del Highlight dibuja una línea negra quebrada sobre el short (más visible en Bestia y al agacharse); se arreglaría rehaciendo esa malla;
+  - el borde de arriba de la bota sigue la orilla irregular de la malla del A;
+  - el KO por golpes no se vio en la prueba (el NPC esquivaba); se revisó la caída con el atributo KO;
+  - el aviso de consola 203785492 sigue igual que antes.
+- Revisión visual: `docs/REVISION_VISUAL.html` (décima vuelta).
+
+## Revisión anterior · 2026-12-10 · [claude] · Low-poly subido y en vista previa en Studio (sin conectar al juego)
 - El juego sigue con el personaje C.
 - Low-poly (modelo de ChatGPT sin cambios de diseño):
   - mallas subidas (v2, modelo 117923835770207, 32 mallas; IDs en `docs/AVATARES_SUBIDOS.md`);
