@@ -3,7 +3,18 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Cuarta vuelta: mapa más grande con pasillo central (terminado)
+## Revisión más reciente · 2026-12-09 · [claude] · Quinta vuelta: mapa ajustado (terminado)
+- 8 rings (4 por lado) más cerca del pasillo, que ahora mide 20.
+- El edificio termina poco después del último par, con planta en T: el gym ancho y el tramo de rings angosto.
+- Techo de 25 y velocidad del pasillo 19.
+- Informe: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba (vista aérea y entrada del pasillo).
+- Pendiente:
+  - probar en un teléfono real y con varias personas;
+  - el aviso 203785492;
+  - lo del dueño al publicar (Developer Products de las cajas, Player Emulator, cuestionario de madurez).
+- Datos guardados: esta vuelta no los tocó (Fuerza 45, Victorias 3 y 203 monedas, de cuando jugó el dueño). Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Cuarta vuelta: mapa más grande con pasillo central (terminado)
 - Plano nuevo:
   - lobby al frente, más amplio;
   - pasillo central de 28 de ancho hasta el fondo, donde se camina más rápido;

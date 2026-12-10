@@ -60,13 +60,21 @@ function Gym.Build()
  local shell=Instance.new("Folder")
  shell.Name,shell.Parent="Edificio",root
  local W,N,S,H=Building.HalfWidth,Building.North,Building.South,Building.WallHeight
- part(shell,"Piso",Vector3.new(W*2,1,S-N),Vector3.new(0,0,(N+S)/2),palette.Concrete,Enum.Material.Concrete)
+ -- Planta en T: lobby y gym de ancho completo (W) y, desde HallZ, el tramo de rings más angosto (HW).
+ local HW=Building.HallHalfWidth or W
+ local HallZ=Building.RingHallZ or N
  local box=Building.Zones.Box
- part(shell,"PisoBox",Vector3.new(box.MaxX-box.MinX,1,box.MaxZ-box.MinZ),Vector3.new(0,.03,(box.MinZ+box.MaxZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
- -- Pared del fondo (detrás de la fila de rings).
- part(shell,"ParedFondo",Vector3.new(W*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
- for _,x in ipairs({-W,W}) do
-  part(shell,"ParedLateral",Vector3.new(1,H,S-N),Vector3.new(x,H/2,(N+S)/2),palette.Brick,Enum.Material.Brick)
+ part(shell,"Piso",Vector3.new(W*2,1,S-HallZ),Vector3.new(0,0,(HallZ+S)/2),palette.Concrete,Enum.Material.Concrete)
+ part(shell,"PisoBox",Vector3.new(W*2,1,box.MaxZ-HallZ),Vector3.new(0,.03,(HallZ+box.MaxZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
+ part(shell,"PisoRings",Vector3.new(HW*2,1,HallZ-N),Vector3.new(0,.03,(N+HallZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
+ -- Pared del fondo (detrás del último par de rings).
+ part(shell,"ParedFondo",Vector3.new(HW*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
+ for _,side in ipairs({-1,1}) do
+  part(shell,"ParedLateral",Vector3.new(1,H,S-HallZ),Vector3.new(side*W,H/2,(HallZ+S)/2),palette.Brick,Enum.Material.Brick)
+  part(shell,"ParedLateralRings",Vector3.new(1,H,HallZ-N),Vector3.new(side*HW,H/2,(N+HallZ)/2),palette.Brick,Enum.Material.Brick)
+  if W>HW then
+   part(shell,"ParedEsquina",Vector3.new(W-HW+1,H,1),Vector3.new(side*(HW+W)/2,H/2,HallZ),palette.Brick,Enum.Material.Brick)
+  end
  end
  local door=Building.DoorWidth/2
  for _,side in ipairs({-1,1}) do
@@ -95,7 +103,7 @@ function Gym.Build()
  sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,Theme.UI.Red,13,2.6,"Both","🥊")
  -- Colgado del techo sobre el pasillo, donde empieza el tramo de rings.
  local hangZ=Building.RingHallZ-2
- sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–16 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","🥊")
+ sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–8 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","🥊")
  -- Letrero «GYM» colgado sobre la franja de estaciones, de cara a quien entra por el arco.
  sign(shell,"ZonaGym",Vector3.new(0,18.4,30),"GYM · ENTRENA TUS STATS",Theme.UI.Green,24,3.2,"Both","💪")
  for _,x in ipairs({-9,9}) do

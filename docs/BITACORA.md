@@ -1,5 +1,33 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Quinta vuelta: 8 rings, pasillo más angosto, edificio corto y planta en T
+- Qué hice:
+  - Config/Gym:
+    - 8 rings (RingCount), en x ±40, cada 38 desde z −30.
+    - Pasillo de 20 de ancho (CorridorHalf 10).
+    - Fondo en z −168, 10 studs detrás del último par.
+    - Techo de 25.
+    - Lobby y gym de 240 de ancho; tramo de rings de 152 (HallHalfWidth 76) desde RingHallZ.
+    - Estaciones y zonas 4 studs más cerca del pasillo.
+  - Config/Combat: WalkSpeed.Corridor de 24 a 19.
+  - GymService: piso, paredes laterales del tramo de rings y paredes de la esquina de la T; letrero «RINGS 1–8».
+  - GymDecor:
+    - techo y vigas por tramo, paredes con zoclo en la T;
+    - ventanas, pósters y lámparas según el ancho de cada tramo;
+    - banderines en los huecos entre pares de rings;
+    - dos filas de bancas; público de adorno a 0.15.
+- Archivos tocados: Config/Gym, Config/Training, Config/Combat, GymService, GymDecor; docs.
+- Cómo probarlo: Play en 111090309292395 y caminar del spawn por la alfombra hasta el Ring 7/8.
+  - Comprobado:
+    - Velocidad: 16 en el lobby, 19 en el pasillo y 10 fuera de él.
+    - Pelea en el Ring 1 y en el Ring 8: salidas en x ±21.2, junto a los escalones.
+    - La pared del ring frena al que no pelea.
+    - 2309 piezas y 119 luces.
+    - Consola solo con el aviso 203785492.
+- Qué quedó mal o pendiente:
+  - Al empezar la sesión los datos ya decían Fuerza 45, Victorias 3 y 203 monedas (parece del dueño jugando); no los cambié.
+  - Falta probar en un teléfono real y con varias personas.
+
 ## 2026-12-09 · [claude] · Cuarta vuelta: mapa más grande con pasillo central
 - Qué hice:
   - Config/Gym:

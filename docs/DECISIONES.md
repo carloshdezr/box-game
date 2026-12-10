@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Quinta vuelta: punto medio del mapa
+- 8 rings en x ±40:
+  - quedan 16 studs del pasillo a la orilla del ring, con dos filas de bancas (antes 28, que se veía lejos);
+  - los escalones y la salida quedan a 2 studs de la orilla del pasillo.
+- Entre ring y ring, 10 studs: caben una grada chica de 2 filas (6) y su rampa sin tocar la plataforma.
+- Planta en T: el gym necesita 240 de ancho para las estaciones a los lados del pasillo, pero el tramo de rings solo 152 (ring + grada de 5 filas + 5 de paso). Con un rectángulo sobraban ~50 studs de cada lado junto a los rings; con la T las paredes quedan detrás de las gradas.
+- Techo de 25: los focos del ring están a 16.5 y las lámparas cuelgan a 17, así que no chocan.
+- Velocidad del pasillo 19: con 160 studs del arco al último ring son unos 8 s.
+
 ## 2026-12-09 · [claude] · Cuarta vuelta: pasillo central y mapa más grande
 - Medidas:
   - El ancho lo marca el gym: dos estaciones por stat a cada lado del pasillo más zonas de 45–60 dan 248 (antes 236).

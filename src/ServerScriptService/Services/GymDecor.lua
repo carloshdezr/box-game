@@ -14,6 +14,10 @@ local O = Building.Origin
 local W, N, S, H = Building.HalfWidth, Building.North, Building.South, Building.WallHeight
 local FLOOR = 0.5 -- altura del piso sobre Origin
 local BOX = Building.Zones.Box
+-- Planta en T: el tramo de rings (de HALLZ al fondo) es más angosto que el lobby y el gym.
+local HW = Building.HallHalfWidth or W
+local HALLZ = Building.RingHallZ or N
+local function halfWidthAt(z) return z < HALLZ and HW or W end
 
 local function part(parent, name, size, cframe, color, material, solid)
 	local p = Instance.new("Part")
@@ -85,12 +89,16 @@ end
 local function ceiling(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Techo", root
-	part(folder, "Techo", Vector3.new(W * 2 + 2, 1, S - N + 2), at(0, H + 0.5, (N + S) / 2), C.Ceiling, Enum.Material.Concrete, true)
+	part(folder, "Techo", Vector3.new(W * 2 + 2, 1, S - HALLZ + 2), at(0, H + 0.5, (HALLZ + S) / 2), C.Ceiling, Enum.Material.Concrete, true)
+	if HALLZ > N then
+		part(folder, "TechoRings", Vector3.new(HW * 2 + 2, 1, HALLZ - N + 2), at(0, H + 0.5, (N + HALLZ) / 2), C.Ceiling, Enum.Material.Concrete, true)
+	end
 	for x = -W + 4, W - 4, 12 do
-		part(folder, "Viga", Vector3.new(0.9, 1.4, S - N), at(x, H - 0.7, (N + S) / 2), C.Steel, Enum.Material.DiamondPlate)
+		local from = math.abs(x) < HW - 1 and N or HALLZ
+		part(folder, "Viga", Vector3.new(0.9, 1.4, S - from), at(x, H - 0.7, (from + S) / 2), C.Steel, Enum.Material.DiamondPlate)
 	end
 	for z = N + 10, S - 5, 20 do
-		part(folder, "Travesano", Vector3.new(W * 2, 0.8, 0.7), at(0, H - 1.8, z), C.Steel, Enum.Material.Metal)
+		part(folder, "Travesano", Vector3.new(halfWidthAt(z) * 2, 0.8, 0.7), at(0, H - 1.8, z), C.Steel, Enum.Material.Metal)
 	end
 	-- Lámparas colgantes industriales. Sobre los rings no: ahí van los focos de cada ring.
 	local function overRing(x, z)
@@ -108,13 +116,14 @@ local function ceiling(root)
 		end
 	end
 	local hall = Building.RingHallZ
-	for z = hall - 14, N + 10, -20 do
-		for _, x in ipairs({ -24, 24 }) do
+	local lane = (Building.Corridor and Building.Corridor.HalfWidth or 10) + 6
+	for z = hall - 12, N + 8, -19 do
+		for _, x in ipairs({ -lane, lane }) do
 			if not overRing(x, z) then table.insert(spots, { x, z, 1.15 }) end
 		end
 	end
-	for z = hall - 24, N + 10, -40 do
-		for _, x in ipairs({ -(W - 18), W - 18 }) do table.insert(spots, { x, z, 0.9 }) end
+	for z = hall - 24, N + 8, -38 do
+		for _, x in ipairs({ -(HW - 8), HW - 8 }) do table.insert(spots, { x, z, 0.9 }) end
 	end
 	for _, s in ipairs(spots) do
 		local x, z = s[1], s[2]
@@ -126,7 +135,7 @@ local function ceiling(root)
 		bulb.Shape = Enum.PartType.Cylinder
 		bulb.CFrame = CFrame.new(O + Vector3.new(x, y - 0.55, z)) * CFrame.Angles(0, 0, math.pi / 2)
 		local light = Instance.new("SpotLight")
-		light.Name, light.Face, light.Angle, light.Range = "Luz", Enum.NormalId.Left, 95, 32
+		light.Name, light.Face, light.Angle, light.Range = "Luz", Enum.NormalId.Left, 95, 26
 		light.Brightness, light.Color, light.Shadows = s[3], Color3.fromRGB(255, 226, 186), false
 		light.Parent = bulb
 	end
@@ -140,10 +149,18 @@ local function walls(root)
 	-- Cara interior de cada pared: { centro, largo, normal hacia dentro }
 	local faces = {
 		-- Pared del fondo (detrás de la fila de rings) y paredes laterales.
-		{ Vector3.new(0, 0, N + 0.5), W * 2, Vector3.new(0, 0, 1) },
-		{ Vector3.new(-W + 0.5, 0, (N + S) / 2), S - N, Vector3.new(1, 0, 0) },
-		{ Vector3.new(W - 0.5, 0, (N + S) / 2), S - N, Vector3.new(-1, 0, 0) },
+		{ Vector3.new(0, 0, N + 0.5), HW * 2, Vector3.new(0, 0, 1) },
+		{ Vector3.new(-W + 0.5, 0, (HALLZ + S) / 2), S - HALLZ, Vector3.new(1, 0, 0) },
+		{ Vector3.new(W - 0.5, 0, (HALLZ + S) / 2), S - HALLZ, Vector3.new(-1, 0, 0) },
+		{ Vector3.new(-HW + 0.5, 0, (N + HALLZ) / 2), HALLZ - N, Vector3.new(1, 0, 0) },
+		{ Vector3.new(HW - 0.5, 0, (N + HALLZ) / 2), HALLZ - N, Vector3.new(-1, 0, 0) },
 	}
+	if W > HW then
+		-- Paredes de la esquina de la T (miran al gym, hacia el sur).
+		for _, side in ipairs({ -1, 1 }) do
+			table.insert(faces, { Vector3.new(side * (HW + W) / 2, 0, HALLZ + 0.5), W - HW, Vector3.new(0, 0, 1) })
+		end
+	end
 	local door = Building.DoorWidth / 2
 	for _, side in ipairs({ -1, 1 }) do
 		table.insert(faces, { Vector3.new(side * (door + (W - door) / 2), 0, S - 0.5), W - door, Vector3.new(0, 0, -1) })
@@ -169,9 +186,10 @@ local function walls(root)
 	-- Ventanas altas en las paredes laterales: marco, travesaños y vidrio claro que ilumina hacia dentro.
 	for _, side in ipairs({ -1, 1 }) do
 		local count = 0
-		for z = N + 20, S - 10, 22 do
+		for z = N + 14, S - 10, 22 do
+			if math.abs(z - HALLZ) < 6 then continue end -- esquina de la T
 			count += 1
-			local x = side * (W - 0.55)
+			local x = side * (halfWidthAt(z) - 0.55)
 			local cf = CFrame.lookAt(Vector3.new(x, 17, z), Vector3.new(x - side, 17, z))
 			part(folder, "MarcoVentana", Vector3.new(9, 6.6, 0.3), cf, C.Wainscot, Enum.Material.Metal)
 			local glass = part(folder, "Ventana", Vector3.new(8.2, 5.8, 0.2), cf * CFrame.new(0, 0, -0.12), C.Window, Enum.Material.SmoothPlastic)
@@ -230,10 +248,10 @@ local function placePosters(root)
 	folder.Name, folder.Parent = "Posters", root
 	local list = {}
 	-- Pared del fondo (norte), mirando al sur, arriba de las gradas; el centro es del letrero grande.
-	for i, x in ipairs({ -80, -40, 40, 80 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 14, N + 0.6), Vector3.new(x, 14, N + 2)), i }) end
+	for i, x in ipairs({ -52, -28, 28, 52 }) do table.insert(list, { CFrame.lookAt(Vector3.new(x, 13, N + 0.6), Vector3.new(x, 13, N + 2)), i }) end
 	-- Paredes laterales, debajo de las ventanas: en el gym y detrás de las gradas de los rings.
-	for i, z in ipairs({ 17, -1, -50, -130, -210, -290 }) do table.insert(list, { CFrame.lookAt(Vector3.new(W - 0.6, 9, z), Vector3.new(W - 2, 9, z)), i + 2 }) end
-	for i, z in ipairs({ 17, -1, -90, -170, -250 }) do table.insert(list, { CFrame.lookAt(Vector3.new(-W + 0.6, 9, z), Vector3.new(-W + 2, 9, z)), i + 3 }) end
+	for i, z in ipairs({ 17, -1, -49, -87, -125 }) do local w = halfWidthAt(z) table.insert(list, { CFrame.lookAt(Vector3.new(w - 0.6, 9, z), Vector3.new(w - 2, 9, z)), i + 2 }) end
+	for i, z in ipairs({ 17, -1, -68, -106, -144 }) do local w = halfWidthAt(z) table.insert(list, { CFrame.lookAt(Vector3.new(-w + 0.6, 9, z), Vector3.new(-w + 2, 9, z)), i + 3 }) end
 	-- (La pared de la zona de box ya no lleva pósters: arriba es de vidrio para ver los rings.)
 	for _, item in ipairs(list) do
 		poster(folder, item[1], posters[(item[2] - 1) % #posters + 1])
@@ -247,9 +265,15 @@ local function banners(root)
 	local colors = { C.AccentRed, Color3.new(1, 1, 1), C.AccentBlue, C.Gold }
 	-- Tiras de banderitas triangulares cruzando la zona de box.
 	-- Una de lado a lado sobre el gym y varias cruzando el pasillo en el tramo de rings.
-	local lines = { { Vector3.new(-W + 1, 19, 0), Vector3.new(W - 1, 19, 0) } }
-	for _, z in ipairs({ -50, -130, -210, -290 }) do
-		table.insert(lines, { Vector3.new(-40, 20, z), Vector3.new(40, 20, z) })
+	local lines = { { Vector3.new(-W + 1, 18, 0), Vector3.new(W - 1, 18, 0) } }
+	local zs = {}
+	for _, ring in ipairs(Building.Rings) do zs[ring.Z] = true end
+	for z in pairs(zs) do
+		-- En el hueco entre un par de rings y el siguiente.
+		if zs[z - Building.RingPitch] then
+			local mid = z - Building.RingPitch / 2
+			table.insert(lines, { Vector3.new(-30, 18.5, mid), Vector3.new(30, 18.5, mid) })
+		end
 	end
 	for _, line in ipairs(lines) do
 		local a, b = line[1], line[2]
@@ -521,7 +545,7 @@ local function ringStands(root)
 	for _, info in ipairs(Building.Rings) do
 		local toCorridor = info.X < 0 and 1 or -1
 		local back = info.X - toCorridor * (info.Size / 2 + 2)
-		seed = stand(folder, Vector3.new(back, 0, info.Z), Building.StandWidth or info.Size, Building.StandRows or 4, Vector3.new(toCorridor, 0, 0), seed, 0.09)
+		seed = stand(folder, Vector3.new(back, 0, info.Z), Building.StandWidth or info.Size, Building.StandRows or 4, Vector3.new(toCorridor, 0, 0), seed, 0.15)
 		if info.Z > lastZ then
 			-- Hueco hasta el ring siguiente (al norte): la grada chica mira hacia él.
 			local nextEdge = info.Z - Building.RingPitch + info.Size / 2
@@ -530,7 +554,7 @@ local function ringStands(root)
 	end
 end
 
--- Bancas entre el pasillo y cada ring: tres filas escalonadas mirando al ring, en la mitad del lado del
+-- Bancas entre el pasillo y cada ring: dos filas escalonadas mirando al ring, en la mitad del lado del
 -- pasillo que no tiene escalones (los escalones y la salida quedan libres).
 local function viewing(root)
 	local folder = Instance.new("Folder")
@@ -540,7 +564,7 @@ local function viewing(root)
 		local stairsSide = -math.sin(math.rad(info.Turn or 0)) -- z de los escalones respecto al centro (±1)
 		local z = info.Z - stairsSide * 7
 		local inner = math.abs(info.X) - info.Size / 2
-		for row, d in ipairs({ 6, 10.5, 15 }) do
+		for row, d in ipairs({ 5.5, 10 }) do
 			local x = side * (inner - d)
 			local height = FLOOR + 1.5 + (row - 1) * 0.5
 			part(folder, "BancaEspectador", Vector3.new(1.8, 0.45, 11), at(x, height, z), C.Wood, Enum.Material.WoodPlanks, true)
