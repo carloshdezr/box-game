@@ -86,13 +86,7 @@ function Brain:Step()
 	end
 	local now = workspace:GetServerTimeNow()
  local timing = CombatConfig.Readability
- if now < (npc:GetAttribute("AbiertoHasta") or 0) then
-  if self.lastOwnOpen~=npc:GetAttribute("AbiertoInicio") then
-   self.lastOwnOpen=npc:GetAttribute("AbiertoInicio")
-   self.nextAttack=(npc:GetAttribute("AbiertoHasta") or now)+between({timing.PauseMin,timing.PauseMax})
-  end
-  self.combo=0; self:block(false); humanoid:Move(Vector3.zero); return
- end
+ -- Mismas reglas que el jugador: estar descubierto no lo congela (2026-12-10).
 	-- Mismo alcance que el jugador (Config/Combat → FighterReach); ataca un poco antes del límite.
 	local reach = CombatConfig.FighterReach - CombatConfig.NpcAttackMargin
 

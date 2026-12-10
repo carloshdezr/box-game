@@ -485,6 +485,13 @@ local function knockout(f, loser, attackerCharacter)
 	end)
 end
 
+-- Fallar solo deja descubierto si era el pesado (2026-12-10): fallar jab, recto, gancho o uppercut no.
+local function missed(attacker, punch)
+	if punch == CombatConfig.Heavy.Name then
+		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
+	end
+end
+
 local function onImpact(attacker, character, punch)
 	local f = fightOf(attacker)
 	if not f or f.over or f.ko then return end
@@ -498,11 +505,11 @@ local function onImpact(attacker, character, punch)
 	local look = a.CFrame.LookVector * Vector3.new(1, 0, 1)
 	if combat.ResolvePerfect(defender, attacker) then return end
 	if offset.Magnitude > Shared.ReachFor(punch) then
-		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
+		missed(attacker, punch)
 		return
 	end
 	if offset.Magnitude > 0.1 and look.Magnitude > 0.01 and offset.Unit:Dot(look.Unit) < Shared.FacingFor(punch, Config.FacingDot) then
-		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
+		missed(attacker, punch)
 		return
 	end
 	local damage = cleanDamage(attacker, defender, punch)
@@ -515,7 +522,7 @@ local function onImpact(attacker, character, punch)
 	local result, dealt = combat.ReceiveHit(defender, punch, damage, attacker)
 	if result == "Esquivado" then
 		if defender == f.player then f.dodges += 1 end
-		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
+		missed(attacker, punch)
 		return
 	end
 	if not result then return end

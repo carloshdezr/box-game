@@ -190,28 +190,27 @@ local function combatSignals(controller, now)
   local head=c:FindFirstChild("Head")
   if not head then return end
   local gui=Instance.new("BillboardGui")
-  gui.Name="LecturaCombate"; gui.Adornee=head; gui.Size=UDim2.fromOffset(240,32)
+  gui.Name="LecturaCombate"; gui.Adornee=head; gui.Size=UDim2.fromOffset(130,18) -- chico y discreto (2026-12-10)
   gui.StudsOffset=Vector3.new(0,1.8,0); gui.AlwaysOnTop=true; gui.Parent=head
   local label=Instance.new("TextLabel")
   label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Font=Kit.TitleFont
-  label.TextScaled=true; label.Parent=gui
-  Kit.TextStroke(label,Kit.Colors.Ink,2)
+  label.TextScaled=true; label.TextTransparency=.1; label.Parent=gui
+  Kit.TextStroke(label,Kit.Colors.Ink,1.5)
   controller.readLabel=label
   local glow=Instance.new("Highlight")
   -- Sin Parent hasta que se encienda: un Highlight apagado sobre el mismo modelo tapa el contorno anime
   -- (CelShade.client.lua; Roblox dibuja uno solo por modelo, el más reciente, aunque esté apagado).
-  glow.Name="SenalApertura"; glow.Adornee=c; glow.FillTransparency=.75; glow.OutlineTransparency=.1
+  glow.Name="SenalApertura"; glow.Adornee=c; glow.FillTransparency=.88; glow.OutlineTransparency=.35
   controller.openGlow=glow
   local glove=Instance.new("Highlight")
   glove.Name="AvisoGuante"; glove.FillTransparency=.1; glove.OutlineTransparency=0; glove.Parent=c
   controller.warningGlow=glove
  end
  local label=controller.readLabel
- label.Visible=cues and inFight and (c:GetAttribute("NPC") or opened) or false
- label.Text=opened and "DESCUBIERTO · ¡ATACA!" or warning and (heavy and "PESADO · ¡ESQUIVA!" or "GOLPE EN CAMINO")
-  or c:GetAttribute("Bloqueando") and "GUARDIA ARRIBA" or "GUARDIA ABAJO"
- label.TextColor3=opened and timing.OpenColor or warning and (heavy and timing.HeavyColor or timing.LightColor)
-  or c:GetAttribute("Bloqueando") and timing.GuardColor or Theme.Text
+ -- Sin letrero de guardia (se nota por la pose). Solo «descubierto» y el aviso de golpe del NPC.
+ label.Visible=cues and inFight and (opened or (warning and c:GetAttribute("NPC"))) and true or false
+ label.Text=opened and "DESCUBIERTO" or heavy and "¡PESADO!" or "GOLPE"
+ label.TextColor3=opened and timing.OpenColor or heavy and timing.HeavyColor or timing.LightColor
  controller.openGlow.Enabled=cues and opened or false
  controller.openGlow.Parent=controller.openGlow.Enabled and c or nil
  controller.openGlow.FillColor=timing.OpenColor; controller.openGlow.OutlineColor=timing.OpenColor
@@ -229,11 +228,8 @@ local function combatSignals(controller, now)
    heavy and timing.HeavyWarningPitch or timing.WarningPitch)
  end
  local openedAt=c:GetAttribute("AbiertoInicio")
- if opened and openedAt~=controller.lastOpen then
-  controller.lastOpen=openedAt
-  controller.anim.cancelPunch()
-  controller.impactAt=nil
- end
+ -- Descubierto ya no cancela el golpe en curso (2026-12-10): solo recibe más daño.
+ if opened and openedAt~=controller.lastOpen then controller.lastOpen=openedAt end
  local perfect=c:GetAttribute("EsquivePerfectoInicio")
  if perfect and perfect~=controller.lastPerfect then
   controller.lastPerfect=perfect
@@ -377,7 +373,7 @@ end
 local function canAct()
 	local character = player.Character
 	return inBox() and player:GetAttribute("AparienciaElegida") and character and character:GetAttribute("Boxeador")
-		and not character:GetAttribute("Agotado") and not character:GetAttribute("GuardiaRota") and not minigameOpen()
+		and not minigameOpen() -- sin aire o con la guardia rota sí puedes actuar (2026-12-10; lo valida el servidor)
 		and not player:GetAttribute("Aparato")
 end
 
@@ -431,10 +427,8 @@ end
 -- Si la guardia está rota o estás agotado, se espera y se cubre en cuanto se pueda.
 local blockInput = false
 local function syncBlock()
-	local locked = player:GetAttribute("GuardiaBloqueadaHasta")
-	local character = player.Character
-	local held = blockInput and canAct() and not (locked and locked > workspace:GetServerTimeNow())
-		and not (character and character:GetAttribute("GuardiaRota"))
+	-- Con la guardia rota sí puedes cubrirte (2026-12-10), pero con la barra en 0 no protege.
+	local held = blockInput and canAct()
 	if held == blockHeld then return end
 	blockHeld = held
 	Action:FireServer("Block", held)
@@ -751,13 +745,14 @@ RunService.PreSimulation:Connect(function(dt)
 			local mode = character:GetAttribute("PoseDebug")
 				or (character:GetAttribute("KO") and "KO") or (character:GetAttribute("Celebra") and "Celebrar")
 				or character:GetAttribute("PoseAparato")
+				-- La guardia (guantes en la cara) solo mientras se mantiene F; si no, pose relajada también en box y ring.
+				-- Va antes del tambaleo: descubierto, sin aire o con la guardia rota sí puedes cubrirte (2026-12-10).
+				or (fighting and moving and character:GetAttribute("Bloqueando") and "CaminarBloqueo")
+				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (character:GetAttribute("GuardiaRota") and "Tambaleo")
 				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
 				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
 				or (now < (character:GetAttribute("AbiertoHasta") or 0) and "Tambaleo")
-				-- La guardia (guantes en la cara) solo mientras se mantiene F; si no, pose relajada también en box y ring.
-				or (fighting and moving and character:GetAttribute("Bloqueando") and "CaminarBloqueo")
-				or (character:GetAttribute("Bloqueando") and "Bloqueo")
 				or (moving and "Correr" or "Parado")
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
 			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]

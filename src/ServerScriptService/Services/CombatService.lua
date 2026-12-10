@@ -97,11 +97,9 @@ function Combat.Open(fighter, reason, seconds)
  local character = characterOf(fighter)
  if not character or not character:GetAttribute("EnPelea") then return end
  local state, now = stateFor(fighter), workspace:GetServerTimeNow()
+ -- Descubierto (2026-12-10): solo recibe más daño un momento (Readability.OpenDamageMultiplier).
+ -- Nunca impide atacar, cubrirse ni esquivar, ni cancela el golpe en curso.
  state.openUntil = math.max(state.openUntil or 0, now + seconds)
- state.blocking = false
- state.punchToken = (state.punchToken or 0) + 1
- state.current = nil
- character:SetAttribute("AvisoHasta", nil)
  character:SetAttribute("AbiertoHasta", state.openUntil)
  character:SetAttribute("AbiertoMotivo", reason)
  character:SetAttribute("AbiertoInicio", now)
@@ -142,7 +140,11 @@ function Combat.ResolvePerfect(defender, attacker)
  Combat.OpenCounter(defender)
  if perfect.exact then
   character:SetAttribute("EsquivePerfectoInicio", now)
-  Combat.Open(attacker,"Esquive perfecto",Config.Readability.PerfectOpenSeconds)
+  -- Un golpe que no conecta solo deja descubierto si era el pesado.
+  local attack = attackState.current
+  if attack and attack.name == Config.Heavy.Name then
+   Combat.Open(attacker,"Esquive perfecto",Config.Readability.PerfectOpenSeconds)
+  end
  end
  return true
 end
@@ -153,7 +155,7 @@ local function stun(player, state, now)
 	local Stun = Config.Stun
 	state.exhaustedUntil = now + Stun.Seconds
 	state.stunImmuneUntil = state.exhaustedUntil + Stun.ImmuneSeconds
-	state.stunned, state.blocking = true, false
+	state.stunned = true
 	if Stun.BreaksGuard then state.guard, state.lastGuardHit = 0, now end
 	local character = characterOf(player)
 	if character then character:SetAttribute("AturdidoInicio", now) end
@@ -197,11 +199,17 @@ function Combat.Punch(player, kind)
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
 	local tolerance = Config.ServerToleranceSeconds
-	if now < state.exhaustedUntil or now < state.staggerUntil or now < (state.openUntil or 0) or state.blocking then return false end
+	-- Sin aire, guardia rota o descubierto no impiden pegar (2026-12-10); sin energía no alcanza para el golpe.
+	if state.blocking then return false end
 	if now < (state.hitStunUntil or 0) then return false end
 	if now < state.nextPunch - tolerance then return false end
 	local heavy = kind == "Heavy"
 	if heavy and now < (state.nextHeavy or 0) - tolerance then return false end
+	-- Sin aire y sin energía para el siguiente golpe: no sale (antes de tocar combo y tiempos).
+	if now < state.exhaustedUntil then
+		local nextName = heavy and Config.Heavy.Name or Config.Combo[state.combo % #Config.Combo + 1]
+		if (state.energy or 0) < Config.PunchCost[nextName] then return false end
+	end
 	-- Carga del pesado (0 a 1): la mide el servidor desde que empezó a cargar.
 	local charge = 0
 	if heavy and state.chargeStart then
@@ -248,8 +256,13 @@ function Combat.Punch(player, kind)
 		-- Expuesto: tampoco puede esquivar hasta que pase.
 		state.nextDodge = math.max(state.nextDodge, start + duration + exposed)
 	end
-	spend(player, state, Config.PunchCost[name] + (heavy and Config.Heavy.Charge.ExtraCost * charge or 0), now)
- if now < state.exhaustedUntil then return false end
+	local cost = Config.PunchCost[name] + (heavy and Config.Heavy.Charge.ExtraCost * charge or 0)
+	-- Sin aire (2026-12-10): puedes pegar en cuanto recuperes energía para el golpe; no por estar descubierto.
+	local wasExhausted = now < state.exhaustedUntil
+	if wasExhausted and (state.energy or 0) < cost then return false end
+	spend(player, state, cost, now)
+	-- El golpe que te deja sin aire no sale.
+	if not wasExhausted and now < state.exhaustedUntil then return false end
 	character:SetAttribute("GolpeCarga", heavy and charge > 0 and charge or nil)
 	-- Golpe en curso (la finta puede cancelarlo antes del impacto).
 	state.punchToken = (state.punchToken or 0) + 1
@@ -299,7 +312,6 @@ function Combat.StartCharge(player)
 	local now = workspace:GetServerTimeNow()
 	local tolerance = Config.ServerToleranceSeconds
 	if state.chargeStart or state.blocking then return false end
-	if now < state.exhaustedUntil or now < state.staggerUntil or now < (state.openUntil or 0) then return false end
 	if now < (state.hitStunUntil or 0) or now < state.nextPunch - tolerance or now < (state.nextHeavy or 0) - tolerance then return false end
 	state.chargeStart = now
 	state.chargeToken = (state.chargeToken or 0) + 1
@@ -363,7 +375,7 @@ function Combat.Dodge(player, direction)
 	if not ok then return false end
 	local state = stateFor(player)
 	local now = workspace:GetServerTimeNow()
-	if now < state.exhaustedUntil or now < state.staggerUntil or now < state.nextDodge - Config.ServerToleranceSeconds then return false end
+	if now < state.nextDodge - Config.ServerToleranceSeconds then return false end
 	if state.chargeStart then return false end -- cargando el pesado: vulnerable, sin esquive
 	if (state.energy or maxEnergy(player)) < Config.DodgeCost then return false end
 	state.nextDodge = now + Config.DodgeCooldownSeconds
@@ -391,8 +403,9 @@ end
 -- held = el jugador mantiene el botón de guardia. Se recuerda (wantBlock) para volver a cubrirse solo
 -- en cuanto se pueda: al terminar un esquive, al salir de agotado o cuando termina la guardia rota.
 local function canBlock(player, state, now)
-	return (ready(player) and now >= state.exhaustedUntil and now >= state.staggerUntil
-		and now >= state.blockLockedUntil and now >= (state.openUntil or 0) and now >= (state.blockResumeAt or 0)) and true or false
+	-- Descubierto, sin aire o guardia rota no impiden cubrirse (2026-12-10). Con la barra de guardia en 0
+	-- la guardia no protege (ReceiveHit) y solo se rellena sin cubrirse.
+	return (ready(player) and now >= (state.blockResumeAt or 0)) and true or false
 end
 
 function Combat.Block(player, held)
@@ -481,7 +494,7 @@ function Combat.ReceiveHit(player, punch, cleanDamage, attacker)
 	-- Sin aire incluido en el multiplicador anterior.
 	if dodged then
 		result, damage = "Esquivado", 0
-	elseif state.blocking then
+	elseif state.blocking and state.guard > 0 then
   state.cleanChain, state.hitStunUntil = 0, 0
   state.guard -= Guard.Damage[punch] * (counter and Config.Counter.GuardDamageMultiplier or 1)
 		state.lastGuardHit = now
