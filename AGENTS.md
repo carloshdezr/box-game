@@ -87,3 +87,6 @@ Cada fase de `ESTADO.md` debe tener una frase de criterio, por ejemplo: "Un juga
 - Antes de empezar, lee la bitácora completa de las últimas entradas, no solo la tuya.
 - No reescribas lo que hizo una sesión anterior sin motivo. Si algo está mal, anótalo y arréglalo con un commit aparte.
 - Si al juntar hay conflicto en `docs/BITACORA.md` o `docs/ESTADO.md`, conserva las entradas de ambos.
+
+## Arte
+Para cualquier cambio visual sigue las reglas de `.claude/skills/arte-roblox/SKILL.md` (materiales reales, nada de plástico liso, iluminación, UI con imágenes y revisión contra la referencia).

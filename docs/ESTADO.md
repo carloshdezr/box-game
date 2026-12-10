@@ -3,7 +3,19 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Séptima vuelta: interfaz con ForgeGUI (parcial)
+## Revisión más reciente · 2026-12-09 · [claude] · Octava vuelta: skill de arte y zona de Velocidad (parcial)
+- Skill `arte-roblox` en el repo y en uso.
+- Gemini bloqueado: el proyecto de la key está en el nivel gratuito (0 imágenes). Hay que activar la facturación en Google AI Studio. Gasto: 0 USD.
+- Pase de arte (`GymArt.lua`, `Config/Art.lua`) aplicado solo a la zona de Velocidad, más la iluminación nueva para todo el gym. Antes y después en [REVISION_VISUAL.html](REVISION_VISUAL.html).
+- Pendiente:
+  - captura de la segunda iteración (Studio perdió el foco);
+  - aprobación del dueño para extenderlo a las 4 zonas;
+  - OK para subir 9 texturas CC0 (MaterialVariants);
+  - mejor modelo de pera, racks y ring;
+  - las 6 imágenes de Gemini.
+- Datos guardados: no se tocaron. Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Séptima vuelta: interfaz con ForgeGUI (parcial)
 - ForgeMCP de forgegui.com conectado con la key del dueño (`.env.txt`, ignorado por git).
 - 5 imágenes generadas y subidas: íconos de los 4 stats y la caja básica, ya en el HUD, el nombre de zona y la tienda.
 - Se acabaron los créditos (1,600–2,300 por imagen). Faltan 18: insignias de rango, moneda, cajas premium, marcos de rareza, botones, marco de panel y barra de energía. El código ya las usa en cuanto se llenen sus IDs en `Config/UIAssets.lua`.

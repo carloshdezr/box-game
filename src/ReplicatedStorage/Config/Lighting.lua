@@ -18,9 +18,10 @@ return {
 		FogEnd = 100000,
 	},
 	-- Efectos de postproceso (se crean si no existen; los demás del lugar se apagan).
-	Bloom = { Intensity = 0.45, Size = 22, Threshold = 1.5 },
-	Color = { Brightness = 0.02, Contrast = 0.1, Saturation = 0.14, TintColor = Color3.fromRGB(255, 246, 234) },
-	SunRays = { Intensity = 0.02, Spread = 0.6 },
+	Bloom = { Intensity = 0.4, Size = 24, Threshold = 1.6 },
+	-- Skill arte-roblox: contraste +0.1, saturación negativa y tinte cálido (antes saturación +0.14, se veía de juguete).
+	Color = { Brightness = 0.02, Contrast = 0.12, Saturation = -0.08, TintColor = Color3.fromRGB(255, 240, 222) },
+	SunRays = { Intensity = 0.04, Spread = 0.5 },
 	Atmosphere = { Density = 0.22, Offset = 0, Color = Color3.fromRGB(214, 196, 176), Decay = Color3.fromRGB(120, 96, 80), Glare = 0, Haze = 0.4 },
 	-- Estructura de focos del ring (FightService.BuildRing).
 	RingSpots = {

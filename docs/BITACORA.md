@@ -1,5 +1,27 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Octava vuelta: skill de arte, Gemini y zona de Velocidad (parcial)
+- Qué hice:
+  - Subí la skill `.claude/skills/arte-roblox/SKILL.md` junto con los cambios del dueño a `CLAUDE.md` y `AGENTS.md`; desde ahora rige todo lo visual.
+  - Gemini: la key (`GEMINI_API_KEY` en `.env.txt`, nunca impresa) funciona, pero su proyecto está en el nivel gratuito, que da 0 imágenes al día. Probé `gemini-2.5-flash-image` y `gemini-3.1-flash-lite-image`: las dos respondieron 429 «limit: 0», así que no se generó ni se cobró nada (gasto: 0 USD).
+  - Pase de arte nuevo (`GymArt.lua` + `Config/Art.lua`), probado solo en la zona de Velocidad (`Art.Zones`):
+    - piso y tapetes de hule más claros;
+    - orillas de tapete con pintura gastada en vez de neón;
+    - líneas de concreto pintado;
+    - mural sobre yeso (el fondo crema pasó a ser la pared);
+    - pera de cuero en elipsoide, plataforma redonda de madera con aro, poste redondo con base de placa atornillada y cinta;
+    - rack con tablero de madera, banca acolchada y peras de repuesto de cuero;
+    - marcas de suela y cinta en las esquinas de los tapetes.
+  - Iluminación: saturación de +0.14 a −0.08, contraste 0.12, tinte cálido, bloom y rayos más suaves.
+  - MaterialVariants listas en código (HuleGym, ParedYeso, CueroPera) con texturas CC0 de ambientCG ya preparadas (Rubber004, PaintedPlaster017, Leather037). No se subieron: el OK del dueño era solo para las imágenes de Gemini. Mientras su ID sea 0 se usa el material de Roblox.
+- Archivos tocados: `.claude/skills/arte-roblox/SKILL.md`, `AGENTS.md`, `CLAUDE.md`, `src/ReplicatedStorage/Config/{Art,Lighting}.lua`, `src/ServerScriptService/Services/{GymArt,GymService}.lua`, capturas `r8_*.jpg`, `docs/{RECURSOS_USADOS,REVISION_VISUAL}.*`, `docs/{BITACORA,ESTADO,DECISIONES}.md`.
+- Cómo probarlo (2026-12-09, Play en «Caja V1»): zona de Velocidad desde el pasillo. Consola sin errores nuevos (solo el aviso 203785492). Los 3 servicios de estaciones arrancan; la pera sigue balanceándose (es la misma pieza «Pera»).
+- Qué quedó mal o pendiente:
+  - La segunda iteración (tapetes más claros, orillas pintadas, poste redondo, rack de madera) no se pudo capturar porque Studio perdió el foco y el 3D salía negro. La captura «después» es de la primera iteración.
+  - Siguiendo la revisión de la skill, todavía no se parece a la referencia: el equipo sigue siendo de bloques. Falta un modelo bueno de pera; el único gratis de la Creator Store («Speed bag» 12829064458) es una sola malla sin revisar a simple vista.
+  - Gemini necesita facturación activada; las texturas necesitan el OK para subirse.
+- Siguiente paso recomendado: con Studio al frente, capturar la segunda iteración. Si el dueño aprueba, poner `Art.Zones` con las 4 zonas, subir las texturas y generar las imágenes con Gemini.
+
 ## 2026-12-09 · [claude] · Séptima vuelta: interfaz con ForgeGUI (parcial, sin créditos)
 - Qué hice:
   - Seguridad: la key está en `.env.txt` (Windows ocultó la extensión), que la regla `.env` no cubría. Agregué `.env.*`, `*.env` y `*.env.txt` al `.gitignore` (commit aparte); nunca estuvo en git y no se imprimió.

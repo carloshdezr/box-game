@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Octava vuelta: pase de arte por zonas
+- El pase de arte va en un módulo aparte (`GymArt.lua`) que retoca el gym ya armado, en vez de reescribir GymService y GymDecor. Se activa zona por zona con `Config/Art.Zones`, para comparar y aprobar antes de extenderlo.
+- No cambia nombres, colisiones ni las piezas que mueven los scripts: la «Pera» sigue siendo la misma pieza (cambia su forma con un SpecialMesh de esfera), así que Apparatus.client la sigue balanceando.
+- Los colores de la interfaz (`Theme.UI.StatColors`) no se tocan. En el mundo se usan versiones apagadas del color del stat; el neón queda solo como acento (letras, lámparas), no en cada tapete.
+- MaterialVariants con texturas CC0 de ambientCG, tintables (mapas de color en gris para que el color de la pieza las tiña). Con ID 0 se usa el material base de Roblox, así que no se rompe nada si no están subidas.
+- Gemini: modelo elegido `gemini-2.5-flash-image` (unos 0,039 USD por imagen según la tarifa de Google: 1,290 tokens de salida a 30 USD por millón). El costo real se calcula con los tokens que devuelve cada respuesta y se anota en una cuenta local, con tope de 3 USD.
+
 ## 2026-12-09 · [claude] · Séptima vuelta: interfaz con ForgeGUI
 - ForgeGUI de forgegui.com (no forgegui.net, que es otro servicio): su ForgeMCP en `https://forgegui.com/mcp` acepta la key como Bearer. La key vive solo en `.env.txt` (ignorado por git) y se lee desde un script fuera del repo.
 - Tipo `mixed` de `generation_image`: devuelve un recorte con fondo transparente real, lo que pide la interfaz.
