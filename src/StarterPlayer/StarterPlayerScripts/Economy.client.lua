@@ -23,8 +23,9 @@ local pill = Instance.new("Frame")
 pill.Name, pill.Size = "Pastilla", UDim2.fromScale(1, 1)
 pill.Parent = holder
 Kit.Panel(pill, { Radius = UDim.new(0, 14) })
-local coin = Kit.IconBubble(pill, "💰", UI.Gold, 36)
-coin.Position = UDim2.fromOffset(6, 5)
+-- Moneda de ForgeGUI (si no hay ID, la burbuja con 💰 de antes).
+local coin = Kit.Image(pill, "Moneda", 42, { Position = UDim2.fromOffset(2, 2) }) or Kit.IconBubble(pill, "💰", UI.Gold, 36)
+if coin:IsA("Frame") then coin.Position = UDim2.fromOffset(6, 5) end
 local amount = Instance.new("TextLabel")
 amount.Name, amount.BackgroundTransparency = "Cantidad", 1
 amount.Position, amount.Size = UDim2.fromOffset(48, 0), UDim2.new(1, -58, 1, 0)

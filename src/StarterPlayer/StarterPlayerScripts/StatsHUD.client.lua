@@ -65,6 +65,10 @@ Kit.Stroke(buckle, Color3.fromRGB(110, 70, 10), 2, 0)
 local buckPad = Instance.new("UIPadding")
 buckPad.PaddingTop, buckPad.PaddingBottom, buckPad.PaddingLeft, buckPad.PaddingRight = UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6)
 buckPad.Parent = buckle
+-- Insignia de ForgeGUI: cinturón del color del rango (Novato verde, Amateur azul, Semi-pro dorado).
+local RankImages = { Novato = "RangoNovato", Amateur = "RangoAmateur", ["Semi-pro"] = "RangoSemipro" }
+local beltImage = Kit.Image(header, "RangoNovato", UDim2.fromOffset(96, 40), { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -6, 0.5, 0) })
+if beltImage then badge.Visible = false end
 local rank = text(header, "—", 24, Color3.new(1, 1, 1), UI.TitleFont)
 rank.Name = "Rango"
 rank.Size, rank.Position, rank.TextXAlignment = UDim2.new(1, -90, 1, 0), UDim2.fromOffset(90, 0), Enum.TextXAlignment.Center
@@ -82,8 +86,8 @@ for index, name in ipairs(Stats.Names) do
 	row.Name, row.LayoutOrder, row.BackgroundTransparency = name, index + 1, 1
 	row.Size = UDim2.new(1, 0, 0, 34)
 	row.Parent = panel
-	local icon = Kit.IconBubble(row, UI.StatIcons[name] or "", color, 32)
-	icon.Position = UDim2.fromOffset(0, 1)
+	local icon = Kit.Image(row, "Stat" .. name, 34, { Position = UDim2.fromOffset(-1, 0) }) or Kit.IconBubble(row, UI.StatIcons[name] or "", color, 32)
+	if icon:IsA("Frame") then icon.Position = UDim2.fromOffset(0, 1) end
 	local label = text(row, name, 15, Theme.Text, UI.TitleFont)
 	Kit.TextStroke(label, UI.Ink, 2)
 	label.Size, label.Position = UDim2.new(1, -40, 0, 18), UDim2.fromOffset(38, 0)
@@ -117,10 +121,7 @@ for index, name in ipairs(Stats.Names) do
 	chip.Parent = compactRow
 	Kit.Corner(chip, UDim.new(0, 8))
 	Kit.Stroke(chip, color, 1.5, 0.35)
-	local bubble = Instance.new("TextLabel")
-	bubble.Name, bubble.BackgroundTransparency, bubble.Text = "Icono", 1, UI.StatIcons[name] or ""
-	bubble.Size, bubble.Position, bubble.TextScaled, bubble.Font = UDim2.fromOffset(24, 24), UDim2.fromOffset(4, 3), true, UI.TitleFont
-	bubble.Parent = chip
+	Kit.Icon(chip, "Stat" .. name, UI.StatIcons[name], 26, { Position = UDim2.fromOffset(3, 2) })
 	local value = text(chip, "—", 18, Color3.new(1, 1, 1), UI.TitleFont)
 	value.Size, value.Position, value.TextXAlignment = UDim2.new(1, -30, 1, 0), UDim2.fromOffset(28, 0), Enum.TextXAlignment.Center
 	Kit.TextStroke(value, UI.Ink, 2)
@@ -191,6 +192,7 @@ notice.Size, notice.TextWrapped = UDim2.new(1, 0, 0, 36), true
 local function refresh()
 	local rankName = player:GetAttribute("Rango")
 	rank.Text = rankName and string.upper(rankName) or "—"
+	if beltImage then beltImage.Image = Kit.Asset(RankImages[rankName or Stats.InitialRank] or "RangoNovato") or beltImage.Image end
 	local cap = Stats.RankCaps[rankName or Stats.InitialRank] or 100
 	for name, row in pairs(rows) do
 		local value = player:GetAttribute(name)
@@ -210,7 +212,7 @@ for _, name in ipairs(Stats.Names) do
 end
 player:GetAttributeChangedSignal("Rango"):Connect(function()
 	refresh()
-	Kit.Pop(badge, 0.7)
+	Kit.Pop(beltImage or badge, 0.7)
 end)
 player:GetAttributeChangedSignal("EstadoDatos"):Connect(refresh)
 refresh()

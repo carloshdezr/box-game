@@ -2,6 +2,19 @@
 
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
+## Interfaz con ForgeGUI 2026-12-09 · [claude]
+Imágenes generadas con ForgeGUI (forgegui.com, cuenta del dueño, vía ForgeMCP) usando `docs/referencias/estilo-gym-objetivo.png` de referencia. Fondo transparente, recortadas y reducidas a 512 × 512, subidas como imágenes a la cuenta del dueño (con su OK). Originales en `docs/referencias/forgegui/`. Se usan desde `src/ReplicatedStorage/Config/UIAssets.lua`.
+
+| Imagen | Archivo | ID de Roblox |
+|---|---|---|
+| Ícono Fuerza (guante rojo) | `stat_fuerza.png` | 122176768109892 |
+| Ícono Velocidad (rayo amarillo) | `stat_velocidad.png` | 86763062242552 |
+| Ícono Stamina (cuerda verde) | `stat_stamina.png` | 105302080659065 |
+| Ícono Defensa (escudo azul) | `stat_defensa.png` | 91925189439253 |
+| Caja básica | `caja_basica.png` | 82483719386785 |
+
+Pendientes por falta de créditos (en UIAssets con ID 0; la interfaz usa el estilo anterior hasta que se llenen): insignias de rango (Novato, Amateur, Semi-pro), moneda, cajas Campeón y Leyenda, 5 marcos de rareza, botones (Pelear, Equipo, Cajas, Abrir, Equipar, Cerrar), marco de panel y barra de energía.
+
 ## Pulido visual final 2026-12-08 · [claude]
 - **Ninguno nuevo.** Letreros, tapetes con emblema y botones de usar se dibujan por código (GymService, Prompts.client, UIKit).
 

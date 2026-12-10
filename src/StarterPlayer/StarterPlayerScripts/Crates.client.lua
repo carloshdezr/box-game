@@ -108,6 +108,13 @@ local function itemCard(parent, kind, item, width, height)
 		Kit.Corner(glow, UDim.new(0, 12))
 		new("UIGradient", { Rotation = -90, Transparency = NumberSequence.new(0, 1) }, glow)
 	end
+	-- Marco de rareza de ForgeGUI encima de la tarjeta (el borde de color queda como respaldo).
+	local frame = Kit.Image(card, "Marco" .. item.Rarity, UDim2.new(1, 12, 1, 12), { AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5), ScaleType = Enum.ScaleType.Stretch, ZIndex = card.ZIndex + 2 })
+	if frame then
+		local stroke = card:FindFirstChildOfClass("UIStroke")
+		if stroke then stroke.Transparency = 1 end
+	end
 	local icon = itemIcon(card, kind, item, math.floor(math.min(width, height) * 0.55))
 	icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
 	local name = label(card, item.Name, 15, Color3.new(1, 1, 1), { Size = UDim2.new(1, -8, 0, 34), Position = UDim2.new(0, 4, 1, -52), TextScaled = true })
@@ -136,10 +143,18 @@ local buttons = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2
 Kit.AutoScale(buttons, 1.3)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 8) }, buttons)
 -- Botones oscuros con borde dorado (estilo del gym objetivo). «Equipo» abre tu inventario de guantes y remates.
+-- Con imágenes de ForgeGUI: botones con piel (el ícono viene en la imagen y el texto lo pone Roblox).
 local shopButton = new("TextButton", { Name = "Tienda", Size = UDim2.fromOffset(92, 42), Text = "📦 Cajas", TextSize = 18 }, buttons)
-Kit.Button(shopButton, UI.ButtonDark, { StrokeColor = UI.PanelStroke, StrokeTransparency = 0, Thickness = 2, Radius = 12 })
 local invButton = new("TextButton", { Name = "Inventario", Size = UDim2.fromOffset(100, 42), Text = "🥊 Equipo", TextSize = 18 }, buttons)
-Kit.Button(invButton, UI.ButtonDark, { StrokeColor = UI.PanelStroke, StrokeTransparency = 0, Thickness = 2, Radius = 12 })
+for _, pair in ipairs({ { shopButton, "BotonCajas", "Cajas" }, { invButton, "BotonEquipo", "Equipo" } }) do
+	local button, image, word = pair[1], pair[2], pair[3]
+	if Kit.SkinButton(button, image) then
+		button.Text, button.Size, button.TextSize = word, UDim2.fromOffset(112, 44), 17
+	else
+		Kit.Button(button, UI.ButtonDark, { StrokeColor = UI.PanelStroke, StrokeTransparency = 0, Thickness = 2, Radius = 12 })
+	end
+end
+buttons.Size = UDim2.fromOffset(240, 48)
 
 ---------------------------------------------------------------- tienda
 local shopBack, shopPanel = modal("Tienda de cajas", 980, 560)
@@ -187,7 +202,9 @@ local function buildShop()
 		local card = new("Frame", { Size = UDim2.fromOffset(290, 470), BackgroundColor3 = crate.Color:Lerp(Color3.fromRGB(20, 22, 36), 0.5) }, cratesRow)
 		Kit.Corner(card, UDim.new(0, 16))
 		Kit.Stroke(card, crate.Color, 3, 0)
-		local box = label(card, "📦", 64, nil, { Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 6) })
+		local crateImages = { basica = "CajaBasica", campeon = "CajaCampeon", leyenda = "CajaLeyenda" }
+		local box = Kit.Image(card, crateImages[crate.Id] or "", UDim2.new(1, 0, 0, 96), { Position = UDim2.fromOffset(0, -6) })
+			or label(card, "📦", 64, nil, { Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 6) })
 		local name = label(card, crate.Name, 24, Color3.new(1, 1, 1), { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 86) })
 		Kit.Title(name, 24)
 		if crate.Premium then
@@ -211,10 +228,12 @@ local function buildShop()
 		see.Activated:Connect(function() showDetail(crate) end)
 		local priceText = crate.Currency == "Monedas" and ("💰 " .. crate.Price) or ("R$ " .. (crate.RobuxPrice or "?"))
 		local buy = new("TextButton", { Size = UDim2.new(1, -28, 0, 56), Position = UDim2.fromOffset(14, 362), Text = "Abrir · " .. priceText, TextSize = 22 }, card)
-		Kit.Button(buy, crate.Premium and UI.Gold or UI.Green, { TextColor = Color3.new(1, 1, 1) })
+		if not Kit.SkinButton(buy, "BotonAbrir") then Kit.Button(buy, crate.Premium and UI.Gold or UI.Green, { TextColor = Color3.new(1, 1, 1) }) end
 		if crate.Premium and (not crate.ProductId or crate.ProductId == 0) then
 			buy.Text = "Próximamente"
 			buy.BackgroundColor3 = Color3.fromRGB(110, 110, 120)
+			local skin = buy:FindFirstChild("Piel")
+			if skin then skin.ImageColor3 = Color3.fromRGB(140, 140, 150) end
 		end
 		local hint = label(card, crate.Premium and "Se compra con Robux" or "Se compra con monedas del juego", 13, UI.Muted,
 			{ Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 1, -30) })
@@ -270,9 +289,9 @@ Kit.Title(resultTitle, 30)
 local resultSub = label(result, "", 18, UI.Muted, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 38), ZIndex = 10 })
 Kit.TextStroke(resultSub, UI.Ink, 2)
 local equipNow = new("TextButton", { Size = UDim2.fromOffset(200, 52), Position = UDim2.new(0.5, -210, 0, 80), Text = "Equipar", TextSize = 22, ZIndex = 10 }, result)
-Kit.Button(equipNow, UI.Green)
+if not Kit.SkinButton(equipNow, "BotonEquipar") then Kit.Button(equipNow, UI.Green) end
 local closeRoll = new("TextButton", { Size = UDim2.fromOffset(200, 52), Position = UDim2.new(0.5, 10, 0, 80), Text = "Cerrar", TextSize = 22, ZIndex = 10 }, result)
-Kit.Button(closeRoll, UI.Red)
+if not Kit.SkinButton(closeRoll, "BotonCerrar") then Kit.Button(closeRoll, UI.Red) end
 closeRoll.Activated:Connect(function() rollBack.Visible = false end)
 
 local skipping = false

@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Séptima vuelta: interfaz con ForgeGUI
+- ForgeGUI de forgegui.com (no forgegui.net, que es otro servicio): su ForgeMCP en `https://forgegui.com/mcp` acepta la key como Bearer. La key vive solo en `.env.txt` (ignorado por git) y se lee desde un script fuera del repo.
+- Tipo `mixed` de `generation_image`: devuelve un recorte con fondo transparente real, lo que pide la interfaz.
+- Botones sin texto en la imagen: el texto lo pone Roblox encima (nítido, editable, sin letras deformes de la IA).
+- Imágenes recortadas al contenido y reducidas a 512 × 512 antes de subirlas (en pantalla se usan a 26–96 px).
+- Cada imagen va por nombre en `Config/UIAssets.lua`; con ID 0 la interfaz cae al emoji/estilo anterior, así se pueden ir llenando de a poco sin romper nada.
+- Costo real: 1,600–2,300 créditos por imagen. En adelante, generar de una en una y revisar el saldo antes de cada una.
+
 ## 2026-12-09 · [claude] · Sexta vuelta: estilo del gym objetivo
 - Siluetas de los murales con piezas planas (≈14 por figura) y no con imágenes: el dueño pidió no subir nada a su cuenta.
 - Todo lo que brilla nuevo (bordes de tapete, focos de mural, tapas de botella) es Neon sin PointLight: se quedan las 119 luces.

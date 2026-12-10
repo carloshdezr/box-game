@@ -1,5 +1,21 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Séptima vuelta: interfaz con ForgeGUI (parcial, sin créditos)
+- Qué hice:
+  - Seguridad: la key está en `.env.txt` (Windows ocultó la extensión), que la regla `.env` no cubría. Agregué `.env.*`, `*.env` y `*.env.txt` al `.gitignore` (commit aparte); nunca estuvo en git y no se imprimió.
+  - Conexión: forgegui.net no es la cuenta del dueño (su key dio INVALID_API_KEY ahí). La cuenta es de forgegui.com y su ForgeMCP responde en `https://forgegui.com/mcp` (HTTP, Bearer con la key). Lo usé con un cliente MCP mínimo desde el scratchpad, sin guardar la key en el repo.
+  - Subí `estilo-gym-objetivo.png` como referencia y generé 1 prueba (guante de Fuerza), que salió bien; luego el set.
+  - Generadas 5: 4 íconos de stats y la caja básica (fondo transparente). Las demás fallaron por créditos insuficientes (rechazadas sin cobro).
+  - Subidas las 5 a la cuenta del dueño como imágenes (con su OK), IDs en `docs/RECURSOS_USADOS.md` y `Config/UIAssets.lua`.
+  - UIKit: `Kit.Asset`, `Kit.Image`, `Kit.Icon` (imagen o emoji de respaldo), `Kit.SkinButton` (piel de imagen con texto de Roblox encima) y Show/Hide ya desvanecen imágenes.
+  - StatsHUD (íconos de stats y lugar para la insignia de cinturón), Economy (moneda), ZoneBanner (ícono de zona) y Crates (imágenes de cajas, marcos de rareza, botones Cajas/Equipo/Abrir/Equipar/Cerrar) usan las imágenes si tienen ID y si no el estilo anterior.
+- Archivos tocados: `.gitignore`, `src/ReplicatedStorage/Config/UIAssets.lua` (nuevo), `src/ReplicatedStorage/UIKit.lua`, `src/StarterPlayer/StarterPlayerScripts/{StatsHUD,Economy,ZoneBanner,Crates}.client.lua`, `docs/referencias/forgegui/*`, capturas `r7_*.jpg`, `docs/{RECURSOS_USADOS,REVISION_VISUAL}.*`, `docs/{BITACORA,ESTADO,DECISIONES}.md`.
+- Cómo probarlo (2026-12-09, Play en «Caja V1»): íconos en el panel de stats compacto y abierto, caja básica en la tienda (tarda un momento en cargar la primera vez), «FUERZA» con el guante al entrar a la zona; iPhone 17 Pro: el HUD cabe. Consola solo con el aviso 203785492.
+- Qué quedó mal o pendiente:
+  - me equivoqué con el costo: después de la prueba no revisé cuánto cobró y lancé el set; cada imagen costó 1,600–2,300 créditos y se acabaron las 10k con 5 imágenes (quedan 15);
+  - faltan 18 imágenes: insignias de rango, moneda, cajas Campeón y Leyenda, 5 marcos de rareza, 6 botones, marco de panel y barra de energía.
+- Siguiente paso recomendado: cuando haya créditos (o se recarguen), generar las 18 restantes de una en una revisando el costo, subirlas y llenar UIAssets; el código ya las usa solo.
+
 ## 2026-12-09 · [claude] · Sexta vuelta: estilo del gym objetivo
 - Qué hice:
   - Guía: `docs/referencias/estilo-gym-objetivo.png`; seguí su estilo, sin copiarla.

@@ -28,6 +28,11 @@ icon.Name, icon.BackgroundTransparency = "Icono", 1
 icon.Position, icon.Size = UDim2.fromOffset(16, 7), UDim2.fromOffset(36, 36)
 icon.TextScaled, icon.Font = true, UI.TitleFont
 icon.Parent = banner
+-- Ícono de ForgeGUI del stat encima del emoji (si existe la imagen, el emoji se oculta).
+local iconImage = Instance.new("ImageLabel")
+iconImage.Name, iconImage.BackgroundTransparency, iconImage.ScaleType = "IconoImagen", 1, Enum.ScaleType.Fit
+iconImage.Position, iconImage.Size, iconImage.Visible = UDim2.fromOffset(10, 1), UDim2.fromOffset(48, 48), false
+iconImage.Parent = banner
 local title = Instance.new("TextLabel")
 title.Name, title.BackgroundTransparency = "Nombre", 1
 title.Position, title.Size = UDim2.fromOffset(60, 0), UDim2.new(1, -76, 1, 0)
@@ -58,7 +63,9 @@ local function show(zone)
 	shownAt = os.clock()
 	if zone then
 		local color = UI.StatColors[zone.Stat] or UI.Gold
-		icon.Text = UI.StatIcons[zone.Stat] or ""
+		local asset = Kit.Asset("Stat" .. zone.Stat)
+		iconImage.Image, iconImage.Visible = asset or "", asset ~= nil
+		icon.Text = asset and "" or (UI.StatIcons[zone.Stat] or "")
 		title.Text = string.upper(zone.Stat)
 		title.TextColor3 = color
 		showing = true

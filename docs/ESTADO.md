@@ -3,7 +3,14 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Sexta vuelta: estilo del gym objetivo (terminado)
+## Revisión más reciente · 2026-12-09 · [claude] · Séptima vuelta: interfaz con ForgeGUI (parcial)
+- ForgeMCP de forgegui.com conectado con la key del dueño (`.env.txt`, ignorado por git).
+- 5 imágenes generadas y subidas: íconos de los 4 stats y la caja básica, ya en el HUD, el nombre de zona y la tienda.
+- Se acabaron los créditos (1,600–2,300 por imagen). Faltan 18: insignias de rango, moneda, cajas premium, marcos de rareza, botones, marco de panel y barra de energía. El código ya las usa en cuanto se llenen sus IDs en `Config/UIAssets.lua`.
+- Informe: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba.
+- Datos guardados: no se tocaron. Studio detenido, sin guardar ni publicar el lugar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Sexta vuelta: estilo del gym objetivo (terminado)
 - Zonas con color, mural con silueta de piezas, letras doradas y subtítulo; nombre de la zona arriba al entrar.
 - Tapetes con borde de neón y número, ícono flotante y rack por estación; piso oscuro con líneas, barandal, plantas y lámparas de neón.
 - Interfaz de paneles oscuros con borde dorado; botón «E | SALTAR CUERDA / + Stamina».

@@ -5,6 +5,71 @@ local Theme = require(script.Parent:WaitForChild("Config"):WaitForChild("Theme")
 
 local Kit = {}
 local UI = Theme.UI
+-- Imágenes de ForgeGUI (Config/UIAssets). Kit.Asset devuelve nil si aún no hay ID, y cada pantalla cae al estilo anterior.
+local okAssets, Assets = pcall(function() return require(script.Parent.Config:WaitForChild("UIAssets", 5)) end)
+Assets = okAssets and type(Assets) == "table" and Assets or {}
+function Kit.Asset(name)
+	local id = Assets[name]
+	if id and id ~= 0 and id ~= "" then return "rbxassetid://" .. tostring(id) end
+	return nil
+end
+-- ImageLabel con la imagen `name` (fondo transparente, se ajusta sin deformarse). nil si no hay imagen.
+function Kit.Image(parent, name, size, props)
+	local asset = Kit.Asset(name)
+	if not asset then return nil end
+	local image = Instance.new("ImageLabel")
+	image.Name, image.BackgroundTransparency, image.Image = name, 1, asset
+	image.ScaleType = Enum.ScaleType.Fit
+	image.Size = typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32)
+	for key, value in pairs(props or {}) do image[key] = value end
+	image.Parent = parent
+	return image
+end
+-- Ícono: imagen si existe, si no el emoji de siempre (TextLabel).
+function Kit.Icon(parent, name, emoji, size, props)
+	local image = Kit.Image(parent, name, size, props)
+	if image then return image end
+	local label = Instance.new("TextLabel")
+	label.Name, label.BackgroundTransparency, label.Text = name, 1, emoji or ""
+	label.TextScaled, label.Font = true, UI.TitleFont
+	label.Size = typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32)
+	for key, value in pairs(props or {}) do label[key] = value end
+	label.Parent = parent
+	return label
+end
+-- Botón con piel de imagen (ForgeGUI): la imagen va detrás y el texto de Roblox encima, nítido.
+-- Devuelve true si se aplicó la imagen; si no, el que llama usa Kit.Button como antes.
+function Kit.SkinButton(button, name, options)
+	local asset = Kit.Asset(name)
+	if not asset then return false end
+	options = options or {}
+	button.BackgroundTransparency, button.BorderSizePixel, button.AutoButtonColor = 1, 0, false
+	for _, child in ipairs(button:GetChildren()) do
+		if child:IsA("UIStroke") and child.Name ~= "ContornoTexto" or child:IsA("UIGradient") then child:Destroy() end
+	end
+	local skin = button:FindFirstChild("Piel") or Instance.new("ImageLabel")
+	skin.Name, skin.BackgroundTransparency, skin.Image = "Piel", 1, asset
+	skin.ScaleType = options.ScaleType or Enum.ScaleType.Stretch
+	skin.Size, skin.Position = UDim2.fromScale(1, 1), UDim2.new()
+	skin.ZIndex = button.ZIndex
+	skin.Parent = button
+	button.ZIndex = button.ZIndex + 1
+	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
+	button.Font = UI.TitleFont
+	local pad = button:FindFirstChildOfClass("UIPadding") or Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(options.IconSide or 0.22, 0)
+	pad.PaddingRight = UDim.new(0.06, 0)
+	pad.Parent = button
+	Kit.TextStroke(button, UI.Ink, 2)
+	-- Rebote al pasar el mouse y al presionar.
+	local scale = button:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+	scale.Parent = button
+	button.MouseEnter:Connect(function() TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1.05 }):Play() end)
+	button.MouseLeave:Connect(function() TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1 }):Play() end)
+	button.MouseButton1Down:Connect(function() TweenService:Create(scale, TweenInfo.new(0.06), { Scale = 0.94 }):Play() end)
+	button.MouseButton1Up:Connect(function() TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1 }):Play() end)
+	return true
+end
 Kit.Colors = UI
 Kit.TitleFont = UI.TitleFont
 Kit.BodyFont = UI.BodyFont
@@ -229,6 +294,7 @@ local function remember(item)
 	if item:IsA("GuiObject") then item:SetAttribute("KitBg", item.BackgroundTransparency) end
 	if item:IsA("TextLabel") or item:IsA("TextButton") then item:SetAttribute("KitText", item.TextTransparency) end
 	if item:IsA("UIStroke") and item.Name ~= "ContornoTexto" then item:SetAttribute("KitStroke", item.Transparency) end
+	if item:IsA("ImageLabel") or item:IsA("ImageButton") then item:SetAttribute("KitImage", item.ImageTransparency) end
 end
 local function fadeAll(object, hide, seconds)
 	local info = TweenInfo.new(seconds or 0.22, Enum.EasingStyle.Quad, hide and Enum.EasingDirection.In or Enum.EasingDirection.Out)
@@ -244,6 +310,9 @@ local function fadeAll(object, hide, seconds)
 		end
 		if item:IsA("UIStroke") and item.Name ~= "ContornoTexto" then
 			TweenService:Create(item, info, { Transparency = hide and 1 or item:GetAttribute("KitStroke") }):Play()
+		end
+		if item:IsA("ImageLabel") or item:IsA("ImageButton") then
+			TweenService:Create(item, info, { ImageTransparency = hide and 1 or (item:GetAttribute("KitImage") or 0) }):Play()
 		end
 	end
 end
