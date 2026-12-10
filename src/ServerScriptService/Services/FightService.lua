@@ -496,7 +496,7 @@ local function onImpact(attacker, character, punch)
 	local offset = (b.Position - a.Position) * Vector3.new(1, 0, 1)
 	local look = a.CFrame.LookVector * Vector3.new(1, 0, 1)
 	if combat.ResolvePerfect(defender, attacker) then return end
-	if offset.Magnitude > CombatConfig.Reach + Config.BodyRadius + Config.ReachTolerance then
+	if offset.Magnitude > CombatConfig.FighterReach then
 		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
 		return
 	end

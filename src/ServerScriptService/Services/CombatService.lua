@@ -125,7 +125,7 @@ local function recordPerfect(fighter, state, now)
  if not ar or not br then return end
  local offset = (br.Position-ar.Position)*Vector3.new(1,0,1)
  local Fight = require(ReplicatedStorage.Config.Fight)
- if offset.Magnitude > Config.Reach + Fight.BodyRadius + Fight.ReachTolerance then return end
+ if offset.Magnitude > Config.FighterReach then return end
  if offset.Magnitude > .1 and offset.Unit:Dot(ar.CFrame.LookVector) < Fight.FacingDot then return end
  state.perfect = {opponent=opponent,token=attack.token}
 end

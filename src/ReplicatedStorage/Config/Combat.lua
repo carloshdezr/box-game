@@ -140,6 +140,11 @@ return {
 		Blocking = 6, -- cubriéndote (F)
 	},
 
+	-- Alcance contra un peleador (ring, NPC y PvP): distancia máxima entre los centros de los dos a la que conecta
+	-- un golpe. Medido en Play (2026-12-10): el guante del jab llega a 3.0 studs delante del centro y el cuerpo del
+	-- rival mide ~0.55 de fondo, así que a 3.7 el guante casi toca. Antes conectaba hasta 5.3 (3.4 + 1.1 + 0.9).
+	FighterReach = 3.7,
+	NpcAttackMargin = 0.3, -- el NPC lanza su combo a FighterReach − esto (para llegar de verdad)
 	-- Alcance contra un objetivo (saco): distancia del centro del personaje a la superficie
 	Reach = 3.4,
 	ServerReachTolerance = 1.5,

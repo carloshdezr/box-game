@@ -18,9 +18,7 @@ return {
 	FuerzaDivisor = 100, -- Fuerza 50 -> +50 % de daño
 	DefensaDivisor = 150, -- Defensa 75 -> recibes 2/3 del daño
 	-- La ventana de contragolpe (esquive a tiempo → golpe más fuerte) está en Config/Combat.lua → Counter.
-	-- Alcance en el ring: alcance de golpe (Config/Combat.Reach) + el ancho del rival + margen de red.
-	BodyRadius = 1.1,
-	ReachTolerance = 0.9,
+	-- Alcance en el ring: Config/Combat.lua → FighterReach (mismo para jugador y NPC).
 	FacingDot = 0.3,
 
 	PromptKey = Enum.KeyCode.E, -- «Pelear contra NPC» (la F es la guardia en la zona de box)

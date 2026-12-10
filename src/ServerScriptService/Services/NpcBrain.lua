@@ -93,7 +93,8 @@ function Brain:Step()
   end
   self.combo=0; self:block(false); humanoid:Move(Vector3.zero); return
  end
-	local reach = CombatConfig.Reach + 1.1
+	-- Mismo alcance que el jugador (Config/Combat → FighterReach); ataca un poco antes del límite.
+	local reach = CombatConfig.FighterReach - CombatConfig.NpcAttackMargin
 
 	-- Reacción a tu golpe: la decide al verlo venir y la hace con retraso (a veces tarde).
 	local foePunch = foeCharacter:GetAttribute("GolpeInicio")
@@ -158,7 +159,7 @@ function Brain:Step()
 		self.combo = math.random(timing.BurstMin,timing.BurstMax)
 	end
 	if self.combo > 0 then
-		if distance > reach + 0.5 then
+		if distance > CombatConfig.FighterReach + 0.2 then
 			self.combo = 0
 		elseif self.combat.Punch(npc) then
 			self.combo -= 1
