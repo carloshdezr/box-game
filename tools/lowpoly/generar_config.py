@@ -1,4 +1,4 @@
-# Escribe src/ReplicatedStorage/Config/CharacterLowPoly.lua a partir de spec.json (tools/lowpoly/pulir_chatgpt.py)
+# Escribe src/ReplicatedStorage/Config/CharacterLowPoly.lua a partir de spec.json (tools/lowpoly/armar_chatgpt.py)
 # y de los IDs de las mallas subidas.
 # Uso: python tools/lowpoly/generar_config.py tools/lowpoly/exportar/spec.json [ids.json]
 # ids.json: {"Head": 123, "LeftUpperArm": 456, ...} (nombre de la malla sin el prefijo LP_ -> ID de malla).
@@ -17,8 +17,8 @@ foot, sole = parts["LeftFoot"], next(p for p in spec["Pieces"] if p["Name"] == "
 sole_depth = round((foot["Center"][1] - foot["Size"][1] / 2) - (sole["Center"][1] - sole["Size"][1] / 2), 4)
 
 out = []; w = out.append
-w("-- Personaje low-poly (base: modelo de ChatGPT, docs/referencias/personaje-lowpoly/Boxeador_Anime.blend, pulido y armado")
-w("-- para R15 por tools/lowpoly/pulir_chatgpt.py). ARCHIVO GENERADO por tools/lowpoly/generar_config.py: no editar a mano.")
+w("-- Personaje low-poly (base: modelo de ChatGPT, docs/referencias/personaje-lowpoly/Boxeador_Anime.blend, armado sin cambiar su diseño")
+w("-- para R15 por tools/lowpoly/armar_chatgpt.py). ARCHIVO GENERADO por tools/lowpoly/generar_config.py: no editar a mano.")
 w("-- Mallas subidas: docs/AVATARES_SUBIDOS.md. Colores planos sin textura: cada pieza tiene un rol de color (Rig.Paint).")
 w("-- Medidas a la escala del físico «Marcado» (alto 0.87): BaseScale y WidthScale dejan ese físico igual al modelo.")
 w("return {")
@@ -34,7 +34,7 @@ w("\t-- El físico crece en hombros, brazos y torso; poco en cadera y piernas; n
 w("\tPhysiqueWeight = { UpperTorso = 1, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.85, RightLowerArm = 0.85,")
 w("\t\tLeftHand = 0.6, RightHand = 0.6, LowerTorso = 0.4, LeftUpperLeg = 0.45, RightUpperLeg = 0.45,")
 w("\t\tLeftLowerLeg = 0.35, RightLowerLeg = 0.35, LeftFoot = 0, RightFoot = 0 },")
-w("\t-- Colores por rol (sRGB, los del modelo un poco más vivos). Guantes = color del jugador.")
+w("\t-- Colores por rol (sRGB, exactos del modelo de ChatGPT). Guantes = color del jugador.")
 w("\tPalette = {")
 for role, c in spec["Palette"].items(): w("\t\t%s = %s," % (role, fmt(c)))
 w("\t},")

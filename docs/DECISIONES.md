@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Low-poly: el modelo de ChatGPT tal cual, solo armado técnico
+- Por pedido de Carlos, no se cambia nada del diseño de ChatGPT: formas, grosores, colores, materiales, pelo y sombreado plano. Se descartan el bisel extra, los colores más vivos, las tapas de articulación y los peinados y caras extra.
+- Único cambio visible: el ángulo de reposo de los brazos (37°, el del rig actual). Las animaciones de golpe son giros relativos a esa pose; con el ángulo del modelo los golpes saldrían desviados.
+- El short completo va en LowerTorso para no cortarlo. Si al doblar las piernas se ve el muslo atravesando el short, la alternativa (cortarlo en cadera y muslo) cambia su forma: decide Carlos.
+- Diferencia inevitable: Roblox ilumina distinto que el render de Blender (otra luz y otro motor). Formas y colores son los mismos; el sombreado de pantalla no será idéntico.
+
 ## 2026-12-10 · [claude] · Personaje low-poly sobre el modelo de ChatGPT
 - Se respeta el modelo de ChatGPT pieza por pieza. Solo se cambia:
   - escala;

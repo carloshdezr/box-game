@@ -1,5 +1,23 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Low-poly: de vuelta al modelo ORIGINAL de ChatGPT, solo trabajo técnico (falta subir)
+- A Carlos no le gustó el pulido (bisel extra, colores más vivos). Se quitó por completo (`pulir_chatgpt.py` borrado) y se rehízo con `tools/lowpoly/armar_chatgpt.py`, que no cambia el diseño:
+  - mismas piezas con su propio bisel de 1 segmento y caras planas;
+  - colores exactos de sus materiales (color base pasado a sRGB, sin ajustes);
+  - mismo pelo y misma cara.
+- Solo cambios técnicos:
+  - giro a los ejes de Roblox y escala uniforme ×0.9;
+  - brazo y antebrazo girados en bloque al reposo del rig (37°, como el C);
+  - las 15 partes R15 con sus pivotes;
+  - separación por rol de color;
+  - mano oculta dentro del guante (la parte R15 tiene que existir);
+  - los 4 paneles turquesa (planos de una cara) orientados hacia afuera, porque Roblox no dibuja la cara de atrás.
+- El short no se corta: va completo en la cadera (LowerTorso), así no cambia su forma; los muslos se mueven por debajo.
+- Sin peinados ni caras extra, sin tapas en las articulaciones: eso sería cambiar el diseño.
+- 32 mallas, 1,868 triángulos.
+- Comparación con la misma vista (arriba el original, abajo el armado): `docs/referencias/personaje-lowpoly/comparacion_original_armado.jpg`. Iguales salvo el ángulo de los brazos.
+- La subida sigue rechazada: Roblox dice que `tools\lowpoly\exportar` no está aprobada. El juego sigue con el C.
+
 ## 2026-12-10 · [claude] · Personaje low-poly sobre el modelo de ChatGPT: pulido y armado R15 (falta subir)
 - Carlos cambió la base al modelo de ChatGPT (`docs/referencias/personaje-lowpoly/Boxeador_Anime.blend`, vista previa `Boxeador_Anime_preview.png`). Mi modelo propio (`tools/lowpoly/personaje_lowpoly.py`) queda de respaldo.
 - El .blend se abrió sin ejecutar scripts (no trae ninguno). Contiene:
