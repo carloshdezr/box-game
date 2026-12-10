@@ -308,7 +308,7 @@ local clips={
 clips.Pesado=clips.Pesado or clips.Gancho
 -- Respaldo del mareo si se quita la captura: el tambaleo hecho a mano.
 clips.Mareo=clips.Mareo or clips.Tambaleo
-Sequences.Names={"CaminarBloqueo","CaminarPelea","Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Pesado","Gancho","Uppercut","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","CuerdaPose","Salto","TropiezoCuerda","PeraPose","PeraIzq","PeraDer","KO","Celebrar","Mareo","GolpeLigero","GolpeFuerte","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
+Sequences.Names={"CaminarBloqueo","CaminarPelea","Guardia","Parado","SubirGuardia","BajarGuardia","Jab","Recto","Pesado","Gancho","Uppercut","ContraIzq","ContraDer","Correr","Cansado","Bloqueo","Tambaleo","Tropiezo","CuerdaPose","Salto","TropiezoCuerda","PeraPose","PeraIzq","PeraDer","KO","Celebrar","Mareo","GolpeLigero","GolpeFuerte","EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"}
 Sequences.Dodges={EsquiveIzq=true,EsquiveDer=true,EsquiveAtras=true,EsquiveAbajo=true}
 function Sequences.Priority(name)
  if Sequences.Dodges[name] then return Enum.AnimationPriority.Action2 end

@@ -25,6 +25,10 @@ return {
 			Gancho = { Hand = "Left", TorsoYaw = 34, HipYaw = 16, Reach = 0.12, Pitch = -4, Lift = 0.05 },
 			Uppercut = { Hand = "Right", TorsoYaw = 18, HipYaw = 10, Reach = 0.15, Pitch = 12, Lift = 0.3 },
 			Pesado = { Hand = "Right", TorsoYaw = 40, HipYaw = 22, Reach = 0.5, Pitch = -8, Lift = 0 },
+			-- Contragolpe de lado: desde la inclinación del esquive, agachado y ladeado (gancho al cuerpo).
+			-- Roll: ladeo del torso; Drop: el cuerpo baja (studs).
+			ContraIzq = { Hand = "Left", TorsoYaw = 36, HipYaw = 18, Reach = 0.2, Pitch = -16, Lift = 0, Roll = 14, Drop = 0.35 },
+			ContraDer = { Hand = "Right", TorsoYaw = 36, HipYaw = 18, Reach = 0.2, Pitch = -16, Lift = 0, Roll = -14, Drop = 0.35 },
 		},
 	},
 	-- Reacción del que recibe (encima de la animación de golpe recibido): la cabeza y el torso se van hacia atrás

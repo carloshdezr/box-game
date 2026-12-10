@@ -211,7 +211,8 @@ local function combatSignals(controller, now)
  controller.openGlow.Enabled=cues and opened or false
  controller.openGlow.FillColor=timing.OpenColor; controller.openGlow.OutlineColor=timing.OpenColor
  local glove=c:FindFirstChild("BoxingGloves")
- local side=(c:GetAttribute("Golpe")=="Jab" or c:GetAttribute("Golpe")=="Gancho") and "Left" or "Right"
+ local punchName=c:GetAttribute("Golpe")
+ local side=(punchName=="Jab" or punchName=="Gancho" or punchName=="ContraIzq") and "Left" or "Right"
  controller.warningGlow.Adornee=glove and glove:FindFirstChild(side.."Glove") or c:FindFirstChild(side.."Hand")
  controller.warningGlow.Enabled=cues and warning or false
  controller.warningGlow.FillColor=heavy and timing.HeavyColor or timing.LightColor
@@ -765,6 +766,17 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.impactName = punch
 				if root and not character:GetAttribute("AvisoDuracion") then playAt("Whoosh", root.Position, 1.1) end
 				if controller.isLocal then
+					-- Contragolpe de lado: paso hacia el rival antes del impacto (lo calcula el servidor).
+					local lunge = character:GetAttribute("GolpeEmbestida")
+					if root and typeof(lunge) == "Vector3" and lunge.Magnitude > 0.005 then
+						root.CFrame = CFrame.lookAt(root.Position, root.Position + lunge.Unit) -- gira hacia el rival
+						if lunge.Magnitude > 0.05 then
+							local delayToStart = math.max(0, start - now)
+							task.delay(delayToStart, function()
+								Shared.Shove(root, lunge.Unit, lunge.Magnitude, math.max(0.08, controller.impactAt and controller.impactAt - start or 0.12))
+							end)
+						end
+					end
 					pending.awaiting, pending.lastStart = false, start
 					local exposed = punch == "Uppercut" and Combat.UppercutExposedSeconds or punch == Combat.Heavy.Name and Combat.Heavy.ExposedSeconds or 0
 					pending.next = start + duration + exposed

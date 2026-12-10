@@ -107,7 +107,7 @@ function FX.Body(character)
 	-- Calcula los desplazamientos de este cuadro (CFrame por articulación).
 	function body.offsets(now)
 		local yawT, yawH, pitchT, neckYaw, neckPitch, rollH, rollT = 0, 0, 0, 0, 0, 0, 0
-		local reach, lift, side = 0, 0, nil
+		local reach, lift, side, drop = 0, 0, nil, 0
 		local p = body.p
 		if p and Feel.Punch.Moves[p.name] then
 			local m, P = Feel.Punch.Moves[p.name], Feel.Punch
@@ -117,6 +117,11 @@ function FX.Body(character)
 			yawH += m.HipYaw * v * sign
 			pitchT += m.Pitch * v
 			neckYaw -= m.TorsoYaw * v * sign * P.HeadCounter
+			-- Ladeo y agachada (contragolpe de lado): se mantienen toda la preparación, no solo al impacto.
+			local hold = math.abs(v)
+			if p.impactAt > now then hold = math.max(hold, 0.6) end
+			rollT += (m.Roll or 0) * hold
+			drop += (m.Drop or 0) * hold
 			if v > 0 then reach, lift, side = m.Reach * v, m.Lift * v, m.Hand end
 			-- Trail: encendido cerca del impacto, solo en el guante que pega.
 			local lead = math.min(Feel.Trail.LeadSeconds, (p.impactAt - p.start) * 0.6)
@@ -155,7 +160,7 @@ function FX.Body(character)
 			end
 		end
 		local o = {}
-		if yawH ~= 0 or rollH ~= 0 then o.root = CFrame.Angles(0, rad(yawH), rad(rollH)) end
+		if yawH ~= 0 or rollH ~= 0 or drop ~= 0 then o.root = CFrame.new(0, -drop, 0) * CFrame.Angles(0, rad(yawH), rad(rollH)) end
 		if yawT ~= 0 or pitchT ~= 0 or rollT ~= 0 then o.waist = CFrame.Angles(rad(pitchT), rad(yawT - yawH), rad(rollT)) end
 		if neckYaw ~= 0 or neckPitch ~= 0 then o.neck = CFrame.Angles(rad(neckPitch), rad(neckYaw), 0) end
 		if side and (reach ~= 0 or lift ~= 0) then o[side] = CFrame.new(0, lift, -reach) end

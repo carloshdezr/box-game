@@ -12,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Config.Fight)
 local CombatConfig = require(ReplicatedStorage.Config.Combat)
+local Shared = require(ReplicatedStorage.BoxerCombat)
 local Building = require(ReplicatedStorage.Config.Gym)
 local SignKit = require(ReplicatedStorage:WaitForChild("SignKit"))
 local Theme = require(ReplicatedStorage.Config.Theme)
@@ -496,11 +497,11 @@ local function onImpact(attacker, character, punch)
 	local offset = (b.Position - a.Position) * Vector3.new(1, 0, 1)
 	local look = a.CFrame.LookVector * Vector3.new(1, 0, 1)
 	if combat.ResolvePerfect(defender, attacker) then return end
-	if offset.Magnitude > CombatConfig.FighterReach then
+	if offset.Magnitude > Shared.ReachFor(punch) then
 		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
 		return
 	end
-	if offset.Magnitude > 0.1 and look.Magnitude > 0.01 and offset.Unit:Dot(look.Unit) < Config.FacingDot then
+	if offset.Magnitude > 0.1 and look.Magnitude > 0.01 and offset.Unit:Dot(look.Unit) < Shared.FacingFor(punch, Config.FacingDot) then
 		combat.Open(attacker, "Golpe fallado", CombatConfig.Readability.MissOpenSeconds)
 		return
 	end

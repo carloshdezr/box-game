@@ -76,7 +76,7 @@ return {
 		RecoverEnergyFraction = 0.25, -- energía con la que despiertas
 		ImmuneSeconds = 4, -- no puede volver a aturdirte enseguida (después de despertar)
 	},
-	PunchCost = { Jab = 4, Recto = 5, Gancho = 6, Uppercut = 10, Pesado = heavy.Cost },
+	PunchCost = { Jab = 4, Recto = 5, Gancho = 6, Uppercut = 10, Pesado = heavy.Cost, ContraIzq = 6, ContraDer = 6 },
 	DodgeCost = 12,
 	TickSeconds = 0.1,
 
@@ -95,7 +95,7 @@ return {
 	BlockKey = Enum.KeyCode.F,
 	Guard = {
 		Max = 100,
-		Damage = { Jab = 12, Recto = 16, Gancho = 20, Uppercut = 35, Pesado = heavy.GuardDamage }, -- cuánto baja la barra cada golpe bloqueado
+		Damage = { Jab = 12, Recto = 16, Gancho = 20, Uppercut = 35, Pesado = heavy.GuardDamage, ContraIzq = 20, ContraDer = 20 }, -- cuánto baja la barra cada golpe bloqueado
 		RegenPerSecond = 25, -- se rellena sola cuando no te cubres
 		RegenDelaySeconds = 1, -- espera tras el último golpe bloqueado
 		EnergyRegenMultiplier = 0.4, -- cubrirse recupera energía al 40 % de lo que recupera estar quieto
@@ -105,7 +105,7 @@ return {
 		StaggerWalkSpeed = 3,
 	},
 	-- Daño de cada golpe limpio (vida 100). Lo usarán el ring (Fase 4) y el chip de la guardia.
-	PunchDamage = { Jab = 5, Recto = 6.5, Gancho = 8, Uppercut = 14, Pesado = heavy.Damage },
+	PunchDamage = { Jab = 5, Recto = 6.5, Gancho = 8, Uppercut = 14, Pesado = heavy.Damage, ContraIzq = 8, ContraDer = 8 }, -- el contragolpe de lado pega como un gancho
 	MinGymHealth = 1, -- fuera del ring nadie queda KO
 	DodgeWindowSeconds = 0.3, -- tras esquivar, los golpes no te tocan
 	-- Ventana de contragolpe: tras un esquive a tiempo (te iban a pegar y no te tocó), tu primer golpe que
@@ -128,6 +128,23 @@ return {
 		Duck = { Distance = 1.2, Seconds = 0.3 }, -- W: agachada hacia adelante
 		Ease = 2,
 	},
+	-- Contragolpe de lado (2026-12-10): tras un esquive lateral, el clic izquierdo lanza un gancho rápido desde ese
+	-- lado (fuera del combo). Si el esquive evitó un golpe real, la ventana de contragolpe (Counter) ya está abierta
+	-- y este golpe hace daño de contragolpe. Duración e impacto en Config/Boxer.lua (ContraIzq / ContraDer).
+	SideCounter = {
+		WindowSeconds = 0.4, -- después de terminar el esquive lateral
+		EarliestFraction = 0.6, -- si haces clic antes, el golpe sale en este punto del esquive
+		Names = { EsquiveIzq = "ContraIzq", EsquiveDer = "ContraDer" },
+		Punches = { ContraIzq = true, ContraDer = true },
+		-- El esquive lateral te deja fuera de alcance: el contragolpe da un paso hacia el rival antes del impacto.
+		LungeStuds = 1.3, -- paso hacia el rival (studs)
+		ExtraReach = 0.5, -- alcance extra solo para este golpe (el guante sale en ángulo desde el lado)
+		FacingDot = -0.1, -- el gancho sale desde el lado: no hace falta estar de frente (el cuerpo gira hacia el rival)
+	},
+	-- Esquive que evita un golpe real: el golpe del rival iba a llegar en menos de esto y estabas a su alcance.
+	-- Abre la ventana de contragolpe y en tu pantalla hay cámara lenta y gris (Config/Feel.lua → Evade).
+	-- Si además fue en los últimos PerfectWindowSeconds, es «esquive perfecto» (el rival queda descubierto).
+	Evade = { WindowSeconds = 0.3 },
 	DodgeBlockResumeSeconds = 0.3, -- si mantienes el clic derecho, la guardia vuelve sola al terminar el esquive
 
 	-- Velocidad al caminar según estado
@@ -157,6 +174,8 @@ return {
 		Recto = { Shake = 0.7, Hitstop = 0.05, Impulse = 9, Particles = 10, Flash = 1.9, Pitch = 1.0 },
 		Gancho = { Shake = 0.9, Hitstop = 0.06, Impulse = 10, Particles = 12, Flash = 2.1, Pitch = 0.95 },
 		Uppercut = { Shake = 1.5, Hitstop = 0.09, Impulse = 13, Particles = 18, Flash = 2.8, Pitch = 0.85 },
+		ContraIzq = { Shake = 0.9, Hitstop = 0.06, Impulse = 10, Particles = 12, Flash = 2.1, Pitch = 1.05 },
+		ContraDer = { Shake = 0.9, Hitstop = 0.06, Impulse = 10, Particles = 12, Flash = 2.1, Pitch = 1.05 },
 		ShakeSeconds = 0.16,
 		FlashSeconds = 0.12,
 		FlashColor = Color3.fromRGB(255, 236, 170),

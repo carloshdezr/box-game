@@ -15,6 +15,16 @@ function Combat.PunchDuration(name, velocidad, tired)
 	return Boxer.PunchSeconds[name] * Combat.SpeedFactor(velocidad) * (tired and Config.TiredPunchSlowdown or 1)
 end
 
+-- Alcance contra un peleador para este golpe (el contragolpe de lado llega un poco más).
+function Combat.ReachFor(punch)
+	return Config.FighterReach + (Config.SideCounter.Punches[punch] and Config.SideCounter.ExtraReach or 0)
+end
+
+-- Qué tan de frente hay que estar (producto punto mínimo) para que conecte este golpe contra un peleador.
+function Combat.FacingFor(punch, default)
+	return Config.SideCounter.Punches[punch] and Config.SideCounter.FacingDot or default
+end
+
 function Combat.MaxEnergy(stamina)
 	return Config.EnergyBase + math.max(stamina or 1, 0) * Config.EnergyPerStamina
 end

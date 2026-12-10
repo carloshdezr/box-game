@@ -119,15 +119,15 @@ local function recordPerfect(fighter, state, now)
  local attack = opponent and sessions[opponent] and sessions[opponent].current
  if not attack or attack.impacted or attack.token ~= sessions[opponent].punchToken then return end
  local left = attack.impactAt - now
- if left <= 0 or left > Config.Readability.PerfectWindowSeconds then return end
+ if left <= 0 or left > Config.Evade.WindowSeconds then return end
  local a, b = characterOf(opponent), characterOf(fighter)
  local ar, br = a and a:FindFirstChild("HumanoidRootPart"), b and b:FindFirstChild("HumanoidRootPart")
  if not ar or not br then return end
  local offset = (br.Position-ar.Position)*Vector3.new(1,0,1)
  local Fight = require(ReplicatedStorage.Config.Fight)
- if offset.Magnitude > Config.FighterReach then return end
- if offset.Magnitude > .1 and offset.Unit:Dot(ar.CFrame.LookVector) < Fight.FacingDot then return end
- state.perfect = {opponent=opponent,token=attack.token}
+ if offset.Magnitude > Shared.ReachFor(attack.name) then return end
+ if offset.Magnitude > .1 and offset.Unit:Dot(ar.CFrame.LookVector) < Shared.FacingFor(attack.name, Fight.FacingDot) then return end
+ state.perfect = {opponent=opponent,token=attack.token,exact=left<=Config.Readability.PerfectWindowSeconds}
 end
 
 function Combat.ResolvePerfect(defender, attacker)
@@ -137,9 +137,13 @@ function Combat.ResolvePerfect(defender, attacker)
  state.perfect = nil
  local character, now = characterOf(defender), workspace:GetServerTimeNow()
  if not character or character:GetAttribute("PeleaPausa") then return false end
- character:SetAttribute("EsquivePerfectoInicio", now)
+ -- Evitó un golpe que sí le iba a pegar: ventana de contragolpe (y cámara lenta en su pantalla).
+ character:SetAttribute("EsquiveEvitoInicio", now)
  Combat.OpenCounter(defender)
- Combat.Open(attacker,"Esquive perfecto",Config.Readability.PerfectOpenSeconds)
+ if perfect.exact then
+  character:SetAttribute("EsquivePerfectoInicio", now)
+  Combat.Open(attacker,"Esquive perfecto",Config.Readability.PerfectOpenSeconds)
+ end
  return true
 end
 
@@ -214,6 +218,15 @@ function Combat.Punch(player, kind)
 		state.combo = state.combo % #Config.Combo + 1
 		name = Config.Combo[state.combo]
 	end
+	-- Contragolpe de lado: clic izquierdo poco después de un esquive lateral (Config/Combat → SideCounter).
+	local side = state.side
+	state.side = nil
+	character:SetAttribute("VentanaLado", nil)
+	if side and not heavy and now <= side.untilTime + tolerance then
+		name, state.combo = side.name, 0
+	else
+		side = nil
+	end
 	local tired = Combat.IsTired(player)
 	local duration = Shared.PunchDuration(name, player:GetAttribute("Velocidad"), tired)
 	local impactDelay = duration * Boxer.ImpactFraction[name]
@@ -226,7 +239,7 @@ function Combat.Punch(player, kind)
 		impactDelay = release.ReleaseImpactSeconds
 	end
  if warning then duration = duration - impactDelay + warning; impactDelay = warning end
- local start = math.max(now, state.nextPunch)
+ local start = math.max(now, state.nextPunch, side and side.from or 0)
 	local exposed = heavy and Config.Heavy.ExposedSeconds or (name == "Uppercut" and Config.UppercutExposedSeconds or 0)
 	state.lastPunchEnd = start + duration
 	state.nextPunch = start + duration + exposed
@@ -248,6 +261,25 @@ function Combat.Punch(player, kind)
  character:SetAttribute("GolpeDuracion", duration)
 	character:SetAttribute("Golpe", name)
 	character:SetAttribute("GolpeInicio", start)
+	-- Contragolpe de lado: paso hacia el rival antes del impacto. Al NPC lo mueve el servidor; al jugador, su cliente
+	-- (atributo GolpeEmbestida = dirección × studs, como el esquive).
+	local lunge
+	if side then
+		local opponent = state.opponent and characterOf(state.opponent)
+		local a, o = character:FindFirstChild("HumanoidRootPart"), opponent and opponent:FindFirstChild("HumanoidRootPart")
+		local toward = (a and o) and (o.Position - a.Position) * Vector3.new(1, 0, 1) or Vector3.zero
+		if a and toward.Magnitude > 0.1 then
+			local studs = math.clamp(toward.Magnitude - Config.FighterReach * 0.8, 0, Config.SideCounter.LungeStuds)
+			lunge = toward.Unit * math.max(studs, 0.01) -- la dirección también sirve para girar hacia el rival
+			if not player:IsA("Player") then
+				a.CFrame = CFrame.lookAt(a.Position, a.Position + toward.Unit) -- gira hacia el rival
+				if studs > 0 then
+					task.delay(math.max(0, start - now), function() Shared.Shove(a, toward.Unit, studs, impactDelay) end)
+				end
+			end
+		end
+	end
+	character:SetAttribute("GolpeEmbestida", lunge)
 	task.delay(start - now + impactDelay, function()
 		if state.punchToken ~= token then return end -- se canceló (finta)
 		if state.current and state.current.token == token then state.current.impacted = true end
@@ -337,6 +369,16 @@ function Combat.Dodge(player, direction)
 	state.nextDodge = now + Config.DodgeCooldownSeconds
 	state.lastDodge = now
  recordPerfect(player,state,now)
+	-- Esquive lateral: abre el contragolpe de lado (Config/Combat → SideCounter).
+	local sideName = Config.SideCounter.Names[direction]
+	if sideName then
+		local seconds = Config.Dodge.Side.Seconds
+		state.side = { name = sideName, from = now + seconds * Config.SideCounter.EarliestFraction,
+			untilTime = now + seconds + Config.SideCounter.WindowSeconds }
+	else
+		state.side = nil
+	end
+	character:SetAttribute("VentanaLado", state.side and state.side.untilTime or nil)
 	-- Si mantiene el clic derecho, la guardia vuelve sola al terminar el esquive (ver el ciclo de abajo).
 	state.blocking = false
 	state.blockResumeAt = now + Config.DodgeBlockResumeSeconds

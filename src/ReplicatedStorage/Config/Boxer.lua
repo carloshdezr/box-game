@@ -9,9 +9,10 @@ return {
 	RunCycleSpeed = 16,
 	RunAnimationRange = { 0.5, 1.3 },
 	-- Duración base de cada golpe con Velocidad 1; Config/Combat la acorta según Velocidad.
-	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62, Pesado = 0.85 },
+	-- ContraIzq / ContraDer: contragolpe de lado tras esquive lateral, más rápido que un gancho normal (0.52).
+	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62, Pesado = 0.85, ContraIzq = 0.34, ContraDer = 0.34 },
 	-- Momento del impacto dentro del golpe (coincide con el cuadro "Impacto").
-	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.54, Pesado = 0.63 },
+	ImpactFraction = { Jab = 0.37, Recto = 0.58, Gancho = 0.47, Uppercut = 0.54, Pesado = 0.63, ContraIzq = 0.45, ContraDer = 0.45 },
 	AnimationSeconds = { CaminarPelea = Motion.WalkSeconds, CaminarBloqueo = Motion.WalkSeconds, Guardia = Motion.GuardSeconds, Parado = 2.4, SubirGuardia = 0.45, BajarGuardia = 0.4, Correr = 0.65, Cansado = 2, Bloqueo = Motion.GuardSeconds, Tambaleo = 0.75, Tropiezo = 1.3,
 		BancaPose = 1.6, Banca = 1, BancaFallo = 1.1, MancuernasPose = 1.6, Mancuernas = 1, MancuernasFallo = 1,
 		CuerdaPose = 1.6, Salto = 0.32, TropiezoCuerda = 1,
@@ -22,7 +23,7 @@ return {
 		EsquiveIzq = Dodge.Side.Seconds, EsquiveDer = Dodge.Side.Seconds, EsquiveAtras = Dodge.Back.Seconds, EsquiveAbajo = Dodge.Duck.Seconds,
 		GolpeLigero = 0.45, GolpeFuerte = 0.9 }, -- reacciones más secas (UBG 2026-12-09; antes 0.6 y 1.2)
 	-- Animaciones que se reproducen una vez (las demás son poses en bucle).
-	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Pesado = true, Gancho = true, Uppercut = true, Tropiezo = true,
+	OneShot = { ContraIzq = true, ContraDer = true, SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Pesado = true, Gancho = true, Uppercut = true, Tropiezo = true,
 		Banca = true, BancaFallo = true, Mancuernas = true, MancuernasFallo = true, Salto = true, TropiezoCuerda = true,
 		Sentadilla = true, SentadillaFallo = true, PesoMuerto = true, PesoMuertoFallo = true, Dominada = true, DominadaFallo = true,
 		Abdominal = true, AbdominalFallo = true, Mazazo = true, MazazoFallo = true, PeraIzq = true, PeraDer = true,
@@ -35,6 +36,7 @@ return {
 	CapturedClips = { Guardia = "Guardia", Jab = "Jab", Recto = "Recto", Gancho = "Gancho", Uppercut = "UppercutDer",
 		EsquiveAtras = "EsquiveAtras", EsquiveAbajo = "EsquiveAbajo", EsquiveIzq = "EsquiveIzq", EsquiveDer = "EsquiveDer",
 		GolpeLigero = "GolpeLigero", GolpeFuerte = "GolpeFuerte", KO = "KO",
+		ContraIzq = "Gancho", ContraDer = "GanchoDer", -- contragolpe de lado: gancho de esa mano (con su capa propia en Config/Feel)
 		Pesado = "Pesado", -- golpe pesado (clic derecho): gancho de derecha con preparación larga
 		Mareo = "Mareo", -- «¡SIN AIRE!» (Dizzy Idle de Mixamo, en bucle)
 		-- Solo para comparar en pruebas (no están en el combo):
@@ -54,5 +56,5 @@ return {
 		SentadillaPose = 0, Sentadilla = 0, SentadillaFallo = 0, PesoMuertoPose = 0, PesoMuerto = 0, PesoMuertoFallo = 0,
 		DominadasPose = 0, Dominada = 0, DominadaFallo = 0, AbdominalesPose = 0, Abdominal = 0, AbdominalFallo = 0,
 		LlantaPose = 0, Mazazo = 0, MazazoFallo = 0, PeraPose = 0, PeraIzq = 0, PeraDer = 0, BiciPose = 0, Pedalear = 0, KO = 0, Celebrar = 0, Mareo = 0, GolpeLigero = 0, GolpeFuerte = 0,
-		EsquiveIzq = 0, EsquiveDer = 0, EsquiveAtras = 0, EsquiveAbajo = 0 },
+		EsquiveIzq = 0, EsquiveDer = 0, EsquiveAtras = 0, EsquiveAbajo = 0, ContraIzq = 0, ContraDer = 0 },
 }
