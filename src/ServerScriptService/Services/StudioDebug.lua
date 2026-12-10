@@ -141,6 +141,20 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			if name ~= nil and name ~= "Cansado" and name ~= "Correr" and name ~= "Parado" and name ~= "Guardia" and name ~= "CaminarPelea" and name ~= "Bloqueo" then return false end
 			player.Character:SetAttribute("PoseDebug", name)
 			return true
+		elseif action == "LowPoly" then
+			-- Vista previa del personaje low-poly SOLO en Studio: name = true lo activa, false regresa al del juego.
+			-- Rehace al jugador (y el NPC de la siguiente pelea sale igual). No guarda nada.
+			workspace:SetAttribute("PersonajePrueba", name and "Boxeador LowPoly" or nil)
+			if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
+				player.Character:FindFirstChildOfClass("Humanoid").Health = 0
+			end
+			return true
+		elseif action == "LPVariante" and player.Character then
+			-- name = tabla de atributos visuales: Cabello, Cara, TonoPiel (índices) y Color_<Rol> (Color3). Solo visual.
+			local model = player.Character
+			if type(name) == "table" then for k, v in pairs(name) do model:SetAttribute(k, v) end end
+			require(game.ReplicatedStorage.BoxerRig).Paint(model)
+			return true
 		elseif action == "Proporcion" and player.Character then
 			-- Prueba de proporciones sin reiniciar: name = tabla con HeadScale, PartScale, PhysiqueWeight, GloveScale
 			-- (se mezcla en Config/Character del servidor hasta detener Play); value = físico opcional (solo visual).

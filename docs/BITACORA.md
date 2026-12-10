@@ -1,5 +1,30 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Personaje low-poly: modelo terminado en Blender y vista previa preparada (falta subir)
+- Blender reinstalado por Carlos (5.3, ubicación normal); se borró la copia portátil.
+- Segunda y tercera vuelta del modelo:
+  - pelo en mechones gruesos que dejan ver la banda roja;
+  - sin placas laterales que parecían audífonos;
+  - sin nuca lisa que parecía casco;
+  - ojos más grandes;
+  - hombros y antebrazos con más volumen;
+  - guantes 15 % más grandes;
+  - barbilla sin la sombra que parecía barba.
+- Capturas:
+  - `docs/referencias/personaje-lowpoly/borrador2_frente_lado_espalda.jpg`;
+  - `docs/referencias/personaje-lowpoly/peinados_y_caras.jpg` (4 peinados × 4 caras, de frente y de espalda).
+- Modelo final: 32 mallas, 2,260 triángulos en total, máximo 306 por malla; GLB de 149 KB.
+- `tools/lowpoly/generar_config.py` escribe `Config/CharacterLowPoly.lua` desde el manifiesto de Blender, con medidas, puntos de unión, piezas de color, variantes y guantes. Las mallas van en 0 hasta subirlas.
+- `BoxerRig`:
+  - arma la plantilla del personaje activo;
+  - piezas de color soldadas que crecen con el físico;
+  - guantes de malla;
+  - sin cinturón en el low-poly;
+  - `Rig.Paint` (colores por rol, tono de piel, peinado y cara);
+  - `WidthScale` y `SoleDepth`.
+- El low-poly solo se activa en Studio con el atributo `PersonajePrueba` (StudioDebug `LowPoly` y `LPVariante`). Probado en Play: el C se sigue armando igual.
+- Falta subir el GLB: Roblox solo acepta subir desde una carpeta aprobada por Carlos en Studio (Assistant Settings → MCP Permissions).
+
 ## 2026-12-10 · [claude] · Personaje low-poly: primer borrador en Blender (en pausa)
 - Script `tools/lowpoly/personaje_lowpoly.py`: modela por código las 15 piezas R15 (mismas articulaciones) y piezas de color aparte (camiseta, franjas, shorts, cintura, botas, suela, banda, guante, muñequera), 4 peinados y 4 caras de geometría; exporta un solo GLB con las mallas únicas y un manifiesto con medidas; renderiza frente, lado, espalda y tres cuartos.
 - Blender ya no está instalado en la PC (no existe `C:\Program Files\Blender Foundation`). Se bajó el Blender 5.1.2 portátil oficial (suma SHA-256 verificada) a la carpeta temporal de la sesión, sin instalar nada. Primer render: `docs/referencias/personaje-lowpoly/borrador1_frente_lado_espalda.jpg`.

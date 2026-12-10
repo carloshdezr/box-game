@@ -82,7 +82,7 @@ def limb(name, rings, role, x):
 
 # Cabeza (con cuello y orejas): bloque facetado, mandíbula más angosta, cara plana.
 head = loft([(3.74, 0.30, 0.30, 0.06), (3.97, 0.30, 0.30, 0.06)])
-head.extend(loft([(3.90, 0.56, 0.58, 0.12, 0, 0.02), (4.00, 0.76, 0.80, 0.12), (4.50, 0.82, 0.80, 0.12),
+head.extend(loft([(3.90, 0.68, 0.74, 0.12, 0, 0.02), (3.97, 0.76, 0.80, 0.12), (4.50, 0.82, 0.80, 0.12),
                   (4.64, 0.74, 0.72, 0.16), (4.70, 0.56, 0.54, 0.16)]))
 for sx in (-1, 1):
     head.extend(box(sx * 0.40, sx * 0.45, 4.12, 4.34, -0.02, 0.12))
@@ -137,9 +137,19 @@ def hair_base(back=True, sides=True, top=4.86):
     # Casquete sobre la banda (la banda queda a la vista), nuca y mechones sobre las orejas.
     s = loft([(4.50, 0.90, 0.88, 0.15), (4.70, 0.92, 0.90, 0.16), (top, 0.70, 0.70, 0.18)])
     if back: s.extend(loft([(3.98, 0.74, 0.24, 0.08, 0, 0.33), (4.30, 0.86, 0.30, 0.09, 0, 0.31), (4.56, 0.90, 0.40, 0.10, 0, 0.24)]))
-    if sides:
-        for sx in (-1, 1): s.extend(loft([(4.30, 0.07, 0.46, 0.03, sx * 0.44, 0.18), (4.54, 0.08, 0.60, 0.03, sx * 0.445, 0.12)]))
     return s
+
+def back_clumps(k=1.0, low=True):
+    """Mechones de la nuca y de los lados (hacia atrás y abajo), para que ningún peinado parezca casco."""
+    items = [((-0.24, 4.62, 0.36), (-0.4, 0.3, 1), 0.40 * k, 0.20, 0.13, 0.3), ((0.24, 4.62, 0.36), (0.45, 0.25, 1), 0.40 * k, 0.20, 0.13, -0.3),
+             ((0.00, 4.66, 0.38), (0, 0.35, 1), 0.42 * k, 0.22, 0.14, 0.0),
+             ((-0.26, 4.36, 0.40), (-0.5, -0.35, 1), 0.34 * k, 0.20, 0.12, 0.0), ((0.26, 4.36, 0.40), (0.5, -0.35, 1), 0.34 * k, 0.20, 0.12, 0.0),
+             ((0.00, 4.36, 0.44), (0, -0.4, 1), 0.36 * k, 0.22, 0.12, 0.0),
+             ((-0.44, 4.44, 0.16), (-0.8, -0.35, 0.3), 0.30 * k, 0.17, 0.10, 0.0), ((0.44, 4.44, 0.16), (0.8, -0.3, 0.35), 0.30 * k, 0.17, 0.10, 0.0),
+             ((-0.44, 4.42, -0.08), (-0.35, -1, 0.0), 0.24 * k, 0.12, 0.06, 0.0), ((0.44, 4.42, -0.08), (0.35, -1, 0.0), 0.24 * k, 0.12, 0.06, 0.0)]
+    if low:
+        items += [((-0.20, 4.10, 0.40), (-0.4, -0.8, 0.6), 0.28 * k, 0.18, 0.10, 0.0), ((0.20, 4.10, 0.40), (0.4, -0.8, 0.6), 0.28 * k, 0.18, 0.10, 0.0)]
+    return items
 
 def clumps(s, items):
     for b, d, l, a, c, r in items: s.extend(spike(b, d, l, a, c, r))
@@ -151,30 +161,27 @@ def hair_picos():  # como la referencia: mechones gruesos arriba, a los lados, a
         ((0.02, 4.80, -0.08), (0.08, 1, -0.30), 0.56, 0.22, 0.15, 0.2), ((-0.24, 4.76, -0.02), (-0.55, 1, -0.15), 0.52, 0.20, 0.14, -0.3),
         ((0.26, 4.76, 0.0), (0.65, 1, -0.05), 0.50, 0.20, 0.14, 0.4), ((0.04, 4.80, 0.22), (0.12, 0.9, 0.55), 0.48, 0.22, 0.15, 0.1),
         ((-0.20, 4.78, 0.22), (-0.45, 0.9, 0.45), 0.42, 0.18, 0.13, -0.2),
-        # lados (hacia afuera) y sobre las orejas (hacia abajo)
+        # lados hacia afuera
         ((-0.40, 4.62, 0.02), (-1, 0.55, -0.1), 0.40, 0.18, 0.12, 0.2), ((0.40, 4.62, 0.02), (1, 0.6, -0.15), 0.42, 0.18, 0.12, -0.2),
-        ((-0.44, 4.44, 0.16), (-0.8, -0.35, 0.3), 0.34, 0.17, 0.10, 0.0), ((0.44, 4.44, 0.16), (0.8, -0.3, 0.35), 0.34, 0.17, 0.10, 0.0),
-        ((-0.44, 4.40, -0.08), (-0.35, -1, 0.0), 0.26, 0.12, 0.06, 0.0), ((0.44, 4.40, -0.08), (0.35, -1, 0.0), 0.26, 0.12, 0.06, 0.0),
-        # atrás, en tres hileras que tapan la nuca
-        ((-0.24, 4.62, 0.36), (-0.4, 0.3, 1), 0.40, 0.20, 0.13, 0.3), ((0.24, 4.62, 0.36), (0.45, 0.25, 1), 0.40, 0.20, 0.13, -0.3),
-        ((0.00, 4.66, 0.38), (0, 0.35, 1), 0.42, 0.22, 0.14, 0.0),
-        ((-0.26, 4.36, 0.40), (-0.5, -0.35, 1), 0.34, 0.20, 0.12, 0.0), ((0.26, 4.36, 0.40), (0.5, -0.35, 1), 0.34, 0.20, 0.12, 0.0),
-        ((0.00, 4.36, 0.44), (0, -0.4, 1), 0.36, 0.22, 0.12, 0.0),
-        ((-0.20, 4.10, 0.40), (-0.4, -0.8, 0.6), 0.28, 0.18, 0.10, 0.0), ((0.20, 4.10, 0.40), (0.4, -0.8, 0.6), 0.28, 0.18, 0.10, 0.0),
+    ] + back_clumps() + [
         # flequillo: mechones que caen sobre la banda
         ((-0.26, 4.66, -0.40), (-0.3, -1, -0.2), 0.32, 0.15, 0.07, 0.0), ((0.00, 4.68, -0.42), (0.12, -1, -0.25), 0.40, 0.16, 0.07, 0.0),
         ((0.27, 4.66, -0.40), (0.35, -1, -0.15), 0.30, 0.14, 0.07, 0.0), ((-0.40, 4.62, -0.32), (-0.55, -1, -0.1), 0.34, 0.12, 0.07, 0.0),
         ((0.40, 4.62, -0.32), (0.55, -1, -0.1), 0.34, 0.12, 0.07, 0.0),
     ])
 
-def hair_corto():  # picos cortos parejos, sin flequillo
-    s = hair_base(back=False, sides=False, top=4.80)
-    for i in range(5):
-        for j in range(4):
-            x = -0.32 + i * 0.16; z = -0.24 + j * 0.17
-            s.extend(spike((x, 4.76, z), (x * 0.8, 1, z * 0.8), 0.22, 0.10, 0.09, 0.3 * (i - j)))
+def hair_corto():  # picos cortos parejos, sin flequillo, nuca corta
+    s = loft([(4.50, 0.87, 0.85, 0.14), (4.64, 0.87, 0.85, 0.15), (4.74, 0.66, 0.66, 0.18)])
+    s.extend(loft([(4.20, 0.74, 0.20, 0.07, 0, 0.33), (4.56, 0.86, 0.34, 0.09, 0, 0.27)]))
+    for i in range(6):
+        for j in range(5):
+            x = -0.36 + i * 0.144; z = -0.30 + j * 0.15
+            s.extend(spike((x, 4.70, z), (x * 0.9, 1, z * 0.9 + 0.1), 0.20 + 0.04 * ((i + j) % 2), 0.09, 0.08, 0.3 * (i - j)))
     for sx in (-1, 1):
-        s.extend(spike((sx * 0.42, 4.55, 0.05), (sx, 0.3, 0.1), 0.16, 0.12, 0.10, 0.0))
+        for z in (-0.18, 0.05, 0.28):
+            s.extend(spike((sx * 0.43, 4.56, z), (sx, 0.25, 0.2), 0.16, 0.10, 0.08, 0.0))
+    for x in (-0.24, 0.0, 0.24):
+        s.extend(spike((x, 4.40, 0.42), (x, -0.5, 1), 0.18, 0.12, 0.08, 0.0))
     return s
 
 def hair_atras():  # peinado hacia atrás: picos largos que salen hacia la nuca
@@ -185,7 +192,7 @@ def hair_atras():  # peinado hacia atrás: picos largos que salen hacia la nuca
                        ((0, 4.40, 0.40), (0, -0.4, 1), 0.38, 0.18), ((-0.36, 4.70, -0.25), (-0.6, 0.6, 0.6), 0.34, 0.12),
                        ((0.36, 4.70, -0.25), (0.6, 0.6, 0.6), 0.34, 0.12)]:
         s.extend(spike(b, d, l, a, a * 0.65, 0.0))
-    return s
+    return clumps(s, back_clumps(1.2))
 
 def hair_alto():  # pico alto vertical (estilo flama), con flequillo corto
     s = hair_base()
@@ -195,7 +202,7 @@ def hair_alto():  # pico alto vertical (estilo flama), con flequillo corto
                           ((0.34, 4.68, 0.10), (0.6, 1, 0.2), 0.44, 0.14, 0.0), ((0, 4.62, -0.42), (0, -1, -0.35), 0.28, 0.16, 0.0),
                           ((-0.24, 4.62, -0.40), (-0.3, -1, -0.3), 0.26, 0.12, 0.0), ((0.24, 4.62, -0.40), (0.3, -1, -0.3), 0.26, 0.12, 0.0)]:
         s.extend(spike(b, d, l, a, a * 0.7, r))
-    return s
+    return clumps(s, back_clumps(0.9))
 
 HAIRS = [("Picos", hair_picos), ("Corto", hair_corto), ("Atras", hair_atras), ("Alto", hair_alto)]
 for i, (label, fn) in enumerate(HAIRS, 1):
@@ -219,19 +226,19 @@ FACES = [
     ("Decidido", face(brow=[(-0.05, 4.29), (-0.31, 4.36), (-0.31, 4.44), (-0.05, 4.36)],
                       eye=[(-0.07, 4.12), (-0.29, 4.12), (-0.29, 4.29), (-0.07, 4.25)],
                       pupil=[(-0.08, 4.12), (-0.17, 4.12), (-0.17, 4.265), (-0.08, 4.25)],
-                      mouth=[[(-0.07, 3.99), (0.07, 3.99), (0.07, 4.015), (-0.07, 4.015)]])),
+                      mouth=[[(-0.07, 4.02), (0.07, 4.02), (0.07, 4.045), (-0.07, 4.045)]])),
     ("Tranquilo", face(brow=[(-0.08, 4.36), (-0.28, 4.36), (-0.28, 4.40), (-0.08, 4.40)],
                        eye=[(-0.09, 4.16), (-0.26, 4.16), (-0.26, 4.29), (-0.09, 4.29)],
                        pupil=[(-0.135, 4.16), (-0.21, 4.16), (-0.21, 4.27), (-0.135, 4.27)],
-                       mouth=[[(-0.05, 4.00), (0.05, 4.00), (0.05, 4.02), (-0.05, 4.02)]])),
+                       mouth=[[(-0.05, 4.03), (0.05, 4.03), (0.05, 4.05), (-0.05, 4.05)]])),
     ("Sonrisa", face(brow=[(-0.08, 4.38), (-0.18, 4.42), (-0.28, 4.39), (-0.28, 4.35), (-0.18, 4.38), (-0.08, 4.34)],
                      eye=[(-0.09, 4.17), (-0.26, 4.17), (-0.26, 4.29), (-0.09, 4.29)],
                      pupil=[(-0.13, 4.17), (-0.21, 4.17), (-0.21, 4.27), (-0.13, 4.27)],
-                     mouth=[[(-0.12, 4.04), (0.12, 4.04), (0.08, 3.97), (-0.08, 3.97)]])),
+                     mouth=[[(-0.12, 4.07), (0.12, 4.07), (0.08, 4.00), (-0.08, 4.00)]])),
     ("Feroz", face(brow=[(-0.05, 4.27), (-0.30, 4.38), (-0.30, 4.45), (-0.05, 4.33)],
                    eye=[(-0.08, 4.15), (-0.27, 4.15), (-0.27, 4.25), (-0.08, 4.21)],
                    pupil=[(-0.08, 4.15), (-0.14, 4.15), (-0.14, 4.215), (-0.08, 4.21)],
-                   mouth=[[(-0.09, 3.98), (0.09, 3.98), (0.07, 4.02), (-0.07, 4.02)]])),
+                   mouth=[[(-0.09, 4.01), (0.09, 4.01), (0.07, 4.05), (-0.07, 4.05)]])),
 ]
 for i, (label, (black, white)) in enumerate(FACES, 1):
     L["Cara%d_Negro" % i] = (black, "Negro")
@@ -324,4 +331,19 @@ if RENDER:
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(OUT, "render_%s.png" % label)
         bpy.ops.render.render(write_still=True)
+    if "variantes" in args:  # primer plano de cada peinado (con la cara del mismo número), de 3/4 y de espalda
+        cam_data.ortho_scale = 1.9; sc.render.resolution_x, sc.render.resolution_y = 500, 500
+        old = [o for o in view.objects if o.name.startswith(("V_Cabello", "V_Cara"))]
+        for o in old: o.hide_render = True
+        head_t = Vector(to_blender((0, 4.4, 0)))
+        for i in range(1, len(HAIRS) + 1):
+            made = [make_object("H%d" % i, L["Cabello%d" % i][0], "Cabello", view),
+                    make_object("FN%d" % i, L["Cara%d_Negro" % i][0], "Negro", view),
+                    make_object("FB%d" % i, L["Cara%d_Blanco" % i][0], "Blanco", view)]
+            for label, pos in (("frente", (-1.5, 4.6, -4)), ("espalda", (1.5, 4.7, 4))):
+                cam.location = Vector(to_blender(pos))
+                cam.rotation_euler = (head_t - cam.location).to_track_quat("-Z", "Y").to_euler()
+                sc.render.filepath = os.path.join(OUT, "variante%d_%s.png" % (i, label))
+                bpy.ops.render.render(write_still=True)
+            for o in made: o.hide_render = True
     print("RENDER OK")

@@ -18,7 +18,19 @@ Rig.Specs={}
 local function specFor(model)
  return (model and Rig.Specs[model:GetAttribute("Personaje")]) or Character
 end
+-- Personaje low-poly (Config/CharacterLowPoly.lua): en revisión. Solo se usa en Studio si workspace tiene el
+-- atributo PersonajePrueba con su nombre (StudioDebug «LowPoly»); el juego publicado sigue con Config/Character.
+local lowPolyModule=Config:FindFirstChild("CharacterLowPoly")
+if lowPolyModule then
+ local ok,spec=pcall(require,lowPolyModule)
+ if ok then Rig.Specs[spec.Name]=spec else warn("BoxerRig: CharacterLowPoly",spec) end
+end
+local function activeSpec()
+ local name=RunService:IsStudio() and workspace:GetAttribute("PersonajePrueba")
+ return (name and Rig.Specs[name]) or Character
+end
 local TEMPLATE="BoxeadorPlantilla"
+local function templateName(spec) return spec==Character and TEMPLATE or TEMPLATE.."_"..spec.Name:gsub("%W","") end
 local building=false
 
 local function vec(t) return Vector3.new(t[1],t[2],t[3]) end
@@ -30,9 +42,18 @@ local function playerColor(choice)
 end
 local function asset(id) return Content.fromUri("rbxassetid://"..id) end
 
-local function build()
+local function rgb(t) return Color3.fromRGB(table.unpack(t)) end
+local function flatPart(meshId,size,role)
+ local part=AssetService:CreateMeshPartAsync(asset(meshId),{CollisionFidelity=Enum.CollisionFidelity.Box})
+ part.Size,part.Material=size,Enum.Material.SmoothPlastic
+ part.CanCollide,part.CanTouch,part.CanQuery,part.Massless=false,false,false,true
+ part:SetAttribute("Rol",role)
+ return part
+end
+
+local function build(Character)
  local model=Instance.new("Model")
- model.Name=TEMPLATE
+ model.Name=templateName(Character)
  local root=Instance.new("Part")
  root.Name,root.Size,root.Transparency=("HumanoidRootPart"),vec(Character.RootSize),1
  root.CanCollide,root.CanTouch,root.CanQuery=true,false,true
@@ -54,8 +75,12 @@ local function build()
   part.CanCollide,part.CanTouch,part.CanQuery=false,false,true
   -- Los scripts del juego no pueden escribir una SurfaceAppearance (solo plugins), pero sí clonarla: vienen
   -- hechas en AparienciaBoxeador.model.json. Respaldo: la textura de color en la malla (se ve con manchas).
-  local surface=looks and looks:FindFirstChild(name)
-  if surface then
+  local surface=not Character.Flat and looks and looks:FindFirstChild(name)
+  if Character.Flat then
+   -- Colores planos sin textura: el color lo pone Rig.Paint según el rol de la pieza.
+   part.Material=Enum.Material.SmoothPlastic
+   part:SetAttribute("Rol",spec.Role)
+  elseif surface then
    local copy=surface:Clone()
    -- La textura de la cara viene más clara y anaranjada que la del cuerpo: se tiñe para igualar el tono
    -- (Config/Character.lua → SkinMatch, medido promediando la piel de cada textura).
@@ -76,6 +101,34 @@ local function build()
   motor.C0,motor.C1=parent[joint[3]].CFrame,child[joint[3]].CFrame
   motor.Parent=child
  end
+ -- Piezas de color soldadas a las piezas R15 (personaje low-poly): Rig.Scale las escala con su pieza.
+ if Character.Pieces then
+  local folder=Instance.new("Folder")
+  folder.Name,folder.Parent="Piezas",model
+  for _,info in ipairs(Character.Pieces) do
+   local parent=model[info.Part]
+   local piece=flatPart(info.Mesh,vec(info.Size),info.Role)
+   piece.Name=info.Name
+   piece:SetAttribute("BaseSize",vec(info.Size))
+   piece:SetAttribute("BaseOffset",vec(info.Offset))
+   if info.Group then piece:SetAttribute("Grupo",info.Group) piece:SetAttribute("Indice",info.Index) end
+   local weld=Instance.new("Weld")
+   weld.Name,weld.Part0,weld.Part1,weld.C0="PiezaWeld",parent,piece,CFrame.new(vec(info.Offset))
+   piece.CFrame=parent.CFrame*weld.C0
+   weld.Parent,piece.Parent=piece,folder
+  end
+ end
+ -- Moldes de los guantes de malla (se clonan en Rig.Gloves); quedan en ReplicatedStorage, fuera del modelo.
+ if Character.Gloves then
+  local molds=ReplicatedStorage:FindFirstChild(model.Name.."Guantes") or Instance.new("Folder")
+  molds:ClearAllChildren()
+  molds.Name=model.Name.."Guantes"
+  for _,info in ipairs({{"Guante",Character.Gloves.Glove,"Guantes"},{"Munequera",Character.Gloves.Cuff,"Crema"}}) do
+   local mold=flatPart(info[2].Mesh,vec(info[2].Size),info[3])
+   mold.Name,mold.Parent=info[1],molds
+  end
+  molds.Parent=ReplicatedStorage
+ end
  local humanoid=Instance.new("Humanoid")
  humanoid.RigType,humanoid.HipHeight=Enum.HumanoidRigType.R15,Character.HipHeight
  humanoid.AutomaticScalingEnabled=false
@@ -84,22 +137,24 @@ local function build()
 end
 
 -- Plantilla compartida. Solo el servidor la construye; el cliente espera a que aparezca.
-function Rig.Template()
- local existing=ReplicatedStorage:FindFirstChild(TEMPLATE)
+function Rig.Template(spec)
+ spec=spec or Character
+ local name=templateName(spec)
+ local existing=ReplicatedStorage:FindFirstChild(name)
  if existing then return existing end
  -- En Edit de Studio (herramientas de revisión) no hay servidor: se arma ahí mismo.
  local editing=RunService:IsStudio() and not RunService:IsRunning()
  if not RunService:IsServer() and not editing then
-  local template=ReplicatedStorage:WaitForChild(TEMPLATE,30)
+  local template=ReplicatedStorage:WaitForChild(name,30)
   if not template then error("La plantilla del boxeador no llegó") end
   return template
  end
  if building then
   repeat task.wait() until not building
-  return Rig.Template()
+  return Rig.Template(spec)
  end
  building=true
- local ok,model=pcall(build)
+ local ok,model=pcall(build,spec)
  building=false
  if not ok then error("No se pudo armar el boxeador: "..tostring(model)) end
  model.Parent=ReplicatedStorage
@@ -130,6 +185,24 @@ function Rig.Gloves(model)
    local up=Vector3.new(0,0,-1)
    if math.abs(up:Dot(back.Unit))>0.95 then up=Vector3.new(1,0,0) end
    local frame=CFrame.lookAt(center,center-back.Unit,up)
+   local meshGloves=specFor(model).Gloves
+   local molds=meshGloves and ReplicatedStorage:FindFirstChild(templateName(specFor(model)).."Guantes")
+   if molds then
+    -- Guante facetado de malla (personaje low-poly): crece con el ancho de la mano.
+    local k=hand.Size.X/meshGloves.HandWidth
+    for _,info in ipairs({{"Guante",side.."Glove",meshGloves.Glove,color},{"Munequera",side.."GloveMunequera",meshGloves.Cuff,nil}}) do
+     local p=molds[info[1]]:Clone()
+     p.Name,p.Size=info[2],vec(info[3].Size)*k
+     if info[4] then p.Color=info[4] else p.Color=rgb(specFor(model).Palette.Crema) end
+     local weld=Instance.new("Weld")
+     weld.Name,weld.Part0,weld.Part1="HandAttachment",hand,p
+     weld.C0=frame*CFrame.new(vec(info[3].Offset)*k)
+     p.CFrame=hand.CFrame*weld.C0
+     weld.Parent,p.Parent=p,folder
+    end
+    if Catalog.HideHands then hand.Transparency=1 end
+    continue
+   end
    local function piece(name,shape,pieceSize,offset,pieceColor)
     local p=Instance.new("Part")
     p.Name,p.Size,p.Color,p.Material=name,pieceSize,pieceColor,Enum.Material.SmoothPlastic
@@ -199,6 +272,11 @@ end
 function Rig.Belt(model)
  local torso=model:FindFirstChild("LowerTorso")
  if not torso then return end
+ if not specFor(model).Belt then
+  local old=model:FindFirstChild("Cinturon")
+  if old then old:Destroy() end
+  return
+ end
  local belt=model:FindFirstChild("Cinturon")
  if not belt then
   belt=Instance.new("Part")
@@ -232,12 +310,13 @@ function Rig.Scale(model,data)
  local headScale=Character.HeadScale or 1
  local weights=Character.PhysiqueWeight or {}
  local partScale=Character.PartScale or {}
+ local widen=Character.WidthScale or 1
  -- Factor de cada pieza: el alto del físico lo reciben todas; el ancho y la profundidad, según PhysiqueWeight.
  local function factorFor(name)
   if name=="Head" then return fixed*headScale end
   if Character.FixedScale[name] then return fixed end
   local w=weights[name] or 1
-  local f=Vector3.new(1+(level.Width+strength-1)*w,level.Height,1+(level.Depth-1)*w)*base
+  local f=Vector3.new((1+(level.Width+strength-1)*w)*widen,level.Height,(1+(level.Depth-1)*w)*widen)*base
   local extra=partScale[name]
   return extra and f*vec(extra) or f
  end
@@ -262,6 +341,17 @@ function Rig.Scale(model,data)
    motor.C0,motor.C1=parent[joint[3]].CFrame,child[joint[3]].CFrame
   end
  end
+ local pieces=model:FindFirstChild("Piezas")
+ if pieces then
+  for _,piece in ipairs(pieces:GetChildren()) do
+   local weld=piece:FindFirstChild("PiezaWeld")
+   local size,offset=piece:GetAttribute("BaseSize"),piece:GetAttribute("BaseOffset")
+   if weld and weld.Part0 and size and offset then
+    local factor=factorFor(weld.Part0.Name)
+    piece.Size,weld.C0=size*factor,CFrame.new(offset*factor)
+   end
+  end
+ end
  -- Altura de cadera: de la raíz a la suela siguiendo la pierna izquierda ya escalada (en reposo).
  local function y(part,attachment) return model[part][attachment].Position.Y end
  local ok,hip=pcall(function()
@@ -269,12 +359,40 @@ function Rig.Scale(model,data)
   local knee=torso+y("LowerTorso","LeftHipRigAttachment")-y("LeftUpperLeg","LeftHipRigAttachment")+y("LeftUpperLeg","LeftKneeRigAttachment")
   local ankle=knee-y("LeftLowerLeg","LeftKneeRigAttachment")+y("LeftLowerLeg","LeftAnkleRigAttachment")
   local foot=ankle-y("LeftFoot","LeftAnkleRigAttachment")
-  return -(foot-model.LeftFoot.Size.Y/2)-root.Size.Y/2
+  return -(foot-model.LeftFoot.Size.Y/2)-root.Size.Y/2+(Character.SoleDepth or 0)*body.Y
  end)
  hum.HipHeight=ok and hip or Character.HipHeight*body.Y
  model:SetAttribute("Fisico",level.Name)
  Rig.Gloves(model)
  Rig.Belt(model)
+ Rig.Paint(model)
+end
+
+-- Colores planos y variantes (peinado y cara) del personaje low-poly. Cada pieza tiene un rol (atributo Rol):
+-- el color sale del atributo Color_<Rol> del modelo, de TonoPiel (índice en SkinTones) o de la paleta.
+function Rig.Paint(model)
+ local spec=specFor(model)
+ if not spec.Flat then return end
+ local function colorFor(role)
+  local custom=model:GetAttribute("Color_"..role)
+  if custom then return custom end
+  if role=="Guantes" then return model:GetAttribute("ColorJugador") or rgb(spec.Palette.Guantes) end
+  if role=="Piel" then
+   local tone=spec.SkinTones[model:GetAttribute("TonoPiel") or 0]
+   if tone then return rgb(tone) end
+  end
+  return rgb(spec.Palette[role] or {255,0,255})
+ end
+ local chosen={Cabello=model:GetAttribute("Cabello") or 1,Cara=model:GetAttribute("Cara") or 1}
+ local gloves=model:FindFirstChild("BoxingGloves") -- los guantes los pinta Rig.StyleGloves (cosméticos)
+ for _,p in ipairs(model:GetDescendants()) do
+  local role=p:IsA("BasePart") and p:GetAttribute("Rol")
+  if role and not (gloves and p:IsDescendantOf(gloves)) then
+   p.Color=colorFor(role)
+   local group=p:GetAttribute("Grupo")
+   if group then p.Transparency=p:GetAttribute("Indice")==chosen[group] and 0 or 1 end
+  end
+ end
 end
 
 -- Cambiar la apariencia solo cambia el color de guantes y cinturón (la ropa es la misma para todos).
@@ -305,7 +423,8 @@ function Rig.Launch(model,velocity,seconds)
 end
 
 function Rig.Create(data)
- local model=Rig.Template():Clone()
+ local spec=activeSpec()
+ local model=Rig.Template(spec):Clone()
  model.Name,model.PrimaryPart="Boxeador",model.HumanoidRootPart
  model.Humanoid.WalkSpeed=Settings.WalkSpeed
  -- No hay salto en el juego: Espacio es esquivar.
@@ -318,7 +437,7 @@ function Rig.Create(data)
  local choice=data.Appearance or Appearance.Default
  model:SetAttribute("AppearanceKey",key(choice))
  model:SetAttribute("ColorJugador",playerColor(choice))
- model:SetAttribute("Personaje",Character.Name)
+ model:SetAttribute("Personaje",spec.Name)
  model:SetAttribute("Boxeador",true)
  Rig.Scale(model,data)
  return model
