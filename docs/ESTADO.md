@@ -3,7 +3,19 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Duodécima vuelta: descubierto, sin onomatopeyas y candidatos anime
+## Revisión más reciente · 2026-12-10 · [claude] · Decimotercera vuelta: personaje C
+- El personaje del juego es el **C** (anime shōnen), con proporciones V3: cabeza 85 %, piernas más largas, cadera angosta, hombros anchos, antebrazos y tobillos delgados. El físico crece en torso y brazos.
+- Guantes más chicos, marino por defecto (color 3 «Marino»), ribete azul eléctrico y muñequera blanca; el color del creador sigue cambiando guantes y cinturón.
+- Guardia: guantes lado a lado frente a la cara y codos pegados. Contorno negro puro.
+- D y E para archivar (`docs/AVATARES_SUBIDOS.md`). Capturas en `docs/referencias/personaje-c/`.
+- Probado en Play contra el NPC y en el simulador de iPhone 17 Pro (60 fps).
+- Pendiente:
+  - Carlos revisa el resultado en el juego;
+  - teléfono real y PvP con 2 clientes;
+  - piel por jugador (no posible con la textura del C).
+- Datos guardados sin cambios (45/36/10/5, Semi-pro, Victorias 5, 399 monedas). Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-10 · [claude] · Duodécima vuelta: descubierto, sin onomatopeyas y candidatos anime
 - «Descubierto» solo da ×1.3 de daño un momento; ya no impide pegar, cubrirse ni esquivar. Solo lo provocan: pesado fallado, guardia rota y sin aire. Antes salía hasta 36 veces/min; ahora 0–9. Igual para el NPC. Sin letrero de guardia; letreros más chicos.
 - Sin onomatopeyas; el resto de efectos anime igual.
 - 3 candidatos de personaje anime generados (C, D, E), **pendientes de que Carlos elija**. El juego sigue con B. Capturas en `docs/referencias/candidatos-anime/`, IDs en `docs/AVATARES_SUBIDOS.md`. Los tres usan las mismas 15 articulaciones; ninguno tiene el problema de tono de cara de B. Varios tonos de piel no son posibles con estos modelos (ropa y piel en la misma textura).

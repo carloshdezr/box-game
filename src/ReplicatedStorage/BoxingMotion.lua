@@ -46,7 +46,8 @@ local function arm(character,side,target)
  local length=math.clamp(reach.Magnitude,math.abs(upper.Magnitude-lower.Magnitude)+.001,upper.Magnitude+lower.Magnitude-.001)
  local forward=reach.Unit
  local along=(upper.Magnitude^2-lower.Magnitude^2+length^2)/(2*length)
- local pole=Vector3.new(0,-1,-.2)
+ local inward=side=="Left" and 1 or -1
+ local pole=Vector3.new(inward*(Config.ElbowIn or 0),-1,-.2)
  pole=(pole-forward*pole:Dot(forward)).Unit
  local bend=start+forward*along+pole*math.sqrt(math.max(0,upper.Magnitude^2-along^2))
  target=start+forward*length
@@ -125,9 +126,16 @@ function Motion.ClearFace(sequence,character)
  end
  return sequence
 end
+-- Clave de forma: si cambia el torso, los brazos o la cabeza, se rehacen guardia y pasos (y la corrección de cara).
 function Motion.Key(character)
- local torso=character.UpperTorso.Size
- return string.format("%.4f/%.4f/%.4f",torso.X,torso.Y,torso.Z)
+ local parts={"UpperTorso","LeftUpperArm","LeftLowerArm","Head","LeftUpperLeg"}
+ local key={}
+ for _,name in ipairs(parts) do
+  local part=character:FindFirstChild(name)
+  local size=part and part.Size or Vector3.zero
+  key[#key+1]=string.format("%.3f/%.3f/%.3f",size.X,size.Y,size.Z)
+ end
+ return table.concat(key,"|")
 end
 function Motion.Build(name,character,hierarchy,priority)
  local sequence=Instance.new("KeyframeSequence")

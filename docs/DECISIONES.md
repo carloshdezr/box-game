@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Decimotercera vuelta: personaje C
+- Las proporciones se ajustan por pieza en `Config/Character.PartScale` sobre la malla generada, no con mallas nuevas: no hay que subir nada y se afinan con números. Se escalan tamaño y puntos de unión juntos, así el cuerpo queda unido y las animaciones siguen sirviendo.
+- La altura de cadera se calcula con la pierna ya escalada y no es un número fijo: con piernas más largas o con el físico, los pies siguen tocando el piso.
+- El físico pesa distinto por pieza (`PhysiqueWeight`): crece en torso y brazos, poco en cadera y pies, nada en la cabeza. Así un Bestia se ve ancho de espalda y no ancho de cadera.
+- Se eligió V3 (la variante más marcada) porque a la distancia de juego las suaves casi no se distinguen del original.
+- El diseño por defecto del guante es marino con ribete azul eléctrico fijo y muñequera blanca, a juego con el pelo y la ropa del C. El ribete no cambia con el color del jugador: es parte del diseño.
+- Se cambió el color 3 del creador de «Negro» a «Marino» en el mismo número de ranura, para no tocar lo que guardó cada jugador.
+- La guardia sin cubrirse lleva los guantes frente a la cara (pedido de Carlos); cubrirse los junta y sube para tapar la cara.
+- El contorno sigue siendo un Highlight (negro puro). Roblox no permite cambiar su grosor y un contorno por copia inflada costaría el doble de piezas.
+
 ## 2026-12-10 · [claude] · Duodécima vuelta: descubierto, onomatopeyas y candidatos anime
 - Estar descubierto es solo una ventana de más daño (×1.3), nunca un bloqueo de acciones: en el box real fallar no te congela. Solo lo provocan errores grandes (pesado fallado, guardia rota, sin aire). Fallar golpes ligeros no castiga.
 - Con la guardia rota se puede cubrir pero no protege, y la guardia solo se recupera sin cubrirse. Sin aire, el golpe que te vacía se cancela; luego se pega en cuanto haya energía.

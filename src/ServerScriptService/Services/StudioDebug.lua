@@ -141,6 +141,22 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			if name ~= nil and name ~= "Cansado" and name ~= "Correr" and name ~= "Parado" and name ~= "Guardia" and name ~= "CaminarPelea" and name ~= "Bloqueo" then return false end
 			player.Character:SetAttribute("PoseDebug", name)
 			return true
+		elseif action == "Proporcion" and player.Character then
+			-- Prueba de proporciones sin reiniciar: name = tabla con HeadScale, PartScale, PhysiqueWeight, GloveScale
+			-- (se mezcla en Config/Character del servidor hasta detener Play); value = físico opcional (solo visual).
+			local Rig = require(game.ReplicatedStorage.BoxerRig)
+			local Character = require(game.ReplicatedStorage.Config.Character)
+			local config = require(game.ReplicatedStorage.Config.Physique)
+			if type(name) == "table" then for k, v in pairs(name) do Character[k] = v end end
+			local data = table.clone(playerData.GetSnapshot(player) or {})
+			if value then
+				for _, level in ipairs(config.Levels) do
+					if level.Name == value then for _, stat in ipairs(config.Stats) do data[stat] = level.Minimum end end
+				end
+			end
+			Rig.Scale(player.Character, data)
+			local _, size = player.Character:GetBoundingBox()
+			return true, string.format("alto=%.2f cadera=%.2f", size.Y, player.Character.Humanoid.HipHeight)
 		elseif action == "Candidato" and player.Character then
 			-- name = nombre del avatar generado en Workspace; nil regresa al personaje del juego.
 			-- value = físico opcional («Flaco» … «Bestia»), solo visual como «Physique».

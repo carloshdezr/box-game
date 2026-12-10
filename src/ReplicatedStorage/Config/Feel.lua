@@ -90,10 +90,11 @@ return {
 	-- Fill: relleno muy tenue del color FillColor que aplana un poco los tonos (1 = sin relleno).
 	Toon = {
 		Enabled = true,
-		OutlineColor = Color3.fromRGB(16, 12, 12),
+		-- Negro puro (2026-12-10, personaje C): el grosor del Highlight no se puede cambiar en Roblox.
+		OutlineColor = Color3.fromRGB(0, 0, 0),
 		OutlineTransparency = 0,
 		FillColor = Color3.fromRGB(255, 236, 214), FillTransparency = 0.9,
-		MaxOutlines = 10, MobileMax = 5, MaxDistance = 70,
+		MaxOutlines = 12, MobileMax = 5, MaxDistance = 90,
 		RefreshSeconds = 0.25,
 	},
 	-- Peleas estilo anime (2026-12-10). Intensity multiplica tamaños, cantidades y duración (0 = apagado).

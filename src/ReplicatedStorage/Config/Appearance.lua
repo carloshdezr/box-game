@@ -1,6 +1,7 @@
 local Appearance = {
  Fields = {"Piel", "Cabello", "Cara", "Shorts"},
- -- Con el personaje B todos llevan la misma ropa: solo se elige el color (guantes y cinturón).
+ -- Con el personaje C todos llevan la misma ropa. El color 3 (Marino, el de su diseño) es el de fábrica.
+ -- Solo se elige el color (guantes y cinturón).
  -- Piel, cabello y cara se siguen guardando tal como cada jugador los eligió, pero hoy no cambian el aspecto.
  Visible = {"Shorts"},
  Labels = {Shorts="Color (guantes y cinturón)"},
@@ -19,7 +20,7 @@ local Appearance = {
  },
  Shorts = {
   {Name="Rojo",Color={232,66,76},Asset=9726891755}, {Name="Azul",Color={52,121,232},Asset=9726887631},
-  {Name="Negro",Color={30,32,38},Asset=9726894557}, {Name="Blanco",Color={235,235,235},Asset=9726900805},
+  {Name="Marino",Color={24,30,54},Asset=9726894557}, {Name="Blanco",Color={235,235,235},Asset=9726900805},
  },
  Default = {Piel=2,Cabello=3,Cara=1,Shorts=3},
 }

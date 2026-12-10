@@ -1,5 +1,37 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Decimotercera vuelta: personaje C conectado con proporciones, guantes y guardia nuevos
+Carlos eligió el candidato C. Datos guardados sin cambios (45/36/10/5, Semi-pro, Victorias 5, 399 monedas, PuntosRango 0; Appearance Piel 2, Cabello 3, Cara 1, Shorts 2).
+- **Conexión:**
+  - `Config/Character.lua` y `AparienciaBoxeador.model.json` ahora usan las mallas, texturas y puntos de unión del C, sacados del modelo con `StudioDebug.CandidateSpec`.
+  - Cada jugador conserva lo que guardó: Appearance no cambia (solo decide el color de guantes y cinturón, como antes).
+  - D y E marcados para ARCHIVAR en `docs/AVATARES_SUBIDOS.md`; el B queda como «ya no se usa», sin archivar mientras Carlos no lo decida.
+- **1. Proporciones** (`Character.PartScale`, multiplicador por pieza sobre tamaño y puntos de unión, y `Character.PhysiqueWeight`):
+  - Se compararon 4 variantes en Flaco y Bestia, de frente, de lado y en guardia, con la misma cámara fija en el centro del ring:
+    - V0 original;
+    - V1: cabeza 90 %, cambios suaves;
+    - V2: cabeza 85 %, cambios medios;
+    - V3: cabeza 85 %, piernas +12 %, cadera 88 %, hombros 110 %, antebrazos 84 %, tobillos 85 %.
+  - **Quedó V3**: la más atlética y armónica. V1 y V2 casi no se distinguen de V0 a la distancia de juego.
+  - El físico ahora crece sobre todo en torso y brazos (peso 1), menos en cadera (0.45), piernas (0.5–0.6) y pies (0.25); la cabeza no crece.
+  - La altura de cadera se calcula con la cadena de la pierna ya escalada, así los pies siempre tocan el piso. Alto: Flaco 5.10, Bestia 5.43 studs.
+- **2. Guantes:** 12 % más chicos (`GloveScale` 0.88). Nuevo ribete azul eléctrico fijo (como el pelo) sobre la muñequera blanca.
+  - El color 3 del creador pasó de «Negro» a «Marino» (24, 30, 54), el de su diseño y el de fábrica.
+  - El color elegido sigue cambiando guantes y cinturón.
+  - El cinturón subió para quedar sobre la cintura blanca de los shorts; antes se veían dos franjas.
+- **3. Definición:**
+  - Contorno negro puro y en más boxeadores (12 en PC, 90 studs; celular sigue en 5). Roblox no permite engrosar el contorno del Highlight.
+  - Antebrazos y tobillos más delgados por escala.
+- **4. Guardia:**
+  - Guantes lado a lado frente a la cara (mentón y pómulos; antes al pecho) y codos pegados al cuerpo (`ElbowIn`).
+  - Al cubrirse (F) los guantes van más juntos y más arriba, tapando la cara.
+  - Los brazos cruzados de las capturas anteriores venían de la vista previa: reusaba la guardia calculada para el cuerpo de B. `BoxingMotion.Key` ahora incluye torso, brazos, cabeza y pierna, para rehacer guardia y pasos cuando cambia cualquiera.
+- **5. Revisión en pelea contra el NPC:** jab, recto, gancho, pesado, esquive izquierdo y derecho, cubrirse y pose relajada se ven bien con el cuerpo nuevo, sin piezas sueltas.
+- **Celular** (simulador iPhone 17 Pro, horizontal): controles táctiles, 60 fps, contorno en 3 boxeadores (tope 5).
+- Para las pruebas se añadió la acción `Proporcion` en StudioDebug (mezcla valores en Config/Character del servidor hasta detener Play) y se ocultaron en el cliente las cuerdas y el NPC al capturar. Nada se guardó en el lugar.
+- Capturas en `docs/referencias/personaje-c/`: comparación V0–V3, frente de cerca, guardia, final, guantes marino, pelea y celular. Las de V0–V3 son anteriores al arreglo del cinturón, del ribete y de la guardia más recogida; la final ya los tiene.
+- Studio detenido, sin guardar ni publicar; simulador en vista normal.
+
 ## 2026-12-10 · [claude] · Duodécima vuelta: «descubierto» sin castigo, sin onomatopeyas y 3 candidatos de personaje anime
 Un commit por parte. Datos guardados sin cambios al final (45/36/10/5, Semi-pro, Victorias 5, 399 monedas, PuntosRango 0).
 - **1. «Descubierto» ya no impide actuar** (commit cf2de1d):

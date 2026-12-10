@@ -152,6 +152,13 @@ function Rig.Gloves(model)
    -- El cilindro va a lo largo de X; se gira para que siga el eje del antebrazo.
    piece(side.."GloveMunequera",Enum.MeshType.Cylinder,Vector3.new(size.Z*cuff.Length,size.X*cuff.Width,size.X*cuff.Width),
     CFrame.new(0,0,size.Z*cuff.Back)*CFrame.Angles(0,math.pi/2,0),Color3.fromRGB(table.unpack(cuff.Color)))
+   -- Ribete azul eléctrico (como el pelo del personaje) sobre la muñequera blanca; no cambia con el color.
+   local trim=Catalog.Trim
+   if trim then
+    local ribbon=piece(side.."GloveRibete",Enum.MeshType.Cylinder,Vector3.new(size.Z*trim.Length,size.X*cuff.Width*trim.Width,size.X*cuff.Width*trim.Width),
+     CFrame.new(0,0,size.Z*(cuff.Back+cuff.Length*trim.Along))*CFrame.Angles(0,math.pi/2,0),Color3.fromRGB(table.unpack(trim.Color)))
+    ribbon:SetAttribute("ColorFijo",true)
+   end
    if Catalog.HideHands then hand.Transparency=1 end
   end
  end
@@ -166,7 +173,7 @@ function Rig.StyleGloves(model)
  local style=Cosmetics.GloveById[model:GetAttribute("GuanteEstilo") or ""]
  local base=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
  for _,p in ipairs(folder:GetChildren()) do
-  if p:IsA("BasePart") and not p.Name:find("Munequera") then
+  if p:IsA("BasePart") and not p.Name:find("Munequera") and not p:GetAttribute("ColorFijo") then
    local color=style and style.Color or base
    local material=(style and style.Neon and Enum.Material.Neon) or (style and style.Material and Enum.Material[style.Material]) or Enum.Material.SmoothPlastic
    p.Color,p.Material=color,material
@@ -223,14 +230,24 @@ function Rig.Scale(model,data)
  local body=Vector3.new(level.Width+strength,level.Height,level.Depth)*base
  local fixed=Vector3.one*base
  local headScale=Character.HeadScale or 1
+ local weights=Character.PhysiqueWeight or {}
+ local partScale=Character.PartScale or {}
+ -- Factor de cada pieza: el alto del físico lo reciben todas; el ancho y la profundidad, según PhysiqueWeight.
+ local function factorFor(name)
+  if name=="Head" then return fixed*headScale end
+  if Character.FixedScale[name] then return fixed end
+  local w=weights[name] or 1
+  local f=Vector3.new(1+(level.Width+strength-1)*w,level.Height,1+(level.Depth-1)*w)*base
+  local extra=partScale[name]
+  return extra and f*vec(extra) or f
+ end
  root.Size=vec(Character.RootSize)*body
  local rootAttachment=root:FindFirstChild("RootRigAttachment")
  if rootAttachment then rootAttachment.Position=vec(Character.RootAttachment)*body end
  for name,spec in pairs(Character.Parts) do
   local part=model:FindFirstChild(name)
   if part then
-   local factor=Character.FixedScale[name] and fixed or body
-   if name=="Head" then factor=fixed*headScale end
+   local factor=factorFor(name)
    part.Size=vec(spec.Size)*factor
    for attachmentName,t in pairs(spec.Attachments) do
     local attachment=part:FindFirstChild(attachmentName)
@@ -245,7 +262,16 @@ function Rig.Scale(model,data)
    motor.C0,motor.C1=parent[joint[3]].CFrame,child[joint[3]].CFrame
   end
  end
- hum.HipHeight=Character.HipHeight*body.Y
+ -- Altura de cadera: de la raíz a la suela siguiendo la pierna izquierda ya escalada (en reposo).
+ local function y(part,attachment) return model[part][attachment].Position.Y end
+ local ok,hip=pcall(function()
+  local torso=rootAttachment.Position.Y-y("LowerTorso","RootRigAttachment")
+  local knee=torso+y("LowerTorso","LeftHipRigAttachment")-y("LeftUpperLeg","LeftHipRigAttachment")+y("LeftUpperLeg","LeftKneeRigAttachment")
+  local ankle=knee-y("LeftLowerLeg","LeftKneeRigAttachment")+y("LeftLowerLeg","LeftAnkleRigAttachment")
+  local foot=ankle-y("LeftFoot","LeftAnkleRigAttachment")
+  return -(foot-model.LeftFoot.Size.Y/2)-root.Size.Y/2
+ end)
+ hum.HipHeight=ok and hip or Character.HipHeight*body.Y
  model:SetAttribute("Fisico",level.Name)
  Rig.Gloves(model)
  Rig.Belt(model)
