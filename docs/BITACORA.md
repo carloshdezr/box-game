@@ -1,5 +1,11 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Personaje low-poly: inicio (sin terminar, se acabó el uso)
+- Carlos pidió cambiar al estilo de `docs/referencias/personaje-objetivo.png` (low-poly facetado, colores planos). Imagen añadida al repo.
+- Revisado: Blender 5.1 instalado, permisos de subida de recursos (asset:read/write) disponibles, creador = usuario 5033842342.
+- Plan acordado internamente (aún nada hecho): script de Blender en `tools/lowpoly/` con las 15 piezas R15 + piezas de color soldadas (camiseta, franjas, shorts, botas, suela, venda, banda, 3+ peinados, caras de geometría), mallas simétricas para reusar izquierda/derecha, un solo GLB subido como Model; vista previa solo en Studio sin cambiar el personaje del juego (sigue el C).
+- Nada subido ni cambiado en el juego.
+
 ## 2026-12-10 · [claude] · Decimotercera vuelta: personaje C conectado con proporciones, guantes y guardia nuevos
 Carlos eligió el candidato C. Datos guardados sin cambios (45/36/10/5, Semi-pro, Victorias 5, 399 monedas, PuntosRango 0; Appearance Piel 2, Cabello 3, Cara 1, Shorts 2).
 - **Conexión:**
