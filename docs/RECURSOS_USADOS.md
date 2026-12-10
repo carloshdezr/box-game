@@ -2,14 +2,8 @@
 
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
-## Texturas CC0 para MaterialVariants 2026-12-09 · [claude]
-De ambientCG (licencia CC0, sin atribución obligatoria), preparadas a 512 × 512: mapa de color en gris para teñirlo, normal OpenGL y rugosidad. **Aún sin subir** (falta el OK del dueño); en `Config/Art.lua` con ID 0, el juego usa el material base de Roblox.
-
-| MaterialVariant | Material de ambientCG | Enlace | ID de Roblox |
-|---|---|---|---|
-| HuleGym (piso y tapetes) | Rubber 004 | https://ambientcg.com/view?id=Rubber004 | pendiente |
-| ParedYeso (murales) | Painted Plaster 017 | https://ambientcg.com/view?id=PaintedPlaster017 | pendiente |
-| CueroPera (pera) | Leather 037 | https://ambientcg.com/view?id=Leather037 | pendiente |
+## Pase de arte 2026-12-09 · [claude]
+Sin recursos externos: solo materiales nativos de Roblox (Rubber, Concrete, Brick, Plaster, WoodPlanks, Wood, Fabric, Leather, Metal, DiamondPlate, Glass, Cardboard, Carpet, CeramicTiles). Por decisión del dueño se descartaron las texturas CC0 de ambientCG (no se subieron) y las imágenes con IA.
 
 ## Interfaz con ForgeGUI 2026-12-09 · [claude]
 Imágenes generadas con ForgeGUI (forgegui.com, cuenta del dueño, vía ForgeMCP) usando `docs/referencias/estilo-gym-objetivo.png` de referencia. Fondo transparente, recortadas y reducidas a 512 × 512, subidas como imágenes a la cuenta del dueño (con su OK). Originales en `docs/referencias/forgegui/`. Se usan desde `src/ReplicatedStorage/Config/UIAssets.lua`.

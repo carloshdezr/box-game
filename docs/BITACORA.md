@@ -1,5 +1,34 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Novena vuelta: pase de arte en todo el gym (solo materiales nativos)
+- Qué hice:
+  - Por decisión del dueño, nada de IA de imágenes ni subidas a su cuenta. Quité las MaterialVariants con texturas propias de `Config/Art.lua` y marqué la sección 5 de la skill como pausada. No queda código de Gemini ni de ForgeGUI en el repo; el script de Gemini solo vivía en el scratchpad.
+  - Capturé la segunda iteración de Velocidad e iteré 3 veces más contra `estilo-gym-objetivo.png`:
+    - mural pintado directo sobre el ladrillo (antes era un panel crema);
+    - juntas de losetas en el piso de hule (una SurfaceGui, sin piezas extra);
+    - tapete limpio: se quitó la palabra del stat y la insignia quedó más chica;
+    - piso gris oscuro en vez de negro;
+    - equipo del rack en cuero oscuro.
+  - `GymArt.lua` reescrito. Reglas por nombre de pieza (material nativo y color apagado) para las 4 zonas, el lobby y los 8 rings, más un tratamiento propio para cada aparato:
+    - costal más esbelto con cinta;
+    - pera de cuero, plataforma redonda;
+    - postes redondos con placa atornillada y cinta (pera, costal, cuerda, saco doble, esquives);
+    - colchoneta de hule con orilla;
+    - lona cruda con manchas de uso.
+  - En las zonas también se agregaron marcas de suela y cinta en los tapetes.
+  - Lobby: losetas cerámicas (antes concreto beige liso), alfombras Carpet, mostradores de madera, pósters de cartón, lockers y sofá apagados.
+  - Rings: faldón de lona, tapete azul oscuro, latón opaco en barandales y postes, almohadillas de cuero.
+  - Luz: saturación −0.08, contraste 0.12, tinte cálido. Probé un ambiente más bajo y dejaba el hule negro, así que el ambiente quedó como antes (128,110,96).
+- Archivos tocados: `.claude/skills/arte-roblox/SKILL.md`, `src/ReplicatedStorage/Config/{Art,Lighting}.lua`, `src/ServerScriptService/Services/GymArt.lua`, `src/ServerScriptService/Main.server.lua`, capturas `r8_*.jpg`, `docs/{RECURSOS_USADOS,REVISION_VISUAL}.*`, `docs/{BITACORA,ESTADO,DECISIONES}.md`.
+- Cómo probarlo (2026-12-09, Play en «Caja V1»): mismos encuadres antes y después en las 4 zonas, el ring 1 y el lobby. Consola solo con el aviso 203785492. 2894 piezas (unas 290 más), 119 luces (igual), ninguna superficie grande de SmoothPlastic.
+- Qué quedó mal o pendiente (revisión honesta, skill §6):
+  - Todavía no se parece del todo a la referencia. El equipo sigue hecho de bloques y cilindros (sin MeshParts): racks, bancas y marcos del saco doble son cajas.
+  - Los letreros, los pisos de zona y el faldón del ring conservan el color fuerte de su SurfaceGui.
+  - Los tapetes no tienen esquinas redondeadas y el ring cambió poco.
+  - Falta medir FPS en el simulador de celular.
+  - Para acercarse más hacen falta MeshParts de la Creator Store revisados.
+- Siguiente paso recomendado: buscar en la Creator Store modelos gratis de buena calidad (costal, pera, rack, ring), revisarlos uno por uno y medir FPS en celular.
+
 ## 2026-12-09 · [claude] · Octava vuelta: skill de arte, Gemini y zona de Velocidad (parcial)
 - Qué hice:
   - Subí la skill `.claude/skills/arte-roblox/SKILL.md` junto con los cambios del dueño a `CLAUDE.md` y `AGENTS.md`; desde ahora rige todo lo visual.

@@ -3,9 +3,21 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Octava vuelta: skill de arte y zona de Velocidad (parcial)
+## Revisión más reciente · 2026-12-09 · [claude] · Novena vuelta: pase de arte en todo el gym
+- Sin IA de imágenes ni subidas (decisión del dueño). Solo materiales nativos.
+- `GymArt.lua` aplica materiales reales, colores apagados, desgaste y equipo redondeado en las 4 zonas, el lobby y los 8 rings (`Config/Art.lua`).
+- Antes y después de cada zona en [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba.
+- 2894 piezas, 119 luces.
+- Pendiente:
+  - equipo con MeshParts de la Creator Store (sigue de bloques);
+  - esquinas redondeadas de tapetes;
+  - FPS en el simulador de celular;
+  - lo de antes (teléfono real, aviso 203785492, lo del dueño al publicar).
+- Datos guardados: no se tocaron. Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Octava vuelta: skill de arte y zona de Velocidad (parcial)
 - Skill `arte-roblox` en el repo y en uso.
-- Gemini bloqueado: el proyecto de la key está en el nivel gratuito (0 imágenes). Hay que activar la facturación en Google AI Studio. Gasto: 0 USD.
+- Gemini: no se usa (el dueño pausó la IA de imágenes). Gasto: 0 USD.
 - Pase de arte (`GymArt.lua`, `Config/Art.lua`) aplicado solo a la zona de Velocidad, más la iluminación nueva para todo el gym. Antes y después en [REVISION_VISUAL.html](REVISION_VISUAL.html).
 - Pendiente:
   - captura de la segunda iteración (Studio perdió el foco);

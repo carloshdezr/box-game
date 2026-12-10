@@ -6,8 +6,8 @@ return {
 	Properties = {
 		ClockTime = 14,
 		Brightness = 1.6,
-		Ambient = Color3.fromRGB(128, 112, 100),
-		OutdoorAmbient = Color3.fromRGB(138, 124, 112),
+		Ambient = Color3.fromRGB(128, 110, 96), -- cálido (skill arte-roblox); más bajo deja el hule negro
+		OutdoorAmbient = Color3.fromRGB(136, 120, 106),
 		ColorShift_Top = Color3.fromRGB(255, 236, 210),
 		ColorShift_Bottom = Color3.fromRGB(60, 50, 46),
 		EnvironmentDiffuseScale = 0.45,

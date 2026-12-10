@@ -33,6 +33,7 @@ El dueño se queja de que todo se ve "de plástico, de juguete y genérico". La 
 - Letreros del mapa: SurfaceGui con imagen de fondo y relieve, nunca solo texto sobre bloque negro.
 
 ## 5. Arte nuevo (imágenes)
+- **Pausado por el dueño (2026-12-09):** por ahora no se usa ninguna IA de imágenes (ni Gemini, ni ForgeGUI, ni ChatGPT) y no se sube nada a su cuenta. Solo materiales nativos de Roblox, formas, color, desgaste y luz. Lo de abajo aplica solo si el dueño lo vuelve a autorizar.
 - Si hace falta un ícono o imagen nueva y existe `OPENAI_API_KEY` o `GEMINI_API_KEY` en .env.txt/.env, genera la imagen con esa API usando como referencia el ícono de Fuerza de docs/referencias/forgegui/ para mantener el estilo. Nunca imprimas la key. Antes de generar más de 1, di el costo estimado.
 - Quita el fondo, recorta, guarda en docs/referencias/arte/, sube a la cuenta del dueño solo si ya dio OK para subir imágenes, y anota el ID en docs/RECURSOS_USADOS.md.
 - No uses ForgeGUI por API/MCP (cobró ~2,000 créditos por imagen).

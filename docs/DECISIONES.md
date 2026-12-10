@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Novena vuelta: arte solo con lo nativo de Roblox
+- El dueño pausó toda IA de imágenes (Gemini, ForgeGUI, ChatGPT) y las subidas a su cuenta. El arte usa solo materiales nativos, forma, color, desgaste y luz. Las MaterialVariants con texturas propias se descartan.
+- El pase de arte es por reglas de nombre de pieza en un solo lugar (`GymArt.Rules`): cada pieza nueva con nombre conocido recibe su material sin tocar GymService, GymDecor ni FightService. Lo que no tiene regla solo pierde saturación, y si es plástico grande pasa a Concrete (o Fabric en el ring).
+- Los rings se tratan después de `Fight.Start` (los arma FightService). La luz de estado del ring no se toca, porque FightService le cambia el color.
+- El mural queda pintado directo sobre el ladrillo, como en la referencia, en vez de un panel crema.
+- El hule del piso va gris oscuro (105,103,100) y no negro: con la luz del club, más oscuro se ve como un hueco negro y no se nota la textura.
+- El ambiente no se bajó: el club debe verse claro en celular, donde Roblox apaga luces.
+
 ## 2026-12-09 · [claude] · Octava vuelta: pase de arte por zonas
 - El pase de arte va en un módulo aparte (`GymArt.lua`) que retoca el gym ya armado, en vez de reescribir GymService y GymDecor. Se activa zona por zona con `Config/Art.Zones`, para comparar y aprobar antes de extenderlo.
 - No cambia nombres, colisiones ni las piezas que mueven los scripts: la «Pera» sigue siendo la misma pieza (cambia su forma con un SpecialMesh de esfera), así que Apparatus.client la sigue balanceando.
