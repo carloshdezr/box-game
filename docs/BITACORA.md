@@ -1,5 +1,11 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Personaje low-poly: primer borrador en Blender (en pausa)
+- Script `tools/lowpoly/personaje_lowpoly.py`: modela por código las 15 piezas R15 (mismas articulaciones) y piezas de color aparte (camiseta, franjas, shorts, cintura, botas, suela, banda, guante, muñequera), 4 peinados y 4 caras de geometría; exporta un solo GLB con las mallas únicas y un manifiesto con medidas; renderiza frente, lado, espalda y tres cuartos.
+- Blender ya no está instalado en la PC (no existe `C:\Program Files\Blender Foundation`). Se bajó el Blender 5.1.2 portátil oficial (suma SHA-256 verificada) a la carpeta temporal de la sesión, sin instalar nada. Primer render: `docs/referencias/personaje-lowpoly/borrador1_frente_lado_espalda.jpg`.
+- Segunda vuelta escrita (pelo en mechones gruesos que no tapan la banda, ojos más grandes, hombros y antebrazos con más volumen, guantes 15 % más grandes), sin renderizar: el sistema de permisos bloqueó volver a ejecutar ese Blender portátil. En pausa hasta que Carlos decida.
+- Nada subido ni cambiado en el juego; el personaje sigue siendo el C.
+
 ## 2026-12-10 · [claude] · Personaje low-poly: inicio (sin terminar, se acabó el uso)
 - Carlos pidió cambiar al estilo de `docs/referencias/personaje-objetivo.png` (low-poly facetado, colores planos). Imagen añadida al repo.
 - Revisado: Blender 5.1 instalado, permisos de subida de recursos (asset:read/write) disponibles, creador = usuario 5033842342.
