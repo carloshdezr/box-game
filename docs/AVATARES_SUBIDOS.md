@@ -17,6 +17,8 @@ Autorización de Carlos (2026-11-30): **máximo 2 candidatos**. El personaje del
 | 3 | 2026-12-10 | Candidato C («Boxeador Anime C») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **EN USO: personaje del juego. NO archivar** (decisión de Carlos, 2026-12-10) |
 | 4 | 2026-12-10 | Candidato D («Boxeador Anime D») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-10) |
 | 5 | 2026-12-10 | Candidato E («Boxeador Anime E») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-10) |
+| 6 | 2026-12-10 | Low-poly v1 de prueba («Boxeador LowPoly mallas», modelo 100118317800288) | 1 modelo + 32 mallas | **No se usa: ARCHIVAR** (salió girado 180°; se volvió a subir como v2) |
+| 7 | 2026-12-10 | Low-poly v2 («Boxeador LowPoly mallas v2», modelo 117923835770207) | 1 modelo + 32 mallas (lista abajo) | Vista previa en Studio; **el juego sigue con el C** hasta que Carlos apruebe |
 
 ## Candidato A — «Boxeador Candidato A» (2026-11-30) — PARA ARCHIVAR
 Prompt: boxeador estilo Roblox con toque anime, cabeza grande, extremidades redondeadas con músculo suave, pelo negro con mechón azul, camiseta negra sin mangas con ribete azul, shorts negro/azul, vendas, tenis altos; sin guantes. Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones).
@@ -245,3 +247,43 @@ Prompt: boxeador anime shōnen estilo Roblox, sin camiseta, cuerpo atlético mar
 
 ## Cómo archivarlos
 En el Creator Hub (create.roblox.com) → Creaciones → Desarrollo (mallas, imágenes) → busca el ID → menú «⋯» → Archivar. Archivar no borra el recurso, pero deja de estar disponible. **Archiva solo los de los candidatos A, D y E**: si archivas uno del C, esa pieza dejará de verse en el juego. Ojo: algunas texturas de metal del C se repiten en varias piezas (por ejemplo 86959344821418), y ninguna es de D o E. Los modelos «Boxeador Candidato A/B» del Workspace se pueden borrar del lugar sin afectar nada (el juego arma el personaje desde los IDs).
+
+## Low-poly v2 — «Boxeador LowPoly mallas v2» (2026-12-10)
+Subida por Open Cloud (OK de Carlos solo para mallas) desde `tools/lowpoly/exportar/personaje_lowpoly.glb`: el modelo de ChatGPT armado para R15 sin cambios de diseño (`tools/lowpoly/armar_chatgpt.py`). Modelo contenedor: [117923835770207](https://create.roblox.com/store/asset/117923835770207). Las IDs también están en `tools/lowpoly/exportar/ids.json` y en `src/ReplicatedStorage/Config/CharacterLowPoly.lua`.
+
+La v1 (modelo [100118317800288](https://create.roblox.com/store/asset/100118317800288)) salió girada 180° por el importador; sus 32 mallas no se usan: ARCHIVAR.
+
+| Pieza | Tipo | ID |
+|---|---|---|
+| Banda | Malla | [120526207682015](https://create.roblox.com/store/asset/120526207682015) |
+| Cabello1 | Malla | [113836904407789](https://create.roblox.com/store/asset/113836904407789) |
+| Cara1_Blanco | Malla | [75641903392677](https://create.roblox.com/store/asset/75641903392677) |
+| Cara1_Negro | Malla | [110800397050980](https://create.roblox.com/store/asset/110800397050980) |
+| Head | Malla | [126711351075300](https://create.roblox.com/store/asset/126711351075300) |
+| LT_Cintura | Malla | [76684708576387](https://create.roblox.com/store/asset/76684708576387) |
+| LT_Franjas | Malla | [114001396752007](https://create.roblox.com/store/asset/114001396752007) |
+| LeftFoot | Malla | [78381432756272](https://create.roblox.com/store/asset/78381432756272) |
+| LeftGuante | Malla | [91900666486699](https://create.roblox.com/store/asset/91900666486699) |
+| LeftHand | Malla | [118768149119765](https://create.roblox.com/store/asset/118768149119765) |
+| LeftLL_Banda | Malla | [89827284536743](https://create.roblox.com/store/asset/89827284536743) |
+| LeftLL_Bota | Malla | [121652498385371](https://create.roblox.com/store/asset/121652498385371) |
+| LeftLowerArm | Malla | [109858283003939](https://create.roblox.com/store/asset/109858283003939) |
+| LeftLowerLeg | Malla | [102692334758353](https://create.roblox.com/store/asset/102692334758353) |
+| LeftMunequera | Malla | [92495264601997](https://create.roblox.com/store/asset/92495264601997) |
+| LeftSuela | Malla | [125076977895848](https://create.roblox.com/store/asset/125076977895848) |
+| LeftUpperArm | Malla | [71326134749566](https://create.roblox.com/store/asset/71326134749566) |
+| LeftUpperLeg | Malla | [79630542800012](https://create.roblox.com/store/asset/79630542800012) |
+| LowerTorso | Malla | [122206419025541](https://create.roblox.com/store/asset/122206419025541) |
+| RightFoot | Malla | [100310240635559](https://create.roblox.com/store/asset/100310240635559) |
+| RightGuante | Malla | [115057645236326](https://create.roblox.com/store/asset/115057645236326) |
+| RightHand | Malla | [121666026345558](https://create.roblox.com/store/asset/121666026345558) |
+| RightLL_Banda | Malla | [81459138416383](https://create.roblox.com/store/asset/81459138416383) |
+| RightLL_Bota | Malla | [125561034340407](https://create.roblox.com/store/asset/125561034340407) |
+| RightLowerArm | Malla | [110051943869066](https://create.roblox.com/store/asset/110051943869066) |
+| RightLowerLeg | Malla | [74012417179097](https://create.roblox.com/store/asset/74012417179097) |
+| RightMunequera | Malla | [81634023341670](https://create.roblox.com/store/asset/81634023341670) |
+| RightSuela | Malla | [133069178264795](https://create.roblox.com/store/asset/133069178264795) |
+| RightUpperArm | Malla | [73212589186510](https://create.roblox.com/store/asset/73212589186510) |
+| RightUpperLeg | Malla | [101580394619643](https://create.roblox.com/store/asset/101580394619643) |
+| UT_Franjas | Malla | [102095342645833](https://create.roblox.com/store/asset/102095342645833) |
+| UpperTorso | Malla | [86663132612126](https://create.roblox.com/store/asset/86663132612126) |

@@ -118,6 +118,26 @@ local function build(Character)
    weld.Parent,piece.Parent=piece,folder
   end
  end
+ -- Low-poly: Roblox no respeta el Color de las 15 piezas R15 dentro de un Humanoid (las pinta con tono de piel;
+ -- probado en Studio 2026-12-10). Las piezas R15 quedan invisibles (solo articulaciones y animación) y su malla se
+ -- ve como una pieza soldada encima, igual que las demás piezas de color. Las manos no se ven (van en el guante).
+ if Character.Flat then
+  local folder=model:FindFirstChild("Piezas")
+  for name,spec in pairs(Character.Parts) do
+   local parent=model[name]
+   parent.Transparency=1
+   if not name:find("Hand") then
+    local piece=flatPart(spec.Mesh,vec(spec.Size),spec.Role)
+    piece.Name="Cuerpo_"..name
+    piece:SetAttribute("BaseSize",vec(spec.Size))
+    piece:SetAttribute("BaseOffset",Vector3.zero)
+    local weld=Instance.new("Weld")
+    weld.Name,weld.Part0,weld.Part1="PiezaWeld",parent,piece
+    piece.CFrame=parent.CFrame
+    weld.Parent,piece.Parent=piece,folder
+   end
+  end
+ end
  -- Moldes de los guantes de malla (se clonan en Rig.Gloves); quedan en ReplicatedStorage, fuera del modelo.
  if Character.Gloves then
   local molds=ReplicatedStorage:FindFirstChild(model.Name.."Guantes") or Instance.new("Folder")

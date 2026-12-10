@@ -161,11 +161,16 @@ def material(role):
 def make(name, bm, role, coll, recenter=True):
     bm = bm.copy(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces) if not name.endswith("UT_Franjas") else None
     center, size = bounds(bm)
-    if recenter: bmesh.ops.translate(bm, vec=-center, verts=bm.verts)
+    # El importador de Roblox gira cada malla 180° en vertical (subida de prueba 100118317800288): se exporta ya
+    # girada 180° (malla y posición) para que en Roblox quede tal cual, con las piezas alineadas al cuerpo.
+    flip = Matrix.Rotation(math.pi, 4, "Z")
+    if recenter:
+        bmesh.ops.translate(bm, vec=-center, verts=bm.verts)
+        bmesh.ops.transform(bm, matrix=flip, verts=bm.verts)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = False
     obj = bpy.data.objects.new(name, me); obj.data.materials.append(material(role))
-    if recenter: obj.location = center
+    if recenter: obj.location = flip @ center
     coll.objects.link(obj)
     return obj, center, size
 

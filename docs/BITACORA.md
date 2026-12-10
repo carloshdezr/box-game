@@ -1,5 +1,27 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Low-poly: mallas subidas, IDs anotadas y vista previa en Studio comparada con el original
+- Carlos aprobó la carpeta `tools\lowpoly\exportar` y la subida pasó.
+  - **v1** (modelo 100118317800288): el importador de Roblox giró cada malla 180°, con la cara hacia atrás.
+  - **v2** (modelo 117923835770207): `armar_chatgpt.py` exporta cada malla ya girada, así que llega derecha (cara al frente, sin piezas giradas). Es un cambio técnico; la forma no cambia.
+- 32 IDs de malla:
+  - en `docs/AVATARES_SUBIDOS.md` (la v1 queda para archivar);
+  - en `tools/lowpoly/exportar/ids.json`;
+  - en `Config/CharacterLowPoly.lua`.
+- Problema técnico: dentro de un Humanoid, Roblox no respeta el Color de las 15 piezas R15. Salían con tono de piel aunque su Color era el azul noche.
+  - Lo probé en Play con la misma malla: soldada como pieza se ve con su color exacto.
+  - Solución en `BoxerRig.build`, solo para el low-poly: las piezas R15 quedan invisibles (articulaciones y animación) y su malla se ve como pieza soldada `Cuerpo_<parte>`.
+  - Las manos no tienen pieza visible: van dentro del guante.
+- Studio guarda la plantilla armada en ReplicatedStorage (`BoxeadorPlantilla_BoxeadorLowPoly`). Si cambia el armado, hay que borrarla en Edit para que se rehaga.
+- Comparación con la misma vista (arriba el original en Blender, abajo el resultado en Studio, en Play, físico «Marcado»): `docs/referencias/personaje-lowpoly/comparacion_original_studio.jpg`.
+  - Iguales: formas, pelo, cara, colores y proporciones.
+  - Diferencias que no vienen del modelo:
+    - la pose de brazos de la animación de reposo;
+    - el contorno negro del juego (ContornoAnime, el mismo para todos los personajes);
+    - la luz cálida del gimnasio, que aclara la piel y el marfil;
+    - un puntito claro en el centro del short, que no es una pieza del modelo (sale del contorno).
+- El juego sigue con el C. Datos de Carlos sin tocar (sin peleas).
+
 ## 2026-12-10 · [claude] · Low-poly: de vuelta al modelo ORIGINAL de ChatGPT, solo trabajo técnico (falta subir)
 - A Carlos no le gustó el pulido (bisel extra, colores más vivos). Se quitó por completo (`pulir_chatgpt.py` borrado) y se rehízo con `tools/lowpoly/armar_chatgpt.py`, que no cambia el diseño:
   - mismas piezas con su propio bisel de 1 segmento y caras planas;

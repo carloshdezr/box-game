@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Low-poly: las piezas R15 invisibles y su malla como pieza soldada
+- Dentro de un Humanoid, Roblox pinta las 15 piezas R15 con tono de piel e ignora su Color. Pasa con el personaje low-poly, que va sin textura, de color plano.
+- Por eso, en el low-poly, las piezas R15 quedan invisibles (solo articulaciones y animación) y cada malla se ve como pieza soldada encima (`Cuerpo_<parte>`), igual que las demás piezas de color. No cambia el diseño ni las animaciones. El C no se toca (usa texturas).
+- Las mallas se exportan giradas 180° porque el importador de Roblox las gira al subirlas; así llegan derechas.
+
 ## 2026-12-10 · [claude] · Low-poly: el modelo de ChatGPT tal cual, solo armado técnico
 - Por pedido de Carlos, no se cambia nada del diseño de ChatGPT: formas, grosores, colores, materiales, pelo y sombreado plano. Se descartan el bisel extra, los colores más vivos, las tapas de articulación y los peinados y caras extra.
 - Único cambio visible: el ángulo de reposo de los brazos (37°, el del rig actual). Las animaciones de golpe son giros relativos a esa pose; con el ángulo del modelo los golpes saldrían desviados.

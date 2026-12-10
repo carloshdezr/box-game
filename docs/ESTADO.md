@@ -3,7 +3,19 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Low-poly: modelo original de ChatGPT armado para R15, sin subir
+## Revisión más reciente · 2026-12-10 · [claude] · Low-poly subido y en vista previa en Studio (sin conectar al juego)
+- El juego sigue con el personaje C.
+- Low-poly (modelo de ChatGPT sin cambios de diseño):
+  - mallas subidas (v2, modelo 117923835770207, 32 mallas; IDs en `docs/AVATARES_SUBIDOS.md`);
+  - config con IDs;
+  - se ve en Studio con `StudioDebug` → `LowPoly` (solo Studio).
+- Comparación con el original: `docs/referencias/personaje-lowpoly/comparacion_original_studio.jpg`.
+- Pendiente:
+  - que Carlos apruebe el resultado antes de cambiar el personaje del juego;
+  - revisar golpes y guardia con el short entero en la cadera;
+  - archivar la v1 del low-poly y los recursos de A, D y E.
+
+## Revisión anterior · 2026-12-10 · [claude] · Low-poly: modelo original de ChatGPT armado para R15, sin subir
 - El juego sigue con el personaje C.
 - Low-poly: modelo de ChatGPT sin cambios de diseño, armado en 15 partes R15 y separado por color. Archivos:
   - `tools/lowpoly/exportar/personaje_lowpoly.glb` (32 mallas, 1,868 triángulos);
@@ -192,7 +204,7 @@ Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Co
   - el aviso del recurso 203785492.
 - Combate sin cambios. Los datos guardados se conservan: 44/36/10/5, Semi-pro, apariencia 2/3/1/2, más el campo nuevo Victorias = 1 por la prueba de KO. Studio detenido, sin guardar ni publicar.
 
-## Revisión previa · 2026-12-08 · [claude] · Pulido visual final antes de publicar (terminado)
+## Revisión anterior · 2026-12-08 · [claude] · Pulido visual final antes de publicar (terminado)
 - Hechas las 5 etapas:
   - un letrero chico y bajo por aparato, sin pantallas duplicadas;
   - pelea limpia, con los letreros grandes ocultos solo para quien pelea;
@@ -204,30 +216,30 @@ Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Co
 - Pendiente: el aviso del recurso 203785492 y la prueba en un teléfono real y con mando. La Fase 4 sigue abierta hasta la prueba manual de Carlos.
 - Jugabilidad, valores y datos sin cambios: 44/36/10/5, Semi-pro, apariencia 2/3/1/2. Studio detenido, sin guardar ni publicar.
 
-## Revisión previa · 2026-12-08 · [claude] · Revisión visual autónoma (terminada)
+## Revisión anterior · 2026-12-08 · [claude] · Revisión visual autónoma (terminada)
 - Las 7 etapas están hechas y subidas: guantes 80 % sin mano visible ni roce con la cara; gimnasio decorado (ring completo, gradas con público, pósters, recepción y descanso); iluminación cálida con foco en el ring; interfaz con estilo común (UIKit) en PC y celular; creador nuevo con transiciones; efectos revisados; recorrido completo (cada estación, ganar y perder contra el NPC) con consola limpia.
 - Informe con capturas antes/después y resumen: [REVISION_VISUAL.html](REVISION_VISUAL.html). Decisiones tomadas solo en DECISIONES.md; recursos en RECURSOS_USADOS.md (ninguno nuevo).
 - Pendiente entonces: aviso del recurso externo 203785492, estilo propio para los ProximityPrompt (resuelto en el pulido final), prueba en teléfono real y con mando. Fase 4 sigue abierta hasta la prueba manual de Carlos.
 - Jugabilidad, valores y datos sin cambios (44/36/10/5, Semi-pro, apariencia 2/3/1/2). Studio detenido, sin guardar ni publicar.
 
-## Revisión previa · 2026-12-08 16:12
+## Revisión anterior · 2026-12-08 16:12
 - Guantes80% aplicados (Character.GloveScale1.0), comparación100/80/65% en [galería](COMPARACION_GUANTES.html):16 capturas/48 vistas, Flaco/Bestia, frente/lado, guardia/bloqueo/jab/gancho. Poses estáticas desde KeyframeSequence.
 - Corregida separación frontal de guardia/bloqueo. Guardia normal despejada; bloqueoFlaco sigue justo/posible roce, NO aprobado como libre de intersección. Manos parcialmente visibles al80/65%. Elección y ajuste visual pendientes del dueño.
 - Alcance Play idéntico:100/80/65% conectan a3 y5.3studs (2.3 daño), fallan a5.5; límite5.4. Datos preservados, fuentes sincronizadas, Studio detenido sin escena auxiliar.
 - Detalle: COMPARACION_GUANTES.md. Fase4 abierta.
 
-## Revisión previa · 2026-12-08 15:55
+## Revisión anterior · 2026-12-08 15:55
 - Ayudas por modo en Combat.Modes: NPC activadas; PvP ocultas, destello tenue y sin cámara lenta. Atributo CombatMode desde servidor; perfil preparado, no PvP implementado.
 - Aturdimiento de ataques .3/.5/.6s en HitStun; F/esquive disponibles bajo sus reglas normales. Bloqueado sin espera añadida. Tercer limpio libera e inicia .8s sin nuevo aturdimiento; gap1.5s o bloqueo reinicia cadena. Jugador y NPC comparten regla.
 - Dos revisiones Play <2min: limpio impide Punch y permite Block/Dodge; bloqueado permite respuesta; tercero/cuarto no encadenan bloqueo; NPC también restringido; contra .6s. Perfil PvP simulado oculta ayudas y conserva destello tenue sin ralentización. Datos preservados, Studio detenido, sin errores nuevos.
 - Pendiente: Carlos valida sensación con controles reales y móvil; PvP real corresponde a Fase6. Guía PRUEBA_LECTURA_COMBATE.md. Fase4 abierta.
 
-## Revisión previa · 2026-12-08 15:42
+## Revisión anterior · 2026-12-08 15:42
 - Implementada lectura de combate: avisos NPC .4/.75s, perfecto .12s, aperturas por fallo/ruptura/sin aire, señales de guardia y ráfagas con pausas. Todo en Config/Combat.Readability; daño autoritativo, sin cambios de datos.
 - Play: temprano/perfecto/tarde diferenciados; daño×1.3 por apertura y×1.6 por contragolpe; apertura del jugador castigable; guante rojo, destello, ralentización visual y estado de guardia comprobados en cliente. IA activa con pausas. Tres revisiones <2min, sin errores nuevos del juego.
 - Pendiente: Carlos prueba sensación con ratón/teclado y móvil. [Guía y mediciones](PRUEBA_LECTURA_COMBATE.md). Studio detenido; fase abierta.
 
-## Revisión previa · 2026-12-08 15:11
+## Revisión anterior · 2026-12-08 15:11
 - Alcance solo boxeo aprobado e implementado: 13 puestos, ring y entrada/descanso; mapa 100 × 120. Respaldo remoto: etiqueta antes-solo-boxeo en 49d7d61.
 - Play en placeId 111090309292395, cuatro revisiones menores de 2 minutos: cuerda Stamina +1, pera Velocidad +1, costal Fuerza +1, saco doble y cuerda de esquive Defensa +1. Pruebas controladas con StudioDebug; cruces de cuerda posicionados por diagnóstico, falta recorrido físico manual.
 - Servidor rechaza F/golpes/esquive al ocupar cuerda o pera. Velocidades cliente comprobadas: entrada16 / Box10 / bloqueo6. Sin modelos ni prompts de estaciones retiradas; sin UI de caminadora. Solo avisos previos del plugin en Output.
