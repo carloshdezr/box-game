@@ -1,5 +1,16 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Energía: con guardia se recupera rápido y sin guardia lento
+- `Config/Combat.lua`: `RegenGuardMultiplier = 1.5` (con guardia, 150 % de la base) y `RegenOpenMultiplier = 0.4` (sin guardia, 40 %). Se quitó `Guard.EnergyRegenMultiplier` (era al revés: cubrirse recuperaba al 40 %).
+- Golpeando (también cargando el pesado) o esquivando no se recupera nada (`BoxerCombat.Busy`), además del retraso de 0.8 s tras gastar.
+- En un aparato del gym no te puedes cubrir: ahí se recupera a la velocidad base de antes (`RegenTrainingMultiplier = 1`), para no hacer el entrenamiento más lento.
+- NPC: usa la misma regla (mismo ciclo del servidor). Su IA ahora, entre combos y con menos de 65 % de energía (70 % Rocco), descansa cubierto (`GuardRestEnergy` en `Config/Fight.lua`); sigue alejándose cubierto por debajo de 30 %. Las «oportunidades» (se queda quieto descubierto) no cambian.
+- Nueva acción de prueba `Fight` → `EnergiaRival` en StudioDebug.
+- **Medido en Play** (Stamina 10, base 22.5/s): sin guardia 8.8/s, con guardia 34.8/s; 5 golpes en 2 s bajaron exactamente su costo (29) sin recuperar; un esquive bajó 12 sin recuperar.
+- **NPC:** con 40 de 112 de energía se cubrió en 13 de 21 muestras con menos de 65 % y subió a 98 en 8 s, tirando 3 golpes; con 25 se alejó cubierto (10 de 11) y recuperó.
+- Datos de Carlos: al llegar ya estaban en 6 victorias y 495 monedas (la bitácora anterior dice 5 y 399); estas pruebas no los cambiaron y no se tocaron. Fuerza 45, Velocidad 36, Stamina 10, Defensa 5, Semi-pro.
+- Studio detenido, sin guardar ni publicar.
+
 ## 2026-12-10 · [claude] · Personaje A: cuerpo de boxeador (+20 %) y brazos que no atraviesan el cuerpo
 - **Cuerpo:** se compararon +10, +20 y +30 % de frente y de lado (desde `studio_frente.jpg`). Quedó +20 %: torso de arriba más ancho y hondo, cadera más angosta (V), brazos más gruesos y largos, piernas más largas y fuertes, y la cabeza igual. +30 % se veía como caja. Receta en `tools/candidatoA/proporciones.json` → `Config/Character.lua` (generado). Solo escala; las mallas no cambian, porque cambiarlas obliga a subir mallas nuevas y no hay permiso.
 - **Brazos fuera del cuerpo** (`BodyClearance.lua`, nuevo):

@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Energía según la guardia
+- **Cubrirse es como se recupera aire** (pedido de Carlos): con guardia 150 % y sin guardia 40 % de la velocidad base. Así cubrirse tiene un premio y quedarse abierto un costo.
+- **Golpear y esquivar no recuperan**: se comprueba que el golpe (o la carga del pesado) siga en curso y que el esquive no haya terminado, no solo el retraso tras gastar.
+- **Aparatos del gym sin cambio:** ahí no te puedes cubrir; bajar la recuperación al 40 % haría el entrenamiento mucho más lento sin que sea parte del pedido.
+- **NPC descansa cubierto** entre combos cuando le falta energía, en vez de solo cuando está casi vacío. Las oportunidades descubiertas se respetan para que el jugador siga teniendo aperturas.
+
 ## 2026-12-10 · [claude] · Personaje A: cuerpo +20 % y brazos fuera del cuerpo
 - **Cuerpo +20 %:** de +10, +20 y +30 % (frente y lado), +20 % es el más grande que sigue proporcionado. +30 % hace el torso de caja y la cabeza se ve chica. La receta crece cada pieza distinto: torso de arriba ancho y hondo, cadera más angosta para la V, brazos y piernas también más largos, y la cabeza fija (`tools/candidatoA/proporciones.json`).
 - **Solo escala, sin tocar mallas:** deformar las mallas obliga a subir mallas nuevas, y no hay permiso de subida (memoria «sin IA de imágenes / sin subidas»).

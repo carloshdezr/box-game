@@ -3,7 +3,12 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Personaje A: cuerpo +20 % y brazos fuera del cuerpo
+## Revisión más reciente · 2026-12-10 · [claude] · Energía según la guardia
+- Con guardia (F) la energía se recupera al 150 % y sin guardia al 40 % (`Config/Combat.lua`). Golpeando o esquivando no se recupera. En los aparatos del gym, igual que antes.
+- El NPC usa la misma regla y descansa cubierto entre combos cuando le falta energía.
+- Datos de Carlos: ya estaban en 6 victorias y 495 monedas al empezar (antes 5 y 399); no se tocaron.
+
+## Revisión anterior · 2026-12-10 · [claude] · Personaje A: cuerpo +20 % y brazos fuera del cuerpo
 - Cuerpo de boxeador +20 % (hombros y pecho más anchos, cintura más angosta, brazos y piernas más largos y fuertes, cabeza igual). Solo escala: las mallas del A no cambian.
 - Brazos, antebrazos y guantes ya no atraviesan torso, cara ni piernas en ninguna animación de pelea ni en ningún físico (Flaco a Bestia), tampoco al mezclarse con Parado. Medido: antes 47 de 140, después 0 de 140 (`tools/cuerpo/medir.sh`).
 - Probado contra el NPC (Flaco y Bestia) y en celular (60 fps). Datos guardados sin cambios.

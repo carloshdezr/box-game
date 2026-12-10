@@ -651,9 +651,10 @@ function Combat.Start()
 				if state.blocking and not ready(player) then state.blocking, state.wantBlock = false, false end
 				-- Guardia mantenida: vuelve sola cuando ya se puede (por ejemplo, al terminar el esquive).
 				if state.wantBlock and not state.blocking and canBlock(player, state, now) then state.blocking = true end
-				-- Cubrirse recupera energía, pero más lento que descansar sin hacer nada.
-				if now - state.lastSpend >= Config.RegenDelaySeconds and state.energy < maximum then
-					local rate = Shared.Regen(player:GetAttribute("Stamina")) * (state.blocking and Guard.EnergyRegenMultiplier or 1)
+				-- Con guardia se recupera rápido y sin guardia lento; golpeando o esquivando, nada.
+				if now - state.lastSpend >= Config.RegenDelaySeconds and state.energy < maximum
+					and not Shared.Busy(state, now) then
+					local rate = Shared.Regen(player:GetAttribute("Stamina")) * Shared.RegenMultiplier(state.blocking, player:GetAttribute("TrainingStation") ~= nil)
 					state.energy = math.min(maximum, state.energy + rate * step)
 				end
 				-- La guardia se rellena sola cuando no te cubres.

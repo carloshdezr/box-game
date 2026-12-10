@@ -706,6 +706,8 @@ function Fight.Debug(action, value)
 	elseif action == "IA" and fight then
 		fight.brain.disabled = value == false
 		return true
+	elseif action == "EnergiaRival" and fight and type(value) == "number" then
+		return combat.SetEnergy(fight.npc, value) -- para probar cómo se cubre el NPC con poca energía
 	elseif action == "RivalBloquea" and fight then
 		return combat.Block(fight.npc, value == true)
 	elseif action == "RivalEsquiva" and fight then

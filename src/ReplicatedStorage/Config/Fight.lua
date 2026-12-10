@@ -42,6 +42,9 @@ return {
 				OpeningSeconds = 0.9,
 				LowEnergy = 0.3, -- con menos energía se cubre y se aleja…
 				RecoverEnergy = 0.6, -- …hasta recuperar esto
+				-- Con guardia recupera energía rápido (Config/Combat → RegenGuardMultiplier): entre combos, si le
+				-- falta energía, descansa cubierto en vez de quedarse abierto (salvo cuando te deja una oportunidad).
+				GuardRestEnergy = 0.65,
 				Distance = 3.2, -- distancia a la que le gusta pelear
 				CircleChance = 0.35, -- a veces se mueve de lado alrededor de ti
 				HeavyChance = 0.2, -- al atacar, a veces lanza el golpe pesado en vez del combo
@@ -55,7 +58,7 @@ return {
 			AI = {
 				ThinkSeconds = 0.1, ReactionMin = 0.1, ReactionMax = 0.4, BlockChance = 0.35, DodgeChance = 0.2,
 				BlockHold = { 0.5, 1 }, ComboMin = 2, ComboMax = 4, AttackPause = { 0.5, 1.4 }, OpeningChance = 0.18,
-				OpeningSeconds = 0.7, LowEnergy = 0.25, RecoverEnergy = 0.55, Distance = 3, CircleChance = 0.3, HeavyChance = 0.3, FeintChance = 0.2,
+				OpeningSeconds = 0.7, LowEnergy = 0.25, RecoverEnergy = 0.55, GuardRestEnergy = 0.7, Distance = 3, CircleChance = 0.3, HeavyChance = 0.3, FeintChance = 0.2,
 			},
 		},
 	},

@@ -33,6 +33,23 @@ function Combat.Regen(stamina)
 	return Config.RegenPerSecond + math.max(stamina or 1, 0) * Config.RegenPerStamina
 end
 
+-- Multiplicador de recuperación (jugador y NPC): guardia rápido, sin guardia lento, en aparato sin cambios.
+function Combat.RegenMultiplier(blocking, training)
+	if training then return Config.RegenTrainingMultiplier end
+	return blocking and Config.RegenGuardMultiplier or Config.RegenOpenMultiplier
+end
+
+-- ¿Está golpeando (o cargando el pesado) o esquivando? Entonces no recupera energía.
+local longestDodge = 0
+for _, spec in pairs(Config.Dodge) do
+	if type(spec) == "table" then longestDodge = math.max(longestDodge, spec.Seconds) end
+end
+function Combat.Busy(state, now)
+	if state.chargeStart then return true end
+	if now < (state.lastPunchEnd or 0) then return true end
+	return now - (state.lastDodge or -math.huge) < longestDodge
+end
+
 -- Esquive (jugador y NPC): datos del tipo de esquive y empujón con arranque rápido y frenado suave.
 function Combat.DodgeSpec(name)
 	local D = Config.Dodge

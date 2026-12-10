@@ -121,8 +121,11 @@ function Brain:Step()
 	local fraction = energy / math.max(maximum, 1)
 	if fraction < ai.LowEnergy then self.retreating = true elseif fraction > ai.RecoverEnergy then self.retreating = false end
 
-	-- Guardia: cuando reaccionó con bloqueo o mientras se recupera de energía.
-	self:block(now < self.blockUntil or self.retreating)
+	-- Guardia: cuando reaccionó con bloqueo, mientras se recupera de energía (alejándose) y, entre combos,
+	-- si le falta energía: cubierto recupera rápido y descubierto lento (mismas reglas que el jugador).
+	local resting = self.combo == 0 and now < self.nextAttack and now >= self.openingUntil
+		and fraction < (ai.GuardRestEnergy or 0)
+	self:block(now < self.blockUntil or self.retreating or resting)
 
 	-- Movimiento.
 	local target

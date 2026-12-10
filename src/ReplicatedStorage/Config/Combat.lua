@@ -63,6 +63,12 @@ return {
 	RegenPerSecond = 22,
 	RegenPerStamina = 0.05,
 	RegenDelaySeconds = 0.8, -- se recupera solo si dejas de gastar
+	-- Recuperación según la guardia (2026-12-10): cubrirse (F) es la forma de recuperar aire.
+	-- Multiplican la velocidad base (RegenPerSecond + Stamina × RegenPerStamina). Mientras golpeas
+	-- (incluida la carga del pesado) o esquivas no se recupera nada.
+	RegenGuardMultiplier = 1.5, -- con guardia: 150 % de la base
+	RegenOpenMultiplier = 0.4, -- sin guardia: 40 % de la base
+	RegenTrainingMultiplier = 1, -- en un aparato del gym (no puedes cubrirte): base sin cambios
 	TiredFraction = 0.2, -- por debajo de esto estás cansado
 	TiredPunchSlowdown = 1.4, -- cansado, los golpes tardan 40 % más
 	TiredRewardMultiplier = 0.35,
@@ -98,7 +104,6 @@ return {
 		Damage = { Jab = 12, Recto = 16, Gancho = 20, Uppercut = 35, Pesado = heavy.GuardDamage, ContraIzq = 20, ContraDer = 20 }, -- cuánto baja la barra cada golpe bloqueado
 		RegenPerSecond = 25, -- se rellena sola cuando no te cubres
 		RegenDelaySeconds = 1, -- espera tras el último golpe bloqueado
-		EnergyRegenMultiplier = 0.4, -- cubrirse recupera energía al 40 % de lo que recupera estar quieto
 		ChipFraction = 0.2, -- un golpe bloqueado hace el 20 % de su daño (chip)
 		BreakStaggerSeconds = 1.5, -- guardia rota: tambaleo
 		BreakLockoutSeconds = 3, -- sin poder volver a cubrirse

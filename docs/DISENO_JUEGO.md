@@ -88,7 +88,7 @@ En la zona de box, los avisos de la pera y del ring usan la tecla **E**: la F qu
   - Te deja expuesto 0.35 s (sin golpear ni esquivar).
   - El siguiente clic izquierdo empieza en jab.
 - **F mantenida = guardia:** igual que antes, solo cambió de tecla.
-  - Mientras te cubres **no puedes golpear** y la energía se recupera más lento.
+  - Mientras te cubres **no puedes golpear**, pero la energía se recupera más rápido (150 %); sin guardia, lento (40 %).
   - Barra de guardia que baja con cada golpe bloqueado; un golpe bloqueado hace un poco de daño (chip).
   - En cero la guardia se rompe: tambaleo ~1.5 s y sin poder cubrirte ~3 s.
   - Si esquivas manteniendo la F, al terminar el esquive vuelves solo a la guardia.
@@ -132,7 +132,7 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 
 ### Barras durante la pelea
 - **Vida:** si llega a cero, KO.
-- **Stamina:** cada golpe gasta. Con poca pegas más lento y más débil; en cero quedas sin aire (aturdido). Se recupera si no atacas (también, más lento, mientras te cubres).
+- **Stamina:** cada golpe gasta. Con poca pegas más lento y más débil; en cero quedas sin aire (aturdido). Se recupera si no atacas ni esquivas: rápido cubierto (F) y lento sin guardia.
 - **Guardia:** baja con cada golpe bloqueado; en cero se rompe (ver controles).
 
 ### Rondas
