@@ -118,6 +118,12 @@ local function step()
 		humanoid.AutoRotate = false
 		if not player:GetAttribute("Aparato") then
 			local turn = mode == "entering" and rootStartYaw + math.atan2(math.sin(yaw - rootStartYaw), math.cos(yaw - rootStartYaw)) * eased or yaw
+			-- Contragolpe de lado: mientras dura, el cuerpo mira al rival (GolpeEmbestida lo pone el servidor), no a la cámara.
+			local lunge, punchStart, punchSeconds = character:GetAttribute("GolpeEmbestida"), character:GetAttribute("GolpeInicio"), character:GetAttribute("GolpeDuracion")
+			if typeof(lunge) == "Vector3" and lunge.Magnitude > 0.005 and punchStart and punchSeconds
+				and workspace:GetServerTimeNow() < punchStart + punchSeconds then
+				turn = math.atan2(-lunge.X, -lunge.Z)
+			end
 			root.CFrame = CFrame.new(position) * CFrame.Angles(0, turn, 0)
 		end
 	end

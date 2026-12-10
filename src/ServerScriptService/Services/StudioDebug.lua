@@ -29,6 +29,12 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			-- Llama una función de EconomyService (la misma copia que arrancó Main).
 			local economy = require(script.Parent.EconomyService)
 			return economy[name](player, table.unpack(value or {}))
+		elseif action == "SetCoins" and type(value) == "number" then
+			-- Deja las monedas en un valor exacto (para deshacer lo que sumaron las pruebas).
+			local current = playerData.GetCoins(player) or 0
+			if value > current then return playerData.AddCoins(player, value - current) end
+			if value < current then return playerData.SpendCoins(player, current - value) end
+			return true
 		elseif action == "ResetEconomy" then
 			-- Quita monedas, cosméticos y recibos de prueba (deja el registro como antes de la economía).
 			return playerData.ResetEconomy(player)

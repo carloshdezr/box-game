@@ -14,6 +14,7 @@ local player = Players.LocalPlayer
 local Animations = require(ReplicatedStorage:WaitForChild("BoxerAnimations"))
 local Shared = require(ReplicatedStorage:WaitForChild("BoxerCombat"))
 local FX = require(ReplicatedStorage:WaitForChild("BoxerFX")) -- sensación UBG (Config/Feel.lua)
+local Feel = require(ReplicatedStorage.Config:WaitForChild("Feel"))
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Combat = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
@@ -240,11 +241,16 @@ local function combatSignals(controller, now)
    TweenService:Create(flash,TweenInfo.new(profile.PerfectFlashSeconds),{FillTransparency=1,OutlineTransparency=1}):Play()
    Debris:AddItem(flash,profile.PerfectFlashSeconds)
    playAt("ImpactoContra",c.HumanoidRootPart.Position,timing.PerfectPitch)
-   -- Como en UBG: la pantalla pierde el color un instante (Config/Feel.lua → Screen.EsquivePerfecto).
-   if controller.isLocal then FX.Screen("EsquivePerfecto") end
-   if profile.ShowSlowMotion and player:GetAttribute("EnPelea") then
-    for _,other in pairs(controllers) do if other.character:GetAttribute("EnPelea") and modeProfile(other.character).ShowSlowMotion then other.anim.slow(now) end end
-   end
+  end
+ end
+ -- Mi esquive evitó un golpe que sí me iba a pegar: cámara lenta breve y gris solo en mi pantalla
+ -- (Config/Feel.lua → Evade y Screen.Evade). Esquivar al aire no hace nada especial.
+ local evaded=c:GetAttribute("EsquiveEvitoInicio")
+ if evaded and evaded~=controller.lastEvade then
+  controller.lastEvade=evaded
+  if controller.isLocal and now-evaded<Feel.Evade.SlowSeconds then
+   FX.Screen("Evade")
+   for _,other in pairs(controllers) do other.anim.slow(now,Feel.Evade.SlowSeconds,Feel.Evade.SlowSpeed) end
   end
  end
 end
@@ -535,7 +541,6 @@ local function requestDodge()
 		controller.anim.dodge(name, 0)
 		if controller.fx then controller.fx.dodge(name, now, Boxer.AnimationSeconds[name] or 0.3) end
 	end
-	FX.Screen("Esquive")
 	localDodge = now
 end
 

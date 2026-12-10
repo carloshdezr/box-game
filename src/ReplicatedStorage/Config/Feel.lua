@@ -62,14 +62,17 @@ return {
 		StartTransparency = 0.15,
 		LightEmission = 0.8,
 	},
+	-- Cámara lenta al evitar un golpe (solo visual y solo en tu pantalla: las animaciones de los peleadores van
+	-- más lentas; el servidor y el otro jugador siguen a velocidad normal). Tu ventana de contragolpe ya está abierta.
+	Evade = { SlowSeconds = 0.4, SlowSpeed = 0.25 },
 	-- Efectos de pantalla (solo el jugador local). Saturation/Contrast/Brightness se suman al ColorCorrection normal.
 	-- In: entrada, Hold: se queda, Out: regreso suave. Vignette: oscurece las orillas (0 a 1).
 	-- Tint: color que compensa el tinte cálido normal (para que el gris sea gris y no sepia).
 	-- Flash: destello de color (0 a 1). Fov: grados que la cámara se cierra (positivo = acerca).
 	Screen = {
-		-- UBG: al esquivar perfecto la pantalla se va a gris de golpe (sin fundido) y regresa. Lo dejamos en 0.44 s.
-		EsquivePerfecto = { Saturation = -0.92, Contrast = 0.22, Brightness = 0.04, Vignette = 0.45, Tint = Color3.fromRGB(236, 244, 255), In = 0.02, Hold = 0.12, Out = 0.3, Fov = 2.5 },
-		Esquive = { Saturation = -0.45, Contrast = 0.08, Brightness = 0.01, Vignette = 0.2, In = 0.02, Hold = 0.04, Out = 0.2, Fov = 0 },
+		-- Esquive que evita un golpe real (2026-12-10): gris de golpe con viñeta mientras dura la cámara lenta y vuelve
+		-- suave. Esquivar al aire no tiene efecto. Solo en la pantalla de quien esquiva (en PvP no frena al otro).
+		Evade = { Saturation = -0.92, Contrast = 0.22, Brightness = 0.04, Vignette = 0.5, Tint = Color3.fromRGB(236, 244, 255), In = 0.02, Hold = 0.26, Out = 0.16, Fov = 2.5 },
 		-- Golpe fuerte que das (uppercut, pesado, contragolpe): destello y la cámara se acerca un instante.
 		GolpeFuerte = { Saturation = 0.08, Contrast = 0.14, Brightness = 0.03, Vignette = 0.12, Flash = 0.22, FlashColor = Color3.fromRGB(255, 236, 190), In = 0.01, Hold = 0.04, Out = 0.18, Fov = 3.5 },
 		-- Golpe fuerte que recibes: orillas rojizas y un poco de gris.

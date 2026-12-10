@@ -59,7 +59,9 @@ function Animations.Bind(character)
  local controller={}
  local slowUntil=0
  local slowSaved={}
- function controller.slow(now) slowUntil=now+Readability.SlowSeconds end
+ local slowSpeed=Readability.SlowAnimationSpeed
+ -- Cámara lenta visual (solo en este cliente): segundos y velocidad opcionales.
+ function controller.slow(now,seconds,speed) slowUntil=now+(seconds or Readability.SlowSeconds); slowSpeed=speed or Readability.SlowAnimationSpeed end
  function controller.apply(nextMode,now,punch,elapsed,duration,modeSpeed)
   for t,speed in pairs(slowSaved) do if t.IsPlaying then t:AdjustSpeed(speed) end end
   table.clear(slowSaved)
@@ -150,7 +152,7 @@ function Animations.Bind(character)
     activePunch.TimePosition=math.min(position,base*0.95)
    end
   end
-  if base and activePunch and activePunch==tracks[punch] and not charged and chargedStart~=started and activePunch.IsPlaying and elapsed>=0 and elapsed<duration and not frozenUntil then
+  if base and activePunch and activePunch==tracks[punch] and not charged and chargedStart~=started and activePunch.IsPlaying and elapsed>=0 and elapsed<duration and not frozenUntil and now>=slowUntil then
    local position,speed=mapped()
    activeSpeed=speed
    activePunch:AdjustSpeed(speed)
@@ -172,7 +174,7 @@ function Animations.Bind(character)
    if activePunch and activePunch.IsPlaying then activePunch:AdjustSpeed(activeSpeed or 1) end
   end
   if now<slowUntil then
-   for _,t in pairs(tracks) do if t.IsPlaying then slowSaved[t]=t.Speed; t:AdjustSpeed(t.Speed*Readability.SlowAnimationSpeed) end end
+   for _,t in pairs(tracks) do if t.IsPlaying then slowSaved[t]=t.Speed; t:AdjustSpeed(t.Speed*slowSpeed) end end
   end
  end
  -- Finta: el golpe se corta y vuelve a la guardia.
