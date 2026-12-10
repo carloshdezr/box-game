@@ -1,5 +1,27 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Duodécima vuelta: «descubierto» sin castigo, sin onomatopeyas y 3 candidatos de personaje anime
+Un commit por parte. Datos guardados sin cambios al final (45/36/10/5, Semi-pro, Victorias 5, 399 monedas, PuntosRango 0).
+- **1. «Descubierto» ya no impide actuar** (commit cf2de1d):
+  - Causa medida en 1 min contra el NPC: 36 veces «Golpe fallado» si el jugador no se acerca (cualquier golpe fuera de alcance dejaba 0.65 s sin pegar ni cubrirse); 3 si se acerca (2 golpe fallado, 1 sin aire).
+  - Ahora solo dejan descubierto fallar un pesado (también esquivado), guardia rota y quedarse sin aire. Descubierto = recibir ×1.3 de daño un momento; nunca impide pegar, cubrirse ni esquivar. Con la guardia en 0 cubrirse no protege. Sin aire: el golpe que te vacía no sale.
+  - El aturdimiento corto por golpe limpio se queda, sin letrero. Sin letrero GUARDIA ARRIBA/ABAJO; letreros más chicos. Mismas reglas para el NPC.
+  - Después: 9 veces/min sin acercarse (7 pesados fallados, 2 sin aire), 0 acercándose; NPC 0.
+- **2. Sin onomatopeyas** (commit 20110c1): fuera ¡BAM!, ¡POW!, ¡CRACK!, ¡PAF!/¡TAP!/¡PUM!, ¡TUNK!, ¡K.O.!. Ondas, chispas, líneas, destello, acercamiento y cámara lenta igual. Probado con jab, pesado y KO.
+- **3. Candidatos de personaje anime (C, D, E)**, con la herramienta de avatar de Studio (OK de Carlos: máximo 3):
+  - Antes de generar se anotaron en `docs/AVATARES_SUBIDOS.md`; al terminar se listaron sus IDs (malla, color, rugosidad, metal y jaula por pieza).
+  - El primer intento de C falló al enviarse (no generó ni subió nada) y se relanzó; en total 3 candidatos.
+  - Los tres son R15 con las mismas 15 articulaciones (AnimationConstraint) que B: Guardia, golpes y demás animaciones funcionan sin cambios.
+  - **C**: pelo negro en picos con azul, camiseta negra con ribete azul (el más cercano a `estilo-objetivo.png`), piel trigueña, cuerpo atlético.
+  - **D**: pelo castaño despeinado, ojos cafés grandes, camiseta blanca y shorts rojos de satín; el más «shōnen» de cara y proporciones; piel clara.
+  - **E**: pelo negro en picos, piel morena; salió con playera azul (no respetó «sin camiseta») y cuerpo más cuadrado y genérico.
+  - Tono de piel cara contra cuerpo (razón verde/rojo en captura, mismo cuadro): C 0.61 vs 0.57, D 0.81 vs 0.79, E 0.70 vs 0.75. Ninguno tiene el problema de B (0.65 vs 0.50, cara notablemente más naranja).
+  - Varios tonos de piel en el creador: **no** con estos modelos. La ropa va pintada en la misma textura que la piel (pipeline «npc»), así que teñir cambia todo. Haría falta otro método (cuerpo sin ropa + ropa aparte o una máscara de piel), que la herramienta no da hoy.
+  - Vista previa sin cambiar el juego: acción `Candidato` en StudioDebug (lee el avatar del Workspace y viste a tu personaje con sus mallas y texturas, con físico opcional) y `Rig.Restyle` en BoxerRig. El personaje del juego sigue siendo B.
+  - Capturas en `docs/referencias/candidatos-anime/candidato_{C,D,E}.jpg`: frente y lado sin guantes (Edit), guardia de frente en Flaco, guardia de frente y de lado en Bestia, y golpe pesado; con guantes y contorno anime. Para las de Play se ocultaron en el cliente las cuerdas y postes del ring (nada guardado).
+  - Al reiniciar la pelea entre capturas, cada `FightStop` dio 10 monedas por terminar (399 → 439). Se regresaron a 399 con `SetCoins`.
+- Studio detenido, sin guardar ni publicar. Los modelos «Boxeador Anime C/D/E» quedan en el Workspace del lugar de pruebas (sin guardar).
+
 ## 2026-12-10 · [claude] · Undécima vuelta: alcance, contragolpe de lado, cámara lenta al evitar un golpe y estilo anime
 Un commit por parte. Datos guardados sin cambios al final (45/36/10/5, Semi-pro, Victorias 5, 399 monedas, PuntosRango 0).
 - **1. Alcance** (`Config/Combat → FighterReach = 3.7`, entre centros):

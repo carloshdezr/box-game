@@ -3,7 +3,15 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Undécima vuelta: combate y estilo anime
+## Revisión más reciente · 2026-12-10 · [claude] · Duodécima vuelta: descubierto, sin onomatopeyas y candidatos anime
+- «Descubierto» solo da ×1.3 de daño un momento; ya no impide pegar, cubrirse ni esquivar. Solo lo provocan: pesado fallado, guardia rota y sin aire. Antes salía hasta 36 veces/min; ahora 0–9. Igual para el NPC. Sin letrero de guardia; letreros más chicos.
+- Sin onomatopeyas; el resto de efectos anime igual.
+- 3 candidatos de personaje anime generados (C, D, E), **pendientes de que Carlos elija**. El juego sigue con B. Capturas en `docs/referencias/candidatos-anime/`, IDs en `docs/AVATARES_SUBIDOS.md`. Los tres usan las mismas 15 articulaciones; ninguno tiene el problema de tono de cara de B. Varios tonos de piel no son posibles con estos modelos (ropa y piel en la misma textura).
+- Cuando Carlos elija: pasar el elegido a `Config/Character.lua` (con `StudioDebug.CandidateSpec` se sacan tamaños y puntos de unión), conservar Appearance de cada jugador y marcar los otros dos para archivar.
+- Pendiente: teléfono real, PvP con 2 clientes y el error viejo de `BoxingMotion.Key`.
+- Datos guardados sin cambios (45/36/10/5, Semi-pro, Victorias 5, 399 monedas). Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-10 · [claude] · Undécima vuelta: combate y estilo anime
 - Alcance realista: `Config/Combat.FighterReach` 3.7 entre centros, el mismo para jugador y NPC. Antes conectaba hasta 5.3; ahora de 2.5 a 3.6.
 - Contragolpe de lado tras esquive izquierdo/derecho (`ContraIzq`/`ContraDer`, 0.34 s), con daño de contragolpe si el esquive evitó un golpe real.
 - Cámara lenta (0.4 s) y gris solo cuando tu esquive evita un golpe que sí te iba a pegar. Esquivar al aire no hace nada. Solo en tu pantalla.

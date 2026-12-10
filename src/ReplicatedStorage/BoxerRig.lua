@@ -12,6 +12,12 @@ local Character=require(Config.Character)
 local Settings=require(Config.Boxer)
 local Cosmetics=require(Config.Cosmetics)
 local Rig={}
+-- Especificaciones extra de personaje por nombre (atributo «Personaje» del modelo). Solo las usa la vista
+-- previa de candidatos en Studio (StudioDebug «Candidato»); el juego usa Config/Character.
+Rig.Specs={}
+local function specFor(model)
+ return (model and Rig.Specs[model:GetAttribute("Personaje")]) or Character
+end
 local TEMPLATE="BoxeadorPlantilla"
 local building=false
 
@@ -114,7 +120,7 @@ function Rig.Gloves(model)
     grip=Instance.new("Attachment")
     grip.Name,grip.Parent=side.."GripAttachment",hand
    end
-   local scale=math.clamp(hand.Size.X/0.6,0.85,Catalog.GloveMaximumScale)*Character.GloveScale
+   local scale=math.clamp(hand.Size.X/0.6,0.85,Catalog.GloveMaximumScale)*specFor(model).GloveScale
    local size=Vector3.new(table.unpack(Catalog.GloveSize))*scale
    -- Marco del guante en el espacio de la mano: -Z hacia los nudillos, +Z hacia la muñeca, +Y del lado del pulgar.
    local center=(grip.CFrame*CFrame.new(table.unpack(Catalog.GloveOffset))).Position
@@ -197,7 +203,7 @@ function Rig.Belt(model)
   weld.Name,weld.Part0,weld.Part1,weld.Parent="CinturonWeld",torso,belt,belt
   belt.Parent=model
  end
- local spec,scale=Character.Belt,torso.Size/vec(Character.Parts.LowerTorso.Size)
+ local spec,scale=specFor(model).Belt,torso.Size/vec(specFor(model).Parts.LowerTorso.Size)
  -- El cilindro va acostado en X; se gira para que quede de pie alrededor de la cintura.
  belt.Size=Vector3.new(spec.Height*scale.Y,torso.Size.X*spec.Width,torso.Size.Z*spec.Depth)
  local weld=belt:FindFirstChild("CinturonWeld")
@@ -208,6 +214,7 @@ end
 
 -- Físico (Flaco → Bestia): ancho, alto y profundidad de cada pieza y de sus puntos de unión.
 function Rig.Scale(model,data)
+ local Character=specFor(model)
  local level,strength=Physique.Resolve(data)
  local hum=model:FindFirstChildOfClass("Humanoid")
  local root=model:FindFirstChild("HumanoidRootPart")
@@ -289,6 +296,35 @@ function Rig.Create(data)
  model:SetAttribute("Boxeador",true)
  Rig.Scale(model,data)
  return model
+end
+
+-- Viste un modelo ya armado con otro personaje (mallas y texturas) sin tocar articulaciones, Humanoid ni
+-- animaciones. Solo para la vista previa de candidatos en Studio; después hay que llamar a Rig.Scale.
+-- looks: carpeta con una SurfaceAppearance por pieza (como AparienciaBoxeador).
+function Rig.Restyle(model,spec,looks)
+ Rig.Specs[spec.Name]=spec
+ for name,partSpec in pairs(spec.Parts) do
+  local part=model:FindFirstChild(name)
+  if part and part:IsA("MeshPart") then
+   local source=AssetService:CreateMeshPartAsync(asset(partSpec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+   part:ApplyMesh(source)
+   source:Destroy()
+   for _,old in ipairs(part:GetChildren()) do if old:IsA("SurfaceAppearance") then old:Destroy() end end
+   local surface=looks and looks:FindFirstChild(name)
+   if surface then
+    local copy=surface:Clone()
+    if spec.SkinMatch and spec.SkinMatch[name] then copy.Color=spec.SkinMatch[name] end
+    copy.Parent=part
+   end
+   for attachmentName,t in pairs(partSpec.Attachments) do
+    if not part:FindFirstChild(attachmentName) then
+     local attachment=Instance.new("Attachment")
+     attachment.Name,attachment.CFrame,attachment.Parent=attachmentName,CFrame.new(vec(t))*rotation(t),part
+    end
+   end
+  end
+ end
+ model:SetAttribute("Personaje",spec.Name)
 end
 
 function Rig.AssemblePreview(model)

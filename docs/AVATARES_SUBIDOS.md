@@ -4,12 +4,17 @@ Registro de todo lo que la herramienta de Studio «generar avatar» sube como re
 
 Autorización de Carlos (2026-11-30): **máximo 2 candidatos**. El personaje del juego no cambia hasta que Carlos elija uno.
 
+**Nueva autorización (2026-12-10): máximo 3 candidatos más (C, D y E), estilo anime shōnen.** El personaje del juego (B) no cambia hasta que Carlos elija.
+
 **Elección (2026-12-07): Carlos eligió el candidato B**, que ya es el personaje del juego (`src/ReplicatedStorage/Config/Character.lua`). **El candidato A no se va a usar: sus 75 recursos quedan para archivar.** No se generará nada más.
 
 | # | Fecha | Candidato | Recurso subido (tipo · ID) | Estado |
 |---|---|---|---|---|
 | 1 | 2026-11-30 | Candidato A («Boxeador Candidato A») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **No se usa: ARCHIVAR** (decisión de Carlos, 2026-12-07) |
 | 2 | 2026-11-30 | Candidato B («Boxeador Candidato B») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | **EN USO: personaje del juego. NO archivar** (las mallas y las texturas de color, rugosidad y metal; las jaulas no se usan hoy) |
+| 3 | 2026-12-10 | Candidato C («Boxeador Anime C») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Candidato: pendiente de elección |
+| 4 | 2026-12-10 | Candidato D («Boxeador Anime D») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Candidato: pendiente de elección |
+| 5 | 2026-12-10 | Candidato E («Boxeador Anime E») | 75 recursos: 15 mallas, 45 texturas, 15 jaulas (lista abajo) | Candidato: pendiente de elección |
 
 ## Candidato A — «Boxeador Candidato A» (2026-11-30) — PARA ARCHIVAR
 Prompt: boxeador estilo Roblox con toque anime, cabeza grande, extremidades redondeadas con músculo suave, pelo negro con mechón azul, camiseta negra sin mangas con ribete azul, shorts negro/azul, vendas, tenis altos; sin guantes. Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones).
@@ -173,5 +178,68 @@ Prompt: boxeador estilo Roblox con estilo anime, proporciones un poco chibi, ojo
 | UpperTorso | Textura de metal | 130143375064687 |
 | UpperTorso | Textura de rugosidad | 138310579612396 |
 
+## Candidato C — «Boxeador Anime C» (2026-12-10) — pendiente de elección
+Prompt: boxeador anime shōnen estilo Roblox, cuerpo atlético con proporciones naturales (cabeza no tan grande, no chibi), pelo negro en picos con reflejos azules, ojos anime expresivos, sonrisa segura, camiseta negra sin mangas con franjas azules, shorts negros con ribete azul y cintura blanca, vendas blancas, tenis altos negro y blanco, colores limpios, piel trigueña igual en cara y cuerpo; sin guantes. (Primer intento falló al enviarse: no generó ni subió nada.) Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones AnimationConstraint, iguales a B).
+
+| Pieza | Malla | Textura de color | Rugosidad | Metal | Jaula (WrapTarget) |
+|---|---|---|---|---|---|
+| Head | 99195156213122 | 74623955216807 | 120589878422649 | 86342215884222 | 106041475374876 |
+| LeftFoot | 80559411948335 | 128763358134213 | 133800204979218 | 86959344821418 | 90632017619368 |
+| LeftHand | 124708572880186 | 95921976009301 | 132537562090399 | 120332059495500 | 122316646177575 |
+| LeftLowerArm | 131532946994284 | 115579663643446 | 124618822640189 | 86959344821418 | 122905703672427 |
+| LeftLowerLeg | 120608588404758 | 117826535808287 | 82424495957516 | 86959344821418 | 130031105172536 |
+| LeftUpperArm | 133508812450173 | 139786185571117 | 135766677258977 | 86959344821418 | 113650723665241 |
+| LeftUpperLeg | 98631620855807 | 120351503528083 | 108371601290236 | 86342215884222 | 95419948653865 |
+| LowerTorso | 128797135025571 | 128655033279936 | 88949365654475 | 101866623060725 | 129600585902410 |
+| RightFoot | 106999444119818 | 72829029266823 | 93865201118202 | 86959344821418 | 78414543523324 |
+| RightHand | 105945306568829 | 71369555896245 | 71982151218517 | 134996285642986 | 126873891592988 |
+| RightLowerArm | 80051767005758 | 101770464871045 | 131657536071122 | 86959344821418 | 72767106472881 |
+| RightLowerLeg | 120930708673730 | 104691019740362 | 130796844132220 | 86959344821418 | 110995421794961 |
+| RightUpperArm | 77107775218918 | 93124300162395 | 132952249016339 | 91535912968973 | 133254428549819 |
+| RightUpperLeg | 85975098702831 | 104607288815593 | 80884432201347 | 86342215884222 | 74425392537939 |
+| UpperTorso | 135179712721369 | 82465074801859 | 115169669430757 | 136630728640781 | 72546354248828 |
+
+## Candidato D — «Boxeador Anime D» (2026-12-10) — pendiente de elección
+Prompt: héroe boxeador anime shōnen estilo Roblox, alto y atlético, hombros anchos y cintura delgada, estilizado sin ser chibi, pelo castaño oscuro despeinado con flequillo, ojos decididos, sonrisa segura, camiseta blanca sin mangas con ribete rojo, shorts de satín rojos con cintura blanca y franjas doradas, vendas blancas, botas de box rojo y blanco, colores planos tipo cel-shading, piel clara igual en cara y cuerpo; sin guantes. Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones AnimationConstraint, iguales a B).
+
+| Pieza | Malla | Textura de color | Rugosidad | Metal | Jaula (WrapTarget) |
+|---|---|---|---|---|---|
+| Head | 104003247577110 | 98343214971032 | 106190744799119 | 134679842025038 | 85656421697833 |
+| LeftFoot | 121138066838295 | 139612524655707 | 89311424629489 | 125912311128774 | 117418071018220 |
+| LeftHand | 111116073750638 | 74141664057956 | 126430473508584 | 125787419582027 | 112526075511113 |
+| LeftLowerArm | 108166371547362 | 78607908889696 | 127435695788621 | 110779576756747 | 74317300728523 |
+| LeftLowerLeg | 80488868604018 | 103689610449637 | 107697509814410 | 127571236693865 | 77381576870722 |
+| LeftUpperArm | 119052143797886 | 103409308650100 | 93841684058832 | 72997526650220 | 98122733917168 |
+| LeftUpperLeg | 137571831134346 | 91681352816763 | 81622397464377 | 139227270422151 | 115873539920012 |
+| LowerTorso | 71840893216196 | 104528914805806 | 104715642087220 | 85839239816969 | 83492447896783 |
+| RightFoot | 138494366205203 | 140034103077475 | 135006094107904 | 77763111087544 | 127541361977926 |
+| RightHand | 91060319240056 | 126432841488784 | 113177324057584 | 92266452977508 | 138123390267459 |
+| RightLowerArm | 87234019118213 | 73015948636502 | 93953605034559 | 140299001082191 | 71965709308756 |
+| RightLowerLeg | 115174750657172 | 114871611215645 | 74721309099833 | 129649072186071 | 133878408043636 |
+| RightUpperArm | 87791696743533 | 85210605879008 | 76590276436133 | 132244245242985 | 93314250951544 |
+| RightUpperLeg | 106347062928760 | 95943700414772 | 93713057108017 | 123460279873316 | 71938255404778 |
+| UpperTorso | 87896780841799 | 104719259639585 | 94783729105416 | 102296816820100 | 98178122718844 |
+
+## Candidato E — «Boxeador Anime E» (2026-12-10) — pendiente de elección
+Prompt: boxeador anime shōnen estilo Roblox, sin camiseta, cuerpo atlético marcado, proporciones más estilizadas que chibi, pelo negro en picos, ojos intensos y sonrisa de lado, shorts negros con paneles azul eléctrico y cintura blanca, vendas con cinta azul, botas negras con agujetas blancas, colores planos, piel morena oscura igual en cara y cuerpo; sin guantes. (La herramienta no respetó «sin camiseta»: salió con playera azul.) Pipeline «npc» (ropa incluida), cabeza estática, R15 estándar (15 articulaciones AnimationConstraint, iguales a B).
+
+| Pieza | Malla | Textura de color | Rugosidad | Metal | Jaula (WrapTarget) |
+|---|---|---|---|---|---|
+| Head | 118970109017024 | 127990572537284 | 83572739774012 | 98693136181005 | 116906356886226 |
+| LeftFoot | 104566030324172 | 83050335020579 | 139144650510447 | 99728935692700 | 86347449075398 |
+| LeftHand | 88055552519389 | 132881988984905 | 124443424628928 | 114682490871986 | 79691249344177 |
+| LeftLowerArm | 107239092083052 | 90115803838464 | 134793430229417 | 110855147501769 | 135930942087282 |
+| LeftLowerLeg | 74539876144292 | 98049929555777 | 117673644127287 | 76132754007386 | 105507837845826 |
+| LeftUpperArm | 127916937144709 | 96506706222385 | 110230978326174 | 137620420764738 | 89267855840768 |
+| LeftUpperLeg | 90351015220320 | 73278389108180 | 70711094947403 | 128956293858688 | 90915795118628 |
+| LowerTorso | 73047661081965 | 123771232545146 | 134076147996682 | 128987199108978 | 114118761963787 |
+| RightFoot | 109959517566662 | 71224861932481 | 108020269147911 | 75270515544681 | 86388282522160 |
+| RightHand | 73168089225075 | 111421213106071 | 127290533861145 | 112729668518909 | 102958436136031 |
+| RightLowerArm | 83240035661676 | 107960140397172 | 89842052849546 | 86957316086034 | 111148966735355 |
+| RightLowerLeg | 90381682184529 | 128919422862961 | 93129236868690 | 107081919010209 | 137348628821048 |
+| RightUpperArm | 118614016288911 | 127986547030376 | 137523060266034 | 85306966693161 | 74111273857429 |
+| RightUpperLeg | 70621459943423 | 73865629035309 | 78481416638374 | 92107401560242 | 71837165976143 |
+| UpperTorso | 117850842229651 | 122117434645367 | 71577255473899 | 115722331084867 | 138857592638337 |
+
 ## Cómo archivarlos
-En el Creator Hub (create.roblox.com) → Creaciones → Desarrollo (mallas, imágenes) → busca el ID → menú «⋯» → Archivar. Archivar no borra el recurso, pero deja de estar disponible. **Archiva solo los del candidato A**: si archivas uno del B, esa pieza dejará de verse en el juego. Los modelos «Boxeador Candidato A/B» del Workspace se pueden borrar del lugar sin afectar nada (el juego arma el personaje desde los IDs).
+En el Creator Hub (create.roblox.com) → Creaciones → Desarrollo (mallas, imágenes) → busca el ID → menú «⋯» → Archivar. Archivar no borra el recurso, pero deja de estar disponible. **Archiva solo los del candidato A** (y, cuando Carlos elija, los de los candidatos anime que no se usen): si archivas uno del B, esa pieza dejará de verse en el juego. Los modelos «Boxeador Candidato A/B» del Workspace se pueden borrar del lugar sin afectar nada (el juego arma el personaje desde los IDs).

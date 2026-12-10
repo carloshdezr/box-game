@@ -7,6 +7,63 @@ local Players = game:GetService("Players")
 
 local StudioDebug = {}
 
+-- Vista previa de candidatos de personaje (2026-12-10): lee un avatar generado que esté en Workspace
+-- (por nombre) y arma una especificación como Config/Character para vestir con ella a tu personaje.
+-- No cambia el personaje del juego ni los datos guardados.
+local function round(n) return math.floor(n * 10000 + 0.5) / 10000 end
+local function attachmentSpec(a)
+	local c = a.CFrame
+	if c.Rotation:FuzzyEq(CFrame.identity, 1e-4) then return { round(c.X), round(c.Y), round(c.Z) } end
+	local t = { c:GetComponents() }
+	for i, v in ipairs(t) do t[i] = round(v) end
+	return t
+end
+local function height(parts, positionOf)
+	local top, bottom = -math.huge, math.huge
+	for _, info in pairs(parts) do
+		local y, h = positionOf(info)
+		top, bottom = math.max(top, y + h / 2), math.min(bottom, y - h / 2)
+	end
+	return top - bottom
+end
+function StudioDebug.CandidateSpec(source)
+	local Character = require(game.ReplicatedStorage.Config.Character)
+	local root = source:FindFirstChild("HumanoidRootPart", true)
+	local humanoid = source:FindFirstChildOfClass("Humanoid") or source:FindFirstChildWhichIsA("Humanoid", true)
+	if not root or not humanoid then return nil, "SinRaizOHumanoid" end
+	local spec = { Name = source.Name, Parts = {}, Joints = Character.Joints, FixedScale = Character.FixedScale,
+		HeadScale = 1, GloveScale = Character.GloveScale, Belt = Character.Belt }
+	local rootAttachment = root:FindFirstChild("RootRigAttachment")
+	spec.RootSize = { root.Size.X, root.Size.Y, root.Size.Z }
+	spec.RootAttachment = rootAttachment and { rootAttachment.Position.X, rootAttachment.Position.Y, rootAttachment.Position.Z } or Character.RootAttachment
+	spec.HipHeight = humanoid.HipHeight
+	local looks = Instance.new("Folder")
+	looks.Name = "Apariencia" .. source.Name
+	for name in pairs(Character.Parts) do
+		local part = source:FindFirstChild(name, true)
+		if not part or not part:IsA("MeshPart") then return nil, "FaltaPieza " .. name end
+		local relative = root.CFrame:ToObjectSpace(part.CFrame)
+		local attachments = {}
+		for _, a in ipairs(part:GetChildren()) do
+			if a:IsA("Attachment") then attachments[a.Name] = attachmentSpec(a) end
+		end
+		spec.Parts[name] = { Mesh = tonumber(tostring(part.MeshId):match("%d+")), Size = { part.Size.X, part.Size.Y, part.Size.Z },
+			Position = { relative.X, relative.Y, relative.Z }, Attachments = attachments }
+		local surface = part:FindFirstChildOfClass("SurfaceAppearance")
+		if surface then
+			local copy = surface:Clone()
+			copy.Name = name
+			copy.Parent = looks
+		end
+	end
+	-- Mismo alto en pantalla que el personaje B (incluida su cabeza al 85 %).
+	local function partHeight(info) return info.Position[2], info.Size[2] end
+	local heightB = height(Character.Parts, partHeight)
+	local heightC = height(spec.Parts, partHeight)
+	spec.BaseScale = Character.BaseScale * heightB / heightC
+	return spec, looks
+end
+
 function StudioDebug.Start(playerData, combat, apparatus, fight)
 	if not RunService:IsStudio() then
 		return
@@ -84,6 +141,30 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			if name ~= nil and name ~= "Cansado" and name ~= "Correr" and name ~= "Parado" and name ~= "Guardia" and name ~= "CaminarPelea" and name ~= "Bloqueo" then return false end
 			player.Character:SetAttribute("PoseDebug", name)
 			return true
+		elseif action == "Candidato" and player.Character then
+			-- name = nombre del avatar generado en Workspace; nil regresa al personaje del juego.
+			-- value = físico opcional («Flaco» … «Bestia»), solo visual como «Physique».
+			local Rig = require(game.ReplicatedStorage.BoxerRig)
+			local Character = require(game.ReplicatedStorage.Config.Character)
+			local config = require(game.ReplicatedStorage.Config.Physique)
+			local spec, looks
+			if name then
+				local source = workspace:FindFirstChild(name, true)
+				if not source then return false, "NoEsta" end
+				spec, looks = StudioDebug.CandidateSpec(source)
+				if not spec then return false, looks end
+			else
+				spec, looks = Character, game.ReplicatedStorage:FindFirstChild("AparienciaBoxeador")
+			end
+			Rig.Restyle(player.Character, spec, looks)
+			local data = table.clone(playerData.GetSnapshot(player) or {})
+			if value then
+				for _, level in ipairs(config.Levels) do
+					if level.Name == value then for _, stat in ipairs(config.Stats) do data[stat] = level.Minimum end end
+				end
+			end
+			Rig.Scale(player.Character, data)
+			return true, string.format("BaseScale=%.3f", spec.BaseScale)
 		elseif action == "Physique" and player.Character then
 			-- Visual-only override. Never raises the player's rank or saved stats.
 			local config = require(game.ReplicatedStorage.Config.Physique)

@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Duodécima vuelta: descubierto, onomatopeyas y candidatos anime
+- Estar descubierto es solo una ventana de más daño (×1.3), nunca un bloqueo de acciones: en el box real fallar no te congela. Solo lo provocan errores grandes (pesado fallado, guardia rota, sin aire). Fallar golpes ligeros no castiga.
+- Con la guardia rota se puede cubrir pero no protege, y la guardia solo se recupera sin cubrirse. Sin aire, el golpe que te vacía se cancela; luego se pega en cuanto haya energía.
+- Las onomatopeyas se quitaron por completo (función y config), por pedido de Carlos; los demás efectos anime no cambian.
+- Los candidatos anime se prueban vistiendo al personaje en Play (`StudioDebug → Candidato`, `Rig.Restyle`), no cambiando `Config/Character`. Así se ven con las animaciones, guantes, físico y contorno reales sin tocar el juego ni los datos.
+- Se pidió pipeline «npc» (ropa incluida, cabeza estática, R15 estándar) igual que B, para conservar las 15 articulaciones. Consecuencia: piel y ropa van en la misma textura y no se puede ofrecer tono de piel por jugador sin otro método.
+
 ## 2026-12-10 · [claude] · Undécima vuelta: combate y estilo anime
 - El alcance es un solo número (`Config/Combat.FighterReach`, entre centros) para jugador, NPC y la detección de esquive, para que nadie pegue desde más lejos que otro. El NPC ataca un poco más cerca (`NpcAttackMargin`) para no lanzar golpes que fallan.
 - El contragolpe de lado reemplaza el clic ligero solo dentro de su ventana, y solo después de un esquive izquierdo o derecho. Tiene un paso corto hacia el rival y un alcance extra de 0.5 stud: sin eso el esquive de 2.8 studs te deja fuera de alcance. Cuenta como contragolpe solo si el esquive evitó un golpe real.
