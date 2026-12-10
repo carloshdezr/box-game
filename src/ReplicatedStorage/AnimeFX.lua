@@ -14,7 +14,7 @@ local A = Feel.Anime
 local AnimeFX = {}
 
 local function scale()
-	local mobile = Input.TouchEnabled and not Input.MouseEnabled
+	local mobile = Input.PreferredInput == Enum.PreferredInput.Touch -- celular/tableta (también en el simulador)
 	return (A.Intensity or 1) * (mobile and A.MobileScale or 1)
 end
 

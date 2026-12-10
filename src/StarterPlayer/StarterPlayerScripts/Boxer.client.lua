@@ -73,7 +73,7 @@ end
 local shake = { strength = 0, ends = 0, seconds = 0.15 }
 -- Temblor de cámara: más suave en celular (Config/Combat.lua → Impact.ShakeMobile).
 local function addShake(strength, seconds)
-	strength *= (Input.TouchEnabled and not Input.MouseEnabled) and Combat.Impact.ShakeMobile or 1
+	strength *= (Input.PreferredInput == Enum.PreferredInput.Touch) and Combat.Impact.ShakeMobile or 1
 	if os.clock() < shake.ends and strength < shake.strength then return end
 	shake.strength, shake.seconds = strength, seconds or Combat.Impact.Shake.Seconds
 	shake.ends = os.clock() + shake.seconds
@@ -198,7 +198,9 @@ local function combatSignals(controller, now)
   Kit.TextStroke(label,Kit.Colors.Ink,2)
   controller.readLabel=label
   local glow=Instance.new("Highlight")
-  glow.Name="SenalApertura"; glow.Adornee=c; glow.FillTransparency=.75; glow.OutlineTransparency=.1; glow.Parent=c
+  -- Sin Parent hasta que se encienda: un Highlight apagado sobre el mismo modelo tapa el contorno anime
+  -- (CelShade.client.lua; Roblox dibuja uno solo por modelo, el más reciente, aunque esté apagado).
+  glow.Name="SenalApertura"; glow.Adornee=c; glow.FillTransparency=.75; glow.OutlineTransparency=.1
   controller.openGlow=glow
   local glove=Instance.new("Highlight")
   glove.Name="AvisoGuante"; glove.FillTransparency=.1; glove.OutlineTransparency=0; glove.Parent=c
@@ -211,6 +213,7 @@ local function combatSignals(controller, now)
  label.TextColor3=opened and timing.OpenColor or warning and (heavy and timing.HeavyColor or timing.LightColor)
   or c:GetAttribute("Bloqueando") and timing.GuardColor or Theme.Text
  controller.openGlow.Enabled=cues and opened or false
+ controller.openGlow.Parent=controller.openGlow.Enabled and c or nil
  controller.openGlow.FillColor=timing.OpenColor; controller.openGlow.OutlineColor=timing.OpenColor
  local glove=c:FindFirstChild("BoxingGloves")
  local punchName=c:GetAttribute("Golpe")

@@ -257,7 +257,7 @@ RunService:BindToRenderStep("SensacionPantalla", Enum.RenderPriority.Camera.Valu
 		w = weight(s, e)
 		if e > s.In + s.Hold + s.Out then sc.kind, s, w = nil, nil, 0 end
 	end
-	if (Input.TouchEnabled and not Input.MouseEnabled) then w *= Feel.Screen.MobileScale end
+	if Input.PreferredInput == Enum.PreferredInput.Touch then w *= Feel.Screen.MobileScale end
 	s = s or {}
 	sc.cc.Saturation = (s.Saturation or 0) * w
 	sc.cc.Contrast = (s.Contrast or 0) * w

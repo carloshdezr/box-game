@@ -84,6 +84,18 @@ return {
 		KO = { Saturation = -0.85, Contrast = 0.3, Brightness = 0.02, Vignette = 0.5, Tint = Color3.fromRGB(236, 244, 255), Flash = 0.5, FlashColor = Color3.fromRGB(255, 255, 255), In = 0.01, Hold = 0.5, Out = 0.6, Fov = 0 },
 		MobileScale = 0.8, -- en celular los efectos son un poco más suaves (menos mareo)
 	},
+	-- Personaje estilo anime (2026-12-10): contorno negro tipo cel-shading con un Highlight solo de contorno
+	-- (CelShade.client.lua). Roblox dibuja como máximo 31 Highlights a la vez por pantalla, así que solo llevan
+	-- contorno los MaxOutlines boxeadores más cercanos a la cámara dentro de MaxDistance (celular: MobileMax).
+	-- Fill: relleno muy tenue del color FillColor que aplana un poco los tonos (1 = sin relleno).
+	Toon = {
+		Enabled = true,
+		OutlineColor = Color3.fromRGB(16, 12, 12),
+		OutlineTransparency = 0,
+		FillColor = Color3.fromRGB(255, 236, 214), FillTransparency = 0.9,
+		MaxOutlines = 10, MobileMax = 5, MaxDistance = 70,
+		RefreshSeconds = 0.25,
+	},
 	-- Peleas estilo anime (2026-12-10). Intensity multiplica tamaños, cantidades y duración (0 = apagado).
 	-- En celular se multiplica además por MobileScale. Solo visual.
 	Anime = {
