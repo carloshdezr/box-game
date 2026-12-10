@@ -114,14 +114,6 @@ return {
 		Shockwave = { Size = { Ligero = 1.6, Pesado = 4.2, Contra = 5, Bloqueado = 1.4 }, Seconds = 0.3, Stroke = 8 },
 		Sparks = { Count = { Ligero = 4, Pesado = 8, Contra = 10, Bloqueado = 3 }, Length = 1.4, Seconds = 0.22,
 			Colors = { Ligero = Color3.fromRGB(255, 244, 200), Pesado = Color3.fromRGB(255, 196, 60), Contra = Color3.fromRGB(255, 232, 90), Bloqueado = Color3.fromRGB(170, 215, 255) } },
-		-- Onomatopeyas con rebote. Chance = probabilidad por golpe; Size en studs.
-		Words = {
-			Ligero = { Chance = 0.3, Size = 2.2, List = { "¡PAF!", "¡TAP!", "¡PUM!" }, Color = Color3.fromRGB(255, 255, 255) },
-			Pesado = { Chance = 1, Size = 4, List = { "¡BAM!", "¡POW!" }, Color = Color3.fromRGB(255, 205, 50) },
-			Contra = { Chance = 1, Size = 4.6, List = { "¡CRACK!", "¡POW!" }, Color = Color3.fromRGB(255, 120, 40) },
-			Bloqueado = { Chance = 0.25, Size = 2, List = { "¡TUNK!" }, Color = Color3.fromRGB(170, 215, 255) },
-			KO = { Chance = 1, Size = 6, List = { "¡K.O.!" }, Color = Color3.fromRGB(255, 70, 50) },
-			Seconds = 0.75,
-		},
+		-- Sin onomatopeyas (¡BAM!, ¡POW!...): las quitó el dueño (2026-12-10).
 	},
 }

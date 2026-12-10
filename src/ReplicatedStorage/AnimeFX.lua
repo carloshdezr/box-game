@@ -1,8 +1,8 @@
 -- Peleas estilo anime (2026-12-10). Solo visual, solo cliente. Valores en Config/Feel.lua → Anime.
 --  AnimeFX.Hit(point, outward, class): en el mundo (lo ven todos): onda de choque y chispas de caricatura
---    (formas planas con contorno) y onomatopeya con rebote en el punto de impacto.
+--    (formas planas con contorno) en el punto de impacto. Sin onomatopeyas (las quitó el dueño, 2026-12-10).
 --  AnimeFX.Screen(point, class): en tu pantalla (si pegaste o te pegaron fuerte): líneas de velocidad e «impact frame».
---  AnimeFX.KO(point, mine): onomatopeya «¡K.O.!» (todos) e impact frame y líneas (si peleabas tú).
+--  AnimeFX.KO(point, mine): onda y chispas (todos) e impact frame y líneas (si peleabas tú).
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
@@ -85,38 +85,13 @@ local function sparks(parent, class, k)
 	end
 end
 
--- Onomatopeya grande con rebote: aparece chica, crece de más, regresa y se desvanece subiendo.
-local function word(parent, spec, k)
-	if not spec or math.random() > spec.Chance then return end
-	local size = spec.Size * k
-	local gui = billboard(parent, size)
-	gui.Size = UDim2.fromScale(size * 1.8, size)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 0.6, 0)
-	local label = Instance.new("TextLabel")
-	label.AnchorPoint, label.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-	label.Size, label.BackgroundTransparency = UDim2.fromScale(0.2, 0.2), 1
-	label.Text = spec.List[math.random(1, #spec.List)]
-	label.Font, label.TextScaled = Enum.Font.LuckiestGuy, true
-	label.TextColor3, label.Rotation = spec.Color, math.random(-14, 14)
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness, stroke.Color = math.max(2, 4 * k), Color3.new(0, 0, 0)
-	stroke.Parent = label
-	label.Parent = gui
-	local seconds = A.Words.Seconds
-	TweenService:Create(label, TweenInfo.new(seconds * 0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromScale(1, 1) }):Play()
-	TweenService:Create(gui, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffsetWorldSpace = Vector3.new(0, 1.6, 0) }):Play()
-	TweenService:Create(label, TweenInfo.new(seconds * 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, seconds * 0.7), { TextTransparency = 1 }):Play()
-	TweenService:Create(stroke, TweenInfo.new(seconds * 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, seconds * 0.7), { Transparency = 1 }):Play()
-end
-
 function AnimeFX.Hit(point, class)
 	local k = scale()
 	if k <= 0 then return end
 	local h = holder(point)
 	shockwave(h, class, k)
 	sparks(h, class, k)
-	word(h, A.Words[class], k)
-	Debris:AddItem(h, math.max(A.Words.Seconds, A.Shockwave.Seconds) + 0.2)
+	Debris:AddItem(h, A.Shockwave.Seconds + 0.2)
 end
 
 ---------------------------------------------------------------- pantalla
@@ -209,10 +184,9 @@ function AnimeFX.KO(point, mine)
 		impactFrame(k)
 	end
 	local h = holder(point)
-	word(h, A.Words.KO, k)
 	shockwave(h, "Contra", k * 1.3)
 	sparks(h, "Contra", k * 1.2)
-	Debris:AddItem(h, A.Words.Seconds + 0.3)
+	Debris:AddItem(h, A.Shockwave.Seconds + 0.3)
 end
 
 return AnimeFX

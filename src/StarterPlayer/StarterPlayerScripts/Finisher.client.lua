@@ -124,7 +124,7 @@ local function play(ring)
 		sound(sounds.Whoosh, 0.7, 0.6 * style.Pitch, loserRoot)
 		sound(sounds.Heavy, 0.8, 0.55 * style.Pitch, loserRoot)
 	end)
-	AnimeFX.KO(loserRoot.Position + Vector3.new(0, 1.2, 0), mine) -- «¡K.O.!» en el mundo; impact frame si es tu pelea
+	AnimeFX.KO(loserRoot.Position + Vector3.new(0, 1.2, 0), mine) -- onda y chispas en el mundo; impact frame si es tu pelea
 	if not mine then return end
 
 	playing = true
