@@ -36,8 +36,9 @@ return {
 	React = {
 		SnapSeconds = 0.035,
 		Ligero = { TorsoPitch = 10, NeckPitch = 18, Yaw = 8, HoldSeconds = 0.04, ReturnSeconds = 0.24 },
-		Pesado = { TorsoPitch = 20, NeckPitch = 30, Yaw = 14, HoldSeconds = 0.08, ReturnSeconds = 0.42 },
-		Contra = { TorsoPitch = 24, NeckPitch = 34, Yaw = 18, HoldSeconds = 0.1, ReturnSeconds = 0.5 },
+		-- Golpes fuertes (anime): el torso se dobla hacia adelante (TorsoPitch negativo) y la cabeza se va atrás.
+		Pesado = { TorsoPitch = -26, NeckPitch = 26, Yaw = 18, HoldSeconds = 0.12, ReturnSeconds = 0.5 },
+		Contra = { TorsoPitch = -32, NeckPitch = 32, Yaw = 22, HoldSeconds = 0.14, ReturnSeconds = 0.55 },
 		Bloqueado = { TorsoPitch = 6, NeckPitch = 4, Yaw = 3, HoldSeconds = 0.02, ReturnSeconds = 0.14 },
 	},
 	-- Esquives: inclinación extra del cuerpo (pico al 40 % del esquive). La duración es la de Config/Combat → Dodge.
@@ -74,7 +75,7 @@ return {
 		-- suave. Esquivar al aire no tiene efecto. Solo en la pantalla de quien esquiva (en PvP no frena al otro).
 		Evade = { Saturation = -0.92, Contrast = 0.22, Brightness = 0.04, Vignette = 0.5, Tint = Color3.fromRGB(236, 244, 255), In = 0.02, Hold = 0.26, Out = 0.16, Fov = 2.5 },
 		-- Golpe fuerte que das (uppercut, pesado, contragolpe): destello y la cámara se acerca un instante.
-		GolpeFuerte = { Saturation = 0.08, Contrast = 0.14, Brightness = 0.03, Vignette = 0.12, Flash = 0.22, FlashColor = Color3.fromRGB(255, 236, 190), In = 0.01, Hold = 0.04, Out = 0.18, Fov = 3.5 },
+		GolpeFuerte = { Saturation = 0.08, Contrast = 0.14, Brightness = 0.03, Vignette = 0.12, Flash = 0.22, FlashColor = Color3.fromRGB(255, 236, 190), In = 0.03, Hold = 0.06, Out = 0.22, Fov = 6 }, -- acercamiento rápido estilo anime
 		-- Golpe fuerte que recibes: orillas rojizas y un poco de gris.
 		RecibidoFuerte = { Saturation = -0.3, Contrast = 0.12, Brightness = -0.02, Vignette = 0.45, VignetteColor = Color3.fromRGB(110, 10, 10), Flash = 0.15, FlashColor = Color3.fromRGB(255, 255, 255), In = 0.01, Hold = 0.06, Out = 0.3, Fov = -2 },
 		-- Sin aire (ruptura de stamina): gris y orillas oscuras mientras dura el mareo (además del desenfoque).
@@ -82,5 +83,33 @@ return {
 		-- KO (con el remate): destello, gris fuerte y contraste mientras va la cámara lenta.
 		KO = { Saturation = -0.85, Contrast = 0.3, Brightness = 0.02, Vignette = 0.5, Tint = Color3.fromRGB(236, 244, 255), Flash = 0.5, FlashColor = Color3.fromRGB(255, 255, 255), In = 0.01, Hold = 0.5, Out = 0.6, Fov = 0 },
 		MobileScale = 0.8, -- en celular los efectos son un poco más suaves (menos mareo)
+	},
+	-- Peleas estilo anime (2026-12-10). Intensity multiplica tamaños, cantidades y duración (0 = apagado).
+	-- En celular se multiplica además por MobileScale. Solo visual.
+	Anime = {
+		Intensity = 1,
+		MobileScale = 0.6,
+		-- Qué golpes conectados llevan efecto grande (clases de Config/Combat → Impact).
+		Strong = { Pesado = true, Contra = true },
+		-- Líneas de velocidad radiales en tu pantalla (golpe fuerte y contragolpe que das o recibes).
+		SpeedLines = { Count = 30, Seconds = 0.28, Color = Color3.fromRGB(255, 255, 255), Thickness = 9, Inner = 0.2 }, -- Thickness en px a 1080p (escala con la pantalla),
+		-- «Impact frame»: 2 cuadros en blanco y negro de alto contraste (uno quemado en blanco, otro oscuro) al conectar
+		-- pesados, contragolpes y el KO. Roblox no puede invertir colores; se aproxima con ColorCorrection.
+		ImpactFrame = { Seconds = 0.07, Contrast = 2.5, BrightLift = 0.35, DarkDrop = -0.3 },
+		-- Acercamiento de cámara en el KO (grados de FOV). El de golpes fuertes es Screen.GolpeFuerte.Fov.
+		Zoom = { KO = 10 },
+		-- Onda de choque y chispas de caricatura (formas planas con contorno, en el punto de impacto). Studs.
+		Shockwave = { Size = { Ligero = 1.6, Pesado = 4.2, Contra = 5, Bloqueado = 1.4 }, Seconds = 0.3, Stroke = 8 },
+		Sparks = { Count = { Ligero = 4, Pesado = 8, Contra = 10, Bloqueado = 3 }, Length = 1.4, Seconds = 0.22,
+			Colors = { Ligero = Color3.fromRGB(255, 244, 200), Pesado = Color3.fromRGB(255, 196, 60), Contra = Color3.fromRGB(255, 232, 90), Bloqueado = Color3.fromRGB(170, 215, 255) } },
+		-- Onomatopeyas con rebote. Chance = probabilidad por golpe; Size en studs.
+		Words = {
+			Ligero = { Chance = 0.3, Size = 2.2, List = { "¡PAF!", "¡TAP!", "¡PUM!" }, Color = Color3.fromRGB(255, 255, 255) },
+			Pesado = { Chance = 1, Size = 4, List = { "¡BAM!", "¡POW!" }, Color = Color3.fromRGB(255, 205, 50) },
+			Contra = { Chance = 1, Size = 4.6, List = { "¡CRACK!", "¡POW!" }, Color = Color3.fromRGB(255, 120, 40) },
+			Bloqueado = { Chance = 0.25, Size = 2, List = { "¡TUNK!" }, Color = Color3.fromRGB(170, 215, 255) },
+			KO = { Chance = 1, Size = 6, List = { "¡K.O.!" }, Color = Color3.fromRGB(255, 70, 50) },
+			Seconds = 0.75,
+		},
 	},
 }

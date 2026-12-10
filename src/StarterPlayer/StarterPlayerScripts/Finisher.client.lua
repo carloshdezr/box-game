@@ -14,6 +14,7 @@ local Cosmetics = require(Config:WaitForChild("Cosmetics"))
 local Combat = require(Config:WaitForChild("Combat"))
 local Rig = require(ReplicatedStorage:WaitForChild("BoxerRig"))
 local FX = require(ReplicatedStorage:WaitForChild("BoxerFX"))
+local AnimeFX = require(ReplicatedStorage:WaitForChild("AnimeFX"))
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local F = Fight.Finisher
@@ -123,6 +124,7 @@ local function play(ring)
 		sound(sounds.Whoosh, 0.7, 0.6 * style.Pitch, loserRoot)
 		sound(sounds.Heavy, 0.8, 0.55 * style.Pitch, loserRoot)
 	end)
+	AnimeFX.KO(loserRoot.Position + Vector3.new(0, 1.2, 0), mine) -- «¡K.O.!» en el mundo; impact frame si es tu pelea
 	if not mine then return end
 
 	playing = true

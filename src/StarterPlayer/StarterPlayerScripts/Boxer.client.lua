@@ -15,6 +15,7 @@ local Animations = require(ReplicatedStorage:WaitForChild("BoxerAnimations"))
 local Shared = require(ReplicatedStorage:WaitForChild("BoxerCombat"))
 local FX = require(ReplicatedStorage:WaitForChild("BoxerFX")) -- sensación UBG (Config/Feel.lua)
 local Feel = require(ReplicatedStorage.Config:WaitForChild("Feel"))
+local AnimeFX = require(ReplicatedStorage:WaitForChild("AnimeFX")) -- estilo anime (Config/Feel.lua → Anime)
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Combat = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
@@ -276,12 +277,15 @@ local function received(controller, punch, kind)
 		playAt("Heavy", point, 0.6)
 		playAt("Hit", point, 0.75)
 		burst(point, outward, { Particles = 26, Flash = 3.4 }, Combat.Feel.BreakColor)
+		AnimeFX.Hit(point, "Pesado")
 		if showCues(character) or controller.isLocal then popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5) end
 		if controller.isLocal then addShake(Combat.Feel.BreakShake, Impact.Shake.Seconds * 2) end
 	else
 		impactSound(class, point)
 		burst(point, outward, { Particles = Impact.Sparks[class], Flash = Impact.Flash[class] }, Impact.Colors[class])
 		if Impact.Ring[class] then ring(point, outward, Impact.Ring[class], Impact.Colors[class]) end
+		AnimeFX.Hit(point, class)
+		if controller.isLocal and kind == "Limpio" then AnimeFX.Screen(point, class) end
 		if kind == "Limpio" then
 			-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
 			controller.anim.react(character:GetAttribute("GolpeRecibidoFuerte") and "GolpeFuerte" or "GolpeLigero", Impact.Hitstop[class])
@@ -856,6 +860,7 @@ RunService.PreSimulation:Connect(function(dt)
 					if controller.isLocal then
 						addShake(Shared.ShakeFor(character:GetAttribute("ImpactoDano")) * Combat.Impact.ShakeAttacker)
 						if class == "Pesado" or class == "Contra" then FX.Screen("GolpeFuerte") end
+						if root then AnimeFX.Screen(root.Position + root.CFrame.LookVector * 2.4 + Vector3.new(0, 0.9, 0), class) end
 					end
 				end
 			end
