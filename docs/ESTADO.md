@@ -3,7 +3,23 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Décima vuelta: sensación de pelea estilo UBG
+## Revisión más reciente · 2026-12-10 · [claude] · Undécima vuelta: combate y estilo anime
+- Alcance realista: `Config/Combat.FighterReach` 3.7 entre centros, el mismo para jugador y NPC. Antes conectaba hasta 5.3; ahora de 2.5 a 3.6.
+- Contragolpe de lado tras esquive izquierdo/derecho (`ContraIzq`/`ContraDer`, 0.34 s), con daño de contragolpe si el esquive evitó un golpe real.
+- Cámara lenta (0.4 s) y gris solo cuando tu esquive evita un golpe que sí te iba a pegar. Esquivar al aire no hace nada. Solo en tu pantalla.
+- Estilo anime (`AnimeFX.lua`, `Config/Feel → Anime`):
+  - onda de choque, chispas y onomatopeyas con rebote;
+  - líneas de velocidad, impact frame en blanco y negro y acercamiento en golpes fuertes y KO;
+  - el rival se dobla y sale empujado de más.
+  - Intensidad configurable; en celular al 60 %.
+- Personaje: contorno negro cel-shading (`CelShade.client.lua`, `Config/Feel → Toon`) en los 10 boxeadores más cercanos (5 en celular).
+- Probado en Play contra el NPC y en el simulador de iPhone 17 Pro.
+- Pendiente:
+  - probar en un teléfono real y en PvP con 2 clientes;
+  - el error viejo «UpperTorso is not a valid member» de `BoxingMotion.Key`.
+- Datos guardados sin cambios (45/36/10/5, Semi-pro, Victorias 5, 399 monedas). Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Décima vuelta: sensación de pelea estilo UBG
 - Análisis cuadro a cuadro de 4 videos de UBG en [ANALISIS_UBG.md](ANALISIS_UBG.md). Los videos se borraron y nada de UBG está en el juego.
 - `BoxerFX.lua` y `Config/Feel.lua`:
   - giro de cadera y torso con anticipación y latigazo;

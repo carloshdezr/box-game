@@ -1,5 +1,49 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Undécima vuelta: alcance, contragolpe de lado, cámara lenta al evitar un golpe y estilo anime
+Un commit por parte. Datos guardados sin cambios al final (45/36/10/5, Semi-pro, Victorias 5, 399 monedas, PuntosRango 0).
+- **1. Alcance** (`Config/Combat → FighterReach = 3.7`, entre centros):
+  - Lo usan jugador, NPC (ataca a 3.4: `NpcAttackMargin`) y la detección de esquive.
+  - Medido en Play con el jugador fijo a cada distancia frente al NPC. **Antes** conectaba hasta 5.3 studs (fallaba a 5.6). **Después** conecta de 2.5 a 3.6 y falla desde 3.7. El NPC pega a 3.3 y no a 4.6.
+- **2. Contragolpe de lado:**
+  - Tras un esquive izquierdo o derecho, un clic ligero entre el 60 % del esquive y 0.4 s después de terminarlo lanza `ContraIzq`/`ContraDer`.
+  - Es un gancho de 0.34 s (gancho normal 0.52) fuera del combo, con paso hacia el rival, giro y capa propia agachada y ladeada (`Config/Feel → Moves`).
+  - Si el esquive evitó un golpe real hace daño de contragolpe (clase Contra).
+  - Probado:
+    - izq → ContraIzq, der → ContraDer (0.30 s);
+    - esquive atrás o clic tarde → Jab;
+    - con golpe evitado → Contra y el NPC recibe golpe fuerte;
+    - sin golpe evitado → Ligero.
+- **3. Cámara lenta solo al evitar un golpe:**
+  - Se quitó el gris al pulsar esquivar y el del esquive perfecto.
+  - «Esquive evitado» = el golpe del rival llegaba en ≤ 0.3 s y estabas a su alcance. Entonces el servidor marca `EsquiveEvitoInicio` y abre tu ventana de contragolpe.
+  - Tu cliente pone 0.4 s de animaciones a 0.25× y gris con viñeta solo en tu pantalla (en PvP no frena a nadie).
+  - Probado: esquivar al aire no hace nada; con golpe evitado, saturación −0.9 y animaciones a 0.25× por ~0.4 s.
+- **Datos:**
+  - Unas pruebas terminaron rounds por puntos y sumaron victorias y monedas. Se regresaron a 5 y 399 con `SetWins` y la nueva acción `SetCoins` de StudioDebug.
+  - Desde entonces cada prueba termina con `FightStop`.
+- **4. Peleas estilo anime** (`AnimeFX.lua` nuevo, solo cliente; `Config/Feel → Anime` con `Intensity` y `MobileScale` 0.6):
+  - Onda de choque y chispas de caricatura (aros y picos planos con contorno) en cada golpe que conecta.
+  - Onomatopeyas con rebote en el punto de impacto: ¡BAM!/¡POW! en pesado, ¡CRACK! en contragolpe, ¡PAF!/¡TAP! a veces en ligeros, ¡K.O.! en el remate.
+  - Si pegas o recibes un golpe fuerte (pesado o contragolpe): líneas de velocidad radiales desde el punto de impacto, «impact frame» de 2 cuadros en blanco y negro (uno quemado, otro oscuro) y acercamiento de cámara (6° de FOV; 10° en el KO).
+  - El rival se dobla hacia adelante con la cabeza atrás y sale empujado de más (Push 1.5 / 1.9 studs; antes 0.8 / 1.0).
+  - Problemas encontrados y resueltos:
+    - Un BillboardGui en un Attachment de Terrain, en una Part dentro de la cámara o con `AlwaysOnTop` no se dibujaba. Quedó en una Part invisible de workspace creada en el cliente, un poco adelantada hacia la cámara.
+- **5. Personaje anime** (`CelShade.client.lua` nuevo, `Config/Feel → Toon`):
+  - Contorno negro con un Highlight solo de contorno (DepthMode Occluded) por boxeador, más un relleno cálido muy tenue (0.9) que aplana un poco los tonos.
+  - Solo los 10 más cercanos a la cámara (5 en celular), por el límite de 31 Highlights de Roblox.
+  - Encontrado: Roblox dibuja un solo Highlight por modelo, el más reciente, **aunque esté apagado**. La «señal de apertura» apagada tapaba el contorno; ahora solo cuelga del modelo mientras está encendida.
+  - Revisado con guantes, en los 5 físicos (Flaco a Bestia) y con 12 boxeadores en pantalla: 60 fps con y sin contorno (tope de Studio).
+- **Celular:**
+  - Los ajustes «más suave en celular» (AnimeFX, contorno, BoxerFX, temblor) ahora usan `UserInputService.PreferredInput == Touch`. Antes usaban `TouchEnabled` sin mouse, que no se activa en el simulador.
+  - Probado en el simulador de iPhone 17 Pro (750×381): golpe pesado con onomatopeya más chica, impact frame, 2 contornos, sin errores y sin tapar los botones táctiles. Simulador regresado a la vista normal.
+- Capturas en `docs/referencias/revision-visual/`: `r11_esquive_evitado_gris`, `r11_anime_antes`/`_despues`/`_impact_frame`/`_celular`, `r11_personaje_antes`/`_despues`/`_fisicos`.
+- Revisión honesta:
+  - Roblox no puede invertir colores ni hacer sombreado por bandas (cel-shading real). El impact frame es una aproximación en blanco y negro de alto contraste, y el «sombreado más marcado» se queda en contorno negro con un relleno tenue. Las texturas de piel vienen en SurfaceAppearance y un script no puede aplanarlas.
+  - El contorno es fino (1–2 px) a distancia de pelea.
+  - El error viejo «UpperTorso is not a valid member» de `BoxingMotion.Key` sigue apareciendo al rearmar el personaje.
+- Studio detenido, sin guardar ni publicar.
+
 ## 2026-12-09 · [claude] · Décima vuelta: sensación de pelea estilo UBG (golpes, estelas, gris al esquivar)
 - Qué hice:
   - Bajé con yt-dlp 4 videos de UBG (guía, esquives perfectos, derribos, estilo básico) a una carpeta temporal fuera del repo. Saqué tiras a 30 fps con ffmpeg y medí cada movimiento. Al terminar borré los videos.

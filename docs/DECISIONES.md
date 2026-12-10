@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Undécima vuelta: combate y estilo anime
+- El alcance es un solo número (`Config/Combat.FighterReach`, entre centros) para jugador, NPC y la detección de esquive, para que nadie pegue desde más lejos que otro. El NPC ataca un poco más cerca (`NpcAttackMargin`) para no lanzar golpes que fallan.
+- El contragolpe de lado reemplaza el clic ligero solo dentro de su ventana, y solo después de un esquive izquierdo o derecho. Tiene un paso corto hacia el rival y un alcance extra de 0.5 stud: sin eso el esquive de 2.8 studs te deja fuera de alcance. Cuenta como contragolpe solo si el esquive evitó un golpe real.
+- «Esquive evitado» lo decide el servidor: el golpe del rival llegaba en ≤ 0.3 s y estabas a su alcance. La cámara lenta es visual y del cliente (animaciones a 0.25×), así en PvP no se frena el juego del otro. El esquive perfecto (ventana más corta) sigue abriendo al rival, pero ya no pone gris por su cuenta.
+- Los efectos anime viven en un módulo aparte (`AnimeFX`) con todos los números en `Config/Feel → Anime`, encima de BoxerFX. No tocan daño ni tiempos. Solo el empuje de los golpes fuertes mueve al personaje (1.5 / 1.9 studs). Onda, chispas y onomatopeyas las ve todo el que mira; líneas, impact frame y acercamiento solo quien pega o recibe.
+- El impact frame es blanco y negro de alto contraste en 2 cuadros (uno quemado, otro oscuro). Roblox no permite invertir colores.
+- El contorno del personaje es un Highlight solo de contorno, y no una copia del modelo inflada: es lo más barato y funciona con cualquier físico y con los guantes. Por el límite de Highlights de Roblox solo lo llevan los más cercanos. Los demás Highlights del personaje no deben quedar colgados apagados, porque Roblox dibuja solo el más reciente aunque esté apagado.
+- No se cambió la iluminación global para «sombreado más marcado»: desharía el pase de arte del gym. La piel usa SurfaceAppearance, que no se puede aplanar por script.
+- «Más suave en celular» usa `UserInputService.PreferredInput == Touch` (recomendación actual de Roblox), que también se activa en el simulador de Studio.
+
 ## 2026-12-09 · [claude] · Décima vuelta: sensación estilo UBG
 - La sensación de UBG se logra encima de las animaciones de Mixamo con una capa procedural (`BoxerFX`), no con clips nuevos. Así no hace falta subir animaciones, se ajusta todo con números en `Config/Feel.lua` y vale igual para jugador, NPC y otros jugadores.
 - La capa es solo visual y del cliente: no toca daño, energía, duración de golpes ni el momento del impacto (sigue en `ImpactFraction` y lo valida el servidor). La curva de tiempo del clip respeta ese impacto.
