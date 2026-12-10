@@ -1,5 +1,20 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Personaje low-poly sobre el modelo de ChatGPT
+- Se respeta el modelo de ChatGPT pieza por pieza. Solo se cambia:
+  - escala;
+  - la pose de reposo de los brazos (37°, como el C), porque las animaciones de golpe son giros relativos a esa pose;
+  - lo necesario para R15: short partido en cadera y muslos, manos, tapas de articulación.
+- Mallas separadas izquierda/derecha: varias piezas vienen giradas y el guante tiene el pulgar hacia adentro.
+- Colores por rol, sin texturas: Piel, Camiseta, Franjas, Shorts, Cintura, Botas, Suela, Banda, Guantes, Munequera, Cabello, Negro y Blanco. El creador puede cambiar cada uno sin subir imágenes.
+- **Sombreado de dos tonos (cel-shading):** Roblox no permite shaders propios, así que no se puede en tiempo real. Hornear luz y sombra exigiría subir una textura en escala de grises por pieza: se podría teñir con el color del creador (SurfaceAppearance.Color), pero son subidas de imágenes, que no están autorizadas, y la sombra no seguiría la luz real.
+- **Brillo de borde:** tampoco existe por personaje en Roblox.
+- Por eso, de momento, el filtro anime es:
+  - contorno negro (Highlight) en todos los boxeadores;
+  - colores 15 % más vivos;
+  - biseles con normales ponderadas, para que la luz marque caras planas limpias.
+- Hornear el cel-shading queda como opción si Carlos autoriza subir imágenes.
+
 ## 2026-12-10 · [claude] · Decimotercera vuelta: personaje C
 - Las proporciones se ajustan por pieza en `Config/Character.PartScale` sobre la malla generada, no con mallas nuevas: no hay que subir nada y se afinan con números. Se escalan tamaño y puntos de unión juntos, así el cuerpo queda unido y las animaciones siguen sirviendo.
 - La altura de cadera se calcula con la pierna ya escalada y no es un número fijo: con piernas más largas o con el físico, los pies siguen tocando el piso.

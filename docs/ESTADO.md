@@ -3,7 +3,19 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Decimotercera vuelta: personaje C
+## Revisión más reciente · 2026-12-10 · [claude] · Personaje low-poly (base ChatGPT) pulido, sin subir
+- El juego sigue con el personaje C.
+- El low-poly (modelo de ChatGPT pulido y armado R15, 4 peinados, 4 caras, colores por rol, guantes de malla) está listo en `tools/lowpoly/exportar/personaje_lowpoly.glb`.
+- Su config se genera con `tools/lowpoly/generar_config.py`. Por ahora tiene las mallas en 0, así que la vista previa en Studio (StudioDebug `LowPoly`) todavía no se puede usar.
+- **Bloqueo:** la subida a Roblox responde «carpeta no aprobada» para `tools\lowpoly\exportar`.
+- Pendiente:
+  - subir las mallas y anotar los IDs en `docs/AVATARES_SUBIDOS.md`;
+  - generar la config;
+  - capturas en Studio (frente, lado, espalda, guardia y golpe, Flaco y Bestia);
+  - poses extremas;
+  - aprobación de Carlos.
+
+## Revisión anterior · 2026-12-10 · [claude] · Decimotercera vuelta: personaje C
 - El personaje del juego es el **C** (anime shōnen), con proporciones V3: cabeza 85 %, piernas más largas, cadera angosta, hombros anchos, antebrazos y tobillos delgados. El físico crece en torso y brazos.
 - Guantes más chicos, marino por defecto (color 3 «Marino»), ribete azul eléctrico y muñequera blanca; el color del creador sigue cambiando guantes y cinturón.
 - Guardia: guantes lado a lado frente a la cara y codos pegados. Contorno negro puro.

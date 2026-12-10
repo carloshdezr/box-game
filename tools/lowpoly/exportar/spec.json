@@ -1,0 +1,1450 @@
+{
+ "Scale": 0.9,
+ "Palette": {
+  "Piel": [
+   217,
+   158,
+   93
+  ],
+  "Camiseta": [
+   41,
+   52,
+   80
+  ],
+  "Shorts": [
+   41,
+   52,
+   80
+  ],
+  "Franjas": [
+   4,
+   187,
+   174
+  ],
+  "Cintura": [
+   243,
+   230,
+   199
+  ],
+  "Botas": [
+   41,
+   52,
+   80
+  ],
+  "Suela": [
+   243,
+   230,
+   199
+  ],
+  "Banda": [
+   223,
+   31,
+   31
+  ],
+  "Guantes": [
+   223,
+   31,
+   31
+  ],
+  "Munequera": [
+   243,
+   230,
+   199
+  ],
+  "Cabello": [
+   29,
+   31,
+   38
+  ],
+  "Negro": [
+   29,
+   31,
+   38
+  ],
+  "Blanco": [
+   249,
+   245,
+   226
+  ]
+ },
+ "Hairs": [
+  "Picos",
+  "Corto",
+  "Atras",
+  "Alto"
+ ],
+ "Faces": [
+  "Decidido",
+  "Tranquilo",
+  "Sonrisa",
+  "Feroz"
+ ],
+ "RootCenter": [
+  0.0,
+  2.9218,
+  -0.0
+ ],
+ "Joints": {
+  "Neck": [
+   0.0,
+   3.557,
+   -0.0
+  ],
+  "Waist": [
+   0.0,
+   2.448,
+   -0.0
+  ],
+  "Root": [
+   0.0,
+   2.205,
+   -0.0
+  ],
+  "LeftShoulder": [
+   -0.8035,
+   3.3255,
+   -0.003
+  ],
+  "LeftElbow": [
+   -1.1338,
+   2.8874,
+   -0.003
+  ],
+  "LeftWrist": [
+   -1.4276,
+   2.4976,
+   -0.003
+  ],
+  "LeftHip": [
+   -0.3105,
+   1.9218,
+   -0.0
+  ],
+  "LeftKnee": [
+   -0.3105,
+   1.3165,
+   -0.0
+  ],
+  "LeftAnkle": [
+   -0.3105,
+   0.3915,
+   0.0135
+  ],
+  "RightShoulder": [
+   0.8035,
+   3.3255,
+   -0.003
+  ],
+  "RightElbow": [
+   1.1338,
+   2.8874,
+   -0.003
+  ],
+  "RightWrist": [
+   1.4276,
+   2.4976,
+   -0.003
+  ],
+  "RightHip": [
+   0.3105,
+   1.9218,
+   -0.0
+  ],
+  "RightKnee": [
+   0.3105,
+   1.3165,
+   -0.0
+  ],
+  "RightAnkle": [
+   0.3105,
+   0.3915,
+   0.0135
+  ]
+ },
+ "Parts": {
+  "Head": {
+   "Mesh": "Head",
+   "Role": "Piel",
+   "Center": [
+    0.0,
+    4.0365,
+    -0.0135
+   ],
+   "Size": [
+    1.017,
+    1.089,
+    0.783
+   ],
+   "Attachments": {
+    "NeckRigAttachment": [
+     0.0,
+     3.557,
+     -0.0
+    ],
+    "FaceFrontAttachment": [
+     0.0,
+     4.122,
+     -0.405
+    ],
+    "FaceCenterAttachment": [
+     0.0,
+     4.122,
+     -0.0
+    ],
+    "HairAttachment": [
+     0.0,
+     4.581,
+     -0.0
+    ],
+    "HatAttachment": [
+     0.0,
+     4.581,
+     -0.0
+    ]
+   }
+  },
+  "UpperTorso": {
+   "Mesh": "UpperTorso",
+   "Role": "Camiseta",
+   "Center": [
+    0.0,
+    2.961,
+    -0.0
+   ],
+   "Size": [
+    1.2552,
+    1.152,
+    0.6155
+   ],
+   "Attachments": {
+    "WaistRigAttachment": [
+     0.0,
+     2.448,
+     -0.0
+    ],
+    "NeckRigAttachment": [
+     0.0,
+     3.557,
+     -0.0
+    ],
+    "NeckAttachment": [
+     0.0,
+     3.557,
+     -0.0
+    ],
+    "LeftShoulderRigAttachment": [
+     -0.8035,
+     3.3255,
+     -0.003
+    ],
+    "RightShoulderRigAttachment": [
+     0.8035,
+     3.3255,
+     -0.003
+    ],
+    "BodyFrontAttachment": [
+     0.0,
+     2.961,
+     -0.3105
+    ],
+    "BodyBackAttachment": [
+     0.0,
+     2.961,
+     0.3105
+    ],
+    "LeftCollarAttachment": [
+     -0.4821,
+     3.537,
+     -0.0
+    ],
+    "RightCollarAttachment": [
+     0.4821,
+     3.537,
+     -0.0
+    ]
+   }
+  },
+  "LowerTorso": {
+   "Mesh": "LowerTorso",
+   "Role": "Shorts",
+   "Center": [
+    0.0,
+    2.0814,
+    -0.0
+   ],
+   "Size": [
+    1.1141,
+    0.4992,
+    0.5866
+   ],
+   "Attachments": {
+    "RootRigAttachment": [
+     0.0,
+     2.205,
+     -0.0
+    ],
+    "WaistRigAttachment": [
+     0.0,
+     2.448,
+     -0.0
+    ],
+    "LeftHipRigAttachment": [
+     -0.3105,
+     1.9218,
+     -0.0
+    ],
+    "RightHipRigAttachment": [
+     0.3105,
+     1.9218,
+     -0.0
+    ],
+    "WaistCenterAttachment": [
+     0.0,
+     2.313,
+     -0.0
+    ],
+    "WaistFrontAttachment": [
+     0.0,
+     2.313,
+     -0.3015
+    ],
+    "WaistBackAttachment": [
+     0.0,
+     2.313,
+     0.2925
+    ]
+   }
+  },
+  "LeftUpperArm": {
+   "Mesh": "LeftUpperArm",
+   "Role": "Piel",
+   "Center": [
+    -0.9226,
+    3.1667,
+    -0.0029
+   ],
+   "Size": [
+    0.7315,
+    0.7718,
+    0.4577
+   ],
+   "Attachments": {
+    "LeftShoulderRigAttachment": [
+     -0.8035,
+     3.3255,
+     -0.003
+    ],
+    "LeftElbowRigAttachment": [
+     -1.1338,
+     2.8874,
+     -0.003
+    ],
+    "LeftShoulderAttachment": [
+     -0.8035,
+     3.5055,
+     -0.003
+    ]
+   }
+  },
+  "LeftLowerArm": {
+   "Mesh": "LeftLowerArm",
+   "Role": "Piel",
+   "Center": [
+    -1.2894,
+    2.6821,
+    -0.003
+   ],
+   "Size": [
+    0.5788,
+    0.5966,
+    0.3777
+   ],
+   "Attachments": {
+    "LeftElbowRigAttachment": [
+     -1.1338,
+     2.8874,
+     -0.003
+    ],
+    "LeftWristRigAttachment": [
+     -1.4276,
+     2.4976,
+     -0.003
+    ]
+   }
+  },
+  "LeftHand": {
+   "Mesh": "LeftHand",
+   "Role": "Piel",
+   "Center": [
+    -1.6207,
+    2.1221,
+    -0.0583
+   ],
+   "Size": [
+    0.3504,
+    0.3724,
+    0.3405
+   ],
+   "Attachments": {
+    "LeftWristRigAttachment": [
+     -1.4276,
+     2.4976,
+     -0.003
+    ],
+    "LeftGripAttachment": [
+     -1.6207000017166138,
+     2.2021000385284424,
+     -0.13830000162124634,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  "LeftUpperLeg": {
+   "Mesh": "LeftUpperLeg",
+   "Role": "Piel",
+   "Center": [
+    -0.3105,
+    1.5525,
+    -0.0
+   ],
+   "Size": [
+    0.448,
+    0.4404,
+    0.405
+   ],
+   "Attachments": {
+    "LeftHipRigAttachment": [
+     -0.3105,
+     1.9218,
+     -0.0
+    ],
+    "LeftKneeRigAttachment": [
+     -0.3105,
+     1.3165,
+     -0.0
+    ]
+   }
+  },
+  "LeftLowerLeg": {
+   "Mesh": "LeftLowerLeg",
+   "Role": "Piel",
+   "Center": [
+    -0.342,
+    0.936,
+    -0.0
+   ],
+   "Size": [
+    0.4146,
+    0.7314,
+    0.36
+   ],
+   "Attachments": {
+    "LeftKneeRigAttachment": [
+     -0.3105,
+     1.3165,
+     -0.0
+    ],
+    "LeftAnkleRigAttachment": [
+     -0.3105,
+     0.3915,
+     0.0135
+    ]
+   }
+  },
+  "LeftFoot": {
+   "Mesh": "LeftFoot",
+   "Role": "Botas",
+   "Center": [
+    -0.36,
+    0.306,
+    -0.081
+   ],
+   "Size": [
+    0.486,
+    0.522,
+    0.702
+   ],
+   "Attachments": {
+    "LeftAnkleRigAttachment": [
+     -0.3105,
+     0.3915,
+     0.0135
+    ],
+    "LeftFootAttachment": [
+     -0.3105,
+     0.0,
+     0.0135
+    ]
+   }
+  },
+  "RightUpperArm": {
+   "Mesh": "RightUpperArm",
+   "Role": "Piel",
+   "Center": [
+    0.9226,
+    3.1667,
+    -0.0029
+   ],
+   "Size": [
+    0.7315,
+    0.7718,
+    0.4577
+   ],
+   "Attachments": {
+    "RightShoulderRigAttachment": [
+     0.8035,
+     3.3255,
+     -0.003
+    ],
+    "RightElbowRigAttachment": [
+     1.1338,
+     2.8874,
+     -0.003
+    ],
+    "RightShoulderAttachment": [
+     0.8035,
+     3.5055,
+     -0.003
+    ]
+   }
+  },
+  "RightLowerArm": {
+   "Mesh": "RightLowerArm",
+   "Role": "Piel",
+   "Center": [
+    1.2894,
+    2.6821,
+    -0.003
+   ],
+   "Size": [
+    0.5788,
+    0.5966,
+    0.3777
+   ],
+   "Attachments": {
+    "RightElbowRigAttachment": [
+     1.1338,
+     2.8874,
+     -0.003
+    ],
+    "RightWristRigAttachment": [
+     1.4276,
+     2.4976,
+     -0.003
+    ]
+   }
+  },
+  "RightHand": {
+   "Mesh": "RightHand",
+   "Role": "Piel",
+   "Center": [
+    1.6207,
+    2.1221,
+    -0.0583
+   ],
+   "Size": [
+    0.3504,
+    0.3724,
+    0.3405
+   ],
+   "Attachments": {
+    "RightWristRigAttachment": [
+     1.4276,
+     2.4976,
+     -0.003
+    ],
+    "RightGripAttachment": [
+     1.6207000017166138,
+     2.2021000385284424,
+     -0.13830000162124634,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  "RightUpperLeg": {
+   "Mesh": "RightUpperLeg",
+   "Role": "Piel",
+   "Center": [
+    0.3105,
+    1.5525,
+    0.0
+   ],
+   "Size": [
+    0.448,
+    0.4404,
+    0.405
+   ],
+   "Attachments": {
+    "RightHipRigAttachment": [
+     0.3105,
+     1.9218,
+     -0.0
+    ],
+    "RightKneeRigAttachment": [
+     0.3105,
+     1.3165,
+     -0.0
+    ]
+   }
+  },
+  "RightLowerLeg": {
+   "Mesh": "RightLowerLeg",
+   "Role": "Piel",
+   "Center": [
+    0.342,
+    0.936,
+    0.0
+   ],
+   "Size": [
+    0.4146,
+    0.7314,
+    0.36
+   ],
+   "Attachments": {
+    "RightKneeRigAttachment": [
+     0.3105,
+     1.3165,
+     -0.0
+    ],
+    "RightAnkleRigAttachment": [
+     0.3105,
+     0.3915,
+     0.0135
+    ]
+   }
+  },
+  "RightFoot": {
+   "Mesh": "RightFoot",
+   "Role": "Botas",
+   "Center": [
+    0.36,
+    0.306,
+    -0.081
+   ],
+   "Size": [
+    0.486,
+    0.522,
+    0.702
+   ],
+   "Attachments": {
+    "RightAnkleRigAttachment": [
+     0.3105,
+     0.3915,
+     0.0135
+    ],
+    "RightFootAttachment": [
+     0.3105,
+     0.0,
+     0.0135
+    ]
+   }
+  }
+ },
+ "Pieces": [
+  {
+   "Part": "Head",
+   "Name": "Banda",
+   "Mesh": "Banda",
+   "Role": "Banda",
+   "Center": [
+    0.0,
+    4.464,
+    -0.0108
+   ],
+   "Size": [
+    1.044,
+    0.144,
+    0.81
+   ]
+  },
+  {
+   "Part": "UpperTorso",
+   "Name": "UT_Franjas",
+   "Mesh": "UT_Franjas",
+   "Role": "Franjas",
+   "Center": [
+    0.0,
+    2.9373,
+    -0.0
+   ],
+   "Size": [
+    1.1686,
+    0.8169,
+    0.629
+   ]
+  },
+  {
+   "Part": "LowerTorso",
+   "Name": "LT_Cintura",
+   "Mesh": "LT_Cintura",
+   "Role": "Cintura",
+   "Center": [
+    0.0,
+    2.412,
+    -0.0045
+   ],
+   "Size": [
+    1.008,
+    0.198,
+    0.594
+   ]
+  },
+  {
+   "Part": "LowerTorso",
+   "Name": "LT_Franjas",
+   "Mesh": "LT_Franjas",
+   "Role": "Franjas",
+   "Center": [
+    0.0,
+    2.0701,
+    -0.3078
+   ],
+   "Size": [
+    1.1172,
+    0.4767,
+    0.0164
+   ]
+  },
+  {
+   "Part": "LeftUpperArm",
+   "Name": "LeftUA_Hombro",
+   "Mesh": "LeftUA_Hombro",
+   "Role": "Piel",
+   "Center": [
+    -0.8035,
+    3.3255,
+    -0.003
+   ],
+   "Size": [
+    0.4322,
+    0.4322,
+    0.4322
+   ]
+  },
+  {
+   "Part": "LeftLowerArm",
+   "Name": "LeftLA_Codo",
+   "Mesh": "LeftLA_Codo",
+   "Role": "Piel",
+   "Center": [
+    -1.1338,
+    2.8874,
+    -0.003
+   ],
+   "Size": [
+    0.3528,
+    0.3528,
+    0.3528
+   ]
+  },
+  {
+   "Part": "LeftUpperLeg",
+   "Name": "LeftUL_Short",
+   "Mesh": "LeftUL_Short",
+   "Role": "Shorts",
+   "Center": [
+    -0.279,
+    1.7979,
+    -0.0
+   ],
+   "Size": [
+    0.5545,
+    0.2478,
+    0.591
+   ]
+  },
+  {
+   "Part": "LeftUpperLeg",
+   "Name": "LeftUL_Franja",
+   "Mesh": "LeftUL_Franja",
+   "Role": "Franjas",
+   "Center": [
+    -0.5166,
+    1.7956,
+    -0.3078
+   ],
+   "Size": [
+    0.0675,
+    0.2523,
+    0.0162
+   ]
+  },
+  {
+   "Part": "LeftUpperLeg",
+   "Name": "LeftUL_Cadera",
+   "Mesh": "LeftUL_Cadera",
+   "Role": "Shorts",
+   "Center": [
+    -0.3105,
+    1.8768,
+    -0.0
+   ],
+   "Size": [
+    0.4657,
+    0.3645,
+    0.4657
+   ]
+  },
+  {
+   "Part": "LeftLowerLeg",
+   "Name": "LeftLL_Rodilla",
+   "Mesh": "LeftLL_Rodilla",
+   "Role": "Piel",
+   "Center": [
+    -0.3105,
+    1.3165,
+    -0.0
+   ],
+   "Size": [
+    0.3528,
+    0.3528,
+    0.3528
+   ]
+  },
+  {
+   "Part": "LeftLowerLeg",
+   "Name": "LeftLL_Bota",
+   "Mesh": "LeftLL_Bota",
+   "Role": "Botas",
+   "Center": [
+    -0.36,
+    0.549,
+    0.0135
+   ],
+   "Size": [
+    0.423,
+    0.279,
+    0.45
+   ]
+  },
+  {
+   "Part": "LeftLowerLeg",
+   "Name": "LeftLL_Banda",
+   "Mesh": "LeftLL_Banda",
+   "Role": "Franjas",
+   "Center": [
+    -0.36,
+    0.513,
+    -0.0036
+   ],
+   "Size": [
+    0.432,
+    0.108,
+    0.4635
+   ]
+  },
+  {
+   "Part": "LeftFoot",
+   "Name": "LeftSuela",
+   "Mesh": "LeftSuela",
+   "Role": "Suela",
+   "Center": [
+    -0.36,
+    0.0675,
+    -0.09
+   ],
+   "Size": [
+    0.504,
+    0.126,
+    0.729
+   ]
+  },
+  {
+   "Part": "RightUpperArm",
+   "Name": "RightUA_Hombro",
+   "Mesh": "RightUA_Hombro",
+   "Role": "Piel",
+   "Center": [
+    0.8035,
+    3.3255,
+    -0.003
+   ],
+   "Size": [
+    0.4322,
+    0.4322,
+    0.4322
+   ]
+  },
+  {
+   "Part": "RightLowerArm",
+   "Name": "RightLA_Codo",
+   "Mesh": "RightLA_Codo",
+   "Role": "Piel",
+   "Center": [
+    1.1338,
+    2.8874,
+    -0.003
+   ],
+   "Size": [
+    0.3528,
+    0.3528,
+    0.3528
+   ]
+  },
+  {
+   "Part": "RightUpperLeg",
+   "Name": "RightUL_Short",
+   "Mesh": "RightUL_Short",
+   "Role": "Shorts",
+   "Center": [
+    0.279,
+    1.7979,
+    0.0
+   ],
+   "Size": [
+    0.5545,
+    0.2478,
+    0.591
+   ]
+  },
+  {
+   "Part": "RightUpperLeg",
+   "Name": "RightUL_Franja",
+   "Mesh": "RightUL_Franja",
+   "Role": "Franjas",
+   "Center": [
+    0.5166,
+    1.7956,
+    -0.3078
+   ],
+   "Size": [
+    0.0675,
+    0.2523,
+    0.0162
+   ]
+  },
+  {
+   "Part": "RightUpperLeg",
+   "Name": "RightUL_Cadera",
+   "Mesh": "RightUL_Cadera",
+   "Role": "Shorts",
+   "Center": [
+    0.3105,
+    1.8768,
+    -0.0
+   ],
+   "Size": [
+    0.4657,
+    0.3645,
+    0.4657
+   ]
+  },
+  {
+   "Part": "RightLowerLeg",
+   "Name": "RightLL_Rodilla",
+   "Mesh": "RightLL_Rodilla",
+   "Role": "Piel",
+   "Center": [
+    0.3105,
+    1.3165,
+    -0.0
+   ],
+   "Size": [
+    0.3528,
+    0.3528,
+    0.3528
+   ]
+  },
+  {
+   "Part": "RightLowerLeg",
+   "Name": "RightLL_Bota",
+   "Mesh": "RightLL_Bota",
+   "Role": "Botas",
+   "Center": [
+    0.36,
+    0.549,
+    0.0135
+   ],
+   "Size": [
+    0.423,
+    0.279,
+    0.45
+   ]
+  },
+  {
+   "Part": "RightLowerLeg",
+   "Name": "RightLL_Banda",
+   "Mesh": "RightLL_Banda",
+   "Role": "Franjas",
+   "Center": [
+    0.36,
+    0.513,
+    -0.0036
+   ],
+   "Size": [
+    0.432,
+    0.108,
+    0.4635
+   ]
+  },
+  {
+   "Part": "RightFoot",
+   "Name": "RightSuela",
+   "Mesh": "RightSuela",
+   "Role": "Suela",
+   "Center": [
+    0.36,
+    0.0675,
+    -0.09
+   ],
+   "Size": [
+    0.504,
+    0.126,
+    0.729
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cabello1",
+   "Mesh": "Cabello1",
+   "Role": "Cabello",
+   "Group": "Cabello",
+   "Index": 1,
+   "Center": [
+    0.1064,
+    4.6754,
+    0.0113
+   ],
+   "Size": [
+    1.6429,
+    1.2692,
+    1.1075
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cabello2",
+   "Mesh": "Cabello2",
+   "Role": "Cabello",
+   "Group": "Cabello",
+   "Index": 2,
+   "Center": [
+    0.0,
+    4.6752,
+    0.0547
+   ],
+   "Size": [
+    1.3911,
+    0.6601,
+    0.9165
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cabello3",
+   "Mesh": "Cabello3",
+   "Role": "Cabello",
+   "Group": "Cabello",
+   "Index": 3,
+   "Center": [
+    -0.0,
+    4.4816,
+    0.2378
+   ],
+   "Size": [
+    1.3419,
+    0.7599,
+    1.2227
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cabello4",
+   "Mesh": "Cabello4",
+   "Role": "Cabello",
+   "Group": "Cabello",
+   "Index": 4,
+   "Center": [
+    0.0,
+    4.8135,
+    0.0771
+   ],
+   "Size": [
+    1.7058,
+    1.2437,
+    1.1477
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara1_Negro",
+   "Mesh": "Cara1_Negro",
+   "Role": "Negro",
+   "Group": "Cara",
+   "Index": 1,
+   "Center": [
+    0.0,
+    4.0946,
+    -0.4351
+   ],
+   "Size": [
+    0.7783,
+    0.5707,
+    0.0441
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara1_Blanco",
+   "Mesh": "Cara1_Blanco",
+   "Role": "Blanco",
+   "Group": "Cara",
+   "Index": 1,
+   "Center": [
+    0.0,
+    4.122,
+    -0.4113
+   ],
+   "Size": [
+    0.7119,
+    0.234,
+    0.0225
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara2_Negro",
+   "Mesh": "Cara2_Negro",
+   "Role": "Negro",
+   "Group": "Cara",
+   "Index": 2,
+   "Center": [
+    0.0,
+    4.1313,
+    -0.4351
+   ],
+   "Size": [
+    0.754,
+    0.644,
+    0.0441
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara2_Blanco",
+   "Mesh": "Cara2_Blanco",
+   "Role": "Blanco",
+   "Group": "Cara",
+   "Index": 2,
+   "Center": [
+    0.0,
+    4.122,
+    -0.4113
+   ],
+   "Size": [
+    0.7119,
+    0.234,
+    0.0225
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara3_Negro",
+   "Mesh": "Cara3_Negro",
+   "Role": "Negro",
+   "Group": "Cara",
+   "Index": 3,
+   "Center": [
+    0.0,
+    4.13,
+    -0.4351
+   ],
+   "Size": [
+    0.7341,
+    0.7099,
+    0.0441
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara3_Blanco",
+   "Mesh": "Cara3_Blanco",
+   "Role": "Blanco",
+   "Group": "Cara",
+   "Index": 3,
+   "Center": [
+    0.0,
+    4.14,
+    -0.4113
+   ],
+   "Size": [
+    0.7119,
+    0.1872,
+    0.0225
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara4_Negro",
+   "Mesh": "Cara4_Negro",
+   "Role": "Negro",
+   "Group": "Cara",
+   "Index": 4,
+   "Center": [
+    0.0,
+    4.0522,
+    -0.4351
+   ],
+   "Size": [
+    0.7783,
+    0.5048,
+    0.0441
+   ]
+  },
+  {
+   "Part": "Head",
+   "Name": "Cara4_Blanco",
+   "Mesh": "Cara4_Blanco",
+   "Role": "Blanco",
+   "Group": "Cara",
+   "Index": 4,
+   "Center": [
+    0.0,
+    4.086,
+    -0.4113
+   ],
+   "Size": [
+    0.7119,
+    0.1451,
+    0.0225
+   ]
+  }
+ ],
+ "Gloves": {
+  "Left": {
+   "HandWidth": 0.3504,
+   "Glove": {
+    "Mesh": "LeftGuante",
+    "Size": [
+     0.6238,
+     0.6592,
+     0.6696
+    ],
+    "Offset": [
+     -0.0118,
+     -0.0033,
+     -0.0123
+    ]
+   },
+   "Cuff": {
+    "Mesh": "LeftMunequera",
+    "Size": [
+     0.466,
+     0.5167,
+     0.3961
+    ],
+    "Offset": [
+     -0.0172,
+     -0.0141,
+     0.3024
+    ]
+   }
+  },
+  "Right": {
+   "HandWidth": 0.3504,
+   "Glove": {
+    "Mesh": "RightGuante",
+    "Size": [
+     0.6238,
+     0.6592,
+     0.6696
+    ],
+    "Offset": [
+     0.0118,
+     -0.0033,
+     -0.0123
+    ]
+   },
+   "Cuff": {
+    "Mesh": "RightMunequera",
+    "Size": [
+     0.466,
+     0.5167,
+     0.3961
+    ],
+    "Offset": [
+     0.0172,
+     -0.0141,
+     0.3024
+    ]
+   }
+  }
+ },
+ "Meshes": {
+  "Head": {
+   "Triangles": 856
+  },
+  "Banda": {
+   "Triangles": 428
+  },
+  "UpperTorso": {
+   "Triangles": 428
+  },
+  "UT_Franjas": {
+   "Triangles": 432
+  },
+  "LowerTorso": {
+   "Triangles": 648
+  },
+  "LT_Cintura": {
+   "Triangles": 428
+  },
+  "LT_Franjas": {
+   "Triangles": 648
+  },
+  "LeftUpperArm": {
+   "Triangles": 428
+  },
+  "LeftUA_Hombro": {
+   "Triangles": 300
+  },
+  "LeftLowerArm": {
+   "Triangles": 428
+  },
+  "LeftLA_Codo": {
+   "Triangles": 300
+  },
+  "LeftHand": {
+   "Triangles": 300
+  },
+  "LeftGuante": {
+   "Triangles": 952
+  },
+  "LeftMunequera": {
+   "Triangles": 300
+  },
+  "LeftUpperLeg": {
+   "Triangles": 428
+  },
+  "LeftUL_Short": {
+   "Triangles": 324
+  },
+  "LeftUL_Franja": {
+   "Triangles": 324
+  },
+  "LeftUL_Cadera": {
+   "Triangles": 300
+  },
+  "LeftLowerLeg": {
+   "Triangles": 428
+  },
+  "LeftLL_Rodilla": {
+   "Triangles": 300
+  },
+  "LeftLL_Bota": {
+   "Triangles": 428
+  },
+  "LeftLL_Banda": {
+   "Triangles": 428
+  },
+  "LeftFoot": {
+   "Triangles": 428
+  },
+  "LeftSuela": {
+   "Triangles": 428
+  },
+  "RightUpperArm": {
+   "Triangles": 428
+  },
+  "RightUA_Hombro": {
+   "Triangles": 300
+  },
+  "RightLowerArm": {
+   "Triangles": 428
+  },
+  "RightLA_Codo": {
+   "Triangles": 300
+  },
+  "RightHand": {
+   "Triangles": 300
+  },
+  "RightGuante": {
+   "Triangles": 952
+  },
+  "RightMunequera": {
+   "Triangles": 300
+  },
+  "RightUpperLeg": {
+   "Triangles": 428
+  },
+  "RightUL_Short": {
+   "Triangles": 324
+  },
+  "RightUL_Franja": {
+   "Triangles": 324
+  },
+  "RightUL_Cadera": {
+   "Triangles": 300
+  },
+  "RightLowerLeg": {
+   "Triangles": 428
+  },
+  "RightLL_Rodilla": {
+   "Triangles": 300
+  },
+  "RightLL_Bota": {
+   "Triangles": 428
+  },
+  "RightLL_Banda": {
+   "Triangles": 428
+  },
+  "RightFoot": {
+   "Triangles": 428
+  },
+  "RightSuela": {
+   "Triangles": 428
+  },
+  "Cabello1": {
+   "Triangles": 668
+  },
+  "Cabello2": {
+   "Triangles": 956
+  },
+  "Cabello3": {
+   "Triangles": 572
+  },
+  "Cabello4": {
+   "Triangles": 540
+  },
+  "Cara1_Negro": {
+   "Triangles": 220
+  },
+  "Cara1_Blanco": {
+   "Triangles": 88
+  },
+  "Cara2_Negro": {
+   "Triangles": 220
+  },
+  "Cara2_Blanco": {
+   "Triangles": 88
+  },
+  "Cara3_Negro": {
+   "Triangles": 220
+  },
+  "Cara3_Blanco": {
+   "Triangles": 88
+  },
+  "Cara4_Negro": {
+   "Triangles": 220
+  },
+  "Cara4_Blanco": {
+   "Triangles": 88
+  }
+ }
+}

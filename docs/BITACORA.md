@@ -1,5 +1,33 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Personaje low-poly sobre el modelo de ChatGPT: pulido y armado R15 (falta subir)
+- Carlos cambió la base al modelo de ChatGPT (`docs/referencias/personaje-lowpoly/Boxeador_Anime.blend`, vista previa `Boxeador_Anime_preview.png`). Mi modelo propio (`tools/lowpoly/personaje_lowpoly.py`) queda de respaldo.
+- El .blend se abrió sin ejecutar scripts (no trae ninguno). Contiene:
+  - 60 piezas: bloques de 8 vértices con bisel y Weighted Normals;
+  - 15 mechones en cuña;
+  - mira a -Y, con brazos en A.
+- `tools/lowpoly/pulir_chatgpt.py` respeta sus formas. Cambios:
+  - **Geometría:** girado y escalado (×0.9, ~5.3 studs con pelo a escala «Marcado»).
+  - **Brazos** puestos en el ángulo de reposo del C (~37°), para que golpes y poses se vean igual con las mismas animaciones.
+  - **Short** separado: la parte de arriba va en la cadera (LowerTorso) y el resto en cada muslo, con su franja.
+  - **Lo que faltaba:**
+    - manos ocultas dentro de los guantes;
+    - tapas redondeadas en hombros, codos, cadera y rodillas;
+    - guante y muñequera en el marco del guante de BoxerRig, uno por lado (el pulgar va hacia adentro).
+  - **Acabado:**
+    - bisel fino de 2 segmentos en todas las aristas y normales ponderadas;
+    - guantes con bisel de 3 segmentos (más redondos);
+    - pelo con bisel de 1 segmento;
+    - rasgos de la cara sin bisel (no se notaría).
+  - **Variantes y colores:**
+    - 4 peinados: el de ChatGPT (Picos) y Corto, Atrás y Alto, hechos con su casquete y sus cuñas;
+    - 4 caras: la de ChatGPT (Decidido) y Tranquilo, Sonrisa y Feroz, con sus mismas piezas recolocadas;
+    - colores del modelo con 15 % más de saturación.
+- Resultado: 53 mallas, 21,484 triángulos en total (~18,500 visibles por personaje), máximo 956 por malla; GLB de 697 KB en `tools/lowpoly/exportar/`.
+- Comparación original / pulido / referencia: `docs/referencias/personaje-lowpoly/comparacion_original_pulido_referencia.jpg`.
+- `generar_config.py` ahora lee `spec.json`. `BoxerRig` usa guantes de malla por lado. Probado en Play: el C se sigue armando igual.
+- La subida falló: Roblox responde que `tools\lowpoly\exportar` no está aprobada para subidas, aunque Carlos la aprobó. En pausa hasta revisarlo con Carlos.
+
 ## 2026-12-10 · [claude] · Personaje low-poly: modelo terminado en Blender y vista previa preparada (falta subir)
 - Blender reinstalado por Carlos (5.3, ubicación normal); se borró la copia portátil.
 - Segunda y tercera vuelta del modelo:

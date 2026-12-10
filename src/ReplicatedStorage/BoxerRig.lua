@@ -123,9 +123,12 @@ local function build(Character)
   local molds=ReplicatedStorage:FindFirstChild(model.Name.."Guantes") or Instance.new("Folder")
   molds:ClearAllChildren()
   molds.Name=model.Name.."Guantes"
-  for _,info in ipairs({{"Guante",Character.Gloves.Glove,"Guantes"},{"Munequera",Character.Gloves.Cuff,"Crema"}}) do
-   local mold=flatPart(info[2].Mesh,vec(info[2].Size),info[3])
-   mold.Name,mold.Parent=info[1],molds
+  for _,side in ipairs({"Left","Right"}) do
+   local gloves=Character.Gloves[side]
+   for _,info in ipairs({{"Guante",gloves.Glove,"Guantes"},{"Munequera",gloves.Cuff,"Munequera"}}) do
+    local mold=flatPart(info[2].Mesh,vec(info[2].Size),info[3])
+    mold.Name,mold.Parent=info[1]..side,molds
+   end
   end
   molds.Parent=ReplicatedStorage
  end
@@ -185,15 +188,15 @@ function Rig.Gloves(model)
    local up=Vector3.new(0,0,-1)
    if math.abs(up:Dot(back.Unit))>0.95 then up=Vector3.new(1,0,0) end
    local frame=CFrame.lookAt(center,center-back.Unit,up)
-   local meshGloves=specFor(model).Gloves
+   local meshGloves=specFor(model).Gloves and specFor(model).Gloves[side]
    local molds=meshGloves and ReplicatedStorage:FindFirstChild(templateName(specFor(model)).."Guantes")
    if molds then
-    -- Guante facetado de malla (personaje low-poly): crece con el ancho de la mano.
+    -- Guante de malla (personaje low-poly), uno por lado: crece con el ancho de la mano.
     local k=hand.Size.X/meshGloves.HandWidth
     for _,info in ipairs({{"Guante",side.."Glove",meshGloves.Glove,color},{"Munequera",side.."GloveMunequera",meshGloves.Cuff,nil}}) do
-     local p=molds[info[1]]:Clone()
+     local p=molds[info[1]..side]:Clone()
      p.Name,p.Size=info[2],vec(info[3].Size)*k
-     if info[4] then p.Color=info[4] else p.Color=rgb(specFor(model).Palette.Crema) end
+     p.Color=info[4] or model:GetAttribute("Color_Munequera") or rgb(specFor(model).Palette.Munequera)
      local weld=Instance.new("Weld")
      weld.Name,weld.Part0,weld.Part1="HandAttachment",hand,p
      weld.C0=frame*CFrame.new(vec(info[3].Offset)*k)
