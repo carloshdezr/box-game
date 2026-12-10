@@ -8,7 +8,11 @@
 .DS_Store
 Thumbs.db
 node_modules/
+# Llaves y secretos (incluye .env.txt, que Windows crea al ocultar extensiones)
 .env
+.env.*
+*.env
+*.env.txt
 *.log
 .venv*/
 
