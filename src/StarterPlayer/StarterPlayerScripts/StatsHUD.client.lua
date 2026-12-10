@@ -41,22 +41,33 @@ local function text(parent, value, size, color, font)
 	return item
 end
 
--- Insignia de rango.
+-- Insignia de rango: cinturón de campeón dorado (hebilla con guante) y el rango en grande al lado.
 local header = Instance.new("Frame")
 header.Name, header.LayoutOrder, header.BackgroundTransparency = "Rango", 0, 1
 header.Size = UDim2.new(1, 0, 0, 34)
 header.Parent = panel
 local badge = Instance.new("Frame")
 badge.Name = "Insignia"
-badge.AnchorPoint, badge.Position, badge.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(150, 28)
+badge.AnchorPoint, badge.Position, badge.Size = Vector2.new(0, 0.5), UDim2.new(0, 0, 0.5, 0), UDim2.fromOffset(78, 26)
 badge.Parent = header
 badge.BorderSizePixel = 0
-Kit.Gradient(badge, Color3.fromRGB(255, 226, 120), Color3.fromRGB(230, 150, 30))
-Kit.Corner(badge, UDim.new(1, 0))
-Kit.Stroke(badge, Color3.new(1, 1, 1), 2, 0.3)
-local rank = text(badge, "—", 18, Color3.new(1, 1, 1), UI.TitleFont)
+Kit.Gradient(badge, Color3.fromRGB(255, 220, 110), Color3.fromRGB(196, 128, 26))
+Kit.Corner(badge, UDim.new(0, 6))
+Kit.Stroke(badge, Color3.fromRGB(110, 70, 10), 2, 0)
+local buckle = Instance.new("TextLabel")
+buckle.Name, buckle.AnchorPoint, buckle.Position = "Hebilla", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+buckle.Size, buckle.BorderSizePixel, buckle.Text = UDim2.fromOffset(34, 34), 0, "🥊"
+buckle.TextScaled, buckle.Font = true, UI.TitleFont
+buckle.Parent = badge
+Kit.Gradient(buckle, Color3.fromRGB(255, 236, 160), Color3.fromRGB(214, 150, 40))
+Kit.Corner(buckle, UDim.new(1, 0))
+Kit.Stroke(buckle, Color3.fromRGB(110, 70, 10), 2, 0)
+local buckPad = Instance.new("UIPadding")
+buckPad.PaddingTop, buckPad.PaddingBottom, buckPad.PaddingLeft, buckPad.PaddingRight = UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6), UDim.new(0, 6)
+buckPad.Parent = buckle
+local rank = text(header, "—", 24, Color3.new(1, 1, 1), UI.TitleFont)
 rank.Name = "Rango"
-rank.Size, rank.TextXAlignment = UDim2.fromScale(1, 1), Enum.TextXAlignment.Center
+rank.Size, rank.Position, rank.TextXAlignment = UDim2.new(1, -90, 1, 0), UDim2.fromOffset(90, 0), Enum.TextXAlignment.Center
 Kit.TextStroke(rank, UI.Ink, 3)
 
 local divider = Instance.new("Frame")
@@ -99,15 +110,17 @@ chipLayout.SortOrder, chipLayout.Padding = Enum.SortOrder.LayoutOrder, UDim.new(
 chipLayout.VerticalAlignment, chipLayout.Parent = Enum.VerticalAlignment.Center, compactRow
 for index, name in ipairs(Stats.Names) do
 	local color = UI.StatColors[name] or UI.Gold
-	-- Chip estilo simulador: burbuja de color con el ícono grande y el número con contorno al lado.
+	-- Chip oscuro con borde fino del color del stat: el ícono a la izquierda y el número blanco al lado.
 	local chip = Instance.new("Frame")
 	chip.Name, chip.LayoutOrder, chip.Size = name, index, UDim2.fromOffset(62, 30)
-	chip.BackgroundColor3, chip.BackgroundTransparency, chip.BorderSizePixel = color, 0.55, 0
+	chip.BackgroundColor3, chip.BackgroundTransparency, chip.BorderSizePixel = UI.Ink, 0.15, 0
 	chip.Parent = compactRow
-	Kit.Corner(chip, UDim.new(1, 0))
-	Kit.Stroke(chip, Color3.new(1, 1, 1), 2, 0.55)
-	local bubble = Kit.IconBubble(chip, UI.StatIcons[name] or "", color, 30)
-	bubble.Position = UDim2.fromOffset(-2, 0)
+	Kit.Corner(chip, UDim.new(0, 8))
+	Kit.Stroke(chip, color, 1.5, 0.35)
+	local bubble = Instance.new("TextLabel")
+	bubble.Name, bubble.BackgroundTransparency, bubble.Text = "Icono", 1, UI.StatIcons[name] or ""
+	bubble.Size, bubble.Position, bubble.TextScaled, bubble.Font = UDim2.fromOffset(24, 24), UDim2.fromOffset(4, 3), true, UI.TitleFont
+	bubble.Parent = chip
 	local value = text(chip, "—", 18, Color3.new(1, 1, 1), UI.TitleFont)
 	value.Size, value.Position, value.TextXAlignment = UDim2.new(1, -30, 1, 0), UDim2.fromOffset(28, 0), Enum.TextXAlignment.Center
 	Kit.TextStroke(value, UI.Ink, 2)
@@ -132,8 +145,11 @@ ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TrainingState").OnClient
 		local row = rows[stat]
 		if row and row.chipFrame then
 			Kit.Pop(row.chipFrame, 1.12)
-			row.chipFrame.BackgroundTransparency = 0.1
-			TweenService:Create(row.chipFrame, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.55 }):Play()
+			local stroke = row.chipFrame:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				stroke.Transparency, stroke.Thickness = 0, 3
+				TweenService:Create(stroke, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Transparency = 0.35, Thickness = 1.5 }):Play()
+			end
 			local fraction = type(left) == "table" and tonumber(left[stat]) or 0
 			TweenService:Create(row.progress, TweenInfo.new(0.25, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1) }):Play()
 		end
@@ -174,7 +190,7 @@ notice.Size, notice.TextWrapped = UDim2.new(1, 0, 0, 36), true
 
 local function refresh()
 	local rankName = player:GetAttribute("Rango")
-	rank.Text = (UI.RankIcon or "") .. " " .. (rankName and string.upper(rankName) or "—")
+	rank.Text = rankName and string.upper(rankName) or "—"
 	local cap = Stats.RankCaps[rankName or Stats.InitialRank] or 100
 	for name, row in pairs(rows) do
 		local value = player:GetAttribute(name)

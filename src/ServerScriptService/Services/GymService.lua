@@ -5,6 +5,8 @@ local Building = require(ReplicatedStorage.Config.Gym)
 local Theme = require(ReplicatedStorage.Config.Theme)
 local SignKit = require(ReplicatedStorage.SignKit)
 local Gym = {}
+local GymFloor -- color del piso del gym (hule oscuro)
+local LineColor = Color3.fromRGB(214, 196, 160) -- líneas crema del piso
 
 function Gym.Build()
 	local previous = workspace:FindFirstChild("GymFromRepo")
@@ -13,6 +15,7 @@ function Gym.Build()
 	root.Name = "GymFromRepo"
 	local palette = Theme.Gym
 	local origin = Building.Origin
+	GymFloor = Color3.fromRGB(40, 42, 48)
 	local function part(parent, name, size, pos, color, material)
 		local p = Instance.new("Part")
 		p.Name, p.Size, p.Position = name, size, origin + pos
@@ -65,7 +68,8 @@ function Gym.Build()
  local HallZ=Building.RingHallZ or N
  local box=Building.Zones.Box
  part(shell,"Piso",Vector3.new(W*2,1,S-HallZ),Vector3.new(0,0,(HallZ+S)/2),palette.Concrete,Enum.Material.Concrete)
- part(shell,"PisoBox",Vector3.new(W*2,1,box.MaxZ-HallZ),Vector3.new(0,.03,(HallZ+box.MaxZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
+ -- Gym: piso oscuro tipo hule (estilo del gym objetivo); el tramo de rings sigue de duela.
+ part(shell,"PisoBox",Vector3.new(W*2,1,box.MaxZ-HallZ),Vector3.new(0,.03,(HallZ+box.MaxZ)/2),GymFloor,Enum.Material.Rubber)
  part(shell,"PisoRings",Vector3.new(HW*2,1,HallZ-N),Vector3.new(0,.03,(N+HallZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
  -- Pared del fondo (detrás del último par de rings).
  part(shell,"ParedFondo",Vector3.new(HW*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
@@ -128,21 +132,33 @@ function Gym.Build()
 	for _, zone in ipairs(Building.StatZones or {}) do
 		local color = Theme.UI.StatColors[zone.Stat]
 		local z, depth = Building.StationRow or 20, 22
-		local floor = part(zoneFolder, "PisoZona" .. zone.Stat, Vector3.new(zone.Width, 0.1, depth), Vector3.new(zone.X, 0.56, z), palette.FloorBox:Lerp(color, 0.35), Enum.Material.SmoothPlastic)
+		local floor = part(zoneFolder, "PisoZona" .. zone.Stat, Vector3.new(zone.Width, 0.1, depth), Vector3.new(zone.X, 0.56, z), GymFloor:Lerp(color, 0.1), Enum.Material.Rubber)
 		floor.CanQuery = false
 		for _, edge in ipairs({ { zone.Width, 0.6, 0, depth / 2 }, { zone.Width, 0.6, 0, -depth / 2 }, { 0.6, depth, zone.Width / 2, 0 }, { 0.6, depth, -zone.Width / 2, 0 } }) do
 			local strip = part(zoneFolder, "OrillaZona", Vector3.new(edge[1], 0.12, edge[2]), Vector3.new(zone.X + edge[3], 0.57, z + edge[4]), color, Enum.Material.SmoothPlastic)
 			strip.CanQuery = false
 		end
-		local title = string.upper(zone.Stat)
-		sign(zoneFolder, "LetreroZona" .. zone.Stat, Vector3.new(zone.X, 14.5, z - 4), title, color, math.min(zone.Width * 0.45, 20), 3, "Both", Theme.UI.StatIcons[zone.Stat])
-		for _, dx in ipairs({ -6, 6 }) do
-			local cable = part(zoneFolder, "CableLetrero", Vector3.new(0.12, H - 16, 0.12), Vector3.new(zone.X + dx, 16 + (H - 16) / 2, z - 4), palette.Steel, Enum.Material.Metal)
-			cable.CanCollide, cable.CanQuery = false, false
+		-- Líneas crema entre tapete y tapete (y en las orillas de la fila), como en la imagen de referencia.
+		local cols = {}
+		for _, kind in ipairs(Config.StationOrder) do
+			for _, col in ipairs(Config.Layout[kind].Cols) do
+				if math.abs(col - zone.X) < zone.Width / 2 then table.insert(cols, col) end
+			end
+		end
+		table.sort(cols)
+		local lines = {}
+		for i, col in ipairs(cols) do
+			table.insert(lines, i == 1 and col - 7.25 or (cols[i - 1] + col) / 2)
+			if i == #cols then table.insert(lines, col + 7.25) end
+		end
+		for _, x in ipairs(lines) do
+			local line = part(zoneFolder, "LineaPiso", Vector3.new(0.35, 0.12, depth - 1.2), Vector3.new(x, 0.58, z), LineColor, Enum.Material.SmoothPlastic)
+			line.CanQuery, line.CanCollide = false, false
 		end
 	end
 	---------------------------------------------------------------- estaciones que funcionan
 	local stations = {}
+	local numbers = {} -- número de tapete por zona (01, 02...)
 	for _, kind in ipairs(Config.StationOrder) do
 		local layout = Config.Layout[kind]
 		local display = Config.DisplayNames[kind] or kind
@@ -159,11 +175,69 @@ function Gym.Build()
 			-- emblema del stat pintado en el piso (pulido final: antes eran tapetes negros lisos).
 			local stat = palette.StationStat[kind]
 			local statColor = stat and Theme.UI.StatColors[stat] or color
-			local mat = part(model, "Tapete", Vector3.new(12, 0.2, 15), center + Vector3.new(0, 0.65, 0), palette.Rubber:Lerp(statColor, 0.3), Enum.Material.Rubber)
-			for _, edge in ipairs({ { Vector3.new(12, 0.22, 0.6), Vector3.new(0, 0.66, 7.2) }, { Vector3.new(12, 0.22, 0.6), Vector3.new(0, 0.66, -7.2) },
-				{ Vector3.new(0.6, 0.22, 15), Vector3.new(5.7, 0.66, 0) }, { Vector3.new(0.6, 0.22, 15), Vector3.new(-5.7, 0.66, 0) } }) do
-				local trim = part(model, "OrillaTapete", edge[1], center + edge[2], statColor)
-				trim.CanCollide, trim.CanQuery = false, false
+			-- Tapete oscuro con borde de neón del color de la zona (brilla sin luz real).
+			local mat = part(model, "Tapete", Vector3.new(12, 0.2, 15), center + Vector3.new(0, 0.65, 0), Color3.fromRGB(30, 32, 38):Lerp(statColor, 0.08), Enum.Material.Rubber)
+			for _, edge in ipairs({ { Vector3.new(12, 0.22, 0.4), Vector3.new(0, 0.67, 7.3) }, { Vector3.new(12, 0.22, 0.4), Vector3.new(0, 0.67, -7.3) },
+				{ Vector3.new(0.4, 0.22, 15), Vector3.new(5.8, 0.67, 0) }, { Vector3.new(0.4, 0.22, 15), Vector3.new(-5.8, 0.67, 0) } }) do
+				local trim = part(model, "OrillaTapete", edge[1], center + edge[2], statColor, Enum.Material.Neon)
+				trim.CanCollide, trim.CanQuery, trim.CastShadow = false, false, false
+			end
+			-- Número del tapete pintado en el piso, delante (se lee de frente desde el pasillo del gym).
+			if stat then
+				numbers[stat] = (numbers[stat] or 0) + 1
+				local plate = part(model, "NumeroTapete", Vector3.new(2.8, 0.02, 5), center + Vector3.new(0, 0.62, 9.2), LineColor)
+				plate.CFrame = CFrame.new(plate.Position) * CFrame.Angles(0, -math.pi / 2, 0)
+				plate.Transparency, plate.CanCollide, plate.CanQuery, plate.CanTouch = 1, false, false, false
+				local numberGui = Instance.new("SurfaceGui")
+				numberGui.Face, numberGui.SizingMode, numberGui.PixelsPerStud = Enum.NormalId.Top, Enum.SurfaceGuiSizingMode.PixelsPerStud, 30
+				numberGui.Parent = plate
+				local digits = Instance.new("TextLabel")
+				digits.BackgroundTransparency, digits.Size, digits.Text = 1, UDim2.fromScale(1, 1), string.format("%02d", numbers[stat])
+				digits.Font, digits.TextScaled, digits.TextColor3 = Enum.Font.FredokaOne, true, LineColor
+				digits.Parent = numberGui
+				local digitsStroke = Instance.new("UIStroke")
+				digitsStroke.Color, digitsStroke.Thickness, digitsStroke.Parent = Color3.fromRGB(20, 20, 24), 3, digits
+				-- Ícono del ejercicio flotando sobre el tapete libre (ZoneBanner.client lo hace flotar y lo
+				-- esconde si alguien está parado ahí).
+				local float = part(model, "IconoFlotante", Vector3.new(0.4, 0.4, 0.4), center + Vector3.new(0, 3.4, 3), statColor)
+				float.Transparency, float.CanCollide, float.CanQuery, float.CanTouch = 1, false, false, false
+				local billboard = Instance.new("BillboardGui")
+				billboard.Name, billboard.Size, billboard.LightInfluence = "Icono", UDim2.fromScale(2.6, 2.6), 0
+				billboard.MaxDistance, billboard.Parent = 70, float
+				local glow = Instance.new("Frame")
+				glow.AnchorPoint, glow.Position, glow.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.95, 0.95)
+				glow.BackgroundColor3, glow.BackgroundTransparency, glow.Parent = statColor, 0.55, billboard
+				local glowRound = Instance.new("UICorner")
+				glowRound.CornerRadius, glowRound.Parent = UDim.new(1, 0), glow
+				local glowLine = Instance.new("UIStroke")
+				glowLine.Color, glowLine.Thickness, glowLine.Transparency, glowLine.Parent = statColor, 3, 0, glow
+				local emoji = Instance.new("TextLabel")
+				emoji.BackgroundTransparency, emoji.AnchorPoint, emoji.Position = 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+				emoji.Size, emoji.Text, emoji.TextScaled = UDim2.fromScale(0.7, 0.7), Config.StationIcons and Config.StationIcons[kind] or "🥊", true
+				emoji.Font, emoji.Parent = Enum.Font.FredokaOne, glow
+				-- Rack junto al tapete (atrás a la izquierda): banca, tablero con el equipo colgado, toallas
+				-- dobladas y una botella del color de la zona.
+				local rackPos = center + Vector3.new(-7.25, 0, -4.5)
+				local rackColor = Color3.fromRGB(34, 34, 40)
+				local function deco(name, size, offset, color, material)
+					local d = part(model, name, size, rackPos + offset, color, material)
+					d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
+					if size.Magnitude < 3 then d.CastShadow = false end
+					return d
+				end
+				local bench = deco("RackBanca", Vector3.new(1.8, 0.3, 2.6), Vector3.new(0, 1.9, 0), rackColor, Enum.Material.Metal)
+				bench.CanCollide = true
+				deco("RackPata", Vector3.new(1.6, 1.3, 0.25), Vector3.new(0, 1.15, 1.1), rackColor, Enum.Material.Metal)
+				deco("RackPata", Vector3.new(1.6, 1.3, 0.25), Vector3.new(0, 1.15, -1.1), rackColor, Enum.Material.Metal)
+				deco("RackTablero", Vector3.new(1.8, 4, 0.3), Vector3.new(0, 4.05, -1.2), rackColor, Enum.Material.Metal)
+				-- Equipo del ejercicio en el color de la zona (guantes, pera, cuerda o vendas).
+				deco("RackEquipo", Vector3.new(0.7, 1.6, 0.35), Vector3.new(-0.42, 4.6, -0.95), statColor, Enum.Material.SmoothPlastic)
+				deco("RackEquipo", Vector3.new(0.7, 1.6, 0.35), Vector3.new(0.42, 4.6, -0.95), statColor, Enum.Material.SmoothPlastic)
+				deco("Toallas", Vector3.new(1.4, 0.5, 1.1), Vector3.new(0, 2.3, 0.4), Color3.fromRGB(242, 240, 232), Enum.Material.Fabric)
+				local bottle = deco("Botella", Vector3.new(1.1, 0.55, 0.55), Vector3.new(0.45, 2.6, -0.6), statColor, Enum.Material.Glass)
+				bottle.Shape = Enum.PartType.Cylinder
+				bottle.CFrame = CFrame.new(bottle.Position) * CFrame.Angles(0, 0, math.pi / 2)
+				deco("TapaBotella", Vector3.new(0.35, 0.18, 0.35), Vector3.new(0.45, 3.24, -0.6), Color3.fromRGB(240, 240, 240), Enum.Material.Neon)
 			end
 			if stat then
 				-- Pieza invisible girada para que el dibujo se lea de frente desde el sur.
@@ -251,7 +325,10 @@ function Gym.Build()
 				end
 			end
 			local prompt = Instance.new("ProximityPrompt")
-			prompt.Name, prompt.ActionText, prompt.ObjectText = "Entrenar", "Entrenar", display
+			-- «SALTAR CUERDA» en grande y «+ Stamina» debajo, en el color del stat (Prompts.client).
+			prompt.Name, prompt.ActionText = "Entrenar", Config.ActionNames and Config.ActionNames[kind] or "Entrenar"
+			prompt.ObjectText = stat and ("+ " .. stat) or display
+			if stat then prompt:SetAttribute("Color", statColor) end
 			prompt.KeyboardKeyCode = Enum.KeyCode.E
 			prompt.HoldDuration, prompt.MaxActivationDistance = Config.PromptHoldSeconds, Config.PromptDistance
 			prompt.RequiresLineOfSight = false

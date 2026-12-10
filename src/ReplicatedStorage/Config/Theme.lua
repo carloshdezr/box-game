@@ -26,13 +26,15 @@ return {
 	UI = {
 		TitleFont = Enum.Font.FredokaOne,
 		BodyFont = Enum.Font.GothamBold,
-		-- Estilo de simuladores populares (2026-12-09): paneles azules translúcidos con borde claro tipo
-		-- vidrio, nada de cajas negras; letra gruesa con contorno; íconos grandes (emoji) en vez de letras.
-		PanelTop = Color3.fromRGB(78, 112, 200),
-		PanelBottom = Color3.fromRGB(44, 64, 136),
-		PanelTransparency = 0.45,
-		PanelStroke = Color3.fromRGB(255, 255, 255),
-		PanelStrokeTransparency = 0.55,
+		-- Estilo del gym objetivo (docs/referencias/estilo-gym-objetivo.png, 2026-12-09): paneles oscuros casi
+		-- opacos con borde dorado fino; letra gruesa con contorno; íconos grandes (emoji) en vez de letras.
+		PanelTop = Color3.fromRGB(38, 36, 44),
+		PanelBottom = Color3.fromRGB(16, 15, 20),
+		PanelTransparency = 0.08,
+		PanelStroke = Color3.fromRGB(232, 182, 72),
+		PanelStrokeTransparency = 0,
+		ButtonDark = Color3.fromRGB(30, 28, 36), -- botones del HUD (Equipo, Cajas)
+		KeyCream = Color3.fromRGB(246, 234, 204), -- tecla del botón de usar
 		Shadow = Color3.fromRGB(0, 0, 0),
 		ShadowTransparency = 0.72,
 		Gold = Color3.fromRGB(255, 203, 87),
@@ -45,7 +47,7 @@ return {
 		BarBack = Color3.fromRGB(14, 16, 28),
 		Trail = Color3.fromRGB(255, 244, 220),
 		Muted = Color3.fromRGB(192, 200, 222),
-		Radius = 18,
+		Radius = 14,
 		ReferenceHeight = 760,
 		ReferenceWidth = 1200,
 		MinScale = 0.62,

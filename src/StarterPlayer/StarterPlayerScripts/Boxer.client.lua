@@ -575,27 +575,41 @@ hintPadding.PaddingLeft, hintPadding.PaddingRight, hintPadding.Parent = UDim.new
 hint.Visible = not Input.TouchEnabled
 
 -- Energía (verde → amarilla al cansarse → roja sin aire) y guardia encima.
+-- Panel oscuro con borde dorado (estilo del gym objetivo): «⚡ ENERGÍA |» y la barra con «105 / 105».
+local energyPanel = Instance.new("Frame")
+energyPanel.Name, energyPanel.AnchorPoint = "PanelEnergia", Vector2.new(0.5, 1)
+energyPanel.Size, energyPanel.Position = UDim2.fromOffset(400, 40), UDim2.new(0.5, 0, 1, Input.TouchEnabled and -10 or -40)
+energyPanel.Parent = gui
+Kit.Panel(energyPanel, { Radius = UDim.new(1, 0) })
+Kit.AutoScale(energyPanel, 1.25)
+local energyLabel = Instance.new("TextLabel")
+energyLabel.Name, energyLabel.BackgroundTransparency = "Titulo", 1
+energyLabel.Position, energyLabel.Size = UDim2.fromOffset(14, 0), UDim2.new(0, 112, 1, 0)
+energyLabel.Text, energyLabel.TextXAlignment = "⚡ ENERGÍA", Enum.TextXAlignment.Left
+energyLabel.Parent = energyPanel
+Kit.Title(energyLabel, 16, Color3.new(1, 1, 1))
+local energyDivider = Instance.new("Frame")
+energyDivider.BorderSizePixel, energyDivider.BackgroundColor3, energyDivider.BackgroundTransparency = 0, Color3.new(1, 1, 1), 0.4
+energyDivider.Position, energyDivider.Size = UDim2.new(0, 124, 0.5, -10), UDim2.fromOffset(2, 20)
+energyDivider.Parent = energyPanel
 local bar = Instance.new("Frame")
-bar.Name, bar.AnchorPoint = "Energia", Vector2.new(0.5, 1)
-bar.Size, bar.Position = UDim2.fromOffset(300, 18), UDim2.new(0.5, 0, 1, Input.TouchEnabled and -16 or -50)
-bar.Parent = gui
+bar.Name, bar.AnchorPoint = "Energia", Vector2.new(0, 0.5)
+bar.Size, bar.Position = UDim2.new(1, -150, 0, 20), UDim2.new(0, 136, 0.5, 0)
+bar.Parent = energyPanel
 local fill = Instance.new("Frame")
 fill.Name, fill.Size = "Relleno", UDim2.fromScale(1, 1)
 fill.Parent = bar
 local energyBar = Kit.Bar(bar, fill, Theme.Success)
-Kit.AutoScale(bar, 1.35)
 local barText = Instance.new("TextLabel")
-barText.Size, barText.BackgroundTransparency, barText.ZIndex = UDim2.fromScale(1, 1), 1, bar.ZIndex + 3
-barText.Font, barText.TextSize, barText.TextColor3 = Kit.TitleFont, 14, Theme.Text
+barText.Size, barText.Position, barText.BackgroundTransparency, barText.ZIndex = UDim2.new(1, -12, 1, 0), UDim2.fromOffset(0, 0), 1, bar.ZIndex + 3
+barText.Font, barText.TextSize, barText.TextColor3 = Kit.TitleFont, 15, Theme.Text
+barText.TextXAlignment = Enum.TextXAlignment.Right
 Kit.TextStroke(barText, UI.Ink, 2)
 barText.Parent = bar
--- Ícono de energía grande en la punta izquierda de la barra (como las barras de Bee Swarm).
-local energyIcon = Kit.IconBubble(bar, "⚡", Theme.Success, 32)
-energyIcon.AnchorPoint, energyIcon.Position, energyIcon.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0, 0, 0.5, 0), bar.ZIndex + 4
 local guardBar = Instance.new("Frame")
 guardBar.Name, guardBar.AnchorPoint = "Guardia", Vector2.new(0.5, 1)
-guardBar.Size, guardBar.Position = UDim2.fromOffset(200, 13), UDim2.new(0.5, 0, 0, -7)
-guardBar.Parent = bar
+guardBar.Size, guardBar.Position = UDim2.fromOffset(200, 13), UDim2.new(0.5, 0, 0, -8)
+guardBar.Parent = energyPanel
 local guardFill = Instance.new("Frame")
 guardFill.Name, guardFill.Size = "Relleno", UDim2.fromScale(1, 1)
 guardFill.Parent = guardBar
@@ -609,7 +623,7 @@ guardText.Parent = guardBar
 -- Aviso de zona ("Zona de box") arriba al centro.
 local zoneNotice = Instance.new("TextLabel")
 zoneNotice.Name, zoneNotice.AnchorPoint = "AvisoZona", Vector2.new(0.5, 0)
-zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(520, 60), UDim2.new(0.5, 0, 0, 70)
+zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(520, 60), UDim2.new(0.5, 0, 0, 128) -- debajo del nombre de la zona (ZoneBanner)
 zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Kit.TitleFont, 44
 zoneNotice.TextColor3 = Theme.Accent
 zoneNotice.TextTransparency = 1
@@ -890,7 +904,7 @@ RunService.PreSimulation:Connect(function(dt)
 		local character = player.Character
 		local exhausted = character and character:GetAttribute("Agotado")
 		fill.BackgroundColor3 = exhausted and UI.Red or ratio < Combat.TiredFraction and Theme.Accent or UI.Green
-		barText.Text = exhausted and "¡SIN AIRE!" or tostring(math.floor(energy))
+		barText.Text = exhausted and "¡SIN AIRE!" or (math.floor(energy) .. " / " .. math.floor(maximum))
 	end
 	-- Barra de guardia
 	local guard, guardMax = player:GetAttribute("Guardia"), player:GetAttribute("GuardiaMax")
@@ -905,7 +919,7 @@ RunService.PreSimulation:Connect(function(dt)
 			guardText.Text = ""
 		end
 	end
-	bar.Visible = not minigameOpen()
+	energyPanel.Visible = not minigameOpen()
 	local boxing = inBox()
 	local station = player:GetAttribute("Aparato")
 	guardBar.Visible = boxing and not station
@@ -957,5 +971,5 @@ RunService.PreSimulation:Connect(function(dt)
 			end)
 		end
 	end
-	bar.Position = UDim2.new(0.5, 0, 1, Input.TouchEnabled and -16 or -50)
+	energyPanel.Position = UDim2.new(0.5, 0, 1, Input.TouchEnabled and -10 or -40)
 end)

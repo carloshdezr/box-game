@@ -168,7 +168,7 @@ local function setupRope(station)
 	-- «Empezar»: te pone en la punta del carril, junto a la cuerda y mirando a lo largo de ella.
 	local prompt = station.Prompt
 	if prompt then
-		prompt.ActionText, prompt.HoldDuration = "Empezar esquives", 0.2
+		prompt.HoldDuration = 0.2 -- el texto («ESQUIVAR CUERDA / + Defensa») lo pone GymService
 		prompt.Triggered:Connect(function(player)
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")

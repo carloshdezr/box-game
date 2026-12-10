@@ -10,6 +10,11 @@ return {
   SacoDoble = { Zone="Box", Row=14, Cols={64.25,78.75} },
   CuerdaEsquive = { Zone="Box", Row=14, Cols={93.25,107.75} },
  },
+ -- Botón de usar: la acción en grande («SALTAR CUERDA») y debajo lo que suma («+ Stamina»).
+ ActionNames = { Saco="Golpear costal", Pera="Pegar a la pera", CuerdaSaltar="Saltar cuerda",
+  SacoDoble="Saco doble", CuerdaEsquive="Esquivar cuerda" },
+ -- Ícono que flota sobre el tapete libre.
+ StationIcons = { Saco="🥊", Pera="🎯", CuerdaSaltar="➰", SacoDoble="🛡️", CuerdaEsquive="💨" },
  DisplayNames = { Saco="Costal pesado · Fuerza", Pera="Pera · Velocidad",
   CuerdaSaltar="Cuerda · Stamina", SacoDoble="Saco doble · Defensa", CuerdaEsquive="Esquives · Defensa" },
  RankMaxLevel = { Novato=6, Amateur=8, ["Semi-pro"]=10 },

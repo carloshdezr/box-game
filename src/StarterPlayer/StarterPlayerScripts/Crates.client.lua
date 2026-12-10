@@ -131,14 +131,15 @@ local function modal(title, width, height)
 end
 
 ---------------------------------------------------------------- botones del HUD (debajo de las monedas)
-local buttons = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -Theme.Margin, 0, Theme.Margin + 54),
+local buttons = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -Theme.Margin, 0, Theme.Margin + 52),
 	Size = UDim2.fromOffset(170, 48), BackgroundTransparency = 1 }, new("ScreenGui", { Name = "CajasHUD", ResetOnSpawn = false, DisplayOrder = 6 }, player.PlayerGui))
 Kit.AutoScale(buttons, 1.3)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 8) }, buttons)
-local shopButton = new("TextButton", { Name = "Tienda", Size = UDim2.fromOffset(81, 48), Text = "📦 Cajas", TextSize = 18 }, buttons)
-Kit.Button(shopButton, UI.Orange)
-local invButton = new("TextButton", { Name = "Inventario", Size = UDim2.fromOffset(81, 48), Text = "🎒 Mis cosas", TextSize = 15 }, buttons)
-Kit.Button(invButton, UI.Purple)
+-- Botones oscuros con borde dorado (estilo del gym objetivo). «Equipo» abre tu inventario de guantes y remates.
+local shopButton = new("TextButton", { Name = "Tienda", Size = UDim2.fromOffset(92, 42), Text = "📦 Cajas", TextSize = 18 }, buttons)
+Kit.Button(shopButton, UI.ButtonDark, { StrokeColor = UI.PanelStroke, StrokeTransparency = 0, Thickness = 2, Radius = 12 })
+local invButton = new("TextButton", { Name = "Inventario", Size = UDim2.fromOffset(100, 42), Text = "🥊 Equipo", TextSize = 18 }, buttons)
+Kit.Button(invButton, UI.ButtonDark, { StrokeColor = UI.PanelStroke, StrokeTransparency = 0, Thickness = 2, Radius = 12 })
 
 ---------------------------------------------------------------- tienda
 local shopBack, shopPanel = modal("Tienda de cajas", 980, 560)

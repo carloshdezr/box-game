@@ -1,5 +1,37 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Sexta vuelta: estilo del gym objetivo
+- Qué hice:
+  - Guía: `docs/referencias/estilo-gym-objetivo.png`; seguí su estilo, sin copiarla.
+  - Config/Gym: StatZones con Subtitle y Pose; ZoneDepth y RailZ (barandal).
+  - Config/Training: ActionNames (texto del botón de usar) y StationIcons (ícono flotante).
+  - Config/Theme: paneles oscuros (PanelTop/Bottom) con borde dorado, ButtonDark y KeyCream.
+  - GymService:
+    - piso del gym de hule oscuro, pisos de zona oscuros con orilla del color y líneas crema entre tapetes;
+    - tapetes oscuros con borde de neón, número 01.. en el piso, ícono flotante (BillboardGui) y rack (banca, tablero, equipo, toallas, botella) por estación;
+    - prompts con ActionText de ActionNames, ObjectText «+ Stat» y atributo Color;
+    - quité los letreros colgantes de zona.
+  - ApparatusService y BoxDrillsService ya no pisan el ActionText.
+  - GymDecor: zoneMurals() con mural (franjas, silueta de piezas planas por pose, letras doradas con relieve, subtítulo, lámparas de neón, plantas) y barandal entre el pasillo y las paredes.
+  - Interfaz:
+    - StatsHUD: insignia de cinturón y chips oscuros con borde del color del stat;
+    - Economy y Crates: pastilla de monedas y botones «Equipo» y «Cajas» oscuros con borde dorado;
+    - Boxer: panel «⚡ ENERGÍA» con barra y «105 / 105»; el aviso «Zona de box» bajó para no encimarse;
+    - Prompts: tarjeta «E | SALTAR CUERDA» con «+ Stamina» debajo en el color del stat, arriba del nombre del jugador;
+    - ZoneBanner.client (nuevo): nombre de la zona arriba al centro al entrar, se va a los 3 s; hace flotar los íconos y los esconde si el tapete está ocupado.
+- Archivos tocados: `src/ReplicatedStorage/Config/{Gym,Theme,Training}.lua`, `src/ServerScriptService/Services/{GymService,GymDecor,ApparatusService,BoxDrillsService}.lua`, `src/StarterPlayer/StarterPlayerScripts/{Boxer,Crates,Economy,Prompts,StatsHUD,ZoneBanner}.client.lua`, `docs/REVISION_VISUAL.html`, capturas `docs/referencias/revision-visual/r6_*.jpg`, `docs/{BITACORA,ESTADO,DECISIONES}.md`.
+- Cómo probarlo (2026-12-09, Play en «Caja V1»):
+  - 119 luces (igual que antes) y 2605 piezas (antes 2309);
+  - consola solo con el aviso de siempre (203785492);
+  - el botón de cuerda dice «SALTAR CUERDA / + Stamina» y al usarlo arranca el ejercicio; el ícono de ese tapete se esconde;
+  - nombre de zona al entrar a Stamina; vista aérea con la misma distribución;
+  - iPhone 17 Pro: el HUD cabe, el botón muestra 👆 y el nombre de zona ya no lo tapa tras 3 s. Simulador apagado al terminar.
+- Qué quedó mal o pendiente:
+  - las capturas de Studio no dibujan BillboardGui con AlwaysOnTop: para la foto del botón lo apagué solo en la prueba;
+  - los letreros de estación («CUERDA · Acércate para usar») siguen con el estilo anterior;
+  - probar en un teléfono real; el aviso 203785492.
+- Siguiente paso recomendado: que el dueño recorra el gym y diga si quiere más o menos piezas de decoración, o letreros de estación con el estilo nuevo.
+
 ## 2026-12-09 · [claude] · Quinta vuelta: 8 rings, pasillo más angosto, edificio corto y planta en T
 - Qué hice:
   - Config/Gym:

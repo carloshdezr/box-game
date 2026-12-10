@@ -90,11 +90,15 @@ return {
 	StandWidth = 26, -- largo de cada grada
 	-- Zonas de entrenamiento por stat: piso de color y letrero colgado. X = centro, Width = ancho.
 	-- Mitad oeste: Fuerza y Velocidad; mitad este: Stamina y Defensa (el pasillo queda libre en medio).
+	-- Cada zona tiene su mural en el barandal del fondo (silueta del ejercicio hecha con piezas, letras 3D
+	-- con el nombre y un subtítulo) y su nombre aparece arriba en la pantalla al entrar (ZoneBanner.client).
 	StatZones = {
-		{ Stat = "Fuerza", X = -79.5, Width = 45 },
-		{ Stat = "Velocidad", X = -34.5, Width = 45 },
-		{ Stat = "Stamina", X = 34.5, Width = 45 },
-		{ Stat = "Defensa", X = 85.75, Width = 59.5 },
+		{ Stat = "Fuerza", X = -79.5, Width = 45, Subtitle = "GOLPEA · CARGA · ROMPE", Pose = "Costal" },
+		{ Stat = "Velocidad", X = -34.5, Width = 45, Subtitle = "RÁPIDO · PRECISO · SIN PARAR", Pose = "Pera" },
+		{ Stat = "Stamina", X = 34.5, Width = 45, Subtitle = "SALTA · ENTRENA · MEJORA", Pose = "Cuerda" },
+		{ Stat = "Defensa", X = 85.75, Width = 59.5, Subtitle = "ESQUIVA · BLOQUEA · RESISTE", Pose = "Esquive" },
 	},
+	ZoneDepth = { MinZ = -3, MaxZ = 27 }, -- franja de las zonas (para el nombre en pantalla)
+	RailZ = -3, -- barandal entre el gym y los rings (con un hueco para el pasillo)
 	StationRow = 14, -- las estaciones van en una fila a cada lado del pasillo (z del centro del tapete)
 }

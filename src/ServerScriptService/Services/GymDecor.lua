@@ -614,6 +614,164 @@ local function corridor(root)
 	end
 end
 
+---------------------------------------------------------------- murales por zona y barandal
+-- Estilo del gym objetivo (docs/referencias/estilo-gym-objetivo.png): cada zona tiene un mural en el barandal
+-- del fondo, mirando al gym: fondo crema con franjas del color de la zona, la silueta del ejercicio hecha con
+-- piezas planas, el nombre en letras doradas con relieve y un subtítulo. Sin imágenes subidas y sin luces
+-- reales (las lámparas del mural son neón).
+local Poses = {
+	-- Puntos en studs del mural (u a la derecha, v hacia arriba), antes de escalar.
+	Costal = { hip = { -0.6, 4 }, neck = { 0.2, 7 }, head = { 0.5, 7.9 }, lElbow = { -0.3, 6 }, lHand = { 0.6, 6.8 },
+		rElbow = { 1.6, 7.1 }, rHand = { 3, 7.2 }, lKnee = { -1.6, 2.2 }, lFoot = { -2.4, 0.3 }, rKnee = { 0.4, 2.1 }, rFoot = { 0.9, 0.3 } },
+	Pera = { hip = { 0, 4 }, neck = { 0, 7 }, head = { 0, 7.9 }, lElbow = { -1.3, 7.3 }, lHand = { -0.5, 8.5 },
+		rElbow = { 1.3, 7.3 }, rHand = { 0.6, 8.7 }, lKnee = { -0.8, 2 }, lFoot = { -1.1, 0.3 }, rKnee = { 0.8, 2 }, rFoot = { 1.1, 0.3 } },
+	Cuerda = { hip = { 0, 4.6 }, neck = { 0, 7.6 }, head = { 0, 8.5 }, lElbow = { -1.4, 6.2 }, lHand = { -2, 5.2 },
+		rElbow = { 1.4, 6.2 }, rHand = { 2, 5.2 }, lKnee = { -0.9, 3 }, lFoot = { -0.5, 1.4 }, rKnee = { 0.8, 2.6 }, rFoot = { 1.2, 1.2 } },
+	Esquive = { hip = { -0.4, 3.4 }, neck = { 0.5, 6 }, head = { 0.9, 6.8 }, lElbow = { 0.2, 5 }, lHand = { 1.1, 6.2 },
+		rElbow = { 1.3, 4.9 }, rHand = { 1.7, 5.9 }, lKnee = { -1.6, 2 }, lFoot = { -1.9, 0.3 }, rKnee = { 0.8, 1.8 }, rFoot = { 1.4, 0.3 } },
+}
+
+local function mural(folder, zone, railZ)
+	local color = Theme.UI.StatColors[zone.Stat]
+	local ink = color:Lerp(Color3.fromRGB(10, 12, 16), 0.86)
+	local cream = Color3.fromRGB(240, 228, 202)
+	local width, height = 22, 12
+	local z = railZ - 0.5
+	local cx = zone.X
+	-- Fondo: pieza con la cara sur (Back) pintada.
+	local back = part(folder, "MuralFondo", Vector3.new(width, height, 0.4), at(cx, FLOOR + height / 2, z), cream, Enum.Material.SmoothPlastic, true)
+	surface(back, Enum.NormalId.Back, 12, function(gui)
+		local bg = frame(gui, cream)
+		bg.ClipsDescendants = true
+		for i = 0, 2 do
+			frame(bg, color, { Size = UDim2.fromScale(0.09, 1.8), Position = UDim2.fromScale(-0.08 + i * 0.13, -0.4), Rotation = 32, BackgroundTransparency = 0.05 + i * 0.25 })
+		end
+		local arch = frame(bg, color, { Size = UDim2.fromScale(0.36, 0.86), Position = UDim2.fromScale(0.05, 0.1), BackgroundTransparency = 0.82 })
+		local round = Instance.new("UICorner")
+		round.CornerRadius, round.Parent = UDim.new(0.5, 0), arch
+		frame(bg, ink, { Size = UDim2.new(1, 0, 0, 10), Position = UDim2.new(0, 0, 1, -10) })
+	end)
+	-- Silueta del ejercicio con piezas planas (delante del fondo).
+	local scale = 1.05
+	local u0, v0 = cx - 6, FLOOR + 0.9
+	local zf = z + 0.32
+	local function point(p) return Vector3.new(u0 + p[1] * scale, v0 + p[2] * scale, zf) end
+	local function segment(a, b, thickness)
+		local pa, pb = point(a), point(b)
+		local d = pb - pa
+		local length = d.Magnitude + thickness * 0.5
+		local cf = CFrame.new((pa + pb) / 2) * CFrame.Angles(0, 0, math.atan2(-d.X, d.Y))
+		part(folder, "Silueta", Vector3.new(thickness, length, 0.15), cf, ink)
+	end
+	local function disc(c, diameter)
+		local p = part(folder, "Silueta", Vector3.new(0.15, diameter, diameter), CFrame.new(point(c)) * CFrame.Angles(0, math.pi / 2, 0), ink)
+		p.Shape = Enum.PartType.Cylinder
+	end
+	local pose = Poses[zone.Pose] or Poses.Costal
+	segment(pose.hip, pose.neck, 1.6 * scale)
+	disc(pose.head, 1.6 * scale)
+	for _, side in ipairs({ "l", "r" }) do
+		segment(pose.neck, pose[side .. "Elbow"], 0.6 * scale)
+		segment(pose[side .. "Elbow"], pose[side .. "Hand"], 0.55 * scale)
+		disc(pose[side .. "Hand"], 0.95 * scale)
+		segment(pose.hip, pose[side .. "Knee"], 0.75 * scale)
+		segment(pose[side .. "Knee"], pose[side .. "Foot"], 0.65 * scale)
+	end
+	if zone.Pose == "Costal" then
+		segment({ 4.3, 10.2 }, { 4.3, 9.2 }, 0.15)
+		segment({ 4.3, 9.1 }, { 4.3, 5.3 }, 1.7) -- el costal
+	elseif zone.Pose == "Pera" then
+		segment({ -1.6, 10.4 }, { 1.6, 10.4 }, 0.35) -- plataforma
+		disc({ 0, 9.6 }, 0.95) -- la pera
+	elseif zone.Pose == "Cuerda" then
+		-- La cuerda: elipse alrededor del cuerpo que pasa por las manos.
+		local steps = 14
+		local last
+		for i = 0, steps do
+			local t = i / steps * math.pi * 2
+			local q = { math.sin(t) * 2.3, 5.6 + math.cos(t) * 5 }
+			if last then segment(last, q, 0.14) end
+			last = q
+		end
+	elseif zone.Pose == "Esquive" then
+		for i = 0, 2 do segment({ -2.4 - i * 0.2, 6.2 - i * 0.7 }, { -1.2 - i * 0.2, 6.6 - i * 0.7 }, 0.18) end -- líneas de movimiento
+	end
+	-- Letras doradas con relieve (capas de texto desplazadas) y el subtítulo en una placa.
+	local letters = part(folder, "LetrasZona", Vector3.new(12, 3.4, 0.6), at(cx + 4.4, FLOOR + 8.3, z + 0.5), C.Gold)
+	letters.Transparency = 1
+	surface(letters, Enum.NormalId.Back, 40, function(gui)
+		local name = string.upper(zone.Stat)
+		for i = 4, 1, -1 do
+			text(gui, name, { TextColor3 = Color3.fromRGB(150 - i * 15, 96 - i * 10, 26), Position = UDim2.fromOffset(i * 3, i * 3), Size = UDim2.new(1, -12, 1, -12) })
+		end
+		local top = text(gui, name, { TextColor3 = Color3.fromRGB(255, 216, 128), Size = UDim2.new(1, -12, 1, -12) })
+		stroke(top, Color3.fromRGB(90, 56, 12), 2)
+		gradient(top, Color3.new(1, 1, 1), Color3.fromRGB(230, 200, 150), 90)
+	end, true)
+	local plaque = part(folder, "Subtitulo", Vector3.new(10, 1.4, 0.3), at(cx + 4.4, FLOOR + 5.6, z + 0.36), cream:Lerp(C.Wood, 0.25), Enum.Material.Wood)
+	surface(plaque, Enum.NormalId.Back, 40, function(gui)
+		text(gui, zone.Subtitle or "", { TextColor3 = Color3.fromRGB(40, 30, 24), Size = UDim2.fromScale(0.94, 0.7), Position = UDim2.fromScale(0.03, 0.15) })
+	end)
+	-- Dos lámparas de pared de neón arriba del mural (sin luz real).
+	for _, du in ipairs({ -6, 6 }) do
+		local x = cx + du
+		part(folder, "BrazoLampara", Vector3.new(0.2, 0.2, 1.4), at(x, FLOOR + height + 0.4, z + 0.6), C.Steel, Enum.Material.Metal)
+		local shade = part(folder, "PantallaPared", Vector3.new(1.6, 0.8, 1.6), at(x, FLOOR + height + 0.1, z + 1.3), Color3.fromRGB(28, 28, 32), Enum.Material.Metal)
+		shaped(shade, Enum.MeshType.Sphere)
+		local bulb = part(folder, "FocoPared", Vector3.new(1.1, 0.12, 1.1), at(x, FLOOR + height - 0.25, z + 1.3), Color3.fromRGB(255, 220, 150), Enum.Material.Neon)
+		shaped(bulb, Enum.MeshType.Sphere)
+	end
+	-- Plantas a los lados del mural.
+	for _, du in ipairs({ -width / 2 - 1.6, width / 2 + 1.6 }) do
+		cylinderY(folder, "Maceta", 1.8, 1.6, at(cx + du, FLOOR + 0.8, z + 1.4), Color3.fromRGB(232, 228, 220), Enum.Material.Concrete)
+		local leaves = ball(folder, "Planta", 2.6, at(cx + du, FLOOR + 2.7, z + 1.4), C.Plant, Enum.Material.Grass)
+		leaves.Size = Vector3.new(2.6, 3.2, 2.6)
+	end
+end
+
+local function zoneMurals(root)
+	local railZ = Building.RailZ
+	if not railZ then return end
+	local folder = Instance.new("Folder")
+	folder.Name, folder.Parent = "Murales", root
+	local blocked = {}
+	for _, zone in ipairs(Building.StatZones or {}) do
+		mural(folder, zone, railZ)
+		table.insert(blocked, { zone.X - 11, zone.X + 11 })
+	end
+	-- Barandal: tramos entre el pasillo y la pared, sin pasar por los murales. Malla oscura sólida con
+	-- pasamanos dorado y postes cada ~6 studs.
+	local inner = Building.Corridor and Building.Corridor.HalfWidth or 10
+	local outer = HW
+	for _, side in ipairs({ -1, 1 }) do
+		local cuts = {}
+		for _, b in ipairs(blocked) do
+			local a1, a2 = math.min(b[1] * side, b[2] * side), math.max(b[1] * side, b[2] * side)
+			if a2 > inner and a1 < outer then table.insert(cuts, { math.max(a1, inner), math.min(a2, outer) }) end
+		end
+		table.sort(cuts, function(a, b) return a[1] < b[1] end)
+		local spans, from = {}, inner
+		for _, c in ipairs(cuts) do
+			if c[1] > from + 0.5 then table.insert(spans, { from, c[1] }) end
+			from = math.max(from, c[2])
+		end
+		if outer > from + 0.5 then table.insert(spans, { from, outer }) end
+		for _, span in ipairs(spans) do
+			local length = span[2] - span[1]
+			local mid = side * (span[1] + span[2]) / 2
+			local mesh = part(folder, "MallaBarandal", Vector3.new(length, 2.6, 0.12), at(mid, FLOOR + 1.6, railZ), Color3.fromRGB(26, 26, 30), Enum.Material.DiamondPlate, true)
+			mesh.Transparency = 0.25
+			part(folder, "Pasamanos", Vector3.new(length, 0.3, 0.4), at(mid, FLOOR + 3.1, railZ), C.Gold, Enum.Material.Metal, true)
+			part(folder, "Zoclo", Vector3.new(length, 0.3, 0.3), at(mid, FLOOR + 0.2, railZ), Color3.fromRGB(26, 26, 30), Enum.Material.Metal)
+			local posts = math.max(1, math.floor(length / 6))
+			for i = 0, posts do
+				local x = side * (span[1] + length * i / posts)
+				part(folder, "PosteBarandal", Vector3.new(0.35, 3.3, 0.35), at(x, FLOOR + 1.65, railZ), Color3.fromRGB(26, 26, 30), Enum.Material.Metal)
+			end
+		end
+	end
+end
+
 ---------------------------------------------------------------- tienda de cajas (lobby)
 -- Mostrador con letrero, tres cajas de exhibición de los colores de las cajas y un ProximityPrompt
 -- «TiendaCajas» que abre la tienda (Crates.client.lua). Solo cosméticos.
@@ -665,6 +823,7 @@ function Decor.Build(root)
 	ringStands(root)
 	viewing(root)
 	corridor(root)
+	zoneMurals(root)
 	equipment(root)
 	lobby(root)
 	crateShop(root)

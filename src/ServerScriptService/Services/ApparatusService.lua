@@ -294,7 +294,7 @@ function Apparatus.Start(dataService, combatService, stations)
 			local machine = { station = station, definition = definition, sign = label }
 			machines[id] = machine
 			updateSign(machine)
-			station.Prompt.ActionText = "Usar"
+			-- El texto del botón lo pone GymService (Config/Training → ActionNames).
 			station.Prompt.KeyboardKeyCode = station.Model:GetAttribute("Zone") == "Box" and Config.BoxPromptKey or Config.PromptKey
 			station.Prompt.Triggered:Connect(function(player) Apparatus.Begin(player, id) end)
 		end

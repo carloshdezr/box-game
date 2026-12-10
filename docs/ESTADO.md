@@ -3,7 +3,20 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Quinta vuelta: mapa ajustado (terminado)
+## Revisión más reciente · 2026-12-09 · [claude] · Sexta vuelta: estilo del gym objetivo (terminado)
+- Zonas con color, mural con silueta de piezas, letras doradas y subtítulo; nombre de la zona arriba al entrar.
+- Tapetes con borde de neón y número, ícono flotante y rack por estación; piso oscuro con líneas, barandal, plantas y lámparas de neón.
+- Interfaz de paneles oscuros con borde dorado; botón «E | SALTAR CUERDA / + Stamina».
+- 119 luces (igual) y 2605 piezas (antes 2309). Misma distribución.
+- Informe: [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba (referencia, antes y después, celular).
+- Pendiente:
+  - letreros de estación con el estilo nuevo (opcional);
+  - probar en un teléfono real y con varias personas;
+  - el aviso 203785492;
+  - lo del dueño al publicar (Developer Products de las cajas, Player Emulator, cuestionario de madurez).
+- Datos guardados: esta vuelta no los tocó (Fuerza 45, Victorias 3, 203 monedas). Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Quinta vuelta: mapa ajustado (terminado)
 - 8 rings (4 por lado) más cerca del pasillo, que ahora mide 20.
 - El edificio termina poco después del último par, con planta en T: el gym ancho y el tramo de rings angosto.
 - Techo de 25 y velocidad del pasillo 19.

@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Sexta vuelta: estilo del gym objetivo
+- Siluetas de los murales con piezas planas (≈14 por figura) y no con imágenes: el dueño pidió no subir nada a su cuenta.
+- Todo lo que brilla nuevo (bordes de tapete, focos de mural, tapas de botella) es Neon sin PointLight: se quedan las 119 luces.
+- Las piezas chicas de decoración (racks, siluetas) no chocan ni se consultan (CanCollide/CanQuery/CanTouch false) y las más pequeñas no dan sombra. Así las +296 piezas casi no cuestan física.
+- Murales en el barandal entre gym y rings (no en la pared lateral): quedan de frente a quien entra al gym por el pasillo, como en la referencia. El barandal deja libres el pasillo y los murales.
+- El texto del botón de usar sale de Config/Training → ActionNames y lo pone GymService. Los servicios de cada aparato ya no lo cambian, así queda un solo lugar para editarlo.
+- El nombre de la zona en pantalla dura 3 s al entrar: fijo tapaba el botón de usar en celular.
+- La tarjeta del botón va 6.4 studs arriba del aparato para quedar por encima del nombre del jugador.
+
 ## 2026-12-09 · [claude] · Quinta vuelta: punto medio del mapa
 - 8 rings en x ±40:
   - quedan 16 studs del pasillo a la orilla del ring, con dos filas de bancas (antes 28, que se veía lejos);

@@ -22,9 +22,9 @@ Kit.AutoScale(holder)
 local pill = Instance.new("Frame")
 pill.Name, pill.Size = "Pastilla", UDim2.fromScale(1, 1)
 pill.Parent = holder
-Kit.Panel(pill, { Radius = UDim.new(1, 0) })
-local coin = Kit.IconBubble(pill, "💰", UI.Gold, 40)
-coin.Position = UDim2.fromOffset(3, 3)
+Kit.Panel(pill, { Radius = UDim.new(0, 14) })
+local coin = Kit.IconBubble(pill, "💰", UI.Gold, 36)
+coin.Position = UDim2.fromOffset(6, 5)
 local amount = Instance.new("TextLabel")
 amount.Name, amount.BackgroundTransparency = "Cantidad", 1
 amount.Position, amount.Size = UDim2.fromOffset(48, 0), UDim2.new(1, -58, 1, 0)
