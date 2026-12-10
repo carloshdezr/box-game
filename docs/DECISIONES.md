@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-09 · [claude] · Décima vuelta: sensación estilo UBG
+- La sensación de UBG se logra encima de las animaciones de Mixamo con una capa procedural (`BoxerFX`), no con clips nuevos. Así no hace falta subir animaciones, se ajusta todo con números en `Config/Feel.lua` y vale igual para jugador, NPC y otros jugadores.
+- La capa es solo visual y del cliente: no toca daño, energía, duración de golpes ni el momento del impacto (sigue en `ImpactFraction` y lo valida el servidor). La curva de tiempo del clip respeta ese impacto.
+- El gris del esquive perfecto entra de golpe, como en UBG, pero dura 0.44 s en vez de 0.6–0.9 s, por la petición de no marear. Lleva un tinte frío que compensa el tinte cálido del club; sin él, el gris se veía sepia.
+- El esquive normal también tiene un gris suave y corto (UBG no lo hace; lo pidió el dueño). La cámara lenta del esquive perfecto queda solo contra el NPC, como ya estaba, para no confundir en PvP.
+- La viñeta se hace con 4 Frames con degradado, sin imágenes (no se sube nada a la cuenta).
+- Pausa, temblor y empuje suben un poco (`Config/Combat → Impact`). El empuje sí mueve al personaje, pero son décimas de stud y no cambian el alcance de los golpes.
+
 ## 2026-12-09 · [claude] · Novena vuelta: arte solo con lo nativo de Roblox
 - El dueño pausó toda IA de imágenes (Gemini, ForgeGUI, ChatGPT) y las subidas a su cuenta. El arte usa solo materiales nativos, forma, color, desgaste y luz. Las MaterialVariants con texturas propias se descartan.
 - El pase de arte es por reglas de nombre de pieza en un solo lugar (`GymArt.Rules`): cada pieza nueva con nombre conocido recibe su material sin tocar GymService, GymDecor ni FightService. Lo que no tiene regla solo pierde saturación, y si es plástico grande pasa a Concrete (o Fabric en el ring).

@@ -163,14 +163,14 @@ return {
 	-- Sensación de impacto al conectar con un peleador (y en el saco). Cuatro tipos: Ligero (jab, recto, gancho),
 	-- Pesado (uppercut y golpe pesado), Contra (contragolpe tras esquivar) y Bloqueado. Vale igual si pega el NPC.
 	Impact = {
-		Hitstop = { Ligero = 0.04, Pesado = 0.08, Contra = 0.11, Bloqueado = 0.02 }, -- s que se congela la animación de los dos
-		Shake = { Base = 0.25, PerDamage = 0.1, Max = 1.6, Seconds = 0.14 }, -- temblor en grados = Base + PerDamage × daño, con tope
+		Hitstop = { Ligero = 0.05, Pesado = 0.1, Contra = 0.13, Bloqueado = 0.03 }, -- s que se congela la animación de los dos (UBG 2026-12-09: antes 0.04/0.08/0.11/0.02)
+		Shake = { Base = 0.3, PerDamage = 0.11, Max = 1.9, Seconds = 0.12 }, -- (UBG: más seco; antes 0.25/0.1/1.6/0.14) -- temblor en grados = Base + PerDamage × daño, con tope
 		ShakeAttacker = 0.5, -- el que pega siente esta parte del temblor (el que recibe, todo)
 		ShakeMobile = 0.5, -- en celular el temblor es más suave (se multiplica)
-		Push = { Ligero = 0.3, Pesado = 0.6, Contra = 0.8, Bloqueado = 0.2 }, -- studs que retrocede el que recibe
-		PushSeconds = 0.12, -- con arranque rápido y frenado suave
+		Push = { Ligero = 0.35, Pesado = 0.8, Contra = 1.0, Bloqueado = 0.25 }, -- studs que retrocede el que recibe (UBG: antes 0.3/0.6/0.8/0.2)
+		PushSeconds = 0.1, -- (antes 0.12) con arranque rápido y frenado suave
 		Sparks = { Ligero = 8, Pesado = 18, Contra = 26, Bloqueado = 5 }, -- chispas en el punto de impacto
-		Flash = { Ligero = 1.5, Pesado = 2.6, Contra = 3.2, Bloqueado = 1.0 }, -- tamaño del destello
+		Flash = { Ligero = 1.6, Pesado = 3.2, Contra = 3.8, Bloqueado = 1.0 }, -- tamaño del destello (UBG: destello grande en el pesado; antes 1.5/2.6/3.2)
 		Colors = { Ligero = Color3.fromRGB(255, 240, 190), Pesado = Color3.fromRGB(255, 150, 60),
 			Contra = Color3.fromRGB(255, 205, 70), Bloqueado = Color3.fromRGB(150, 200, 255) },
 		Ring = { Contra = 5 }, -- anillo que se expande (tamaño máximo en studs) solo en el contragolpe

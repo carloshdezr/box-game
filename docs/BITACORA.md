@@ -1,5 +1,41 @@
 # Bitácora
 
+## 2026-12-09 · [claude] · Décima vuelta: sensación de pelea estilo UBG (golpes, estelas, gris al esquivar)
+- Qué hice:
+  - Bajé con yt-dlp 4 videos de UBG (guía, esquives perfectos, derribos, estilo básico) a una carpeta temporal fuera del repo. Saqué tiras a 30 fps con ffmpeg y medí cada movimiento. Al terminar borré los videos.
+  - Análisis completo con tablas y enlaces en [ANALISIS_UBG.md](ANALISIS_UBG.md). Casi todo es con cámara detrás del hombro; gancho, uppercut, bloqueo y esquive lateral quedaron estimados.
+  - `Config/Feel.lua` (nuevo): todos los tiempos y ángulos de la sensación.
+  - `BoxerFX.lua` (nuevo, solo cliente). Encima de las animaciones de Mixamo agrega:
+    - giro de cadera y torso, hombro estirado y cabeza compensando, con anticipación (se carga atrás) y latigazo al impacto;
+    - reacción de cabeza y torso al recibir;
+    - inclinación extra en los esquives.
+    - Se aplica en `PreSimulation` y se deshace en `PreAnimation`, así nunca se acumula.
+  - Estela (Trail) en el guante que pega: blanca en los ligeros, naranja en los pesados, dorada con la ventana de contragolpe.
+  - Efectos de pantalla:
+    - gris al esquivar (fuerte en el perfecto: 0.44 s, saturación −0.92, contraste, viñeta, tinte frío para que no salga sepia);
+    - golpe fuerte que das y que recibes;
+    - sin aire;
+    - KO (dentro del remate).
+    - En celular son 20 % más suaves.
+  - `BoxerAnimations`: el clip del golpe ya no corre lineal. La preparación usa la curva ^1.7 y el regreso ^2.2, y el impacto del clip sigue cayendo en el mismo momento que dice el servidor.
+  - Ajustes visuales:
+    - mezcla al golpe 0.05 s;
+    - regreso 0.1 s;
+    - reacciones a golpe 0.45 / 0.9 s;
+    - pausa de impacto, temblor, empuje y destello un poco más fuertes (`Config/Combat → Impact`).
+  - Daño, energía, duración de golpes, ventanas y balance: sin cambios.
+- Prueba en Play contra el NPC (pelea iniciada con StudioDebug y la IA quieta):
+  - Por cuadro, la articulación Waist en el jab va de +7° (carga) a −17° y regresa en ~0.1 s; en el pesado, de −7° a +45°.
+  - La estela se enciende cerca del impacto.
+  - El esquive baja la saturación a −0.4 por ~0.25 s.
+  - Sin errores de BoxerFX en la consola.
+  - Capturas: `r10_esquive_gris_v1.jpg` (con sepia), `r10_esquive_gris_final.jpg` (gris neutro), `r10_golpes_30fps.jpg` (tira del video de Studio; ahí la estela se ve larga porque alargué su vida solo para la foto).
+- Pendiente / honesto:
+  - **No se probó en un celular ni en el simulador de dispositivos.** Solo se revisó el costo: 2 Trails por peleador, 1 ColorCorrection y 5 Frames.
+  - En la consola salió muchas veces «UpperTorso is not a valid member» desde `BoxingMotion.Key` mientras el personaje se rearmaba. Es de antes (ese archivo no se tocó), pero conviene revisarlo.
+  - Falta la imagen fantasma blanca del esquive perfecto de UBG (usamos el destello cian que ya había) y el texto grande «Down!».
+- Datos guardados: los leí después de la primera prueba: 45/36/10/5, Semi-pro, Victorias 5, 399 monedas. Studio ya estaba en Play cuando llegué (parece el dueño jugando). Las pruebas no ganaron peleas y la última se detuvo con FightStop (abandono, 0 monedas). No los cambié. Studio detenido, sin guardar ni publicar.
+
 ## 2026-12-09 · [claude] · Novena vuelta: pase de arte en todo el gym (solo materiales nativos)
 - Qué hice:
   - Por decisión del dueño, nada de IA de imágenes ni subidas a su cuenta. Quité las MaterialVariants con texturas propias de `Config/Art.lua` y marqué la sección 5 de la skill como pausada. No queda código de Gemini ni de ForgeGUI en el repo; el script de Gemini solo vivía en el scratchpad.

@@ -20,7 +20,7 @@ return {
 		LlantaPose = 1.6, Mazazo = 1, MazazoFallo = 1.2, PeraPose = 1.2, PeraIzq = 0.26, PeraDer = 0.26,
 		BiciPose = 1.6, Pedalear = 0.8, KO = 1.87, Celebrar = 0.8, Mareo = 4.27,
 		EsquiveIzq = Dodge.Side.Seconds, EsquiveDer = Dodge.Side.Seconds, EsquiveAtras = Dodge.Back.Seconds, EsquiveAbajo = Dodge.Duck.Seconds,
-		GolpeLigero = 0.6, GolpeFuerte = 1.2 },
+		GolpeLigero = 0.45, GolpeFuerte = 0.9 }, -- reacciones más secas (UBG 2026-12-09; antes 0.6 y 1.2)
 	-- Animaciones que se reproducen una vez (las demás son poses en bucle).
 	OneShot = { SubirGuardia = true, BajarGuardia = true, Jab = true, Recto = true, Pesado = true, Gancho = true, Uppercut = true, Tropiezo = true,
 		Banca = true, BancaFallo = true, Mancuernas = true, MancuernasFallo = true, Salto = true, TropiezoCuerda = true,
@@ -44,9 +44,9 @@ return {
 	AppearanceRetrySeconds = 2,
 	AnimationFadeSeconds = 0.08,
 	DizzyBlendSeconds = 0.3, -- mezcla al entrar y salir del mareo (de vuelta a la guardia)
-	PunchFadeSeconds = 0.07, -- mezcla de la guardia al golpe (la postura de Mixamo es más de perfil)
+	PunchFadeSeconds = 0.05, -- (UBG 2026-12-09: antes 0.07) mezcla de la guardia al golpe (la postura de Mixamo es más de perfil)
 	PunchFadeFromRestSeconds = 0.09, -- desde la pose relajada (brazos abajo) los guantes suben al golpe
-	PunchReturnSeconds = 0.14, -- al final del golpe se mezcla de vuelta a la pose base
+	PunchReturnSeconds = 0.1, -- (UBG: regreso rápido, antes 0.14) al final del golpe se mezcla de vuelta a la pose base
 	GuardBlendSeconds = 0.4, -- mezcla entre Parado y Guardia al entrar/salir de la zona de box
 	AnimationIds = { CaminarPelea = 0, CaminarBloqueo = 0, Guardia = 0, Parado = 0, SubirGuardia = 0, BajarGuardia = 0, Jab = 0, Recto = 0, Pesado = 0, Gancho = 0, Uppercut = 0, Correr = 0, Cansado = 0, Bloqueo = 0, Tambaleo = 0, Tropiezo = 0,
 		BancaPose = 0, Banca = 0, BancaFallo = 0, MancuernasPose = 0, Mancuernas = 0, MancuernasFallo = 0,

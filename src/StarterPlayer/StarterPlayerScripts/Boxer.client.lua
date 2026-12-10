@@ -13,6 +13,7 @@ local Debris = game:GetService("Debris")
 local player = Players.LocalPlayer
 local Animations = require(ReplicatedStorage:WaitForChild("BoxerAnimations"))
 local Shared = require(ReplicatedStorage:WaitForChild("BoxerCombat"))
+local FX = require(ReplicatedStorage:WaitForChild("BoxerFX")) -- sensación UBG (Config/Feel.lua)
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Combat = require(ReplicatedStorage.Config.Combat)
 local Boxer = require(ReplicatedStorage.Config.Boxer)
@@ -150,6 +151,7 @@ local function impact(controller, name, now)
 	if controller.isLocal then
 		addShake(Shared.ShakeFor(Combat.PunchDamage[name]) * Impact.ShakeAttacker)
 		controller.anim.hitstop(Impact.Hitstop[class], now)
+		if class ~= "Ligero" and class ~= "Bloqueado" then FX.Screen("GolpeFuerte") end
 	end
 end
 
@@ -237,6 +239,8 @@ local function combatSignals(controller, now)
    TweenService:Create(flash,TweenInfo.new(profile.PerfectFlashSeconds),{FillTransparency=1,OutlineTransparency=1}):Play()
    Debris:AddItem(flash,profile.PerfectFlashSeconds)
    playAt("ImpactoContra",c.HumanoidRootPart.Position,timing.PerfectPitch)
+   -- Como en UBG: la pantalla pierde el color un instante (Config/Feel.lua → Screen.EsquivePerfecto).
+   if controller.isLocal then FX.Screen("EsquivePerfecto") end
    if profile.ShowSlowMotion and player:GetAttribute("EnPelea") then
     for _,other in pairs(controllers) do if other.character:GetAttribute("EnPelea") and modeProfile(other.character).ShowSlowMotion then other.anim.slow(now) end end
    end
@@ -274,7 +278,9 @@ local function received(controller, punch, kind)
 		if kind == "Limpio" then
 			-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
 			controller.anim.react(character:GetAttribute("GolpeRecibidoFuerte") and "GolpeFuerte" or "GolpeLigero", Impact.Hitstop[class])
+			if controller.isLocal and (class == "Pesado" or class == "Contra") then FX.Screen("RecibidoFuerte") end
 		end
+		if controller.fx then controller.fx.react(class, workspace:GetServerTimeNow()) end
 		if controller.isLocal then addShake(felt) end
 	end
 	-- Retroceso del propio jugador (el del NPC lo hace el servidor).
@@ -301,7 +307,7 @@ local function track(other)
 			end
 			local anim = Animations.Bind(character)
 			if other.Character ~= character then anim.destroy() return end
-			controllers[other] = { character = character, humanoid = humanoid, anim = anim, isLocal = other == player }
+			controllers[other] = { character = character, humanoid = humanoid, anim = anim, isLocal = other == player, fx = FX.Body(character) }
 			if other == player then
 				-- El salto lo controla el servidor según la zona (JumpHeight 0 en la zona de box).
 				workspace.CurrentCamera.CameraSubject = humanoid
@@ -329,7 +335,7 @@ local function trackNpc(model)
 			if not model:WaitForChild(name, 10) then return end
 		end
 		if not model.Parent then return end
-		controllers[model] = { character = model, humanoid = humanoid, anim = Animations.Bind(model), isLocal = false }
+		controllers[model] = { character = model, humanoid = humanoid, anim = Animations.Bind(model), isLocal = false, fx = FX.Body(model) }
 	end)
 	model.AncestryChanged:Connect(function(_, parent)
 		if parent then return end
@@ -524,7 +530,11 @@ local function requestDodge()
 	-- Paso de esquive (distancia y duración en Config/Combat.lua → Dodge; la animación dura lo mismo).
 	Shared.Dodge(root, direction, name)
 	local controller = controllers[player]
-	if controller then controller.anim.dodge(name, 0) end
+	if controller then
+		controller.anim.dodge(name, 0)
+		if controller.fx then controller.fx.dodge(name, now, Boxer.AnimationSeconds[name] or 0.3) end
+	end
+	FX.Screen("Esquive")
 	localDodge = now
 end
 
@@ -761,6 +771,19 @@ RunService.PreSimulation:Connect(function(dt)
 					if punch == Combat.Heavy.Name then nextHeavy = start + duration + Combat.Heavy.CooldownSeconds end
 				end
 			end
+			-- Exageración del cuerpo y estela del guante (BoxerFX): mientras dura el golpe aprobado.
+			if controller.fx then
+				if punch and duration and now - start < duration and Boxer.ImpactFraction[punch] then
+					if start ~= controller.fxStart then
+						controller.fxStart = start
+						controller.fxImpact = character:GetAttribute("GolpeImpactoEn") or (start + duration * Boxer.ImpactFraction[punch])
+					end
+					controller.fx.punch(punch, start, controller.fxImpact, Combat.Impact.HeavyPunches[punch] and "Pesado"
+						or (now < (character:GetAttribute("VentanaContra") or 0) and "Contra") or "Ligero")
+				else
+					controller.fx.punch(nil)
+				end
+			end
 			if controller.impactAt and now >= controller.impactAt then
 				controller.impactAt = nil
 				impact(controller, controller.impactName, now)
@@ -800,6 +823,7 @@ RunService.PreSimulation:Connect(function(dt)
 						local blur = game:GetService("Lighting"):FindFirstChild("SinAire") or Instance.new("BlurEffect")
 						blur.Name, blur.Size, blur.Parent = "SinAire", 14, game:GetService("Lighting")
 						TweenService:Create(blur, TweenInfo.new(Combat.Stun.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = 0 }):Play()
+						FX.Screen("SinAire")
 					end
 				end
 			end
@@ -814,6 +838,7 @@ RunService.PreSimulation:Connect(function(dt)
 					controller.anim.hitstop((Combat.Impact.Hitstop[class] or 0) + Combat.Heavy.Charge.ImpactHitstopBonus * charged, now)
 					if controller.isLocal then
 						addShake(Shared.ShakeFor(character:GetAttribute("ImpactoDano")) * Combat.Impact.ShakeAttacker)
+						if class == "Pesado" or class == "Contra" then FX.Screen("GolpeFuerte") end
 					end
 				end
 			end
@@ -885,7 +910,10 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.lastDodge = dodge
 				local name = character:GetAttribute("EsquiveDir") or "EsquiveAtras"
 				if not controller.isLocal or math.abs(dodge - localDodge) > 0.5 then
-					if now - dodge < (Boxer.AnimationSeconds[name] or 0.3) then controller.anim.dodge(name, now - dodge) end
+					if now - dodge < (Boxer.AnimationSeconds[name] or 0.3) then
+						controller.anim.dodge(name, now - dodge)
+						if controller.fx then controller.fx.dodge(name, dodge, Boxer.AnimationSeconds[name] or 0.3) end
+					end
 				end
 			end
 		end

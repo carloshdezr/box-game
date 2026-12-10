@@ -3,6 +3,7 @@ local Provider=game:GetService("KeyframeSequenceProvider")
 local Config=require(script.Parent.Config.Boxer)
 local CombatConfig=require(script.Parent.Config.Combat)
 local Readability=CombatConfig.Readability
+local Timing=require(script.Parent.Config.Feel).PunchTiming
 local Sequences=require(script.Parent.BoxerKeyframes)
 local Animations={}
 local Motion=require(script.Parent.BoxingMotion)
@@ -54,7 +55,7 @@ function Animations.Bind(character)
    else warn("BoxerAnimations",name,track) end
   end
  end
- local mode,lastPunch,activePunch,activeSpeed,frozenUntil,chargeHold,charged
+ local mode,lastPunch,activePunch,activeSpeed,frozenUntil,chargeHold,charged,chargedStart
  local controller={}
  local slowUntil=0
  local slowSaved={}
@@ -101,14 +102,22 @@ function Animations.Bind(character)
   local started=now-elapsed
   local warning=character:GetAttribute("AvisoDuracion")
   local fraction=Config.ImpactFraction[punch]
+  -- Posición del clip según el tiempo del golpe. El impacto del clip cae cuando dice el servidor (o el aviso del NPC);
+  -- estilo UBG: la preparación se queda atrás y suelta de golpe, y el regreso sale rápido (Config/Feel.lua → PunchTiming).
   local function mapped()
-   if warning and fraction and elapsed < warning then
-    return elapsed * base * fraction / warning, base * fraction / warning
-   elseif warning and fraction then
-    local speed=base*(1-fraction)/math.max(.001,duration-warning)
-    return base*fraction+(elapsed-warning)*speed,speed
+   if not fraction then return elapsed*base/duration,base/duration end
+   local hit=warning or duration*fraction
+   local impactPos=base*fraction
+   if elapsed<hit then
+    local w=math.max(elapsed,0)/math.max(hit,.001)
+    local k=Timing.WindupExponent
+    return impactPos*w^k,impactPos*k*math.max(w,.05)^(k-1)/math.max(hit,.001)
    end
-   return elapsed*base/duration,base/duration
+   local rest=math.max(.001,duration-hit)
+   local r=math.clamp((elapsed-hit)/rest,0,1)
+   local k=Timing.RecoverExponent
+   local span=base*(1-fraction)
+   return impactPos+span*(1-(1-r)^k),span*k*math.max(1-r,.05)^(k-1)/rest
   end
   if base and elapsed>=0 and elapsed<duration
    and (not lastPunch or math.abs(started-lastPunch)>0.0001) then
@@ -124,6 +133,7 @@ function Animations.Bind(character)
     local impactAt=character:GetAttribute("GolpeImpactoEn")
     local impactElapsed=impactAt and math.max(0.05,impactAt-started) or duration*fraction
     charged={hold=fromHold,impactTime=base*fraction,impactElapsed=impactElapsed}
+    chargedStart=started
     if not activePunch.IsPlaying then activePunch:Play(0.05,1,0) end
    end
    if activePunch and charged then
@@ -140,7 +150,7 @@ function Animations.Bind(character)
     activePunch.TimePosition=math.min(position,base*0.95)
    end
   end
-  if base and warning and activePunch and activePunch.IsPlaying and elapsed>=0 and elapsed<duration and not frozenUntil then
+  if base and activePunch and activePunch==tracks[punch] and not charged and chargedStart~=started and activePunch.IsPlaying and elapsed>=0 and elapsed<duration and not frozenUntil then
    local position,speed=mapped()
    activeSpeed=speed
    activePunch:AdjustSpeed(speed)

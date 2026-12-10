@@ -13,6 +13,7 @@ local Fight = require(Config:WaitForChild("Fight"))
 local Cosmetics = require(Config:WaitForChild("Cosmetics"))
 local Combat = require(Config:WaitForChild("Combat"))
 local Rig = require(ReplicatedStorage:WaitForChild("BoxerRig"))
+local FX = require(ReplicatedStorage:WaitForChild("BoxerFX"))
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local F = Fight.Finisher
@@ -126,6 +127,7 @@ local function play(ring)
 
 	playing = true
 	local t0 = os.clock()
+	FX.Screen("KO") -- destello y gris fuerte durante la cámara lenta (Config/Feel.lua → Screen.KO)
 	-- El jugador que perdió sale volando en su propio cliente (al NPC lo lanza el servidor).
 	if player.Character == loser then
 		task.delay(F.SlowSeconds, function()

@@ -3,7 +3,21 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-09 · [claude] · Novena vuelta: pase de arte en todo el gym
+## Revisión más reciente · 2026-12-09 · [claude] · Décima vuelta: sensación de pelea estilo UBG
+- Análisis cuadro a cuadro de 4 videos de UBG en [ANALISIS_UBG.md](ANALISIS_UBG.md). Los videos se borraron y nada de UBG está en el juego.
+- `BoxerFX.lua` y `Config/Feel.lua`:
+  - giro de cadera y torso con anticipación y latigazo;
+  - reacción al golpe;
+  - inclinación en esquives;
+  - estelas en los guantes;
+  - pantalla gris al esquivar (0.44 s en el perfecto);
+  - efectos de golpe fuerte, sin aire y KO.
+- La animación del golpe tiene curva (prep. lenta, golpe y regreso rápidos). Pausa, temblor y empuje un poco más fuertes. Daño y balance sin cambios.
+- Probado en Play contra el NPC. **Falta probar en celular** (simulador o teléfono real).
+- Revisar el error «UpperTorso is not a valid member» de `BoxingMotion.Key` al rearmar el personaje (es de antes).
+- Datos guardados: no se tocaron (45/36/10/5, Semi-pro, Victorias 5, 399 monedas al leerlos). Studio detenido, sin guardar ni publicar.
+
+## Revisión anterior · 2026-12-09 · [claude] · Novena vuelta: pase de arte en todo el gym
 - Sin IA de imágenes ni subidas (decisión del dueño). Solo materiales nativos.
 - `GymArt.lua` aplica materiales reales, colores apagados, desgaste y equipo redondeado en las 4 zonas, el lobby y los 8 rings (`Config/Art.lua`).
 - Antes y después de cada zona en [REVISION_VISUAL.html](REVISION_VISUAL.html), arriba.
