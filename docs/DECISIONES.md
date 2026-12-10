@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Personaje A: cuerpo +20 % y brazos fuera del cuerpo
+- **Cuerpo +20 %:** de +10, +20 y +30 % (frente y lado), +20 % es el más grande que sigue proporcionado. +30 % hace el torso de caja y la cabeza se ve chica. La receta crece cada pieza distinto: torso de arriba ancho y hondo, cadera más angosta para la V, brazos y piernas también más largos, y la cabeza fija (`tools/candidatoA/proporciones.json`).
+- **Solo escala, sin tocar mallas:** deformar las mallas obliga a subir mallas nuevas, y no hay permiso de subida (memoria «sin IA de imágenes / sin subidas»).
+- **Corregir al armar, no a mano:** cada animación se arma por personaje y la corrección (`BodyClearance.Fix`) se aplica ahí. Así sirve para todos los físicos y para las animaciones capturadas (Mixamo) sin editarlas una por una.
+- **Molde = campo de distancias de la malla real:** se probaron rebanadas de superelipses, pero se equivocaban hasta 0.12 studs cerca del hombro y del pecho. El campo de distancias (rejilla 20³ por pieza) se equivoca unos 0.03, y por eso se pide un colchón de 0.04.
+- **Primero abrir el codo:** girar el brazo sobre la línea hombro–muñeca casi no se nota (el guante no se mueve). Mover el brazo entero desde el hombro es el último recurso. Cada cuadro prefiere el giro del anterior, para que no salte.
+- **Guardia de pecho ancho:** adelantar los guantes no sirve (el brazo ya va casi estirado). Se separan un poco y suben, como un boxeador grande.
+- **Mezclas con Parado:** en el juego Parado suena debajo y se mezcla al cambiar de animación. Las animaciones de pelea se revisan mezcladas con Parado al 35 y 65 %, y lo que una animación no mueve se toma de Parado.
+
 ## 2026-12-10 · [claude] · Personaje del juego: candidato A repintado
 - **Cuerpo:** las mallas del A sin cambios (sólido y conectado, decisión de Carlos). Lo demás va en las texturas, más una pieza nueva: la banda.
 - **Pelo:** se queda el pelo en picos del A, pintado de negro, en vez de adaptar el pelo facetado de ChatGPT. El estilo facetado choca con el cuerpo liso del A y quedaría como un casco pegado; el del A ya es de picos como la referencia. La banda roja es una pieza aparte (malla propia), como pidió Carlos.

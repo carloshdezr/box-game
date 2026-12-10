@@ -3,7 +3,18 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Personaje del juego: candidato A repintado
+## Revisión más reciente · 2026-12-10 · [claude] · Personaje A: cuerpo +20 % y brazos fuera del cuerpo
+- Cuerpo de boxeador +20 % (hombros y pecho más anchos, cintura más angosta, brazos y piernas más largos y fuertes, cabeza igual). Solo escala: las mallas del A no cambian.
+- Brazos, antebrazos y guantes ya no atraviesan torso, cara ni piernas en ninguna animación de pelea ni en ningún físico (Flaco a Bestia), tampoco al mezclarse con Parado. Medido: antes 47 de 140, después 0 de 140 (`tools/cuerpo/medir.sh`).
+- Probado contra el NPC (Flaco y Bestia) y en celular (60 fps). Datos guardados sin cambios.
+- Pendientes / detalles conocidos:
+  - para marcar más los músculos habría que rehacer y subir las mallas (hace falta OK de subida);
+  - las animaciones del gym no se revisan mezcladas con Parado;
+  - las animaciones se arman en Studio por físico. Si se publican IDs fijos (`Config/Boxer.AnimationIds`), habrá que exportar una por físico o perder la corrección;
+  - siguen los detalles de la revisión anterior (línea del contorno en la cadera, borde de la bota, aviso 203785492).
+- Revisión visual: `docs/REVISION_VISUAL.html` (undécima vuelta).
+
+## Revisión anterior · 2026-12-10 · [claude] · Personaje del juego: candidato A repintado
 - **El personaje del juego es el candidato A** (jugadores, NPC y vista previa del creador). Lleva la cara de la referencia, ropa estilo D, pelo negro con banda roja y sombreado de dos tonos. Config en `src/ReplicatedStorage/Config/Character.lua`, generada por `tools/candidatoA/`.
 - Los guantes y el cinturón usan el color del creador; crece de Flaco a Bestia (la cabeza no crece); funcionan todas las animaciones y el contorno anime.
 - Datos guardados sin cambios.

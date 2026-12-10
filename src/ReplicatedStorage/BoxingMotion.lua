@@ -4,6 +4,7 @@ local Config=require(script.Parent.Config.BoxingMotion)
 local Character=require(script.Parent.Config.Character)
 local Catalog=require(script.Parent.Config.BoxerCatalog)
 local Physique=require(script.Parent.Config.Physique)
+local Clearance=require(script.Parent.BodyClearance)
 local Motion={Names={Guardia=true,Bloqueo=true,CaminarPelea=true,CaminarBloqueo=true}}
 local function angles(x,y,z) return CFrame.Angles(math.rad(x or 0),math.rad(y or 0),math.rad(z or 0)) end
 local function joint(character,name)
@@ -26,7 +27,8 @@ local function rotate(from,to)
  if axis.Magnitude<0.00001 then return a:Dot(b)>0 and CFrame.identity or CFrame.Angles(math.pi,0,0) end
  return CFrame.fromAxisAngle(axis.Unit,math.acos(math.clamp(a:Dot(b),-1,1)))
 end
-local function arm(character,side,target)
+-- swing: radianes que el codo se abre hacia afuera alrededor de la línea hombro→guante (0 = codo abajo).
+local function arm(character,side,target,swing)
  local shoulder,elbow,wrist=joint(character,side.."Shoulder"),joint(character,side.."Elbow"),joint(character,side.."Wrist")
  local start=shoulder.C0.Position
  local upper=elbow.C0.Position-shoulder.C1.Position
@@ -47,8 +49,16 @@ local function arm(character,side,target)
  local forward=reach.Unit
  local along=(upper.Magnitude^2-lower.Magnitude^2+length^2)/(2*length)
  local inward=side=="Left" and 1 or -1
- local pole=Vector3.new(inward*(Config.ElbowIn or 0),-1,-.2)
+ local pole=Vector3.new(inward*(Config.ElbowIn or 0),-1,-(Config.ElbowForward or .2))
  pole=(pole-forward*pole:Dot(forward)).Unit
+ if swing and swing~=0 then
+  local outward=Vector3.new(side=="Left" and -1 or 1,0,0)
+  outward=outward-forward*outward:Dot(forward)
+  if outward.Magnitude>1e-4 then
+   outward=(outward-pole*outward:Dot(pole)).Unit
+   pole=(pole*math.cos(swing)+outward*math.sin(swing)).Unit
+  end
+ end
  local bend=start+forward*along+pole*math.sqrt(math.max(0,upper.Magnitude^2-along^2))
  target=start+forward*length
  local r1,r2=rotate(upper,bend-start),rotate(lower,target-bend)
@@ -138,6 +148,8 @@ function Motion.Key(character)
  return table.concat(key,"|")
 end
 function Motion.Build(name,character,hierarchy,priority)
+ local jointOf={}
+ for _,bone in ipairs(hierarchy) do if bone[3] then jointOf[bone[1]]=bone[3] end end
  local sequence=Instance.new("KeyframeSequence")
  sequence.Name,sequence.Loop,sequence.Priority=name,true,priority
  local walking=name=="CaminarPelea" or name=="CaminarBloqueo"
@@ -147,6 +159,8 @@ function Motion.Build(name,character,hierarchy,priority)
  local headCF=neck.C0*neck.C1:Inverse()
  local face=character and character.Head.FaceFrontAttachment.Position
   or Vector3.new(unpack(Character.Parts.Head.Attachments.FaceFrontAttachment))
+ -- Pose de cada muestra (cuerpo y objetivo de cada guante).
+ local samples={}
  for i=0,Config.Samples do
   local phase=(i%Config.Samples)/Config.Samples*math.pi*2
   local sway,bob=math.sin(phase),math.cos(phase*2)
@@ -159,14 +173,54 @@ function Motion.Build(name,character,hierarchy,priority)
    RightKnee=angles(-Config.KneeBend-(walking and math.max(0,-sway)*Config.StepKnee or 2*bob)),
    LeftAnkle=angles(Config.KneeBend-Config.HipBend-step),RightAnkle=angles(Config.KneeBend-Config.HipBend+step),
   }
+  local targets={}
   for _,side in ipairs({"Left","Right"}) do
    local sign=side=="Left" and -1 or 1
    local height=blocking and Config.GloveHeight or Config.ReadyGloveHeight
    local separation=blocking and Config.GloveHalfSeparation or Config.ReadyGloveHalfSeparation
    local forward=blocking and Config.GloveForward or Config.ReadyGloveForward
-   local target=headCF*(face+Vector3.new(sign*separation,height+Config.GloveBob*sway*sign,-forward))
-   pose[side.."Shoulder"],pose[side.."Elbow"],pose[side.."Wrist"]=arm(character,side,target)
+   targets[side]=headCF*(face+Vector3.new(sign*separation,height+Config.GloveBob*sway*sign,-forward))
   end
+  samples[i]={pose=pose,targets=targets}
+ end
+ -- Brazos fuera del cuerpo (BodyClearance): si el codo o el antebrazo se meten en el pecho, primero se abre el
+ -- codo de a poco y, si no alcanza, los guantes se separan un poco (y suben la mitad de eso), como un boxeador de
+ -- pecho ancho. Adelantarlos no sirve: el brazo ya va casi estirado. Se usa el mismo ajuste en toda la animación
+ -- (el que pide la muestra más exigente) para que la guardia no tiemble.
+ local function place(sample,side,widen,swing)
+  local sign=side=="Left" and -1 or 1
+  local moved=sample.targets[side]+headCF.Rotation*Vector3.new(sign*widen,widen*Config.GuardLift,0)
+  local pose=sample.pose
+  pose[side.."Shoulder"],pose[side.."Elbow"],pose[side.."Wrist"]=arm(character,side,moved,math.rad(swing))
+ end
+ local function margin(sample,side)
+  local function transform(part) return sample.pose[jointOf[part]] or CFrame.identity end
+  return (Clearance.ArmGap(character,Clearance.Solve(character,transform),side))
+ end
+ local pushes,swings={},{}
+ for widen=0,Config.GuardMaxWiden+1e-6,Config.GuardWidenStep do
+  for swing=0,Config.GuardMaxSwing,Config.GuardSwingStep do pushes[#pushes+1]=widen swings[#swings+1]=swing end
+ end
+ for _,side in ipairs({"Left","Right"}) do
+  local need=1
+  if character then
+   for i=0,Config.Samples do
+    local sample=samples[i]
+    -- La primera combinación (menos cambio) que despeja; si ninguna, la que deja más margen.
+    local bestK,bestMargin=need,-math.huge
+    for k=need,#pushes do
+     place(sample,side,pushes[k],swings[k])
+     local value=margin(sample,side)
+     if value>=0 then bestK=k break end
+     if value>bestMargin then bestK,bestMargin=k,value end
+    end
+    need=bestK
+   end
+  end
+  for i=0,Config.Samples do place(samples[i],side,pushes[need],swings[need]) end
+ end
+ for i=0,Config.Samples do
+  local pose=samples[i].pose
   local frame=Instance.new("Keyframe")
   frame.Time=i/Config.Samples*duration
   local tree={}

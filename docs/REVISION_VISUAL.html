@@ -15,6 +15,38 @@ img{width:100%;display:block} figcaption{padding:8px 12px;font-size:14px;color:#
 <header><h1>🥊 Revisión visual autónoma · Club de Boxeo</h1><div>2026-12-10 · [claude] · lugar de pruebas 111090309292395</div></header>
 <main>
 <div class="resumen">
+<h2 style="border:0;margin:4px 0">Undécima vuelta: más forma de boxeador y brazos que no atraviesan el cuerpo (2026-12-10)</h2>
+<ul>
+<li><b>Cuerpo +20 %:</b> se compararon +10, +20 y +30 % de frente y de lado. Quedó +20 %: hombros y pecho más anchos, cintura más angosta que el pecho (forma de V), brazos más gruesos y más largos, y piernas más largas y fuertes. La cabeza no cambia. Con +30 % el torso ya se ve como caja y la cabeza chica. Flaco se ve atlético y Bestia, musculoso.</li>
+<li><b>Límite:</b> solo se cambió la escala de las piezas, no las mallas (cambiarlas pide subir mallas nuevas y no hay permiso de subida). Por eso la V sale de ensanchar el torso de arriba y angostar la cadera; los músculos no se marcan más.</li>
+<li><b>Brazos fuera del cuerpo:</b> cada animación se corrige al armarse para cada físico. Si codo, antebrazo o guante se mete en el torso, la cabeza o las piernas, el brazo gira lo justo (primero abre el codo, como un boxeador). En la guardia y al cubrirse, los guantes se separan un poco en pechos anchos (Bestia), sin abrir los brazos.</li>
+<li><b>Medido:</b> 25 animaciones × 5 físicos (140 mediciones con Mareo en 4 tramos), contra los vértices reales de la malla, en cada cuadro clave, en puntos medios y cada 1/60 s, también mezcladas con Parado como en el juego. <b>Antes: 47 de 140 con cruce</b> (hasta 0.33 studs adentro). <b>Después: 0 de 140</b> (separación mínima +0.02).</li>
+<li><b>En el juego:</b> pelea contra el NPC (los dos son el A) en Flaco y Bestia, midiendo los dos personajes en cada cuadro durante unos 30 s por físico: golpe, pesado, bloqueo, esquives a los lados y abajo, golpes recibidos y cambios entre animaciones. La primera prueba encontró cruces solo al mezclar animaciones (NPC de Parado a Correr, guante en el muslo, 0.10); se corrigió y en la segunda no hubo cruces. Celular (iPhone 17 Pro): 60 fps, controles visibles. Datos sin cambios: monedas 399.</li>
+</ul>
+<h3>Lista de revisión</h3>
+<ul>
+<li><b>Guardia (F) y cubrirse:</b> antes, los antebrazos atravesaban el pecho (Flaco) y los codos se hundían en los pectorales (Bestia). Ahora los guantes van frente a la cara y los codos quedan fuera del pecho. En Bestia los guantes quedan a los lados de la cara.</li>
+<li><b>Jab, recto, gancho, uppercut, pesado y contragolpes:</b> el gancho metía el antebrazo en la cara; ahora pasa por encima.</li>
+<li><b>Esquives, recibir golpe, Mareo y KO:</b> sin cruces en ningún físico.</li>
+<li><b>Parado y correr:</b> antes el guante se metía en el muslo y el codo en el costado; ahora los brazos cuelgan separados del cuerpo.</li>
+<li><b>Mezclas:</b> al pasar de una animación a otra se revisa también la pose intermedia con Parado.</li>
+<li><b>Rapidez:</b> armar todas las animaciones de un personaje con la corrección toma 0.25–0.35 s en Studio.</li>
+</ul>
+<h3>Lo que queda (honesto)</h3>
+<ul>
+<li>La forma muscular depende de la malla del A: solo cambia la escala. Para marcar más el músculo habría que rehacer y subir las mallas.</li>
+<li>En vivo, la separación más chica fue de unos +0.03 studs (el colchón pedido es 0.04): el brazo queda pegado pero no adentro.</li>
+<li>Las animaciones del gym (banca, pesas, etc.) no se revisan mezcladas con Parado porque tienen su propia pose.</li>
+<li>Las animaciones se arman en Studio; si algún día se publican con IDs fijos (<code>Config/Boxer.AnimationIds</code>), habrá que exportarlas por físico.</li>
+</ul>
+</div>
+<section><h2>0 · Cuerpo: actual, +10, +20 y +30 %</h2><div class="grid"><figure><a href="referencias/personaje-a/cuerpo_flaco_0_10_20_30_frente.jpg"><img src="referencias/personaje-a/cuerpo_flaco_0_10_20_30_frente.jpg" loading="lazy" alt="Flaco de frente: actual, +10, +20, +30 %"></a><figcaption>Flaco de frente: actual, +10, +20, +30 %</figcaption></figure><figure><a href="referencias/personaje-a/cuerpo_bestia_0_10_20_30_frente.jpg"><img src="referencias/personaje-a/cuerpo_bestia_0_10_20_30_frente.jpg" loading="lazy" alt="Bestia de frente: actual, +10, +20, +30 %"></a><figcaption>Bestia de frente: actual, +10, +20, +30 %</figcaption></figure><figure><a href="referencias/personaje-a/cuerpo_bestia_0_10_20_30_lado.jpg"><img src="referencias/personaje-a/cuerpo_bestia_0_10_20_30_lado.jpg" loading="lazy" alt="Bestia de lado: actual, +10, +20, +30 %"></a><figcaption>Bestia de lado: actual, +10, +20, +30 %</figcaption></figure><figure><a href="referencias/personaje-a/cuerpo_fisicos_actual_vs_20.jpg"><img src="referencias/personaje-a/cuerpo_fisicos_actual_vs_20.jpg" loading="lazy" alt="Flaco, Marcado y Bestia: actual contra +20 % (y Bestia +30 %)"></a><figcaption>Flaco, Marcado y Bestia: actual contra +20 % (y Bestia +30 %)</figcaption></figure></div></section>
+<section><h2>1 · Brazos fuera del cuerpo: antes (izquierda) y después (derecha)</h2><div class="grid"><figure><a href="referencias/personaje-a/poses/flaco_guardia_antes_despues.jpg"><img src="referencias/personaje-a/poses/flaco_guardia_antes_despues.jpg" loading="lazy" alt="Flaco en guardia: antebrazos dentro del pecho → fuera"></a><figcaption>Flaco en guardia: antebrazos dentro del pecho → fuera</figcaption></figure><figure><a href="referencias/personaje-a/poses/bestia_guardia_antes_despues.jpg"><img src="referencias/personaje-a/poses/bestia_guardia_antes_despues.jpg" loading="lazy" alt="Bestia en guardia: codos en los pectorales → guantes a los lados de la cara"></a><figcaption>Bestia en guardia: codos en los pectorales → guantes a los lados de la cara</figcaption></figure><figure><a href="referencias/personaje-a/poses/bestia_bloqueo_antes_despues.jpg"><img src="referencias/personaje-a/poses/bestia_bloqueo_antes_despues.jpg" loading="lazy" alt="Bestia cubriéndose (F)"></a><figcaption>Bestia cubriéndose (F)</figcaption></figure><figure><a href="referencias/personaje-a/poses/marcado_gancho_antes_despues.jpg"><img src="referencias/personaje-a/poses/marcado_gancho_antes_despues.jpg" loading="lazy" alt="Gancho: antebrazo dentro de la cara → por encima"></a><figcaption>Gancho: antebrazo dentro de la cara → por encima</figcaption></figure><figure><a href="referencias/personaje-a/poses/flaco_parado_antes_despues.jpg"><img src="referencias/personaje-a/poses/flaco_parado_antes_despues.jpg" loading="lazy" alt="Parado: guantes y codos en el cuerpo → brazos separados"></a><figcaption>Parado: guantes y codos en el cuerpo → brazos separados</figcaption></figure></div></section>
+<section><h2>2 · Medición (separación mínima contra la malla real, studs)</h2>
+<table style="border-collapse:collapse;width:100%"><tr style="color:#ffc23c"><th align="left">Físico</th><th align="left">Antes: animaciones con cruce</th><th align="left">Después</th></tr>
+<tr><td>Flaco</td><td>9 de 28</td><td>0 de 28</td></tr><tr><td>2</td><td>8 de 28</td><td>0 de 28</td></tr><tr><td>Marcado</td><td>10 de 28</td><td>0 de 28</td></tr><tr><td>4</td><td>10 de 28</td><td>0 de 28</td></tr><tr><td>Bestia</td><td>10 de 28</td><td>0 de 28</td></tr></table>
+<p>Peor caso antes: −0.33 (codo derecho dentro del torso al cubrirse). Peor caso después: +0.02. Herramientas: <code>tools/review_body.luau</code> y <code>tools/cuerpo/medir.sh</code>.</p></section>
+<div class="resumen">
 <h2 style="border:0;margin:4px 0">Décima vuelta: el candidato A es el personaje del juego (2026-12-10)</h2>
 <ul>
 <li><b>Cuerpo:</b> el del candidato A, sin cambiar sus mallas. Solo se ajustaron proporciones: cabeza 80 %, muslos +14 %, botas +10 %, antebrazos más delgados y guantes 0.80.</li>

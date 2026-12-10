@@ -1,5 +1,24 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Personaje A: cuerpo de boxeador (+20 %) y brazos que no atraviesan el cuerpo
+- **Cuerpo:** se compararon +10, +20 y +30 % de frente y de lado (desde `studio_frente.jpg`). Quedó +20 %: torso de arriba más ancho y hondo, cadera más angosta (V), brazos más gruesos y largos, piernas más largas y fuertes, y la cabeza igual. +30 % se veía como caja. Receta en `tools/candidatoA/proporciones.json` → `Config/Character.lua` (generado). Solo escala; las mallas no cambian, porque cambiarlas obliga a subir mallas nuevas y no hay permiso.
+- **Brazos fuera del cuerpo** (`BodyClearance.lua`, nuevo):
+  - molde de colisión de torso, cadera, cabeza, muslos, piernas y pies: un campo de distancias sacado de las mallas reales (`tools/cuerpo/molde.py` → `Config/BodyShape.lua`);
+  - cada brazo se aproxima con esferas en codo, antebrazo y guante;
+  - al armar cada animación para cada personaje (`BoxerKeyframes.Build`), si una esfera queda a menos de 0.04 studs del cuerpo, el brazo gira lo justo. Primero abre el codo (girando el brazo sobre la línea hombro–muñeca, sin mover el guante); si no alcanza, lo mueve desde el hombro;
+  - se agregan cuadros intermedios donde la interpolación cruzaría;
+  - las animaciones de pelea se revisan también mezcladas con Parado, como en el juego.
+- **Guardia y cubrirse** (`BoxingMotion.Build`): la cinemática busca primero abrir el codo hasta 90° y, si no alcanza, separar un poco los guantes (y subirlos la mitad). En Bestia ya no se hunden los codos en el pecho ni salen los brazos abiertos.
+- **Medición** (`tools/review_body.luau` + `tools/cuerpo/medir.sh`): 25 animaciones × 5 físicos (140 mediciones), contra los vértices reales, cada 1/60 s y mezcladas con Parado. **Antes: 47 de 140 con cruce** (peor, −0.33). **Después: 0 de 140** (separación mínima +0.02). Armar todas las animaciones de un personaje toma 0.25–0.35 s.
+- **Pruebas** (Play, lugar de pruebas):
+  - pelea contra el NPC en Flaco y Bestia, midiendo en vivo los dos personajes en cada cuadro;
+  - la primera vuelta encontró cruces solo en mezclas de animaciones (NPC de Parado a Correr, −0.10); corregido, la segunda quedó sin cruces (separación mínima de unos +0.03);
+  - celular (iPhone 17 Pro): 60 fps;
+  - consola sin errores nuevos.
+- Datos de Carlos intactos: Fuerza 45, Velocidad 36, Stamina 10, Defensa 5, Semi-pro, 5 victorias, monedas 399.
+- Capturas en `docs/REVISION_VISUAL.html` (undécima vuelta), `docs/referencias/personaje-a/cuerpo_*.jpg` y `poses/`.
+- Studio detenido, sin guardar ni publicar; simulador apagado.
+
 ## 2026-12-10 · [claude] · El candidato A repintado es el personaje del juego (cara de la referencia, ropa estilo D, banda aparte)
 - Decisión de Carlos: el low-poly se ve flaco y desconectado y no se usa (sus mallas v1 y v2 quedan para archivar). El cuerpo es el del candidato A; se le cambiaron la cara, el pelo, la ropa y el filtro anime.
 - **Texturas:** bajé de Studio las 15 texturas y mallas del A (EditableImage/EditableMesh). En Blender horneé la posición y la normal 3D de cada texel y repinté en 3D con numpy (`tools/candidatoA/`):

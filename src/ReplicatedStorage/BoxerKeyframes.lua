@@ -2,6 +2,7 @@
 local Settings=require(script.Parent.Config.Boxer)
 local Sequences={}
 local BoxingMotion=require(script.Parent.BoxingMotion)
+local BodyClearance=require(script.Parent.BodyClearance)
 local hierarchy={
  {"HumanoidRootPart",nil}, {"LowerTorso","HumanoidRootPart","Root"},
  {"UpperTorso","LowerTorso","Waist"}, {"Head","UpperTorso","Neck"},
@@ -363,10 +364,29 @@ local function buildCaptured(name,data)
  return sequence
 end
 local buildRaw
--- Con personaje, cada animación se corrige para que los guantes no atraviesen la cara (ver BoxingMotion.ClearFace).
+-- Con personaje, cada animación se corrige para que los guantes no atraviesen la cara (BoxingMotion.ClearFace)
+-- ni brazos, antebrazos y guantes se metan en el torso, la cabeza o las piernas (BodyClearance.Fix).
+-- Pose de Parado ya corregida (primer cuadro) por personaje y forma: las animaciones de pelea se revisan también
+-- mezcladas con ella (BodyClearance).
+local partners=setmetatable({},{__mode="k"})
+function Sequences.IdlePose(character)
+ local key=BoxingMotion.Key(character)
+ local saved=partners[character]
+ if saved and saved.key==key then return saved.pose end
+ local sequence=BodyClearance.Fix(BoxingMotion.ClearFace(buildRaw("Parado",character),character),character)
+ local keys=sequence:GetKeyframes()
+ table.sort(keys,function(a,b) return a.Time<b.Time end)
+ local pose={}
+ for _,p in ipairs(keys[1]:GetDescendants()) do if p:IsA("Pose") and p.Weight>0 then pose[p.Name]=p.CFrame end end
+ sequence:Destroy()
+ partners[character]={key=key,pose=pose}
+ return pose
+end
 function Sequences.Build(name,character)
  local sequence=buildRaw(name,character)
- return character and BoxingMotion.ClearFace(sequence,character) or sequence
+ if not character then return sequence end
+ local partner=BodyClearance.BlendsWithIdle(name) and Sequences.IdlePose(character) or nil
+ return BodyClearance.Fix(BoxingMotion.ClearFace(sequence,character),character,partner)
 end
 function buildRaw(name,character)
  if BoxingMotion.Names[name] then return BoxingMotion.Build(name,character,hierarchy,Sequences.Priority(name)) end
