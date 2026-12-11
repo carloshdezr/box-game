@@ -252,7 +252,7 @@ local function fixKeyframe(rig,keyframe,hints,partner)
   local handPose=keyframe:FindFirstChild(s.hand,true)
   if pose and pose:IsA("Pose") and pose.Weight>0 then
    -- Hasta 3 vueltas: tras girar lejos de una pieza, el brazo puede tocar otra (p. ej. del muslo al torso).
-   for _=1,3 do
+   for _=1,Config.BodyRounds or 3 do
     local ctx=context(rig,keyframe,partner)
     local cf=ctx.cf
     local gap,where,point,used=worstOf(rig,ctx,s,side)

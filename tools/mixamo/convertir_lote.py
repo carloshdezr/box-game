@@ -1,5 +1,5 @@
 # Convierte de una vez el caminado y los festejos de Mixamo (FBX) a CapturedAnimations/*.lua.
-# Uso: python tools/mixamo/convertir_lote.py <carpeta con los .fbx> [--blender ruta\blender.exe]
+# Uso: python tools/mixamo/convertir_lote.py <carpeta con los .fbx> [--solo REGEX] [--blender ruta\blender.exe]
 #
 # Reconoce cada archivo por su nombre (el que pone Mixamo al descargar):
 #   walk…                → Caminar             (fuera de pelea)
@@ -19,8 +19,17 @@ import convertir_r15 as conv  # noqa: E402
 
 # (expresión del nombre del archivo, clip, segundos máximos o None = completo, cada N cuadros, sin retorno)
 RULES = [
+    # Épicos primero (si no, «breakdance» caería en «danc» = FestejoBaile). Terminan donde empezaron (sin
+    # --sin-retorno), con la altura real respecto al piso y de frente según el primer cuadro. Extras en EPIC.
+    (r"epico_shuffle", "FestejoShuffle", 4, 2, False),
+    (r"mortal", "FestejoMortal", None, 1, False),  # rápidos: todos los cuadros (si no, el pie roza el piso entre cuadros)
+    (r"superheroe|superhero", "FestejoSuperheroe", None, 2, False),
+    (r"breakdance", "FestejoBreakdance", None, 2, False),
+    (r"giro_cabeza|headspin", "FestejoGiroCabeza", None, 2, False),
+    (r"patada|kick", "FestejoPatada", None, 1, False),
     (r"pasito.*adelante|boxing.?step.*forward", "PasoBoxAdelante", None, 1, False),  # paso adelante (se le quita el avance)
     (r"pasito|shuffle|boxing.?step", "PasoBox", None, 1, False),
+    (r"actitud", None, None, 1, False),  # caminado de actitud: descartado por Carlos (2026-12-10)
     (r"walk|caminar", "Caminar", None, 1, False),
     (r"victor", "FestejoVictoria", 3, 2, True),
     (r"fist|puno", "FestejoPuno", 2.5, 2, True),
@@ -28,9 +37,19 @@ RULES = [
     (r"cheer|ovacion", "FestejoOvacion", 3, 2, True),
     (r"taunt|provoca", "FestejoProvocacion", 3, 2, True),
     (r"hip|danc|baile", "FestejoBaile", 4, 2, True),
+
 ]
 # Zancada más larga (convertir_r15.py --zancada) para que el paso alcance la rapidez del juego (fuera de pelea 16-19).
 STRIDE = {"Caminar": 1.6, "PasoBoxAdelante": 1.3}
+# Épicos: desde (s), repetir (vueltas de un clip en bucle) y argumentos extra de convertir_r15.py.
+EPIC = {
+    "FestejoMortal": {},
+    "FestejoSuperheroe": {"args": ["--entrada", "0.35", "--horizontal", "0.5"]},  # empieza en el aire: entra suave
+    "FestejoBreakdance": {"desde": 1.7, "hasta": 5.7},
+    "FestejoGiroCabeza": {"repetir": 3, "args": ["--entrada", "0.3"]},  # vuelta de 0.9 s, de cabeza desde el inicio
+    "FestejoPatada": {"hasta": 1.45},  # los últimos cuadros dejan el guante en la cadera (cruce en Flaco)
+    "FestejoShuffle": {},
+}
 # Clips que conservan su orientación (la postura de perfil del boxeador es a propósito, como la guardia).
 KEEP_FACING = {"PasoBox", "PasoBoxAdelante"}
 BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
@@ -68,23 +87,37 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     folder = sys.argv[1]
     blender = sys.argv[sys.argv.index("--blender") + 1] if "--blender" in sys.argv else BLENDER
+    # --solo REGEX: convierte solo los archivos cuyo nombre coincide (p. ej. --solo "caminar_normal|epico").
+    only = sys.argv[sys.argv.index("--solo") + 1].lower() if "--solo" in sys.argv else None
     done = []
     tmp = tempfile.mkdtemp()
     for name in sorted(os.listdir(folder)):
         if not name.lower().endswith(".fbx"):
             continue
+        if only and not re.search(only, name.lower()):
+            continue
         rule = clip_for(name)
-        if not rule:
+        if not rule or not rule[0]:
             continue
         clip, seconds, step, keep = rule
         bones = os.path.join(tmp, clip + ".json")
         subprocess.run([blender, "-b", "--factory-startup", "--python", os.path.join(HERE, "exportar_huesos.py"), "--",
                         os.path.join(folder, name), bones], check=True, capture_output=True)
         data = json.load(open(bones))
+        epic = EPIC.get(clip)
+        if epic and epic.get("repetir"):
+            data["frames"] = data["frames"] * epic["repetir"]
+            json.dump(data, open(bones, "w"))
         frames = len(data["frames"])
+        first = int(round(epic.get("desde", 0) * data["fps"])) if epic else 0
         last = frames - 1 if not seconds else min(frames - 1, int(round(seconds * data["fps"])))
-        args = [sys.executable, os.path.join(HERE, "convertir_r15.py"), bones, clip, "--hasta", str(last), "--cada", str(step)]
-        if clip not in KEEP_FACING:
+        if epic and epic.get("hasta"):
+            last = min(frames - 1, int(round(epic["hasta"] * data["fps"])))
+        args = [sys.executable, os.path.join(HERE, "convertir_r15.py"), bones, clip, "--desde", str(first),
+                "--hasta", str(last), "--cada", str(step)]
+        if epic is not None:
+            args += ["--de-frente-inicio", "--altura-real"] + epic.get("args", [])
+        elif clip not in KEEP_FACING:
             args.append("--de-frente")
         if keep:
             args.append("--sin-retorno")
@@ -94,7 +127,7 @@ def main():
                              env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         lua = run.stdout
         open(os.path.join(OUT, clip + ".lua"), "w", encoding="utf-8", newline="\n").write(lua)
-        info = f"{clip:20s} <- {name}  ({frames} cuadros a {data['fps']:g} fps, usados 0-{last}; {run.stderr.strip()})"
+        info = f"{clip:20s} <- {name}  ({frames} cuadros a {data['fps']:g} fps, usados {first}-{last}; {run.stderr.strip()})"
         if clip in ("Caminar", "PasoBox", "PasoBoxAdelante"):
             info += f"  rapidez del paso ≈ {foot_speed(data) * STRIDE.get(clip, 1):.1f} studs/s"
         done.append(info)

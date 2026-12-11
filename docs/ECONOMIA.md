@@ -114,7 +114,7 @@ El estilo cambia el color del destello, la onda y las líneas, y el tono del son
 | 5 | Sol rojo | Legendario | Rojo y naranja |
 | 6 | Supernova | Mítico | Morado, **exclusivo premium** |
 
-## 5. Festejos (6), 2026-12-10
+## 5. Festejos (12), 2026-12-10
 
 El festejo es el emote del ganador al terminar una pelea (de 2 a 4 s) mientras la cámara lo enfoca de frente. También se hace en el lobby y el gym con la tecla **G** (en celular, el botón 🏆); moverte lo corta. En la zona de box y el ring no se puede (solo al ganar). Animaciones de Mixamo convertidas a R15 (`tools/mixamo/`). Se equipa en el inventario (pestaña «Festejos»). El NPC usa el de siempre.
 
@@ -128,8 +128,16 @@ Salen en las cajas como los guantes y remates: la rareza decide la probabilidad 
 | 4 | Ovación | Raro | Cheering | 3 s |
 | 5 | Provocación | Épico | Taunt | 3 s |
 | 6 | Baile hip hop | Legendario | Hip Hop Dancing | 4 s |
+| 7 | Shuffle | Épico | Shuffling | 4 s |
+| 8 | Patada giratoria | Épico | Spinning kick | 2.5 s |
+| 9 | Mortal atrás | Legendario | Backflip | 2.8 s |
+| 10 | Breakdance | Legendario | Breakdance freeze | 4 s |
+| 11 | Aterrizaje de superhéroe | Mítico | Superhero landing | 2.8 s |
+| 12 | Giro de cabeza | Mítico | Headspin | 2.6 s |
 
-Efecto en las cajas: en la básica, cada rareza tiene ahora un objeto más para repartir (Común 4→5, Raro 5→7, Épico 6→7, Legendario 3→4 sin exclusivos), así que la probabilidad de un guante o remate concreto baja un poco; las probabilidades por rareza no cambian.
+Los épicos (7-12) se eligieron por lo espectaculares que son: el aterrizaje de superhéroe y el giro de cabeza son los más raros (Mítico). Los que se desplazan (mortal, patada, aterrizaje, breakdance) terminan donde empezaron, no atraviesan el piso y no salen del ring; la cámara de victoria los sigue y se aleja un poco más (9 studs).
+
+Efecto en las cajas: en la básica, cada rareza tiene ahora más objetos para repartir (sin exclusivos: Común 4→5, Raro 5→7, Épico 6→9, Legendario 3→6, Mítico 1→3), así que la probabilidad de un guante o remate concreto baja; las probabilidades por rareza no cambian. En la Caja Campeón (con exclusivos) el Mítico pasa de 3 a 5 objetos. Con los épicos, un festejo Mítico en la caja básica sale con 0.2 % × 2/3 ≈ 0.13 % por caja.
 
 ## 6. Ideas para después (no hechas)
 - Más guantes con texturas propias. Hoy son color, material, neón y chispas.

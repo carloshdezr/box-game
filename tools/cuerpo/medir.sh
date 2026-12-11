@@ -24,7 +24,7 @@ for L in 1 2 3 4 5; do
   # Caminado de Mixamo (completo) y festejos (largos: en dos tramos).
   echo "return _G.BodyCheck.run($L,{\"Caminar\",\"PasoBox\",\"PasoBoxAdelante\"},$FIX)" > "$T/r.lua"
   PYTHONIOENCODING=utf-8 python tools/studio_mcp.py luau Edit "$T/r.lua"
-  for C in FestejoVictoria FestejoPuno FestejoMusculo FestejoOvacion FestejoProvocacion FestejoBaile; do
+  for C in FestejoVictoria FestejoPuno FestejoMusculo FestejoOvacion FestejoProvocacion FestejoBaile FestejoMortal FestejoSuperheroe FestejoBreakdance FestejoGiroCabeza FestejoPatada FestejoShuffle; do
     for R in "0,0.5" "0.5,1"; do
       echo "return _G.BodyCheck.run($L,{\"$C\"},$FIX,$R)" > "$T/r.lua"
       PYTHONIOENCODING=utf-8 python tools/studio_mcp.py luau Edit "$T/r.lua"

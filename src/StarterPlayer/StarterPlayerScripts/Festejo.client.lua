@@ -73,6 +73,11 @@ local function focus(character)
 	local mine = player.Character
 	if character ~= mine and not (mine and (mine:GetAttribute("EnPelea") or player:GetAttribute("EnPelea"))) then return end
 	local C = Cosmetics.EmoteCamera
+	local emote = Cosmetics.EmoteOf(character:GetAttribute("Festejo"))
+	local distance = (emote and emote.CameraDistance) or C.Distance
+	-- Sigue a la cadera (los festejos épicos saltan, giran y se mueven), suavizada para que no tiemble.
+	local hips = character:FindFirstChild("LowerTorso") or root
+	local followed = hips.Position
 	local token = {}
 	watching = token
 	RunService:UnbindFromRenderStep("Festejo")
@@ -91,8 +96,10 @@ local function focus(character)
 		look = look.Magnitude > 0.01 and look.Unit or Vector3.zAxis
 		local angle = math.rad(C.Orbit) * math.clamp(t / math.max(untilTime - started, 0.1), 0, 1) - math.rad(C.Orbit / 2)
 		local dir = CFrame.Angles(0, angle, 0):VectorToWorldSpace(look)
-		local target = root.Position + Vector3.new(0, C.Height * 0.5, 0)
-		local eye = root.Position + dir * C.Distance + Vector3.new(0, C.Height, 0)
+		followed = followed:Lerp(hips.Position, 0.15)
+		local lift = (followed - root.Position) * Vector3.new(1, 0.5, 1) -- la mitad del salto en vertical
+		local target = root.Position + lift + Vector3.new(0, C.Height * 0.5, 0)
+		local eye = root.Position + lift + dir * distance + Vector3.new(0, C.Height, 0)
 		camera.CFrame = camera.CFrame:Lerp(CFrame.lookAt(eye, target), w)
 	end)
 end

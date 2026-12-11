@@ -386,11 +386,42 @@ function Sequences.IdlePose(character)
  partners[character]={key=key,pose=pose}
  return pose
 end
+-- Piso (2026-12-10): en los festejos de Mixamo (saltos, mortales, de rodillas, de cabeza) las proporciones del
+-- personaje difieren del esqueleto de Mixamo y un pie o una rodilla puede quedar bajo el piso. Por cuadro se busca
+-- el punto más bajo del cuerpo (cada pieza como elipsoide de su tamaño, por físico) y, si queda bajo el piso, se
+-- sube todo el cuerpo lo justo (Config/Boxer → FloorClips, FloorMargin). Nunca baja el cuerpo.
+local FLOOR_PARTS={"LeftFoot","RightFoot","LeftLowerLeg","RightLowerLeg","LeftHand","RightHand","Head","UpperTorso","LowerTorso"}
+local function liftAboveFloor(sequence,character)
+ local humanoid=character:FindFirstChildOfClass("Humanoid")
+ local root=character:FindFirstChild("HumanoidRootPart")
+ if not humanoid or not root then return sequence end
+ local floor=-(humanoid.HipHeight+root.Size.Y/2)+(Settings.FloorMargin or 0.02)
+ for _,keyframe in ipairs(sequence:GetKeyframes()) do
+  local cf=BodyClearance.Solve(character,function(part)
+   local pose=keyframe:FindFirstChild(part,true)
+   return pose and pose:IsA("Pose") and pose.Weight>0 and pose.CFrame or CFrame.identity
+  end)
+  local low=math.huge
+  for _,part in ipairs(FLOOR_PARTS) do
+   local c,piece=cf[part],character:FindFirstChild(part)
+   if c and piece then
+    local s=piece.Size/2
+    local r,u,b=c.RightVector,c.UpVector,c.LookVector
+    low=math.min(low,c.Position.Y-math.sqrt((r.Y*s.X)^2+(u.Y*s.Y)^2+(b.Y*s.Z)^2))
+   end
+  end
+  local pose=keyframe:FindFirstChild("LowerTorso",true)
+  if low<floor and pose then pose.CFrame=CFrame.new(0,floor-low,0)*pose.CFrame end
+ end
+ return sequence
+end
 function Sequences.Build(name,character)
  local sequence=buildRaw(name,character)
  if not character then return sequence end
  local partner=BodyClearance.BlendsWithIdle(name) and Sequences.IdlePose(character) or nil
- return BodyClearance.Fix(BoxingMotion.ClearFace(sequence,character),character,partner)
+ sequence=BodyClearance.Fix(BoxingMotion.ClearFace(sequence,character),character,partner)
+ if Settings.FloorClips and Settings.FloorClips[name] then sequence=liftAboveFloor(sequence,character) end
+ return sequence
 end
 function buildRaw(name,character)
  if BoxingMotion.Names[name] then return BoxingMotion.Build(name,character,hierarchy,Sequences.Priority(name)) end

@@ -19,7 +19,7 @@ return {
  -- torso, cabeza y piernas, medido contra el molde de la malla real (Config/BodyShape, que difiere de la malla hasta
  -- ~0.03 por el tamaño de la rejilla: por eso 0.04); por pieza si hace falta, y GloveClearance de más para el guante.
  -- ArmRadius: radio de las esferas del brazo (fracción del grosor de la pieza).
- BodyClearance=0.04, BodyClearanceByPart={}, ArmRadius=0.42, BodyStepDegrees=2, BodyMaxSteps=45,
+ BodyClearance=0.04, BodyClearanceByPart={LeftUpperLeg=0.16,RightUpperLeg=0.16}, ArmRadius=0.42, BodyStepDegrees=2, BodyMaxSteps=70, BodyRounds=6,
  -- Abrir el codo (girar el brazo sobre la línea hombro→muñeca) cuesta menos que mover el guante: se prefiere.
  BodySwivelCost=0.5,
  -- Búsqueda del ángulo: de 3 en 3 pasos (6°) y luego fino hacia atrás (rapidez al armar las animaciones).
@@ -27,13 +27,14 @@ return {
  -- El guante es un poco más que una esfera (pulgar, puño): se mide con este extra (studs).
  GloveMargin=0.02, GloveClearance=0,
  -- Pasadas de cuadros intermedios (cada una parte en dos los tramos que aún se cruzan).
- BodyPasses=5,
+ BodyPasses=8,
  -- Mezclas con Parado (al cambiar de animación el juego mezcla las dos poses): se revisan a estos pesos y solo en
  -- estas animaciones (las del gym no se mezclan con Parado).
  BodyBlendWeights={0.35,0.65},
  BodyBlendClips={"SubirGuardia","BajarGuardia","Guardia","Bloqueo","CaminarPelea","CaminarBloqueo","Correr","Jab",
   "Recto","Gancho","Uppercut","Pesado","ContraIzq","ContraDer","EsquiveIzq","EsquiveDer","EsquiveAtras",
   "EsquiveAbajo","GolpeLigero","GolpeFuerte","Mareo","KO","Cansado","Celebrar","Tambaleo","Tropiezo",
-  "Caminar","PasoBox","PasoBoxAdelante","FestejoVictoria","FestejoPuno","FestejoMusculo","FestejoOvacion","FestejoProvocacion","FestejoBaile"},
+  "Caminar","PasoBox","PasoBoxAdelante","FestejoVictoria","FestejoPuno","FestejoMusculo","FestejoOvacion","FestejoProvocacion","FestejoBaile",
+  "FestejoMortal","FestejoSuperheroe","FestejoBreakdance","FestejoGiroCabeza","FestejoPatada","FestejoShuffle"},
  HipBend=13, KneeBend=24, StepAngle=12, StepKnee=10, WaistLean=4,
 }

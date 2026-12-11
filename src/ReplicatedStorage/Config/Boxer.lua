@@ -54,13 +54,23 @@ return {
 		-- Festejos (Config/Cosmetics → Emotes): Victory, Fist Pump, Flexing, Cheering, Taunt, Hip Hop Dancing.
 		FestejoVictoria = "FestejoVictoria", FestejoPuno = "FestejoPuno", FestejoMusculo = "FestejoMusculo",
 		FestejoOvacion = "FestejoOvacion", FestejoProvocacion = "FestejoProvocacion", FestejoBaile = "FestejoBaile",
+		-- Festejos épicos: mortal atrás, aterrizaje de superhéroe, breakdance, giro de cabeza, patada giratoria, shuffle.
+		FestejoMortal = "FestejoMortal", FestejoSuperheroe = "FestejoSuperheroe", FestejoBreakdance = "FestejoBreakdance",
+		FestejoGiroCabeza = "FestejoGiroCabeza", FestejoPatada = "FestejoPatada", FestejoShuffle = "FestejoShuffle",
 		-- Solo para comparar en pruebas (no están en el combo):
 		GanchoIzq = "Gancho", GanchoDer = "GanchoDer", UppercutIzq = "Uppercut", UppercutDer = "UppercutDer" },
 	-- Capturas sin versión hecha a mano: solo se cargan si su archivo existe en CapturedAnimations.
+	-- Festejos que se revisan contra el piso al armarse (BoxerKeyframes: si un pie o una rodilla queda bajo el piso,
+	-- se sube el cuerpo lo justo). FloorMargin: studs sobre el piso.
+	FloorClips = { FestejoVictoria = true, FestejoPuno = true, FestejoMusculo = true, FestejoOvacion = true, FestejoProvocacion = true,
+		FestejoBaile = true, FestejoMortal = true, FestejoSuperheroe = true, FestejoBreakdance = true, FestejoGiroCabeza = true,
+		FestejoPatada = true, FestejoShuffle = true },
+	FloorMargin = 0.02,
 	OptionalCaptured = { "Caminar", "PasoBox", "PasoBoxAdelante", "FestejoVictoria", "FestejoPuno", "FestejoMusculo", "FestejoOvacion",
-		"FestejoProvocacion", "FestejoBaile" },
+		"FestejoProvocacion", "FestejoBaile", "FestejoMortal", "FestejoSuperheroe", "FestejoBreakdance", "FestejoGiroCabeza",
+		"FestejoPatada", "FestejoShuffle" },
 	-- Poses que se quedan en su último cuadro en vez de repetirse (la caída del KO).
-	HoldLast = { KO = true },
+	HoldLast = { KO = true, FestejoMortal = true, FestejoSuperheroe = true, FestejoPatada = true }, -- no se repiten: se quedan en su pose final
 	AppearanceRetrySeconds = 2,
 	AnimationFadeSeconds = 0.08,
 	DizzyBlendSeconds = 0.3, -- mezcla al entrar y salir del mareo (de vuelta a la guardia)

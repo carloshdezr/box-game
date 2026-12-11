@@ -178,9 +178,10 @@ if __name__ == "__main__":
     # deriva quitada para que el último cuadro vuelva al punto de partida (así no se desliza).
     # --de-frente: gira todo el clip para que la cadera mire, en promedio, hacia adelante (caminado y festejos;
     # algunos FBX de Mixamo vienen girados). La guardia de box no lo usa: su postura de perfil es a propósito.
-    if "--de-frente" in sys.argv:
+    # --de-frente-inicio: igual, pero según el primer cuadro del archivo (en giros y mortales el promedio no dice nada).
+    if "--de-frente" in sys.argv or "--de-frente-inicio" in sys.argv:
         sx = sz = 0.0
-        for i in range(a, b + 1):
+        for i in (range(a, b + 1) if "--de-frente" in sys.argv else [0]):
             fwd = frames[i]["world"]["LowerTorso"] @ np.array([0, 0, -1.0])
             ang = math.atan2(-fwd[0], -fwd[2])
             sx, sz = sx + math.sin(ang), sz + math.cos(ang)
@@ -218,11 +219,26 @@ if __name__ == "__main__":
                 frames[i]["joints"][joint] = np.array([w1*w2 - x1*x2 - y1*y2 - z1*z2, w1*x2 + x1*w2 + y1*z2 - z1*y2,
                                                        w1*y2 - x1*z2 + y1*w2 + z1*x2, w1*z2 + x1*y2 - y1*x2 + z1*w2])
     start_hip, end_hip = frames[a]["hip"], frames[b]["hip"]
+    # --altura-real: la altura de la cadera se toma respecto al reposo (al piso), no al primer cuadro; para festejos
+    # que empiezan en el aire o de cabeza. Lo horizontal sigue volviendo al punto de partida.
+    real_height = "--altura-real" in sys.argv
+    # --entrada S: el movimiento de la cadera entra suave en S segundos (si el clip empieza lejos del reposo).
+    ease_in = float(option("--entrada", "0")) * fps
+    # --horizontal K: escala el desplazamiento horizontal (saltos largos que se saldrían del ring).
+    horizontal = float(option("--horizontal", "1"))
     tab = chr(9)
+    worst = 0.0
     for i in picks:
         f = frames[i]
         k = (i - a) / max(b - a, 1)
         offset = f["hip"] - start_hip - (0 if keep_end else 1) * (end_hip - start_hip) * k
+        offset = np.array([offset[0] * horizontal, offset[1], offset[2] * horizontal])
+        if real_height:
+            offset[1] = f["hip"][1]
+        if ease_in > 0 and (i - a) < ease_in:
+            x = (i - a) / ease_in
+            offset = offset * (x * x * (3 - 2 * x))
+        worst = max(worst, math.hypot(offset[0], offset[2]))
         # Peso de la guardia: 1 en el primer/último cuadro y 0 a partir de `blend` cuadros (curva suave).
         weight = 0.0
         if guard is not None:
@@ -240,4 +256,5 @@ if __name__ == "__main__":
         parts.append(f"Offset={{{offset[0]:.3f},{offset[1]:.3f},{offset[2]:.3f}}}")
         lines.append(tab * 2 + "{" + f"{(i - a) / fps:.4f}," + "{" + ",".join(parts) + "}},")
     lines += [tab + "},", "}"]
+    sys.stderr.write("cadera: se aleja hasta %.1f studs en horizontal\n" % worst)
     sys.stdout.write("\n".join(lines) + "\n")
