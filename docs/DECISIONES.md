@@ -1,5 +1,20 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Personaje: tapas en las uniones en vez de malla con huesos
+- Los huecos venían de mallas abiertas por pieza. Se cierran con tapas del color de la orilla en lugar de rehacer el personaje como malla con huesos (skinning). Con huesos habría que pintar pesos y comprobar que funciona con el estirado por físico. Las tapas funcionan en cualquier pose y físico, no cambian UV, tamaño ni moldes, y suman unos 1,300 triángulos en total.
+- **Material por color de la textura:** la ropa ya está pintada con colores planos de paleta, así que cada texel se clasifica sin pintar máscaras a mano.
+- **Guantes de cuero por defecto:** los cosméticos con material propio (neón, cromo, vidrio) se respetan.
+- **Pendiente:** las manchas del sombreado pintado en la textura de color (hombros y codos) son de la pintura. Se arreglan repintando, no con el material.
+
+## 2026-12-10 · [claude] · Festejos épicos
+- **Rareza** según qué tan espectacular es (Carlos: superhéroe y giro de cabeza, los más raros): Mítico superhéroe y giro de cabeza; Legendario mortal y breakdance; Épico patada y shuffle.
+- **Terminan donde empezaron:** se quita la deriva de la cadera en vez de mover al personaje (la raíz no se mueve: nada de atravesar cuerdas ni salirse del ring). El salto del superhéroe se reduce a la mitad.
+- **Piso al armar la animación**, por físico: las proporciones del personaje no son las del esqueleto de Mixamo; ajustarlo en el convertidor no serviría para los 5 físicos.
+- **Corrector de cruces más fuerte para todos** (más vueltas, pasos e intermedios) en vez de excepciones por clip. Se volvió a medir todo: 0.
+
+## 2026-12-10 · [claude] · Caminado normal
+- Fuera del ring, Male Standard Walk (Carlos no quiso el de actitud), a la misma rapidez (16/19), con zancada larga y el ciclo acelerado.
+
 ## 2026-12-10 · [claude] · Caminado y festejos de Mixamo
 - **Rapidez fuera de pelea sin cambios** (Carlos: «fuera de la pelea caminar más rápido»): el caminado real de Mixamo avanza unos 2-3 studs/s y el juego va a 16-19. Se alarga la zancada (×1.6) y se acelera el clip (≈5×) en vez de bajar la rapidez.
 - **Ring:** el paso adelante (en reversa al retroceder) cubre adelante, atrás y diagonales, porque es el que mueve de verdad los pies. El lateral es «en el lugar» y a 10 studs/s resbala. Opciones si molesta: un pasito lateral de Mixamo sin «en el lugar», o una rapidez lateral más baja en el ring.

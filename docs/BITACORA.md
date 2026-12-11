@@ -1,5 +1,74 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Personaje: uniones cerradas, contorno continuo y materiales (piel mate, tela, cuero)
+- **Problema medido** (capturas de cerca, Flaco y Bestia: quieto, de espalda, guardia, golpe y festejo):
+  - cada pieza del personaje (malla de la herramienta de avatar) venía abierta en la unión con la siguiente;
+  - al girar una articulación o estirar una pieza por el físico se abría una grieta: se veía el fondo y el contorno anime la dibujaba con rayas negras (short con piernas, camiseta con short, hombros, cuello, rodillas).
+- **Uniones** (`tools/candidatoA/tapar_uniones.py`):
+  - cada borde abierto (cuello, hombros, codos, muñecas, cintura, cadera, rodillas, tobillos; 33 bordes en 15 piezas) se cierra con una tapa un poco hundida, del color de la orilla;
+  - las UV y el tamaño de cada malla no cambian (las texturas de color siguen sirviendo, Size igual, medido);
+  - mallas nuevas subidas en un modelo por Open Cloud (`exportar_glb.py`). IDs en `docs/AVATARES_SUBIDOS.md`.
+- **Materiales** (`tools/candidatoA/materiales.py`): por texel se clasifica el color y se dan rugosidad y relieve:
+  - piel mate (0.82, poros muy suaves);
+  - ropa y vendas de tela (0.97, sarga fina en el relieve);
+  - botas de cuero (0.55, grano);
+  - pelo con brillo medio;
+  - metal en 0 en todo.
+  - 31 imágenes subidas.
+  - Guantes de cuero (antes plástico liso; los cosméticos de neón, cromo y vidrio no cambian), vendas de la muñeca, banda y cinturón de tela (`BoxerRig.lua`, `Config/Character.lua`).
+- **Resultado:** `docs/referencias/personaje-a/uniones_antes_despues_flaco.jpg` y `_bestia.jpg` (arriba antes, abajo después):
+  - sin grietas en ninguna pose ni físico;
+  - el contorno sigue la silueta sin cortes;
+  - guantes con brillo de cuero.
+- **Lo que no cambió:** la textura de color (sombreado de dos tonos ya pintado) tiene manchas claras en hombros y codos. Es de la pintura, no del material. Mejorarla es repintar las texturas (pendiente).
+- **Cruces brazo/cuerpo:** las mallas tienen la misma forma, así que el molde del cuerpo no cambia. Medición completa del juego en los 5 físicos (abajo): 0.
+- **Celular** (iPhone 17 Pro): sin errores. Studio estaba en segundo plano y daba 15 fps igual en celular que en escritorio, así que esta vez no se pudo medir el costo real de los mapas nuevos.
+- Studio detenido, sin guardar ni publicar.
+
+## 2026-12-10 · [claude] · Festejos épicos: 6 de Mixamo con rareza alta, que vuelven a su lugar y no atraviesan el piso
+- **Nuevos** (`Descargas/box-mixamo/epico_*`, `Config/Cosmetics.lua`):
+
+  | Festejo | Rareza |
+  |---|---|
+  | Shuffle | Épico |
+  | Patada giratoria | Épico |
+  | Mortal atrás | Legendario |
+  | Breakdance | Legendario |
+  | Aterrizaje de superhéroe | Mítico |
+  | Giro de cabeza | Mítico |
+
+  `ECONOMIA.md` tiene la tabla y el efecto en las cajas.
+- **Conversión** (`tools/mixamo/convertir_lote.py` y `convertir_r15.py`):
+  - la cadera regresa al punto de partida al final;
+  - opciones nuevas: `--altura-real` (altura respecto al piso, para los que empiezan en el aire o de cabeza), `--de-frente-inicio` (de frente según el primer cuadro, porque en giros el promedio no sirve), `--entrada` (entrada suave) y `--horizontal` (el aterrizaje de superhéroe salta 12 studs: se reduce a la mitad);
+  - el giro de cabeza (vuelta de 0.9 s) se repite 3 veces;
+  - el breakdance va de 1.7 a 5.7 s del original;
+  - mortal y patada a 30 fps;
+  - las reglas de los épicos van primero, porque «breakdance» caía en la regla del baile (se detectó y se restauró FestejoBaile).
+- **Piso** (`BoxerKeyframes`, `Config/Boxer → FloorClips`):
+  - al armar cada festejo, por físico, se busca el punto más bajo del cuerpo en cada cuadro y se sube lo justo;
+  - medido en Play con los puntos de pies y manos: durante los 12 festejos nada baja del piso (antes, hasta −0.37);
+  - solo en la mezcla de entrada o salida (0.25 s) un pie baja un poco: 0.06 a 0.08, y 0.19 al levantarse del aterrizaje de superhéroe.
+- **Lugar:**
+  - ninguno mueve la raíz;
+  - la cadera se aleja como máximo 1.4 studs y al final vuelve al centro (medido), así que no se salen del ring.
+- **Cámara de victoria:** sigue la cadera (suavizada) y se aleja a 9 studs en los que saltan o giran. Video: `docs/referencias/personaje-a/festejos_epicos.jpg`.
+- **Cruces brazo/cuerpo:**
+  - sin corrección, 30 de 60 tramos de los épicos cruzaban;
+  - con la corrección quedaban algunos en breakdance y patada. El corrector ahora da más vueltas por cuadro (`BodyRounds` 6), gira más (`BodyMaxSteps` 70), agrega más cuadros intermedios (`BodyPasses` 8) y pide 0.16 de espacio contra los muslos (el molde del muslo se queda corto);
+  - la patada se corta en 1.45 s (el último cuadro dejaba el guante en la cadera en Flaco);
+  - medición completa del juego (todas las animaciones, 5 físicos): 0 cruces.
+- Studio detenido, sin guardar ni publicar.
+
+## 2026-12-10 · [claude] · Caminado normal fuera del ring
+- Carlos no quiso el caminado de actitud. Fuera de la zona de box ahora va el de Mixamo `caminar_normal` (Male Standard Walk, en el lugar), con zancada ×1.6. El convertidor ignora el de actitud y tiene `--solo REGEX`.
+- Dentro del ring siguen los pasitos sin cambios.
+- **Patinado a 16 studs/s** (pie apoyado):
+  - mediana 2.4 studs/s, con la rapidez de ciclo en 3.5;
+  - después se bajó a 3.4 porque el pie se adelantaba un poco (0.5);
+  - el «Correr» de antes daba 20.
+- Studio detenido, sin guardar ni publicar.
+
 ## 2026-12-10 · [claude] · Festejos de victoria (emotes) como cosméticos
 - **6 festejos de Mixamo** (`Config/Cosmetics.lua` → `Emotes`):
   - Victoria (el de todos);

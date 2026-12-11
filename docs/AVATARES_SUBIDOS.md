@@ -320,3 +320,31 @@ La v1 (modelo [100118317800288](https://create.roblox.com/store/asset/1001183178
 | RightUpperLeg | Malla | [101580394619643](https://create.roblox.com/store/asset/101580394619643) |
 | UT_Franjas | Malla | [102095342645833](https://create.roblox.com/store/asset/102095342645833) |
 | UpperTorso | Malla | [86663132612126](https://create.roblox.com/store/asset/86663132612126) |
+
+
+## Personaje A: uniones tapadas y mapas de material (2026-12-10)
+
+Subido con OK de Carlos («si para quitar los huecos hace falta subir texturas o mallas, tienes OK»).
+- Modelo contenedor de las mallas: [77547585496700](https://create.roblox.com/store/asset/77547585496700), desde `tools/lowpoly/exportar/candidatoA/personajeA_tapado.glb` (`tools/candidatoA/tapar_uniones.py` + `exportar_glb.py`). Las UV son las de siempre: las texturas de color no cambian.
+- Metal (todo en 0, el mismo para todas las piezas): 110725556604954.
+- Rugosidad y relieve por pieza: `tools/candidatoA/materiales.py`. IDs también en `tools/candidatoA/ids_materiales.json`.
+
+| Pieza | Malla | Rugosidad | Relieve (normal) |
+|---|---|---|---|
+| Head | 113488361515369 | 109530955096606 | 108544518328422 |
+| LeftFoot | 90709475529988 | 136882437747693 | 109778238019192 |
+| LeftHand | 98747954921423 | 121422204143913 | 138533530389890 |
+| LeftLowerArm | 112384775432664 | 87375157462098 | 77557602064150 |
+| LeftLowerLeg | 90885712915883 | 100742143601852 | 84503390606061 |
+| LeftUpperArm | 81542904732518 | 85093329383543 | 72060894148232 |
+| LeftUpperLeg | 85426270511995 | 71027441237475 | 84627588125837 |
+| LowerTorso | 80760959690141 | 118186098137582 | 76301320877563 |
+| RightFoot | 116307920634073 | 121365613800979 | 110329507098629 |
+| RightHand | 91544434940642 | 108997089205793 | 91425596535116 |
+| RightLowerArm | 108741723653314 | 125636749701851 | 111861007811417 |
+| RightLowerLeg | 105632441805919 | 132298738071033 | 72405392322266 |
+| RightUpperArm | 93310851542045 | 125785051057713 | 118977864843255 |
+| RightUpperLeg | 108652691884252 | 133499335724466 | 106206125169425 |
+| UpperTorso | 136648154565393 | 124952148930487 | 80855928249280 |
+
+Las mallas, rugosidad y metal anteriores (columnas de la tabla del candidato A) quedan sin uso.

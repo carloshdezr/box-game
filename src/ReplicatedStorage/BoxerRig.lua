@@ -277,9 +277,11 @@ function Rig.StyleGloves(model)
  local style=Cosmetics.GloveById[model:GetAttribute("GuanteEstilo") or ""]
  local base=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
  for _,p in ipairs(folder:GetChildren()) do
+  if p:IsA("BasePart") and p.Name:find("Munequera") then p.Material=Enum.Material.Fabric end -- vendas: tela
   if p:IsA("BasePart") and not p.Name:find("Munequera") and not p:GetAttribute("ColorFijo") then
    local color=style and style.Color or base
-   local material=(style and style.Neon and Enum.Material.Neon) or (style and style.Material and Enum.Material[style.Material]) or Enum.Material.SmoothPlastic
+   -- Sin estilo especial: cuero (2026-12-10, no plástico). Neón, cromo y vidrio siguen siendo de su cosmético.
+   local material=(style and style.Neon and Enum.Material.Neon) or (style and style.Material and Enum.Material[style.Material]) or Enum.Material.Leather
    p.Color,p.Material=color,material
    p.Transparency=(style and style.Material=="Glass") and 0.25 or 0
    p:SetAttribute("ColorOriginal",nil) p:SetAttribute("MaterialOriginal",nil)
@@ -311,7 +313,7 @@ function Rig.Belt(model)
  local belt=model:FindFirstChild("Cinturon")
  if not belt then
   belt=Instance.new("Part")
-  belt.Name,belt.Material=("Cinturon"),Enum.Material.SmoothPlastic
+  belt.Name,belt.Material=("Cinturon"),Enum.Material.Fabric
   belt.CanCollide,belt.CanTouch,belt.CanQuery,belt.Massless=false,false,false,true
   local mesh=Instance.new("SpecialMesh")
   mesh.MeshType,mesh.Parent=Enum.MeshType.Cylinder,belt

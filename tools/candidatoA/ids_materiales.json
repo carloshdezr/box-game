@@ -1,0 +1,81 @@
+{
+ "ModeloTapado": 77547585496700,
+ "Metal": 110725556604954,
+ "Partes": {
+  "Head": {
+   "Mesh": 113488361515369,
+   "Roughness": 109530955096606,
+   "Normal": 108544518328422
+  },
+  "LeftFoot": {
+   "Mesh": 90709475529988,
+   "Roughness": 136882437747693,
+   "Normal": 109778238019192
+  },
+  "LeftHand": {
+   "Mesh": 98747954921423,
+   "Roughness": 121422204143913,
+   "Normal": 138533530389890
+  },
+  "LeftLowerArm": {
+   "Mesh": 112384775432664,
+   "Roughness": 87375157462098,
+   "Normal": 77557602064150
+  },
+  "LeftLowerLeg": {
+   "Mesh": 90885712915883,
+   "Roughness": 100742143601852,
+   "Normal": 84503390606061
+  },
+  "LeftUpperArm": {
+   "Mesh": 81542904732518,
+   "Roughness": 85093329383543,
+   "Normal": 72060894148232
+  },
+  "LeftUpperLeg": {
+   "Mesh": 85426270511995,
+   "Roughness": 71027441237475,
+   "Normal": 84627588125837
+  },
+  "LowerTorso": {
+   "Mesh": 80760959690141,
+   "Roughness": 118186098137582,
+   "Normal": 76301320877563
+  },
+  "RightFoot": {
+   "Mesh": 116307920634073,
+   "Roughness": 121365613800979,
+   "Normal": 110329507098629
+  },
+  "RightHand": {
+   "Mesh": 91544434940642,
+   "Roughness": 108997089205793,
+   "Normal": 91425596535116
+  },
+  "RightLowerArm": {
+   "Mesh": 108741723653314,
+   "Roughness": 125636749701851,
+   "Normal": 111861007811417
+  },
+  "RightLowerLeg": {
+   "Mesh": 105632441805919,
+   "Roughness": 132298738071033,
+   "Normal": 72405392322266
+  },
+  "RightUpperArm": {
+   "Mesh": 93310851542045,
+   "Roughness": 125785051057713,
+   "Normal": 118977864843255
+  },
+  "RightUpperLeg": {
+   "Mesh": 108652691884252,
+   "Roughness": 133499335724466,
+   "Normal": 106206125169425
+  },
+  "UpperTorso": {
+   "Mesh": 136648154565393,
+   "Roughness": 124952148930487,
+   "Normal": 80855928249280
+  }
+ }
+}

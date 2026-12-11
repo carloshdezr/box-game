@@ -3,7 +3,23 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Caminado de Mixamo y festejos de victoria
+## Revisión más reciente · 2026-12-10 · [claude] · Caminado normal, festejos épicos y personaje sin huecos
+- Fuera del ring, caminado normal de Mixamo (a 16/19, el pie apoyado resbala ~2.4 studs/s). En el ring, los pasitos de siempre.
+- 12 festejos: los 6 épicos nuevos (Épico a Mítico) vuelven a su lugar, no atraviesan el piso y la cámara los sigue. Tabla en `ECONOMIA.md`.
+- Personaje:
+  - uniones cerradas (sin grietas en ninguna pose ni físico) y contorno continuo;
+  - piel mate, ropa de tela, botas y guantes de cuero.
+  - Comparación: `docs/referencias/personaje-a/uniones_antes_despues_*.jpg`.
+- Cruces brazo/cuerpo: 0 en todo el juego, 5 físicos.
+- Pendientes:
+  - el pasito lateral resbala;
+  - manchas del sombreado pintado en hombros y codos (repintar texturas);
+  - medir fps reales en celular con Studio al frente (esta vez daba 15 en todo por estar en segundo plano);
+  - al levantarse del aterrizaje de superhéroe, un pie baja 0.19 bajo el piso durante 0.25 s;
+  - animaciones armadas en Studio: para publicar hay que exportarlas.
+- Datos de Carlos: 6 victorias y 495 monedas, stats sin cambios.
+
+## Revisión anterior · 2026-12-10 · [claude] · Caminado de Mixamo y festejos de victoria
 - Fuera de pelea, caminado de Mixamo (rápido, a 16-19); en la zona de box y el ring, pasitos de boxeador (adelante/atrás/diagonal y lateral). Jugador y NPC.
 - Al ganar, el ganador festeja (2-4 s) y la cámara lo enfoca; el panel de resultado sale después. En el lobby y el gym, tecla G o botón 🏆.
 - 6 festejos: Victoria para todos y 5 en las cajas (Común a Legendario), pestaña «Festejos» del inventario. Tabla en `ECONOMIA.md`.
