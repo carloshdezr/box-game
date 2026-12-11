@@ -163,10 +163,44 @@ local function applyGloves(player)
 end
 
 local function onEquip(player, kind, id)
-	if kind ~= "Guante" and kind ~= "Remate" or type(id) ~= "string" then return end
-	local default = kind == "Guante" and Cosmetics.DefaultGlove or Cosmetics.DefaultFinisher
+	local info = Cosmetics.KindInfo[kind]
+	if not info or type(id) ~= "string" then return end
+	local default = info.Default
 	if not Cosmetics.Item(kind, id) then return end
 	if playerData.Equip(player, kind, id, default) then applyGloves(player) end
+end
+
+---------------------------------------------------------------- festejos (emotes)
+-- Marca el festejo en el personaje; los clientes lo animan (Boxer.client) y, si es de victoria, enfocan la cámara
+-- (Festejo.client). Lo usa FightService al terminar una pelea y la tecla del lobby.
+function Economy.PlayEmote(character, emoteId, victory)
+	local emote = Cosmetics.EmoteOf(emoteId)
+	local now = workspace:GetServerTimeNow()
+	character:SetAttribute("Festejo", emote.Id)
+	character:SetAttribute("FestejoInicio", now)
+	character:SetAttribute("FestejoHasta", now + emote.Seconds)
+	character:SetAttribute("FestejoVictoria", victory or nil)
+	return emote
+end
+
+local lastEmote = {}
+local function onEmote(player, action)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then return end
+	if action == "Parar" then
+		-- Te moviste: el festejo del lobby se corta (el de victoria no).
+		if not character:GetAttribute("FestejoVictoria") then character:SetAttribute("FestejoHasta", nil) end
+		return
+	end
+	-- Solo en el lobby/gym: fuera de la zona de box, sin pelea, sin aparato y no cansado.
+	if player:GetAttribute("Zona") == "Box" or player:GetAttribute("EnPelea") or character:GetAttribute("EnPelea")
+		or player:GetAttribute("TrainingStation") or character:GetAttribute("Agotado") then return end
+	local now = os.clock()
+	if now - (lastEmote[player] or -math.huge) < Cosmetics.EmoteCooldownSeconds then return end
+	if (character:GetAttribute("FestejoHasta") or 0) > workspace:GetServerTimeNow() then return end
+	lastEmote[player] = now
+	Economy.PlayEmote(character, player:GetAttribute("FestejoEquipado"), false)
 end
 
 local function track(player)
@@ -197,12 +231,13 @@ function Economy.Start(dataService)
 	CrateFunction = remote("Cajas", "RemoteFunction")
 	EquipEvent = remote("Equipar", "RemoteEvent")
 	CrateShown = remote("CajaAbierta", "RemoteEvent")
+	remote("Festejo", "RemoteEvent").OnServerEvent:Connect(onEmote)
 	CrateFunction.OnServerInvoke = onCrateRequest
 	EquipEvent.OnServerEvent:Connect(onEquip)
 	MarketplaceService.ProcessReceipt = processReceipt
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
-	Players.PlayerRemoving:Connect(function(player) earned[player], lastOpen[player] = nil, nil end)
+	Players.PlayerRemoving:Connect(function(player) earned[player], lastOpen[player], lastEmote[player] = nil, nil, nil end)
 end
 
 return Economy

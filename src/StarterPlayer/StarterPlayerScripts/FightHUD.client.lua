@@ -234,8 +234,11 @@ RunService.RenderStepped:Connect(function()
 		if state == "Round" then fightStart = now end
 		lastState = state
 	end
-	if state == "Resultado" and not result.Visible then Kit.Pop(result, 0.5) end
-	result.Visible = state == "Resultado"
+	-- Mientras el ganador festeja (cámara encima de él), solo el letrero de arriba; luego el panel.
+	local celebrating = state == "Resultado" and now < (ring:GetAttribute("FestejoHasta") or 0)
+	local showResult = state == "Resultado" and not celebrating
+	if showResult and not result.Visible then Kit.Pop(result, 0.5) end
+	result.Visible = showResult
 	if state == "Presentacion" then
 		banner.Text, sub.Text = "ROUND " .. round, "contra " .. (ring:GetAttribute("Rival") or "el rival")
 	elseif state == "Descanso" then
@@ -250,7 +253,9 @@ RunService.RenderStepped:Connect(function()
 		local mineKO = character and character:GetAttribute("KO")
 		sub.Text = mineKO and "¡Estás en la lona!" or "¡KO! El rival está en la lona"
 	elseif state == "Resultado" then
-		banner.Text, sub.Text = "", ""
+		local w = ring:GetAttribute("Ganador")
+		banner.Text = celebrating and (w == "Jugador" and "¡GANASTE!" or w == "Rival" and "PERDISTE" or "") or ""
+		sub.Text = ""
 		local winner = ring:GetAttribute("Ganador")
 		resultTitle.Text = winner == "Jugador" and "¡GANASTE!" or winner == "Rival" and "PERDISTE" or "EMPATE"
 		resultTitle.TextColor3 = winner == "Jugador" and Theme.Accent or winner == "Rival" and UI.Red or Theme.Text

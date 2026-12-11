@@ -31,7 +31,10 @@ local function publish(player, data)
 	local c = data.Cosmeticos
 	player:SetAttribute("GuanteEquipado", c and c.Guante or nil)
 	player:SetAttribute("RemateEquipado", c and c.Remate or nil)
-	player:SetAttribute("Inventario", c and table.concat(c.Guantes or {}, ",") .. "|" .. table.concat(c.Remates or {}, ",") or "|")
+	player:SetAttribute("FestejoEquipado", c and c.Festejo or nil)
+	-- Guantes|Remates|Festejos (ids separados por comas).
+	player:SetAttribute("Inventario", c and table.concat(c.Guantes or {}, ",") .. "|" .. table.concat(c.Remates or {}, ",")
+		.. "|" .. table.concat(c.Festejos or {}, ",") or "||")
 end
 
 local function update(key, callback, deadline)
@@ -252,7 +255,7 @@ function Service.SpendCoins(player, amount)
 	return true
 end
 
-local LISTS = { Guante = "Guantes", Remate = "Remates" }
+local LISTS = { Guante = "Guantes", Remate = "Remates", Festejo = "Festejos" }
 function Service.Owns(player, kind, id)
 	local session = ready(player)
 	local c = session and session.data.Cosmeticos
@@ -263,7 +266,7 @@ end
 function Service.GrantItem(player, kind, id)
 	local session = ready(player)
 	if not session or not LISTS[kind] or type(id) ~= "string" then return nil end
-	session.data.Cosmeticos = session.data.Cosmeticos or { Guantes = {}, Remates = {} }
+	session.data.Cosmeticos = session.data.Cosmeticos or { Guantes = {}, Remates = {}, Festejos = {} }
 	local list = session.data.Cosmeticos[LISTS[kind]] or {}
 	session.data.Cosmeticos[LISTS[kind]] = list
 	if table.find(list, id) then return false end
@@ -277,7 +280,7 @@ function Service.Equip(player, kind, id, defaultId)
 	local session = ready(player)
 	if not session or not LISTS[kind] then return false end
 	if id ~= defaultId and not Service.Owns(player, kind, id) then return false end
-	session.data.Cosmeticos = session.data.Cosmeticos or { Guantes = {}, Remates = {} }
+	session.data.Cosmeticos = session.data.Cosmeticos or { Guantes = {}, Remates = {}, Festejos = {} }
 	session.data.Cosmeticos[kind] = id ~= defaultId and id or nil
 	publish(player, session.data)
 	return true

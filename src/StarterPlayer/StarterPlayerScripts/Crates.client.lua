@@ -55,12 +55,20 @@ local function pct(n)
 end
 
 local function owned()
-	local raw = player:GetAttribute("Inventario") or "|"
-	local gloves, finishers = raw:match("^(.-)|(.*)$")
-	local set = { Guante = {}, Remate = {} }
-	for id in (gloves or ""):gmatch("[^,]+") do set.Guante[id] = true end
-	for id in (finishers or ""):gmatch("[^,]+") do set.Remate[id] = true end
-	set.Guante[Cosmetics.DefaultGlove], set.Remate[Cosmetics.DefaultFinisher] = true, true
+	-- Inventario = «guantes|remates|festejos» (ids separados por comas).
+	local raw = (player:GetAttribute("Inventario") or "") .. "|"
+	local set, i = {}, 0
+	for part in raw:gmatch("([^|]*)|") do
+		i += 1
+		local info = Cosmetics.Kinds[i]
+		if not info then break end
+		set[info.Kind] = {}
+		for id in part:gmatch("[^,]+") do set[info.Kind][id] = true end
+	end
+	for _, info in ipairs(Cosmetics.Kinds) do
+		set[info.Kind] = set[info.Kind] or {}
+		set[info.Kind][info.Default] = true
+	end
 	return set
 end
 
@@ -82,6 +90,13 @@ local function itemIcon(parent, kind, item, size)
 				ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 190)) })
 		end
 		label(holder, "🥊", size * 0.42, nil, { Size = UDim2.fromScale(0.6, 0.6), Position = UDim2.fromScale(0.2, 0.15), TextTransparency = 0.55, TextScaled = true })
+	elseif kind == "Festejo" then
+		-- Festejo: círculo de su color con su ícono.
+		local ring = new("Frame", { Size = UDim2.fromScale(0.9, 0.9), Position = UDim2.fromScale(0.05, 0.05), BackgroundColor3 = item.Color,
+			BackgroundTransparency = 0.25, BorderSizePixel = 0 }, holder)
+		Kit.Corner(ring, UDim.new(1, 0))
+		Kit.Stroke(ring, Color3.new(1, 1, 1), 3, 0.2)
+		label(holder, item.Icon or "🏆", size * 0.6, nil, { Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), TextScaled = true, ZIndex = ring.ZIndex + 1 })
 	else
 		local star = label(holder, "💥", size * 0.8, nil, { Size = UDim2.fromScale(1, 1), TextScaled = true })
 		local ring = new("Frame", { Size = UDim2.fromScale(0.9, 0.9), Position = UDim2.fromScale(0.05, 0.05), BackgroundColor3 = item.Color,
@@ -119,7 +134,7 @@ local function itemCard(parent, kind, item, width, height)
 	icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
 	local name = label(card, item.Name, 15, Color3.new(1, 1, 1), { Size = UDim2.new(1, -8, 0, 34), Position = UDim2.new(0, 4, 1, -52), TextScaled = true })
 	Kit.TextStroke(name, UI.Ink, 2)
-	local rl = label(card, (kind == "Guante" and "Guante · " or "Remate · ") .. r.Name, 12, r.Color, { Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 1, -18) })
+	local rl = label(card, Cosmetics.KindInfo[kind].Label .. " · " .. r.Name, 12, r.Color, { Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 1, -18) })
 	Kit.TextStroke(rl, UI.Ink, 2)
 	return card
 end
@@ -382,7 +397,7 @@ spin = function(data)
 	skip.Visible = false
 	resultTitle.Text = "¡" .. item.Name .. "!"
 	resultTitle.TextColor3 = r.Color
-	resultSub.Text = (prize.Kind == "Guante" and "Guante " or "Remate ") .. r.Name
+	resultSub.Text = Cosmetics.KindInfo[prize.Kind].Label .. " " .. r.Name
 		.. (data.Duplicate and ("  ·  Repetido: +" .. data.Refund .. " 💰") or "  ·  ¡Nuevo!")
 	equipNow.Visible = true
 	equipNow.Text = "Equipar"
@@ -396,7 +411,7 @@ end
 CrateShown.OnClientEvent:Connect(function(data) task.spawn(spin, data) end)
 
 ---------------------------------------------------------------- inventario
-local invBack, invPanel = modal("Mis guantes y remates", 900, 560)
+local invBack, invPanel = modal("Mis guantes, remates y festejos", 900, 560)
 local tab = "Guante"
 local tabs = new("Frame", { Position = UDim2.fromOffset(20, 60), Size = UDim2.new(1, -40, 0, 44), BackgroundTransparency = 1 }, invPanel)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10) }, tabs)
@@ -408,9 +423,9 @@ local tabButtons = {}
 local function buildInventory()
 	for _, c in ipairs(grid:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
 	local mine = owned()
-	local list = tab == "Guante" and Cosmetics.Gloves or Cosmetics.Finishers
-	local equipped = player:GetAttribute(tab == "Guante" and "GuanteEquipado" or "RemateEquipado")
-		or (tab == "Guante" and Cosmetics.DefaultGlove or Cosmetics.DefaultFinisher)
+	local info = Cosmetics.KindInfo[tab]
+	local list = Cosmetics[info.Items]
+	local equipped = player:GetAttribute(info.Attr) or info.Default
 	local count, total = 0, 0
 	for i, item in ipairs(list) do
 		total += 1
@@ -437,18 +452,19 @@ local function buildInventory()
 	for kind, button in pairs(tabButtons) do
 		button.BackgroundColor3 = kind == tab and UI.Gold or UI.Blue
 	end
-	tabButtons[tab].Text = (tab == "Guante" and "🥊 Guantes " or "💥 Remates ") .. count .. "/" .. total
+	tabButtons[tab].Text = info.Tab .. " " .. count .. "/" .. total
 end
-for _, kind in ipairs({ "Guante", "Remate" }) do
-	local b = new("TextButton", { Size = UDim2.fromOffset(200, 44), Text = kind == "Guante" and "🥊 Guantes" or "💥 Remates", TextSize = 20 }, tabs)
+for _, kindInfo in ipairs(Cosmetics.Kinds) do
+	local kind = kindInfo.Kind
+	local b = new("TextButton", { Size = UDim2.fromOffset(200, 44), Text = kindInfo.Tab, TextSize = 20 }, tabs)
 	Kit.Button(b, UI.Blue)
 	tabButtons[kind] = b
 	b.Activated:Connect(function() tab = kind buildInventory() end)
 end
-local hintInv = label(invPanel, "Solo cambian el aspecto: no dan daño, velocidad ni stats. Los demás jugadores ven tus guantes.", 14, UI.Muted,
+local hintInv = label(invPanel, "Solo cambian el aspecto: no dan daño, velocidad ni stats. Festejo: al ganar y con la tecla G en el lobby.", 14, UI.Muted,
 	{ Size = UDim2.new(1, -40, 0, 20), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4) })
 Kit.TextStroke(hintInv, UI.Ink, 2)
-for _, attr in ipairs({ "Inventario", "GuanteEquipado", "RemateEquipado" }) do
+for _, attr in ipairs({ "Inventario", "GuanteEquipado", "RemateEquipado", "FestejoEquipado" }) do
 	player:GetAttributeChangedSignal(attr):Connect(buildInventory)
 end
 invButton.Activated:Connect(function() buildInventory() invBack.Visible = true end)

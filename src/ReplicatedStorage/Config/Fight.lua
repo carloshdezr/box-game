@@ -6,7 +6,7 @@ return {
 	RestSeconds = 8, -- descanso entre rounds, cada uno en su esquina
 	IntroSeconds = 3, -- «ROUND 1» antes de la campana
 	CountSeconds = 0.5, -- cada número del conteo de KO (1 a 10)
-	ResultSeconds = 6, -- pantalla de resultado antes de salir del ring
+	ResultSeconds = 8, -- festejo del ganador (hasta 4 s) y luego el panel de resultado, antes de salir del ring
 	-- Remate anime del KO (solo visual, máx. 2 s). El NPC sale volando a esta velocidad.
 	Finisher = { Seconds = 1.8, SlowSpeed = 0.15, SlowSeconds = 0.9, LaunchSpeed = 30, LaunchUp = 12, LaunchSeconds = 0.35, CameraDistance = 7 },
 	ExitFadeSeconds = 0.35, -- fundido a negro antes de aparecer junto al ring (y otro tanto al volver)

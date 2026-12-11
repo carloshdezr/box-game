@@ -1,5 +1,52 @@
 # Bitácora
 
+## 2026-12-10 · [claude] · Festejos de victoria (emotes) como cosméticos
+- **6 festejos de Mixamo** (`Config/Cosmetics.lua` → `Emotes`):
+  - Victoria (el de todos);
+  - Puño arriba, Común;
+  - Músculo y Ovación, Raros;
+  - Provocación, Épico;
+  - Baile hip hop, Legendario.
+  - Cada uno dura 2.5 a 4 s, convertido a 15 fps y cortado a esa duración.
+- **Al ganar:** el ganador (también el NPC, con el de siempre) hace su festejo y la cámara de los que estaban en la pelea lo enfoca de frente, girando despacio (`Festejo.client.lua`). Mientras festeja solo se ve «¡GANASTE!» o «PERDISTE» arriba; el panel de resultado sale al terminar el festejo, y la pantalla de resultado pasó de 6 a 8 s.
+- **Lobby y gym:** la tecla G (en celular, el botón 🏆, a la izquierda del de saltar) hace tu festejo; moverte lo corta. En la zona de box, en pelea o en un aparato no se puede (lo revisa el servidor, `EconomyService`).
+- **Cajas e inventario:**
+  - salen en las cajas por rareza, como guantes y remates (nuevo tipo «Festejo», guardado en `Cosmeticos.Festejos`/`Festejo`, compatible con registros viejos);
+  - se equipan en la pestaña nueva «🏆 Festejos»;
+  - `ECONOMIA.md` tiene la tabla.
+- **Cruces brazo/cuerpo:** sin la corrección, Victoria y Ovación cruzaban (14 de 30 tramos de festejo en los 5 físicos, peor −0.29). Con la corrección, 0 en los 5 físicos (mínimo +0.03).
+- **Pruebas en Play:**
+  - festejo del NPC al ganar: cámara de frente a 7 studs durante 3 s y luego vuelve;
+  - victoria tuya en Bestia: festejo, cámara y luego el panel;
+  - festejo con G en el lobby;
+  - medición en vivo de brazos (unos 2,300 cuadros, jugador y NPC): sin cruces;
+  - celular (iPhone 17 Pro): el botón 🏆 se encimaba con Cajas/Tienda, se movió y ya no choca con nada en horizontal ni en vertical.
+  - Consola sin errores del juego.
+- Datos de Carlos: las peleas de prueba sumaron victorias y monedas; se regresaron a 6 y 495 con `SetWins`/`SetCoins`. Fuerza 45, Velocidad 36, Stamina 10, Defensa 5, Semi-pro, inventario igual.
+- Captura: `docs/referencias/personaje-a/festejos_mixamo.jpg`. Studio detenido, sin guardar ni publicar; simulador apagado.
+
+## 2026-12-10 · [claude] · Caminado de Mixamo: caminado seguro fuera de pelea y pasitos de boxeador en el ring
+- **Clips** (de `Descargas/box-mixamo`, conversión con `tools/mixamo/convertir_lote.py`):
+  - `Caminar` (caminar_actitud): fuera de pelea;
+  - `PasoBoxAdelante` (pasito_boxeo_adelante): en el ring hacia adelante, atrás (en reversa) y en diagonal. Se le quitó el avance de la raíz;
+  - `PasoBox` (pasito_boxeo_lateral_loop): de lado;
+  - si un clip falta, se usa el caminado de antes.
+- **Convertidor** (`tools/mixamo/convertir_r15.py`):
+  - endereza esqueletos que vienen girados (un Walking.fbx viejo salía con los brazos levantados);
+  - `--de-frente` gira el clip para que mire adelante (no en los pasitos: el perfil del boxeador es a propósito);
+  - `--zancada` alarga el paso;
+  - `--cada N` guarda menos cuadros;
+  - escala de cadera 2.45 studs/m para el cuerpo nuevo (+20 %).
+  - Las capturas de pelea anteriores salen idénticas.
+- **Rapidez:** fuera de pelea se sigue caminando a 16 (19 en el pasillo), como pidió Carlos. El caminado se convirtió con zancada ×1.6 y se reproduce unas 5 veces más rápido (un caminado rápido de paso largo). `Config/Boxer.lua` → `WalkCycleSpeed` dice a qué rapidez va cada clip.
+- **Patinado medido en Play** (rapidez horizontal del pie apoyado; 0 = no patina):
+  - lobby a 16 studs/s: mediana 2.9 studs/s, ajustado después; el «Correr» de antes daba 20;
+  - ring a 10 studs/s, adelante y atrás: 1.1 a 1.3;
+  - **ring de lado: 8 a 11.** El pasito lateral es «en el lugar» y casi no mueve los pies (0.18 m), así que de lado sí resbala. Para reducirlo, el paso adelante se usa también en diagonales.
+- **Cruces brazo/cuerpo** (`sh tools/cuerpo/medir.sh true mixamo`): 0 en los 5 físicos (mínimo +0.06 en Caminar/PasoBox). También se agregaron a las mezclas con Parado.
+- **Contra el NPC** (Bestia): jugador y NPC usan los pasitos (adelante y lateral); 60 fps; sin cruces en vivo.
+- Studio detenido, sin guardar ni publicar.
+
 ## 2026-12-10 · [claude] · Energía: con guardia se recupera rápido y sin guardia lento
 - `Config/Combat.lua`: `RegenGuardMultiplier = 1.5` (con guardia, 150 % de la base) y `RegenOpenMultiplier = 0.4` (sin guardia, 40 %). Se quitó `Guard.EnergyRegenMultiplier` (era al revés: cubrirse recuperaba al 40 %).
 - Golpeando (también cargando el pesado) o esquivando no se recupera nada (`BoxerCombat.Busy`), además del retraso de 0.8 s tras gastar.

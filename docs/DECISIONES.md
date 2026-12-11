@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-10 · [claude] · Caminado y festejos de Mixamo
+- **Rapidez fuera de pelea sin cambios** (Carlos: «fuera de la pelea caminar más rápido»): el caminado real de Mixamo avanza unos 2-3 studs/s y el juego va a 16-19. Se alarga la zancada (×1.6) y se acelera el clip (≈5×) en vez de bajar la rapidez.
+- **Ring:** el paso adelante (en reversa al retroceder) cubre adelante, atrás y diagonales, porque es el que mueve de verdad los pies. El lateral es «en el lugar» y a 10 studs/s resbala. Opciones si molesta: un pasito lateral de Mixamo sin «en el lugar», o una rapidez lateral más baja en el ring.
+- **Pasitos sin enderezar:** conservan la postura de perfil, como la guardia de Mixamo.
+- **Festejos como cosmético nuevo** («Festejo»): mismas cajas, rarezas y repetidos que guantes y remates. Solo aspecto.
+- **Cámara del festejo solo para los de esa pelea:** los demás jugadores ven el festejo sin que les muevan la cámara.
+- **Panel de resultado después del festejo:** si sale encima, tapa al ganador. La pantalla de resultado pasó a 8 s para que el panel siga unos 4 s.
+- **Tecla G en lobby y gym, no en la zona de box:** en el box la G se confundiría con la pelea y el festejo es el premio de ganar.
+
 ## 2026-12-10 · [claude] · Energía según la guardia
 - **Cubrirse es como se recupera aire** (pedido de Carlos): con guardia 150 % y sin guardia 40 % de la velocidad base. Así cubrirse tiene un premio y quedarse abierto un costo.
 - **Golpear y esquivar no recuperan**: se comprueba que el golpe (o la carga del pesado) siga en curso y que el esquive no haya terminado, no solo el retraso tras gastar.

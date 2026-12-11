@@ -18,6 +18,7 @@ local SignKit = require(ReplicatedStorage:WaitForChild("SignKit"))
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Rig = require(ReplicatedStorage.BoxerRig)
 local Brain = require(script.Parent.NpcBrain)
+local Economy = require(script.Parent.EconomyService) -- festejos de victoria (Config/Cosmetics → Emotes)
 local Fight = {}
 local combat
 local rings = {} -- un registro por ring: piezas, posiciones, pelea en curso (r.fight) y fila (r.queue)
@@ -390,7 +391,12 @@ local function finish(f, winner, method)
 		local character = combat.CharacterOf(fighter)
 		if character then
 			character:SetAttribute("PeleaPausa", true)
-			if fighter == winner then character:SetAttribute("Celebra", true) end
+			-- El ganador hace su festejo equipado (el NPC, el de siempre) y los clientes lo enfocan con la cámara.
+			if fighter == winner then
+				local emote = Economy.PlayEmote(character, fighter:IsA("Player") and fighter:GetAttribute("FestejoEquipado") or nil, true)
+				-- El panel de resultado espera a que termine el festejo (FightHUD).
+				model:SetAttribute("FestejoHasta", workspace:GetServerTimeNow() + emote.Seconds)
+			end
 		end
 	end
 end
@@ -425,7 +431,8 @@ local function cleanup(f)
 	local player = f.player
 	local character = player.Character
 	if character and character == f.character and character.Parent then
-		for _, name in ipairs({ "CombatMode", "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra" }) do
+		for _, name in ipairs({ "CombatMode", "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra",
+			"Festejo", "FestejoInicio", "FestejoHasta", "FestejoVictoria" }) do
 			character:SetAttribute(name, nil)
 		end
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -439,6 +446,7 @@ local function cleanup(f)
 	r.model:SetAttribute("Jugador", nil)
 	r.model:SetAttribute("Rival", nil)
 	r.model:SetAttribute("RemateInicio", nil)
+	r.model:SetAttribute("FestejoHasta", nil)
 	setState(r, "Libre", nil)
 	r.prompt.Enabled = true
 	callNext(r)

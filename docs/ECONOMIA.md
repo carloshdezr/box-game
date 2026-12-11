@@ -1,8 +1,8 @@
-# Economía: monedas, cajas, guantes y remates
+# Economía: monedas, cajas, guantes, remates y festejos
 
 Propuesta del 2026-12-09. Todos los números se ajustan en `src/ReplicatedStorage/Config/Cosmetics.lua`.
 
-**Regla de oro:** guantes y remates son **solo cosméticos**. No cambian daño, velocidad, energía ni stats. Nadie puede pagar para pegar más fuerte.
+**Regla de oro:** guantes, remates y festejos son **solo cosméticos**. No cambian daño, velocidad, energía ni stats. Nadie puede pagar para pegar más fuerte.
 
 ## 1. Monedas por jugar
 
@@ -114,7 +114,24 @@ El estilo cambia el color del destello, la onda y las líneas, y el tono del son
 | 5 | Sol rojo | Legendario | Rojo y naranja |
 | 6 | Supernova | Mítico | Morado, **exclusivo premium** |
 
-## 5. Ideas para después (no hechas)
+## 5. Festejos (6), 2026-12-10
+
+El festejo es el emote del ganador al terminar una pelea (de 2 a 4 s) mientras la cámara lo enfoca de frente. También se hace en el lobby y el gym con la tecla **G** (en celular, el botón 🏆); moverte lo corta. En la zona de box y el ring no se puede (solo al ganar). Animaciones de Mixamo convertidas a R15 (`tools/mixamo/`). Se equipa en el inventario (pestaña «Festejos»). El NPC usa el de siempre.
+
+Salen en las cajas como los guantes y remates: la rareza decide la probabilidad (tabla de la sección 2) y luego se elige al azar entre los objetos de esa rareza (guantes, remates y festejos juntos). Repetido = monedas.
+
+| # | Festejo | Rareza | Mixamo | Duración |
+|---|---|---|---|---|
+| 1 | Victoria | Común (todos lo tienen) | Victory | 3 s |
+| 2 | Puño arriba | Común | Fist Pump | 2.5 s |
+| 3 | Músculo | Raro | Flexing | 3 s |
+| 4 | Ovación | Raro | Cheering | 3 s |
+| 5 | Provocación | Épico | Taunt | 3 s |
+| 6 | Baile hip hop | Legendario | Hip Hop Dancing | 4 s |
+
+Efecto en las cajas: en la básica, cada rareza tiene ahora un objeto más para repartir (Común 4→5, Raro 5→7, Épico 6→7, Legendario 3→4 sin exclusivos), así que la probabilidad de un guante o remate concreto baja un poco; las probabilidades por rareza no cambian.
+
+## 6. Ideas para después (no hechas)
 - Más guantes con texturas propias. Hoy son color, material, neón y chispas.
 - Una caja gratis diaria por entrar al juego.
 - Una forma de comprar directamente un guante concreto con monedas, como alternativa sin azar para quien tenga las cajas restringidas.

@@ -3,7 +3,17 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Energía según la guardia
+## Revisión más reciente · 2026-12-10 · [claude] · Caminado de Mixamo y festejos de victoria
+- Fuera de pelea, caminado de Mixamo (rápido, a 16-19); en la zona de box y el ring, pasitos de boxeador (adelante/atrás/diagonal y lateral). Jugador y NPC.
+- Al ganar, el ganador festeja (2-4 s) y la cámara lo enfoca; el panel de resultado sale después. En el lobby y el gym, tecla G o botón 🏆.
+- 6 festejos: Victoria para todos y 5 en las cajas (Común a Legendario), pestaña «Festejos» del inventario. Tabla en `ECONOMIA.md`.
+- Cruces brazo/cuerpo medidos: 0 en los 5 físicos (`sh tools/cuerpo/medir.sh true mixamo`).
+- Pendientes / detalles conocidos:
+  - el pasito lateral resbala al moverte de lado en el ring (el clip es «en el lugar»);
+  - las animaciones se arman en Studio: para publicar habrá que exportarlas (también las nuevas).
+- Datos de Carlos: 6 victorias y 495 monedas (como estaban al empezar el día), stats sin cambios.
+
+## Revisión anterior · 2026-12-10 · [claude] · Energía según la guardia
 - Con guardia (F) la energía se recupera al 150 % y sin guardia al 40 % (`Config/Combat.lua`). Golpeando o esquivando no se recupera. En los aparatos del gym, igual que antes.
 - El NPC usa la misma regla y descansa cubierto entre combos cuando le falta energía.
 - Datos de Carlos: ya estaban en 6 victorias y 495 monedas al empezar (antes 5 y 399); no se tocaron.
