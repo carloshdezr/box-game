@@ -57,6 +57,8 @@ function Animations.Bind(character)
  end
  local mode,lastPunch,activePunch,activeSpeed,frozenUntil,chargeHold,charged,chargedStart
  local controller={}
+ -- ¿Hay animación con ese nombre? (los clips de Mixamo opcionales: caminado y festejos)
+ function controller.has(name) return name~=nil and tracks[name]~=nil end
  local slowUntil=0
  local slowSaved={}
  local slowSpeed=Readability.SlowAnimationSpeed
@@ -89,6 +91,8 @@ function Animations.Bind(character)
    if nextMode=="KO" then fade=0.45 end
    -- Entrar y salir del mareo (sin aire) más suave, de vuelta a la guardia.
    if nextMode=="Mareo" or mode=="Mareo" then fade=Config.DizzyBlendSeconds or 0.3 end
+   -- Festejos: entran y salen más suave.
+   if (nextMode and nextMode:sub(1,7)=="Festejo") or (mode and mode:sub(1,7)=="Festejo") then fade=Config.EmoteBlendSeconds or 0.25 end
    if tracks[mode] then tracks[mode]:Stop(fade) end
    mode=nextMode
    if tracks[mode] then tracks[mode]:Play(fade,1,1) end
@@ -147,7 +151,7 @@ function Animations.Bind(character)
     local position
     position,activeSpeed=mapped()
     -- Desde la pose relajada los guantes suben un poco más suave al iniciar el golpe.
-    local fromRest=(mode=="Parado" or mode=="Correr")
+    local fromRest=(mode=="Parado" or mode=="Correr" or mode=="Caminar")
     activePunch:Play(fromRest and (Config.PunchFadeFromRestSeconds or 0.08) or (Config.PunchFadeSeconds or 0.04),1,activeSpeed)
     activePunch.TimePosition=math.min(position,base*0.95)
    end

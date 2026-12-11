@@ -1,5 +1,6 @@
 # Convierte los huesos de Mixamo (JSON de exportar_huesos.py) a las 15 articulaciones R15 del boxeador.
-# Uso: python convertir_r15.py huesos.json nombre [--analizar] [--desde N --hasta M] > salida
+# Uso: python convertir_r15.py huesos.json nombre [--analizar] [--desde N --hasta M] [--cada N] [--sin-retorno] > salida
+# Para varios archivos de una vez (caminado y festejos) usa convertir_lote.py.
 #
 # Idea: en cada cuadro se toma la orientación en el mundo de cada hueso de Mixamo y se calcula qué
 # orientación debe tener la pieza R15 correspondiente (constante K medida en la T-pose de Mixamo contra
@@ -27,7 +28,9 @@ JOINTS = {
     "LeftHip": ("LowerTorso", "LeftUpperLeg"), "LeftKnee": ("LeftUpperLeg", "LeftLowerLeg"), "LeftAnkle": ("LeftLowerLeg", "LeftFoot"),
     "RightHip": ("LowerTorso", "RightUpperLeg"), "RightKnee": ("RightUpperLeg", "RightLowerLeg"), "RightAnkle": ("RightLowerLeg", "RightFoot"),
 }
-HIP_SCALE = 1.84  # studs por metro: cadera-pie del boxeador (1.76 studs) / la de Mixamo (0.956 m)
+# studs por metro: cadera-pie del boxeador / la de Mixamo (0.956 m). Era 1.84 (1.76 studs) hasta el cuerpo +20 %
+# del personaje A (2026-12-10: 2.34 studs medidos en Play); las capturas anteriores se convirtieron con 1.84.
+HIP_SCALE = 2.45
 
 def quat_to_matrix(w, x, y, z):
     return np.array([
@@ -69,7 +72,32 @@ def tpose(part):
         return rot_z(90)
     return np.eye(3)
 
+def upright(data):
+    # Algunos FBX traen el esqueleto girado (en reposo el brazo izquierdo no apunta a +X de Blender). Se gira todo
+    # (reposo y cuadros) alrededor del eje vertical para dejarlo como los de Mixamo de siempre. Sin esto, la
+    # constante K de cada pieza absorbe el giro y los brazos salen levantados (pasó con un Walking.fbx viejo).
+    rest = data["rest"]
+    a, b = np.array(rest["mixamorig:LeftArm"][4:]), np.array(rest["mixamorig:LeftForeArm"][4:])
+    angle = math.atan2(b[1] - a[1], b[0] - a[0])
+    if abs(angle) < math.radians(5):
+        return data
+    c, s = math.cos(-angle / 2), math.sin(-angle / 2)
+    qz = (c, 0.0, 0.0, s)  # giro de -angle alrededor de Z
+    R = rot_z(math.degrees(-angle))
+    def fix(entry):
+        w, x, y, z, tx, ty, tz = entry
+        w1, x1, y1, z1 = qz
+        q = (w1*w - x1*x - y1*y - z1*z, w1*x + x1*w + y1*z - z1*y, w1*y - x1*z + y1*w + z1*x, w1*z + x1*y - y1*x + z1*w)
+        t = R @ np.array([tx, ty, tz])
+        return [*q, *t.tolist()]
+    data = dict(data)
+    data["rest"] = {k: fix(v) for k, v in rest.items()}
+    data["frames"] = [{k: fix(v) for k, v in f.items()} for f in data["frames"]]
+    sys.stderr.write("esqueleto girado %.0f grados: enderezado; " % math.degrees(angle))
+    return data
+
 def convert(data):
+    data = upright(data)
     rest = {name: roblox(entry) for name, entry in data["rest"].items()}
     K = {part: rest[bone][0].T @ tpose(part) for part, bone in PARTS.items()}
     hip_rest = rest["mixamorig:Hips"][1]
@@ -137,15 +165,61 @@ if __name__ == "__main__":
     a = int(sys.argv[sys.argv.index("--desde") + 1]) if "--desde" in sys.argv else 0
     b = int(sys.argv[sys.argv.index("--hasta") + 1]) if "--hasta" in sys.argv else len(frames) - 1
     fps = data["fps"]
+    # --cada N: guarda uno de cada N cuadros (y siempre el último), para clips largos (festejos, caminado).
+    step = int(option("--cada", "1"))
+    picks = list(range(a, b + 1, step))
+    if picks[-1] != b:
+        picks.append(b)
     lines = [f"-- {name}: capturada de Mixamo (Adobe) y convertida a R15 con tools/mixamo/convertir_r15.py.",
              f"-- Cuadros {a}-{b} del original a {fps:g} fps. Cada cuadro: tiempo (s) y, por articulación, cuaternión",
              "-- {w, x, y, z}; Offset = movimiento de la cadera en studs (vuelve a 0 al final). No editar a mano.",
              "return {", f'\tName = "{name}",', f"\tLength = {(b - a) / fps:.4f},", "\tFrames = {"]
     # Cadera: se conserva el movimiento (el cuerpo acompaña el golpe), relativo al primer cuadro y con la
     # deriva quitada para que el último cuadro vuelva al punto de partida (así no se desliza).
+    # --de-frente: gira todo el clip para que la cadera mire, en promedio, hacia adelante (caminado y festejos;
+    # algunos FBX de Mixamo vienen girados). La guardia de box no lo usa: su postura de perfil es a propósito.
+    if "--de-frente" in sys.argv:
+        sx = sz = 0.0
+        for i in range(a, b + 1):
+            fwd = frames[i]["world"]["LowerTorso"] @ np.array([0, 0, -1.0])
+            ang = math.atan2(-fwd[0], -fwd[2])
+            sx, sz = sx + math.sin(ang), sz + math.cos(ang)
+        mean = math.atan2(sx, sz)
+        c, s_ = math.cos(-mean), math.sin(-mean)
+        turn = np.array([[c, 0, s_], [0, 1, 0], [-s_, 0, c]])
+        qturn = matrix_to_quat(turn)
+        def qmul(p, q):
+            w1, x1, y1, z1 = p; w2, x2, y2, z2 = q
+            return np.array([w1*w2 - x1*x2 - y1*y2 - z1*z2, w1*x2 + x1*w2 + y1*z2 - z1*y2,
+                             w1*y2 - x1*z2 + y1*w2 + z1*x2, w1*z2 + x1*y2 - y1*x2 + z1*w2])
+        for f in frames:
+            f["joints"]["Root"] = qmul(qturn, f["joints"]["Root"])
+            f["hip"] = turn @ f["hip"]
+        sys.stderr.write("de frente: giro de %.0f grados\n" % math.degrees(-mean))
+    # --zancada K: abre más (K > 1) las caderas, rodillas y tobillos respecto al primer cuadro promedio, para que el
+    # paso sea más largo y el caminado alcance la rapidez del juego sin que los pies patinen tanto.
+    stride = float(option("--zancada", "1"))
+    if stride != 1:
+        legs = ["LeftHip", "RightHip", "LeftKnee", "RightKnee", "LeftAnkle", "RightAnkle"]
+        for joint in legs:
+            qs = np.array([frames[i]["joints"][joint] for i in range(a, b + 1)])
+            qs = qs * np.sign(qs @ qs[0])[:, None]
+            mean = qs.mean(axis=0); mean /= np.linalg.norm(mean)
+            for i in range(a, b + 1):
+                q = np.array(frames[i]["joints"][joint])
+                if np.dot(q, mean) < 0: q = -q
+                # q = mean · d  →  d^K
+                inv = mean * np.array([1, -1, -1, -1])
+                w1, x1, y1, z1 = inv; w2, x2, y2, z2 = q
+                d = np.array([w1*w2 - x1*x2 - y1*y2 - z1*z2, w1*x2 + x1*w2 + y1*z2 - z1*y2,
+                              w1*y2 - x1*z2 + y1*w2 + z1*x2, w1*z2 + x1*y2 - y1*x2 + z1*w2])
+                d = slerp([1, 0, 0, 0], d, stride)
+                w1, x1, y1, z1 = mean; w2, x2, y2, z2 = d
+                frames[i]["joints"][joint] = np.array([w1*w2 - x1*x2 - y1*y2 - z1*z2, w1*x2 + x1*w2 + y1*z2 - z1*y2,
+                                                       w1*y2 - x1*z2 + y1*w2 + z1*x2, w1*z2 + x1*y2 - y1*x2 + z1*w2])
     start_hip, end_hip = frames[a]["hip"], frames[b]["hip"]
     tab = chr(9)
-    for i in range(a, b + 1):
+    for i in picks:
         f = frames[i]
         k = (i - a) / max(b - a, 1)
         offset = f["hip"] - start_hip - (0 if keep_end else 1) * (end_hip - start_hip) * k

@@ -23,6 +23,7 @@ local BoxingMotion = require(ReplicatedStorage.Config.BoxingMotion)
 local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
 local Training = require(ReplicatedStorage.Config:WaitForChild("Training"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
+local Cosmetics = require(ReplicatedStorage.Config:WaitForChild("Cosmetics"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Punch = Remotes:WaitForChild("BoxerPunch")
 local Action = Remotes:WaitForChild("BoxerAction")
@@ -742,8 +743,25 @@ RunService.PreSimulation:Connect(function(dt)
 			local fighting = character:GetAttribute("ModoPelea") or false
 			-- La transición Parado/Guardia se mezcla en BoxerAnimations.
 			-- Entrar a box no debe reproducir la cobertura de F.
+			-- Festejo (emote): el de victoria siempre; el del lobby solo mientras no te mueves.
+			local festejo = character:GetAttribute("Festejo")
+			local emote = festejo and now < (character:GetAttribute("FestejoHasta") or 0)
+				and (character:GetAttribute("FestejoVictoria") or not moving) and Cosmetics.EmoteOf(festejo)
+			local emoteMode = emote and (controller.anim.has(emote.Clip) and emote.Clip or "Celebrar") or nil
+			-- Caminado: fuera de pelea, caminado seguro y relajado; en la zona de box y el ring, pasitos de boxeador
+			-- (Mixamo, Config/Boxer → WalkClips). Si el clip no está, el caminado de antes (Correr).
+			local walkMode, walkSign = Boxer.WalkClips[fighting and "Pelea" or "Fuera"], 1
+			if fighting and root then
+				-- En el ring: hacia adelante o atrás, el paso adelante (en reversa al retroceder); de lado, el lateral.
+				local flat = Vector3.new(velocity.X, 0, velocity.Z)
+				local along = flat.Magnitude > 0.01 and root.CFrame.LookVector:Dot(flat.Unit) or 0
+				if math.abs(along) >= Boxer.FrontStepDot and controller.anim.has(Boxer.WalkClips.PeleaAdelante) then
+					walkMode, walkSign = Boxer.WalkClips.PeleaAdelante, along >= 0 and 1 or -1
+				end
+			end
+			if not controller.anim.has(walkMode) then walkMode, walkSign = "Correr", 1 end
 			local mode = character:GetAttribute("PoseDebug")
-				or (character:GetAttribute("KO") and "KO") or (character:GetAttribute("Celebra") and "Celebrar")
+				or (character:GetAttribute("KO") and "KO") or emoteMode or (character:GetAttribute("Celebra") and "Celebrar")
 				or character:GetAttribute("PoseAparato")
 				-- La guardia (guantes en la cara) solo mientras se mantiene F; si no, pose relajada también en box y ring.
 				-- Va antes del tambaleo: descubierto, sin aire o con la guardia rota sí puedes cubrirte (2026-12-10).
@@ -753,7 +771,7 @@ RunService.PreSimulation:Connect(function(dt)
 				-- Sin aire: en modo pelea, mareo en bucle (Dizzy Idle de Mixamo); en el gym, manos en las rodillas.
 				or (character:GetAttribute("Agotado") and (fighting and "Mareo" or "Cansado"))
 				or (now < (character:GetAttribute("AbiertoHasta") or 0) and "Tambaleo")
-				or (moving and "Correr" or "Parado")
+				or (moving and walkMode or "Parado")
 			local punch, start = character:GetAttribute("Golpe"), character:GetAttribute("GolpeInicio") or 0
 			local duration = character:GetAttribute("GolpeDuracion") or Boxer.PunchSeconds[punch]
 			local modeSpeed = 1
@@ -761,6 +779,11 @@ RunService.PreSimulation:Connect(function(dt)
 			if mode == "Correr" then
 				local range = Boxer.RunAnimationRange
 				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / Boxer.RunCycleSpeed, range[1], range[2])
+			elseif Boxer.WalkCycleSpeed[mode] then
+				-- Clips de Mixamo: la animación sigue la rapidez real para que los pies no patinen.
+				local range = Boxer.WalkAnimationRange
+				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / Boxer.WalkCycleSpeed[mode], range[1], range[2])
+				if mode == walkMode then modeSpeed *= walkSign end
 			end
 			if mode == "CaminarPelea" or mode == "CaminarBloqueo" then
 				modeSpeed = math.clamp(Vector3.new(velocity.X, 0, velocity.Z).Magnitude / BoxingMotion.WalkCycleSpeed, 0.35, 1.5)

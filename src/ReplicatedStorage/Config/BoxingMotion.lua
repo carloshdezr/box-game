@@ -33,6 +33,7 @@ return {
  BodyBlendWeights={0.35,0.65},
  BodyBlendClips={"SubirGuardia","BajarGuardia","Guardia","Bloqueo","CaminarPelea","CaminarBloqueo","Correr","Jab",
   "Recto","Gancho","Uppercut","Pesado","ContraIzq","ContraDer","EsquiveIzq","EsquiveDer","EsquiveAtras",
-  "EsquiveAbajo","GolpeLigero","GolpeFuerte","Mareo","KO","Cansado","Celebrar","Tambaleo","Tropiezo"},
+  "EsquiveAbajo","GolpeLigero","GolpeFuerte","Mareo","KO","Cansado","Celebrar","Tambaleo","Tropiezo",
+  "Caminar","PasoBox","PasoBoxAdelante","FestejoVictoria","FestejoPuno","FestejoMusculo","FestejoOvacion","FestejoProvocacion","FestejoBaile"},
  HipBend=13, KneeBend=24, StepAngle=12, StepKnee=10, WaistLean=4,
 }

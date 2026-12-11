@@ -8,6 +8,16 @@ return {
 	-- (más lenta en la zona de box), para que los pies no patinen.
 	RunCycleSpeed = 16,
 	RunAnimationRange = { 0.5, 1.3 },
+	-- Caminado de Mixamo (2026-12-10): fuera de pelea un caminado seguro y relajado (rápido, a la rapidez del juego);
+	-- en la zona de box y el ring, pasitos de boxeador: hacia adelante o atrás el paso adelante (en reversa al
+	-- retroceder) y de lado el pasito lateral. WalkCycleSpeed = studs/s a los que el clip va a velocidad 1 (sale de
+	-- tools/mixamo/convertir_lote.py y se comprobó en Play midiendo el pie apoyado); la animación se acelera o frena
+	-- con la rapidez real dentro de WalkAnimationRange.
+	WalkClips = { Fuera = "Caminar", Pelea = "PasoBox", PeleaAdelante = "PasoBoxAdelante" },
+	WalkCycleSpeed = { Caminar = 3.05, PasoBox = 3, PasoBoxAdelante = 3 },
+	WalkAnimationRange = { 0.4, 6.5 },
+	FrontStepDot = 0.4, -- en el ring: si el movimiento va así de alineado con el frente (o la espalda), paso adelante (diagonales incluidas)
+	EmoteBlendSeconds = 0.25, -- mezcla al entrar y salir de un festejo
 	-- Duración base de cada golpe con Velocidad 1; Config/Combat la acorta según Velocidad.
 	-- ContraIzq / ContraDer: contragolpe de lado tras esquive lateral, más rápido que un gancho normal (0.52).
 	PunchSeconds = { Jab = 0.4, Recto = 0.48, Gancho = 0.52, Uppercut = 0.62, Pesado = 0.85, ContraIzq = 0.34, ContraDer = 0.34 },
@@ -39,8 +49,16 @@ return {
 		ContraIzq = "Gancho", ContraDer = "GanchoDer", -- contragolpe de lado: gancho de esa mano (con su capa propia en Config/Feel)
 		Pesado = "Pesado", -- golpe pesado (clic derecho): gancho de derecha con preparación larga
 		Mareo = "Mareo", -- «¡SIN AIRE!» (Dizzy Idle de Mixamo, en bucle)
+		-- Caminado (Walking con actitud) y pasitos de boxeador (Boxing Step/Shuffle), 2026-12-10.
+		Caminar = "Caminar", PasoBox = "PasoBox", PasoBoxAdelante = "PasoBoxAdelante",
+		-- Festejos (Config/Cosmetics → Emotes): Victory, Fist Pump, Flexing, Cheering, Taunt, Hip Hop Dancing.
+		FestejoVictoria = "FestejoVictoria", FestejoPuno = "FestejoPuno", FestejoMusculo = "FestejoMusculo",
+		FestejoOvacion = "FestejoOvacion", FestejoProvocacion = "FestejoProvocacion", FestejoBaile = "FestejoBaile",
 		-- Solo para comparar en pruebas (no están en el combo):
 		GanchoIzq = "Gancho", GanchoDer = "GanchoDer", UppercutIzq = "Uppercut", UppercutDer = "UppercutDer" },
+	-- Capturas sin versión hecha a mano: solo se cargan si su archivo existe en CapturedAnimations.
+	OptionalCaptured = { "Caminar", "PasoBox", "PasoBoxAdelante", "FestejoVictoria", "FestejoPuno", "FestejoMusculo", "FestejoOvacion",
+		"FestejoProvocacion", "FestejoBaile" },
 	-- Poses que se quedan en su último cuadro en vez de repetirse (la caída del KO).
 	HoldLast = { KO = true },
 	AppearanceRetrySeconds = 2,
