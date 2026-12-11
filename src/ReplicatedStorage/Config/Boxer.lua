@@ -14,7 +14,7 @@ return {
 	-- tools/mixamo/convertir_lote.py y se comprobó en Play midiendo el pie apoyado); la animación se acelera o frena
 	-- con la rapidez real dentro de WalkAnimationRange.
 	WalkClips = { Fuera = "Caminar", Pelea = "PasoBox", PeleaAdelante = "PasoBoxAdelante" },
-	WalkCycleSpeed = { Caminar = 3.05, PasoBox = 3, PasoBoxAdelante = 3 },
+	WalkCycleSpeed = { Caminar = 3.4, PasoBox = 3, PasoBoxAdelante = 3 },
 	WalkAnimationRange = { 0.4, 6.5 },
 	FrontStepDot = 0.4, -- en el ring: si el movimiento va así de alineado con el frente (o la espalda), paso adelante (diagonales incluidas)
 	EmoteBlendSeconds = 0.25, -- mezcla al entrar y salir de un festejo
