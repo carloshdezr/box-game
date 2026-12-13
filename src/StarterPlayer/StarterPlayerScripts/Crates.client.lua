@@ -79,6 +79,7 @@ local GloveIcons = require(Config:WaitForChild("GloveIcons"))
 -- Remates, festejos, auras, entradas y poses: figura del boxeador posada con su efecto (CosmeticFigure).
 -- options.Silhouette = forma oscura (objeto que aún no tienes).
 local Figure = require(ReplicatedStorage:WaitForChild("CosmeticFigure"))
+local IconGlow = require(ReplicatedStorage:WaitForChild("IconGlow"))
 local FIGURE_KINDS = { Remate = true, Festejo = true, Aura = true, Entrada = true, Pose = true }
 local function itemIcon(parent, kind, item, size, options)
 	options = options or {}
@@ -86,9 +87,11 @@ local function itemIcon(parent, kind, item, size, options)
 	local image = kind == "Guante" and GloveIcons[item.Id]
 	if image then
 		-- El render deja margen transparente: el ícono se dibuja un poco más grande que su espacio.
-		new("ImageLabel", { Name = "Icono", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.3, 1.3),
+		local icon = new("ImageLabel", { Name = "Icono", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.3, 1.3),
 			BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3,
 			ImageColor3 = options.Silhouette and Color3.fromRGB(14, 14, 22) or Color3.new(1, 1, 1) }, holder)
+		-- Épico, Legendario y Mítico: aura animada detrás del ícono (no en siluetas ni en la ruleta).
+		if not options.Silhouette and options.Figure ~= false then IconGlow.Attach(holder, icon, item) end
 	elseif FIGURE_KINDS[kind] and options.Figure ~= false then
 		local view = Figure.Create(holder, kind, item, size, { Silhouette = options.Silhouette })
 		view.ZIndex = 3

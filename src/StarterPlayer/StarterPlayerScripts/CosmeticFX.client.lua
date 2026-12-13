@@ -123,11 +123,28 @@ Run.Heartbeat:Connect(function(dt)
       -- Resplandor suave pegado al guante (late con el brillo).
       local halo=Instance.new("ParticleEmitter") halo.Name="GuanteHalo"
       halo.Texture="rbxasset://textures/particles/smoke_main.dds" halo.Color=ColorSequence.new(fxColor) halo.LightEmission=1
-      halo.LockedToPart=true halo.Rate=8 halo.Lifetime=NumberRange.new(.45,.7) halo.Speed=NumberRange.new(0,0)
-      halo.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,g.Size.Z*1.15),NumberSequenceKeypoint.new(1,g.Size.Z*1.35)})
+      halo.LockedToPart=true halo.Rate=12 halo.Lifetime=NumberRange.new(.45,.7) halo.Speed=NumberRange.new(0,0)
+      local hs=tier.HaloSize or 1.35
+      halo.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,g.Size.Z*hs*.85),NumberSequenceKeypoint.new(1,g.Size.Z*hs)})
       halo.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.35,tier.Halo),NumberSequenceKeypoint.new(1,1)})
       halo.Rotation=NumberRange.new(0,360) halo.ZOffset=-.4 halo.Parent=g
       table.insert(d.items,halo) table.insert(d.pulses,{halo=halo})
+      -- Aura (2026-12-13): chispas de su color que flotan alrededor del guante todo el tiempo y luz que late.
+      if tier.Sparkle then
+       local sp=Instance.new("ParticleEmitter") sp.Name="GuanteAura"
+       sp.Texture="rbxasset://textures/particles/sparkles_main.dds" sp.LightEmission=1
+       sp.Color=ColorSequence.new(Color3.new(1,1,1):Lerp(fxColor,.25),fxColor)
+       sp.Shape=Enum.ParticleEmitterShape.Sphere sp.ShapeStyle=Enum.ParticleEmitterShapeStyle.Surface
+       sp.ShapeInOut=Enum.ParticleEmitterShapeInOut.Outward sp.Rate=tier.Sparkle*scale
+       sp.Lifetime=NumberRange.new(.5,.95) sp.Speed=NumberRange.new(.4,1.1) sp.Drag=2 sp.Acceleration=Vector3.new(0,.8,0)
+       sp.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.25,tier.SparkleSize),NumberSequenceKeypoint.new(1,0)})
+       sp.Rotation=NumberRange.new(0,360) sp.RotSpeed=NumberRange.new(-120,120) sp.Parent=g
+       table.insert(d.items,sp)
+      end
+      if tier.Light and (not mobile or tier.Aura) then
+       local l=Instance.new("PointLight") l.Name="GuanteLuz" l.Color=fxColor l.Brightness=tier.Light[1] l.Range=tier.Light[2] l.Shadows=false l.Parent=g
+       table.insert(d.items,l) table.insert(d.pulses,{light=l,base=tier.Light[1]})
+      end
       -- Chispas de su color al conectar (se disparan con Emit).
       local burst=Instance.new("ParticleEmitter") burst.Name="GuanteChispazo"
       burst.Texture="rbxasset://textures/particles/sparkles_main.dds" burst.Color=ColorSequence.new(Color3.new(1,1,1):Lerp(fxColor,.35),fxColor)
@@ -143,10 +160,21 @@ Run.Heartbeat:Connect(function(dt)
        aura.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.new(1,1,1):Lerp(fxColor,.5)),ColorSequenceKeypoint.new(1,fxColor)})
        aura.Shape=Enum.ParticleEmitterShape.Box aura.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume
        aura.Lifetime=NumberRange.new(.35,.6) aura.Speed=NumberRange.new(.3,.8) aura.Acceleration=Vector3.new(0,2.5,0)
-       aura.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.38),NumberSequenceKeypoint.new(1,0)})
+       aura.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.55),NumberSequenceKeypoint.new(1,0)})
        aura.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.35),NumberSequenceKeypoint.new(1,1)})
        aura.Rotation=NumberRange.new(0,360) aura.RotSpeed=NumberRange.new(-60,60) aura.Parent=arm
        table.insert(d.items,aura)
+       -- Mítico: el aura cubre todo el brazo (también el de arriba) con un resplandor que late.
+       local upper=c:FindFirstChild(side.."UpperArm")
+       if upper then local a2=aura:Clone() a2.Rate=tier.Aura*.6*scale a2.Parent=upper table.insert(d.items,a2) end
+       if tier.ArmGlow then
+        for _,part in {arm,upper} do
+         local glow=halo:Clone() glow.Name="AuraBrazoBrillo" glow.Rate=5
+         glow.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,part.Size.Y*1.1),NumberSequenceKeypoint.new(1,part.Size.Y*1.4)})
+         glow.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.35,tier.ArmGlow),NumberSequenceKeypoint.new(1,1)})
+         glow.Parent=part table.insert(d.items,glow) table.insert(d.pulses,{halo=glow})
+        end
+       end
       end
       -- Brillo que late: la fuerza del brillo del guante sube y baja.
       local sa=g:FindFirstChildOfClass("SurfaceAppearance")
@@ -185,7 +213,8 @@ Run.RenderStepped:Connect(function()
    local k=1-d.tier.Pulse+d.tier.Pulse*2*wave
    for _,p in d.pulses do
     if p.sa then p.sa.EmissiveStrength=p.base*k
-    elseif p.halo then p.halo.LightEmission=.4+.6*wave end
+    elseif p.halo then p.halo.LightEmission=.4+.6*wave
+    elseif p.light then p.light.Brightness=p.base*(.55+.45*wave) end
    end
   end
  end

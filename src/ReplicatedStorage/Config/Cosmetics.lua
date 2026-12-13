@@ -62,10 +62,16 @@ Cosmetics.GloveFx = {
 --   Pulse: cuánto late el brillo (0–1). Halo: resplandor suave alrededor del guante. Rate: partículas por segundo.
 --   Trail: duración y ancho de la estela al golpear. Burst: chispas al conectar; Ring: onda de su color al conectar;
 --   Blast: explosión (destello y fuego) al conectar; Aura: aura en el antebrazo todo el tiempo.
+-- Aura del guante (2026-12-13, crece por nivel): HaloSize = tamaño del resplandor (× el guante); Sparkle y SparkleSize =
+--   chispas que flotan alrededor todo el tiempo; Light = luz de su color que late {brillo, alcance} (en celular solo
+--   Mítico); ArmGlow = resplandor en el brazo (Mítico). UI = rayos, destellos y brillo del ícono en tienda e inventario.
 Cosmetics.GloveTier = {
-	Epico = { Pulse = 0.35, Halo = 0.82, Rate = 4, Trail = 0.16, TrailWidth = 0.9, Burst = 16 },
-	Legendario = { Pulse = 0.55, Halo = 0.72, Rate = 8, Trail = 0.24, TrailWidth = 1.15, Burst = 24, Ring = 2.6 },
-	Mitico = { Pulse = 0.75, Halo = 0.62, Rate = 12, Trail = 0.32, TrailWidth = 1.4, Burst = 34, Ring = 3.4, Blast = true, Aura = 10 },
+	Epico = { Pulse = 0.35, Halo = 0.6, HaloSize = 1.7, Rate = 4, Sparkle = 6, SparkleSize = 0.24, Light = { 0.7, 5 },
+		Trail = 0.16, TrailWidth = 0.9, Burst = 16, UI = { Rays = 6, Sparks = 3, Shine = true } },
+	Legendario = { Pulse = 0.55, Halo = 0.48, HaloSize = 2.1, Rate = 8, Sparkle = 11, SparkleSize = 0.32, Light = { 1.1, 7 },
+		Trail = 0.24, TrailWidth = 1.15, Burst = 24, Ring = 2.6, UI = { Rays = 10, Sparks = 6, Shine = true } },
+	Mitico = { Pulse = 0.75, Halo = 0.36, HaloSize = 2.6, Rate = 12, Sparkle = 16, SparkleSize = 0.42, Light = { 1.7, 9 },
+		Trail = 0.32, TrailWidth = 1.4, Burst = 34, Ring = 3.4, Blast = true, Aura = 18, ArmGlow = 0.65, UI = { Rays = 14, Sparks = 9, Shine = true } },
 }
 
 
