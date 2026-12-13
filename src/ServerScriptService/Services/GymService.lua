@@ -69,7 +69,7 @@ function Gym.Build()
  local box=Building.Zones.Box
  part(shell,"Piso",Vector3.new(W*2,1,S-HallZ),Vector3.new(0,0,(HallZ+S)/2),palette.Concrete,Enum.Material.Concrete)
  -- Gym: piso oscuro tipo hule (estilo del gym objetivo); el tramo de rings sigue de duela.
- part(shell,"PisoBox",Vector3.new(W*2,1,box.MaxZ-HallZ),Vector3.new(0,.03,(HallZ+box.MaxZ)/2),GymFloor,Enum.Material.Rubber)
+ part(shell,"PisoBox",Vector3.new(W*2,1,math.max(.02,box.MaxZ-HallZ)),Vector3.new(0,.03,(HallZ+box.MaxZ)/2),GymFloor,Enum.Material.Rubber)
  part(shell,"PisoRings",Vector3.new(HW*2,1,HallZ-N),Vector3.new(0,.03,(N+HallZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
  -- Pared del fondo (detrás del último par de rings).
  part(shell,"ParedFondo",Vector3.new(HW*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
@@ -108,12 +108,6 @@ function Gym.Build()
  -- Colgado del techo sobre el pasillo, donde empieza el tramo de rings.
  local hangZ=Building.RingHallZ-2
  sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–8 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","🥊")
- -- Letrero «GYM» colgado sobre la franja de estaciones, de cara a quien entra por el arco.
- sign(shell,"ZonaGym",Vector3.new(0,18.4,30),"GYM · ENTRENA TUS STATS",Theme.UI.Green,24,3.2,"Both","💪")
- for _,x in ipairs({-9,9}) do
-  local cable=part(shell,"CableLetrero",Vector3.new(0.12,H-20,0.12),Vector3.new(x,20+(H-20)/2,30),palette.Steel,Enum.Material.Metal)
-  cable.CanCollide,cable.CanQuery=false,false
- end
  for _,x in ipairs({-9,9}) do
   local cable=part(shell,"CableLetrero",Vector3.new(0.12,H-20,0.12),Vector3.new(x,20+(H-20)/2,hangZ),palette.Steel,Enum.Material.Metal)
   cable.CanCollide,cable.CanQuery=false,false
@@ -339,6 +333,7 @@ function Gym.Build()
 	end
 	require(script.Parent.GymDecor).Build(root)
 	require(script.Parent.GymArt).Apply(root) -- pase de arte (Config/Art), zona por zona
+	require(script.Parent.GymAnnex).Build(root,stations)
 	root.Parent = workspace
 	return stations, CFrame.new(origin + Building.SpawnOffset)
 end

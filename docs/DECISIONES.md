@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 · Gym separado y viajes
+- Carlos aprueba la distribución 2 con cuatro islas. Dimensiones +25 % en ambos ejes; edificio a 1600 studs, sin vista desde lobby. Lobby/rings se compactan.
+- Viajar pide streaming alrededor del destino antes de mover al personaje; servidor revalida pelea/entrenamiento y personaje tras la espera. No hay cambios de persistencia.
+- Luces nuevas sustituyen cuatro decorativas del extremo de recepción; tragaluz y ventanas aportan luz sin duplicar presupuesto de luces.
+
 ## 2026-12-13 01:12 · [codex] · Rendimiento medido, sin recortes a ciegas
 - Al no reproducirse 15 FPS y medir ~60 con ocho personajes, conservar luces, efectos y geometría. No declarar resuelta una causa histórica desconocida. MicroProfiler mide Scene GPU ~3.14 ms; scopes inclusivos no se suman como duración de cuadro.
 - Usar siempre Peleadores.Rival del ring para el retrato VS; con NPCs de carga alrededor, buscar el más cercano puede mostrar a otro.

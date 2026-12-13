@@ -39,14 +39,11 @@ title.Position, title.Size = UDim2.fromOffset(60, 0), UDim2.new(1, -76, 1, 0)
 title.Parent = banner
 Kit.Title(title, 28, Color3.new(1, 1, 1))
 
-local depth = Building.ZoneDepth or { MinZ = -3, MaxZ = 27 }
+local Travel=require(game.ReplicatedStorage.Config.Travel)
 local function zoneAt(position)
-	local p = position - Building.Origin
-	if p.Z < depth.MinZ or p.Z > depth.MaxZ then return nil end
-	for _, zone in ipairs(Building.StatZones or {}) do
-		if math.abs(p.X - zone.X) <= zone.Width / 2 then return zone end
-	end
-	return nil
+ local p=position-Travel.Origin
+ for _,zone in Travel.Islands do if math.abs(p.X-zone.X)<=zone.Width/2 and math.abs(p.Z-zone.Z)<=zone.Depth/2 then return zone end end
+ return nil
 end
 
 -- Aparece al entrar a la zona y se va solo a los 3 s (así no tapa el botón de usar, sobre todo en celular).

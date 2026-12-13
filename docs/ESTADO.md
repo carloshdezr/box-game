@@ -1,8 +1,13 @@
 # Estado actual del proyecto
 
+## Gym aparte · 2026-12-13
+- Distribución 2 elegida por Carlos y aplicada al edificio separado; viajes y bloqueo en pelea/entrenamiento comprobados en Play PC/móvil.
+- Pasillo 19, islas 17; ring conserva reglas de pelea. Datos guardados sin cambios.
+- Pendiente aprobación manual del mapa. En curso: audio, investigación/animación, pulido visual y rendimiento final.
+
 ## Revisión de los cinco ajustes · 2026-12-13 01:12
 - Sonido centrado en acciones, intro con poses y salto, cajas 3D: implementados y revisados en Play; falta aprobación manual.
-- Distribución: tres maquetas documentadas, ninguna aplicada; elegir 1/2/3.
+- Distribución: Carlos eligió 2; aplicada en gym separado (revisión superior).
 - Rendimiento iPhone 17 Pro en Studio con pelea + 6 extras: 59.99 FPS; p95 18.28 ms. Los 15 FPS anteriores NO se reprodujeron y su causa queda abierta. Ver RENDIMIENTO_MOVIL.md.
 - No se redujo calidad para alcanzar la cifra; falta prueba en teléfono físico. Datos guardados intactos. No cerrar Fase 4 por esta revisión.
 
@@ -14,7 +19,7 @@
 
 ## Distribución pendiente de elección · 2026-12-13
 - Tres opciones en PROPUESTAS_DISTRIBUCION.md / REVISION_VISUAL.html. Ninguna aplicada; recomiendo 2 (cuatro islas).
-- Pregunta pendiente: elegir 1, 2 o 3 antes de modificar Config/Gym o Training.
+- Resuelto 2026-12-13: opción 2, edificio separado y ampliación del 25 %.
 
 
 ## Intro con poses · 2026-12-13 01:01

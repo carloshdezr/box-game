@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-13 01:40 · [codex] · Fase 4 — etapa 1: gym aparte
+- Qué hice: distribución 2 aprobada, edificio a 1600 studs, 140 × 127.5 (25 % más ancho y profundo), cuatro islas, tragaluz, murales y bancos; edificio principal reducido a lobby y ocho rings. Viajes con fundido y destinos por isla, validados en servidor.
+- Archivos tocados: Config/Gym y Travel; GymAnnex, GymDecor, GymService, TravelService, ZoneService, Main; Travel y ZoneBanner; diseño, estado, decisiones y galería.
+- Cómo probarlo: Play PC y móvil, viajar a las cuatro islas, Lobby/Rings; rechazo durante pelea y uso de cuerda; compilación Luau completa sin errores. Muestra móvil de 5 s: 60.20 FPS.
+- Qué quedó mal o pendiente: recorrido/aprobación manual y rendimiento final con pelea + seis extras; muestra de FPS anterior al último ajuste de tragaluz. Datos 46/36/10/5, Semi-pro, 887 monedas, 10 victorias, apariencia 2/3/1/2 intactos.
+- Siguiente paso recomendado: sincronización y selección de sonidos de golpe.
+
 ## 2026-12-13 01:12 · [codex] · Fase 4 — ajuste 5: revisión de rendimiento
 - Qué hice: MicroProfiler/LibMP, pelea NPC y seis boxeadores adicionales animados. Móvil estable 59.99 FPS, p95 18.28 ms; encuadre con ocho personajes 60.00 FPS/p95 18.01 ms. Informe y herramienta reproducible. Corregí retrato VS para elegir el rival del ring, no un NPC cercano.
 - Archivos tocados: tools/profile_quick.lua, FightIntro.client, RENDIMIENTO_MOVIL, REVISION_VISUAL, referencias, ESTADO, DECISIONES y grafo.

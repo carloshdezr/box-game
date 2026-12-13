@@ -5,7 +5,7 @@
 -- Medidas en studs, relativas a Origin; el norte es -Z (fondo) y la entrada está al sur (+Z).
 local CorridorHalf = 10 -- pasillo de 20 de ancho (x de -10 a 10)
 local RingX = 40 -- centro de cada columna (orilla interior a 26: 16 studs con dos filas de bancas)
-local RingFirstZ, RingPitch = -30, 38 -- 28 de ring + 10 para una grada chica entre ring y ring
+local RingFirstZ, RingPitch = 11, 38 -- 28 de ring + 10 para una grada chica entre ring y ring
 local RingCount = 8
 local rings = {}
 for i = 1, RingCount do
@@ -20,7 +20,7 @@ local LastZ = RingFirstZ - (RingCount / 2 - 1) * RingPitch
 local North = LastZ - 14 - 10 -- 10 studs detrás del último par de rings
 return {
 	Origin = Vector3.new(0, 20, 0),
-	HalfWidth = 120, -- ancho del lobby y el gym: 240 studs
+	HalfWidth = 76, -- ancho del lobby y el gym: 240 studs
 	HallHalfWidth = 76, -- ancho del tramo de rings: 152 studs (paredes justo detrás de las gradas)
 	North = North, -- pared del fondo (-168)
 	South = 84, -- pared de la entrada (lobby de z 35 a 84)
@@ -29,7 +29,7 @@ return {
 	SpawnOffset = Vector3.new(0, 4, 70),
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
-  Box={MinX=-120,MaxX=120,MinZ=North,MaxZ=35}, -- gym + rings
+  Box={MinX=-76,MaxX=76,MinZ=North,MaxZ=35}, -- gym + rings
   Recepcion={MinX=-120,MaxX=120,MinZ=35,MaxZ=84}, -- lobby
  },
  ZoneOrder={"Box","Recepcion"},

@@ -838,4 +838,13 @@ function Decor.Build(root)
 	crateShop(root)
 end
 
+function Decor.AnnexMural(parent,zone,cf)
+ local model=Instance.new("Model") model.Name="Mural"..zone.Stat
+ local definition=table.clone(zone) definition.X=0
+ mural(model,definition,0)
+ model:PivotTo(cf*CFrame.new(O):ToObjectSpace(model:GetPivot()))
+ for _,v in model:GetDescendants() do if v:IsA("BasePart") and v.Material==Enum.Material.SmoothPlastic then v.Material=Enum.Material.Brick end end
+ model.Parent=parent
+ return model
+end
 return Decor

@@ -220,3 +220,8 @@ No entra en la v1. Cuando entre, la idea es solo cosmética para el boxeador (gu
 ## 13. Preguntas abiertas
 - Número máximo de jugadores por servidor (provisional: 12).
 - Nombre definitivo del juego.
+
+
+### Revisión aprobada 2026-12-13: gym aparte
+El gym es un edificio separado, a 1600 studs del principal. Distribución 2: Fuerza fondo izquierdo, Velocidad fondo derecho, Stamina frente izquierdo, Defensa frente derecho; pasillo central y cruce amplios. Planta 140 × 127.5 studs (+25 % por eje respecto a maqueta). El principal conserva lobby y ocho rings, sin antiguas islas.
+Botón GYM y portal en lobby; dentro, destinos Lobby, Rings y cada stat. Fundido .22 s por tramo; el servidor rechaza viaje durante pelea, entrenamiento o acción reciente. Pasillo 19, islas 17; ring mantiene velocidades de pelea. No se migran ni reinician datos.

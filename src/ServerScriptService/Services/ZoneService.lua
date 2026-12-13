@@ -4,10 +4,16 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Building = require(ReplicatedStorage.Config.Gym)
+local Travel=require(ReplicatedStorage.Config.Travel)
+local function inGym(position,margin)
+ local p=position-Travel.Origin local m=margin or 0
+ return math.abs(p.X)<=Travel.Width/2-m and math.abs(p.Z)<=Travel.Depth/2-m and math.abs(p.Y)<35
+end
 local Zone = {}
 local combat
 
 function Zone.Find(position)
+ if inGym(position) then return Building.CombatZone end
 	local p = position - Building.Origin
 	for _, name in ipairs(Building.ZoneOrder) do
 		local r = Building.Zones[name]
@@ -18,6 +24,7 @@ end
 
 -- ¿Está dentro de la zona por al menos `margin` studs? (margen negativo = un poco afuera también cuenta)
 function Zone.InsideBy(position, name, margin)
+ if name==Building.CombatZone and inGym(position,margin) then return true end
 	local p = position - Building.Origin
 	local r = Building.Zones[name]
 	return p.X >= r.MinX + margin and p.X <= r.MaxX - margin and p.Z >= r.MinZ + margin and p.Z <= r.MaxZ - margin
@@ -32,6 +39,7 @@ local function update(player)
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not root or not humanoid then return end
+	player:SetAttribute("Area",inGym(root.Position) and "Gym" or "Principal")
 	local before = player:GetAttribute("Zona")
 	local zone = Zone.Find(root.Position)
 	-- Zona de transición del box: entras al pasar el arco (un poco adentro) y sales solo al alejarte.
@@ -58,6 +66,7 @@ local function update(player)
 	local p = root.Position - Building.Origin
 	local inCorridor = corridor and math.abs(p.X) <= corridor.HalfWidth and p.Z >= corridor.MinZ and p.Z <= corridor.MaxZ
 		and p.Y < 8 and not character:GetAttribute("EnPelea") or nil
+	if inGym(root.Position) and not character:GetAttribute("EnPelea") then local q=root.Position-Travel.Origin inCorridor=(math.abs(q.X)<10 or math.abs(q.Z)<8) or nil end
 	if character:GetAttribute("EnPasillo") ~= inCorridor then
 		character:SetAttribute("EnPasillo", inCorridor)
 		if combat and combat.Refresh then combat.Refresh(player) end
