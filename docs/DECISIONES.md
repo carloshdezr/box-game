@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 · Audio seco y contacto confirmado
+- Un impacto por resultado autorizado, sin capas de cosmético ni graves añadidos. Whoosh a 100 ms del contacto, nunca al comenzar aviso ni por esquivar.
+- Confirmación del servidor coloca la pose de contacto durante hitstop; no se anticipan impactos que podrían fallar. Se documenta por separado latencia de red y orden de audio.
+- Sound existente se mantiene, con banco parental y comprobación AssetFetchStatus; no se migra toda la arquitectura de sonido.
+
 ## 2026-12-13 · Gym separado y viajes
 - Carlos aprueba la distribución 2 con cuatro islas. Dimensiones +25 % en ambos ejes; edificio a 1600 studs, sin vista desde lobby. Lobby/rings se compactan.
 - Viajar pide streaming alrededor del destino antes de mover al personaje; servidor revalida pelea/entrenamiento y personaje tras la espera. No hay cambios de persistencia.

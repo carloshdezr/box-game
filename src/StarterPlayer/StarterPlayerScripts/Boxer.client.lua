@@ -37,10 +37,12 @@ end
 
 ---------------------------------------------------------------- sonidos
 local sounds = {}
+local soundBank=Instance.new("Folder") soundBank.Name="BancoGolpes" soundBank.Parent=game:GetService("SoundService")
 local function template(name, id, volume)
 	local sound = Instance.new("Sound")
 	sound.Name, sound.SoundId, sound.Volume = name, id, volume
 	sound.RollOffMinDistance, sound.RollOffMaxDistance = 8, 80
+	sound.Parent = soundBank
 	sounds[name] = sound
 end
 template("Hit", Combat.Sounds.Hit, Combat.Sounds.HitVolume)
@@ -54,7 +56,7 @@ task.spawn(function()
 	for _, sound in pairs(sounds) do table.insert(list, sound) end
 	pcall(function() ContentProvider:PreloadAsync(list) end)
 	for name, sound in pairs(sounds) do
-		if not sound.IsLoaded and name ~= "Whoosh" then sound.SoundId = Combat.Sounds.Fallback end
+		if ContentProvider:GetAssetFetchStatus(sound.SoundId)==Enum.AssetFetchStatus.Failure and name ~= "Whoosh" then sound.SoundId = Combat.Sounds.Fallback end
 	end
 end)
 
@@ -64,8 +66,9 @@ local function playAt(name, position, pitch)
 	local holder = Instance.new("Attachment")
 	holder.WorldPosition, holder.Parent = position, workspace.Terrain
 	local sound = base:Clone()
-	sound.PlaybackSpeed = (pitch or 1) * (0.94 + math.random() * 0.12)
+	sound.PlaybackSpeed = (pitch or 1) * (1 + (math.random()*2-1)*Combat.AudioSync.PitchVariation)
 	sound.Parent = holder
+	if RunService:IsStudio() then sound:SetAttribute("OrdenAudioEn",workspace:GetServerTimeNow()) end
 	sound:Play()
 	Debris:AddItem(holder, 2)
 end
@@ -89,9 +92,7 @@ RunService:BindToRenderStep("BoxerShake", Enum.RenderPriority.Camera.Value + 1, 
 end)
 
 -- Sonidos del impacto según el tipo (provisionales hasta que Carlos elija los definitivos).
-local PresentationAudio = require(ReplicatedStorage.PresentationAudio)
 local function impactSound(class, point)
-	PresentationAudio.Impact(class, point)
 	local Impact = Combat.Impact
 	for _, name in ipairs(Impact.Sounds[class] or { "Hit" }) do
 		playAt(name, point, (Impact.Pitch[class] or 1) * (1 + (math.random() * 2 - 1) * Impact.PitchVariation))
@@ -227,8 +228,7 @@ local function combatSignals(controller, now)
  local start=c:GetAttribute("GolpeInicio")
  if cues and warning and start~=controller.lastWarning then
   controller.lastWarning=start
-  playAt("Whoosh",c.HumanoidRootPart.Position,
-   heavy and timing.HeavyWarningPitch or timing.WarningPitch)
+  -- El aviso visual no dispara el whoosh: se programa durante el recorrido del brazo.
  end
  local openedAt=c:GetAttribute("AbiertoInicio")
  -- Descubierto ya no cancela el golpe en curso (2026-12-10): solo recibe más daño.
@@ -271,12 +271,10 @@ local function received(controller, punch, kind)
 	local class = character:GetAttribute("GolpeRecibidoClase") or (kind == "Bloqueado" and "Bloqueado" or "Ligero")
 	local felt = Shared.ShakeFor(character:GetAttribute("GolpeRecibidoDano") or (Combat.PunchDamage[punch] or 5))
 	if kind == "Esquivado" then
-		playAt("Whoosh", root.Position, 1.3)
 		return
 	end
 	if kind == "Roto" then
-		playAt("Heavy", point, 0.6)
-		playAt("Hit", point, 0.75)
+		impactSound("Bloqueado", point)
 		burst(point, outward, { Particles = 26, Flash = 3.4 }, Combat.Feel.BreakColor)
 		AnimeFX.Hit(point, "Pesado")
 		if showCues(character) or controller.isLocal then popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5) end
@@ -784,7 +782,8 @@ RunService.PreSimulation:Connect(function(dt)
 				controller.lastStart = start
 				controller.impactAt = character:GetAttribute("GolpeImpactoEn") or (start + duration * (Boxer.ImpactFraction[punch] or 0.4))
 				controller.impactName = punch
-				if root and not character:GetAttribute("AvisoDuracion") then playAt("Whoosh", root.Position, 1.1) end
+				controller.whooshAt = math.max(start, controller.impactAt - Combat.AudioSync.WhooshLeadSeconds)
+                controller.whooshStart = start
 				if controller.isLocal then
 					-- Contragolpe de lado: paso hacia el rival antes del impacto (lo calcula el servidor).
 					local lunge = character:GetAttribute("GolpeEmbestida")
@@ -816,6 +815,10 @@ RunService.PreSimulation:Connect(function(dt)
 					controller.fx.punch(nil)
 				end
 			end
+			if controller.whooshAt and now >= controller.whooshAt then
+                if punch and start==controller.whooshStart and now-controller.whooshAt<=Combat.AudioSync.WhooshMaxLateSeconds and root then playAt("Whoosh",root.Position,1) end
+                controller.whooshAt=nil
+            end
 			if controller.impactAt and now >= controller.impactAt then
 				controller.impactAt = nil
 				impact(controller, controller.impactName, now)
@@ -881,6 +884,7 @@ RunService.PreSimulation:Connect(function(dt)
 				if now - feintAt < 0.5 then
 					controller.anim.cancelPunch(Combat.Feint.BlendSeconds)
 					controller.impactAt = nil
+                    controller.whooshAt = nil
 					if controller.isLocal then
 						pending.next, pending.queued, pending.awaiting = feintAt + Combat.Feint.RecoverSeconds, false, false
 						nextHeavy = math.min(nextHeavy, feintAt + Combat.Feint.RecoverSeconds)

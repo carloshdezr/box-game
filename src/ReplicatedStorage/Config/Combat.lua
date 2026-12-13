@@ -207,22 +207,23 @@ return {
 		-- Sonido de cada tipo (elegidos por Carlos el 2026-12-07; IDs en Sounds, abajo); tono por tipo y variación al azar.
 		Sounds = { Ligero = { "ImpactoLigero" }, Pesado = { "ImpactoPesado" }, Contra = { "ImpactoContra" }, Bloqueado = { "ImpactoBloqueado" } },
 		Pitch = { Ligero = 1, Pesado = 1, Contra = 1, Bloqueado = 1 },
-		PitchVariation = 0.08,
+		PitchVariation = 0.02,
 		HeavyPunches = { Uppercut = true, Pesado = true }, -- qué golpes cuentan como Pesado
 	},
 	-- Sonidos de la Creator Store (gratis). Se pueden cambiar por IDs propios.
+	AudioSync = { WhooshLeadSeconds = 0.10, WhooshMaxLateSeconds = 0.045, ContactPoseOnConfirm = true, PitchVariation = 0.02 },
 	Sounds = {
 		Hit = "rbxassetid://76331731390583", -- boxing gloves hitting a punching bag
 		Heavy = "rbxassetid://82235785832022", -- Heavy punch impact
-		Whoosh = "rbxassetid://123796710194563", -- Whoosh Swinging Sound
+		Whoosh = "rbxassetid://9120708843", -- Pro Sound Effects: short dull whoosh
 		-- Impacto contra un peleador (NPC o jugador), uno por tipo: { ID, volumen }.
-		ImpactoLigero = { "rbxassetid://90934857711965", 1.05 }, -- Light Punch 1
-		ImpactoPesado = { "rbxassetid://127429272097426", 1.2 }, -- heavy Punch
-		ImpactoContra = { "rbxassetid://100216677561626", 1.25 }, -- mixkit-impact-of-a-strong-punch
-		ImpactoBloqueado = { "rbxassetid://18899135406", 1.0 }, -- Punch Block
+		ImpactoLigero = { "rbxassetid://100895476775645", 1.05 }, -- Light Punch 1
+		ImpactoPesado = { "rbxassetid://106378230738539", 1.2 }, -- heavy Punch
+		ImpactoContra = { "rbxassetid://82262046887455", 1.25 }, -- mixkit-impact-of-a-strong-punch
+		ImpactoBloqueado = { "rbxassetid://76331731390583", 1.0 }, -- Punch Block
 		Fallback = "rbxasset://sounds/action_jump_land.mp3",
 		HitVolume = 0.9,
 		HeavyVolume = 0.55,
-		WhooshVolume = 0.55,
+		WhooshVolume = 0.24,
 	},
 }

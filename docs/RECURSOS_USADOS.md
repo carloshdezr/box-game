@@ -43,3 +43,14 @@ Pendientes por falta de créditos (en UIAssets con ID 0; la interfaz usa el esti
 
 ## Jogging · 2026-12-13 00:09 · [codex]
 - Mixamo (Adobe), Jogging.fbx proporcionado por Carlos, Without Skin, sin In Place, 30 fps. Convertido localmente con Blender y tools/mixamo a CapturedAnimations/Caminar.lua. Sin subir nuevos assets. SHA256 y reproducción en PRUEBA_JOGGING.md.
+
+
+## 2026-12-13 · Golpes secos (Creator Store, gratis)
+| Uso | Artículo | Creador |
+|---|---|---|
+| Ligero | [punch_boxing_facehit1](https://create.roblox.com/store/asset/100895476775645) | saffinb, tercero |
+| Pesado | [punch_boxing_facehit3](https://create.roblox.com/store/asset/106378230738539) | saffinb, tercero |
+| Contra | [punch_boxing_facehit5](https://create.roblox.com/store/asset/82262046887455) | saffinb, tercero |
+| Bloqueo | [boxing gloves hitting a punching bag](https://create.roblox.com/store/asset/76331731390583) | Sasha_YTOR, tercero |
+| Whoosh | [Whoosh Fast Short Dull Several Versions 3](https://create.roblox.com/store/asset/9120708843) | ProSoundEffects, tercero |
+Todos cargan en el lugar autorizado; no se subieron archivos ni se usó el resultado Wii Sports. Fallback local Roblox solo ante fallo de carga. Sustituyen sonidos previos de golpes, no suponen transferencia de derechos sobre los archivos. Escucha artística pendiente.

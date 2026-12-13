@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-13 01:51 · [codex] · Fase 4 — etapa 2: audio de golpes
+- Qué hice: whoosh durante recorrido, impactos secos distintos, retirada de capas/cosméticos y duplicación al esquivar. Corregí precarga sin Parent que disparaba fallback prematuro. Pose de contacto al confirmar hitstop.
+- Archivos tocados: Config/Combat, Boxer.client, BoxerAnimations, CosmeticFX, REVISION_AUDIO, RECURSOS_USADOS, ESTADO y DECISIONES.
+- Cómo probarlo: cuatro ataques NPC en Play móvil; archivos cargados y mediciones en REVISION_AUDIO.md. Whoosh pasó de 351–718 ms antes a 83–85 ms antes. Orden de impacto 1 ms tras pose confirmada; red sigue 33–49 ms.
+- Qué quedó mal o pendiente: escucha manual; no se afirma latencia acústica cero ni contacto geométrico exacto. Datos guardados intactos.
+- Siguiente paso recomendado: investigación y puesta en escena anime.
+
 ## 2026-12-13 01:40 · [codex] · Fase 4 — etapa 1: gym aparte
 - Qué hice: distribución 2 aprobada, edificio a 1600 studs, 140 × 127.5 (25 % más ancho y profundo), cuatro islas, tragaluz, murales y bancos; edificio principal reducido a lobby y ocho rings. Viajes con fundido y destinos por isla, validados en servidor.
 - Archivos tocados: Config/Gym y Travel; GymAnnex, GymDecor, GymService, TravelService, ZoneService, Main; Travel y ZoneBanner; diseño, estado, decisiones y galería.

@@ -1,5 +1,9 @@
 # Estado actual del proyecto
 
+## Audio revisado · 2026-12-13
+- Corregidos whoosh temprano, capas superpuestas y fallback prematuro de precarga. Cuatro ataques NPC medidos en Play móvil; ver REVISION_AUDIO.md.
+- Pendiente escucha/aprobación; latencia de red medida 33–49 ms, no prometer cero latencia acústica.
+
 ## Gym aparte · 2026-12-13
 - Distribución 2 elegida por Carlos y aplicada al edificio separado; viajes y bloqueo en pelea/entrenamiento comprobados en Play PC/móvil.
 - Pasillo 19, islas 17; ring conserva reglas de pelea. Datos guardados sin cambios.

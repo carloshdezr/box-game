@@ -207,6 +207,12 @@ function Animations.Bind(character)
  end
  function controller.hitstop(seconds,now)
   if activePunch and activePunch.IsPlaying then
+   -- La confirmación de contacto se presenta con la pose de contacto, no con el brazo ya retirándose.
+   local name=character:GetAttribute("Golpe")
+   if CombatConfig.AudioSync.ContactPoseOnConfirm and Config.ImpactFraction[name] then
+    activePunch.TimePosition=Config.PunchSeconds[name]*Config.ImpactFraction[name]
+    if RunService:IsStudio() then character:SetAttribute("ContactoVisualEn",now) end
+   end
    activePunch:AdjustSpeed(0)
    frozenUntil=now+seconds
   end

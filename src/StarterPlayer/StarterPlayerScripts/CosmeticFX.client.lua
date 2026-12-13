@@ -52,7 +52,7 @@ Run.Heartbeat:Connect(function(dt)
   for _,t in d.trails do t.Enabled=active end
   for _,e in d.emitters do e.LightEmission=.65+.25*math.sin(os.clock()*3) end
   local hit=c:GetAttribute("ImpactoInicio")
-  if hit and hit~=d.hit then d.hit=hit if workspace:GetServerTimeNow()-hit<.25 and d.style and d.style.HitSound then Audio.Play(d.style.HitSound,r.Position) end end
+  if hit and hit~=d.hit then d.hit=hit end -- Un solo impacto seco; no sumar sonidos de cosméticos.
   local fighting=c:GetAttribute("EntradaInicio")
   if fighting and fighting~=entered[c] and workspace:GetServerTimeNow()-fighting<C.Visual.EntranceSeconds then
    local entry=C.Item("Entrada",c:GetAttribute("EntradaEstilo"))
