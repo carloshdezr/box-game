@@ -47,11 +47,11 @@ local function template(name, id, volume)
 end
 template("Hit", Combat.Sounds.Hit, Combat.Sounds.HitVolume)
 template("Heavy", Combat.Sounds.Heavy, Combat.Sounds.HeavyVolume)
-for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra", "ImpactoBloqueado", "GolpeGrave" }) do
+for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra", "ImpactoBloqueado", "GolpeGrave", "GolpeConectado" }) do
 	template(name, Combat.Sounds[name][1], Combat.Sounds[name][2])
 end
 -- Golpe limpio: impactos con más graves y sin agudos (el bloqueado queda como está).
-for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra" }) do
+for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra", "GolpeConectado" }) do
 	local eq = Instance.new("EqualizerSoundEffect")
 	eq.LowGain, eq.MidGain, eq.HighGain = Combat.Impact.CleanEQ.LowGain, Combat.Impact.CleanEQ.MidGain, Combat.Impact.CleanEQ.HighGain
 	eq.Parent = sounds[name]
@@ -107,7 +107,7 @@ local function impactSound(class, point)
 		if layer then
 			playAt(name, point, layer.Pitch * variation, layer.Volume)
 		else
-			playAt(name, point, (Impact.Pitch[class] or 1) * variation)
+			playAt(name, point, (Impact.Pitch[class] or 1) * variation, name == "GolpeConectado" and Impact.Volume[class] or nil)
 		end
 	end
 end

@@ -60,3 +60,18 @@ Todos cargan en el lugar autorizado; no se subieron archivos ni se usó el resul
 - Capa grave del golpe limpio: audio 115960182632216, sintetizado con `tools/sonido/golpe_grave.py` (sin samples de terceros).
 - Guante de boxeo (modelo 74375127963289) y 21 texturas propias (dibujos de fénix, dragón, grietas, galaxia, cristal, corona hechos por código, sin IA de imágenes). IDs en `docs/AVATARES_SUBIDOS.md` y `tools/guantes/ids.json`.
 - Partículas con texturas que trae Roblox (`rbxasset://textures/particles/...`).
+
+## 2026-12-13 · Sonido de golpe conectado (Creator Store, gratis)
+Medí 26 candidatos en Studio con AudioAnalyzer: pico, energía, % de graves (<250 Hz), sub-grave (<120 Hz), % de agudos (>4.5 kHz, chillidos) y ataque.
+- **Elegido**: «Heavy_punch_impact_#3», audio 82235785832022, de MegaBloxxy: https://create.roblox.com/store/asset/82235785832022
+  - Energía 6.2, 96 % graves, 95 % sub-grave, 2 % agudos, ataque instantáneo.
+  - Se usa en `Config/Combat` → `Sounds.GolpeConectado`.
+- **Alternativa 1**: «JunHit3», audio 105305174628865, de roboloc2200: https://create.roblox.com/store/asset/105305174628865
+  - Energía 6.4, 86 % graves, 3 % agudos, un poco más largo.
+- **Alternativa 2**: «s3», audio 114583651368122, de Robloxiana8o0e9j3t: https://create.roblox.com/store/asset/114583651368122
+  - Energía 4.0, 87 % graves, 5 % agudos.
+- Para cambiarlo, reemplaza el ID de `Sounds.GolpeConectado`.
+- Descartados:
+  - bayonetta_hit01: 8 % de agudos.
+  - Los «punch7 / punch3» y «tpunch»: 13–16 % de agudos, chasquido.
+  - Pro Sound Effects «Boxing Hits»: muy suaves, energía menor a 0.2.

@@ -1,5 +1,20 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Sonido de golpe conectado más agresivo
+- Qué hice:
+  - Busqué en la Creator Store y medí 26 sonidos de golpe en Studio con AudioAnalyzer (energía, graves, sub-grave, agudos, ataque).
+  - Elegí «Heavy_punch_impact_#3» (82235785832022): el más grave y fuerte, sin agudos. Ahora es el impacto principal de los tres tipos de golpe limpio.
+  - Cada tipo tiene su tono y volumen: ligero 1.06 / 0.8, pesado 0.92 / 1.1, contragolpe 0.85 / 1.2. Se le suma la capa grave de antes y el ecualizador sin agudos.
+  - El bloqueo y la sincronía quedan igual.
+  - Las otras 2 mejores opciones quedan anotadas en RECURSOS_USADOS.md.
+- Archivos tocados: Config/Combat (Impact.Sounds/Pitch/Volume, Sounds.GolpeConectado), Boxer.client.
+- Cómo probarlo, en Play contra el NPC:
+  - Golpe ligero → GolpeConectado (volumen 1.0, tono 1.05) + GolpeGrave.
+  - Pesado → GolpeConectado (1.38, 0.89) + GolpeGrave.
+  - Bloqueado → ImpactoBloqueado, como antes.
+- Qué quedó mal o pendiente: elegí por medición; falta que Carlos lo escuche.
+- Siguiente paso recomendado: si no le gusta, probar las alternativas cambiando un ID.
+
 ## 2026-12-13 · [claude] · Bug: peleadores que se salían del ring
 - Causa encontrada:
   - `BoxerCombat.Shove` mueve los empujones de golpe, los esquives y la embestida del contragolpe. Cada cuadro recalculaba la velocidad con la distancia que faltaba entre el tiempo que quedaba.

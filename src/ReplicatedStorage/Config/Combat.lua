@@ -208,9 +208,13 @@ return {
 		-- Golpe limpio (2026-12-13, Carlos: «más rudo y pesado»): el impacto de siempre más una capa grave propia
 		-- (GolpeGrave: cuerpo seco y eco corto, sin agudos), en el mismo instante: suenan como un solo golpe.
 		-- El bloqueo no cambia.
-		Sounds = { Ligero = { "ImpactoLigero", "GolpeGrave" }, Pesado = { "ImpactoPesado", "GolpeGrave" },
-			Contra = { "ImpactoContra", "GolpeGrave" }, Bloqueado = { "ImpactoBloqueado" } },
-		Pitch = { Ligero = 0.96, Pesado = 0.9, Contra = 0.87, Bloqueado = 1 }, -- tono del impacto (más bajo = más grave)
+		-- Golpe conectado (2026-12-13, Carlos: «más agresivo, seco, con golpe grave, tipo juegos de pelea»): un solo
+		-- impacto fuerte para los tres tipos (GolpeConectado; el más grave y con más energía de 26 probados, ver
+		-- RECURSOS_USADOS.md) con tono y volumen por tipo, más la capa grave. Bloqueo y sincronía sin cambios.
+		Sounds = { Ligero = { "GolpeConectado", "GolpeGrave" }, Pesado = { "GolpeConectado", "GolpeGrave" },
+			Contra = { "GolpeConectado", "GolpeGrave" }, Bloqueado = { "ImpactoBloqueado" } },
+		Pitch = { Ligero = 1.06, Pesado = 0.92, Contra = 0.85, Bloqueado = 1 }, -- tono del impacto (más bajo = más grave)
+		Volume = { Ligero = 0.8, Pesado = 1.1, Contra = 1.2 }, -- volumen del impacto principal (× el de Sounds)
 		-- Capa grave por tipo: volumen (× el de Sounds.GolpeGrave) y tono. El pesado y el contragolpe, más fuertes y graves.
 		LowLayer = { Ligero = { Volume = 0.7, Pitch = 1.08 }, Pesado = { Volume = 1.15, Pitch = 0.9 },
 			Contra = { Volume = 1.35, Pitch = 0.82 } },
@@ -229,6 +233,9 @@ return {
 		ImpactoLigero = { "rbxassetid://100895476775645", 1.05 }, -- Light Punch 1
 		ImpactoPesado = { "rbxassetid://106378230738539", 1.3 }, -- heavy Punch (antes 1.2)
 		ImpactoContra = { "rbxassetid://82262046887455", 1.4 }, -- mixkit-impact-of-a-strong-punch (antes 1.25)
+		-- Golpe conectado (2026-12-13): «Heavy_punch_impact_#3» (MegaBloxxy, Creator Store, gratis).
+		-- Alternativas anotadas en docs/RECURSOS_USADOS.md: JunHit3 105305174628865 y s3 114583651368122.
+		GolpeConectado = { "rbxassetid://82235785832022", 1.25 },
 		-- Capa grave propia (tools/sonido/golpe_grave.py, subida el 2026-12-13).
 		GolpeGrave = { "rbxassetid://115960182632216", 1.0 },
 		ImpactoBloqueado = { "rbxassetid://76331731390583", 1.0 }, -- Punch Block
