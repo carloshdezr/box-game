@@ -32,9 +32,10 @@ return {
 		RightFoot = {1.04,1.04,1.04},
 	},
 	PhysiqueWeight = {
-		UpperTorso = 1, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.9, RightLowerArm = 0.9,
-		LeftHand = 0.6, RightHand = 0.6, LowerTorso = 0.45,
-		LeftUpperLeg = 0.6, RightUpperLeg = 0.6, LeftLowerLeg = 0.5, RightLowerLeg = 0.5, LeftFoot = 0.25, RightFoot = 0.25,
+		-- 2026-12-13: pecho 0.9 y antebrazo 0.75 (antes 1 y 0.9) y piernas un poco más, para que Bestia crezca en proporción.
+		UpperTorso = 0.9, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.75, RightLowerArm = 0.75,
+		LeftHand = 0.5, RightHand = 0.5, LowerTorso = 0.5,
+		LeftUpperLeg = 0.7, RightUpperLeg = 0.7, LeftLowerLeg = 0.55, RightLowerLeg = 0.55, LeftFoot = 0.25, RightFoot = 0.25,
 	},
 	Parts = {
 		LowerTorso = { Mesh = 138714392107399, Color = 140138725061439, Roughness = 118186098137582, Metalness = 110725556604954, Normal = 76301320877563,

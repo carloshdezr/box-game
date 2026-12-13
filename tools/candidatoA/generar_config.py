@@ -40,9 +40,10 @@ if cfg.get("PartScale"):
     for k, v in cfg["PartScale"].items(): out.append(f"\t\t{k} = {L(v)},")
     out.append("\t},")
 out += ["\tPhysiqueWeight = {",
-        "\t\tUpperTorso = 1, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.9, RightLowerArm = 0.9,",
-        "\t\tLeftHand = 0.6, RightHand = 0.6, LowerTorso = 0.45,",
-        "\t\tLeftUpperLeg = 0.6, RightUpperLeg = 0.6, LeftLowerLeg = 0.5, RightLowerLeg = 0.5, LeftFoot = 0.25, RightFoot = 0.25,",
+        "\t\t-- 2026-12-13: pecho 0.9 y antebrazo 0.75 (antes 1 y 0.9) y piernas un poco más, para que Bestia crezca en proporción.",
+        "\t\tUpperTorso = 0.9, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.75, RightLowerArm = 0.75,",
+        "\t\tLeftHand = 0.5, RightHand = 0.5, LowerTorso = 0.5,",
+        "\t\tLeftUpperLeg = 0.7, RightUpperLeg = 0.7, LeftLowerLeg = 0.55, RightLowerLeg = 0.55, LeftFoot = 0.25, RightFoot = 0.25,",
         "\t},",
         "\tParts = {"]
 for n in ORDER:

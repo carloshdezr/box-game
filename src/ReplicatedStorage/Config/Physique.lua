@@ -1,12 +1,12 @@
 local Physique = {
  Stats={"Fuerza","Velocidad","Stamina","Defensa"},
- StrengthMaximum=500, StrengthWidthBonus=0.08,
+ StrengthMaximum=500, StrengthWidthBonus=0.05, -- 2026-12-13: antes 0.08 (Bestia se veía como caja)
  Levels={
   {Name="Flaco",Minimum=1,Width=0.82,Depth=0.85,Height=0.85},
   {Name="Atlético",Minimum=25,Width=0.94,Depth=0.94,Height=0.86},
   {Name="Marcado",Minimum=75,Width=1,Depth=1,Height=0.87},
-  {Name="Musculoso",Minimum=150,Width=1.1,Depth=1.08,Height=0.89},
-  {Name="Bestia",Minimum=300,Width=1.2,Depth=1.15,Height=0.92},
+  {Name="Musculoso",Minimum=150,Width=1.07,Depth=1.06,Height=0.9},
+  {Name="Bestia",Minimum=300,Width=1.15,Depth=1.1,Height=0.94}, -- 2026-12-13: antes 1.2/1.15/0.92: crece también en alto, no solo a lo ancho
  },
 }
 function Physique.Resolve(data)
