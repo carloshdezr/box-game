@@ -79,4 +79,4 @@ Medí 26 candidatos en Studio con AudioAnalyzer: pico, energía, % de graves (<2
 ## 2026-12-13 · Íconos de guantes (render propio, sin IA)
 Render del modelo propio en Blender con `tools/guantes/iconos_guantes.py`: un par de guantes en tres cuartos, fondo transparente y luz de tres puntos con contraluz del color de la rareza. PNG en `tools/lowpoly/exportar/guantes/iconos/`.
 - Subidos a la cuenta (IDs en `src/ReplicatedStorage/Config/GloveIcons.lua`): verde, neon_cian, oro, neon_rosa, negro, naranja, vortice, rosa, plasma, turquesa, morado.
-- Pendientes de subir: azul, basicos, blanco, celestiales, clasico, corona, cromo, diamante, dragon, escarcha_2026, galaxia, lava. La subida quedó bloqueada por un permiso. Mientras no estén, esos guantes se muestran con la vista 3D en vivo.
+- Los 12 restantes (azul, basicos, blanco, celestiales, clasico, corona, cromo, diamante, dragon, escarcha_2026, galaxia, lava) se subieron después, con el permiso de Carlos. Los 23 están en Config/GloveIcons.
