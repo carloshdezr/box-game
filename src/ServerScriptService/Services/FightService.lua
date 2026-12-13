@@ -19,6 +19,7 @@ local Theme = require(ReplicatedStorage.Config.Theme)
 local Rig = require(ReplicatedStorage.BoxerRig)
 local Brain = require(script.Parent.NpcBrain)
 local Economy = require(script.Parent.EconomyService) -- festejos de victoria (Config/Cosmetics → Emotes)
+local Cosmetics = require(ReplicatedStorage.Config.Cosmetics)
 local Fight = {}
 local combat
 local rings = {} -- un registro por ring: piezas, posiciones, pelea en curso (r.fight) y fila (r.queue)
@@ -432,7 +433,7 @@ local function cleanup(f)
 	local character = player.Character
 	if character and character == f.character and character.Parent then
 		for _, name in ipairs({ "CombatMode", "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra",
-			"Festejo", "FestejoInicio", "FestejoHasta", "FestejoVictoria" }) do
+			"Festejo", "FestejoInicio", "FestejoHasta", "FestejoVictoria", "PoseEntrada", "EntradaInicio" }) do
 			character:SetAttribute(name, nil)
 		end
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -443,6 +444,7 @@ local function cleanup(f)
 		end
 	end
 	if player.Parent == Players then player:SetAttribute("EnPelea", nil) end
+	r.model:SetAttribute("IntroInicio", nil)
 	r.model:SetAttribute("Jugador", nil)
 	r.model:SetAttribute("Rival", nil)
 	r.model:SetAttribute("RemateInicio", nil)
@@ -654,9 +656,28 @@ function Fight.Begin(player, r)
 			place(r, f.character, r.corners.Jugador)
 			place(r, npc, r.corners.Rival)
 			local now = workspace:GetServerTimeNow()
-			local waitTime = round == 1 and Config.IntroSeconds or Config.RestSeconds
+			local intro=Config.Intro
+   local waitTime = round == 1 and (intro.VSSeconds+2*intro.PoseSeconds+intro.FightSeconds) or Config.RestSeconds
+   if round==1 then r.model:SetAttribute("IntroInicio",now) end
 			setState(r, round == 1 and "Presentacion" or "Descanso", now + waitTime)
-			waitPhase()
+   if round==1 then
+    for index,c in {f.character,npc} do
+     task.delay(intro.VSSeconds+(index-1)*intro.PoseSeconds,function()
+      if not alive() or f.skipIntro or r.model:GetAttribute("Estado")~="Presentacion" then return end
+      local id=index==1 and player:GetAttribute("PoseEquipada") or nil
+      local pose=Cosmetics.Item("Pose",id) or Cosmetics.Item("Pose","saludo")
+      c:SetAttribute("PoseEntrada",true)
+      c:SetAttribute("EntradaInicio",workspace:GetServerTimeNow())
+      Economy.PlayEmote(c,pose.Emote,false)
+      c:SetAttribute("FestejoHasta",workspace:GetServerTimeNow()+intro.PoseSeconds)
+     end)
+    end
+   end
+   waitPhase()
+   if round==1 and alive() then
+    player:SetAttribute("IntroVista",true)
+    for _,c in {f.character,npc} do c:SetAttribute("PoseEntrada",nil) c:SetAttribute("FestejoHasta",nil) end
+   end
 			if not alive() or f.ko then break end
 			bell(r)
 			pause(f, false)
@@ -759,7 +780,15 @@ end
 function Fight.Start(combatService)
 	combat = combatService
 	Fight.BuildRing()
-	for _, r in ipairs(rings) do
+ local skip=ReplicatedStorage.Remotes:FindFirstChild("SaltarIntro")
+ if not skip then skip=Instance.new("RemoteEvent") skip.Name="SaltarIntro" skip.Parent=ReplicatedStorage.Remotes end
+ skip.OnServerEvent:Connect(function(player)
+  local f=fightOf(player)
+  if not f or f.over or not player:GetAttribute("IntroVista") or f.ring.model:GetAttribute("Estado")~="Presentacion" then return end
+  f.skipIntro=true
+  f.ring.model:SetAttribute("Fin",workspace:GetServerTimeNow())
+ end)
+ for _, r in ipairs(rings) do
 		r.prompt.Triggered:Connect(function(player) Fight.Begin(player, r) end)
 	end
 	combat.OnImpact(onImpact)

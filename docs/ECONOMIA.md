@@ -1,5 +1,9 @@
 # Economía: monedas, cajas y cosméticos
 
+## Poses de entrada · 2026-12-13 01:01
+Nueva categoría Pose independiente del efecto Entrada, reunida en Entradas/Poses del inventario. Saludo gratis; Retador raro, Estrella épico y Campeón legendario salen en cajas elegibles. Se usan los clips Puño arriba, Músculo, Ovación y Provocación. Sin ventajas, precios directos nuevos ni migración de datos. Las probabilidades por rareza se mantienen; el detalle de cada caja calcula el porcentaje individual incluyendo poses. Premium continúa Próximamente hasta configurar ProductId.
+
+
 Propuesta del 2026-12-09. Todos los números se ajustan en `src/ReplicatedStorage/Config/Cosmetics.lua`.
 
 **Regla de oro:** guantes, remates, festejos, auras y entradas son **solo cosméticos**. No cambian daño, velocidad, energía ni stats. Nadie puede pagar para pegar más fuerte.

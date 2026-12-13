@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-13 01:01 · [codex] · Fase 4 — ajuste 2: poses de entrada
+- Qué hice: VS 2.6 s, pose de cada peleador 2 s, anuncio .7 s; cámara frontal y efecto equipado en cada pose. Una pose gratuita y tres de cajas; pestaña Entradas/Poses. Salto autorizado solo tras ver la secuencia en esta sesión.
+- Archivos tocados: FightService, EconomyService, schema/publicación de cosméticos, Config/Fight/Cosmetics, FightIntro/FightCamera/Festejo/Boxer/CosmeticFX/Crates y docs.
+- Cómo probarlo: Play NPC y iPhone 17 Pro horizontal; pose puno_arriba replicada, IntroVista=true al completar; segunda pelea salta a Round con vida 100/100. Luau sin errores.
+- Qué quedó mal o pendiente: aprobación manual del encuadre; compra premium sigue desactivada por ProductId=0. Un fallo transitorio del MCP y una invocación de prueba con argumento incorrecto, repetida correctamente. Datos 46/36/10/5, 790 monedas y 9 victorias intactos.
+- Siguiente paso recomendado: comparar tres distribuciones sin aplicar.
+
+
 ## 2026-12-13 00:56 · [codex] · Fase 4 — ajuste 1: sonido
 - Qué hice: retiré ambiente, público, pasos automáticos y sonidos de carga/esquive sin impacto. Conservo golpes, bloqueos, whoosh de golpes, KO, campana y UI; mezcla grave/chasquido distinta por clase.
 - Archivos tocados: Ambience, Boxer, Stations, Finisher, CosmeticFX, PresentationAudio, Config/Presentation y documentación.

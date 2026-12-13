@@ -192,7 +192,7 @@ local function onEmote(player, action)
 	if not humanoid or humanoid.Health <= 0 then return end
 	if action == "Parar" then
 		-- Te moviste: el festejo del lobby se corta (el de victoria no).
-		if not character:GetAttribute("FestejoVictoria") then character:SetAttribute("FestejoHasta", nil) end
+		if not character:GetAttribute("FestejoVictoria") and not character:GetAttribute("PoseEntrada") then character:SetAttribute("FestejoHasta", nil) end
 		return
 	end
 	-- Solo en el lobby/gym: fuera de la zona de box, sin pelea, sin aparato y no cansado.

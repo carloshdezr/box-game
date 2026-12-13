@@ -67,6 +67,13 @@ Cosmetics.Emotes = {
 	{ Id = "superheroe", Name = "Aterrizaje de superhéroe", Rarity = "Mitico", Clip = "FestejoSuperheroe", CameraDistance = 9, Seconds = 2.8, Icon = "🦸", Color = C(255, 60, 90) },
 	{ Id = "giro_cabeza", Name = "Giro de cabeza", Rarity = "Mitico", Clip = "FestejoGiroCabeza", CameraDistance = 9, Seconds = 2.6, Icon = "🌪️", Color = C(190, 90, 255) },
 }
+-- Poses de entrada: categoría independiente, reutiliza clips de festejos.
+Cosmetics.Poses = {
+ {Id="saludo",Name="Saludo del boxeador",Default=true,Rarity="Comun",Emote="puno_arriba",Color=C(210,185,110)},
+ {Id="retador",Name="El retador",Rarity="Raro",Emote="musculo",Color=C(90,160,220)},
+ {Id="estrella",Name="La estrella",Rarity="Epico",Emote="ovacion",Color=C(175,110,215)},
+ {Id="campeon",Name="El campeón",Rarity="Legendario",Emote="provocacion",Color=C(225,185,70)},
+}
 Cosmetics.EmoteKey = Enum.KeyCode.G -- festejo en el lobby (fuera de la zona de box y del ring)
 Cosmetics.EmoteCooldownSeconds = 1 -- entre festejos en el lobby
 Cosmetics.EmoteCamera = { Distance = 7, Height = 1.2, Orbit = 25, BlendSeconds = 0.45 } -- cámara al festejar la victoria
@@ -99,6 +106,7 @@ Cosmetics.Kinds = {
 	{ Kind = "Festejo", Items = "Emotes", List = "Festejos", Attr = "FestejoEquipado", Default = "victoria", Label = "Festejo", Tab = "FESTEJOS" },
 	{ Kind="Aura",Items="Auras",List="Auras",Attr="AuraEquipada",Default="sin_aura",Label="Aura",Tab="AURAS" },
 	{ Kind="Entrada",Items="Entrances",List="Entradas",Attr="EntradaEquipada",Default="sin_entrada",Label="Entrada",Tab="ENTRADAS" },
+ {Kind="Pose",Items="Poses",List="Poses",Attr="PoseEquipada",Default="saludo",Label="Pose",Tab="POSES"},
 }
 Cosmetics.KindInfo = {}
 for _, info in ipairs(Cosmetics.Kinds) do Cosmetics.KindInfo[info.Kind] = info end

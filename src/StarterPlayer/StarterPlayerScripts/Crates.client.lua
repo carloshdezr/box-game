@@ -406,14 +406,18 @@ local function buildInventory()
 	for _, c in ipairs(grid:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
 	local mine = owned()
 	local info = Cosmetics.KindInfo[tab]
-	local list = Cosmetics[info.Items]
+	local list = {}
+	for _,item in Cosmetics[info.Items] do table.insert(list,{item=item,kind=tab}) end
+	if tab=="Entrada" then for _,item in Cosmetics.Poses do table.insert(list,{item=item,kind="Pose"}) end end
 	local equipped = player:GetAttribute(info.Attr) or info.Default
 	local count, total = 0, 0
-	for i, item in ipairs(list) do
+	for i, entry in ipairs(list) do
+		local item,kind=entry.item,entry.kind
+		local equipped=player:GetAttribute(Cosmetics.KindInfo[kind].Attr) or Cosmetics.KindInfo[kind].Default
 		total += 1
-		local has = mine[tab][item.Id]
+		local has = mine[kind][item.Id]
 		if has then count += 1 end
-		local card = itemCard(grid, tab, item, 150, 186)
+		local card = itemCard(grid, kind, item, 150, 186)
 		card.LayoutOrder = (has and 0 or 1000) + i
 		if not has then
 			new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, ZIndex = 4 }, card)
@@ -427,18 +431,19 @@ local function buildInventory()
 				Kit.Corner(tag, UDim.new(1, 0))
 			end
 			b.Activated:Connect(function()
-				EquipEvent:FireServer(tab, item.Id)
+				EquipEvent:FireServer(kind, item.Id)
 			end)
 		end
 	end
 	for kind, button in pairs(tabButtons) do
 		button.BackgroundColor3 = kind == tab and UI.Gold or UI.Blue
 	end
-	tabButtons[tab].Text = info.Label .. " " .. count .. "/" .. total
+	tabButtons[tab].Text = (tab=="Entrada" and "Entradas/Poses" or info.Label) .. " " .. count .. "/" .. total
 end
 for _, kindInfo in ipairs(Cosmetics.Kinds) do
+	if kindInfo.Kind=="Pose" then continue end
 	local kind = kindInfo.Kind
-	local b = new("TextButton", { Size = UDim2.fromOffset(158, 44), Text = kindInfo.Label, TextSize = 17 }, tabs)
+	local b = new("TextButton", { Size = UDim2.fromOffset(kind=="Entrada" and 210 or 158, 44), Text = kind=="Entrada" and "Entradas/Poses" or kindInfo.Label, TextSize = 17 }, tabs)
 	Kit.Button(b, UI.Blue)
 	tabButtons[kind] = b
 	b.Activated:Connect(function() tab = kind buildInventory() end)
@@ -446,7 +451,7 @@ end
 local hintInv = label(invPanel, "Solo cambian el aspecto: no dan daño, velocidad ni stats. Festejo: al ganar y con la tecla G en el lobby.", 14, UI.Muted,
 	{ Size = UDim2.new(1, -40, 0, 20), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4) })
 Kit.TextStroke(hintInv, UI.Ink, 2)
-for _, attr in ipairs({ "Inventario", "GuanteEquipado", "RemateEquipado", "FestejoEquipado", "AuraEquipada", "EntradaEquipada" }) do
+for _, attr in ipairs({ "Inventario", "GuanteEquipado", "RemateEquipado", "FestejoEquipado", "AuraEquipada", "EntradaEquipada", "PoseEquipada" }) do
 	player:GetAttributeChangedSignal(attr):Connect(buildInventory)
 end
 invButton.Activated:Connect(function() buildInventory() invBack.Visible = true end)

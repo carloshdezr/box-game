@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 01:01 · [codex] · Poses de entrada
+- Separar Pose (clip) de Entrada (efecto), combinarlas al enfocar cada peleador; reutilizar festejos existentes. Saludo gratuito, Retador raro, Estrella épico, Campeón legendario en cajas según probabilidades existentes. Sin precio directo nuevo.
+- Servidor controla tiempos y habilitación del salto; IntroVista vive en la sesión para no escribir progreso solo por ver una cinemática. El cliente controla únicamente cámara/UI.
+
+
 ## 2026-12-13 00:56 · [codex] · Audio centrado en acciones
 - Solo impactos, bloqueos, whoosh de golpes, KO, campana e interfaz. Retirar golpes ambientales ficticios, público, carga y pasos automáticos.
 - Las capas grave/chasquido varían por ligero, pesado y contra; bloqueo conserva su golpe seco. No modificar daño ni tiempos.

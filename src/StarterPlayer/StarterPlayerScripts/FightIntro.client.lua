@@ -7,6 +7,7 @@ local Tween=game:GetService("TweenService")
 local Kit=require(RS.UIKit)
 local Audio=require(RS.PresentationAudio)
 local Settings=require(RS.Config.Presentation).VS
+local Intro=require(RS.Config.Fight).Intro
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui") gui.Name="FightIntro" gui.ResetOnSpawn=false gui.DisplayOrder=39 gui.Enabled=false gui.Parent=player:WaitForChild("PlayerGui")
 local shade=Instance.new("Frame") shade.Size=UDim2.fromScale(1,1) shade.BackgroundColor3=Color3.fromRGB(7,10,19) shade.BackgroundTransparency=.08 shade.BorderSizePixel=0 shade.Parent=gui
@@ -24,7 +25,7 @@ for i=1,2 do
  cards[i]={frame=card,image=image,name=name,rank=rank}
 end
 local vs=text(shade,"VS",UDim2.fromScale(.43,.39),UDim2.fromScale(.14,.23),Kit.Colors.Gold) vs.Rotation=-8
-text(shade,"ROUND 1 · ¡PELEA!",UDim2.fromScale(.2,.88),UDim2.fromScale(.6,.08))
+text(shade,"EL COMBATE ESTÁ POR EMPEZAR",UDim2.fromScale(.2,.88),UDim2.fromScale(.6,.08))
 local thumb
  task.spawn(function() local ok,url=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size420x420) end) if ok then thumb=url cards[1].image.Image=url end end)
 local viewport
@@ -54,12 +55,17 @@ local function rivalPortrait(ring)
  viewport=portrait(best,cards[2])
  cards[2].rank.Text=best and best:GetAttribute("Rango") or "SPARRING"
 end
+local banner=text(gui,"",UDim2.fromScale(.1,.77),UDim2.fromScale(.8,.12),Kit.Colors.Gold)
+local skip=Instance.new("TextButton") skip.Name="SaltarIntro" skip.Text="SALTAR INTRO" skip.AnchorPoint=Vector2.new(1,1) skip.Position=UDim2.new(1,-18,1,-16) skip.Size=UDim2.fromOffset(158,44) skip.Parent=gui Kit.Button(skip,Kit.Colors.Gold)
+skip.Activated:Connect(function() RS.Remotes.SaltarIntro:FireServer() end)
 local current
-Run.RenderStepped:Connect(function()
+local oldType
+Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
  local ring
  for _,r in Tags:GetTagged("Ring") do if r:GetAttribute("Jugador")==player.UserId and r:GetAttribute("Estado")=="Presentacion" then ring=r break end end
  if ring~=current then
   current=ring gui.Enabled=ring~=nil
+  if ring then player:SetAttribute("IntroCamera",true) oldType=workspace.CurrentCamera.CameraType else player:SetAttribute("IntroCamera",nil) if oldType then workspace.CurrentCamera.CameraType=oldType oldType=nil end end
   if ring then
    cards[1].name.Text=player.DisplayName cards[1].rank.Text=player:GetAttribute("Rango") or "Novato"
    cards[2].name.Text=ring:GetAttribute("Rival") or "Rival" rivalPortrait(ring)
@@ -68,6 +74,29 @@ Run.RenderStepped:Connect(function()
   else
    if viewport then viewport:Destroy() viewport=nil end
    if playerViewport then playerViewport:Destroy() playerViewport=nil end
+  end
+ end
+ if ring then
+  local elapsed=workspace:GetServerTimeNow()-(ring:GetAttribute("IntroInicio") or workspace:GetServerTimeNow())
+  shade.Visible=elapsed<Intro.VSSeconds
+  skip.Visible=player:GetAttribute("IntroVista")==true
+  banner.Text=""
+  local index=math.floor((elapsed-Intro.VSSeconds)/Intro.PoseSeconds)+1
+  local c=index==1 and player.Character or nil
+  if index==2 then local fighters=ring:FindFirstChild("Peleadores") or ring for _,v in fighters:GetDescendants() do if v:IsA("Model") and v:GetAttribute("NPC") then c=v break end end end
+  if index==1 or index==2 then
+   local root=c and c:FindFirstChild("HumanoidRootPart")
+   if root then
+    player:SetAttribute("IntroCamera",true)
+    local camera=workspace.CurrentCamera
+    camera.CameraType=Enum.CameraType.Scriptable
+    local focus=root.Position+Vector3.new(0,Intro.CameraHeight,0)
+    local t=(elapsed-Intro.VSSeconds-(index-1)*Intro.PoseSeconds)/Intro.PoseSeconds
+    camera.CFrame=CFrame.lookAt(focus+root.CFrame.LookVector*Intro.CameraDistance+root.CFrame.RightVector*(Intro.CameraSide*(1-t*2)),focus)
+    camera.Focus=CFrame.new(focus)
+    banner.Text=index==1 and player.DisplayName or (ring:GetAttribute("Rival") or "Rival")
+   end
+  elseif elapsed>=Intro.VSSeconds+2*Intro.PoseSeconds then banner.Text="ROUND 1 · ¡PELEA!"
   end
  end
 end)

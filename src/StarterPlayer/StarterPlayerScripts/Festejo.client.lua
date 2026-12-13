@@ -53,7 +53,7 @@ RunService.Heartbeat:Connect(function()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then return end
-	local active = character:GetAttribute("Festejo") ~= nil and not character:GetAttribute("FestejoVictoria")
+	local active = not character:GetAttribute("PoseEntrada") and character:GetAttribute("Festejo") ~= nil and not character:GetAttribute("FestejoVictoria")
 		and workspace:GetServerTimeNow() < (character:GetAttribute("FestejoHasta") or 0)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if active and humanoid and humanoid.MoveDirection.Magnitude > 0.1 then

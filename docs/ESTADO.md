@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Intro con poses · 2026-12-13 01:01
+- Implementada y probada en Play/iPhone: VS 2.6 s + 2 s por pose + .7 s de anuncio. Salto desde segunda presentación completa de la sesión.
+- Poses en cajas y equipo; campos opcionales compatibles, sin migración ni cambios de stats/apariencia. Falta aprobación manual.
+
+
 ## Ajustes de presentación · 2026-12-13 00:56
 - Sonido: retirados ambiente/público y efectos sin golpe; validación técnica en Play sin cambiar datos. Falta escucha manual.
 - En curso: intro con poses, tres distribuciones sin aplicar, cajas y diagnóstico móvil.

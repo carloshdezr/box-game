@@ -736,7 +736,7 @@ RunService.PreSimulation:Connect(function(dt)
 			-- Festejo (emote): el de victoria siempre; el del lobby solo mientras no te mueves.
 			local festejo = character:GetAttribute("Festejo")
 			local emote = festejo and now < (character:GetAttribute("FestejoHasta") or 0)
-				and (character:GetAttribute("FestejoVictoria") or not moving) and Cosmetics.EmoteOf(festejo)
+				and (character:GetAttribute("FestejoVictoria") or character:GetAttribute("PoseEntrada") or not moving) and Cosmetics.EmoteOf(festejo)
 			local emoteMode = emote and (controller.anim.has(emote.Clip) and emote.Clip or "Celebrar") or nil
 			-- Caminado: fuera de pelea, caminado seguro y relajado; en la zona de box y el ring, pasitos de boxeador
 			-- (Mixamo, Config/Boxer → WalkClips). Si el clip no está, el caminado de antes (Correr).

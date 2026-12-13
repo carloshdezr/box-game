@@ -58,6 +58,7 @@ end)
 
 local function step()
 	local character = player.Character
+	if player:GetAttribute("IntroCamera") then hint.Enabled=false Input.MouseBehavior=Enum.MouseBehavior.Default Input.MouseIconEnabled=true return end
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- CamaraLibreDebug: solo para capturas de prueba en Studio.

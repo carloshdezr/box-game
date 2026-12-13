@@ -53,8 +53,8 @@ Run.Heartbeat:Connect(function(dt)
   for _,e in d.emitters do e.LightEmission=.65+.25*math.sin(os.clock()*3) end
   local hit=c:GetAttribute("ImpactoInicio")
   if hit and hit~=d.hit then d.hit=hit if workspace:GetServerTimeNow()-hit<.25 and d.style and d.style.HitSound then Audio.Play(d.style.HitSound,r.Position) end end
-  local fighting=c:GetAttribute("EnPelea")
-  if fighting and not entered[c] then
+  local fighting=c:GetAttribute("EntradaInicio")
+  if fighting and fighting~=entered[c] and workspace:GetServerTimeNow()-fighting<C.Visual.EntranceSeconds then
    local entry=C.Item("Entrada",c:GetAttribute("EntradaEstilo"))
    if entry and entry.Effect then local e=emitter(r,entry.Color,entry.Effect,0) e:Emit(mobile and 10 or 22) game:GetService("Debris"):AddItem(e,C.Visual.EntranceSeconds)  end
   end
