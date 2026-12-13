@@ -12,6 +12,10 @@ Pendiente: Escucha manual de mezcla y prueba móvil; no se afirma aprobación ar
 Presentación de 3 s con tarjetas que entran, nombre/rango, solicitud de foto Roblox y retrato 3D del NPC. Usa Presentacion del servidor; después ROUND 1 · ¡PELEA!. Play: NPC visible, datos idénticos al terminar.
 Pendiente: Foto del jugador aún en carga en la primera captura; revisar fallback y celular en pase de UI.
 
+## Etapa 4: interfaz · 2026-12-12 23:30
+Tema común con GothamBlack, paneles carbón/azul, borde dorado fino, radios más tensos, barras de vida por esquina; stats con imagen de guante y botones con sonido. Tienda/inventario ajustan modal al viewport y entran con desplazamiento suave. Compilación Luau sin errores.
+Pendiente: Inspección móvil y capturas finales al cerrar el pase; creador hereda el tema pero falta revisar su distribución.
+
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 

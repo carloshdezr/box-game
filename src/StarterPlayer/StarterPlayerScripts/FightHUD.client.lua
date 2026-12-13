@@ -69,17 +69,17 @@ local top = Instance.new("Frame")
 top.Name, top.BackgroundTransparency = "Marcador", 1
 top.AnchorPoint, top.Position, top.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 6), UDim2.fromOffset(680, 78)
 top.Parent = gui
-Kit.AutoScale(top, 1.15)
+Kit.AutoScale(top)
 -- Panel de cada peleador: nombre, vida (roja con estela) y energía (verde).
 local function panel(anchorX, offsetX, align, accent)
 	local frame = Instance.new("Frame")
 	frame.Size, frame.AnchorPoint = UDim2.fromOffset(290, 74), Vector2.new(anchorX, 0)
 	frame.Position = UDim2.new(0.5, offsetX, 0, 0)
 	frame.Parent = top
-	Kit.Panel(frame)
+	Kit.Panel(frame, { StrokeColor = accent, Thickness = 2 })
 	local name = label(frame, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 4), nil, "", 18, Theme.Text)
 	name.TextXAlignment = align
-	local lifeBack, life, lifeBar = bar(frame, 30, UI.Red, 18, true)
+	local lifeBack, life, lifeBar = bar(frame, 30, accent, 18, true)
 	local _, energy, energyBar = bar(frame, 54, UI.Green, 10)
 	life.AnchorPoint = Vector2.new(anchorX == 1 and 1 or 0, 0)
 	life.Position = UDim2.fromScale(anchorX == 1 and 1 or 0, 0)

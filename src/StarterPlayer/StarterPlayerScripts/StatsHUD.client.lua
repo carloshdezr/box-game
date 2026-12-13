@@ -59,6 +59,7 @@ buckle.Name, buckle.AnchorPoint, buckle.Position = "Hebilla", Vector2.new(0.5, 0
 buckle.Size, buckle.BorderSizePixel, buckle.Text = UDim2.fromOffset(34, 34), 0, "🥊"
 buckle.TextScaled, buckle.Font = true, UI.TitleFont
 buckle.Parent = badge
+if Kit.Image(buckle, "StatFuerza", UDim2.fromScale(1,1)) then buckle.Text="" end
 Kit.Gradient(buckle, Color3.fromRGB(255, 236, 160), Color3.fromRGB(214, 150, 40))
 Kit.Corner(buckle, UDim.new(1, 0))
 Kit.Stroke(buckle, Color3.fromRGB(110, 70, 10), 2, 0)

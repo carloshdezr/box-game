@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-12 23:30 · [codex] · Fase 4 · Etapa 4: interfaz
+- Qué hice: Tema común con GothamBlack, paneles carbón/azul, borde dorado fino, radios más tensos, barras de vida por esquina; stats con imagen de guante y botones con sonido. Tienda/inventario ajustan modal al viewport y entran con desplazamiento suave. Compilación Luau sin errores.
+- Archivos tocados: configuración, módulos/cliente correspondientes y documentación.
+- Cómo probarlo: Play en placeId 111090309292395, revisión menor a 2 minutos.
+- Qué quedó mal o pendiente: Inspección móvil y capturas finales al cerrar el pase; creador hereda el tema pero falta revisar su distribución.
+- Siguiente paso recomendado: continuar las etapas; no cerrar fase sin prueba manual.
+
+
 ## 2026-12-12 23:29 · [codex] · Fase 4 · Etapa 3: VS
 - Qué hice: Presentación de 3 s con tarjetas que entran, nombre/rango, solicitud de foto Roblox y retrato 3D del NPC. Usa Presentacion del servidor; después ROUND 1 · ¡PELEA!. Play: NPC visible, datos idénticos al terminar.
 - Archivos tocados: configuración, módulos/cliente correspondientes y documentación.

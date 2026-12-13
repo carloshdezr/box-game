@@ -24,14 +24,14 @@ return {
 	-- Estilo de la interfaz (UIKit), versión suave: paneles translúcidos color pizarra, sin borde duro
 	-- (solo una sombra oscura difusa alrededor), esquinas muy redondeadas y colores pastel vivos.
 	UI = {
-		TitleFont = Enum.Font.FredokaOne,
+		TitleFont = Enum.Font.GothamBlack,
 		BodyFont = Enum.Font.GothamBold,
 		-- Estilo del gym objetivo (docs/referencias/estilo-gym-objetivo.png, 2026-12-09): paneles oscuros casi
 		-- opacos con borde dorado fino; letra gruesa con contorno; íconos grandes (emoji) en vez de letras.
-		PanelTop = Color3.fromRGB(38, 36, 44),
-		PanelBottom = Color3.fromRGB(16, 15, 20),
-		PanelTransparency = 0.08,
-		PanelStroke = Color3.fromRGB(232, 182, 72),
+		PanelTop = Color3.fromRGB(24, 32, 46),
+		PanelBottom = Color3.fromRGB(6, 9, 16),
+		PanelTransparency = 0.02,
+		PanelStroke = Color3.fromRGB(211, 175, 97),
 		PanelStrokeTransparency = 0,
 		ButtonDark = Color3.fromRGB(30, 28, 36), -- botones del HUD (Equipo, Cajas)
 		KeyCream = Color3.fromRGB(246, 234, 204), -- tecla del botón de usar
@@ -47,7 +47,7 @@ return {
 		BarBack = Color3.fromRGB(14, 16, 28),
 		Trail = Color3.fromRGB(255, 244, 220),
 		Muted = Color3.fromRGB(192, 200, 222),
-		Radius = 14,
+		Radius = 7,
 		ReferenceHeight = 760,
 		ReferenceWidth = 1200,
 		MinScale = 0.62,

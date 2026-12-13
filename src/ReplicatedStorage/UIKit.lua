@@ -4,6 +4,7 @@ local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent:WaitForChild("Config"):WaitForChild("Theme"))
 
 local Kit = {}
+local Audio = require(script.Parent.PresentationAudio)
 local UI = Theme.UI
 -- Imágenes de ForgeGUI (Config/UIAssets). Kit.Asset devuelve nil si aún no hay ID, y cada pantalla cae al estilo anterior.
 local okAssets, Assets = pcall(function() return require(script.Parent.Config:WaitForChild("UIAssets", 5)) end)
@@ -158,6 +159,8 @@ function Kit.IconBubble(parent, icon, color, size)
 	bubble.Name, bubble.Size, bubble.BorderSizePixel = "Icono", UDim2.fromOffset(size, size), 0
 	bubble.BackgroundColor3, bubble.BackgroundTransparency = color, 0.05
 	bubble.Text, bubble.TextScaled, bubble.Font = icon, true, UI.TitleFont
+	local images = { ["🥊"]="StatFuerza", ["💪"]="StatFuerza", ["⚡"]="StatVelocidad", ["🏃"]="StatStamina", ["🛡️"]="StatDefensa", ["📦"]="CajaBasica" }
+	if images[icon] and Kit.Image(bubble,images[icon],UDim2.fromScale(1,1)) then bubble.Text="" end
 	bubble.TextColor3 = Color3.new(1, 1, 1)
 	Kit.Corner(bubble, UDim.new(1, 0))
 	Kit.Stroke(bubble, Color3.new(1, 1, 1), math.max(2, math.floor(size / 14)), 0.2)
@@ -244,6 +247,7 @@ local restingScale
 function Kit.Button(button, color, options)
 	options = options or {}
 	button.AutoButtonColor = false
+	if not button:GetAttribute("AudioKit") then button:SetAttribute("AudioKit",true) button.Activated:Connect(function() Audio.Play("UI") end) end
 	button.BorderSizePixel, button.BackgroundTransparency = 0, options.Transparency or 0.05
 	-- Sombreado suave (blanco → gris claro) que no tiñe el texto blanco de color.
 	local shade = ensure(button, "UIGradient")
@@ -251,7 +255,7 @@ function Kit.Button(button, color, options)
 	button.BackgroundColor3 = color
 	Kit.Corner(button, options.Radius or (options.Round and UDim.new(1, 0)) or UI.Radius)
 	-- Borde blanco grueso y semitransparente: el botón «redondo con color» de los simuladores.
-	Kit.Stroke(button, options.StrokeColor or Color3.new(1, 1, 1), options.Thickness or 3, options.StrokeTransparency or 0.35)
+	Kit.Stroke(button, options.StrokeColor or UI.Gold, options.Thickness or 1.5, options.StrokeTransparency or 0.1)
 	button.Font = UI.TitleFont
 	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
 	Kit.TextStroke(button, UI.Ink, options.TextStroke or 3)

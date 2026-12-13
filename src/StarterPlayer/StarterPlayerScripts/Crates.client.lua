@@ -144,11 +144,18 @@ local function modal(title, width, height)
 	local panel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(width, height) }, back)
 	Kit.Panel(panel)
 	Kit.AutoScale(panel)
+	local function fit()
+	 local v=workspace.CurrentCamera.ViewportSize
+	 panel.EscalaKit.Scale=math.min(1,(v.X-32)/width,(v.Y-60)/height)
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+	fit()
 	local t = label(panel, title, 30, UI.Gold, { Size = UDim2.new(1, -120, 0, 44), Position = UDim2.fromOffset(60, 8) })
 	Kit.Title(t, 30, UI.Gold)
 	local close = new("TextButton", { Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Text = "X", TextSize = 26 }, panel)
 	Kit.Button(close, UI.Red, { Round = true })
 	close.Activated:Connect(function() back.Visible = false end)
+	back:GetPropertyChangedSignal("Visible"):Connect(function() if back.Visible then panel.Position=UDim2.fromScale(.5,.53) TweenService:Create(panel,TweenInfo.new(.18,Enum.EasingStyle.Quad),{Position=UDim2.fromScale(.5,.5)}):Play() end end)
 	return back, panel
 end
 
@@ -159,8 +166,8 @@ Kit.AutoScale(buttons, 1.3)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 8) }, buttons)
 -- Botones oscuros con borde dorado (estilo del gym objetivo). «Equipo» abre tu inventario de guantes y remates.
 -- Con imágenes de ForgeGUI: botones con piel (el ícono viene en la imagen y el texto lo pone Roblox).
-local shopButton = new("TextButton", { Name = "Tienda", Size = UDim2.fromOffset(92, 42), Text = "📦 Cajas", TextSize = 18 }, buttons)
-local invButton = new("TextButton", { Name = "Inventario", Size = UDim2.fromOffset(100, 42), Text = "🥊 Equipo", TextSize = 18 }, buttons)
+local shopButton = new("TextButton", { Name = "Tienda", Size = UDim2.fromOffset(92, 42), Text = "CAJAS", TextSize = 18 }, buttons)
+local invButton = new("TextButton", { Name = "Inventario", Size = UDim2.fromOffset(100, 42), Text = "EQUIPO", TextSize = 18 }, buttons)
 for _, pair in ipairs({ { shopButton, "BotonCajas", "Cajas" }, { invButton, "BotonEquipo", "Equipo" } }) do
 	local button, image, word = pair[1], pair[2], pair[3]
 	if Kit.SkinButton(button, image) then
@@ -172,7 +179,7 @@ end
 buttons.Size = UDim2.fromOffset(240, 48)
 
 ---------------------------------------------------------------- tienda
-local shopBack, shopPanel = modal("Tienda de cajas", 980, 560)
+local shopBack, shopPanel = modal("ELIGE TU CAJA", 980, 560)
 local cratesRow = new("Frame", { Position = UDim2.fromOffset(20, 64), Size = UDim2.new(1, -40, 1, -84), BackgroundTransparency = 1 }, shopPanel)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 16) }, cratesRow)
 local notice = label(shopPanel, "", 16, Color3.new(1, 1, 1), { Size = UDim2.new(1, -40, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6) })
