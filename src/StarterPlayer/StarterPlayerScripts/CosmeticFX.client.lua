@@ -9,6 +9,7 @@ local Feel=require(RS.Config.Feel)
 local Audio=require(RS.PresentationAudio)
 local cache={}
 local entered=setmetatable({},{__mode="k"})
+local impactFx
 -- Partículas de guante por rareza (Config/Cosmetics.GloveFx): chispas, rayos, brillos y fuego.
 local function gloveEmitter(parent,color,kind,rate)
  local e=Instance.new("ParticleEmitter") e.Name="GuanteFX"
@@ -50,7 +51,36 @@ local function emitter(parent,color,kind,rate)
  e.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.15),NumberSequenceKeypoint.new(.7,.35),NumberSequenceKeypoint.new(1,1)})
  e.LightEmission=.7 e.SpreadAngle=Vector2.new(180,180) e.Parent=parent return e
 end
-local function clear(c) local data=cache[c] if data then for _,o in data.items do o:Destroy() end cache[c]=nil end end
+local function clear(c) local data=cache[c] if data then
+ for _,p in data.pulses or {} do if p.sa then p.sa.EmissiveStrength=p.base end end
+ for _,o in data.items do o:Destroy() end cache[c]=nil end end
+-- Al conectar (Épico en adelante): chispas de su color; Legendario suma una onda; Mítico, explosión con destello.
+local Tween=game:GetService("TweenService")
+local Debris=game:GetService("Debris")
+impactFx=function(burst,tier,mobile)
+ local scale=mobile and C.Visual.MobileScale or 1
+ burst.emitter:Emit(math.max(4,math.floor(tier.Burst*scale)))
+ local at=burst.at.WorldPosition
+ if tier.Ring then
+  local disc=Instance.new("Part") disc.Shape=Enum.PartType.Ball disc.Material=Enum.Material.ForceField disc.Color=burst.color
+  disc.Anchored,disc.CanCollide,disc.CanQuery,disc.CanTouch,disc.CastShadow=true,false,false,false,false
+  disc.Size=Vector3.one*.4 disc.Transparency=0 disc.CFrame=CFrame.new(at) disc.Parent=workspace.Terrain
+  Tween:Create(disc,TweenInfo.new(.25,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=Vector3.one*tier.Ring,Transparency=1}):Play()
+  Debris:AddItem(disc,.3)
+ end
+ if tier.Blast then
+  local holder=Instance.new("Attachment") holder.WorldPosition=at holder.Parent=workspace.Terrain
+  local light=Instance.new("PointLight") light.Color=burst.color light.Range=9 light.Brightness=3 light.Shadows=false light.Parent=holder
+  Tween:Create(light,TweenInfo.new(.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Brightness=0}):Play()
+  local fire=Instance.new("ParticleEmitter") fire.Texture="rbxasset://textures/particles/fire_main.dds" fire.LightEmission=1 fire.Rate=0
+  fire.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,240,200)),ColorSequenceKeypoint.new(.4,burst.color),ColorSequenceKeypoint.new(1,burst.color:Lerp(Color3.new(),.6))})
+  fire.Lifetime=NumberRange.new(.25,.45) fire.Speed=NumberRange.new(6,12) fire.Drag=5 fire.SpreadAngle=Vector2.new(180,180)
+  fire.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.7),NumberSequenceKeypoint.new(1,.1)}) fire.Rotation=NumberRange.new(0,360)
+  fire.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.1),NumberSequenceKeypoint.new(1,1)}) fire.Parent=holder
+  fire:Emit(math.floor(18*scale))
+  Debris:AddItem(holder,.6)
+ end
+end
 local elapsed=0
 Run.Heartbeat:Connect(function(dt)
  elapsed+=dt if elapsed<.1 then return end elapsed=0
@@ -71,17 +101,57 @@ Run.Heartbeat:Connect(function(dt)
    if aura and aura.Effect then local e=emitter(r,aura.Color,aura.Effect,mobile and C.Visual.MobileRate or C.Visual.AuraRate) e.Speed=NumberRange.new(2,4) e.Lifetime=NumberRange.new(.6,1.2) e.Acceleration=Vector3.new(0,1.5,0) table.insert(d.items,e) end
    local style=C.Item("Guante",c:GetAttribute("GuanteEstilo"))
    d.style=style
-   if style and style.Effect and gloves then
+   local tier=style and C.GloveTier[style.Rarity]
+   d.tier=tier d.hit=c:GetAttribute("ImpactoInicio") d.bursts={} d.pulses={} d.gloveParts={}
+   if style and gloves and (style.Effect or tier) then
+    local scale=mobile and C.Visual.MobileScale or 1
     for _,g in gloves:GetChildren() do if g:IsA("BasePart") and (g.Name=="LeftGlove" or g.Name=="RightGlove") then
+     local side=g.Name:sub(1,4)=="Left" and "Left" or "Right"
      -- Estela al golpear: cruza el puño (los nudillos están hacia -Z del guante; la malla va girada 180°).
      local fxColor=style.FxColor or style.Glow or style.Color
      local knuckles=g:GetAttribute("Malla") and g.Size.Z*.22 or 0
-     local a=Instance.new("Attachment") a.Position=Vector3.new(-g.Size.X*.4,0,knuckles) a.Parent=g
-     local b=Instance.new("Attachment") b.Position=Vector3.new(g.Size.X*.4,0,knuckles) b.Parent=g
-     local t=Instance.new("Trail") t.Attachment0=a t.Attachment1=b t.Lifetime=C.Visual.TrailLife t.Color=ColorSequence.new(fxColor) t.LightEmission=1 t.Enabled=false
-     t.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.25),NumberSequenceKeypoint.new(1,1)}) t.WidthScale=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(1,.2)}) t.Parent=g
-     local e=gloveEmitter(g,fxColor,style.Effect,mobile and C.Visual.MobileRate or C.Visual.GloveRate)
-     for _,o in {a,b,t,e} do table.insert(d.items,o) end table.insert(d.trails,{trail=t,side=g.Name:sub(1,4)=="Left" and "Left" or "Right"}) table.insert(d.emitters,e)
+     local width=.4*(tier and tier.TrailWidth or 1)
+     local a=Instance.new("Attachment") a.Position=Vector3.new(-g.Size.X*width,0,knuckles) a.Parent=g
+     local b=Instance.new("Attachment") b.Position=Vector3.new(g.Size.X*width,0,knuckles) b.Parent=g
+     local t=Instance.new("Trail") t.Attachment0=a t.Attachment1=b t.Lifetime=tier and tier.Trail or C.Visual.TrailLife t.Color=ColorSequence.new(fxColor) t.LightEmission=1 t.Enabled=false
+     t.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.2),NumberSequenceKeypoint.new(1,1)}) t.WidthScale=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(1,.2)}) t.Parent=g
+     local rate=tier and tier.Rate*scale or (mobile and C.Visual.MobileRate or C.Visual.GloveRate)
+     local e=gloveEmitter(g,fxColor,style.Effect or "Sparks",rate)
+     for _,o in {a,b,t,e} do table.insert(d.items,o) end table.insert(d.trails,{trail=t,side=side}) table.insert(d.emitters,e)
+     d.gloveParts[side]=g
+     if tier then
+      -- Resplandor suave pegado al guante (late con el brillo).
+      local halo=Instance.new("ParticleEmitter") halo.Name="GuanteHalo"
+      halo.Texture="rbxasset://textures/particles/smoke_main.dds" halo.Color=ColorSequence.new(fxColor) halo.LightEmission=1
+      halo.LockedToPart=true halo.Rate=8 halo.Lifetime=NumberRange.new(.45,.7) halo.Speed=NumberRange.new(0,0)
+      halo.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,g.Size.Z*1.15),NumberSequenceKeypoint.new(1,g.Size.Z*1.35)})
+      halo.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.35,tier.Halo),NumberSequenceKeypoint.new(1,1)})
+      halo.Rotation=NumberRange.new(0,360) halo.ZOffset=-.4 halo.Parent=g
+      table.insert(d.items,halo) table.insert(d.pulses,{halo=halo})
+      -- Chispas de su color al conectar (se disparan con Emit).
+      local burst=Instance.new("ParticleEmitter") burst.Name="GuanteChispazo"
+      burst.Texture="rbxasset://textures/particles/sparkles_main.dds" burst.Color=ColorSequence.new(Color3.new(1,1,1):Lerp(fxColor,.35),fxColor)
+      burst.LightEmission=1 burst.Rate=0 burst.Lifetime=NumberRange.new(.18,.4) burst.Speed=NumberRange.new(9,18) burst.Drag=6
+      burst.SpreadAngle=Vector2.new(180,180) burst.Orientation=Enum.ParticleOrientation.VelocityParallel burst.Squash=NumberSequence.new(-1.4)
+      burst.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.5),NumberSequenceKeypoint.new(1,0)}) burst.Parent=a
+      table.insert(d.items,burst) d.bursts[side]={emitter=burst,at=a,color=fxColor}
+      -- Aura en el antebrazo (Mítico): llamitas de su color que suben del brazo todo el tiempo.
+      local arm=tier.Aura and (c:FindFirstChild(side.."LowerArm") or c:FindFirstChild(side.." Arm"))
+      if arm then
+       local aura=Instance.new("ParticleEmitter") aura.Name="AuraBrazo"
+       aura.Texture="rbxasset://textures/particles/fire_main.dds" aura.LightEmission=1 aura.Rate=tier.Aura*scale
+       aura.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.new(1,1,1):Lerp(fxColor,.5)),ColorSequenceKeypoint.new(1,fxColor)})
+       aura.Shape=Enum.ParticleEmitterShape.Box aura.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume
+       aura.Lifetime=NumberRange.new(.35,.6) aura.Speed=NumberRange.new(.3,.8) aura.Acceleration=Vector3.new(0,2.5,0)
+       aura.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.38),NumberSequenceKeypoint.new(1,0)})
+       aura.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.35),NumberSequenceKeypoint.new(1,1)})
+       aura.Rotation=NumberRange.new(0,360) aura.RotSpeed=NumberRange.new(-60,60) aura.Parent=arm
+       table.insert(d.items,aura)
+      end
+      -- Brillo que late: la fuerza del brillo del guante sube y baja.
+      local sa=g:FindFirstChildOfClass("SurfaceAppearance")
+      if sa and sa.EmissiveStrength>0 then table.insert(d.pulses,{sa=sa,base=sa.EmissiveStrength}) end
+     end
     end end
    end
   end
@@ -91,7 +161,11 @@ Run.Heartbeat:Connect(function(dt)
   for _,data in d.trails do data.trail.Enabled=active and move~=nil and data.side==move.Hand and now>=hitTime-Feel.Trail.LeadSeconds and now<=hitTime+Feel.Trail.TailSeconds end
   for _,e in d.emitters do e.LightEmission=.75+.25*math.sin(os.clock()*3) end
   local hit=c:GetAttribute("ImpactoInicio")
-  if hit and hit~=d.hit then d.hit=hit end -- Un solo impacto seco; no sumar sonidos de cosméticos.
+  if hit and hit~=d.hit then
+   d.hit=hit -- Un solo impacto seco; no sumar sonidos de cosméticos.
+   local burst=d.tier and move and d.bursts[move.Hand]
+   if burst and now-hit<.4 then impactFx(burst,d.tier,mobile) end
+  end
   local fighting=c:GetAttribute("EntradaInicio")
   if fighting and fighting~=entered[c] and workspace:GetServerTimeNow()-fighting<C.Visual.EntranceSeconds then
    local entry=C.Item("Entrada",c:GetAttribute("EntradaEstilo"))
@@ -100,4 +174,19 @@ Run.Heartbeat:Connect(function(dt)
   entered[c]=fighting
  end
  for c in cache do if not keep[c] then clear(c) end end
+end)
+
+-- Brillo animado (Épico en adelante): la fuerza del brillo y el resplandor laten cada cuadro.
+Run.RenderStepped:Connect(function()
+ local t=os.clock()
+ for _,d in cache do
+  if d.tier and #d.pulses>0 then
+   local wave=(math.sin(t*(2.2+d.tier.Pulse*2))+1)/2
+   local k=1-d.tier.Pulse+d.tier.Pulse*2*wave
+   for _,p in d.pulses do
+    if p.sa then p.sa.EmissiveStrength=p.base*k
+    elseif p.halo then p.halo.LightEmission=.4+.6*wave end
+   end
+  end
+ end
 end)

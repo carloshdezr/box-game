@@ -1,5 +1,31 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Guantes: efectos que suben con la rareza
+- Qué hice:
+  - **Común y Raro** ahora tienen el mismo diseño sencillo (malla con su color, puño blanco con estrella).
+    - Raro solo agrega un brillo suave (base_neon, fuerza 0.35).
+    - Ninguno de los dos lleva partículas.
+    - Vórtice y Básicos dejaron sus texturas propias.
+  - **Épico, Legendario y Mítico** suman efectos en cada nivel (`Config/Cosmetics.GloveTier`):
+    - Brillo que late, más fuerte en cada nivel.
+    - Resplandor alrededor del guante.
+    - Partículas todo el tiempo: 4, 8 y 12 por segundo.
+    - Estela al golpear, más larga y ancha en cada nivel.
+    - Chispazo de su color al conectar: 16, 24 y 34 chispas.
+    - Legendario agrega una onda; Mítico, explosión con destello y fuego más un aura de llamas en el antebrazo.
+  - En celular las partículas van a la mitad.
+- Archivos tocados: Config/Cosmetics (RareGlow, GloveFx sin Raro, GloveTier, MobileScale), CosmeticFX.client.
+- Cómo probarlo:
+  - Conteo en Play, por guante:
+    - Básicos y Vórtice: 0 emisores y 0 estelas.
+    - Plasma y Celestiales: 2 partículas, 2 halos, 2 chispazos y 2 estelas.
+    - Dragón: lo mismo más 2 auras de brazo.
+  - Ráfagas de golpes grabadas con los tres niveles.
+  - Celular simulado con Dragón peleando: 60.2 fps de media, 55.7 en el 5 % peor.
+  - Captura: docs/capturas/2026-12-13-guantes-rareza-antes-despues.jpg.
+- Qué quedó mal o pendiente: la primera explosión del Mítico tapaba las caras; la bajé a una cáscara brillante más chica.
+- Siguiente paso recomendado: ver la diferencia entre niveles en el celular real.
+
 ## 2026-12-13 · [claude] · Sonido de golpe conectado más agresivo
 - Qué hice:
   - Busqué en la Creator Store y medí 26 sonidos de golpe en Studio con AudioAnalyzer (energía, graves, sub-grave, agudos, ataque).

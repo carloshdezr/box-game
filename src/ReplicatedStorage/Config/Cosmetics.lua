@@ -23,12 +23,12 @@ Cosmetics.Gloves = {
 	-- Cosmetics.GloveFx). Los cinco de la referencia (docs/referencias/guantes-objetivo.png): basicos, vortice,
 	-- plasma, celestiales y dragon.
 	{ Id = "clasico", Name = "Clásico", Rarity = "Comun", Default = true }, -- color del jugador
-	{ Id = "basicos", Name = "Guantes Básicos", Rarity = "Comun", Design = "basicos", Color = C(34, 34, 38) },
+	{ Id = "basicos", Name = "Guantes Básicos", Rarity = "Comun", Color = C(34, 34, 38) },
 	{ Id = "azul", Name = "Azul eléctrico", Rarity = "Comun", Color = C(40, 90, 230) },
 	{ Id = "negro", Name = "Negro mate", Rarity = "Comun", Color = C(32, 32, 38) },
 	{ Id = "blanco", Name = "Blanco", Rarity = "Comun", Color = C(240, 240, 244) },
 	{ Id = "verde", Name = "Verde", Rarity = "Comun", Color = C(40, 170, 80) },
-	{ Id = "vortice", Name = "Guantes Vórtice", Rarity = "Raro", Design = "vortice", Color = C(34, 98, 226), Glow = C(90, 170, 255), GlowStrength = 2.5 },
+	{ Id = "vortice", Name = "Guantes Vórtice", Rarity = "Raro", Color = C(34, 98, 226), Glow = C(90, 170, 255) },
 	{ Id = "morado", Name = "Morado", Rarity = "Raro", Color = C(120, 50, 200) },
 	{ Id = "naranja", Name = "Naranja fuego", Rarity = "Raro", Color = C(255, 120, 20) },
 	{ Id = "rosa", Name = "Rosa", Rarity = "Raro", Color = C(255, 110, 180) },
@@ -47,13 +47,25 @@ Cosmetics.Gloves = {
 }
 -- Vitrina de la tienda de cajas (como docs/referencias/guantes-objetivo.png): un guante por rareza.
 Cosmetics.Showcase = { "basicos", "vortice", "plasma", "celestiales", "dragon" }
--- Partículas del guante por rareza (CosmeticFX): chispas azules, rayos morados, brillos dorados y fuego rojo.
--- Color: el del efecto; si falta, el Glow o el Color del guante. Común no lleva.
+-- 2026-12-13 (Carlos): Común y Raro, el mismo diseño sencillo (malla con color del guante, puño blanco y estrella);
+-- Raro solo agrega un brillo suave (base_neon con GlowStrength bajo) y ningún efecto grande. De Épico hacia arriba
+-- cada nivel suma efectos (CosmeticFX): ver Cosmetics.GloveTier.
+Cosmetics.RareGlow = 0.35 -- fuerza del brillo suave de los Raros
+-- Partículas del guante por rareza (CosmeticFX): rayos morados, brillos dorados y fuego rojo.
+-- Color: el del efecto; si falta, el Glow o el Color del guante. Común y Raro no llevan.
 Cosmetics.GloveFx = {
-	Raro = { Effect = "Sparks", Color = C(90, 170, 255) },
 	Epico = { Effect = "Lightning", Color = C(190, 100, 255) },
 	Legendario = { Effect = "Stars", Color = C(255, 210, 110) },
 	Mitico = { Effect = "Fire", Color = C(255, 70, 30) },
+}
+-- Efectos por nivel (cada uno con más que el anterior):
+--   Pulse: cuánto late el brillo (0–1). Halo: resplandor suave alrededor del guante. Rate: partículas por segundo.
+--   Trail: duración y ancho de la estela al golpear. Burst: chispas al conectar; Ring: onda de su color al conectar;
+--   Blast: explosión (destello y fuego) al conectar; Aura: aura en el antebrazo todo el tiempo.
+Cosmetics.GloveTier = {
+	Epico = { Pulse = 0.35, Halo = 0.82, Rate = 4, Trail = 0.16, TrailWidth = 0.9, Burst = 16 },
+	Legendario = { Pulse = 0.55, Halo = 0.72, Rate = 8, Trail = 0.24, TrailWidth = 1.15, Burst = 24, Ring = 2.6 },
+	Mitico = { Pulse = 0.75, Halo = 0.62, Rate = 12, Trail = 0.32, TrailWidth = 1.4, Burst = 34, Ring = 3.4, Blast = true, Aura = 10 },
 }
 
 
@@ -118,12 +130,13 @@ table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rari
 -- Efecto por guante: el suyo, o el de su rareza (Cosmetics.GloveFx). Shape queda solo para el sonido especial.
 local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"}}
 for _,g in Cosmetics.Gloves do
+ if g.Rarity=="Raro" and not g.Design then g.Design="base_neon" g.Glow=g.Glow or g.Color g.GlowStrength=g.GlowStrength or Cosmetics.RareGlow end
  local spec=special[g.Id] if spec then g.Shape=spec[1] g.Effect=g.Effect or spec[2] end
  local fx=Cosmetics.GloveFx[g.Rarity]
  if fx and not g.Default then g.Effect=g.Effect or fx.Effect g.FxColor=g.FxColor or (g.Effect==fx.Effect and fx.Color) or g.Glow or g.Color end
  if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end
 end
-Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=7, GloveRate=5, MobileRate=3, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
+Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=7, GloveRate=5, MobileRate=3, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
 
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.
 Cosmetics.Kinds = {
