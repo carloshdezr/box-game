@@ -1,5 +1,34 @@
 # Bitácora
 
+## 2026-12-12 · [claude] · Personaje: texturas repintadas sin manchas y fps reales en celular
+- **De dónde venían las manchas** (revisado de cerca en Flaco y Bestia):
+  1. La sombra de dos tonos pintada en la textura seguía las arruguitas de la malla (normal de cada texel): en hombros y codos salían islas claras y oscuras.
+  2. Los brazos traían motas blancas (restos de la camiseta del modelo original clasificados como venda).
+  3. Fuera de las islas del atlas la textura era negra: al reducirse de lejos se colaba como costura.
+  4. Las tapas de las uniones (del 2026-12-10) tenían sombreado plano: miraban a lo largo del brazo y agarraban la luz de arriba (veta clara en el deltoides).
+  5. Además, cada triángulo de la tapa tomaba el color de su orilla. Salía un abanico de rayas claras y oscuras que asomaba en el hombro de Bestia.
+- **Arreglos** (`tools/candidatoA/paint.py`, `tapar_uniones.py`, `exportar_glb.py`; pasos en su `LEEME.md`):
+  - sombra calculada con la normal suavizada en 3D (9 cm), con interpolación (sin escalones);
+  - mayoría de etiquetas en 3D (quita motas); brazo de arriba todo piel; rayas de la venda como venda lisa;
+  - relleno de 24 px fuera de las islas;
+  - lo que en reposo queda dentro de otra pieza (número de vueltas con las mallas tapadas) va en tono de sombra; se lee como pliegue al mover la articulación;
+  - tapas con la normal de la piel de su orilla y un parche de color liso (promedio de la orilla, un poco más oscuro).
+  - **Intentos descartados:**
+    - franja oscura junto a la unión: se veía como costura punteada;
+    - detectar «dentro» con la normal del vértice: manchas falsas en el short.
+- **Subido** (OK de Carlos): 15 texturas de color de 1024 y un modelo con las 15 mallas. IDs en `docs/AVATARES_SUBIDOS.md` y `tools/candidatoA/ids_materiales.json`, con las rondas intermedias para archivar.
+- **Antes/después** en la misma sesión y encuadre (se cambió la textura en el cliente para la foto): `docs/referencias/personaje-a/repintado_antes_despues_flaco.jpg` y `_bestia.jpg`. Arriba antes, abajo después; quieto, espalda, lado, guardia, golpe y festejo.
+  - **Mejoró:** sin manchas claras en hombros y codos, sin motas, sombra pareja y sin veta en el deltoides.
+  - **Queda:** en Bestia, con el brazo girado, asoma una marca más oscura en el hombro (la tapa, ahora en tono de pliegue, ya no clara).
+  - El viewport de Studio medía 1033×309, así que las capturas salen de baja resolución.
+- **fps** (simulador iPhone 17 Pro, 750×381, táctil):
+  - pelea contra el NPC (Bestia, golpes cada 0.6 s) más 6 boxeadores en la zona frente a la cámara, todos con guantes;
+  - 5 contornos (tope en celular), efectos de golpe;
+  - resultado: media 60 fps (tope de Studio), 5 % de cuadros más lentos 56 fps. Arriba de 45: las texturas se quedan en 1024.
+  - Los 6 de relleno estaban quietos (anclados).
+  - Captura: `fps_celular_8_boxeadores.jpg`.
+- Datos de Carlos restaurados (6 victorias y 495 monedas, stats igual), sin errores en consola. Studio detenido, sin guardar ni publicar.
+
 ## 2026-12-10 · [claude] · Personaje: uniones cerradas, contorno continuo y materiales (piel mate, tela, cuero)
 - **Problema medido** (capturas de cerca, Flaco y Bestia: quieto, de espalda, guardia, golpe y festejo):
   - cada pieza del personaje (malla de la herramienta de avatar) venía abierta en la unión con la siguiente;

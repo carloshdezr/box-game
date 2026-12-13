@@ -6,13 +6,11 @@
 # la tapa es del mismo color que la tela o la piel de ese lado. La caja de la malla no cambia (mismo Size).
 # Uso: python tapar_uniones.py <carpeta A>   → <A>/mesh_tapada/<Pieza>.obj (pieza con tapas) y <Pieza>_tapas.obj
 # (solo las tapas, con vértices propios: exportar_glb.py las une sin soldarlas para que no cambien el sombreado del borde).
-import os, sys
+import json, os, sys
 import numpy as np
 from collections import defaultdict
 
-A = sys.argv[1]
-SRC, DST = os.path.join(A, "mesh"), os.path.join(A, "mesh_tapada")
-os.makedirs(DST, exist_ok=True)
+A = sys.argv[1] if __name__ == "__main__" else None
 SINK = 0.18  # hundimiento del centro de la tapa, en fracción del radio del borde
 
 
@@ -64,11 +62,12 @@ def loops_of(vs, fs):
     return loops
 
 
-def cap(vs, ts, fs):
+def cap(vs, ts, fs, patch_uv=None):
+    """patch_uv: una UV por borde (parche de color liso de paint.py); sin ella, la tapa toma el color de la orilla."""
     center_all = vs.mean(axis=0)
     loops = loops_of(vs, fs)
     new_v, new_t, new_f = list(map(list, vs)), list(map(list, ts)), [list(f) for f in fs]
-    for loop in loops:
+    for li, loop in enumerate(loops):
         pts = np.array([vs[v] for v, _ in loop])
         c = pts.mean(axis=0)
         radius = np.linalg.norm(pts - c, axis=1).mean()
@@ -84,11 +83,16 @@ def cap(vs, ts, fs):
         ci = len(new_v)
         new_v.append(list(centre))
         # Cara de la tapa: orientada al revés del borde (las caras de la malla recorren el borde a -> b).
+        if patch_uv is not None:
+            ti = len(new_t); new_t.append(list(patch_uv[li]))
         for i in range(len(loop)):
             (va, ta), (vb, tb) = loop[i], loop[(i + 1) % len(loop)]
-            ti = len(new_t)
+            if patch_uv is not None:  # toda la tapa en el parche liso
+                new_f.append([(vb, ti), (va, ti), (ci, ti)])
+                continue
+            ti_ = len(new_t)
             new_t.append(list(ts[ta]))  # el centro toma la textura de la orilla de este triángulo
-            new_f.append([(vb, tb), (va, ta), (ci, ti)])
+            new_f.append([(vb, tb), (va, ta), (ci, ti_)])
     return np.array(new_v), np.array(new_t), new_f, len(loops)
 
 
@@ -102,19 +106,23 @@ def save(path, vs, ts, fs):
             out.write("f " + " ".join("%d/%d" % (v + 1, t + 1) for v, t in f) + "\n")
 
 
-for name in sorted(os.listdir(SRC)):
-    if not name.endswith(".obj"):
-        continue
-    vs, ts, fs = load(os.path.join(SRC, name))
-    nv, nt, nf, count = cap(vs, ts, fs)
-    grow = np.abs(np.r_[nv.min(0) - vs.min(0), nv.max(0) - vs.max(0)]).max()
-    save(os.path.join(DST, name), nv, nt, nf)
-    # Solo tapas: cada triángulo con sus propios vértices.
-    cv, ct, cf = [], [], []
-    for f in nf[len(fs):]:
-        idx = []
-        for v, t in f:
-            cv.append(nv[v]); ct.append(nt[t]); idx.append((len(cv) - 1, len(ct) - 1))
-        cf.append(idx)
-    save(os.path.join(DST, name[:-4] + "_tapas.obj"), np.array(cv), np.array(ct), cf)
-    print(f"{name[:-4]:14s} tapas {count:2d}  triángulos {len(fs)} -> {len(nf)}  la caja cambia {grow:.4f}")
+if __name__ == "__main__":
+    SRC, DST = os.path.join(A, "mesh"), os.path.join(A, "mesh_tapada")
+    os.makedirs(DST, exist_ok=True)
+    for name in sorted(os.listdir(SRC)):
+        if not name.endswith(".obj"):
+            continue
+        vs, ts, fs = load(os.path.join(SRC, name))
+        pj = os.path.join(A, "tapas_uv", name[:-4] + ".json")
+        nv, nt, nf, count = cap(vs, ts, fs, json.load(open(pj)) if os.path.exists(pj) else None)
+        grow = np.abs(np.r_[nv.min(0) - vs.min(0), nv.max(0) - vs.max(0)]).max()
+        save(os.path.join(DST, name), nv, nt, nf)
+        # Solo tapas: cada triángulo con sus propios vértices.
+        cv, ct, cf = [], [], []
+        for f in nf[len(fs):]:
+            idx = []
+            for v, t in f:
+                cv.append(nv[v]); ct.append(nt[t]); idx.append((len(cv) - 1, len(ct) - 1))
+            cf.append(idx)
+        save(os.path.join(DST, name[:-4] + "_tapas.obj"), np.array(cv), np.array(ct), cf)
+        print(f"{name[:-4]:14s} tapas {count:2d}  triángulos {len(fs)} -> {len(nf)}  la caja cambia {grow:.4f}")

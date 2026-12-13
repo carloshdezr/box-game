@@ -3,7 +3,22 @@
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
-## Revisión más reciente · 2026-12-10 · [claude] · Caminado normal, festejos épicos y personaje sin huecos
+## Revisión más reciente · 2026-12-12 · [claude] · Texturas del personaje repintadas y fps en celular
+- Texturas de color repintadas:
+  - sombra de dos tonos pareja (sin manchas claras en hombros y codos);
+  - sin motas ni costuras;
+  - tapas de las uniones con color liso y normal de piel.
+  - Comparación: `docs/referencias/personaje-a/repintado_antes_despues_*.jpg`.
+- fps en el simulador de iPhone con 8 boxeadores (2 peleando, 6 en la zona), contorno y efectos: 60 de media, 56 en el 5 % peor. Las texturas se quedan en 1024.
+- Pendientes:
+  - en Bestia, con el brazo girado, asoma un pliegue oscuro en el hombro;
+  - el pasito lateral resbala;
+  - pie bajo el piso 0.19 al levantarse del aterrizaje de superhéroe (0.25 s);
+  - animaciones armadas en Studio: para publicar hay que exportarlas;
+  - archivar en la cuenta las subidas intermedias (lista en `AVATARES_SUBIDOS.md`).
+- Datos de Carlos: 6 victorias y 495 monedas, stats sin cambios.
+
+## Revisión anterior · 2026-12-10 · [claude] · Caminado normal, festejos épicos y personaje sin huecos
 - Fuera del ring, caminado normal de Mixamo (a 16/19, el pie apoyado resbala ~2.4 studs/s). En el ring, los pasitos de siempre.
 - 12 festejos: los 6 épicos nuevos (Épico a Mítico) vuelven a su lugar, no atraviesan el piso y la cámara los sigue. Tabla en `ECONOMIA.md`.
 - Personaje:

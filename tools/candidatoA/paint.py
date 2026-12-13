@@ -3,8 +3,9 @@
 # Uso: python paint.py [pieza ...]    -> out/<pieza>_color.png
 import numpy as np, json, sys, os
 from PIL import Image, ImageFilter
-A = os.path.dirname(os.path.abspath(__file__))
-spec = json.load(open(os.path.join(A, "spec_A.json")))
+HERE = os.path.dirname(os.path.abspath(__file__))
+A = os.environ.get("CARPETA_A", HERE)  # carpeta de trabajo con tex/, bake/ y out/
+spec = json.load(open(os.path.join(HERE, "spec_A.json")))
 P = spec["Parts"]
 
 def C(*c): return np.array(c, float) / 255
@@ -38,17 +39,141 @@ def classify(col):
     white = ~blue & ~skin & ~dark
     return dict(blue=blue, skin=skin, dark=dark, white=white, lum=lum)
 
+def grid3d(p, used, vox):
+    """Coordenadas de vóxel (con fracción) por texel usado, para filtrar en 3D sin importar cómo
+    está cortado el atlas de la textura."""
+    lo = p[used].min(0) - 0.3
+    f = (p[used] - lo) / vox
+    shape = tuple(f.max(0).astype(int) + int(0.3 / vox) + 2)
+    return f, shape
+
+def gaussian_filter(g, sigma):
+    """Gaussiana separable con numpy (sin scipy): suma de cortes desplazados por eje."""
+    r = int(3 * sigma + 0.5); k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); k /= k.sum()
+    for ax in range(g.ndim):
+        pad_ = [(0, 0)] * g.ndim; pad_[ax] = (r, r)
+        gp = np.pad(g, pad_); acc = np.zeros_like(g)
+        for i, w in enumerate(k):
+            sl = [slice(None)] * g.ndim; sl[ax] = slice(i, i + g.shape[ax]); acc += w * gp[tuple(sl)]
+        g = acc
+    return g
+
+def blur3d(values, f, shape, sigma_vox):
+    """Reparte los valores en la rejilla, la difumina y la lee con interpolación trilineal
+    (sin escalones de vóxel en el borde de la sombra)."""
+    i0 = np.floor(f).astype(int); t = f - i0
+    out = np.zeros((len(f), values.shape[1]))
+    n = int(np.prod(shape))
+    corners = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+    def flat(o): return np.ravel_multi_index(tuple((i0 + np.array(o)).T), shape)
+    def wgt(o): return np.prod(np.where(np.array(o) == 1, t, 1 - t), -1)
+    for ch in range(values.shape[1]):
+        g = np.zeros(n)
+        for o in corners: g += np.bincount(flat(o), weights=values[:, ch] * wgt(o), minlength=n)
+        g = gaussian_filter(g.reshape(shape), sigma_vox).ravel()
+        for o in corners: out[:, ch] += g[flat(o)] * wgt(o)
+    return out
+
+def smooth_normals(p, n, used, sigma=0.09, vox=0.02):
+    """Normal suavizada en 3D: la sombra de dos tonos sigue la forma grande del músculo y no las
+    arruguitas de la malla (eso hacía las manchas claras en hombros y codos)."""
+    f, shape = grid3d(p, used, vox)
+    s = blur3d(n[used].astype(float), f, shape, sigma / vox)
+    s /= np.maximum(np.linalg.norm(s, axis=-1, keepdims=True), 1e-6)
+    out = n.copy(); out[used] = s
+    return out
+
+def smooth_labels(p, used, masks, sigma=0.03, vox=0.012):
+    """Mayoría en 3D entre etiquetas (piel, ropa, ribete...): quita motas y bordes dentados."""
+    f, shape = grid3d(p, used, vox)
+    oh = np.stack([m[used] for m in masks], -1).astype(float)
+    w = blur3d(oh, f, shape, sigma / vox)
+    win = w.argmax(-1)
+    res = []
+    for i, m in enumerate(masks):
+        r = np.zeros_like(m); r[used] = win == i; res.append(r)
+    return res
+
+def pad(img, used, iters=24):
+    """Rellena fuera de las islas del atlas con el color del borde (24 px) y el resto con el promedio:
+    sin costuras oscuras al filtrar la textura de lejos (mipmaps)."""
+    img = img.copy(); done = used.copy()
+    for _ in range(iters):
+        acc = np.zeros_like(img); cnt = np.zeros(done.shape)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            acc += np.roll(img * done[..., None], (dy, dx), (0, 1)); cnt += np.roll(done, (dy, dx), (0, 1))
+        new = ~done & (cnt > 0)
+        img[new] = acc[new] / cnt[new][:, None]; done |= new
+    img[~done] = img[used].mean(0)
+    return img
+
 def cel(normal, base, shadow, cut=0.05):
     d = (normal * LIGHT).sum(-1)
     t = np.clip((d - cut) / 0.08 + 0.5, 0, 1)[..., None]  # borde corto, sin escalones duros que piquen
     return shadow + (base - shadow) * t
 
+CREASE = None  # peso 0..1 por texel: zonas escondidas en reposo, en tono de sombra (ver hidden_at_rest)
+
 def fill(out, mask, base, shadow, n):
-    out[mask] = cel(n[mask], PAL[base], PAL[shadow])
+    c = cel(n[mask], PAL[base], PAL[shadow])
+    if CREASE is not None:  # junto a la unión, hacia el tono de sombra (pliegue)
+        w = CREASE[mask][..., None]; c = c * (1 - w) + PAL[shadow] * w
+    out[mask] = c
+
+def winding(points, tri):
+    """Número de vueltas generalizado (suma de ángulos sólidos / 4π): ~1 dentro de una malla cerrada, ~0 fuera."""
+    w = np.zeros(len(points))
+    for k in range(0, len(points), 256):
+        q = points[k:k + 256][:, None, None, :]
+        a, b, c = (tri[None, :, i_, :] - q[:, :, 0, :] for i_ in range(3))
+        la, lb, lc = (np.linalg.norm(x, axis=-1) for x in (a, b, c))
+        num = (a * np.cross(b, c)).sum(-1)
+        den = la * lb * lc + (a * b).sum(-1) * lc + (b * c).sum(-1) * la + (c * a).sum(-1) * lb
+        w[k:k + 256] = np.abs((2 * np.arctan2(num, den)).sum(1) / (4 * np.pi))
+    return w
+
+def hidden_at_rest(name, p, used, vox=0.012):
+    """Texels que en la pose de pie quedan dentro de otra pieza (el hombro del torso bajo el brazo, la orilla
+    del brazo metida en el torso...). La sombra pintada es la de esa pose; al mover la articulación esas zonas
+    asoman claras junto a piel en sombra y se veían como manchas. En tono de sombra se leen como pliegue.
+    Adentro = número de vueltas > 0.5 respecto a la malla tapada (cerrada) de otra pieza."""
+    import tapar_uniones as tu
+    q = p[used]
+    key = np.floor(q / vox).astype(np.int64)
+    uniq, inv = np.unique(key, axis=0, return_inverse=True)
+    cen = (uniq + 0.5) * vox
+    inside = np.zeros(len(uniq), bool)
+    lo, hi = q.min(0) - 0.02, q.max(0) + 0.02
+    for other in P:
+        if other == name: continue
+        vs, ts, fs = tu.load(os.path.join(A, "mesh_tapada", other + ".obj"))
+        vs = vs + np.array(P[other]["Position"])
+        if (vs.max(0) < lo).any() or (vs.min(0) > hi).any(): continue
+        tri = np.array([[vs[f[k][0]] for k in range(3)] for f in fs if len(f) == 3])
+        near = (cen > vs.min(0)).all(1) & (cen < vs.max(0)).all(1)
+        idx = np.where(near)[0]
+        if len(idx): inside[idx] |= winding(cen[idx], tri) > 0.5
+    w = np.zeros(used.shape); w[used] = inside[inv.ravel()]
+    print(f"  {name}: escondido en reposo {w[used].mean() * 100:.1f}%")
+    return w
 
 def body(name, col, p, n, used):
+    global CREASE
+    CREASE = hidden_at_rest(name, p, used)
     k = classify(col); out = np.zeros_like(col)
     for key in ("blue", "skin", "dark", "white"): k[key] = k[key] & used
+    n = smooth_normals(p, n, used)
+    if "UpperArm" in name:  # brazo de arriba: todo piel (las motas azules/blancas eran restos de la camiseta del A)
+        k["skin"] = used.copy()
+        for key in ("blue", "dark", "white"): k[key] = np.zeros_like(used)
+    elif "LowerArm" in name or "Hand" in name:  # piel y vendas; las rayas oscuras de la venda se vuelven venda
+        k["white"] = k["white"] | k["dark"] | k["blue"]
+        k["skin"], k["white"] = smooth_labels(p, used, [k["skin"], k["white"]], sigma=0.04)
+        k["dark"] = k["blue"] = np.zeros_like(used)
+    elif name == "UpperTorso":
+        cloth = k["dark"] | k["white"]
+        k["skin"], cloth, k["blue"] = smooth_labels(p, used, [k["skin"], cloth, k["blue"]])
+        k["dark"], k["white"] = cloth, np.zeros_like(used)
     fill(out, k["skin"], "piel", "piel_s", n)
     if name == "UpperTorso":  # camiseta blanca con ribete rojo (donde el A tenía ribete azul)
         fill(out, k["dark"] | k["white"], "blanco", "blanco_s", n)
@@ -144,17 +269,44 @@ def side_stripe(name, p, cloth, half=0.17):
     ang = np.arctan2(z - cz, (x - cx) * side)
     return np.abs(ang) < half
 
+def cap_patches(name, out, used, size=24):
+    """Parche de color liso por tapa de unión, en un rincón libre del atlas (2026-12-12). Antes cada triángulo de
+    la tapa tomaba el color de su orilla: salía un abanico de rayas claras y oscuras que asomaba en el hombro de
+    Bestia. Ahora toda la tapa usa un solo color: el promedio de su orilla, un poco oscurecido (pliegue).
+    tapar_uniones.py lee tapas_uv/<pieza>.json y pone ahí las UV de la tapa."""
+    import tapar_uniones as tu
+    vs, ts, fs = tu.load(os.path.join(A, "mesh", name + ".obj"))
+    H, W = used.shape
+    free = ~used
+    for _ in range(10):  # margen de 10 px alrededor de las islas
+        free = free & np.roll(free, 1, 0) & np.roll(free, -1, 0) & np.roll(free, 1, 1) & np.roll(free, -1, 1)
+    spots = [(r, c) for r in range(size, H - 2 * size, size) for c in range(size, W - 2 * size, size)
+             if free[r:r + size, c:c + size].all()]
+    res = []
+    for i, loop in enumerate(tu.loops_of(vs, fs)):
+        uv = np.array([ts[t] for _, t in loop])
+        rr = ((1 - uv[:, 1]) * H).astype(int).clip(0, H - 1); cc = (uv[:, 0] * W).astype(int).clip(0, W - 1)
+        colr = out[rr, cc].mean(0) * 0.85
+        r, c = spots[i * 3]  # separados para que no se mezclen al reducir la textura
+        out[r:r + size, c:c + size] = colr
+        res.append([(c + size / 2) / W, 1 - (r + size / 2) / H])
+    os.makedirs(os.path.join(A, "tapas_uv"), exist_ok=True)
+    json.dump(res, open(os.path.join(A, "tapas_uv", name + ".json"), "w"))
+    return out
+
 def main(names):
     for name in names:
         col, p, n, used = load(name)
         out = body(name, col, p, n, used) if name != "Head" else head(col, p, n, used)
+        out = pad(out, used)
+        out = cap_patches(name, out, used)
         img = (np.clip(out, 0, 1) * 255).astype(np.uint8)
         Image.fromarray(img).save(os.path.join(A, "out", name + "_color.png"))
         print("pintada", name)
 
 def head(col, p, n, used):
     import face
-    return face.paint(col, p, n, used, P["Head"]["Position"], PAL, classify, cel)
+    return face.paint(col, p, n, used, P["Head"]["Position"], PAL, classify, cel, ns=smooth_normals(p, n, used, sigma=0.06))
 
 if __name__ == "__main__":
     main(sys.argv[1:] or list(P))

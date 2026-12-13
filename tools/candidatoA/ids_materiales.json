@@ -1,81 +1,127 @@
 {
- "ModeloTapado": 77547585496700,
+ "ModeloTapado": 86581232798640,
  "Metal": 110725556604954,
  "Partes": {
   "Head": {
-   "Mesh": 113488361515369,
+   "Mesh": 86384741166512,
    "Roughness": 109530955096606,
-   "Normal": 108544518328422
+   "Normal": 108544518328422,
+   "ColorV3": 118260797508792,
+   "ColorAnterior": 129492923332275,
+   "MeshAnterior": 113488361515369
   },
   "LeftFoot": {
-   "Mesh": 90709475529988,
+   "Mesh": 79049369835444,
    "Roughness": 136882437747693,
-   "Normal": 109778238019192
+   "Normal": 109778238019192,
+   "ColorV3": 95888194330496,
+   "ColorAnterior": 130579777176455,
+   "MeshAnterior": 90709475529988
   },
   "LeftHand": {
-   "Mesh": 98747954921423,
+   "Mesh": 112898422619281,
    "Roughness": 121422204143913,
-   "Normal": 138533530389890
+   "Normal": 138533530389890,
+   "ColorV3": 116740680953651,
+   "ColorAnterior": 77170279118345,
+   "MeshAnterior": 98747954921423
   },
   "LeftLowerArm": {
-   "Mesh": 112384775432664,
+   "Mesh": 126214916431672,
    "Roughness": 87375157462098,
-   "Normal": 77557602064150
+   "Normal": 77557602064150,
+   "ColorV3": 90482470862114,
+   "ColorAnterior": 75670124098380,
+   "MeshAnterior": 112384775432664
   },
   "LeftLowerLeg": {
-   "Mesh": 90885712915883,
+   "Mesh": 137808816766256,
    "Roughness": 100742143601852,
-   "Normal": 84503390606061
+   "Normal": 84503390606061,
+   "ColorV3": 136409427721126,
+   "ColorAnterior": 75078623356810,
+   "MeshAnterior": 90885712915883
   },
   "LeftUpperArm": {
-   "Mesh": 81542904732518,
+   "Mesh": 112739983254278,
    "Roughness": 85093329383543,
-   "Normal": 72060894148232
+   "Normal": 72060894148232,
+   "ColorV3": 116831903473043,
+   "ColorAnterior": 98647369330151,
+   "MeshAnterior": 81542904732518
   },
   "LeftUpperLeg": {
-   "Mesh": 85426270511995,
+   "Mesh": 99372707364222,
    "Roughness": 71027441237475,
-   "Normal": 84627588125837
+   "Normal": 84627588125837,
+   "ColorV3": 126395754007840,
+   "ColorAnterior": 135132918331554,
+   "MeshAnterior": 85426270511995
   },
   "LowerTorso": {
-   "Mesh": 80760959690141,
+   "Mesh": 138714392107399,
    "Roughness": 118186098137582,
-   "Normal": 76301320877563
+   "Normal": 76301320877563,
+   "ColorV3": 140138725061439,
+   "ColorAnterior": 92472916498787,
+   "MeshAnterior": 80760959690141
   },
   "RightFoot": {
-   "Mesh": 116307920634073,
+   "Mesh": 107310876329129,
    "Roughness": 121365613800979,
-   "Normal": 110329507098629
+   "Normal": 110329507098629,
+   "ColorV3": 115438935053395,
+   "ColorAnterior": 137955467986182,
+   "MeshAnterior": 116307920634073
   },
   "RightHand": {
-   "Mesh": 91544434940642,
+   "Mesh": 106627949475414,
    "Roughness": 108997089205793,
-   "Normal": 91425596535116
+   "Normal": 91425596535116,
+   "ColorV3": 71635020328208,
+   "ColorAnterior": 87391662879335,
+   "MeshAnterior": 91544434940642
   },
   "RightLowerArm": {
-   "Mesh": 108741723653314,
+   "Mesh": 94112529186606,
    "Roughness": 125636749701851,
-   "Normal": 111861007811417
+   "Normal": 111861007811417,
+   "ColorV3": 84925713306735,
+   "ColorAnterior": 120203906168548,
+   "MeshAnterior": 108741723653314
   },
   "RightLowerLeg": {
-   "Mesh": 105632441805919,
+   "Mesh": 84323633328068,
    "Roughness": 132298738071033,
-   "Normal": 72405392322266
+   "Normal": 72405392322266,
+   "ColorV3": 88377568047612,
+   "ColorAnterior": 107228190002240,
+   "MeshAnterior": 105632441805919
   },
   "RightUpperArm": {
-   "Mesh": 93310851542045,
+   "Mesh": 92651259305920,
    "Roughness": 125785051057713,
-   "Normal": 118977864843255
+   "Normal": 118977864843255,
+   "ColorV3": 90095409061955,
+   "ColorAnterior": 117546595758565,
+   "MeshAnterior": 93310851542045
   },
   "RightUpperLeg": {
-   "Mesh": 108652691884252,
+   "Mesh": 87504150077076,
    "Roughness": 133499335724466,
-   "Normal": 106206125169425
+   "Normal": 106206125169425,
+   "ColorV3": 80551701968804,
+   "ColorAnterior": 125166790464993,
+   "MeshAnterior": 108652691884252
   },
   "UpperTorso": {
-   "Mesh": 136648154565393,
+   "Mesh": 136631876468814,
    "Roughness": 124952148930487,
-   "Normal": 80855928249280
+   "Normal": 80855928249280,
+   "ColorV3": 94965127503066,
+   "ColorAnterior": 101739608627166,
+   "MeshAnterior": 136648154565393
   }
- }
+ },
+ "ModeloTapadoAnterior": 77547585496700
 }

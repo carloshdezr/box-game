@@ -12,12 +12,14 @@ import numpy as np
 from PIL import Image
 
 A = sys.argv[1]
-# Texturas de color tal como se subieron (si hay _v2, esa es la que usa el juego).
+# Texturas de color tal como se subieron: la versión más nueva es la que usa el juego (_v3 desde 2026-12-12).
+# Los mapas de rugosidad y relieve subidos el 2026-12-10 se sacaron de las _v2; la ropa no cambió de lugar.
 COLORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lowpoly", "exportar", "candidatoA")
 NAMES = sys.argv[2:] or [n[:-10] for n in sorted(os.listdir(os.path.join(A, "out1024"))) if n.endswith("_color.png")]
 def color_path(name):
-    v2 = os.path.join(COLORS, name + "_color_v2.png")
-    return v2 if os.path.exists(v2) else os.path.join(COLORS, name + "_color.png")
+    for suf in ("_color_v3.png", "_color_v2.png", "_color.png"):
+        path = os.path.join(COLORS, name + suf)
+        if os.path.exists(path): return path
 OUT = os.path.join(A, "mat")
 os.makedirs(OUT, exist_ok=True)
 

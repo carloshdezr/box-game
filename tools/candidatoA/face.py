@@ -30,7 +30,8 @@ FACE = dict(eye_y=-0.30, eye_x=0.205, brow_in=(0.075, -0.155), brow_out=(0.33, -
 
             mouth_y=-0.63, mouth_w=0.15, mouth_t=0.024)
 
-def paint(col, p, n, used, headpos, PAL, classify, cel):
+def paint(col, p, n, used, headpos, PAL, classify, cel, ns=None):
+    ns = n if ns is None else ns  # normal suavizada, solo para la sombra de la piel
 
     k = classify(col)
 
@@ -106,11 +107,11 @@ def paint(col, p, n, used, headpos, PAL, classify, cel):
 
     # Piel en dos tonos (en la cara la sombra casi no entra: cara limpia, como en anime).
 
-    out[skin] = cel(n[skin], PAL["piel"], PAL["piel_s"], cut=-0.15)
+    out[skin] = cel(ns[skin], PAL["piel"], PAL["piel_s"], cut=-0.15)
 
     fc = face & skin
 
-    out[fc] = cel(n[fc], PAL["piel"], PAL["piel_s"], cut=-0.55)
+    out[fc] = cel(ns[fc], PAL["piel"], PAL["piel_s"], cut=-0.55)
 
     # Pelo en tres tonos: sombra, base y brillo arriba.
 

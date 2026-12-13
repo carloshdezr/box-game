@@ -5,7 +5,7 @@
       "Name": "LowerTorso",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://92472916498787",
+        "ColorMap": "rbxassetid://140138725061439",
         "RoughnessMap": "rbxassetid://118186098137582",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -16,7 +16,7 @@
       "Name": "UpperTorso",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://101739608627166",
+        "ColorMap": "rbxassetid://94965127503066",
         "RoughnessMap": "rbxassetid://124952148930487",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -27,7 +27,7 @@
       "Name": "Head",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://129492923332275",
+        "ColorMap": "rbxassetid://118260797508792",
         "RoughnessMap": "rbxassetid://109530955096606",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -38,7 +38,7 @@
       "Name": "LeftUpperArm",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://98647369330151",
+        "ColorMap": "rbxassetid://116831903473043",
         "RoughnessMap": "rbxassetid://85093329383543",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -49,7 +49,7 @@
       "Name": "LeftLowerArm",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://75670124098380",
+        "ColorMap": "rbxassetid://90482470862114",
         "RoughnessMap": "rbxassetid://87375157462098",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -60,7 +60,7 @@
       "Name": "LeftHand",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://77170279118345",
+        "ColorMap": "rbxassetid://116740680953651",
         "RoughnessMap": "rbxassetid://121422204143913",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -71,7 +71,7 @@
       "Name": "RightUpperArm",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://117546595758565",
+        "ColorMap": "rbxassetid://90095409061955",
         "RoughnessMap": "rbxassetid://125785051057713",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -82,7 +82,7 @@
       "Name": "RightLowerArm",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://120203906168548",
+        "ColorMap": "rbxassetid://84925713306735",
         "RoughnessMap": "rbxassetid://125636749701851",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -93,7 +93,7 @@
       "Name": "RightHand",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://87391662879335",
+        "ColorMap": "rbxassetid://71635020328208",
         "RoughnessMap": "rbxassetid://108997089205793",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -104,7 +104,7 @@
       "Name": "LeftUpperLeg",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://135132918331554",
+        "ColorMap": "rbxassetid://126395754007840",
         "RoughnessMap": "rbxassetid://71027441237475",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -115,7 +115,7 @@
       "Name": "LeftLowerLeg",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://75078623356810",
+        "ColorMap": "rbxassetid://136409427721126",
         "RoughnessMap": "rbxassetid://100742143601852",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -126,7 +126,7 @@
       "Name": "LeftFoot",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://130579777176455",
+        "ColorMap": "rbxassetid://95888194330496",
         "RoughnessMap": "rbxassetid://136882437747693",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -137,7 +137,7 @@
       "Name": "RightUpperLeg",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://125166790464993",
+        "ColorMap": "rbxassetid://80551701968804",
         "RoughnessMap": "rbxassetid://133499335724466",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -148,7 +148,7 @@
       "Name": "RightLowerLeg",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://107228190002240",
+        "ColorMap": "rbxassetid://88377568047612",
         "RoughnessMap": "rbxassetid://132298738071033",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",
@@ -159,7 +159,7 @@
       "Name": "RightFoot",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://137955467986182",
+        "ColorMap": "rbxassetid://115438935053395",
         "RoughnessMap": "rbxassetid://121365613800979",
         "MetalnessMap": "rbxassetid://110725556604954",
         "AlphaMode": "Overlay",

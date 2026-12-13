@@ -348,3 +348,36 @@ Subido con OK de Carlos («si para quitar los huecos hace falta subir texturas o
 | UpperTorso | 136648154565393 | 124952148930487 | 80855928249280 |
 
 Las mallas, rugosidad y metal anteriores (columnas de la tabla del candidato A) quedan sin uso.
+
+
+## Personaje A: texturas repintadas y tapas lisas (2026-12-12)
+
+Subido con OK de Carlos («sube las texturas nuevas (tienes OK)»).
+- **Modelo con las mallas que se usan:** [86581232798640](https://create.roblox.com/store/asset/86581232798640) («Boxeador A uniones cerradas v3»). Las tapas tienen la normal de la piel y un parche de color liso.
+- **Sin uso, ARCHIVAR:**
+  - el modelo intermedio 115568497956086 (v2: normales arregladas, tapas todavía rayadas) y sus 15 mallas;
+  - el modelo del 2026-12-10 (77547585496700) y sus mallas.
+- **Texturas de color v3:** 15 imágenes de 1024, en `tools/lowpoly/exportar/candidatoA/<Pieza>_color_v3.png`.
+  - Sin uso, ARCHIVAR: dos rondas intermedias del mismo día, 29 imágenes. La de la cabeza de la primera ronda (88226891960182) se reusó en la segunda: misma imagen.
+  - Primera ronda: 124434523252306, 100089426180833, 73476893014909, 108166125754802, 117133751528045, 88226891960182, 105995480661870, 79479128701503, 135919945156092, 139665320905833, 84788517266822, 72290067973679, 119720001770286, 82927324657979, 114972365686503.
+  - Segunda ronda: 86312386363308, 101250247123236, 122408541838905, 131057416166501, 136308646170548, 88299075221977, 90816372376471, 96747080772584, 79429849443362, 83219109392367, 117713040238253, 117191363523710, 114201198567699, 77345337382166.
+  - Las de color anteriores siguen en `ids_materiales.json` como `ColorAnterior`.
+- Rugosidad, relieve y metal no cambian (tabla del 2026-12-10).
+
+| Pieza | Malla | Color v3 |
+|---|---|---|
+| Head | 86384741166512 | 118260797508792 |
+| LeftFoot | 79049369835444 | 95888194330496 |
+| LeftHand | 112898422619281 | 116740680953651 |
+| LeftLowerArm | 126214916431672 | 90482470862114 |
+| LeftLowerLeg | 137808816766256 | 136409427721126 |
+| LeftUpperArm | 112739983254278 | 116831903473043 |
+| LeftUpperLeg | 99372707364222 | 126395754007840 |
+| LowerTorso | 138714392107399 | 140138725061439 |
+| RightFoot | 107310876329129 | 115438935053395 |
+| RightHand | 106627949475414 | 71635020328208 |
+| RightLowerArm | 94112529186606 | 84925713306735 |
+| RightLowerLeg | 84323633328068 | 88377568047612 |
+| RightUpperArm | 92651259305920 | 90095409061955 |
+| RightUpperLeg | 87504150077076 | 80551701968804 |
+| UpperTorso | 136631876468814 | 94965127503066 |
