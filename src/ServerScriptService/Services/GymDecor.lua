@@ -151,7 +151,7 @@ local function ceiling(root)
 	for _, s in ipairs(spots) do
 		local x, z = s[1], s[2]
 		local y = H - 8
-		part(folder, "Cable", Vector3.new(0.12, H - y, 0.12), at(x, y + (H - y) / 2, z), C.Wainscot)
+		part(folder, "Cable", Vector3.new(0.2, H - y, 0.2), at(x, y + (H - y) / 2, z), C.Wainscot)
 		local shade = cylinderY(folder, "Pantalla", 2.6, 1, at(x, y, z), C.Wainscot, Enum.Material.Metal)
 		shade.CastShadow = false
 		local bulb = part(folder, "Foco", Vector3.new(2.1, 0.12, 2.1), at(x, y - 0.55, z), Color3.fromRGB(255, 236, 200), Enum.Material.Neon)
@@ -325,7 +325,7 @@ local function banners(root)
 		local a, b = line[1], line[2]
 		local length = (b - a).Magnitude
 		local count = math.floor(length / 2.2)
-		local cord = part(folder, "Cordel", Vector3.new(length, 0.06, 0.06), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), C.Cream)
+		local cord = part(folder, "Cordel", Vector3.new(length, 0.1, 0.1), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), C.Cream)
 		cord.CastShadow = false
 		for i = 1, count do
 			local t = (i - 0.5) / count
@@ -849,7 +849,7 @@ local function crateShop(root)
 	board.Transparency = 1
 	SignKit.Board(board, { Color = Color3.fromRGB(255, 150, 40), Icon = "📦", Title = "TIENDA DE CAJAS" }, "Both", 40)
 	for _, dx in ipairs({ -6, 6 }) do
-		part(folder, "CableLetrero", Vector3.new(0.12, H - 13, 0.12), at(x + dx, 13 + (H - 13) / 2 + FLOOR, z - 0.5), C.Steel, Enum.Material.Metal)
+		part(folder, "CableLetrero", Vector3.new(0.18, H - 13, 0.18), at(x + dx, 13 + (H - 13) / 2 + FLOOR, z - 0.5), C.Steel, Enum.Material.Metal)
 	end
 	local host = part(folder, "PuntoTienda", Vector3.new(2, 2, 2), at(x, FLOOR + 3, z + 2.5), C.Gold)
 	host.Transparency, host.CanCollide = 1, false

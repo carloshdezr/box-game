@@ -139,7 +139,7 @@ function Gym.Build()
  local hangZ=Building.RingHallZ-2
  sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–8 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","🥊")
  for _,x in ipairs({-9,9}) do
-  local cable=part(shell,"CableLetrero",Vector3.new(0.12,H-20,0.12),Vector3.new(x,20+(H-20)/2,hangZ),palette.Steel,Enum.Material.Metal)
+  local cable=part(shell,"CableLetrero",Vector3.new(0.18,H-20,0.18),Vector3.new(x,20+(H-20)/2,hangZ),palette.Steel,Enum.Material.Metal)
   cable.CanCollide,cable.CanQuery=false,false
  end
  local decor=Instance.new("Folder")

@@ -47,7 +47,7 @@ local function asset(id) return Content.fromUri("rbxassetid://"..id) end
 
 local function rgb(t) return Color3.fromRGB(table.unpack(t)) end
 local function flatPart(meshId,size,role)
- local part=AssetService:CreateMeshPartAsync(asset(meshId),{CollisionFidelity=Enum.CollisionFidelity.Box})
+ local part=AssetService:CreateMeshPartAsync(asset(meshId),{CollisionFidelity=Enum.CollisionFidelity.Box,RenderFidelity=Enum.RenderFidelity.Precise})
  part.Size,part.Material=size,Enum.Material.SmoothPlastic
  part.CanCollide,part.CanTouch,part.CanQuery,part.Massless=false,false,false,true
  part:SetAttribute("Rol",role)
@@ -73,7 +73,7 @@ local function build(Character)
  local looks=ReplicatedStorage:FindFirstChild(looksName)
  if not looks and not Character.Flat then warn("BoxerRig: falta ReplicatedStorage."..looksName.."; se usa la textura simple") end
  for name,spec in pairs(Character.Parts) do
-  local part=AssetService:CreateMeshPartAsync(asset(spec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+  local part=AssetService:CreateMeshPartAsync(asset(spec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box,RenderFidelity=Enum.RenderFidelity.Precise})
   part.Name,part.Size=name,vec(spec.Size)
   part.CFrame=root.CFrame*CFrame.new(vec(spec.Position))
   -- Solo la raíz choca (la cabeza es grande y se atoraría con las cuerdas); el Humanoid sostiene el cuerpo.
@@ -552,7 +552,7 @@ function Rig.Restyle(model,spec,looks)
  for name,partSpec in pairs(spec.Parts) do
   local part=model:FindFirstChild(name)
   if part and part:IsA("MeshPart") then
-   local source=AssetService:CreateMeshPartAsync(asset(partSpec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box})
+   local source=AssetService:CreateMeshPartAsync(asset(partSpec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box,RenderFidelity=Enum.RenderFidelity.Precise})
    part:ApplyMesh(source)
    source:Destroy()
    for _,old in ipairs(part:GetChildren()) do if old:IsA("SurfaceAppearance") then old:Destroy() end end

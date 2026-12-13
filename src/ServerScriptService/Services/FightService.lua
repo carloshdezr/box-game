@@ -182,7 +182,7 @@ local function buildRing(info, index)
 		local cornerTop = Vector3.new(center.X + c[1] * trussHalf, trussY, center.Z + c[2] * trussHalf)
 		-- Cable hasta el techo (Config/Gym → WallHeight).
 		local cable = math.max(Building.Origin.Y + Building.WallHeight - cornerTop.Y, 1)
-		part(model, "CableLampara", Vector3.new(0.15, cable, 0.15), CFrame.new(cornerTop + Vector3.new(0, cable / 2, 0)), palette.Dark).CanCollide = false
+		part(model, "CableLampara", Vector3.new(0.22, cable, 0.22), CFrame.new(cornerTop + Vector3.new(0, cable / 2, 0)), palette.Dark).CanCollide = false
 		local aim = CFrame.lookAt(cornerTop - Vector3.new(0, 0.9, 0), Vector3.new(center.X, top, center.Z))
 		local lamp = part(model, "Lampara", Vector3.new(1.4, 1.4, 1.8), aim, palette.Dark, Enum.Material.Metal)
 		lamp.CanCollide = false
