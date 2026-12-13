@@ -5,6 +5,8 @@ return {
 	RoundSeconds = 60,
 	RestSeconds = 8, -- descanso entre rounds, cada uno en su esquina
 	Intro = { VSSeconds=2.6, PoseSeconds=2, FightSeconds=.7, CameraDistance=9, CameraHeight=1.1, CameraSide=1.3 },
+	-- Cuánto antes de las cuerdas se detiene el centro del cuerpo (empujones, esquives, remate y vigilancia).
+	RingMargin = 0.9,
 	CountSeconds = 0.5, -- cada número del conteo de KO (1 a 10)
 	ResultSeconds = 8, -- festejo del ganador (hasta 4 s) y luego el panel de resultado, antes de salir del ring
 	-- Remate anime del KO (solo visual, máx. 2 s). El NPC sale volando a esta velocidad.

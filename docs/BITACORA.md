@@ -1,5 +1,28 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Bug: peleadores que se salían del ring
+- Causa encontrada:
+  - `BoxerCombat.Shove` mueve los empujones de golpe, los esquives y la embestida del contragolpe. Cada cuadro recalculaba la velocidad con la distancia que faltaba entre el tiempo que quedaba.
+  - Contra las cuerdas la pared invisible lo frenaba: la distancia no bajaba mientras el tiempo se acababa, así que la velocidad se disparaba (con fuerza de 1e7) y atravesaba la pared de 0.4 de grueso.
+  - Reproducido: un empujón de 3 studs desde 2 studs de la cuerda dejó al NPC 13 studs fuera, caído de la plataforma.
+  - Riesgo extra en el remate de KO: vuelo con fuerza infinita, impulso hacia arriba de 12 y paredes de solo 8 de alto.
+  - Les pasa igual al jugador (en su cliente) y al NPC (en el servidor), en cualquier ring.
+- Qué hice:
+  - Shove nunca pasa su velocidad inicial y en pelea recorta la distancia para no pasar el límite del ring.
+  - El vuelo del remate se acorta para terminar antes de las cuerdas y ya no usa fuerza infinita.
+  - Paredes invisibles de 16 de alto y 1.2 de grueso.
+  - Vigilancia: el servidor revisa al jugador y al NPC en cada Heartbeat, y el cliente revisa su propio personaje (RingGuard). Si alguien queda fuera del límite o cae de la lona, lo regresan adentro, quieto y de pie.
+  - Límites como atributos del peleador (RingCentro, RingLimite = media lona − Config/Fight.RingMargin 0.9).
+- Archivos tocados: BoxerCombat (RingBounds, RingRoom, KeepInRing, Shove), BoxerRig.Launch, FightService (paredes, atributos, vigilancia), Config/Fight, RingGuard.client (nuevo).
+- Cómo probarlo (Play contra el NPC, IA apagada):
+  - 120 empujones y esquives del NPC en 4 lados y 4 esquinas, de hasta 9 studs: el punto más afuera quedó 0.87 studs dentro de las cuerdas (antes, hasta 30 studs fuera).
+  - Sacado a la fuerza a 6 studs fuera: regresa adentro en menos de 0.3 s.
+  - KO real con golpes pesados en 2 esquinas: el más afuera quedó −0.93.
+  - Vuelo del remate lanzado directo hacia las 4 esquinas y 2 lados: entre −0.60 y −4.17.
+  - Jugador desde su cliente, 30 empujes de 4 studs y 6 vuelos: −0.90.
+- Qué quedó mal o pendiente: en las esquinas 3 y 4 los golpes de prueba no conectaron el KO, así que ahí el vuelo se probó lanzado directamente. Falta la prueba en red con lag real.
+- Siguiente paso recomendado: pelear de verdad contra las cuerdas en celular.
+
 ## 2026-12-13 · [claude] · Guantes nuevos y tienda de cajas con tarjetas por rareza
 - Qué hice:
   - Modelé en Blender un guante de boxeo base (`tools/guantes/modelo_guante.py`): puño acolchado tipo frijol, pulgar marcado pegado al costado y muñequera acolchada. Es una sola malla de 2400 triángulos (izquierdo y derecho en espejo).

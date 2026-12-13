@@ -126,8 +126,9 @@ local function buildRing(info, index)
 	-- Los peleadores entran y salen solo por el sistema del ring (place / exitRing).
 	ring.walls = {}
 	for _, side in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
-		local at = Vector3.new(center.X + side[1] * (half + 0.3), top + 4, center.Z + side[2] * (half + 0.3))
-		local size = side[1] == 0 and Vector3.new(half * 2 + 1, 8, 0.4) or Vector3.new(0.4, 8, half * 2 + 1)
+		-- 2026-12-13: 16 de alto y 1.2 de grueso (antes 8 × 0.4): el vuelo del remate no las salta ni las cruza.
+		local at = Vector3.new(center.X + side[1] * (half + 0.7), top + 8, center.Z + side[2] * (half + 0.7))
+		local size = side[1] == 0 and Vector3.new(half * 2 + 2.6, 16, 1.2) or Vector3.new(1.2, 16, half * 2 + 2.6)
 		local wall = part(model, "MuroRing", size, CFrame.new(at), Color3.new(1, 1, 1))
 		wall.Transparency, wall.CanCollide, wall.CanQuery = 1, true, false
 		table.insert(ring.walls, wall)
@@ -433,7 +434,7 @@ local function cleanup(f)
 	local character = player.Character
 	if character and character == f.character and character.Parent then
 		for _, name in ipairs({ "CombatMode", "EnPelea", "PeleaPausa", "Vida", "VidaMax", "KO", "Celebra", "Contraataque", "VentanaContra",
-			"Festejo", "FestejoInicio", "FestejoHasta", "FestejoVictoria", "PoseEntrada", "EntradaInicio" }) do
+			"Festejo", "FestejoInicio", "FestejoHasta", "FestejoVictoria", "PoseEntrada", "EntradaInicio", "RingCentro", "RingLimite" }) do
 			character:SetAttribute(name, nil)
 		end
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -625,6 +626,9 @@ function Fight.Begin(player, r)
 		c:SetAttribute("EnPelea", true)
 		c:SetAttribute("Vida", Config.MaxHealth)
 		c:SetAttribute("VidaMax", Config.MaxHealth)
+		-- Límites del ring para empujones, esquives, remate y la vigilancia (BoxerCombat.KeepInRing).
+		c:SetAttribute("RingCentro", Vector3.new(r.center.X, r.top, r.center.Z))
+		c:SetAttribute("RingLimite", r.half - Config.RingMargin)
 	end
 	player:SetAttribute("EnPelea", true)
 	-- Nadie más puede quedarse dentro de este ring durante la pelea.
@@ -808,6 +812,9 @@ function Fight.Start(combatService)
 				if player.Parent ~= Players or player.Character ~= f.character or not humanoid or humanoid.Health <= 0 then
 					cleanup(f)
 				else
+					-- Vigilancia: nadie sale del ring durante la pelea; si algo falla, se regresa adentro.
+					Shared.KeepInRing(f.character)
+					Shared.KeepInRing(f.npc)
 					f.brain:Step()
 				end
 			end
