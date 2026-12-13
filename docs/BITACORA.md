@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Acabado más suave en el gym y el edificio principal
+- Qué hice: módulo nuevo BuildingPolish que corre al final de armar el club. En los muros de los dos edificios pone una franja de sombra de contacto con degradado donde el muro toca el piso y bajo el techo (oclusión ambiental pintada, quita el corte duro entre planos) y un zoclo biselado (cuña, sin esquina de 90°). Sombras más suaves (ShadowSoftness 0.7 → 0.85) y luz de cielo más pareja en las caras en sombra (EnvironmentDiffuseScale 0.45 → 0.55). Biseles en la orilla del tragaluz y en las repisas de las ventanas nuevas (van en el commit de luz natural).
+- Archivos tocados: Services/BuildingPolish.lua (nuevo), GymService (lo llama), Config/Lighting.
+- Cómo probarlo: Play; carpeta GymFromRepo/Acabado (27 piezas sin colisión, sin rayos y sin sombra). Capturas antes/después de los mismos encuadres en docs/capturas/2026-12-13-edificio-luz-antes-despues.jpg.
+- Qué quedó mal o pendiente: las sombras de contacto son pintadas (no se mueven con la luz); se notan poco en el gym porque su piso ya es oscuro.
+- Siguiente paso recomendado: revisión visual del dueño en Play.
+
 ## 2026-12-13 02:00 · [codex] · Fase 4 — etapa 5: revisión final
 - Qué hice: perfiles móviles con NPC, seis extras y efectos activos, escena visible de ocho personajes; registré 55.21–59.81 FPS y p95 18.00–18.43 ms. Corregí acumulación de inclinación de cámara: KO medido 4° tras corrección. Actualicé grafo y guía de prueba.
 - Archivos tocados: BoxerFX, tools/profile_quick, RENDIMIENTO_MOVIL, perfiles JSON, PRUEBA_GYM_APARTE, galería, ESTADO, DECISIONES y graphify-out.

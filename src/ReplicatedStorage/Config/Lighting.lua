@@ -12,10 +12,10 @@ return {
 		OutdoorAmbient = Color3.fromRGB(135, 147, 163),
 		ColorShift_Top = Color3.fromRGB(245, 248, 255),
 		ColorShift_Bottom = Color3.fromRGB(47, 53, 65),
-		EnvironmentDiffuseScale = 0.45,
+		EnvironmentDiffuseScale = 0.55, -- (2026-12-13: antes 0.45) luz de cielo más pareja en las caras en sombra
 		EnvironmentSpecularScale = 0.55,
 		GlobalShadows = true,
-		ShadowSoftness = 0.7,
+		ShadowSoftness = 0.85, -- (2026-12-13: antes 0.7) sombras de orilla suave
 		ExposureCompensation = 0.15,
 		FogEnd = 100000,
 	},

@@ -334,6 +334,7 @@ function Gym.Build()
 	require(script.Parent.GymDecor).Build(root)
 	require(script.Parent.GymArt).Apply(root) -- pase de arte (Config/Art), zona por zona
 	require(script.Parent.GymAnnex).Build(root,stations)
+	require(script.Parent.BuildingPolish).Apply(root) -- acabado fino de los dos edificios (sombras de contacto, biseles)
 	root.Parent = workspace
 	return stations, CFrame.new(origin + Building.SpawnOffset)
 end
