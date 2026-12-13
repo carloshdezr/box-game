@@ -76,23 +76,51 @@ end
 -- Ícono de un objeto: guante = bola del color del guante; remate = estrella del color del destello.
 -- Guantes: ícono renderizado del modelo (Config/GloveIcons); si no hay, la vista 3D en vivo.
 local GloveIcons = require(Config:WaitForChild("GloveIcons"))
-local function itemIcon(parent, kind, item, size)
+-- Remates, festejos, auras, entradas y poses: figura del boxeador posada con su efecto (CosmeticFigure).
+-- options.Silhouette = forma oscura (objeto que aún no tienes).
+local Figure = require(ReplicatedStorage:WaitForChild("CosmeticFigure"))
+local FIGURE_KINDS = { Remate = true, Festejo = true, Aura = true, Entrada = true, Pose = true }
+local function itemIcon(parent, kind, item, size, options)
+	options = options or {}
 	local holder = new("Frame", { Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 }, parent)
 	local image = kind == "Guante" and GloveIcons[item.Id]
 	if image then
 		-- El render deja margen transparente: el ícono se dibuja un poco más grande que su espacio.
 		new("ImageLabel", { Name = "Icono", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.3, 1.3),
-			BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, holder)
+			BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3,
+			ImageColor3 = options.Silhouette and Color3.fromRGB(14, 14, 22) or Color3.new(1, 1, 1) }, holder)
+	elseif FIGURE_KINDS[kind] and options.Figure ~= false then
+		local view = Figure.Create(holder, kind, item, size, { Silhouette = options.Silhouette })
+		view.ZIndex = 3
 	else
-		require(ReplicatedStorage.CosmeticPreview).Create(holder, item, kind, size)
+		local view = require(ReplicatedStorage.CosmeticPreview).Create(holder, item, kind, size)
+		if options.Silhouette then view.ImageColor3, view.Ambient, view.LightColor = Color3.fromRGB(14, 14, 22), Color3.new(), Color3.new() end
 	end
 	return holder
 end
 
+local openPreview
+-- Candado dibujado (sin emoji): arco y cuerpo dorados sobre un círculo oscuro.
+local function lockBadge(parent)
+	local badge = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(30, 30),
+		BackgroundColor3 = Color3.fromRGB(16, 16, 24), BackgroundTransparency = 0.15, ZIndex = 6 }, parent)
+	Kit.Corner(badge, UDim.new(1, 0))
+	Kit.Stroke(badge, UI.Gold, 1.5, 0.2)
+	local shackle = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.fromOffset(12, 13),
+		BackgroundTransparency = 1, ZIndex = 7 }, badge)
+	Kit.Corner(shackle, UDim.new(0.5, 0))
+	Kit.Stroke(shackle, UI.Gold, 2.5, 0)
+	local body = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.fromOffset(17, 12),
+		BackgroundColor3 = UI.Gold, ZIndex = 8 }, badge)
+	Kit.Corner(body, UDim.new(0, 3))
+	new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(3, 5),
+		BackgroundColor3 = Color3.fromRGB(16, 16, 24), BorderSizePixel = 0, ZIndex = 9 }, body)
+	return badge
+end
 local function rarityOf(item) return Cosmetics.Rarities[item.Rarity] end
 
 -- Tarjeta de un objeto con el color de su rareza en borde y fondo.
-local function itemCard(parent, kind, item, width, height)
+local function itemCard(parent, kind, item, width, height, options)
 	local r = rarityOf(item)
 	local card = new("Frame", { Size = UDim2.fromOffset(width, height), BackgroundColor3 = r.Color:Lerp(Color3.fromRGB(20, 22, 36), 0.55),
 		BorderSizePixel = 0 }, parent)
@@ -113,8 +141,10 @@ local function itemCard(parent, kind, item, width, height)
 		if stroke then stroke.Transparency = 1 end
 	end
 	Kit.Relief(card, { Shine = 0.82, ShineHeight = 0.4, Shadow = 0.45, ShadowHeight = 40, Inner = r.Color:Lerp(Color3.new(1, 1, 1), 0.45), InnerTransparency = 0.5, Inset = 4 })
-	local icon = itemIcon(card, kind, item, math.floor(math.min(width, height) * 0.6))
-	icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
+	-- Las figuras (remates, festejos, auras, entradas, poses) usan más alto de la tarjeta que los guantes.
+	local figure = FIGURE_KINDS[kind] and not (options and options.Figure == false)
+	local icon = itemIcon(card, kind, item, math.floor(figure and height * 0.68 or math.min(width, height) * 0.6), options)
+	icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, figure and 4 or 8)
 	local name = label(card, item.Name, 15, Color3.new(1, 1, 1), { Size = UDim2.new(1, -8, 0, 34), Position = UDim2.new(0, 4, 1, -52), TextScaled = true })
 	Kit.TextStroke(name, UI.Ink, 2)
 	local rl = label(card, Cosmetics.KindInfo[kind].Label .. " · " .. r.Name, 12, r.Color, { Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 1, -18) })
@@ -473,7 +503,7 @@ spin = function(data)
 	for i, entry in ipairs(data.Strip) do
 		local item = Cosmetics.Item(entry.Kind, entry.Id)
 		if item then
-			local card = itemCard(strip, entry.Kind, item, CELL, 170)
+			local card = itemCard(strip, entry.Kind, item, CELL, 170, { Figure = false })
 			card.Position = UDim2.fromOffset((i - 1) * (CELL + GAP), 0)
 			card.Name = "Casilla" .. i
 		end
@@ -568,6 +598,51 @@ end
 
 ---------------------------------------------------------------- inventario
 local invBack, invPanel = modal("TU EQUIPO", 900, 560)
+-- Vista previa grande (2026-12-13): al tocar un objeto bloqueado se ve en grande, en color y animado.
+local previewBack, previewPanel = modal("VISTA PREVIA", 640, 580)
+-- Capa propia encima del inventario (las tarjetas usan ZIndex altos).
+previewBack.Parent = new("ScreenGui", { Name = "VistaPrevia", ResetOnSpawn = false, DisplayOrder = (gui.DisplayOrder or 0) + 5, IgnoreGuiInset = true }, player.PlayerGui)
+local previewStage = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 60), Size = UDim2.fromOffset(380, 380),
+	BackgroundColor3 = Color3.fromRGB(14, 16, 28), BackgroundTransparency = 0.2 }, previewPanel)
+Kit.Corner(previewStage, UDim.new(0, 16))
+local previewStroke = Kit.Stroke(previewStage, UI.Gold, 3, 0)
+local previewGlow = new("UIGradient", { Rotation = 90 }, previewStage)
+local previewName = label(previewPanel, "", 30, Color3.new(1, 1, 1), { Size = UDim2.new(1, -40, 0, 38), Position = UDim2.new(0, 20, 0, 446) })
+Kit.TextStroke(previewName, UI.Ink, 3)
+local previewInfo = label(previewPanel, "", 17, UI.Muted, { Size = UDim2.new(1, -40, 0, 48), Position = UDim2.new(0, 20, 0, 488), TextWrapped = true })
+Kit.TextStroke(previewInfo, UI.Ink, 2)
+local stopPreview = function() end
+function openPreview(kind, item)
+	stopPreview()
+	for _, c in ipairs(previewStage:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
+	local r = rarityOf(item)
+	previewGlow.Color = ColorSequence.new(r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.55), Color3.fromRGB(14, 16, 28))
+	if previewStroke then previewStroke.Color = r.Color end
+	if FIGURE_KINDS[kind] then
+		local view, stop = Figure.Create(previewStage, kind, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.25 })
+		stopPreview = stop
+	else
+		-- Guante: el par en 3D girando despacio.
+		local view = require(ReplicatedStorage.CosmeticPreview).Create(previewStage, item, kind, 380)
+		view.Size = UDim2.fromScale(1, 1)
+		local model = view:FindFirstChildOfClass("Model")
+		local started = os.clock()
+		local connection = RunService.RenderStepped:Connect(function()
+			if model and model.Parent then
+				local pivot = model:GetPivot()
+				model:PivotTo(CFrame.new(pivot.Position) * CFrame.Angles(0, math.sin((os.clock() - started) * 1.2) * 0.6, 0))
+			end
+		end)
+		stopPreview = function() connection:Disconnect() end
+	end
+	previewName.Text = item.Name
+	previewName.TextColor3 = r.Color:Lerp(Color3.new(1, 1, 1), 0.35)
+	local where = item.OnlyCrate and "Solo sale en la caja de temporada." or "Sale en las cajas de la tienda."
+	previewInfo.Text = Cosmetics.KindInfo[kind].Label .. " · " .. r.Name .. " · BLOQUEADO. " .. where
+	previewBack.Visible = true
+end
+previewBack:GetPropertyChangedSignal("Visible"):Connect(function() if not previewBack.Visible then stopPreview() stopPreview = function() end end end)
+
 local tab = "Guante"
 local tabs = new("ScrollingFrame", { CanvasSize=UDim2.new(), AutomaticCanvasSize=Enum.AutomaticSize.X, ScrollBarThickness=3, BorderSizePixel=0, Position = UDim2.fromOffset(20, 60), Size = UDim2.new(1, -40, 0, 44), BackgroundTransparency = 1 }, invPanel)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10) }, tabs)
@@ -591,11 +666,13 @@ local function buildInventory()
 		total += 1
 		local has = mine[kind][item.Id]
 		if has then count += 1 end
-		local card = itemCard(grid, kind, item, 150, 186)
+		local card = itemCard(grid, kind, item, 150, 186, { Silhouette = not has })
 		card.LayoutOrder = (has and 0 or 1000) + i
 		if not has then
-			new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, ZIndex = 4 }, card)
-			label(card, "BLOQUEADO", 12, nil, { Size = UDim2.fromScale(1, 0.6), ZIndex = 5 })
+			-- Bloqueado: silueta del objeto, candado chico y, al tocar, vista previa grande animada.
+			lockBadge(card)
+			local b = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 7 }, card)
+			b.Activated:Connect(function() openPreview(kind, item) end)
 		else
 			local isOn = item.Id == equipped
 			local b = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 6 }, card)

@@ -6,6 +6,8 @@ local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 
 local StudioDebug = {}
+-- Cuenta del dueño y universo de pruebas (placeId 111090309292395): únicos donde vale «DesbloquearTodo».
+local OWNER_TEST = { UserId = 5033842342, UniverseId = 10779249165 }
 
 -- Vista previa de candidatos de personaje (2026-12-10): lee un avatar generado que esté en Workspace
 -- (por nombre) y arma una especificación como Config/Character para vestir con ella a tu personaje.
@@ -92,6 +94,20 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			if value > current then return playerData.AddCoins(player, value - current) end
 			if value < current then return playerData.SpendCoins(player, current - value) end
 			return true
+		elseif action == "DesbloquearTodo" then
+			-- 2026-12-13: todos los cosméticos SOLO para la cuenta del dueño (zToT1x) y SOLO en el universo de pruebas
+			-- (su DataStore de pruebas). Este módulo no existe fuera de Studio, así que en el juego publicado no hay forma.
+			if game.GameId ~= OWNER_TEST.UniverseId or player.UserId ~= OWNER_TEST.UserId then
+				return false, "SoloDuenoEnPruebas"
+			end
+			local Cosmetics = require(game.ReplicatedStorage.Config.Cosmetics)
+			local added = 0
+			for _, info in ipairs(Cosmetics.Kinds) do
+				for _, item in ipairs(Cosmetics[info.Items]) do
+					if not item.Default and playerData.GrantItem(player, info.Kind, item.Id) then added += 1 end
+				end
+			end
+			return playerData.SaveNow(player), added
 		elseif action == "ResetEconomy" then
 			-- Quita monedas, cosméticos y recibos de prueba (deja el registro como antes de la economía).
 			return playerData.ResetEconomy(player)
