@@ -1,5 +1,28 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Interfaz con relieve: tienda de cajas, inventario y HUD de pelea
+- Qué hice:
+  - `Kit.Relief` (UIKit) agrega piezas en una carpeta «Relieve» que no recibe clics ni la acomodan los layouts:
+    - Brillo arriba.
+    - Sombra interior abajo.
+    - Borde doble: oscuro por fuera y claro o de color por dentro.
+    - Textura sutil, si existe la imagen TexturaPanel.
+  - Todos los paneles (Kit.Panel) y botones (Kit.Button) del juego la usan.
+  - Los botones se hunden al tocarlos: pierden brillo y labio, el sombreado se invierte y se encogen.
+  - Las barras tienen brillo de vidrio arriba y canal hundido.
+  - Tienda de cajas:
+    - Bisel dorado doble en la ventana.
+    - Tarjetas de rareza y de caja con borde interior de su color.
+    - Cápsulas de probabilidad con relieve.
+  - Inventario: tarjetas con relieve e íconos más grandes.
+  - HUD de pelea: paneles teñidos del color de cada peleador con relieve fuerte; reloj y resultado con bisel dorado.
+- Archivos tocados: UIKit (Relief, Panel, Button, Bar), Crates.client, FightHUD.client.
+- Cómo probarlo:
+  - Play en PC: tienda, inventario y pelea contra el NPC.
+  - Captura: docs/capturas/2026-12-13-ui-relieve-antes-despues.jpg (antes a la izquierda; HUD antes arriba).
+- Qué quedó mal o pendiente: falta la textura sutil y los íconos dibujados en los botones. Necesitan imágenes; se le pidieron a Carlos (ver ESTADO).
+- Siguiente paso recomendado: cuando lleguen las imágenes, ponerlas en Config/UIAssets (TexturaPanel, BotonCajas, BotonEquipo…).
+
 ## 2026-12-13 · [claude] · Tienda grande e íconos de guantes; el botón GYM se oculta con ventanas abiertas
 - Qué hice:
   - **Botón GYM/DESTINOS**: se oculta, junto con su barra, mientras hay una ventana abierta.

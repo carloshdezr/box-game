@@ -1,5 +1,24 @@
 # Estado actual del proyecto
 
+## Ring, golpe, guantes por rareza, tienda e interfaz con relieve · 2026-12-13 · [claude]
+- **Ring**:
+  - Causa de que los peleadores se salieran: el empujón (golpes, esquives, contragolpe) aceleraba sin límite al chocar con la pared invisible y la atravesaba.
+  - Corregido con velocidad tope y recorte al límite del ring, remate acotado y paredes más altas.
+  - Vigilancia en servidor y cliente que regresa adentro a quien quede fuera.
+  - Probado con 120 empujes y esquives, KOs en esquinas y vuelos del remate: nadie salió.
+- **Golpe conectado**: «Heavy_punch_impact_#3» (82235785832022). Alternativas en RECURSOS_USADOS. Falta que Carlos lo escuche.
+- **Guantes**:
+  - Común y Raro: mismo diseño sencillo; Raro con brillo suave y sin partículas.
+  - Épico, Legendario y Mítico: más efectos en cada nivel. Mítico agrega aura en el brazo.
+  - 60 fps en el celular simulado.
+- **Tienda**:
+  - Grande y aireada como la referencia.
+  - El botón GYM se oculta con cualquier ventana abierta.
+  - Íconos renderizados del modelo. Faltan por subir 12: azul, basicos, blanco, celestiales, clasico, corona, cromo, diamante, dragon, escarcha_2026, galaxia y lava. Se quedan en 3D en vivo mientras tanto.
+- **Interfaz con relieve**: brillo, sombra interior, borde doble y botones que se hunden en todo el juego. Tienda, inventario y HUD de pelea, reforzados.
+- **Imágenes que faltan** (pedidas a Carlos para ChatGPT): ver la última respuesta de Claude y Config/UIAssets.
+- Datos de Carlos: 46/36/10/5, Semi-pro, 10 victorias, 887 monedas.
+
 ## Sonido, acabado, luz natural y guantes · 2026-12-13 · [claude]
 - Golpe limpio más rudo: capa grave propia (audio 115960182632216) en el mismo instante que el impacto, ecualizador sin agudos. Pesado y contragolpe más fuertes. Bloqueo y sincronía sin cambios. Falta la escucha de Carlos.
 - Acabado del gym y del edificio principal: sombras de contacto, zoclo biselado y sombras más suaves.

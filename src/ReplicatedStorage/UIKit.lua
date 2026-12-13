@@ -141,7 +141,98 @@ function Kit.Panel(frame, options)
 	if options.Stroke ~= false then
 		Kit.Stroke(frame, options.StrokeColor or UI.PanelStroke, options.Thickness or 1.25, options.StrokeTransparency or UI.PanelStrokeTransparency)
 	end
+	if options.Relief ~= false and not frame:IsA("ScrollingFrame") then
+		Kit.Relief(frame, { Shine = 0.88, ShineHeight = 0.4, Shadow = 0.6, ShadowHeight = 14, Inner = options.StrokeColor or UI.PanelStroke, InnerTransparency = 0.6 })
+	end
 	return frame
+end
+
+-- Relieve (2026-12-13, Carlos: «la UI se ve plana»): brillo arriba, sombra interior abajo, borde doble (oscuro por
+-- fuera y claro por dentro) y, si existe la imagen TexturaPanel en Config/UIAssets, una textura sutil.
+-- Las piezas van en una carpeta «Relieve» (los UIListLayout/UIGridLayout no las acomodan) y no reciben clics.
+-- options: Shine (transparencia del brillo, 0–1), ShineHeight (fracción), Shadow (transparencia), ShadowHeight (px),
+-- Inner (color del borde interior), InnerTransparency, Outer (color del borde exterior; false = sin él), Inset (px).
+function Kit.Relief(frame, options)
+	options = options or {}
+	local old = frame:FindFirstChild("Relieve")
+	if old then old:Destroy() end
+	local folder = Instance.new("Folder")
+	folder.Name = "Relieve"
+	local corner = frame:FindFirstChildOfClass("UICorner")
+	local radius = corner and corner.CornerRadius or UDim.new(0, 0)
+	local function round(o, minus)
+		local c = Instance.new("UICorner")
+		c.CornerRadius = radius.Scale > 0 and radius or UDim.new(0, math.max(0, radius.Offset - (minus or 0)))
+		c.Parent = o
+	end
+	local z = frame.ZIndex
+	local function piece(name)
+		local f = Instance.new("Frame")
+		f.Name, f.BorderSizePixel, f.ZIndex, f.Active = name, 0, z, false
+		pcall(function() f.Interactable = false end)
+		f.Parent = folder
+		return f
+	end
+	local inset = options.Inset or 3
+	-- Textura sutil (opcional, imagen de Config/UIAssets → TexturaPanel).
+	local texture = Kit.Asset("TexturaPanel")
+	if texture and options.Texture ~= false then
+		local t = Instance.new("ImageLabel")
+		t.Name, t.BackgroundTransparency, t.Image, t.ZIndex = "Textura", 1, texture, z
+		t.ScaleType, t.TileSize, t.ImageTransparency = Enum.ScaleType.Tile, UDim2.fromOffset(128, 128), options.TextureTransparency or 0.9
+		t.Size = UDim2.fromScale(1, 1)
+		round(t)
+		t.Parent = folder
+	end
+	-- Brillo arriba: blanco que se desvanece hacia abajo.
+	local shine = piece("Brillo")
+	shine.BackgroundColor3 = Color3.new(1, 1, 1)
+	shine.Size = UDim2.new(1, -inset * 2, options.ShineHeight or 0.5, -inset)
+	shine.Position = UDim2.fromOffset(inset, inset)
+	round(shine, inset)
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, options.Shine or 0.8), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = shine
+	-- Sombra interior abajo.
+	local shadow = piece("SombraInterior")
+	shadow.BackgroundColor3 = Color3.new(0, 0, 0)
+	shadow.AnchorPoint = Vector2.new(0, 1)
+	shadow.Size = UDim2.new(1, 0, 0, options.ShadowHeight or 12)
+	shadow.Position = UDim2.fromScale(0, 1)
+	round(shadow)
+	local sg = Instance.new("UIGradient")
+	sg.Rotation = 90
+	sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, options.Shadow or 0.5) })
+	sg.Parent = shadow
+	-- Borde interior claro (el exterior es el UIStroke del objeto).
+	local inner = piece("BordeInterior")
+	inner.BackgroundTransparency = 1
+	inner.Size = UDim2.new(1, -inset * 2, 1, -inset * 2)
+	inner.Position = UDim2.fromOffset(inset, inset)
+	round(inner, inset)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color, stroke.Thickness, stroke.Transparency = options.Inner or Color3.new(1, 1, 1), 1, options.InnerTransparency or 0.72
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = inner
+	-- Borde exterior oscuro (contorno de la pieza).
+	if options.Outer ~= false then
+		local outer = piece("BordeExterior")
+		outer.BackgroundTransparency = 1
+		local o = options.OuterThickness or 2
+		local own = frame:FindFirstChildOfClass("UIStroke")
+		local gap = (own and own.Thickness or 0) + o / 2
+		outer.Size = UDim2.new(1, gap * 2, 1, gap * 2)
+		outer.Position = UDim2.fromOffset(-gap, -gap)
+		local oc = Instance.new("UICorner")
+		oc.CornerRadius = radius.Scale > 0 and radius or UDim.new(0, radius.Offset + gap)
+		oc.Parent = outer
+		local os_ = Instance.new("UIStroke")
+		os_.Color, os_.Thickness, os_.Transparency = options.Outer or UI.Ink, o, options.OuterTransparency or 0.15
+		os_.Parent = outer
+	end
+	folder.Parent = frame
+	return { folder = folder, shine = shine, shadow = shadow, inner = inner }
 end
 
 function Kit.Title(label, size, color)
@@ -183,7 +274,18 @@ function Kit.Bar(back, fill, color, options)
 	options = options or {}
 	back.BorderSizePixel, back.BackgroundColor3, back.BackgroundTransparency = 0, UI.BarBack, 0.35
 	Kit.Corner(back, UDim.new(1, 0))
-	Kit.Stroke(back, UI.Shadow, options.Thickness or 2, 0.6)
+	Kit.Stroke(back, UI.Shadow, options.Thickness or 2, 0.35)
+	-- Canal hundido: sombra arriba dentro del fondo de la barra.
+	if not back:FindFirstChild("CanalBarra") then
+		local groove = Instance.new("Frame")
+		groove.Name, groove.BorderSizePixel, groove.BackgroundColor3, groove.ZIndex = "CanalBarra", 0, Color3.new(0, 0, 0), back.ZIndex
+		groove.Size = UDim2.new(1, 0, 0.6, 0)
+		Kit.Corner(groove, UDim.new(1, 0))
+		local cg = Instance.new("UIGradient")
+		cg.Rotation, cg.Transparency = 90, NumberSequence.new(0.45, 1)
+		cg.Parent = groove
+		groove.Parent = back
+	end
 	back.ClipsDescendants = false
 	fill.BorderSizePixel, fill.BackgroundTransparency = 0, 0
 	Kit.Corner(fill, UDim.new(1, 0))
@@ -192,6 +294,17 @@ function Kit.Bar(back, fill, color, options)
 	shade.Color, shade.Rotation = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170)), 90
 	fill.BackgroundColor3 = color
 	fill.ZIndex = back.ZIndex + 2
+	-- Brillo de vidrio en la mitad de arriba del relleno.
+	if not fill:FindFirstChild("BrilloBarra") then
+		local gloss = Instance.new("Frame")
+		gloss.Name, gloss.BorderSizePixel, gloss.BackgroundColor3, gloss.ZIndex = "BrilloBarra", 0, Color3.new(1, 1, 1), fill.ZIndex + 1
+		gloss.Size, gloss.Position = UDim2.new(1, -4, 0.45, 0), UDim2.fromOffset(2, 1)
+		Kit.Corner(gloss, UDim.new(1, 0))
+		local gg = Instance.new("UIGradient")
+		gg.Rotation, gg.Transparency = 90, NumberSequence.new(0.35, 1)
+		gg.Parent = gloss
+		gloss.Parent = fill
+	end
 	local trail
 	if options.Trail then
 		trail = Instance.new("Frame")
@@ -259,15 +372,23 @@ function Kit.Button(button, color, options)
 	button.Font = UI.TitleFont
 	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
 	Kit.TextStroke(button, UI.Ink, options.TextStroke or 3)
+	-- Relieve: brillo arriba y labio oscuro abajo; al tocarlo se hunde (sin brillo ni labio, sombreado invertido).
+	local relief = options.Relief ~= false and Kit.Relief(button, { Shine = 0.62, ShineHeight = 0.5, Shadow = 0.35, ShadowHeight = 7, Inset = 2,
+		InnerTransparency = 0.55, OuterTransparency = 0.25 })
 	local scale = scaleOf(button)
 	local function to(value, seconds)
 		TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value }):Play()
 	end
+	local raised = shade.Color
+	local function press(down)
+		if relief then relief.shine.Visible, relief.shadow.Visible = not down, not down end
+		shade.Color = down and ColorSequence.new(Color3.fromRGB(150, 150, 150), Color3.fromRGB(215, 215, 215)) or raised
+	end
 	button.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(restingScale(button) * 0.9, 0.08) end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(true) to(restingScale(button) * 0.92, 0.08) end
 	end)
 	button.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then to(restingScale(button), 0.18) end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(false) to(restingScale(button), 0.18) end
 	end)
 	button.MouseEnter:Connect(function() if not options.NoHover then to(restingScale(button) * 1.04, 0.12) end end)
 	button.MouseLeave:Connect(function() to(restingScale(button), 0.12) end)

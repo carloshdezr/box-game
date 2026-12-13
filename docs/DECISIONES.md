@@ -1,5 +1,17 @@
 # Decisiones
 
+## 2026-12-13 · Nadie sale del ring · [claude]
+- `BoxerCombat.Shove` nunca supera su velocidad inicial y en pelea no avanza más allá del límite del ring (atributos RingCentro/RingLimite que pone FightService). Antes recalculaba con la distancia restante y, si una pared lo frenaba, la velocidad se disparaba y atravesaba la pared.
+- El remate se acorta para terminar antes de las cuerdas y su LinearVelocity ya no tiene fuerza infinita. Las paredes invisibles miden 16 de alto y 1.2 de grueso.
+- Vigilancia doble: el servidor revisa al jugador y al NPC cada Heartbeat, y el cliente su propio personaje. Si alguien queda fuera, lo regresa adentro. Margen en Config/Fight.RingMargin.
+
+## 2026-12-13 · Efectos de guantes por nivel · [claude]
+- Común y Raro comparten el diseño de malla con tinte; Raro solo agrega brillo emisivo suave. Los efectos se escalan en `Cosmetics.GloveTier`: brillo que late, halo, partículas, estela, chispazo al conectar, onda (Legendario) y explosión y aura de brazo (Mítico). En celular, la mitad de partículas.
+
+## 2026-12-13 · Íconos renderizados y relieve en la UI · [claude]
+- Íconos de guantes: render propio en Blender del modelo del juego, no IA. Se suben como imágenes y, si un guante no tiene, cae a la vista 3D en vivo.
+- Relieve en todos los paneles y botones con piezas de UI nativas (degradados y UIStroke), sin imágenes. Para la textura y los íconos de botón se usarán imágenes de Carlos (Config/UIAssets).
+
 ## 2026-12-13 · Guantes de malla con apariencia por diseño · [claude]
 - Un solo modelo de guante (puño, pulgar y muñequera en una malla de 2400 triángulos) para todo el catálogo. Cada guante cambia solo la SurfaceAppearance (`ReplicatedStorage.AparienciaGuantes`). Los guantes de color usan una textura «base» con máscara de tinte (`AlphaMode.TintMask` y `SurfaceAppearance.Color`): no hace falta una textura por color.
 - Brillo con máscara emisiva (`EmissiveMaskContent`, `EmissiveTint` por guante) en lugar de material Neón: brillan las grietas, el fénix o las llamas, no todo el guante.

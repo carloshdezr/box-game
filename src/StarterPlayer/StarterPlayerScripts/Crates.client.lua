@@ -80,7 +80,9 @@ local function itemIcon(parent, kind, item, size)
 	local holder = new("Frame", { Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 }, parent)
 	local image = kind == "Guante" and GloveIcons[item.Id]
 	if image then
-		new("ImageLabel", { Name = "Icono", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, holder)
+		-- El render deja margen transparente: el ícono se dibuja un poco más grande que su espacio.
+		new("ImageLabel", { Name = "Icono", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.3, 1.3),
+			BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, holder)
 	else
 		require(ReplicatedStorage.CosmeticPreview).Create(holder, item, kind, size)
 	end
@@ -110,7 +112,8 @@ local function itemCard(parent, kind, item, width, height)
 		local stroke = card:FindFirstChildOfClass("UIStroke")
 		if stroke then stroke.Transparency = 1 end
 	end
-	local icon = itemIcon(card, kind, item, math.floor(math.min(width, height) * 0.55))
+	Kit.Relief(card, { Shine = 0.82, ShineHeight = 0.4, Shadow = 0.45, ShadowHeight = 40, Inner = r.Color:Lerp(Color3.new(1, 1, 1), 0.45), InnerTransparency = 0.5, Inset = 4 })
+	local icon = itemIcon(card, kind, item, math.floor(math.min(width, height) * 0.6))
 	icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
 	local name = label(card, item.Name, 15, Color3.new(1, 1, 1), { Size = UDim2.new(1, -8, 0, 34), Position = UDim2.new(0, 4, 1, -52), TextScaled = true })
 	Kit.TextStroke(name, UI.Ink, 2)
@@ -171,6 +174,7 @@ local shopPanel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position =
 Kit.Corner(shopPanel, UDim.new(0, 22))
 Kit.Stroke(shopPanel, UI.Gold, 2, 0.35)
 new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(30, 34, 50), Color3.fromRGB(9, 10, 16)) }, shopPanel)
+Kit.Relief(shopPanel, { Shine = 0.9, ShineHeight = 0.25, Shadow = 0.5, ShadowHeight = 30, Inner = UI.Gold, InnerTransparency = 0.55, Inset = 6, OuterThickness = 3 })
 local shopScale = new("UIScale", {}, shopPanel)
 local function fitShop()
 	local v = camera.ViewportSize
@@ -215,6 +219,9 @@ local function rarityCard(parent, item, order)
 			BackgroundColor3 = r.Color, BackgroundTransparency = 1 - (0.08 + r.Glow * 0.22) * i, BorderSizePixel = 0 }, holder)
 		Kit.Corner(halo, UDim.new(0, 18 + grow / 2))
 	end
+	local rim = new("Frame", { Size = UDim2.new(1, 8, 1, 8), Position = UDim2.fromOffset(-4, -4), BackgroundTransparency = 1 }, holder)
+	Kit.Corner(rim, UDim.new(0, 20))
+	Kit.Stroke(rim, UI.Ink, 2, 0.1)
 	local card = new("Frame", { Name = "Tarjeta", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 16, 28), BorderSizePixel = 0, ClipsDescendants = true }, holder)
 	Kit.Corner(card, UDim.new(0, 16))
 	Kit.Stroke(card, r.Color, 3, 0)
@@ -226,6 +233,7 @@ local function rarityCard(parent, item, order)
 	Kit.Corner(rays, UDim.new(1, 0))
 	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.55, 0.75), NumberSequenceKeypoint.new(1, 1) }), Offset = Vector2.zero }, rays)
 	rays:FindFirstChildOfClass("UIGradient").Rotation = 0
+	Kit.Relief(card, { Shine = 0.84, ShineHeight = 0.35, Shadow = 0.45, ShadowHeight = 60, Inner = r.Color:Lerp(Color3.new(1, 1, 1), 0.4), InnerTransparency = 0.45, Inset = 5, Outer = false })
 	local icon = itemIcon(card, "Guante", item, 206)
 	icon.AnchorPoint, icon.Position, icon.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 4), 3
 	local title = label(card, upperName(r.Name), 30, r.Color:Lerp(Color3.new(1, 1, 1), 0.25), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10),
@@ -266,6 +274,7 @@ local function oddsCapsules(parent, crate)
 			local cap = new("Frame", { Name = "Cap" .. rarity, Size = UDim2.fromOffset(0, 56), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = r.Color:Lerp(Color3.fromRGB(10, 10, 18), 0.6), LayoutOrder = i }, box)
 			Kit.Corner(cap, UDim.new(0, 10))
 			Kit.Stroke(cap, r.Color, 2, 0.15)
+			Kit.Relief(cap, { Shine = 0.72, ShineHeight = 0.45, Shadow = 0.55, ShadowHeight = 10, Inset = 2, InnerTransparency = 0.75, OuterTransparency = 0.3 })
 			new("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7) }, cap)
 			local top = label(cap, upperName(r.Name), 12, r.Color:Lerp(Color3.new(1, 1, 1), 0.3), { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(0, 4), TextWrapped = false, LayoutOrder = 1 })
 			Kit.TextStroke(top, UI.Ink, 1.5)
@@ -324,6 +333,7 @@ local function buildShop()
 		Kit.Corner(card, UDim.new(0, 18))
 		Kit.Stroke(card, accent, 3, crate.Premium and 0 or 0.35)
 		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(120, 120, 130)) }, card)
+		Kit.Relief(card, { Shine = 0.86, ShineHeight = 0.4, Shadow = 0.5, ShadowHeight = 26, Inner = accent:Lerp(Color3.new(1, 1, 1), 0.4), InnerTransparency = 0.5, Inset = 5 })
 		local art = math.min(176, math.floor(width * 0.3))
 		local boxHolder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(art, art), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0) }, card)
 		CratePreview.Create(boxHolder, crate)
