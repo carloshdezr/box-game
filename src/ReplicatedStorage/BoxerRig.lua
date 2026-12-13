@@ -192,6 +192,23 @@ function Rig.Template(spec)
  return model
 end
 
+-- Moldes del guante de malla (Config/BoxerCatalog.GloveMesh): el servidor (o Studio en Edit) los crea una vez en
+-- ReplicatedStorage.GuantesMalla; el cliente los espera.
+function Rig.GloveMolds()
+ local folder=ReplicatedStorage:FindFirstChild("GuantesMalla")
+ local editing=RunService:IsStudio() and not RunService:IsRunning()
+ if not folder and not RunService:IsServer() and not editing then folder=ReplicatedStorage:WaitForChild("GuantesMalla",30) end
+ if not folder then
+  folder=Instance.new("Folder") folder.Name="GuantesMalla"
+  for _,side in ipairs({"Left","Right"}) do
+   local p=flatPart(Catalog.GloveMesh[side].Mesh,vec(Catalog.GloveMesh.Size),"Guantes")
+   p.Name=side p.Material=Enum.Material.Leather p.Parent=folder
+  end
+  folder.Parent=ReplicatedStorage
+ end
+ return {Left=folder:WaitForChild("Left"),Right=folder:WaitForChild("Right")}
+end
+
 function Rig.Gloves(model)
  local old=model:FindFirstChild("BoxingGloves")
  if old then old:Destroy() end
@@ -231,6 +248,23 @@ function Rig.Gloves(model)
      p.CFrame=hand.CFrame*weld.C0
      weld.Parent,p.Parent=p,folder
     end
+    if Catalog.HideHands then hand.Transparency=1 end
+    continue
+   end
+   local gm=Catalog.GloveMesh
+   if gm then
+    -- Guante de malla (una pieza: puño, pulgar y muñequera). El diseño lo pone Rig.StyleGloves.
+    local mold=Rig.GloveMolds()[side]
+    local u=scale*gm.Scale
+    local p=mold:Clone()
+    p.Name,p.Size=side.."Glove",vec(gm.Size)*u
+    p.Color=color
+    p:SetAttribute("Malla",true)
+    local weld=Instance.new("Weld")
+    weld.Name,weld.Part0,weld.Part1="HandAttachment",hand,p
+    weld.C0=frame*CFrame.new(vec(gm[side].Center)*u)*CFrame.Angles(0,math.rad(gm.Turn),0)
+    p.CFrame=hand.CFrame*weld.C0
+    weld.Parent,p.Parent=p,folder
     if Catalog.HideHands then hand.Transparency=1 end
     continue
    end
@@ -278,6 +312,10 @@ function Rig.StyleGloves(model)
  local base=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
  for _,v in folder:GetChildren() do if v.Name=="GuanteExclusivo" then v:Destroy() end end
  for _,p in ipairs(folder:GetChildren()) do
+  if p:IsA("BasePart") and p:GetAttribute("Malla") then
+   Rig.GloveLook(p,style,base)
+   continue
+  end
   if p:IsA("BasePart") and (p.Name=="LeftGlove" or p.Name=="RightGlove") then require(ReplicatedStorage.ExclusiveGloves).Build(p,style,folder) end
   if p:IsA("BasePart") and p.Name:find("Munequera") then p.Material=Enum.Material.Fabric end -- vendas: tela
   if p:IsA("BasePart") and not p.Name:find("Munequera") and not p:GetAttribute("ColorFijo") then
@@ -301,6 +339,26 @@ function Rig.StyleGloves(model)
    elseif sparks then sparks:Destroy() end
   end
  end
+end
+
+-- Diseño de un guante de malla: SurfaceAppearance del diseño (Config/Cosmetics, campo Design) desde
+-- ReplicatedStorage.AparienciaGuantes; los diseños "base*" se tiñen con el color del guante (alfa = máscara).
+-- Brillo: EmissiveTint/EmissiveStrength del cosmético (Glow, GlowStrength).
+function Rig.GloveLook(p,style,base)
+ local looks=ReplicatedStorage:FindFirstChild("AparienciaGuantes")
+ local design=(style and style.Design) or "base"
+ local color=style and style.Color or base
+ p.Color,p.Material=color,Enum.Material.Leather
+ local sa=p:FindFirstChildOfClass("SurfaceAppearance")
+ if sa and sa.Name~=design then sa:Destroy() sa=nil end
+ if not sa then
+  local template=looks and looks:FindFirstChild(design)
+  if not template then return end
+  sa=template:Clone() sa.Parent=p
+ end
+ if design:sub(1,4)=="base" then sa.Color=color end
+ sa.EmissiveTint=style and style.Glow or Color3.new(1,1,1)
+ sa.EmissiveStrength=style and style.Glow and (style.GlowStrength or 2) or 0
 end
 
 -- Cinturón del color del jugador sobre la cintura blanca de los shorts.

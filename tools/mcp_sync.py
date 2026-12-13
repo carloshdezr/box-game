@@ -40,6 +40,8 @@ def lua_value(value):
         return repr(value)
     if isinstance(value, str):
         return json.dumps(value)
+    if isinstance(value, dict) and list(value) == ["Content"]:
+        return "Content.fromUri(%s)" % json.dumps(value["Content"])
     if isinstance(value, list):
         return "{" + ", ".join(lua_value(v) for v in value) + "}"
     return "{" + ", ".join("[%s] = %s" % (json.dumps(k), lua_value(v)) for k, v in value.items()) + "}"

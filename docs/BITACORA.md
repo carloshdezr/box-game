@@ -1,5 +1,28 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Guantes nuevos y tienda de cajas con tarjetas por rareza
+- Qué hice:
+  - Modelé en Blender un guante de boxeo base (`tools/guantes/modelo_guante.py`): puño acolchado tipo frijol, pulgar marcado pegado al costado y muñequera acolchada. Es una sola malla de 2400 triángulos (izquierdo y derecho en espejo).
+  - Lo pinté en 3D por texel (`pintar_guantes.py`) con ribete lateral, costuras punteadas, costuras de la muñequera y una estrella en lugar del logo de Roblox.
+  - Diseños de la referencia: Básicos (negro y muñequera blanca), Vórtice (azul con franja blanca curva que brilla), Plasma (morado con grietas que brillan), Celestiales (blanco y dorado con fénix y brillo dorado) y Dragón (negro y rojo con dragón alado y llamas). Más galaxia, cristal (diamante y escarcha), corona y oro.
+  - Los guantes de color (azul, negro, rosa…) y el clásico usan una textura «base» que se tiñe (máscara de tinte), así que conservan la muñequera, las costuras y la estrella. Cromo es metálico y los neón brillan.
+  - Partículas por rareza: chispas (Raro), rayos (Épico), brillos dorados (Legendario) y fuego (Mítico). La estela al golpear se ve en todos los Raro y superiores.
+  - Tienda: vitrina «GUANTES DE CAJA» con 5 tarjetas (marco del color de la rareza con brillo, rareza arriba, guante grande en 3D, nombre abajo, corona en el Mítico) y probabilidades en cápsulas de color en cada caja.
+  - Inventario y detalle de cajas ahora muestran el par de guantes reales.
+- Archivos tocados: tools/guantes (nuevo), Config/BoxerCatalog (GloveMesh), BoxerRig (moldes, GloveLook), AparienciaGuantes.model.json (nuevo), Config/Cosmetics, CosmeticPreview, CosmeticFX.client, Crates.client, Boxer.client (brillo de contragolpe con la malla), tools/mcp_sync.py (valores Content), AVATARES_SUBIDOS, RECURSOS_USADOS, capturas.
+- Cómo probarlo:
+  - En Play: guante de malla con SurfaceAppearance en jugador y NPC; los 5 diseños puestos en el personaje.
+  - Pelea contra el NPC con los Guantes del Dragón en el iPhone 17 Pro simulado: 60.0 fps de media y 55.5 en el 5 % peor. La estela se encendió en 65 cuadros durante 8 golpes.
+  - Tienda en PC y celular.
+  - Comparación antes, después y referencia en `docs/capturas/2026-12-13-guantes-antes-despues-referencia.jpg`; renders de los diseños en `2026-12-13-guantes-disenos-blender.png`.
+  - Consola sin errores de scripts; solo avisos transitorios de «content representation is being generated» de los recursos recién subidos.
+- Qué quedó mal o pendiente:
+  - Comparado con la referencia, los guantes se ven más chicos y con menos brillo «de póster»: la referencia es ilustración con luz de estudio. El fénix y el dragón son dibujos sencillos hechos por código. Si Carlos los quiere más detallados, puede generarlos en ChatGPT y se cambian solo las texturas (el modelo y las UV no cambian).
+  - Las probabilidades de las cajas siguen siendo las del juego (no las de la imagen) para no tocar la economía.
+  - Los adornos sueltos viejos de ExclusiveGloves ya no se ponen en los guantes de malla.
+- Datos: las peleas de prueba sumaron 1 victoria y 95 monedas. Se regresaron a 10 victorias y 887 monedas (SetWins/SetCoins); 46/36/10/5, Semi-pro. Studio detenido, sin guardar ni publicar.
+- Siguiente paso recomendado: Carlos revisa los guantes en Play. Si algún dibujo no le gusta, que pase una imagen y se repinta esa textura.
+
 ## 2026-12-13 · [claude] · Luz natural en el lobby y la zona de rings
 - Qué hice: las ventanitas altas (8×6) del edificio principal pasan a ventanas grandes como las del gym: huecos reales de 16×10 en el muro (zoclo, machones y dintel de ladrillo, vidrio casi transparente), 9 por pared lateral (lobby y rings) y 4 en la pared de la entrada. Marco con parteluces y travesaño (sus sombras se dibujan en el piso), repisa biselada. Tragaluz de 16 studs a todo lo largo del pasillo central con costillas de acero (sombras rayadas). Rayos suaves (Beam) solo en las ventanas del lado del sol, en la dirección del sol, máx. 12. Se quitaron las SurfaceLight de las ventanas viejas: ahora ilumina el sol real.
 - Archivos tocados: Config/Gym (Windows), GymService (muros con huecos), GymDecor (techo con tragaluz, marcos y rayos), Config/Lighting (WindowRays).

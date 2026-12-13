@@ -17,25 +17,45 @@ Cosmetics.Rarities = {
 -- Guantes. Color = color del guante; Material y Neon opcionales; Particles = chispas (solo Mítico).
 -- Exclusive = solo sale en cajas premium. Default = lo tienen todos desde el inicio (no sale en cajas).
 Cosmetics.Gloves = {
-	{ Id = "clasico", Name = "Clásico", Rarity = "Comun", Default = true }, -- el color de siempre (no cambia nada)
+	-- 2026-12-13: todos van sobre el guante de malla nuevo (tools/guantes). Design = apariencia en
+	-- ReplicatedStorage.AparienciaGuantes ("base" se tiñe con Color; "base_metal" metálico; "base_neon" brilla
+	-- con Glow). Glow = color del brillo (EmissiveTint). Effect = partículas del guante (si falta, va por rareza:
+	-- Cosmetics.GloveFx). Los cinco de la referencia (docs/referencias/guantes-objetivo.png): basicos, vortice,
+	-- plasma, celestiales y dragon.
+	{ Id = "clasico", Name = "Clásico", Rarity = "Comun", Default = true }, -- color del jugador
+	{ Id = "basicos", Name = "Guantes Básicos", Rarity = "Comun", Design = "basicos", Color = C(34, 34, 38) },
 	{ Id = "azul", Name = "Azul eléctrico", Rarity = "Comun", Color = C(40, 90, 230) },
 	{ Id = "negro", Name = "Negro mate", Rarity = "Comun", Color = C(32, 32, 38) },
 	{ Id = "blanco", Name = "Blanco", Rarity = "Comun", Color = C(240, 240, 244) },
 	{ Id = "verde", Name = "Verde", Rarity = "Comun", Color = C(40, 170, 80) },
+	{ Id = "vortice", Name = "Guantes Vórtice", Rarity = "Raro", Design = "vortice", Color = C(34, 98, 226), Glow = C(90, 170, 255), GlowStrength = 2.5 },
 	{ Id = "morado", Name = "Morado", Rarity = "Raro", Color = C(120, 50, 200) },
 	{ Id = "naranja", Name = "Naranja fuego", Rarity = "Raro", Color = C(255, 120, 20) },
 	{ Id = "rosa", Name = "Rosa", Rarity = "Raro", Color = C(255, 110, 180) },
 	{ Id = "turquesa", Name = "Turquesa", Rarity = "Raro", Color = C(30, 200, 190) },
-	{ Id = "cromo", Name = "Cromo", Rarity = "Epico", Color = C(200, 205, 215), Material = "Foil" },
-	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Color = C(40, 240, 255), Neon = true },
-	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Color = C(255, 60, 200), Neon = true },
-	{ Id = "lava", Name = "Lava", Rarity = "Epico", Color = C(255, 80, 20), Neon = true },
-	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Color = C(145, 108, 45), Material = "Leather" },
-	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Color = C(75, 120, 139), Material = "Leather" },
-	{ Id = "corona", Name = "Corona del campeón", Rarity = "Legendario", Color = C(32, 46, 65), Material = "Leather", Exclusive = true },
-	{ Id = "dragon", Name = "Dragón", Rarity = "Mitico", Color = C(117, 39, 43), Material = "Leather", Particles = C(255, 140, 30) },
-	{ Id = "galaxia", Name = "Galaxia", Rarity = "Mitico", Color = C(61, 40, 92), Material = "Leather", Particles = C(210, 190, 255), Exclusive = true },
+	{ Id = "plasma", Name = "Guantes de Plasma", Rarity = "Epico", Design = "plasma", Color = C(110, 50, 170), Glow = C(200, 110, 255), GlowStrength = 3 },
+	{ Id = "cromo", Name = "Cromo", Rarity = "Epico", Design = "base_metal", Color = C(200, 205, 215) },
+	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Design = "base_neon", Color = C(40, 240, 255), Glow = C(40, 240, 255), GlowStrength = 1.2 },
+	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Design = "base_neon", Color = C(255, 60, 200), Glow = C(255, 60, 200), GlowStrength = 1.2 },
+	{ Id = "lava", Name = "Lava", Rarity = "Epico", Design = "base_neon", Color = C(255, 80, 20), Glow = C(255, 100, 30), GlowStrength = 1.2, Effect = "Fire" },
+	{ Id = "celestiales", Name = "Guantes Celestiales", Rarity = "Legendario", Design = "celestiales", Color = C(240, 220, 170), Glow = C(255, 210, 120), GlowStrength = 2 },
+	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Design = "oro", Color = C(222, 176, 70) },
+	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Design = "cristal", Color = C(140, 200, 230), Glow = C(200, 240, 255), GlowStrength = 1.5 },
+	{ Id = "corona", Name = "Corona del campeón", Rarity = "Legendario", Design = "corona", Color = C(34, 48, 82), Glow = C(255, 210, 120), GlowStrength = 1.5, Exclusive = true },
+	{ Id = "dragon", Name = "Guantes del Dragón", Rarity = "Mitico", Design = "dragon", Color = C(180, 30, 30), Glow = C(255, 110, 40), GlowStrength = 3 },
+	{ Id = "galaxia", Name = "Galaxia", Rarity = "Mitico", Design = "galaxia", Color = C(110, 80, 190), Glow = C(220, 200, 255), GlowStrength = 2.5, Exclusive = true },
 }
+-- Vitrina de la tienda de cajas (como docs/referencias/guantes-objetivo.png): un guante por rareza.
+Cosmetics.Showcase = { "basicos", "vortice", "plasma", "celestiales", "dragon" }
+-- Partículas del guante por rareza (CosmeticFX): chispas azules, rayos morados, brillos dorados y fuego rojo.
+-- Color: el del efecto; si falta, el Glow o el Color del guante. Común no lleva.
+Cosmetics.GloveFx = {
+	Raro = { Effect = "Sparks", Color = C(90, 170, 255) },
+	Epico = { Effect = "Lightning", Color = C(190, 100, 255) },
+	Legendario = { Effect = "Stars", Color = C(255, 210, 110) },
+	Mitico = { Effect = "Fire", Color = C(255, 70, 30) },
+}
+
 
 -- Remates (KO final). Color = destello y onda; Lines = líneas de velocidad; Pitch = tono del sonido épico.
 Cosmetics.Finishers = {
@@ -94,9 +114,15 @@ Cosmetics.Entrances = {
  {Id="superestrella",Name="Superestrella",Rarity="Legendario",Color=C(214,184,113),Effect="Stars"},
  {Id="cometa_invierno",Name="Cometa invernal",Rarity="Legendario",Color=C(155,212,240),Effect="Ice",OnlyCrate="leyenda",Season=true},
 }
-table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rarity="Mitico",Color=C(142,207,235),Material="Glass",Effect="Ice",Shape="Crystal",OnlyCrate="leyenda",Season=true})
-local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"}}
-for _,g in Cosmetics.Gloves do local spec=special[g.Id] if spec then g.Shape,g.Effect=spec[1],spec[2] end if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end end
+table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rarity="Mitico",Design="cristal",Color=C(142,207,235),Glow=C(190,235,255),GlowStrength=2,Effect="Ice",OnlyCrate="leyenda",Season=true})
+-- Efecto por guante: el suyo, o el de su rareza (Cosmetics.GloveFx). Shape queda solo para el sonido especial.
+local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"}}
+for _,g in Cosmetics.Gloves do
+ local spec=special[g.Id] if spec then g.Shape=spec[1] g.Effect=g.Effect or spec[2] end
+ local fx=Cosmetics.GloveFx[g.Rarity]
+ if fx and not g.Default then g.Effect=g.Effect or fx.Effect g.FxColor=g.FxColor or (g.Effect==fx.Effect and fx.Color) or g.Glow or g.Color end
+ if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end
+end
 Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=7, GloveRate=5, MobileRate=3, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
 
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.

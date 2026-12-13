@@ -9,6 +9,38 @@ local Feel=require(RS.Config.Feel)
 local Audio=require(RS.PresentationAudio)
 local cache={}
 local entered=setmetatable({},{__mode="k"})
+-- Partículas de guante por rareza (Config/Cosmetics.GloveFx): chispas, rayos, brillos y fuego.
+local function gloveEmitter(parent,color,kind,rate)
+ local e=Instance.new("ParticleEmitter") e.Name="GuanteFX"
+ e.Color=ColorSequence.new(color) e.LightEmission=1 e.LockedToPart=false e.Rate=rate
+ e.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.1),NumberSequenceKeypoint.new(.7,.4),NumberSequenceKeypoint.new(1,1)})
+ if kind=="Fire" then
+  e.Texture="rbxasset://textures/particles/fire_main.dds"
+  e.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.32),NumberSequenceKeypoint.new(1,.05)})
+  e.Lifetime=NumberRange.new(.25,.5) e.Speed=NumberRange.new(.6,1.4) e.Acceleration=Vector3.new(0,3,0) e.SpreadAngle=Vector2.new(25,25)
+  e.EmissionDirection=Enum.NormalId.Top e.Rotation=NumberRange.new(0,360) e.RotSpeed=NumberRange.new(-60,60)
+  e.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,200,80)),ColorSequenceKeypoint.new(.45,color),ColorSequenceKeypoint.new(1,Color3.fromRGB(90,10,10))})
+ elseif kind=="Lightning" then
+  -- chispazos cortos y alargados (rayitos) que saltan del guante
+  e.Texture="rbxasset://textures/particles/sparkles_main.dds"
+  e.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.22),NumberSequenceKeypoint.new(1,0)})
+  e.Squash=NumberSequence.new(-1.6) e.Lifetime=NumberRange.new(.08,.18) e.Speed=NumberRange.new(3,6)
+  e.SpreadAngle=Vector2.new(180,180) e.Rotation=NumberRange.new(0,360) e.Orientation=Enum.ParticleOrientation.VelocityParallel
+ elseif kind=="Stars" then
+  -- brillos dorados que flotan y titilan
+  e.Texture="rbxasset://textures/particles/sparkles_main.dds"
+  e.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.3,.2),NumberSequenceKeypoint.new(1,0)})
+  e.Lifetime=NumberRange.new(.5,.9) e.Speed=NumberRange.new(.2,.6) e.Acceleration=Vector3.new(0,.8,0)
+  e.SpreadAngle=Vector2.new(180,180) e.Rotation=NumberRange.new(0,360) e.RotSpeed=NumberRange.new(-120,120)
+ else
+  -- chispas (Sparks) y hielo (Ice)
+  e.Texture="rbxasset://textures/particles/sparkles_main.dds"
+  e.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.16),NumberSequenceKeypoint.new(1,0)})
+  e.Lifetime=NumberRange.new(.25,.5) e.Speed=NumberRange.new(1,2.2) e.Acceleration=Vector3.new(0,-3,0)
+  e.SpreadAngle=Vector2.new(180,180) e.Rotation=NumberRange.new(0,360) e.RotSpeed=NumberRange.new(kind=="Ice" and 10 or -90,kind=="Ice" and 35 or 90)
+ end
+ e.Parent=parent return e
+end
 local function emitter(parent,color,kind,rate)
  local e=Instance.new("ParticleEmitter") e.Name="CosmeticoFX"
  e.Texture=kind=="Fire" and "rbxasset://textures/particles/fire_main.dds" or "rbxasset://textures/particles/sparkles_main.dds"
@@ -39,12 +71,16 @@ Run.Heartbeat:Connect(function(dt)
    if aura and aura.Effect then local e=emitter(r,aura.Color,aura.Effect,mobile and C.Visual.MobileRate or C.Visual.AuraRate) e.Speed=NumberRange.new(2,4) e.Lifetime=NumberRange.new(.6,1.2) e.Acceleration=Vector3.new(0,1.5,0) table.insert(d.items,e) end
    local style=C.Item("Guante",c:GetAttribute("GuanteEstilo"))
    d.style=style
-   if style and style.Shape and gloves then
+   if style and style.Effect and gloves then
     for _,g in gloves:GetChildren() do if g:IsA("BasePart") and (g.Name=="LeftGlove" or g.Name=="RightGlove") then
-     local a=Instance.new("Attachment") a.Position=Vector3.new(-g.Size.X*.4,0,0) a.Parent=g
-     local b=Instance.new("Attachment") b.Position=Vector3.new(g.Size.X*.4,0,0) b.Parent=g
-     local t=Instance.new("Trail") t.Attachment0=a t.Attachment1=b t.Lifetime=C.Visual.TrailLife t.Color=ColorSequence.new(style.Color) t.LightEmission=1 t.Enabled=false t.Parent=g
-     local e=emitter(g,style.Color,style.Effect,mobile and C.Visual.MobileRate or C.Visual.GloveRate)
+     -- Estela al golpear: cruza el puño (los nudillos están hacia -Z del guante; la malla va girada 180°).
+     local fxColor=style.FxColor or style.Glow or style.Color
+     local knuckles=g:GetAttribute("Malla") and g.Size.Z*.22 or 0
+     local a=Instance.new("Attachment") a.Position=Vector3.new(-g.Size.X*.4,0,knuckles) a.Parent=g
+     local b=Instance.new("Attachment") b.Position=Vector3.new(g.Size.X*.4,0,knuckles) b.Parent=g
+     local t=Instance.new("Trail") t.Attachment0=a t.Attachment1=b t.Lifetime=C.Visual.TrailLife t.Color=ColorSequence.new(fxColor) t.LightEmission=1 t.Enabled=false
+     t.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.25),NumberSequenceKeypoint.new(1,1)}) t.WidthScale=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(1,.2)}) t.Parent=g
+     local e=gloveEmitter(g,fxColor,style.Effect,mobile and C.Visual.MobileRate or C.Visual.GloveRate)
      for _,o in {a,b,t,e} do table.insert(d.items,o) end table.insert(d.trails,{trail=t,side=g.Name:sub(1,4)=="Left" and "Left" or "Right"}) table.insert(d.emitters,e)
     end end
    end
@@ -53,7 +89,7 @@ Run.Heartbeat:Connect(function(dt)
   local now=workspace:GetServerTimeNow() local hitTime=c:GetAttribute("GolpeImpactoEn") or 0
   local move=Feel.Punch.Moves[c:GetAttribute("Golpe")]
   for _,data in d.trails do data.trail.Enabled=active and move~=nil and data.side==move.Hand and now>=hitTime-Feel.Trail.LeadSeconds and now<=hitTime+Feel.Trail.TailSeconds end
-  for _,e in d.emitters do e.LightEmission=.65+.25*math.sin(os.clock()*3) end
+  for _,e in d.emitters do e.LightEmission=.75+.25*math.sin(os.clock()*3) end
   local hit=c:GetAttribute("ImpactoInicio")
   if hit and hit~=d.hit then d.hit=hit end -- Un solo impacto seco; no sumar sonidos de cosméticos.
   local fighting=c:GetAttribute("EntradaInicio")

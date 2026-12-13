@@ -1,5 +1,20 @@
 # Decisiones
 
+## 2026-12-13 · Guantes de malla con apariencia por diseño · [claude]
+- Un solo modelo de guante (puño, pulgar y muñequera en una malla de 2400 triángulos) para todo el catálogo. Cada guante cambia solo la SurfaceAppearance (`ReplicatedStorage.AparienciaGuantes`). Los guantes de color usan una textura «base» con máscara de tinte (`AlphaMode.TintMask` y `SurfaceAppearance.Color`): no hace falta una textura por color.
+- Brillo con máscara emisiva (`EmissiveMaskContent`, `EmissiveTint` por guante) en lugar de material Neón: brillan las grietas, el fénix o las llamas, no todo el guante.
+- Los dibujos (fénix, dragón, grietas, galaxia, corona) se pintan por código en 3D sobre mapas horneados. Sin IA de imágenes (sigue pausada); si Carlos trae imágenes de ChatGPT, solo se cambia la textura.
+- Se agregan 4 guantes (Básicos, Vórtice, Plasma, Celestiales); «Dragón» conserva su ID (quien lo tiene no lo pierde) y pasa a llamarse «Guantes del Dragón». No se tocaron precios, probabilidades ni inventarios. Al haber más objetos por rareza, cada guante sale un poco menos.
+- Partículas por rareza (Cosmetics.GloveFx) con texturas que trae Roblox. Estela solo alrededor del contacto, en Raro o más.
+- El brillo del contragolpe quita la SurfaceAppearance mientras dura (si no, taparía el neón) y luego la regresa.
+
+## 2026-12-13 · Luz natural y acabado del edificio · [claude]
+- Ventanas con hueco real en el muro (no vidrio pegado encima): así el sol entra y los parteluces dejan sombra en el piso. Sin SurfaceLight en las ventanas; los rayos son Beams (máx. 12), solo del lado del sol.
+- Sombras de contacto pintadas con degradados (SurfaceGui) en lugar de más luces: no cuestan sombras en tiempo real y funcionan en celular.
+
+## 2026-12-13 · Golpe limpio más grave · [claude]
+- Capa grave sintetizada propia (no otro sample de terceros), sonando en el mismo `playAt` que el impacto para que se oigan como un solo golpe. Volumen y tono por clase (LowLayer); ecualizador que corta agudos solo en golpes limpios. Sin respaldo local para la capa grave: si no carga, suena solo el impacto.
+
 ## 2026-12-13 · Rendimiento y cámara acotada
 - Mantener calidad y cupos móviles existentes: perfiles de escena completa superan 45 FPS, no hay evidencia de saturación GPU que explique por sí sola 15 FPS. Registrar foco de Windows y no presentar un límite de segundo plano como defecto de partículas.
 - Inclinación temporal se retira antes de actualizar la cámara base; evita acumular ángulos entre cuadros. KO comprobado a 4°.

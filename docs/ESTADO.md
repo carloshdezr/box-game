@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Sonido, acabado, luz natural y guantes · 2026-12-13 · [claude]
+- Golpe limpio más rudo: capa grave propia (audio 115960182632216) en el mismo instante que el impacto, ecualizador sin agudos. Pesado y contragolpe más fuertes. Bloqueo y sincronía sin cambios. Falta la escucha de Carlos.
+- Acabado del gym y del edificio principal: sombras de contacto, zoclo biselado y sombras más suaves.
+- Luz natural en el lobby y los rings: ventanas grandes con hueco real, parteluces, tragaluz sobre el pasillo y rayos suaves. 60 fps en el iPhone simulado.
+- Guantes nuevos sobre un modelo propio (Blender) con diseño por rareza, partículas y estela. Tienda con tarjetas por rareza y probabilidades en cápsulas. 60 fps en pelea en el iPhone simulado. Falta la aprobación artística de Carlos (fénix y dragón hechos por código; se pueden repintar con imágenes suyas).
+- Datos de Carlos: 46/36/10/5, Semi-pro, 10 victorias, 887 monedas.
+
 ## Entrega por etapas · 2026-12-13
 - Gym aparte opción 2 (+25 % por eje), viajes validados; audio seco con precarga corregida; investigación anime aplicada; cuero/relieves y navegación pulidos. Cinco etapas documentadas; no cerrar Fase 4 sin prueba manual.
 - Play NPC y móvil: 55.21–59.81 FPS en perfiles con seis extras; otra muestra 13.89 FPS. Windows detectó otra aplicación al frente en 12/12 observaciones posteriores. Pendiente 45+ sostenidos con foco estable y teléfono real.

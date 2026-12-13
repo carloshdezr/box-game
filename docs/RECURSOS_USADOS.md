@@ -54,3 +54,9 @@ Pendientes por falta de créditos (en UIAssets con ID 0; la interfaz usa el esti
 | Bloqueo | [boxing gloves hitting a punching bag](https://create.roblox.com/store/asset/76331731390583) | Sasha_YTOR, tercero |
 | Whoosh | [Whoosh Fast Short Dull Several Versions 3](https://create.roblox.com/store/asset/9120708843) | ProSoundEffects, tercero |
 Todos cargan en el lugar autorizado; no se subieron archivos ni se usó el resultado Wii Sports. Fallback local Roblox solo ante fallo de carga. Sustituyen sonidos previos de golpes, no suponen transferencia de derechos sobre los archivos. Escucha artística pendiente.
+
+
+## 2026-12-13 · [claude] · Audio y guantes propios (subidos a la cuenta de Carlos con su OK)
+- Capa grave del golpe limpio: audio 115960182632216, sintetizado con `tools/sonido/golpe_grave.py` (sin samples de terceros).
+- Guante de boxeo (modelo 74375127963289) y 21 texturas propias (dibujos de fénix, dragón, grietas, galaxia, cristal, corona hechos por código, sin IA de imágenes). IDs en `docs/AVATARES_SUBIDOS.md` y `tools/guantes/ids.json`.
+- Partículas con texturas que trae Roblox (`rbxasset://textures/particles/...`).

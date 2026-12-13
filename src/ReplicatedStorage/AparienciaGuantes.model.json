@@ -1,0 +1,141 @@
+{
+  "ClassName": "Folder",
+  "Children": [
+    {
+      "Name": "base",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://78855791105674",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "TintMask"
+      }
+    },
+    {
+      "Name": "base_metal",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://78855791105674",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "TintMask",
+        "MetalnessMap": "rbxassetid://127908648507085"
+      }
+    },
+    {
+      "Name": "base_neon",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://78855791105674",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "TintMask",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://127908648507085"
+        }
+      }
+    },
+    {
+      "Name": "basicos",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://99671694433037",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque"
+      }
+    },
+    {
+      "Name": "vortice",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://137120743659328",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://98994133371009"
+        }
+      }
+    },
+    {
+      "Name": "plasma",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://132739398499276",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://107302030680415"
+        }
+      }
+    },
+    {
+      "Name": "dragon",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://130737249103360",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://116813710731610"
+        }
+      }
+    },
+    {
+      "Name": "galaxia",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://94374162019380",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://122760701035612"
+        }
+      }
+    },
+    {
+      "Name": "cristal",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://85255812644197",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://82930689737257"
+        }
+      }
+    },
+    {
+      "Name": "celestiales",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://90141985740503",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "MetalnessMap": "rbxassetid://75472692837419",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://100129452972192"
+        }
+      }
+    },
+    {
+      "Name": "corona",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://125098067378324",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "MetalnessMap": "rbxassetid://120632864639472",
+        "EmissiveMaskContent": {
+          "Content": "rbxassetid://113698399819375"
+        }
+      }
+    },
+    {
+      "Name": "oro",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://133721864264786",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "MetalnessMap": "rbxassetid://127908648507085"
+      }
+    }
+  ]
+}

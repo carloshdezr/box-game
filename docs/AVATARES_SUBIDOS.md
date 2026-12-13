@@ -381,3 +381,35 @@ Subido con OK de Carlos («sube las texturas nuevas (tienes OK)»).
 | RightUpperArm | 92651259305920 | 90095409061955 |
 | RightUpperLeg | 87504150077076 | 80551701968804 |
 | UpperTorso | 136631876468814 | 94965127503066 |
+
+
+## Guantes nuevos · 2026-12-13 · [claude]
+Modelo hecho en Blender con `tools/guantes/modelo_guante.py` (2400 triángulos por guante), texturas pintadas en 3D con
+`tools/guantes/pintar_guantes.py`. Archivos en `tools/lowpoly/exportar/guantes/`; IDs también en `tools/guantes/ids.json`.
+
+| Pieza | Tipo | ID |
+|---|---|---|
+| Modelo (los dos guantes) | Model | 74375127963289 |
+| GuanteLeft | Malla | 101969877898830 |
+| GuanteRight | Malla | 113341816856661 |
+| base | color | 78855791105674 |
+| basicos | color | 99671694433037 |
+| vortice | color | 137120743659328 |
+| plasma | color | 132739398499276 |
+| celestiales | color | 90141985740503 |
+| dragon | color | 130737249103360 |
+| galaxia | color | 94374162019380 |
+| cristal | color | 85255812644197 |
+| corona | color | 125098067378324 |
+| oro | color | 133721864264786 |
+| vortice | brillo (máscara emisiva) | 98994133371009 |
+| plasma | brillo (máscara emisiva) | 107302030680415 |
+| celestiales | brillo (máscara emisiva) | 100129452972192 |
+| dragon | brillo (máscara emisiva) | 116813710731610 |
+| galaxia | brillo (máscara emisiva) | 122760701035612 |
+| cristal | brillo (máscara emisiva) | 82930689737257 |
+| corona | brillo (máscara emisiva) | 113698399819375 |
+| celestiales | metal | 75472692837419 |
+| corona | metal | 120632864639472 |
+| oro | metal | 127908648507085 |
+| todos | rugosidad | 114697644664857 |

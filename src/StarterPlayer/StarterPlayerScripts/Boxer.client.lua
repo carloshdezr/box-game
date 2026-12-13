@@ -918,6 +918,16 @@ RunService.PreSimulation:Connect(function(dt)
 				for _, glove in ipairs(gloves and gloves:GetChildren() or {}) do
 					-- La muñequera blanca no brilla: así se sigue leyendo la forma del guante.
 					if glove:IsA("BasePart") and not glove.Name:find("Munequera") then
+						-- Guante de malla: su SurfaceAppearance tapa el neón; se guarda mientras brilla y luego regresa.
+						local look = glove:FindFirstChildOfClass("SurfaceAppearance")
+						controller.hiddenLooks = controller.hiddenLooks or {}
+						if glowing and look then
+							controller.hiddenLooks[glove] = look
+							look.Parent = nil
+						elseif not glowing and controller.hiddenLooks[glove] then
+							if not glove:FindFirstChildOfClass("SurfaceAppearance") then controller.hiddenLooks[glove].Parent = glove end
+							controller.hiddenLooks[glove] = nil
+						end
 						if glowing then
 							glove:SetAttribute("ColorOriginal", glove:GetAttribute("ColorOriginal") or glove.Color)
 							glove:SetAttribute("MaterialOriginal", glove:GetAttribute("MaterialOriginal") or glove.Material.Name)
@@ -926,6 +936,8 @@ RunService.PreSimulation:Connect(function(dt)
 							glove.Color = glove:GetAttribute("ColorOriginal") or glove.Color
 							local material = glove:GetAttribute("MaterialOriginal")
 							glove.Material = material and Enum.Material[material] or Enum.Material.SmoothPlastic
+							glove:SetAttribute("ColorOriginal", nil)
+							glove:SetAttribute("MaterialOriginal", nil)
 						end
 					end
 				end
