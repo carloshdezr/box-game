@@ -1,7 +1,15 @@
 # Estado actual del proyecto
 
+
+## Jogging integrado · 2026-12-13 00:09 · [codex]
+- FBX de Carlos convertido a Caminar (78 cuadros, 30 fps), solo fuera de pelea. Apoyo de botas corregido por físico; reconstrucción del clip al crecer en vivo.
+- Cruces: 0/1550 muestras en cinco físicos. Play 16/17/19 confirmados, deslizamiento mediano en apoyo .04–.11 studs/s; quedan picos breves de transición, no se afirma cero absoluto.
+- PC ~60 FPS quieto/trotando; móvil iPhone 17 Pro ~15 FPS incluso tras traer Studio al frente: rendimiento móvil pendiente de diagnóstico/manual. No cerrar fase.
+- Cadencia ×4.16–4.94 para mantener 16–19 con este cuerpo; pendiente valoración manual de naturalidad. Guía y medidas: docs/PRUEBA_JOGGING.md. Capturas en REVISION_VISUAL.html.
+- Datos de esta sesión intactos: 45/36/10/5, Semi-pro, 8 victorias y 688 monedas; apariencia intacta. Studio detenido, simulador restablecido.
+
 ## Revisión 2026-12-12 · [codex] · Pase solicitado por etapas
-- Etapa 1: movimiento normal fuera del ring; 17 fuera de pasillo, 19 en pasillo, ring 10/6. Validación parcial en Play; pendiente Jogging (Carlos lo traerá).
+- Etapa 1: movimiento normal fuera del ring; 17 fuera de pasillo, 19 en pasillo, ring 10/6. Validación parcial en Play; Jogging integrado; ver revisión siguiente.
 - Implementadas las siete etapas con los límites anotados abajo. Fase 4 sigue abierta hasta prueba manual; no se modificaron valores guardados.
 
 ## Etapa 2: intensidad · 2026-12-12 23:27
@@ -35,7 +43,7 @@ Pendiente: El modelo es de piezas rígidas; no obtiene deformación muscular con
 - Compilación Luau sin errores. Output del juego sin errores nuevos; avisos previos del plugin Assistant y asset 203785492. La última consulta MCP se adelantó a la carga del personaje (AssistantCommand nil); repetida tras cargar, Snapshot correcto. Datos antes/después: Fuerza45 / Velocidad36 / Stamina10 / Defensa5, Semi-pro, puntos0, victorias7, monedas591, apariencia2/3/1/2.
 - Ovación KO verificada por separado: AudioPlayer IsReady=true, duración 2.195 s; queda pendiente escucha manual de mezcla. Scripts sincronizados por MCP desde src, Studio detenido y simulador restablecido.
 - Evidencia: docs/REVISION_VISUAL.html. Comparación de iluminación con configuración anterior re-aplicada al mismo encuadre (solo luz/postproceso), y guante clásico frente a Dragón.
-- Pendientes reales: FBX Jogging, foto Roblox en dispositivo publicado, escucha manual del audio y ovación KO, aprobación del acabado visual y compra/recibo real cuando se creen productos. No se cierra la Fase 4.
+- Pendientes reales: foto Roblox en dispositivo publicado, escucha manual del audio y ovación KO, aprobación del acabado visual y compra/recibo real cuando se creen productos. No se cierra la Fase 4.
 
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.

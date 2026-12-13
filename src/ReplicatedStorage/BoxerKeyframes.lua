@@ -415,9 +415,68 @@ local function liftAboveFloor(sequence,character)
  end
  return sequence
 end
+-- Jogging: retargetear un FBX conserva giros pero cambia la trayectoria de las botas.
+-- Durante apoyo, trasladar solo la pose raíz fija la bota respecto al suelo a CycleSpeed.
+-- En vuelo se interpola la corrección; no mueve HumanoidRootPart ni cambia la velocidad del servidor.
+local function plantJogging(sequence,character)
+ local cfg=Settings.Jogging
+ if not cfg or sequence.Name~=cfg.Clip then return sequence end
+ local keys=sequence:GetKeyframes()
+ table.sort(keys,function(a,b) return a.Time<b.Time end)
+ local rows={} local low=math.huge
+ for _,k in keys do
+  local cf=BodyClearance.Solve(character,function(part) local p=k:FindFirstChild(part,true) return p and p.CFrame or CFrame.identity end)
+  local row={t=k.Time,key=k,feet={}}
+  for _,side in {"Left","Right"} do
+   local c=cf[side.."Foot"] local size=character[side.."Foot"].Size/2
+   local y=c.Position.Y-math.sqrt((c.RightVector.Y*size.X)^2+(c.UpVector.Y*size.Y)^2+(c.LookVector.Y*size.Z)^2)
+   row.feet[side]={p=c.Position,y=y} low=math.min(low,y)
+  end
+  table.insert(rows,row)
+ end
+ local duration=keys[#keys].Time
+ local floor=-(character.Humanoid.HipHeight+character.HumanoidRootPart.Size.Y/2)+cfg.FloorMargin
+ for i,row in rows do
+  local side=row.feet.Left.y<row.feet.Right.y and "Left" or "Right"
+  local previous=rows[math.max(1,i-1)] local nextRow=rows[math.min(#rows,i+1)]
+  if row.feet[side].y<=low+cfg.ContactHeight and nextRow.feet[side].p.Z>previous.feet[side].p.Z then row.side=side end
+ end
+ local anchor
+ for i,row in rows do
+  if row.side then
+   if not anchor or anchor.side~=row.side then anchor={side=row.side,p=row.feet[row.side].p,t=row.t} end
+   row.anchor=anchor
+  else anchor=nil end
+ end
+ -- El apoyo que cruza el cierre del bucle usa el mismo ancla en ambos extremos.
+ if rows[1].side and rows[1].side==rows[#rows].side then
+  local lastAnchor=rows[#rows].anchor
+  for _,row in rows do if row.anchor==lastAnchor then row.anchor={side=rows[1].side,p=rows[1].feet[rows[1].side].p,t=duration} end end
+ end
+ for _,row in rows do if row.side then
+  local foot=row.feet[row.side] local a=row.anchor
+  row.delta=Vector3.new(a.p.X-foot.p.X,floor-foot.y,a.p.Z+cfg.CycleSpeed*(row.t-a.t)-foot.p.Z)
+ end end
+ for i,row in rows do
+  if not row.delta then
+   local before,after
+   for j=i-1,1,-1 do if rows[j].delta then before=rows[j] break end end
+   for j=i+1,#rows do if rows[j].delta then after=rows[j] break end end
+   if before and after then row.fill=before.delta:Lerp(after.delta,(row.t-before.t)/(after.t-before.t))
+   else row.fill=(before or after) and (before or after).delta or Vector3.zero end
+  end
+ end
+ for _,row in rows do
+  local rootPose=row.key:FindFirstChild("LowerTorso",true)
+  rootPose.CFrame=CFrame.new(row.delta or row.fill)*rootPose.CFrame
+  row.key:SetAttribute("JoggingSupport",row.side or "")
+ end
+ return sequence
+end
 function Sequences.Build(name,character)
  local sequence=buildRaw(name,character)
  if not character then return sequence end
+ sequence=plantJogging(sequence,character)
  local partner=BodyClearance.BlendsWithIdle(name) and Sequences.IdlePose(character) or nil
  sequence=BodyClearance.Fix(BoxingMotion.ClearFace(sequence,character),character,partner)
  if Settings.FloorClips and Settings.FloorClips[name] then sequence=liftAboveFloor(sequence,character) end

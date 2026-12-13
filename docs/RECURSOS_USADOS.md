@@ -40,3 +40,6 @@ Pendientes por falta de créditos (en UIAssets con ID 0; la interfaz usa el esti
 - Partículas nativas Roblox: fire_main.dds y sparkles_main.dds; materiales nativos Leather/Fabric/Metal/Glass/Neon.
 - Audio exclusivo: variaciones de volumen/tono de las capas Creator Store ya listadas arriba; no grabaciones nuevas ni sonidos tomados de UBG.
 - Imágenes de UI: se reutilizan las cuatro stats y CajaBasica existentes. No se generaron ni subieron imágenes, mallas o sonidos nuevos a la cuenta.
+
+## Jogging · 2026-12-13 00:09 · [codex]
+- Mixamo (Adobe), Jogging.fbx proporcionado por Carlos, Without Skin, sin In Place, 30 fps. Convertido localmente con Blender y tools/mixamo a CapturedAnimations/Caminar.lua. Sin subir nuevos assets. SHA256 y reproducción en PRUEBA_JOGGING.md.

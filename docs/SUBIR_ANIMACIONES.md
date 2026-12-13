@@ -90,3 +90,6 @@ Subir una animación no publica el lugar. No cambies el propietario ni permisos 
 - Creador y rig son provisionales. El modelo definitivo de Fase 7 deberá conservar un rig compatible o requerirá adaptar las animaciones.
 
 Referencias oficiales consultadas: [KeyframeSequenceProvider y IDs temporales](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequenceProvider), [guardar/exportar desde Animation Editor](https://create.roblox.com/docs/animation/editor#export-an-animation).
+
+## Actualización Jogging · 2026-12-12
+El slot Caminar ahora usa Jogging de Mixamo (78 cuadros a 30 fps), con corrección de apoyo al construir la secuencia para el físico. Al publicar, exportar de nuevo Caminar siguiendo esta guía; no reutilizar la exportación anterior de Male Standard Walk. Esta sesión solo prueba secuencias locales en Studio; no sube ni publica animaciones.

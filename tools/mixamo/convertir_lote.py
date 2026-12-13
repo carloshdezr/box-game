@@ -2,7 +2,7 @@
 # Uso: python tools/mixamo/convertir_lote.py <carpeta con los .fbx> [--solo REGEX] [--blender ruta\blender.exe]
 #
 # Reconoce cada archivo por su nombre (el que pone Mixamo al descargar):
-#   walk…                → Caminar             (fuera de pelea)
+#   jogging / walk…      → Caminar             (fuera de pelea)
 #   boxing step / shuffle → PasoBox            (zona de box y ring)
 #   victory → FestejoVictoria, fist pump → FestejoPuno, flex… → FestejoMusculo, cheer… → FestejoOvacion,
 #   taunt → FestejoProvocacion, hip hop / danc… → FestejoBaile
@@ -30,7 +30,7 @@ RULES = [
     (r"pasito.*adelante|boxing.?step.*forward", "PasoBoxAdelante", None, 1, False),  # paso adelante (se le quita el avance)
     (r"pasito|shuffle|boxing.?step", "PasoBox", None, 1, False),
     (r"actitud", None, None, 1, False),  # caminado de actitud: descartado por Carlos (2026-12-10)
-    (r"walk|caminar", "Caminar", None, 1, False),
+    (r"jogging|walk|caminar", "Caminar", None, 1, False),
     (r"victor", "FestejoVictoria", 3, 2, True),
     (r"fist|puno", "FestejoPuno", 2.5, 2, True),
     (r"flex|musculo", "FestejoMusculo", 3, 2, True),
@@ -91,7 +91,8 @@ def main():
     only = sys.argv[sys.argv.index("--solo") + 1].lower() if "--solo" in sys.argv else None
     done = []
     tmp = tempfile.mkdtemp()
-    for name in sorted(os.listdir(folder)):
+    # Jogging tiene prioridad sobre Walking si ambos están en la carpeta.
+    for name in sorted(os.listdir(folder), key=lambda n: ("jogging" in n.lower(), n.lower())):
         if not name.lower().endswith(".fbx"):
             continue
         if only and not re.search(only, name.lower()):
@@ -121,15 +122,16 @@ def main():
             args.append("--de-frente")
         if keep:
             args.append("--sin-retorno")
-        if clip in STRIDE:
-            args += ["--zancada", str(STRIDE[clip])]
+        stride = 1 if re.search(r"jogging", name.lower()) else STRIDE.get(clip, 1)
+        if stride != 1:
+            args += ["--zancada", str(stride)]
         run = subprocess.run(args, check=True, capture_output=True, text=True, encoding="utf-8",
                              env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-        lua = run.stdout
+        lua = "-- Fuente FBX: " + name + "\n" + run.stdout
         open(os.path.join(OUT, clip + ".lua"), "w", encoding="utf-8", newline="\n").write(lua)
         info = f"{clip:20s} <- {name}  ({frames} cuadros a {data['fps']:g} fps, usados {first}-{last}; {run.stderr.strip()})"
         if clip in ("Caminar", "PasoBox", "PasoBoxAdelante"):
-            info += f"  rapidez del paso ≈ {foot_speed(data) * STRIDE.get(clip, 1):.1f} studs/s"
+            info += f"  rapidez del paso ≈ {foot_speed(data) * stride:.1f} studs/s"
         done.append(info)
     print("\n".join(done) if done else "No encontré archivos reconocibles.")
 

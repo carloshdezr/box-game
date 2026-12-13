@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-13 00:09 · [codex] · Jogging y apoyo por físico
+- Usar el Jogging entregado por Carlos en el slot Caminar, conservar 16–19 fuera del ring y clips de boxeo durante pelea. No alterar los datos guardados ni el balance.
+- Quitar el ensanchamiento artificial ×1.6 del Walking anterior. Corregir la trayectoria de la pose raíz durante apoyo, con interpolación en vuelo, antes de BodyClearance. La raíz física y el servidor conservan el movimiento.
+- Renovar Caminar cuando cambia la escala en vivo: antes solo se renovaban las animaciones procedurales. Parámetros en Config/Boxer.Jogging.
+- No ocultar los límites: ritmo ×4.16–4.94 y pequeños picos de transición; los cinco físicos pasan cruces, pero naturalidad y FPS móvil requieren validación manual.
+
 ## 2026-12-12 · [codex] · Cosméticos y cierre de revisión visual
 - Añadir Aura/Entrada como campos opcionales compatibles, sin migrar registros. Solo el servidor concede y equipa. La revisión no compra, concede ni guarda una apariencia distinta.
 - Tres exclusivos Leyenda de invierno con fechas UTC en Config; no limitar artificialmente unidades y conservar lo obtenido después de la temporada. Mantener economía y probabilidades por rareza; recalcular probabilidad individual por grupo elegible.

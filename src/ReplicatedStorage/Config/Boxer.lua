@@ -8,14 +8,15 @@ return {
 	-- (más lenta en la zona de box), para que los pies no patinen.
 	RunCycleSpeed = 16,
 	RunAnimationRange = { 0.5, 1.3 },
-	-- Caminado de Mixamo (2026-12-10): fuera de pelea un caminado seguro y relajado (rápido, a la rapidez del juego);
-	-- en la zona de box y el ring, pasitos de boxeador: hacia adelante o atrás el paso adelante (en reversa al
+	-- Jogging de Mixamo (2026-12-12): trote fuera del ring, con apoyo corregido por físico;
+	-- solo durante pelea en el ring, pasitos de boxeador: hacia adelante o atrás el paso adelante (en reversa al
 	-- retroceder) y de lado el pasito lateral. WalkCycleSpeed = studs/s a los que el clip va a velocidad 1 (sale de
 	-- tools/mixamo/convertir_lote.py y se comprobó en Play midiendo el pie apoyado); la animación se acelera o frena
 	-- con la rapidez real dentro de WalkAnimationRange.
 	WalkClips = { Fuera = "Caminar", Pelea = "PasoBox", PeleaAdelante = "PasoBoxAdelante" },
-	WalkCycleSpeed = { Caminar = 3.4, PasoBox = 3, PasoBoxAdelante = 3 },
+	WalkCycleSpeed = { Caminar = 3.85, PasoBox = 3, PasoBoxAdelante = 3 },
 	WalkAnimationRange = { 0.4, 6.5 },
+	Jogging = { Clip="Caminar", ContactHeight=.15, FloorMargin=.02, CycleSpeed=3.85 },
 	FrontStepDot = 0.4, -- en el ring: si el movimiento va así de alineado con el frente (o la espalda), paso adelante (diagonales incluidas)
 	EmoteBlendSeconds = 0.25, -- mezcla al entrar y salir de un festejo
 	-- Duración base de cada golpe con Velocidad 1; Config/Combat la acorta según Velocidad.
@@ -49,7 +50,7 @@ return {
 		ContraIzq = "Gancho", ContraDer = "GanchoDer", -- contragolpe de lado: gancho de esa mano (con su capa propia en Config/Feel)
 		Pesado = "Pesado", -- golpe pesado (clic derecho): gancho de derecha con preparación larga
 		Mareo = "Mareo", -- «¡SIN AIRE!» (Dizzy Idle de Mixamo, en bucle)
-		-- Caminado (Walking con actitud) y pasitos de boxeador (Boxing Step/Shuffle), 2026-12-10.
+		-- Jogging sin In Place, 30 fps (2026-12-12); los pasitos de boxeo se conservan.
 		Caminar = "Caminar", PasoBox = "PasoBox", PasoBoxAdelante = "PasoBoxAdelante",
 		-- Festejos (Config/Cosmetics → Emotes): Victory, Fist Pump, Flexing, Cheering, Taunt, Hip Hop Dancing.
 		FestejoVictoria = "FestejoVictoria", FestejoPuno = "FestejoPuno", FestejoMusculo = "FestejoMusculo",

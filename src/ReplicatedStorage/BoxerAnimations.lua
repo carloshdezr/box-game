@@ -7,10 +7,12 @@ local Timing=require(script.Parent.Config.Feel).PunchTiming
 local Sequences=require(script.Parent.BoxerKeyframes)
 local Animations={}
 local Motion=require(script.Parent.BoxingMotion)
+local adaptiveNames=table.clone(Motion.Names)
+if Config.Jogging then adaptiveNames[Config.Jogging.Clip]=true end
 local assets={}
 local warned=false
 local function asset(name,character)
- local adaptive=Motion.Names[name]
+ local adaptive=adaptiveNames[name]
  -- Las demás se guardan por tamaño de cuerpo: cada físico tiene su corrección de guantes fuera de la cara.
  local cacheKey=name..(character and Motion.Key(character) or "")
  if not adaptive and assets[cacheKey] then return assets[cacheKey] end
@@ -45,7 +47,7 @@ function Animations.Bind(character)
  local shapeKey=Motion.Key(character)
  for _,name in ipairs(Sequences.Names) do
   local animation=asset(name,character)
-  if Motion.Names[name] then adaptiveAssets[name]=animation end
+  if adaptiveNames[name] then adaptiveAssets[name]=animation end
   if animation then
    local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
    if ok then
@@ -70,7 +72,7 @@ function Animations.Bind(character)
   local key=Motion.Key(character)
   if key~=shapeKey then
    shapeKey=key
-   for name in pairs(Motion.Names) do
+   for name in pairs(adaptiveNames) do
     if tracks[name] then tracks[name]:Stop(0) tracks[name]:Destroy() tracks[name]=nil end
     if adaptiveAssets[name] then adaptiveAssets[name]:Destroy() end
     local animation=asset(name,character)
@@ -81,7 +83,7 @@ function Animations.Bind(character)
      tracks[name]=track
     end
    end
-   if Motion.Names[mode] then mode=nil end
+   if adaptiveNames[mode] then mode=nil end
   end
   if nextMode~=mode then
    -- Entre la pose relajada y la guardia se mezcla más despacio (subir/bajar los guantes).

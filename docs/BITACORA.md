@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-13 00:09 · [codex] · Fase 4 — Jogging fuera del ring
+- Qué hice: convertí Jogging de Mixamo, mantuve zancada original y añadí corrección del apoyo por físico; actualicé Caminar al crecer en vivo. 0 cruces en 1550 muestras; Play a 16/17/19 y móvil, datos intactos (688 monedas/8 victorias). PC ~60 FPS; móvil ~15. Herramientas de medición y capturas.
+- Archivos tocados: CapturedAnimations/Caminar.lua, Config/Boxer.lua, BoxerKeyframes.lua, BoxerAnimations.lua, tools/mixamo/, docs/PRUEBA_JOGGING.md, REVISION_VISUAL.html, ESTADO.md, DECISIONES.md, RECURSOS_USADOS.md y grafo.
+- Cómo probarlo: seguir PRUEBA_JOGGING.md; trote fuera del ring y pasitos solo durante pelea; probar cambio visual Flaco/Bestia sin SetStat. Revisiones Studio menores de 2 minutos.
+- Qué quedó mal o pendiente: trote todavía acelerado ×4.16–4.94; picos de deslizamiento en transiciones. Rendimiento móvil 15 FPS no aprobado; validar naturalidad y celular físico. No cerrar fase automáticamente.
+- Siguiente paso recomendado: prueba manual de Carlos; investigar límite móvil comparando quieto/trotando en el mismo dispositivo. Studio detenido y simulador restablecido.
+
 ## 2026-12-12 23:47 · [codex] · Fase 4 — etapa 7: cosméticos
 - Qué hice: Auras/entradas, tres exclusivos de invierno Leyenda, siluetas de guante, partículas/estelas/sonidos y vista 3D; compatibilidad con datos anteriores. Validación de pools al 100%, rechazo de datos inválidos, Play NPC y menús móviles. Ovación IsReady=true (2.195 s). Grafo regenerado (1154 nodos, 2001 aristas); compilador real Luau sin errores pese a extracción AST parcial. Consulta MCP prematura dio nil antes de cargar el personaje; repetida correctamente, sin cambios en Snapshot. Sincronización MCP desde src; Studio detenido y simulador restablecido.
 - Archivos tocados: Config/Cosmetics.lua, Config/Presentation.lua, BoxerRig.lua, ExclusiveGloves.lua, CosmeticPreview.lua, CosmeticFX.client.lua, EconomyService.lua, PlayerDataSchema.lua, PlayerDataService.lua, UI y docs
