@@ -1,5 +1,14 @@
 # Estado actual del proyecto
 
+## Estilo nítido · 2026-12-13 · [claude]
+- **Efectos de guante estilo anime**, sin humo ni luces. Cada rareza tiene su forma:
+  - Épico: rayitos.
+  - Legendario: estrellas que giran.
+  - Mítico: llamas en guante y brazo.
+- **Post-proceso limpio**: bloom casi apagado, sin bruma, más contraste.
+- 60 fps en el celular simulado.
+- `rojo build` del proyecto completo ya funciona.
+
 ## Texturas PBR y remates · 2026-12-13 · [claude]
 - **Texturas PBR**:
   - Seis MaterialVariants de ambientCG (CC0) reemplazan hule, concreto, ladrillo, duela, tela y cuero en todo el juego.

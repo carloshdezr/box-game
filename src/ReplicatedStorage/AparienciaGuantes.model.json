@@ -27,9 +27,7 @@
         "ColorMap": "rbxassetid://78855791105674",
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "TintMask",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://127908648507085"
-        }
+        "EmissiveMaskContent": "rbxassetid://127908648507085"
       }
     },
     {
@@ -48,9 +46,7 @@
         "ColorMap": "rbxassetid://137120743659328",
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://98994133371009"
-        }
+        "EmissiveMaskContent": "rbxassetid://98994133371009"
       }
     },
     {
@@ -60,9 +56,7 @@
         "ColorMap": "rbxassetid://132739398499276",
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://107302030680415"
-        }
+        "EmissiveMaskContent": "rbxassetid://107302030680415"
       }
     },
     {
@@ -72,9 +66,7 @@
         "ColorMap": "rbxassetid://130737249103360",
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://116813710731610"
-        }
+        "EmissiveMaskContent": "rbxassetid://116813710731610"
       }
     },
     {
@@ -84,9 +76,7 @@
         "ColorMap": "rbxassetid://94374162019380",
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://122760701035612"
-        }
+        "EmissiveMaskContent": "rbxassetid://122760701035612"
       }
     },
     {
@@ -96,9 +86,7 @@
         "ColorMap": "rbxassetid://85255812644197",
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://82930689737257"
-        }
+        "EmissiveMaskContent": "rbxassetid://82930689737257"
       }
     },
     {
@@ -109,9 +97,7 @@
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
         "MetalnessMap": "rbxassetid://75472692837419",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://100129452972192"
-        }
+        "EmissiveMaskContent": "rbxassetid://100129452972192"
       }
     },
     {
@@ -122,9 +108,7 @@
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
         "MetalnessMap": "rbxassetid://120632864639472",
-        "EmissiveMaskContent": {
-          "Content": "rbxassetid://113698399819375"
-        }
+        "EmissiveMaskContent": "rbxassetid://113698399819375"
       }
     },
     {

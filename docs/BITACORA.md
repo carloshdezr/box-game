@@ -1,5 +1,42 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Estilo nítido: efectos de guante anime, post-proceso limpio y Rojo sin errores
+- Qué hice:
+  - **Efectos de guante** (CosmeticFX reescrito; Config/Cosmetics → GloveTier):
+    - Quité el humo de halo, los destellos borrosos (sparkles_main) y las PointLight. Esas luces hacían el círculo de luz en el piso y, con el bloom, la mancha blanca sobre el guante.
+    - Ahora son figuras con borde definido:
+      - Glifos ◆ ★ ϟ en BillboardGui, con color sólido del guante, contorno oscuro y núcleo claro.
+      - Llamas anime y picos de impacto hechos con Beams sin textura: base ancha, punta curva y contorno oscuro.
+    - Cada rareza se distingue por la forma:
+      - Épico: rayitos ϟ que saltan (Lava: llamitas).
+      - Legendario: estrellas que giran alrededor del guante, más chispas.
+      - Mítico: llamas en guante y brazo, más estrellas que giran.
+    - Al conectar: chispas y picos de destello; Legendario suma un aro y Mítico, llamas.
+    - El brillo del guante late menos y tiene tope (1.5).
+    - Las auras y entradas equipadas usan el mismo estilo.
+  - **Post-proceso** (Config/Lighting, Config/Gym):
+    - Bloom de 0.16 a 0.05 (umbral 2.4).
+    - Atmósfera sin bruma (Haze 0, densidad 0.04) y sin SunRays.
+    - Contraste de 0.12 a 0.16, saturación de -0.08 a +0.04.
+    - Sombras más definidas (ShadowSoftness 0.35) y menos reflejo (EnvironmentSpecularScale 0.2).
+    - El tinte naranja de la zona de box ahora es casi neutro.
+  - **Personaje**:
+    - Lo mate sale del reflejo global más bajo.
+    - Probé quitarle la rugosidad y el relieve a sus SurfaceAppearance en vivo: casi no cambia, así que quedaron igual.
+    - El contorno sigue en negro puro y continuo (Highlight).
+    - Roblox no permite shaders propios, así que el sombreado real de dos tonos y un contorno más grueso no se pueden hacer. Lo más cercano ya está: sombra definida y más contraste.
+  - **Rojo**: el error «Invalid JSON structure» venía de `EmissiveMaskContent` escrito como `{"Content": …}`, que Rojo 7.7.1 no acepta. Se cambió a texto y `rojo build` del proyecto completo ya pasa. tools/mcp_sync.py ahora escribe ese texto como Content.
+- Archivos tocados: CosmeticFX.client.lua, Config/Cosmetics, Config/Lighting, Config/Gym, AparienciaGuantes.model.json, tools/mcp_sync.py, skill arte-roblox (§3).
+- Cómo probarlo:
+  - Play con un guante Épico, Legendario o Mítico.
+  - Capturas: docs/capturas/2026-12-13-nitido-antes-despues.jpg (cerca por rareza, frente y pelea) y 2026-12-13-nitido-rarezas.jpg.
+- Rendimiento en el iPhone simulado, con guantes Míticos: 60.1 fps en el gym y 60.1 en pelea (5 % peores: 55.3).
+- Qué quedó mal o pendiente:
+  - Las llamas de Galaxia, de color lavanda, se parecen un poco a cristales.
+  - Los efectos del remate y de AnimeFX (golpes fuertes) no se tocaron.
+  - Al primer intento borré `GloveFx` de Config y el juego no arrancó en esa prueba. Lo restauré en seguida, no se guardó nada.
+- Datos de Carlos: sin cambios (1,169 monedas, guante celestiales; verificado en el DataStore).
+
 ## 2026-12-13 · [claude] · Texturas PBR en todo el juego y siluetas de remates distintas
 - Qué hice:
   - **Texturas (OK de Carlos)**:

@@ -77,6 +77,8 @@ end
 local function model(item, spec)
 	for key, value in pairs(spec.Properties or {}) do
 		local ok = pcall(function() item[key] = value end)
+		-- Propiedades de tipo Content (EmissiveMaskContent…): en el .model.json van como texto (lo que acepta Rojo).
+		if not ok and type(value) == "string" then ok = pcall(function() item[key] = Content.fromUri(value) end) end
 		if not ok then error(item:GetFullName() .. ": no se pudo escribir " .. key) end
 	end
 	for _, childSpec in ipairs(spec.Children or {}) do

@@ -23,7 +23,8 @@ El dueño se queja de que todo se ve "de plástico, de juguete y genérico". La 
 
 ## 3. Iluminación y post-proceso
 - Lighting.Technology = Future (con fallback aceptable en celular).
-- Atmosphere sutil, ColorCorrection (contraste +0.1, saturación -0.05 a -0.15, tinte cálido), Bloom suave, SunRays bajos. Nada de luz plana.
+- Estilo SIMPLE pero NÍTIDO (Carlos, 2026-12-13): nada lechoso ni borroso. Bloom casi apagado (Intensity ≤ 0.05, Threshold alto), Atmosphere sin Haze y con densidad baja, sin SunRays, ColorCorrection con contraste +0.15 a +0.2 y saturación neutra (0 a +0.05), sin tinte de color fuerte. Sombras con orilla definida (ShadowSoftness ≈ 0.35) y poco reflejo (EnvironmentSpecularScale ≈ 0.2). Valores en Config/Lighting.lua.
+- Efectos (guantes, auras, impactos): estilo anime/cartoon con figuras de borde definido, nunca humo ni destellos difusos. Glifos (★ ◆ ϟ) en BillboardGui con UIStroke oscuro y núcleo claro; llamas y picos con Beams sin textura (color sólido). Sin PointLight/SurfaceLight en efectos (hacen círculos de luz en el piso). Cada rareza se distingue por la FORMA del efecto, no por cuánto brilla. Ver CosmeticFX.client.lua.
 - Pocas luces reales (≤120 en total); sombra solo en focos de ring. Usa neón y SurfaceLight con moderación.
 
 ## 4. Interfaz

@@ -51,27 +51,31 @@ Cosmetics.Showcase = { "basicos", "vortice", "plasma", "celestiales", "dragon" }
 -- Raro solo agrega un brillo suave (base_neon con GlowStrength bajo) y ningún efecto grande. De Épico hacia arriba
 -- cada nivel suma efectos (CosmeticFX): ver Cosmetics.GloveTier.
 Cosmetics.RareGlow = 0.35 -- fuerza del brillo suave de los Raros
--- Partículas del guante por rareza (CosmeticFX): rayos morados, brillos dorados y fuego rojo.
--- Color: el del efecto; si falta, el Glow o el Color del guante. Común y Raro no llevan.
+-- Efectos de guante estilo anime (2026-12-13, CosmeticFX): figuras con borde definido, color sólido del guante
+-- (FxColor, si no Glow, si no Color), núcleo claro y contorno oscuro. Sin humo, sin nubes y sin luces (PointLight
+-- dejaba un círculo en el piso). Cada rareza se reconoce por la FORMA:
+--   Épico: chispas sueltas en diamante ◆ que saltan del guante (Lightning: rayitos ϟ; Fire: llamitas).
+--   Legendario: corona de estrellas ★ que gira alrededor del guante, más chispas ◆.
+--   Mítico: llamas anime que suben del guante y de todo el brazo, más estrellas que giran.
+-- Campos: Pulse = cuánto late el brillo del guante (0–1). Sparks = chispas por segundo; SparkSize = tamaño (studs).
+--   Orbit = estrellas que giran; OrbitSize. Flames = llamas por segundo en el guante; FlameSize = alto (studs);
+--   ArmFlames = llamas por segundo en el brazo. Trail/TrailWidth = estela al golpear.
+--   Burst = chispas al conectar; Spikes = picos del destello de impacto; Ring = aro que se abre al conectar (studs).
+--   UI = brillo de los íconos (IconGlow). En celular las cantidades se multiplican por Visual.MobileScale.
+-- Efecto y color por rareza (se asignan abajo a cada guante como Effect y FxColor): Épico rayitos morados,
+-- Legendario estrellas doradas, Mítico fuego rojo. Común y Raro no llevan.
 Cosmetics.GloveFx = {
 	Epico = { Effect = "Lightning", Color = C(190, 100, 255) },
 	Legendario = { Effect = "Stars", Color = C(255, 210, 110) },
 	Mitico = { Effect = "Fire", Color = C(255, 70, 30) },
 }
--- Efectos por nivel (cada uno con más que el anterior):
---   Pulse: cuánto late el brillo (0–1). Halo: resplandor suave alrededor del guante. Rate: partículas por segundo.
---   Trail: duración y ancho de la estela al golpear. Burst: chispas al conectar; Ring: onda de su color al conectar;
---   Blast: explosión (destello y fuego) al conectar; Aura: aura en el antebrazo todo el tiempo.
--- Aura del guante (2026-12-13, crece por nivel): HaloSize = tamaño del resplandor (× el guante); Sparkle y SparkleSize =
---   chispas que flotan alrededor todo el tiempo; Light = luz de su color que late {brillo, alcance} (en celular solo
---   Mítico); ArmGlow = resplandor en el brazo (Mítico). UI = rayos, destellos y brillo del ícono en tienda e inventario.
 Cosmetics.GloveTier = {
-	Epico = { Pulse = 0.35, Halo = 0.6, HaloSize = 1.7, Rate = 4, Sparkle = 6, SparkleSize = 0.24, Light = { 0.7, 5 },
-		Trail = 0.16, TrailWidth = 0.9, Burst = 16, UI = { Rays = 6, Sparks = 3, Shine = true } },
-	Legendario = { Pulse = 0.55, Halo = 0.48, HaloSize = 2.1, Rate = 8, Sparkle = 11, SparkleSize = 0.32, Light = { 1.1, 7 },
-		Trail = 0.24, TrailWidth = 1.15, Burst = 24, Ring = 2.6, UI = { Rays = 10, Sparks = 6, Shine = true } },
-	Mitico = { Pulse = 0.75, Halo = 0.36, HaloSize = 2.6, Rate = 12, Sparkle = 16, SparkleSize = 0.42, Light = { 1.7, 9 },
-		Trail = 0.32, TrailWidth = 1.4, Burst = 34, Ring = 3.4, Blast = true, Aura = 18, ArmGlow = 0.65, UI = { Rays = 14, Sparks = 9, Shine = true } },
+	Epico = { Pulse = 0.3, Sparks = 7, SparkSize = 0.62, Trail = 0.16, TrailWidth = 0.9, Burst = 8, Spikes = 6,
+		UI = { Rays = 6, Sparks = 3, Shine = true } },
+	Legendario = { Pulse = 0.4, Sparks = 4, SparkSize = 0.4, Orbit = 3, OrbitSize = 0.6, Trail = 0.22, TrailWidth = 1.1,
+		Burst = 10, Spikes = 8, Ring = 3, UI = { Rays = 10, Sparks = 6, Shine = true } },
+	Mitico = { Pulse = 0.5, Sparks = 3, SparkSize = 0.42, Orbit = 4, OrbitSize = 0.6, Flames = 16, FlameSize = 1.1, ArmFlames = 9,
+		Trail = 0.3, TrailWidth = 1.3, Burst = 12, Spikes = 12, Ring = 3.8, UI = { Rays = 14, Sparks = 9, Shine = true } },
 }
 
 

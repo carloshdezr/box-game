@@ -53,8 +53,8 @@ return {
 	-- Ambiente: luz más cálida y sonido de box dentro; murmullo del gym más bajo dentro.
 	Ambience = {
 		FadeSeconds = 1.2,
-		WarmTint = Color3.fromRGB(255, 232, 205),
-		WarmBrightness = 0.03,
+		WarmTint = Color3.fromRGB(255, 246, 236), -- (2026-12-13 nítido: antes 255,232,205, lavaba todo de naranja)
+		WarmBrightness = 0,
 		WarmContrast = 0.06,
 		GymLoop = "rbxassetid://9112820679", -- murmullo lejano de un interior grande (ProSoundEffects)
 		GymVolume = 0.22, -- fuera de la zona de box

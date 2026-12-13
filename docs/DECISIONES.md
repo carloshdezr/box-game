@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-13 · Estilo simple pero nítido · [claude]
+- Carlos pidió dejar el look «vago, de plastilina».
+- Los efectos son figuras de borde definido: glifos en BillboardGui con UIStroke, y Beams sin textura. Ya no se usan texturas de partículas difusas, humo ni luces. No hace falta subir imágenes.
+- La rareza se reconoce por la forma del efecto (rayitos → estrellas que giran → llamas), no por la cantidad de resplandor.
+- Post-proceso: bloom mínimo, sin Haze ni SunRays, contraste +0.16 y saturación neutra. Reemplaza la regla anterior de la skill de saturación negativa y tinte cálido.
+- Personaje: no hay shader de dos tonos en Roblox. Se queda con el contorno Highlight negro, sombras definidas y poco reflejo global.
+- `.model.json`: las propiedades Content (EmissiveMaskContent) van como texto, que es lo único que acepta Rojo 7.7.1.
+
 ## 2026-12-13 · Texturas PBR propias (OK de Carlos) · [claude]
 - Se levanta la pausa solo para estas texturas CC0 de ambientCG. La IA de imágenes sigue pausada.
 - Las MaterialVariants son contenido del lugar (Rojo: `src/MaterialService`) porque un script en juego no puede fijar BaseMaterial. En juego solo se llama a `SetBaseMaterialOverride` para cada material: cambia el material en todo el juego, incluido lo que se arma después, sin tocar cada pieza.
