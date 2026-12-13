@@ -71,11 +71,34 @@ Cosmetics.EmoteKey = Enum.KeyCode.G -- festejo en el lobby (fuera de la zona de 
 Cosmetics.EmoteCooldownSeconds = 1 -- entre festejos en el lobby
 Cosmetics.EmoteCamera = { Distance = 7, Height = 1.2, Orbit = 25, BlendSeconds = 0.45 } -- cámara al festejar la victoria
 
+-- Temporada Invierno 2026: solo Leyenda, ventana UTC visible antes de abrir.
+Cosmetics.Season = { Name="Invierno 2026", Starts=1797033600, Ends=1801440000 }
+Cosmetics.Auras = {
+ {Id="sin_aura",Name="Sin aura",Default=true,Rarity="Comun",Color=C(255,255,255)},
+ {Id="chispa",Name="Espíritu eléctrico",Rarity="Raro",Color=C(110,190,245),Effect="Lightning"},
+ {Id="ascua",Name="Corazón de fuego",Rarity="Epico",Color=C(233,123,57),Effect="Fire"},
+ {Id="constelacion",Name="Constelación",Rarity="Legendario",Color=C(176,145,235),Effect="Stars"},
+ {Id="aurora_invierno",Name="Aurora de invierno",Rarity="Mitico",Color=C(132,230,235),Effect="Ice",OnlyCrate="leyenda",Season=true},
+}
+Cosmetics.Entrances = {
+ {Id="sin_entrada",Name="Entrada clásica",Default=true,Rarity="Comun",Color=C(255,255,255)},
+ {Id="chispazo",Name="Chispazo",Rarity="Raro",Color=C(235,204,110),Effect="Lightning"},
+ {Id="llamarada",Name="Llamarada",Rarity="Epico",Color=C(231,120,64),Effect="Fire"},
+ {Id="superestrella",Name="Superestrella",Rarity="Legendario",Color=C(214,184,113),Effect="Stars"},
+ {Id="cometa_invierno",Name="Cometa invernal",Rarity="Legendario",Color=C(155,212,240),Effect="Ice",OnlyCrate="leyenda",Season=true},
+}
+table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rarity="Mitico",Color=C(142,207,235),Material="Glass",Effect="Ice",Shape="Crystal",OnlyCrate="leyenda",Season=true})
+local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"}}
+for _,g in Cosmetics.Gloves do local spec=special[g.Id] if spec then g.Shape,g.Effect=spec[1],spec[2] end if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end end
+Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=7, GloveRate=5, MobileRate=3, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
+
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.
 Cosmetics.Kinds = {
-	{ Kind = "Guante", Items = "Gloves", List = "Guantes", Attr = "GuanteEquipado", Default = "clasico", Label = "Guante", Tab = "🥊 Guantes" },
-	{ Kind = "Remate", Items = "Finishers", List = "Remates", Attr = "RemateEquipado", Default = "golpe_final", Label = "Remate", Tab = "💥 Remates" },
-	{ Kind = "Festejo", Items = "Emotes", List = "Festejos", Attr = "FestejoEquipado", Default = "victoria", Label = "Festejo", Tab = "🏆 Festejos" },
+	{ Kind = "Guante", Items = "Gloves", List = "Guantes", Attr = "GuanteEquipado", Default = "clasico", Label = "Guante", Tab = "GUANTES" },
+	{ Kind = "Remate", Items = "Finishers", List = "Remates", Attr = "RemateEquipado", Default = "golpe_final", Label = "Remate", Tab = "REMATES" },
+	{ Kind = "Festejo", Items = "Emotes", List = "Festejos", Attr = "FestejoEquipado", Default = "victoria", Label = "Festejo", Tab = "FESTEJOS" },
+	{ Kind="Aura",Items="Auras",List="Auras",Attr="AuraEquipada",Default="sin_aura",Label="Aura",Tab="AURAS" },
+	{ Kind="Entrada",Items="Entrances",List="Entradas",Attr="EntradaEquipada",Default="sin_entrada",Label="Entrada",Tab="ENTRADAS" },
 }
 Cosmetics.KindInfo = {}
 for _, info in ipairs(Cosmetics.Kinds) do Cosmetics.KindInfo[info.Kind] = info end
@@ -140,7 +163,9 @@ function Cosmetics.Pool(crate, rarity)
 	for _, info in ipairs(Cosmetics.Kinds) do
 		local kind = info.Kind
 		for _, item in ipairs(Cosmetics[info.Items]) do
-			if item.Rarity == rarity and not item.Default and (crate.Premium or not item.Exclusive) then
+			if item.Rarity == rarity and not item.Default and (crate.Premium or not item.Exclusive)
+				and (not item.OnlyCrate or item.OnlyCrate==crate.Id)
+				and (not item.Season or (os.time()>=Cosmetics.Season.Starts and os.time()<Cosmetics.Season.Ends)) then
 				table.insert(list, { Kind = kind, Id = item.Id })
 			end
 		end
@@ -149,10 +174,11 @@ function Cosmetics.Pool(crate, rarity)
 	return list
 end
 
-function Cosmetics.Item(kind, id)
-	local byId = kind == "Guante" and Cosmetics.GloveById or kind == "Remate" and Cosmetics.FinisherById
-		or kind == "Festejo" and Cosmetics.EmoteById
-	return byId and byId[id] or nil
+function Cosmetics.Item(kind,id)
+ local info=Cosmetics.KindInfo[kind]
+ if not info then return nil end
+ for _,item in ipairs(Cosmetics[info.Items]) do if item.Id==id then return item end end
+ return nil
 end
 
 -- Festejo que usa alguien (el equipado o el de siempre).

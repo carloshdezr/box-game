@@ -32,10 +32,13 @@ Kit.Panel(panel, { Transparency = 0.22, Thickness = 3 })
 local scale = Instance.new("UIScale")
 scale.Parent = panel
 local fit = 1
+local responsiveLayout
 local function resize()
 	local size = workspace.CurrentCamera.ViewportSize
-	fit = math.min(1, (size.X - 24) / WIDTH, (size.Y - 24) / HEIGHT)
+	fit = 1
 	scale.Scale = fit
+	panel.Size=UDim2.fromOffset(math.min(WIDTH,size.X-32),math.min(HEIGHT,size.Y-60))
+	if responsiveLayout then responsiveLayout() end
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 resize()
@@ -58,7 +61,7 @@ header.Parent = panel
 Kit.Gradient(header, UI.Red:Lerp(Color3.new(1, 1, 1), 0.2), UI.Red:Lerp(Color3.new(0, 0, 0), 0.15))
 Kit.Corner(header, UDim.new(1, 0))
 Kit.Stroke(header, Color3.new(1, 1, 1), 3, 0.2)
-local title = text(header, "🥊  CREA TU BOXEADOR", 30, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1))
+local title = text(header, "TU BOXEADOR", 30, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1))
 title.Name = "Title"
 Kit.TextStroke(title, UI.Ink, 3)
 
@@ -77,6 +80,7 @@ viewport.Parent = stage
 local world = Instance.new("WorldModel")
 world.Parent = viewport
 local camera = Instance.new("Camera")
+camera.FieldOfView=35
 camera.CFrame, camera.Parent = CFrame.lookAt(Vector3.new(3, 1.6, -7), Vector3.new(0, 0.2, 0)), viewport
 viewport.CurrentCamera = camera
 local floorTag = text(stage, "VISTA PREVIA", 12, UI.Muted, Kit.TitleFont, UDim2.new(0, 0, 1, -24), UDim2.new(1, 0, 0, 20))
@@ -227,7 +231,7 @@ for _, item in ipairs({ { "Fuerza", "Costal" }, { "Velocidad", "Pera" }, { "Stam
 end
 
 local save = Instance.new("TextButton")
-save.Name, save.Text, save.TextSize = "Confirmar", "🥊 ¡LISTO, A ENTRENAR!", 24
+save.Name, save.Text, save.TextSize = "Confirmar", "¡LISTO, A ENTRENAR!", 24
 save.Position, save.Size = UDim2.fromOffset(284, HEIGHT - 120), UDim2.fromOffset(WIDTH - 300, 56)
 save.Parent = panel
 Kit.Button(save, UI.Green, { Round = true, Thickness = 3 })
@@ -235,6 +239,21 @@ local message = text(panel, "Elige tu color: se ve en los guantes y el cinturón
 	UDim2.fromOffset(284, HEIGHT - 56), UDim2.fromOffset(WIDTH - 300, 40))
 message.Name, message.TextWrapped = "Message", true
 
+responsiveLayout=function()
+ local w,h=panel.Size.X.Offset,panel.Size.Y.Offset
+ local narrow=w<500
+ header.Position=UDim2.fromScale(.5,0) header.Size=UDim2.new(1,-24,0,48)
+ local left=narrow and 12 or math.floor(w*.44)
+ stage.Position=UDim2.fromOffset(12,58) stage.Size=narrow and UDim2.new(1,-24,0,math.max(120,h-270)) or UDim2.new(.4,0,1,-70)
+ local top=narrow and (stage.Size.Y.Offset+70) or 64
+ options.Position=UDim2.fromOffset(left,top) options.Size=UDim2.new(1,-left-12,0,100)
+ tip.Visible=not narrow and h>=370
+ tip.Position=UDim2.fromOffset(left,h-190) tip.Size=UDim2.new(1,-left-12,0,92)
+ save.Position=UDim2.new(0,left,1,-76) save.Size=UDim2.new(1,-left-12,0,52) save.TextSize=19
+ message.Visible=h>=350 and not narrow
+ message.Position=UDim2.new(0,left,1,-24) message.Size=UDim2.new(1,-left-12,0,22) message.TextSize=11
+end
+resize()
 local pending = false
 save.Activated:Connect(function()
 	if pending or player:GetAttribute("EstadoDatos") ~= "Listo" then return end
@@ -243,7 +262,7 @@ save.Activated:Connect(function()
 	Choose:FireServer(choice)
 	task.delay(Settings.AppearanceRetrySeconds, function()
 		pending = false
-		save.Text = "🥊 ¡LISTO, A ENTRENAR!"
+		save.Text = "¡LISTO, A ENTRENAR!"
 	end)
 end)
 Choose.OnClientEvent:Connect(function(ok)

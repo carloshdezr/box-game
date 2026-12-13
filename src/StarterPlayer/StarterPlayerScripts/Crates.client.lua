@@ -75,35 +75,8 @@ end
 -- Ícono de un objeto: guante = bola del color del guante; remate = estrella del color del destello.
 local function itemIcon(parent, kind, item, size)
 	local holder = new("Frame", { Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 }, parent)
-	if kind == "Guante" then
-		local color = item.Color or Color3.fromRGB(200, 40, 40)
-		local ball = new("Frame", { Size = UDim2.fromScale(0.86, 0.86), Position = UDim2.fromScale(0.07, 0.07),
-			BackgroundColor3 = color, BorderSizePixel = 0 }, holder)
-		Kit.Corner(ball, UDim.new(0.45, 0))
-		Kit.Stroke(ball, Color3.new(1, 1, 1), 2, 0.3)
-		local shine = new("UIGradient", { Rotation = 45, Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(235, 235, 235)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 150, 150)) }) }, ball)
-		if item.Material == "Foil" or item.Neon or item.Particles then
-			shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-				ColorSequenceKeypoint.new(0.3, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 190)) })
-		end
-		label(holder, "🥊", size * 0.42, nil, { Size = UDim2.fromScale(0.6, 0.6), Position = UDim2.fromScale(0.2, 0.15), TextTransparency = 0.55, TextScaled = true })
-	elseif kind == "Festejo" then
-		-- Festejo: círculo de su color con su ícono.
-		local ring = new("Frame", { Size = UDim2.fromScale(0.9, 0.9), Position = UDim2.fromScale(0.05, 0.05), BackgroundColor3 = item.Color,
-			BackgroundTransparency = 0.25, BorderSizePixel = 0 }, holder)
-		Kit.Corner(ring, UDim.new(1, 0))
-		Kit.Stroke(ring, Color3.new(1, 1, 1), 3, 0.2)
-		label(holder, item.Icon or "🏆", size * 0.6, nil, { Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), TextScaled = true, ZIndex = ring.ZIndex + 1 })
-	else
-		local star = label(holder, "💥", size * 0.8, nil, { Size = UDim2.fromScale(1, 1), TextScaled = true })
-		local ring = new("Frame", { Size = UDim2.fromScale(0.9, 0.9), Position = UDim2.fromScale(0.05, 0.05), BackgroundColor3 = item.Color,
-			BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = star.ZIndex - 1 }, holder)
-		Kit.Corner(ring, UDim.new(1, 0))
-		Kit.Stroke(ring, item.Lines or Color3.new(1, 1, 1), 3, 0.1)
-	end
+	local preview=require(ReplicatedStorage.CosmeticPreview).Create(holder,item,kind,size)
+
 	return holder
 end
 
@@ -143,10 +116,11 @@ local function modal(title, width, height)
 	local back = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Visible = false, Active = true }, gui)
 	local panel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(width, height) }, back)
 	Kit.Panel(panel)
-	Kit.AutoScale(panel)
+	new("UIScale", { Name = "EscalaKit" }, panel)
 	local function fit()
 	 local v=workspace.CurrentCamera.ViewportSize
-	 panel.EscalaKit.Scale=math.min(1,(v.X-32)/width,(v.Y-60)/height)
+	 panel.EscalaKit.Scale=1
+	 panel.Size=UDim2.fromOffset(math.min(width,v.X-32),math.min(height,v.Y-60))
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()
@@ -180,8 +154,9 @@ buttons.Size = UDim2.fromOffset(240, 48)
 
 ---------------------------------------------------------------- tienda
 local shopBack, shopPanel = modal("ELIGE TU CAJA", 980, 560)
-local cratesRow = new("Frame", { Position = UDim2.fromOffset(20, 64), Size = UDim2.new(1, -40, 1, -84), BackgroundTransparency = 1 }, shopPanel)
-new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 16) }, cratesRow)
+label(shopPanel,"Invierno 2026 · exclusivos Leyenda · 12 dic–31 ene (UTC)",13,UI.Muted,{Size=UDim2.new(1,-40,0,18),Position=UDim2.fromOffset(20,43)})
+local cratesRow = new("ScrollingFrame", { CanvasSize=UDim2.new(), AutomaticCanvasSize=Enum.AutomaticSize.XY, ScrollBarThickness=6, BorderSizePixel=0, Position = UDim2.fromOffset(20, 64), Size = UDim2.new(1, -40, 1, -84), BackgroundTransparency = 1 }, shopPanel)
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Left, Padding = UDim.new(0, 16) }, cratesRow)
 local notice = label(shopPanel, "", 16, Color3.new(1, 1, 1), { Size = UDim2.new(1, -40, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6) })
 Kit.TextStroke(notice, UI.Ink, 2)
 local function say(text)
@@ -226,7 +201,7 @@ local function buildShop()
 		Kit.Stroke(card, crate.Color, 3, 0)
 		local crateImages = { basica = "CajaBasica", campeon = "CajaCampeon", leyenda = "CajaLeyenda" }
 		local box = Kit.Image(card, crateImages[crate.Id] or "", UDim2.new(1, 0, 0, 96), { Position = UDim2.fromOffset(0, -6) })
-			or label(card, "📦", 64, nil, { Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 6) })
+			or label(card, "BOX", 40, nil, { Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 6) })
 		local name = label(card, crate.Name, 24, Color3.new(1, 1, 1), { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 86) })
 		Kit.Title(name, 24)
 		if crate.Premium then
@@ -248,7 +223,7 @@ local function buildShop()
 		local see = new("TextButton", { Size = UDim2.new(1, -28, 0, 38), Position = UDim2.fromOffset(14, 314), Text = "Ver objetos y %", TextSize = 16 }, card)
 		Kit.Button(see, UI.Blue)
 		see.Activated:Connect(function() showDetail(crate) end)
-		local priceText = crate.Currency == "Monedas" and ("💰 " .. crate.Price) or ("R$ " .. (crate.RobuxPrice or "?"))
+		local priceText = crate.Currency == "Monedas" and ("MONEDAS " .. crate.Price) or ("R$ " .. (crate.RobuxPrice or "?"))
 		local buy = new("TextButton", { Size = UDim2.new(1, -28, 0, 56), Position = UDim2.fromOffset(14, 362), Text = "Abrir · " .. priceText, TextSize = 22 }, card)
 		if not Kit.SkinButton(buy, "BotonAbrir") then Kit.Button(buy, crate.Premium and UI.Gold or UI.Green, { TextColor = Color3.new(1, 1, 1) }) end
 		if crate.Premium and (not crate.ProductId or crate.ProductId == 0) then
@@ -418,9 +393,9 @@ end
 CrateShown.OnClientEvent:Connect(function(data) task.spawn(spin, data) end)
 
 ---------------------------------------------------------------- inventario
-local invBack, invPanel = modal("Mis guantes, remates y festejos", 900, 560)
+local invBack, invPanel = modal("TU EQUIPO", 900, 560)
 local tab = "Guante"
-local tabs = new("Frame", { Position = UDim2.fromOffset(20, 60), Size = UDim2.new(1, -40, 0, 44), BackgroundTransparency = 1 }, invPanel)
+local tabs = new("ScrollingFrame", { CanvasSize=UDim2.new(), AutomaticCanvasSize=Enum.AutomaticSize.X, ScrollBarThickness=3, BorderSizePixel=0, Position = UDim2.fromOffset(20, 60), Size = UDim2.new(1, -40, 0, 44), BackgroundTransparency = 1 }, invPanel)
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10) }, tabs)
 local grid = new("ScrollingFrame", { Position = UDim2.fromOffset(20, 114), Size = UDim2.new(1, -40, 1, -132), BackgroundTransparency = 1,
 	ScrollBarThickness = 8, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, invPanel)
@@ -442,7 +417,7 @@ local function buildInventory()
 		card.LayoutOrder = (has and 0 or 1000) + i
 		if not has then
 			new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, ZIndex = 4 }, card)
-			label(card, "🔒", 34, nil, { Size = UDim2.fromScale(1, 0.6), ZIndex = 5 })
+			label(card, "BLOQUEADO", 12, nil, { Size = UDim2.fromScale(1, 0.6), ZIndex = 5 })
 		else
 			local isOn = item.Id == equipped
 			local b = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 6 }, card)
@@ -459,11 +434,11 @@ local function buildInventory()
 	for kind, button in pairs(tabButtons) do
 		button.BackgroundColor3 = kind == tab and UI.Gold or UI.Blue
 	end
-	tabButtons[tab].Text = info.Tab .. " " .. count .. "/" .. total
+	tabButtons[tab].Text = info.Label .. " " .. count .. "/" .. total
 end
 for _, kindInfo in ipairs(Cosmetics.Kinds) do
 	local kind = kindInfo.Kind
-	local b = new("TextButton", { Size = UDim2.fromOffset(200, 44), Text = kindInfo.Tab, TextSize = 20 }, tabs)
+	local b = new("TextButton", { Size = UDim2.fromOffset(158, 44), Text = kindInfo.Label, TextSize = 17 }, tabs)
 	Kit.Button(b, UI.Blue)
 	tabButtons[kind] = b
 	b.Activated:Connect(function() tab = kind buildInventory() end)
@@ -471,7 +446,7 @@ end
 local hintInv = label(invPanel, "Solo cambian el aspecto: no dan daño, velocidad ni stats. Festejo: al ganar y con la tecla G en el lobby.", 14, UI.Muted,
 	{ Size = UDim2.new(1, -40, 0, 20), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4) })
 Kit.TextStroke(hintInv, UI.Ink, 2)
-for _, attr in ipairs({ "Inventario", "GuanteEquipado", "RemateEquipado", "FestejoEquipado" }) do
+for _, attr in ipairs({ "Inventario", "GuanteEquipado", "RemateEquipado", "FestejoEquipado", "AuraEquipada", "EntradaEquipada" }) do
 	player:GetAttributeChangedSignal(attr):Connect(buildInventory)
 end
 invButton.Activated:Connect(function() buildInventory() invBack.Visible = true end)

@@ -32,9 +32,11 @@ local function publish(player, data)
 	player:SetAttribute("GuanteEquipado", c and c.Guante or nil)
 	player:SetAttribute("RemateEquipado", c and c.Remate or nil)
 	player:SetAttribute("FestejoEquipado", c and c.Festejo or nil)
+	player:SetAttribute("AuraEquipada", c and c.Aura or nil)
+	player:SetAttribute("EntradaEquipada", c and c.Entrada or nil)
 	-- Guantes|Remates|Festejos (ids separados por comas).
 	player:SetAttribute("Inventario", c and table.concat(c.Guantes or {}, ",") .. "|" .. table.concat(c.Remates or {}, ",")
-		.. "|" .. table.concat(c.Festejos or {}, ",") or "||")
+		.. "|" .. table.concat(c.Festejos or {}, ",") .. "|" .. table.concat(c.Auras or {}, ",") .. "|" .. table.concat(c.Entradas or {}, ",") or "||||")
 end
 
 local function update(key, callback, deadline)
@@ -255,7 +257,7 @@ function Service.SpendCoins(player, amount)
 	return true
 end
 
-local LISTS = { Guante = "Guantes", Remate = "Remates", Festejo = "Festejos" }
+local LISTS = { Guante = "Guantes", Remate = "Remates", Festejo = "Festejos", Aura = "Auras", Entrada = "Entradas" }
 function Service.Owns(player, kind, id)
 	local session = ready(player)
 	local c = session and session.data.Cosmeticos

@@ -49,9 +49,10 @@ function Schema.Validate(data)
 	if data.Cosmeticos ~= nil then
 		local c = data.Cosmeticos
 		if type(c) ~= "table" or not stringList(c.Guantes or {}, 300) or not stringList(c.Remates or {}, 300)
-			or not stringList(c.Festejos or {}, 300)
+			or not stringList(c.Festejos or {}, 300) or not stringList(c.Auras or {},300) or not stringList(c.Entradas or {},300)
 			or (c.Guante ~= nil and type(c.Guante) ~= "string") or (c.Remate ~= nil and type(c.Remate) ~= "string")
-			or (c.Festejo ~= nil and type(c.Festejo) ~= "string") then
+			or (c.Festejo ~= nil and type(c.Festejo) ~= "string")
+			or (c.Aura ~= nil and type(c.Aura) ~= "string") or (c.Entrada ~= nil and type(c.Entrada) ~= "string") then
 			return false
 		end
 	end

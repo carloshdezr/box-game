@@ -159,6 +159,8 @@ local function applyGloves(player)
 	if not character then return end
 	character:SetAttribute("GuanteEstilo", player:GetAttribute("GuanteEquipado"))
 	character:SetAttribute("RemateEstilo", player:GetAttribute("RemateEquipado"))
+	character:SetAttribute("AuraEstilo", player:GetAttribute("AuraEquipada"))
+	character:SetAttribute("EntradaEstilo", player:GetAttribute("EntradaEquipada"))
 	Rig.StyleGloves(character)
 end
 
@@ -212,6 +214,8 @@ local function track(player)
 	player.CharacterAdded:Connect(function() task.defer(applyGloves, player) end)
 	player:GetAttributeChangedSignal("GuanteEquipado"):Connect(function() applyGloves(player) end)
 	player:GetAttributeChangedSignal("RemateEquipado"):Connect(function() applyGloves(player) end)
+	player:GetAttributeChangedSignal("AuraEquipada"):Connect(function() applyGloves(player) end)
+	player:GetAttributeChangedSignal("EntradaEquipada"):Connect(function() applyGloves(player) end)
 	-- Monedas por entrenar: por cada punto entero de stat que sube (el entrenamiento suma en decimales).
 	for _, stat in ipairs(Stats.Names) do
 		local last = player:GetAttribute(stat)

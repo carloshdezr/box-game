@@ -11,14 +11,14 @@ local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui") gui.Name="FightIntro" gui.ResetOnSpawn=false gui.DisplayOrder=39 gui.Enabled=false gui.Parent=player:WaitForChild("PlayerGui")
 local shade=Instance.new("Frame") shade.Size=UDim2.fromScale(1,1) shade.BackgroundColor3=Color3.fromRGB(7,10,19) shade.BackgroundTransparency=.08 shade.BorderSizePixel=0 shade.Parent=gui
 local function text(parent,value,pos,size,color)
- local l=Instance.new("TextLabel") l.BackgroundTransparency=1 l.Text=value l.Position=pos l.Size=size l.TextScaled=true l.TextColor3=color or Color3.new(1,1,1) l.Parent=parent Kit.Title(l) return l
+ local l=Instance.new("TextLabel") l.BackgroundTransparency=1 l.Text=value l.Position=pos l.Size=size l.TextScaled=true l.TextColor3=color or Color3.new(1,1,1) l.ZIndex=5 l.Parent=parent Kit.Title(l) return l
 end
 text(shade,"FIGHT NIGHT",UDim2.fromScale(.3,.06),UDim2.fromScale(.4,.08),Kit.Colors.Gold)
 local cards={}
 for i=1,2 do
- local card=Instance.new("Frame") card.Name=i==1 and "Jugador" or "Rival" card.AnchorPoint=Vector2.new(.5,.5) card.Size=UDim2.fromScale(.38,.66) card.Position=UDim2.fromScale(i==1 and .26 or .74,.5) card.Parent=shade
+ local card=Instance.new("Frame") card.Name=i==1 and "Jugador" or "Rival" card.AnchorPoint=Vector2.new(.5,.5) card.Size=UDim2.fromScale(.38,.66) card.Position=UDim2.fromScale(i==1 and .26 or .74,.5) card.ZIndex=2 card.Parent=shade
  Kit.Panel(card,{Top=i==1 and Color3.fromRGB(28,57,93) or Color3.fromRGB(88,30,42),Bottom=Color3.fromRGB(10,14,24)})
- local image=Instance.new("ImageLabel") image.Name="Retrato" image.BackgroundTransparency=1 image.Position=UDim2.fromScale(.08,.03) image.Size=UDim2.fromScale(.84,.68) image.ScaleType=Enum.ScaleType.Fit image.Parent=card
+ local image=Instance.new("ImageLabel") image.Name="Retrato" image.BackgroundTransparency=1 image.Position=UDim2.fromScale(.08,.03) image.Size=UDim2.fromScale(.84,.68) image.ScaleType=Enum.ScaleType.Fit image.ZIndex=3 image.Parent=card
  local name=text(card,"",UDim2.fromScale(.04,.73),UDim2.fromScale(.92,.12))
  local rank=text(card,"",UDim2.fromScale(.04,.87),UDim2.fromScale(.92,.08),Kit.Colors.Gold)
  cards[i]={frame=card,image=image,name=name,rank=rank}
@@ -26,15 +26,10 @@ end
 local vs=text(shade,"VS",UDim2.fromScale(.43,.39),UDim2.fromScale(.14,.23),Kit.Colors.Gold) vs.Rotation=-8
 text(shade,"ROUND 1 · ¡PELEA!",UDim2.fromScale(.2,.88),UDim2.fromScale(.6,.08))
 local thumb
- task.spawn(function() local ok,url=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.AvatarBust,Enum.ThumbnailSize.Size420x420) end) if ok then thumb=url cards[1].image.Image=url end end)
+ task.spawn(function() local ok,url=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size420x420) end) if ok then thumb=url cards[1].image.Image=url end end)
 local viewport
-local function rivalPortrait(ring)
- if viewport then viewport:Destroy() viewport=nil end
- local best,dist=nil,math.huge
- for _,npc in Tags:GetTagged("BoxerNPC") do
-  local r=npc:FindFirstChild("HumanoidRootPart")
-  if r then local d=(r.Position-ring:GetPivot().Position).Magnitude if d<dist then best,dist=npc,d end end
- end
+local playerViewport
+local function portrait(best, card)
  if not best then return end
  local old=best.Archivable best.Archivable=true local copy=best:Clone() best.Archivable=old
  if not copy then return end
@@ -42,12 +37,22 @@ local function rivalPortrait(ring)
   if o:IsA("LuaSourceContainer") or o:IsA("BillboardGui") or o:IsA("Highlight") then o:Destroy()
   elseif o:IsA("BasePart") then o.Anchored=true end
  end
- viewport=Instance.new("ViewportFrame") viewport.Name="RetratoNPC" viewport.BackgroundTransparency=1 viewport.Size=cards[2].image.Size viewport.Position=cards[2].image.Position viewport.Parent=cards[2].frame
+ local viewport=Instance.new("ViewportFrame") viewport.Name="RetratoNPC" viewport.BackgroundTransparency=1 viewport.Size=card.image.Size viewport.Position=card.image.Position viewport.ZIndex=2 viewport.Parent=card.frame
  viewport.Ambient=Color3.fromRGB(170,175,185) viewport.LightColor=Color3.new(1,1,1)
  local world=Instance.new("WorldModel") world.Parent=viewport copy.Parent=world
  local head=copy:FindFirstChild("Head") local root=copy:FindFirstChild("HumanoidRootPart")
  if head and root then local cam=Instance.new("Camera") cam.FieldOfView=32 cam.CFrame=CFrame.lookAt(head.Position+root.CFrame.LookVector*7+Vector3.new(0,-.35,0),head.Position-Vector3.new(0,.55,0)) cam.Parent=viewport viewport.CurrentCamera=cam end
- cards[2].rank.Text=best:GetAttribute("Rango") or "SPARRING"
+ return viewport
+end
+local function rivalPortrait(ring)
+ if viewport then viewport:Destroy() end
+ if playerViewport then playerViewport:Destroy() end
+ -- El boxeador es respaldo visible si Roblox devuelve una miniatura vacía.
+ playerViewport=portrait(player.Character,cards[1])
+ local best,dist=nil,math.huge
+ for _,npc in Tags:GetTagged("BoxerNPC") do local r=npc:FindFirstChild("HumanoidRootPart") if r then local d=(r.Position-ring:GetPivot().Position).Magnitude if d<dist then best,dist=npc,d end end end
+ viewport=portrait(best,cards[2])
+ cards[2].rank.Text=best and best:GetAttribute("Rango") or "SPARRING"
 end
 local current
 Run.RenderStepped:Connect(function()
@@ -60,6 +65,9 @@ Run.RenderStepped:Connect(function()
    cards[2].name.Text=ring:GetAttribute("Rival") or "Rival" rivalPortrait(ring)
    for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .26 or .74,.5)}):Play() end
    Kit.Pop(vs,.4) Audio.Play("Intro")
-  elseif viewport then viewport:Destroy() viewport=nil end
+  else
+   if viewport then viewport:Destroy() viewport=nil end
+   if playerViewport then playerViewport:Destroy() playerViewport=nil end
+  end
  end
 end)

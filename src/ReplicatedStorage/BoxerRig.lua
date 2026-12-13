@@ -276,7 +276,9 @@ function Rig.StyleGloves(model)
  if not folder then return end
  local style=Cosmetics.GloveById[model:GetAttribute("GuanteEstilo") or ""]
  local base=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
+ for _,v in folder:GetChildren() do if v.Name=="GuanteExclusivo" then v:Destroy() end end
  for _,p in ipairs(folder:GetChildren()) do
+  if p:IsA("BasePart") and (p.Name=="LeftGlove" or p.Name=="RightGlove") then require(ReplicatedStorage.ExclusiveGloves).Build(p,style,folder) end
   if p:IsA("BasePart") and p.Name:find("Munequera") then p.Material=Enum.Material.Fabric end -- vendas: tela
   if p:IsA("BasePart") and not p.Name:find("Munequera") and not p:GetAttribute("ColorFijo") then
    local color=style and style.Color or base
@@ -286,7 +288,7 @@ function Rig.StyleGloves(model)
    p.Transparency=(style and style.Material=="Glass") and 0.25 or 0
    p:SetAttribute("ColorOriginal",nil) p:SetAttribute("MaterialOriginal",nil)
    local sparks=p:FindFirstChild("ChispasGuante")
-   if style and style.Particles and not p.Name:find("Pulgar") then
+   if style and style.Particles and not style.Effect and not p.Name:find("Pulgar") then
     if not sparks then
      sparks=Instance.new("ParticleEmitter")
      sparks.Name="ChispasGuante"

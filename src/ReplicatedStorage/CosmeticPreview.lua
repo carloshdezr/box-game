@@ -1,0 +1,20 @@
+-- Vista 3D de guantes y emblemas de efectos; nunca equipa ni concede objetos.
+local G=require(script.Parent.ExclusiveGloves)
+local P={}
+function P.Create(parent,item,kind,size)
+ local view=Instance.new("ViewportFrame") view.Name="Vista3D" view.BackgroundTransparency=1 view.Size=UDim2.fromOffset(size,size) view.Parent=parent
+ view.Ambient=Color3.fromRGB(155,165,185) view.LightColor=Color3.new(1,1,1) view.LightDirection=Vector3.new(-1,-1,-2)
+ local model=Instance.new("Model") model.Parent=view
+ local base=Instance.new("Part") base.Name="Guante" base.Shape=Enum.PartType.Ball base.Size=Vector3.new(1,1.15,.9) base.Color=item.Color or Color3.fromRGB(40,85,170) base.Material=Enum.Material.Leather base.Anchored=true base.Parent=model
+ if kind=="Guante" then
+  local thumb=base:Clone() thumb.Name="Pulgar" thumb.Size=Vector3.new(.4,.65,.42) thumb.Position=Vector3.new(.48,-.25,.12) thumb.Parent=model
+  G.Build(base,item,model)
+  local cuff=base:Clone() cuff.Name="Muneca" cuff.Shape=Enum.PartType.Cylinder cuff.Size=Vector3.new(.45,.72,.72) cuff.CFrame=CFrame.new(0,-.68,0)*CFrame.Angles(0,0,math.pi/2) cuff.Material=Enum.Material.Fabric cuff.Color=Color3.fromRGB(220,214,196) cuff.Parent=model
+ else
+  base.Material=Enum.Material.Neon base.Size=Vector3.one*.3
+  for i=1,7 do local a=i*math.pi*2/7 local orb=base:Clone() orb.Size=Vector3.one*.14 orb.Position=Vector3.new(math.cos(a)*.7,math.sin(a)*.7,0) orb.Parent=model end
+ end
+ local cam=Instance.new("Camera") cam.FieldOfView=35 cam.CFrame=CFrame.lookAt(Vector3.new(2,1.1,4),Vector3.new(0,0,0)) cam.Parent=view view.CurrentCamera=cam
+ return view
+end
+return P

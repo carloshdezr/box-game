@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-12 · [codex] · Cosméticos y cierre de revisión visual
+- Añadir Aura/Entrada como campos opcionales compatibles, sin migrar registros. Solo el servidor concede y equipa. La revisión no compra, concede ni guarda una apariencia distinta.
+- Tres exclusivos Leyenda de invierno con fechas UTC en Config; no limitar artificialmente unidades y conservar lo obtenido después de la temporada. Mantener economía y probabilidades por rareza; recalcular probabilidad individual por grupo elegible.
+- Modelos de guante compuestos de nudillos/corona/cristal/cuernos/orbitas, piezas pequeñas soldadas sin colisión ni consultas. No alterar hitboxes. Presupuesto de efectos por distancia/dispositivo.
+- Foto Roblox solicitada en VS; al devolver una imagen vacía en Studio, mostrar detrás un retrato 3D del boxeador como respaldo. Presentación autoritativa de 3 segundos.
+- En teléfonos, paneles ajustados al espacio disponible y contenido desplazable; mantener botones a tamaño real en vez de encoger toda la interfaz.
+- Carlos eligió traer Jogging de Mixamo (FBX Without Skin, sin In Place). No sustituir el clip por otro no aprobado.
+- No declarar acabado artístico: el modelo rígido conserva sus límites; guantes compuestos y emblemas de efectos requieren aprobación manual. No se subieron assets nuevos a Roblox en esta sesión.
+
 ## 2026-12-12 · [codex] · Arte, UI y límites del personaje
 - UI comparte GothamBlack, carbón/azul y oro; VS usa foto Roblox y retrato 3D del NPC.
 - LightingStyle Realistic reemplaza el ajuste legado Future; luces neutras y postproceso tenue.

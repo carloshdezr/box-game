@@ -34,3 +34,9 @@ Pendientes por falta de créditos (en UIAssets con ID 0; la interfaz usa el esti
 - [Crowd GaspShock](https://create.roblox.com/store/asset/88495424108255), Hydn411: reacción fuerte.
 - [Crowd Cheering](https://create.roblox.com/store/asset/126615573673174), HalfBaKon: ovación KO.
 - Impacto, chasquido y whoosh reutilizan los IDs ya registrados 90934857711965, 127429272097426, 100216677561626 y 123796710194563. No son recursos de UBG.
+
+## Cosméticos 2026-12-12 · [codex]
+- ExclusiveGloves.lua: geometría propia por código (nudillos, corona, cristal, cuernos, órbitas), sin assets externos ni subida. No son MeshParts esculpidos.
+- Partículas nativas Roblox: fire_main.dds y sparkles_main.dds; materiales nativos Leather/Fabric/Metal/Glass/Neon.
+- Audio exclusivo: variaciones de volumen/tono de las capas Creator Store ya listadas arriba; no grabaciones nuevas ni sonidos tomados de UBG.
+- Imágenes de UI: se reutilizan las cuatro stats y CajaBasica existentes. No se generaron ni subieron imágenes, mallas o sonidos nuevos a la cuenta.

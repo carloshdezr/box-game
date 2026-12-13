@@ -2,7 +2,7 @@
 
 ## Revisión 2026-12-12 · [codex] · Pase solicitado por etapas
 - Etapa 1: movimiento normal fuera del ring; 17 fuera de pasillo, 19 en pasillo, ring 10/6. Validación parcial en Play; pendiente Jogging (Carlos lo traerá).
-- En curso: audio/impactos, VS, UI, iluminación, personaje y cosméticos. No se cierra fase ni se modifican registros guardados.
+- Implementadas las siete etapas con los límites anotados abajo. Fase 4 sigue abierta hasta prueba manual; no se modificaron valores guardados.
 
 ## Etapa 2: intensidad · 2026-12-12 23:27
 Capas grave/chasquido, público con cooldown 3 s, sonidos más presentes y giro/reacción ampliados. Hitstop .065/.12/.15/.035 s, temblor máximo 2.2°, celular ×.5. Play NPC: daño y estados operativos; audio grave/gasp IsReady=true. Ring 10 y guardia 6 medidos. Snapshot antes/después idéntico 45/36/10/5, 7 victorias y 591 monedas.
@@ -23,6 +23,19 @@ Pendiente: Validación visual y fps móvil en el pase final; no se afirma equiva
 ## Etapa 6: personaje · 2026-12-12 23:32
 Se quita el relleno cálido que aplanaba materiales del personaje. Se conservan modelo A, cuero/tela/piel mate, texturas 1024 repintadas y proporciones +20% previamente medidas sin cruces.
 Pendiente: El modelo es de piezas rígidas; no obtiene deformación muscular continua mediante escala/material. Pliegue de hombro Bestia permanece; no se promete aspecto de modelo nuevo.
+
+## Validación de UI · 2026-12-12 23:47
+- iPhone 17 Pro horizontal y vertical: tienda, equipo y creador caben; listas desplazables y botones sin reducir a escala diminuta.
+- VS: Roblox devuelve IsLoaded=true para una foto vacía; respaldo visible del boxeador en 3D. Se mantiene la solicitud de foto real.
+- Sin compras, premios ni cambios de apariencia guardada.
+
+## Cierre del pase · 2026-12-12 23:47
+- Cosméticos: formas 3D, auras, entradas, tres exclusivos de invierno, vistas 3D y categorías opcionales compatibles. Premium aún Próximamente (ProductId=0).
+- Play NPC: combate, intro y HUD operativos. iPhone 17 Pro: horizontal y vertical; media ~60 FPS, p95 de frame ~17.59 ms (~56.84 FPS), muestra de 5 s. 4049 piezas / 119 luces. No equivale a rendimiento en un teléfono físico.
+- Compilación Luau sin errores. Output del juego sin errores nuevos; avisos previos del plugin Assistant y asset 203785492. La última consulta MCP se adelantó a la carga del personaje (AssistantCommand nil); repetida tras cargar, Snapshot correcto. Datos antes/después: Fuerza45 / Velocidad36 / Stamina10 / Defensa5, Semi-pro, puntos0, victorias7, monedas591, apariencia2/3/1/2.
+- Ovación KO verificada por separado: AudioPlayer IsReady=true, duración 2.195 s; queda pendiente escucha manual de mezcla. Scripts sincronizados por MCP desde src, Studio detenido y simulador restablecido.
+- Evidencia: docs/REVISION_VISUAL.html. Comparación de iluminación con configuración anterior re-aplicada al mismo encuadre (solo luz/postproceso), y guante clásico frente a Dragón.
+- Pendientes reales: FBX Jogging, foto Roblox en dispositivo publicado, escucha manual del audio y ovación KO, aprobación del acabado visual y compra/recibo real cuando se creen productos. No se cierra la Fase 4.
 
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.

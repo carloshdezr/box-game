@@ -1,8 +1,8 @@
-# Economía: monedas, cajas, guantes, remates y festejos
+# Economía: monedas, cajas y cosméticos
 
 Propuesta del 2026-12-09. Todos los números se ajustan en `src/ReplicatedStorage/Config/Cosmetics.lua`.
 
-**Regla de oro:** guantes, remates y festejos son **solo cosméticos**. No cambian daño, velocidad, energía ni stats. Nadie puede pagar para pegar más fuerte.
+**Regla de oro:** guantes, remates, festejos, auras y entradas son **solo cosméticos**. No cambian daño, velocidad, energía ni stats. Nadie puede pagar para pegar más fuerte.
 
 ## 1. Monedas por jugar
 
@@ -143,3 +143,13 @@ Efecto en las cajas: en la básica, cada rareza tiene ahora más objetos para re
 - Más guantes con texturas propias. Hoy son color, material, neón y chispas.
 - Una caja gratis diaria por entrar al juego.
 - Una forma de comprar directamente un guante concreto con monedas, como alternativa sin azar para quien tenga las cajas restringidas.
+
+## Ampliación visual · 2026-12-12 · [codex]
+- Auras: Espíritu eléctrico (Raro), Corazón de fuego (Épico), Constelación (Legendario), Aurora de invierno (Mítico). Sin aura es el valor por defecto.
+- Entradas: Chispazo (Raro), Llamarada (Épico), Superestrella (Legendario), Cometa invernal (Legendario). Entrada clásica es el valor por defecto.
+- Leyenda tiene tres exclusivos de temporada: Puños de escarcha (guante Mítico), Aurora de invierno (aura Mítica), Cometa invernal (entrada Legendaria). Ventana configurable: 12 diciembre 2026 00:00 UTC hasta 1 febrero 2027 00:00 UTC (fin excluido). Al terminar dejan de salir; quien los obtuvo conserva uso y propiedad. No hay cupo artificial de unidades.
+- Se mantienen precios, reembolsos y porcentajes por rareza. Dentro de cada rareza se reparte uniformemente entre objetos elegibles de las cinco categorías; por eso cambia la probabilidad individual. «Ver objetos y %» muestra el cálculo vigente antes de comprar. Se verificó suma 100% y grupos elegibles no vacíos.
+- Auras/Entradas son listas opcionales en Cosmeticos. Los registros anteriores se aceptan tal cual; no hay migración, borrado ni concesión de objetos por entrar. Las listas se crean solo al ganar/equipar mediante los servicios existentes.
+- Guantes Legendarios/Míticos tienen adornos 3D sin colisión, partículas, estela al lanzar y una capa de audio propia por familia. Son formas compuestas del repo, todavía no mallas esculpidas premium. Vista 3D de la silueta en tienda/equipo; los emblemas de aura/entrada representan el efecto, no una simulación exacta de partículas en el ViewportFrame.
+- Rendimiento: hasta 8 personajes con efectos a 65 studs; móvil hasta 4 a 40 studs. Tasas y estelas en Config/Cosmetics.Visual. No afecta daño, alcance, defensa ni velocidad.
+- ProductId sigue en 0: las cajas premium dicen Próximamente. No se han habilitado cobros ni realizado compras durante esta revisión.

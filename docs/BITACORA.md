@@ -1,5 +1,19 @@
 # Bitácora
 
+## 2026-12-12 23:47 · [codex] · Fase 4 — etapa 7: cosméticos
+- Qué hice: Auras/entradas, tres exclusivos de invierno Leyenda, siluetas de guante, partículas/estelas/sonidos y vista 3D; compatibilidad con datos anteriores. Validación de pools al 100%, rechazo de datos inválidos, Play NPC y menús móviles. Ovación IsReady=true (2.195 s). Grafo regenerado (1154 nodos, 2001 aristas); compilador real Luau sin errores pese a extracción AST parcial. Consulta MCP prematura dio nil antes de cargar el personaje; repetida correctamente, sin cambios en Snapshot. Sincronización MCP desde src; Studio detenido y simulador restablecido.
+- Archivos tocados: Config/Cosmetics.lua, Config/Presentation.lua, BoxerRig.lua, ExclusiveGloves.lua, CosmeticPreview.lua, CosmeticFX.client.lua, EconomyService.lua, PlayerDataSchema.lua, PlayerDataService.lua, UI y docs
+- Cómo probarlo: Play en 111090309292395, revisión menor de 2 minutos; ver docs/REVISION_VISUAL.html.
+- Qué quedó mal o pendiente: Jogging no recibido; foto Roblox vacía con respaldo 3D; falta aprobación artística/manual y probar compras cuando existan ProductId.
+- Siguiente paso recomendado: prueba manual de Carlos; no cerrar la fase automáticamente.
+
+## 2026-12-12 23:47 · [codex] · Fase 4 — revisión de UI y retratos
+- Qué hice: Paneles de tienda/inventario con desplazamiento sin reducir botones, creador adaptable a horizontal/vertical. VS con respaldo 3D si la foto Roblox se carga vacía. iPhone 17 Pro vertical: menús visibles; sin confirmar elección ni comprar.
+- Archivos tocados: Crates.client.lua, Appearance.client.lua, FightIntro.client.lua, ESTADO.md, BITACORA.md
+- Cómo probarlo: Play en 111090309292395, revisión menor de 2 minutos; ver docs/REVISION_VISUAL.html.
+- Qué quedó mal o pendiente: Foto de Roblox sigue vacía en este visor; se ve el respaldo. Jogging pendiente del FBX de Carlos.
+- Siguiente paso recomendado: prueba manual de Carlos; no cerrar la fase automáticamente.
+
 ## 2026-12-12 23:32 · [codex] · Fase 4 · Etapa 6: personaje
 - Qué hice: Se quita el relleno cálido que aplanaba materiales del personaje. Se conservan modelo A, cuero/tela/piel mate, texturas 1024 repintadas y proporciones +20% previamente medidas sin cruces.
 - Archivos tocados: configuración, módulos/cliente correspondientes y documentación.
