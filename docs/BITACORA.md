@@ -1,5 +1,53 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Seis etapas: físico, vida en %, inventario, aura de guantes, gráficos y emparejamiento por tapetes
+- Qué hice (un commit por etapa):
+  1. **Cuerpo** (cdafc3b):
+     - El físico crece armónico de Flaco a Bestia: Bestia crece también en alto.
+     - Pecho y antebrazo crecen menos; piernas y cadera acompañan.
+     - La Fuerza da menos ancho extra (0.08 → 0.05).
+     - Config/Physique, PhysiqueWeight en Config/Character y generar_config.py.
+  2. **Vida en número** (80a351a): el HUD de pelea muestra el % junto a cada barra, en naranja bajo 50 % y en rojo bajo 25 %. Legible en PC y celular.
+  3. **Inventario** (f67ea75):
+     - Lo bloqueado se ve como silueta: guantes oscurecidos y figura negra para remates, festejos, auras, entradas y poses.
+     - Lleva un candado dibujado.
+     - Al tocarlo se abre una vista previa grande animada (CosmeticFigure.lua nuevo).
+     - `DesbloquearTodo` (StudioDebug) solo funciona en Studio, en el universo de pruebas y para el UserId de zToT1x. Se usó una vez: 46 objetos.
+  4. **Aura de guantes** (56b9859):
+     - Épico, Legendario y Mítico tienen resplandor, chispas flotantes y una luz que late, más grandes en cada nivel.
+     - Mítico agrega aura en todo el brazo.
+     - En tienda e inventario los íconos tienen rayos, destellos y brillo animados (IconGlow.lua nuevo).
+  5. **Gráficos** (2f15f36):
+     - Letreros SurfaceGui al doble de resolución (SurfaceDetail.client).
+     - Mallas del personaje y de los guantes con RenderFidelity Precise.
+     - Cables y cordeles más gruesos.
+     - Lo pixeleado no viene de la calidad de Studio: nivel 21 y Automático dan la misma imagen.
+  6. **Emparejamiento**:
+     - Ring 1 = práctica contra el NPC.
+     - Rings 2–8: tapetes rojo y azul enfrente, del lado de los escalones y lejos de las bancas.
+     - Con los dos tapetes ocupados hay cuenta de 4 s (en pantalla y encima de los tapetes). Se cancela si alguien se baja; después los dos suben al ring.
+     - Quien espera solo más de 1.5 s aparece a los demás con «¡PELEAR!», que lo teletransporta al tapete libre. Hay un aviso por ring y desaparece al llenarse.
+     - FightService admite peleas de jugador contra jugador: sin NPC ni IA, monedas para los dos y victoria para el ganador. Si uno se va, la pelea se cancela sin ganador.
+     - HUD y presentación muestran la pelea desde el lado de cada jugador.
+- Archivos tocados (etapa 6): Config/Fight (PracticeRing, Matchmaking), FightService, FightHUD.client, FightIntro.client, MatchPads.client (nuevo).
+- Cómo probarlo:
+  - Play: el letrero del Ring 1 dice «PRÁCTICA».
+  - Párate en un tapete del Ring 2: aparece «Esperando rival» y 1/2 encima.
+  - Pelea de práctica: ganó el NPC por decisión y saliste del ring. Ring libre y prompt activo.
+  - PvP real: Studio → Prueba → Clientes y servidores con 2 jugadores, uno en cada tapete.
+  - Capturas: docs/capturas/2026-12-13-emparejamiento-tapetes.jpg y las de cada etapa en REVISION_VISUAL.html.
+- Rendimiento en el iPhone simulado:
+  - Lobby con tapetes: 60.2 fps (5 % peores: 56.4).
+  - Aura en pelea: 60.1 / 55.6.
+  - Gráficos: 60.0 / 56.2.
+- Qué quedó mal o pendiente:
+  - **La pelea PvP real no se probó con dos jugadores.** El MCP de Studio solo abre Play de un jugador, no Team Test. El aviso y la cuenta regresiva se vieron con atributos simulados; falta la prueba con 2–3 jugadores.
+  - MaterialVariants con texturas PBR: necesitan subir texturas y las subidas están en pausa.
+  - Las siluetas de los remates se parecen entre sí (solo cambia el color).
+  - La ruleta sigue con la vista ligera por rendimiento.
+- Datos de Carlos: Semi-pro, 10 victorias y 887 monedas, restaurados y verificados. Stats 48/36/12/5: ya estaban así al empezar (antes eran 46/36/10/5) y no se tocaron.
+- Siguiente paso recomendado: Team Test de 2–3 jugadores para el PvP (cuenta, entrada, KO, resultado de cada lado y salida de los dos).
+
 ## 2026-12-13 · [claude] · Interfaz con relieve: tienda de cajas, inventario y HUD de pelea
 - Qué hice:
   - `Kit.Relief` (UIKit) agrega piezas en una carpeta «Relieve» que no recibe clics ni la acomodan los layouts:

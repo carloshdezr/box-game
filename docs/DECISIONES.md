@@ -1,5 +1,20 @@
 # Decisiones
 
+## 2026-12-13 · Emparejamiento por tapetes y PvP · [claude]
+- Ring 1 queda de práctica contra el NPC (`Config/Fight.PracticeRing`). Los demás son de jugadores, sin prompt de NPC. Sus tapetes van del lado de los escalones y lejos de las bancas.
+- La detección la hace el servidor cada 0.15 s con la posición del personaje sobre el tapete, no con Touched: es más estable. El que ya estaba conserva el tapete.
+- Cuenta de 4 s (`Matchmaking.CountdownSeconds`), dentro del rango de 3–5 s pedido.
+- El aviso «te espera» se publica como atributos del ring (EsperaJugador/Nombre/Rango). Cada cliente arma su lista; no se usan remotos por jugador. Sale después de 1.5 s, para que no aparezca al pasar caminando.
+- ¡PELEAR! solo teletransporta al tapete libre. La pelea empieza por la misma cuenta regresiva, así que nadie entra a pelear sin estar parado ahí.
+- PvP: el jugador A es la esquina roja y el B la azul. El servidor guarda el resultado desde el lado de A y el cliente de B lo invierte (ganador, daño y orden de las poses).
+- Si alguien se sale a media pelea PvP, la pelea se cancela sin ganador ni monedas, para que salirse no regale victorias.
+
+## 2026-12-13 · Inventario, aura y nitidez · [claude]
+- Desbloquear todo es una acción de StudioDebug que exige Studio, el GameId del universo de pruebas y el UserId de zToT1x. El juego publicado no tiene ninguna forma de hacerlo.
+- Silueta = ViewportFrame con color de imagen oscuro y luz negra, sobre el mismo modelo que la vista previa. No se agregaron imágenes nuevas.
+- Aura de guantes: un solo bucle para todos los íconos. En celular, luz puntual solo en Mítico.
+- Nitidez: se duplicó la resolución de los letreros en el cliente (SurfaceDetail), sin tocar cada constructor. Así se aplica también a los letreros nuevos.
+
 ## 2026-12-13 · Nadie sale del ring · [claude]
 - `BoxerCombat.Shove` nunca supera su velocidad inicial y en pelea no avanza más allá del límite del ring (atributos RingCentro/RingLimite que pone FightService). Antes recalculaba con la distancia restante y, si una pared lo frenaba, la velocidad se disparaba y atravesaba la pared.
 - El remate se acorta para terminar antes de las cuerdas y su LinearVelocity ya no tiene fuerza infinita. Las paredes invisibles miden 16 de alto y 1.2 de grueso.

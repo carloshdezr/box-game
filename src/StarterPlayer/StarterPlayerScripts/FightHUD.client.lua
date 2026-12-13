@@ -17,9 +17,22 @@ if not workspace:WaitForChild("Ring", 60) then return end
 local ring = workspace.Ring
 local function myRing()
 	for _, candidate in ipairs(CollectionService:GetTagged("Ring")) do
-		if candidate:GetAttribute("Jugador") == player.UserId then return candidate end
+		if candidate:GetAttribute("Jugador") == player.UserId or candidate:GetAttribute("Jugador2") == player.UserId then return candidate end
 	end
 	return nil
+end
+-- En PvP (2026-12-13) el segundo jugador ve la pelea desde su lado: «tú» es él y el rival es el jugador A.
+local function rivalView(target)
+	local second = target:GetAttribute("Jugador2")
+	if second == player.UserId then
+		local other = Players:GetPlayerByUserId(target:GetAttribute("Jugador") or 0)
+		return other and other.Character, target:GetAttribute("NombreJugador") or "Rival", true
+	elseif second then
+		local other = Players:GetPlayerByUserId(second)
+		return other and other.Character, target:GetAttribute("Rival") or "Rival", false
+	end
+	local fighters = target:FindFirstChild("Peleadores")
+	return fighters and fighters:FindFirstChild("Rival"), target:GetAttribute("Rival") or "Rival", false
 end
 
 ---------------------------------------------------------------- campana (una por ring, se oye cerca de él)
@@ -214,7 +227,7 @@ end
 RunService.RenderStepped:Connect(function()
 	ring = myRing() or ring
 	local state = ring:GetAttribute("Estado")
-	local fighting = ring:GetAttribute("Jugador") == player.UserId and state ~= "Libre"
+	local fighting = (ring:GetAttribute("Jugador") == player.UserId or ring:GetAttribute("Jugador2") == player.UserId) and state ~= "Libre"
 	if gui.Enabled ~= fighting then
 		-- Durante la pelea se esconde el panel de stats para que no tape las barras.
 		local stats = player.PlayerGui:FindFirstChild("StatsHUD")
@@ -226,7 +239,7 @@ RunService.RenderStepped:Connect(function()
 	if not fighting then lastState, lastLife = nil, {} return end
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
-	local npc = ring:FindFirstChild("Peleadores") and ring.Peleadores:FindFirstChild("Rival")
+	local npc, rivalName, flipped = rivalView(ring)
 	-- Barras
 	mine.name.Text = player.DisplayName
 	if character then
@@ -235,12 +248,14 @@ RunService.RenderStepped:Connect(function()
 		shakePanel(mine, "mine", character:GetAttribute("Vida") or 0)
 	end
 	fill(mine.energy, player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax"))
-	rival.name.Text = ring:GetAttribute("Rival") or "Rival"
+	rival.name.Text = rivalName
 	if npc then
 		fill(rival.life, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
 		showPercent(rival, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
 		shakePanel(rival, "rival", npc:GetAttribute("Vida") or 0)
-		fill(rival.energy, npc:GetAttribute("Energia"), npc:GetAttribute("EnergiaMax"))
+		-- La energía de un jugador está en el Player; la del NPC, en su modelo.
+		local owner = Players:GetPlayerFromCharacter(npc) or npc
+		fill(rival.energy, owner:GetAttribute("Energia"), owner:GetAttribute("EnergiaMax"))
 	end
 	-- Round y tiempo
 	local round, rounds = ring:GetAttribute("Round") or 1, ring:GetAttribute("Rounds") or Config.Rounds
@@ -273,14 +288,15 @@ RunService.RenderStepped:Connect(function()
 		sub.Text = mineKO and "¡Estás en la lona!" or "¡KO! El rival está en la lona"
 	elseif state == "Resultado" then
 		local w = ring:GetAttribute("Ganador")
+		if flipped then w = w == "Jugador" and "Rival" or w == "Rival" and "Jugador" or w end
 		banner.Text = celebrating and (w == "Jugador" and "¡GANASTE!" or w == "Rival" and "PERDISTE" or "") or ""
 		sub.Text = ""
-		local winner = ring:GetAttribute("Ganador")
+		local winner = w
 		resultTitle.Text = winner == "Jugador" and "¡GANASTE!" or winner == "Rival" and "PERDISTE" or "EMPATE"
 		resultTitle.TextColor3 = winner == "Jugador" and Theme.Accent or winner == "Rival" and UI.Red or Theme.Text
 		resultMethod.Text = "por " .. (ring:GetAttribute("Metodo") == "KO" and "KO" or "decisión")
 		resultDamage.Text = string.format("Daño que hiciste: %d · daño que recibiste: %d%s",
-			ring:GetAttribute("DanoJugador") or 0, ring:GetAttribute("DanoRival") or 0,
+			ring:GetAttribute(flipped and "DanoRival" or "DanoJugador") or 0, ring:GetAttribute(flipped and "DanoJugador" or "DanoRival") or 0,
 			winner == "Rival" and "\nPerder no quita stats: ¡entrena y vuelve!" or "")
 	end
 	bannerPop()

@@ -1,5 +1,26 @@
 # Estado actual del proyecto
 
+## Físico, vida en %, inventario, aura, gráficos y emparejamiento · 2026-12-13 · [claude]
+- **Físico**: crecimiento armónico de Flaco a Bestia.
+- **HUD**: % de vida junto a cada barra.
+- **Inventario**:
+  - Siluetas con candado y vista previa animada.
+  - Todo desbloqueado solo para zToT1x, en el DataStore de pruebas. Es una herramienta solo de Studio y no existe en el juego publicado.
+- **Guantes**:
+  - Aura que crece de Épico a Mítico; Mítico con aura de brazo.
+  - Íconos animados en tienda e inventario.
+- **Gráficos**:
+  - Letreros nítidos y mallas con detalle completo.
+  - Cables más gruesos.
+  - La calidad de Studio no era la causa.
+  - Faltan las MaterialVariants (necesitan subir texturas).
+- **Emparejamiento**:
+  - Ring 1 de práctica contra el NPC.
+  - Rings 2–8 con tapetes rojo/azul, cuenta regresiva de 4 s, aviso «te espera» con ¡PELEAR! y pelea entre jugadores.
+  - **Falta probar el PvP con 2–3 jugadores en Team Test.** El MCP solo abre un jugador.
+- Celular simulado: 55–60 fps en todas las etapas.
+- Datos de Carlos: Semi-pro, 10 victorias, 887 monedas. Stats 48/36/12/5: así estaban al empezar la sesión, antes eran 46/36/10/5.
+
 ## Ring, golpe, guantes por rareza, tienda e interfaz con relieve · 2026-12-13 · [claude]
 - **Ring**:
   - Causa de que los peleadores se salieran: el empujón (golpes, esquives, contragolpe) aceleraba sin límite al chocar con la pared invisible y la atravesaba.

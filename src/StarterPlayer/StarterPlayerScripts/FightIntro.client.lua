@@ -45,15 +45,27 @@ local function portrait(best, card)
  if head and root then local cam=Instance.new("Camera") cam.FieldOfView=32 cam.CFrame=CFrame.lookAt(head.Position+root.CFrame.LookVector*7+Vector3.new(0,-.35,0),head.Position-Vector3.new(0,.55,0)) cam.Parent=viewport viewport.CurrentCamera=cam end
  return viewport
 end
+-- PvP (2026-12-13): el rival es el otro jugador; el segundo jugador ve al primero como rival.
+local function rivalOf(ring)
+ local second=ring:GetAttribute("Jugador2")
+ if second then
+  local otherId=second==player.UserId and ring:GetAttribute("Jugador") or second
+  local other=game:GetService("Players"):GetPlayerByUserId(otherId or 0)
+  local name=second==player.UserId and ring:GetAttribute("NombreJugador") or ring:GetAttribute("Rival")
+  return other and other.Character,name or "Rival",other and (other:GetAttribute("Rango") or "Novato")
+ end
+ local fighters=ring:FindFirstChild("Peleadores")
+ local best=fighters and fighters:FindFirstChild("Rival")
+ return best,ring:GetAttribute("Rival") or "Rival",best and best:GetAttribute("Rango") or "SPARRING"
+end
 local function rivalPortrait(ring)
  if viewport then viewport:Destroy() end
  if playerViewport then playerViewport:Destroy() end
  -- El boxeador es respaldo visible si Roblox devuelve una miniatura vacía.
  playerViewport=portrait(player.Character,cards[1])
- local fighters=ring:FindFirstChild("Peleadores")
- local best=fighters and fighters:FindFirstChild("Rival")
+ local best,_,rank=rivalOf(ring)
  viewport=portrait(best,cards[2])
- cards[2].rank.Text=best and best:GetAttribute("Rango") or "SPARRING"
+ cards[2].rank.Text=rank or "SPARRING"
 end
 local banner=text(gui,"",UDim2.fromScale(.1,.77),UDim2.fromScale(.8,.12),Kit.Colors.Gold)
 local skip=Instance.new("TextButton") skip.Name="SaltarIntro" skip.Text="SALTAR INTRO" skip.AnchorPoint=Vector2.new(1,1) skip.Position=UDim2.new(1,-18,1,-16) skip.Size=UDim2.fromOffset(158,44) skip.Parent=gui Kit.Button(skip,Kit.Colors.Gold)
@@ -62,13 +74,13 @@ local current
 local oldType
 Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
  local ring
- for _,r in Tags:GetTagged("Ring") do if r:GetAttribute("Jugador")==player.UserId and r:GetAttribute("Estado")=="Presentacion" then ring=r break end end
+ for _,r in Tags:GetTagged("Ring") do if (r:GetAttribute("Jugador")==player.UserId or r:GetAttribute("Jugador2")==player.UserId) and r:GetAttribute("Estado")=="Presentacion" then ring=r break end end
  if ring~=current then
   current=ring gui.Enabled=ring~=nil
   if ring then player:SetAttribute("IntroCamera",true) oldType=workspace.CurrentCamera.CameraType else player:SetAttribute("IntroCamera",nil) if oldType then workspace.CurrentCamera.CameraType=oldType oldType=nil end end
   if ring then
    cards[1].name.Text=player.DisplayName cards[1].rank.Text=player:GetAttribute("Rango") or "Novato"
-   cards[2].name.Text=ring:GetAttribute("Rival") or "Rival" rivalPortrait(ring)
+   cards[2].name.Text=select(2,rivalOf(ring)) rivalPortrait(ring)
    for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .26 or .74,.5)}):Play() end
    Kit.Pop(vs,.4) Audio.Play("Intro")
   else
@@ -82,8 +94,10 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
   skip.Visible=player:GetAttribute("IntroVista")==true
   banner.Text=""
   local index=math.floor((elapsed-Intro.VSSeconds)/Intro.PoseSeconds)+1
-  local c=index==1 and player.Character or nil
-  if index==2 then local fighters=ring:FindFirstChild("Peleadores") or ring for _,v in fighters:GetDescendants() do if v:IsA("Model") and v:GetAttribute("NPC") then c=v break end end end
+  -- El servidor hace posar primero al jugador A y luego al B: el segundo jugador ve primero a su rival.
+  local mineFirst=ring:GetAttribute("Jugador2")~=player.UserId
+  local showMe=(index==1)==mineFirst
+  local c=(index==1 or index==2) and (showMe and player.Character or rivalOf(ring)) or nil
   if index==1 or index==2 then
    local root=c and c:FindFirstChild("HumanoidRootPart")
    if root then
@@ -94,7 +108,7 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
     local t=(elapsed-Intro.VSSeconds-(index-1)*Intro.PoseSeconds)/Intro.PoseSeconds
     camera.CFrame=CFrame.lookAt(focus+root.CFrame.LookVector*Intro.CameraDistance+root.CFrame.RightVector*(Intro.CameraSide*(1-t*2)),focus)
     camera.Focus=CFrame.new(focus)
-    banner.Text=index==1 and player.DisplayName or (ring:GetAttribute("Rival") or "Rival")
+    banner.Text=showMe and player.DisplayName or select(2,rivalOf(ring))
    end
   elseif elapsed>=Intro.VSSeconds+2*Intro.PoseSeconds then banner.Text="ROUND 1 · ¡PELEA!"
   end

@@ -72,7 +72,22 @@ return {
 	},
 	-- Segundos que el ring queda apartado para el primero de la fila cuando se libera.
 	QueueHoldSeconds = 20,
+	-- Emparejamiento (2026-12-13, como los juegos de box populares): el Ring 1 es de práctica contra el NPC; los
+	-- demás tienen dos tapetes enfrente (rojo = esquina del jugador A, azul = B). Con un jugador en cada tapete hay
+	-- cuenta regresiva (si alguien se baja se cancela) y los dos suben a pelear. Quien espera solo un rato aparece
+	-- en un aviso para los demás con el botón «¡PELEAR!», que lleva al tapete libre.
+	PracticeRing = 1,
+	Matchmaking = {
+		CountdownSeconds = 4,
+		PadSize = Vector3.new(5, 0.25, 5),
+		Forward = 26.5, -- del centro del ring hacia el pasillo (studs), lejos de donde sales del ring
+		Sides = { 2.5, 9.5 }, -- a lo largo del ring: tapete rojo y tapete azul
+		WaitBeforeInvite = 1.5, -- segundos solo en el tapete antes de avisar a los demás (no por pasar caminando)
+		Red = Color3.fromRGB(200, 45, 45), Blue = Color3.fromRGB(45, 95, 210),
+	},
 	Messages = {
+		PadBusy = "Ese tapete ya está ocupado",
+		Invite = "%s (%s) te espera en el Ring %d",
 		Busy = "Todos los rings están ocupados",
 		Queued = "Estás en la fila del Ring %d (puesto %d)",
 		YourTurn = "¡Ring %d libre! Es tu turno (%d s)",
