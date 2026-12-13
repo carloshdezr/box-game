@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Revisión de los cinco ajustes · 2026-12-13 01:12
+- Sonido centrado en acciones, intro con poses y salto, cajas 3D: implementados y revisados en Play; falta aprobación manual.
+- Distribución: tres maquetas documentadas, ninguna aplicada; elegir 1/2/3.
+- Rendimiento iPhone 17 Pro en Studio con pelea + 6 extras: 59.99 FPS; p95 18.28 ms. Los 15 FPS anteriores NO se reprodujeron y su causa queda abierta. Ver RENDIMIENTO_MOVIL.md.
+- No se redujo calidad para alcanzar la cifra; falta prueba en teléfono físico. Datos guardados intactos. No cerrar Fase 4 por esta revisión.
+
+
 ## Cajas 3D · 2026-12-13
 - Tres modelos, exposición de premios, apertura y premio 3D probados en PC/iPhone horizontal. Galería antes/después. No se compraron ni concedieron objetos.
 - Pendientes: aprobación manual del diseño y compras premium cuando existan ProductId.

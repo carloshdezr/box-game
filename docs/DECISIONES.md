@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 01:12 · [codex] · Rendimiento medido, sin recortes a ciegas
+- Al no reproducirse 15 FPS y medir ~60 con ocho personajes, conservar luces, efectos y geometría. No declarar resuelta una causa histórica desconocida. MicroProfiler mide Scene GPU ~3.14 ms; scopes inclusivos no se suman como duración de cuadro.
+- Usar siempre Peleadores.Rival del ring para el retrato VS; con NPCs de carga alrededor, buscar el más cercano puede mostrar a otro.
+
+
 ## 2026-12-13 · [codex] · Exposición y apertura de cajas
 - Geometría local de madera, metal, cuero y cristales; sin assets ni subidas nuevas. Cada caja se distingue por silueta y materiales además del color.
 - Solo se anima un resultado ya decidido por el servidor. Probabilidades/precios intactos; visor de Studio no concede ni equipa premios. Se desconecta el callback de equipar anterior para evitar equipar premios antiguos en aperturas sucesivas.

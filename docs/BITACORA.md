@@ -1,6 +1,14 @@
 # Bitácora
 
-## 2026-12-13 01:20 · [codex] · Fase 4 — ajuste 4: cajas 3D
+## 2026-12-13 01:12 · [codex] · Fase 4 — ajuste 5: revisión de rendimiento
+- Qué hice: MicroProfiler/LibMP, pelea NPC y seis boxeadores adicionales animados. Móvil estable 59.99 FPS, p95 18.28 ms; encuadre con ocho personajes 60.00 FPS/p95 18.01 ms. Informe y herramienta reproducible. Corregí retrato VS para elegir el rival del ring, no un NPC cercano.
+- Archivos tocados: tools/profile_quick.lua, FightIntro.client, RENDIMIENTO_MOVIL, REVISION_VISUAL, referencias, ESTADO, DECISIONES y grafo.
+- Cómo probarlo: guía RENDIMIENTO_MOVIL.md; muestras de 5 s, snapshot de 23 cuadros, escena GPU 3.136 ms. Luau completo sin errores y odds de las tres cajas suman 100.
+- Qué quedó mal o pendiente: no se reprodujeron los 15 FPS históricos; causa sin confirmar. No se atribuye una mejora a recortes de calidad que no se hicieron. Falta teléfono físico, escucha/manual artística y elección de distribución.
+- Siguiente paso recomendado: elegir propuesta 1/2/3 y revisar audio, intro y cajas. Studio detenido, simulador restablecido; datos 46/36/10/5, Semi-pro, 790 monedas, 9 victorias y apariencia intactos.
+
+
+## 2026-12-13 01:12 · [codex] · Fase 4 — ajuste 4: cajas 3D
 - Qué hice: básica de madera/flejes, Campeón azul/oro/corona, Leyenda violeta/cristales; exposición de premios, apertura con temblor 1.1 s + tapa .55 s + destello, ruleta y premio 3D adaptable.
 - Archivos tocados: CratePreview, Crates.client, Config/Cosmetics, galería y docs.
 - Cómo probarlo: Play PC e iPhone 17 Pro horizontal, flujo visual mediante PreviewCaja (solo Studio, nunca concede/compra/equipa). Compilación completa sin errores; consola sin errores nuevos del juego.
@@ -8,7 +16,7 @@
 - Siguiente paso recomendado: diagnóstico de FPS con MicroProfiler y seis boxeadores adicionales.
 
 
-## 2026-12-13 01:10 · [codex] · Fase 4 — ajuste 3: distribuciones
+## 2026-12-13 01:12 · [codex] · Fase 4 — ajuste 3: distribuciones
 - Qué hice: tres maquetas temporales con 13 estaciones actuales, dos capturas por opción; ninguna aplicada. Herramienta reproducible.
 - Archivos tocados: PROPUESTAS_DISTRIBUCION, REVISION_VISUAL, referencias, ESTADO, DECISIONES y tools/preview_gym_layouts.lua.
 - Cómo probarlo: comparar vistas aérea/jugador en la galería; revisiones Edit breves en el mismo placeId. Maquetas y GymFromRepo temporal retirados.

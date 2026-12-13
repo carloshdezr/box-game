@@ -26,3 +26,7 @@ Columnas por equipo y tres filas; Defensa en la columna exterior derecha. Ordena
 
 ![Nivel de jugador](referencias/layout3_walk.jpg)
 
+
+## Reproducir las maquetas (IA, Edit)
+
+Preparar las estaciones con `_G.layoutStations = require(game.ServerScriptService.Services.GymService).Build()`; ejecutar tools/preview_gym_layouts.lua con argumento 1, 2 o 3. Al terminar, retirar PreviewDistribucion y el GymFromRepo generado para la maqueta. No guardar/publicar el lugar ni editar Config.

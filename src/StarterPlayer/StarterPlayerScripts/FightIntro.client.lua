@@ -50,8 +50,8 @@ local function rivalPortrait(ring)
  if playerViewport then playerViewport:Destroy() end
  -- El boxeador es respaldo visible si Roblox devuelve una miniatura vacía.
  playerViewport=portrait(player.Character,cards[1])
- local best,dist=nil,math.huge
- for _,npc in Tags:GetTagged("BoxerNPC") do local r=npc:FindFirstChild("HumanoidRootPart") if r then local d=(r.Position-ring:GetPivot().Position).Magnitude if d<dist then best,dist=npc,d end end end
+ local fighters=ring:FindFirstChild("Peleadores")
+ local best=fighters and fighters:FindFirstChild("Rival")
  viewport=portrait(best,cards[2])
  cards[2].rank.Text=best and best:GetAttribute("Rango") or "SPARRING"
 end
