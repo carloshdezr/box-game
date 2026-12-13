@@ -34,6 +34,7 @@ local function clipFor(kind, item)
 		local e = Emotes[item.Emote]
 		return e and e.Clip or "FestejoPuno", e and e.PreviewAt or 0.5
 	end
+	if kind == "Remate" and item.Preview then return item.Preview.Clip, item.Preview.At end
 	local c = Figure.Clips[kind] or Figure.Clips.Aura
 	return c[1], c[2]
 end
@@ -270,6 +271,91 @@ local function burst(parent, at, color, lines, scale, phase)
 	end
 	return folder
 end
+-- Forma propia de cada remate (Preview.Shape en Config/Cosmetics): se reconoce aunque sea silueta negra.
+-- La figura mira a -Z: las formas van en el plano X-Y (de frente a la cámara), centradas en el puño.
+local function finisherShape(parent, at, shape, color, lines, scale, phase)
+	if shape == nil or shape == "Estrella" then return burst(parent, at, color, lines, scale, phase) end
+	local folder = Instance.new("Model")
+	folder.Name = "Efecto"
+	folder.Parent = parent
+	phase = phase or 0
+	local s = scale * 0.78 * (1 + 0.12 * math.sin(phase * 6)) -- un poco más chicas: caben en la tarjeta
+	local face = CFrame.new(at) -- plano X-Y
+	if shape == "Rayo" then
+		-- Tres rayos en zigzag que salen del puño hacia arriba y a los lados.
+		piece(folder, Enum.PartType.Ball, Vector3.one * 0.7 * s, face, color, 0.15)
+		for _, angle in ipairs({ -55, 0, 55 }) do
+			local dir = Vector3.new(math.sin(math.rad(angle)), math.cos(math.rad(angle)), 0)
+			local side = Vector3.new(dir.Y, -dir.X, 0)
+			local p = at + dir * 0.4 * s
+			for k = 1, 4 do
+				local nextP = p + dir * 0.55 * s + side * ((k % 2 == 1) and 0.32 or -0.32) * s
+				local mid = (p + nextP) / 2
+				piece(folder, nil, Vector3.new(0.16 * s, 0.16 * s, (nextP - p).Magnitude + 0.08 * s), CFrame.lookAt(mid, nextP), lines)
+				p = nextP
+			end
+		end
+	elseif shape == "Flor" then
+		-- Flor de cinco pétalos alrededor del puño y pétalos sueltos que caen.
+		piece(folder, Enum.PartType.Ball, Vector3.one * 0.55 * s, face, lines, 0)
+		for k = 0, 4 do
+			local a = k / 5 * math.pi * 2 + phase * 0.5
+			local dir = Vector3.new(math.cos(a), math.sin(a), 0)
+			piece(folder, Enum.PartType.Ball, Vector3.new(1.1 * s, 0.55 * s, 0.12 * s),
+				CFrame.new(at + dir * 0.75 * s) * CFrame.Angles(0, 0, a), color, 0.05)
+		end
+		for k = 0, 5 do
+			local x = math.sin(k * 2.1) * 1.8 * s
+			local y = -0.6 * s - ((k * 0.7 + phase) % 2.4) * s
+			piece(folder, Enum.PartType.Ball, Vector3.new(0.36 * s, 0.2 * s, 0.06 * s),
+				CFrame.new(at + Vector3.new(x, y, 0)) * CFrame.Angles(0, 0, k + phase), color, 0.1)
+		end
+	elseif shape == "Espiral" then
+		-- Torbellino: aros casi horizontales que se abren hacia arriba desde el puño (cono de viento).
+		for k = 0, 3 do
+			local r = (0.45 + k * 0.38) * s
+			local cf = CFrame.new(at + Vector3.new(0, (k * 0.55 - 0.3) * s, 0)) * CFrame.Angles(math.rad(-40), phase + k * 0.7, 0) -- inclinados hacia la cámara: se ven como óvalos
+			for j = 0, 15 do
+				if j % 8 ~= 7 then -- un hueco en cada aro: se lee como viento que gira, no como anillo
+					local a = j / 16 * math.pi * 2
+					local p = cf * Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+					local q = cf * Vector3.new(math.cos(a + math.pi / 8) * r, 0, math.sin(a + math.pi / 8) * r)
+					piece(folder, nil, Vector3.new(0.13 * s, 0.13 * s, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q), k % 2 == 1 and lines or color, 0.05)
+				end
+			end
+		end
+	elseif shape == "Sol" then
+		-- Sol: disco grande con rayos en punta (rombos) alrededor.
+		piece(folder, Enum.PartType.Cylinder, Vector3.new(0.12 * s, 1.5 * s, 1.5 * s), face * CFrame.Angles(0, math.rad(90), 0), color, 0.05)
+		for k = 0, 11 do
+			local a = k / 12 * math.pi * 2 + phase * 0.3
+			local dir = Vector3.new(math.cos(a), math.sin(a), 0)
+			local len = (k % 2 == 0 and 1.0 or 0.7) * s
+			piece(folder, nil, Vector3.new(0.32 * s, 0.32 * s, 0.08 * s),
+				CFrame.new(at + dir * (0.95 * s + len * 0.35)) * CFrame.Angles(0, 0, a + math.rad(45)) * CFrame.new(0, 0, 0), lines)
+			piece(folder, nil, Vector3.new(len, 0.18 * s, 0.07 * s), CFrame.new(at + dir * (0.85 * s + len / 2)) * CFrame.Angles(0, 0, a), lines)
+		end
+	elseif shape == "Nova" then
+		-- Supernova: estrella grande de ocho puntas, aro y cuatro fragmentos que salen disparados.
+		for k = 0, 3 do
+			piece(folder, nil, Vector3.new(3.4 * s, 0.22 * s, 0.06 * s), face * CFrame.Angles(0, 0, k * math.pi / 4 + phase * 0.4), k % 2 == 0 and lines or color)
+		end
+		piece(folder, Enum.PartType.Ball, Vector3.one * 0.9 * s, face, color, 0.05)
+		for j = 0, 17 do
+			local a = j / 18 * math.pi * 2
+			local r = 1.25 * s
+			local p = at + Vector3.new(math.cos(a) * r, math.sin(a) * r, 0)
+			local q = at + Vector3.new(math.cos(a + math.pi / 9) * r, math.sin(a + math.pi / 9) * r, 0)
+			piece(folder, nil, Vector3.new(0.09 * s, 0.09 * s, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q), color, 0.2)
+		end
+		for k = 0, 3 do
+			local a = k / 4 * math.pi * 2 + math.rad(22) + phase
+			local dir = Vector3.new(math.cos(a), math.sin(a), 0)
+			piece(folder, nil, Vector3.new(0.3 * s, 0.3 * s, 0.3 * s), CFrame.new(at + dir * 2.1 * s) * CFrame.Angles(a, a, 0), lines)
+		end
+	end
+	return folder
+end
 -- Haz de luz de la entrada: cono translúcido desde arriba y círculo en el piso.
 local function spotlight(parent, center, height, color)
 	local folder = Instance.new("Model")
@@ -287,7 +373,11 @@ local function frame(view, model, distanceScale)
 	local cf, size = model:GetBoundingBox()
 	local cam = view.CurrentCamera or Instance.new("Camera")
 	cam.FieldOfView = 30
-	local fit = math.max(size.Y, size.X * 1.1) * 0.5 / math.tan(math.rad(15)) * (distanceScale or 1) * 0.98
+	-- Tarjetas verticales: el ancho visible es menor que el alto, así que lo ancho (destellos del remate)
+	-- necesita más distancia. Proporción real del cuadro, o la de las tarjetas si aún no tiene tamaño.
+	local abs = view.AbsoluteSize
+	local tall = (abs.X > 0 and abs.Y > 0) and abs.Y / abs.X or 1.25
+	local fit = math.max(size.Y, size.X * math.max(1.1, tall * 1.05)) * 0.5 / math.tan(math.rad(15)) * (distanceScale or 1) * 0.98
 	-- La figura mira a -Z: la cámara va de frente, un poco de lado y arriba.
 	local dir = Vector3.new(math.sin(math.rad(22)), 0.12, -math.cos(math.rad(22))).Unit
 	cam.CFrame = CFrame.lookAt(cf.Position + dir * fit, cf.Position)
@@ -314,9 +404,16 @@ local function decorate(fig, kind, item, phase)
 	local _, size = fig.model:GetBoundingBox()
 	local height = math.max(size.Y, 4)
 	if kind == "Remate" then
-		local hand = fig.model:FindFirstChild("RightHand")
-		local at = hand and hand.Position or center
-		burst(fig.model, at + Vector3.new(0, 0, -0.4), item.Color or Color3.new(1, 1, 1), item.Lines or Color3.new(1, 1, 1), height / 5, phase)
+		-- El puño que golpea: el más lejos del cuerpo (el clip puede ser de mano izquierda o derecha).
+		local at = center
+		local best = -1
+		for _, name in ipairs({ "RightHand", "LeftHand" }) do
+			local hand = fig.model:FindFirstChild(name)
+			local d = hand and (hand.Position - center).Magnitude or -1
+			if d > best then best, at = d, hand.Position end
+		end
+		finisherShape(fig.model, at + Vector3.new(0, 0, -0.4), item.Preview and item.Preview.Shape, item.Color or Color3.new(1, 1, 1),
+			item.Lines or Color3.new(1, 1, 1), height / 5, phase)
 	elseif kind == "Aura" and not item.Default then
 		effectShape(fig.model, item.Effect, center + Vector3.new(0, height * 0.05, 0), height, item.Color, phase)
 	elseif kind == "Entrada" and not item.Default then
@@ -356,7 +453,8 @@ function Figure.Create(parent, kind, item, size, options)
 		local x = fig.model:FindFirstChild(name)
 		if x then x.Parent = nil table.insert(hidden, x) end
 	end
-	frame(view, fig.model, (options.Distance or 1) * ((kind == "Aura" or kind == "Entrada") and 1.2 or 1))
+	-- Remate: los destellos salen del puño hacia los lados; un poco más de distancia para que no se corten.
+	frame(view, fig.model, (options.Distance or 1) * ((kind == "Aura" or kind == "Entrada") and 1.2 or kind == "Remate" and 1.18 or 1))
 	for _, x in ipairs(hidden) do x.Parent = fig.model end
 	if not options.Animated then return view, function() end end
 	-- Animada: el clip se repite a su velocidad y el efecto gira.

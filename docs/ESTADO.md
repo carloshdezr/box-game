@@ -1,5 +1,15 @@
 # Estado actual del proyecto
 
+## Texturas PBR y remates · 2026-12-13 · [claude]
+- **Texturas PBR**:
+  - Seis MaterialVariants de ambientCG (CC0) reemplazan hule, concreto, ladrillo, duela, tela y cuero en todo el juego.
+  - IDs en RECURSOS_USADOS.
+  - 60 fps en el celular simulado.
+  - Para publicar hay que incluir `src/MaterialService` (Rojo) en el lugar.
+- **Remates**: silueta distinta por forma (golpe y destello propios).
+- **Pendientes de la etapa anterior siguen igual**: prueba PvP con 2–3 jugadores en Team Test.
+- Datos de Carlos: monedas 1,169 (cambió entre sesiones por su juego), guante celestiales.
+
 ## Físico, vida en %, inventario, aura, gráficos y emparejamiento · 2026-12-13 · [claude]
 - **Físico**: crecimiento armónico de Flaco a Bestia.
 - **HUD**: % de vida junto a cada barra.

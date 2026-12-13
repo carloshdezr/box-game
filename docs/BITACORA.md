@@ -1,5 +1,34 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Texturas PBR en todo el juego y siluetas de remates distintas
+- Qué hice:
+  - **Texturas (OK de Carlos)**:
+    - Seis texturas CC0 de ambientCG (hule, concreto, ladrillo, duela, lona y cuero), a 512 px con color en gris, normal y rugosidad. Se subieron a la cuenta de Carlos (IDs en RECURSOS_USADOS).
+    - Son MaterialVariants fijas del lugar: `src/MaterialService/*.model.json`, mapeadas en default.project.json. MaterialPass.lua las pone como reemplazo del material base en todo el juego (Config/Art.Variants; Enabled = false las apaga).
+    - Hule, ladrillo y duela se repitieron con otro brillo: el hule salía casi negro y la duela deslavada.
+  - **Remates**:
+    - Cada uno tiene su golpe y la forma de su destello (Config/Cosmetics → Preview), así se reconocen bloqueados aunque la silueta sea negra:
+      - Golpe final: recto con estrella.
+      - Rayo: uppercut con rayos en zigzag.
+      - Sakura: gancho con flor de pétalos.
+      - Tormenta: gancho con torbellino.
+      - Sol rojo: golpe fuerte con sol de rayos.
+      - Supernova: uppercut con estrella de 8 puntas, aro y fragmentos.
+    - Encuadre de figuras según la proporción real de la tarjeta, para que no se corten.
+- Archivos tocados: Config/Art, Config/Cosmetics, CosmeticFigure, MaterialPass (nuevo), Main.server, default.project.json, src/MaterialService/ (nuevo), docs/referencias/texturas/ (nuevo).
+- Cómo probarlo:
+  - Play: ladrillo de las paredes, lona del ring, duela y hule del gym.
+  - Inventario → Remate.
+  - Capturas: docs/capturas/2026-12-13-texturas-pbr.jpg y 2026-12-13-remates-siluetas.jpg.
+- Rendimiento en el iPhone simulado: 60.2 fps en el gym y 60.1 en los rings (5 % peores: 55.4 y 55.1).
+- Qué quedó mal o pendiente:
+  - Primer intento: crear las MaterialVariants desde un script en juego falla (BaseMaterial pide permiso de plugin) y detenía Main. Por eso ahora son contenido del lugar, y MaterialPass no puede detener el arranque.
+  - Para publicar, el lugar necesita las 6 MaterialVariants en MaterialService. Con Rojo salen de `src/MaterialService`. En esta sesión de Studio se crearon en Edit, sin guardar el lugar.
+  - `rojo build` del proyecto completo falla por un problema que ya existía en AparienciaGuantes.model.json (no es de este cambio; las MaterialVariants se validaron aparte con Rojo 7.7.1).
+  - Incidente: un clic de prueba en el inventario equipó «Azul eléctrico» y se guardó. Se regresó a «celestiales» (lo que tenías, según el historial de versiones del DataStore) y quedó guardado. Las capturas de remates se hicieron después en una pantalla de prueba aparte, sin tocar el inventario.
+- Datos de Carlos: monedas 1,169. Ya estaban así al empezar; en la sesión anterior eran 887, así que es tu juego de entre sesiones y no se tocaron. Guante equipado: celestiales.
+- Siguiente paso recomendado: revisar en un celular real. Quizá también una textura para metal (racks y postes), si gusta el resultado.
+
 ## 2026-12-13 · [claude] · Seis etapas: físico, vida en %, inventario, aura de guantes, gráficos y emparejamiento por tapetes
 - Qué hice (un commit por etapa):
   1. **Cuerpo** (cdafc3b):

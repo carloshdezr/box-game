@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-13 · Texturas PBR propias (OK de Carlos) · [claude]
+- Se levanta la pausa solo para estas texturas CC0 de ambientCG. La IA de imágenes sigue pausada.
+- Las MaterialVariants son contenido del lugar (Rojo: `src/MaterialService`) porque un script en juego no puede fijar BaseMaterial. En juego solo se llama a `SetBaseMaterialOverride` para cada material: cambia el material en todo el juego, incluido lo que se arma después, sin tocar cada pieza.
+- Mapas de color en gris con brillo por material (hule 245, ladrillo 228, duela 180, resto 205): el color de cada pieza sigue mandando y las texturas no oscurecen el mapa.
+- Remates: la figura de vista previa usa `Preview` (golpe, momento y forma) solo para el inventario y la tienda. El remate real en la pelea no cambia.
+
 ## 2026-12-13 · Emparejamiento por tapetes y PvP · [claude]
 - Ring 1 queda de práctica contra el NPC (`Config/Fight.PracticeRing`). Los demás son de jugadores, sin prompt de NPC. Sus tapetes van del lado de los escalones y lejos de las bancas.
 - La detección la hace el servidor cada 0.15 s con la posición del personaje sobre el tapete, no con Touched: es más estable. El que ya estaba conserva el tapete.
