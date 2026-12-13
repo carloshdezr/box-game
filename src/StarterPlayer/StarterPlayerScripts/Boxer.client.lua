@@ -47,8 +47,14 @@ local function template(name, id, volume)
 end
 template("Hit", Combat.Sounds.Hit, Combat.Sounds.HitVolume)
 template("Heavy", Combat.Sounds.Heavy, Combat.Sounds.HeavyVolume)
-for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra", "ImpactoBloqueado" }) do
+for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra", "ImpactoBloqueado", "GolpeGrave" }) do
 	template(name, Combat.Sounds[name][1], Combat.Sounds[name][2])
+end
+-- Golpe limpio: impactos con más graves y sin agudos (el bloqueado queda como está).
+for _, name in ipairs({ "ImpactoLigero", "ImpactoPesado", "ImpactoContra" }) do
+	local eq = Instance.new("EqualizerSoundEffect")
+	eq.LowGain, eq.MidGain, eq.HighGain = Combat.Impact.CleanEQ.LowGain, Combat.Impact.CleanEQ.MidGain, Combat.Impact.CleanEQ.HighGain
+	eq.Parent = sounds[name]
 end
 template("Whoosh", Combat.Sounds.Whoosh, Combat.Sounds.WhooshVolume)
 task.spawn(function()
@@ -56,16 +62,17 @@ task.spawn(function()
 	for _, sound in pairs(sounds) do table.insert(list, sound) end
 	pcall(function() ContentProvider:PreloadAsync(list) end)
 	for name, sound in pairs(sounds) do
-		if ContentProvider:GetAssetFetchStatus(sound.SoundId)==Enum.AssetFetchStatus.Failure and name ~= "Whoosh" then sound.SoundId = Combat.Sounds.Fallback end
+		if ContentProvider:GetAssetFetchStatus(sound.SoundId)==Enum.AssetFetchStatus.Failure and name ~= "Whoosh" and name ~= "GolpeGrave" then sound.SoundId = Combat.Sounds.Fallback end
 	end
 end)
 
-local function playAt(name, position, pitch)
+local function playAt(name, position, pitch, volume)
 	local base = sounds[name]
 	if not base then return end
 	local holder = Instance.new("Attachment")
 	holder.WorldPosition, holder.Parent = position, workspace.Terrain
 	local sound = base:Clone()
+	sound.Volume = base.Volume * (volume or 1)
 	sound.PlaybackSpeed = (pitch or 1) * (1 + (math.random()*2-1)*Combat.AudioSync.PitchVariation)
 	sound.Parent = holder
 	if RunService:IsStudio() then sound:SetAttribute("OrdenAudioEn",workspace:GetServerTimeNow()) end
@@ -94,8 +101,14 @@ end)
 -- Sonidos del impacto según el tipo (provisionales hasta que Carlos elija los definitivos).
 local function impactSound(class, point)
 	local Impact = Combat.Impact
+	local variation = 1 + (math.random() * 2 - 1) * Impact.PitchVariation -- la misma para todas las capas
 	for _, name in ipairs(Impact.Sounds[class] or { "Hit" }) do
-		playAt(name, point, (Impact.Pitch[class] or 1) * (1 + (math.random() * 2 - 1) * Impact.PitchVariation))
+		local layer = name == "GolpeGrave" and Impact.LowLayer[class]
+		if layer then
+			playAt(name, point, layer.Pitch * variation, layer.Volume)
+		else
+			playAt(name, point, (Impact.Pitch[class] or 1) * variation)
+		end
 	end
 end
 -- Anillo que se expande (contragolpe).

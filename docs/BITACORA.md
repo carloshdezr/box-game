@@ -144,6 +144,28 @@
 - Siguiente paso recomendado: etapas de sonido, VS y arte; integrar Jogging cuando esté disponible. Datos cargados 45/36/10/5, Semi-pro, 7 victorias, 591 monedas; no se ejecutaron premios ni cambios de datos.
 
 
+## 2026-12-13 · [claude] · Golpe limpio más rudo y pesado
+- Pedido de Carlos: el golpe que conecta limpio debe sonar más rudo y pesado; el bloqueo y la sincronización ya estaban bien y no se tocaron.
+- **Capa grave propia** (`tools/sonido/golpe_grave.py`):
+  - golpe de cuero corto, cuerpo de 180 a 70 Hz y «carne» grave;
+  - saturación suave y eco corto de sala (31, 67 y 105 ms, apagado);
+  - sin agudos: 74 % de la energía bajo 200 Hz y 0.3 % sobre 2 kHz.
+  - Subida como audio: 115960182632216. Se genera en `tools/lowpoly/exportar/sonido/`, la carpeta de subidas aprobada en Studio.
+- **Mezcla** (`Config/Combat → Impact`; `Boxer.client.lua`):
+  - el impacto de siempre más la capa grave, en el mismo instante y con la misma variación de tono, para que suenen como un solo golpe;
+  - impactos limpios con ecualizador (+5 dB graves, −9 dB agudos) y tono un poco más bajo;
+
+    | Golpe | Capa grave (volumen, tono) | Impacto (volumen, tono) |
+    |---|---|---|
+    | Ligero | 0.7, 1.08 | 1.05, 0.96 |
+    | Pesado | 1.15, 0.9 | 1.3, 0.9 |
+    | Contragolpe | 1.35, 0.82 | 1.4, 0.87 |
+
+  - el bloqueo sigue igual;
+  - si la capa grave no carga, no suena nada (no se usa el sonido de respaldo).
+- **Probado en Play contra el NPC** (4 ligeros y 2 pesados): impacto y capa grave en el mismo cuadro. El silbido sale 0.13 s antes, igual que antes.
+- El audio recién subido aparecía «en revisión» de moderación, pero cargó y sonó en Studio.
+
 ## 2026-12-12 · [claude] · Personaje: texturas repintadas sin manchas y fps reales en celular
 - **De dónde venían las manchas** (revisado de cerca en Flaco y Bestia):
   1. La sombra de dos tonos pintada en la textura seguía las arruguitas de la malla (normal de cada texel): en hombros y codos salían islas claras y oscuras.

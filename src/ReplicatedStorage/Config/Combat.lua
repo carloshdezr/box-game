@@ -205,8 +205,17 @@ return {
 			Contra = Color3.fromRGB(255, 205, 70), Bloqueado = Color3.fromRGB(150, 200, 255) },
 		Ring = { Contra = 5 }, -- anillo que se expande (tamaño máximo en studs) solo en el contragolpe
 		-- Sonido de cada tipo (elegidos por Carlos el 2026-12-07; IDs en Sounds, abajo); tono por tipo y variación al azar.
-		Sounds = { Ligero = { "ImpactoLigero" }, Pesado = { "ImpactoPesado" }, Contra = { "ImpactoContra" }, Bloqueado = { "ImpactoBloqueado" } },
-		Pitch = { Ligero = 1, Pesado = 1, Contra = 1, Bloqueado = 1 },
+		-- Golpe limpio (2026-12-13, Carlos: «más rudo y pesado»): el impacto de siempre más una capa grave propia
+		-- (GolpeGrave: cuerpo seco y eco corto, sin agudos), en el mismo instante: suenan como un solo golpe.
+		-- El bloqueo no cambia.
+		Sounds = { Ligero = { "ImpactoLigero", "GolpeGrave" }, Pesado = { "ImpactoPesado", "GolpeGrave" },
+			Contra = { "ImpactoContra", "GolpeGrave" }, Bloqueado = { "ImpactoBloqueado" } },
+		Pitch = { Ligero = 0.96, Pesado = 0.9, Contra = 0.87, Bloqueado = 1 }, -- tono del impacto (más bajo = más grave)
+		-- Capa grave por tipo: volumen (× el de Sounds.GolpeGrave) y tono. El pesado y el contragolpe, más fuertes y graves.
+		LowLayer = { Ligero = { Volume = 0.7, Pitch = 1.08 }, Pesado = { Volume = 1.15, Pitch = 0.9 },
+			Contra = { Volume = 1.35, Pitch = 0.82 } },
+		-- Ecualizador de los impactos limpios: más graves, sin agudos (nada de chillidos). En dB.
+		CleanEQ = { LowGain = 5, MidGain = 0, HighGain = -9 },
 		PitchVariation = 0.02,
 		HeavyPunches = { Uppercut = true, Pesado = true }, -- qué golpes cuentan como Pesado
 	},
@@ -218,8 +227,10 @@ return {
 		Whoosh = "rbxassetid://9120708843", -- Pro Sound Effects: short dull whoosh
 		-- Impacto contra un peleador (NPC o jugador), uno por tipo: { ID, volumen }.
 		ImpactoLigero = { "rbxassetid://100895476775645", 1.05 }, -- Light Punch 1
-		ImpactoPesado = { "rbxassetid://106378230738539", 1.2 }, -- heavy Punch
-		ImpactoContra = { "rbxassetid://82262046887455", 1.25 }, -- mixkit-impact-of-a-strong-punch
+		ImpactoPesado = { "rbxassetid://106378230738539", 1.3 }, -- heavy Punch (antes 1.2)
+		ImpactoContra = { "rbxassetid://82262046887455", 1.4 }, -- mixkit-impact-of-a-strong-punch (antes 1.25)
+		-- Capa grave propia (tools/sonido/golpe_grave.py, subida el 2026-12-13).
+		GolpeGrave = { "rbxassetid://115960182632216", 1.0 },
 		ImpactoBloqueado = { "rbxassetid://76331731390583", 1.0 }, -- Punch Block
 		Fallback = "rbxasset://sounds/action_jump_land.mp3",
 		HitVolume = 0.9,
