@@ -83,6 +83,14 @@ return {
 	-- (Config/Combat → WalkSpeed.Corridor) para que el último ring no quede lejos.
 	Corridor = { HalfWidth = CorridorHalf, MinZ = North, MaxZ = 35 },
 	CorridorZ = (RingFirstZ + LastZ) / 2, -- centro del tramo de rings (letreros y adornos)
+	-- Ventanas grandes del edificio principal (2026-12-13, como las del gym): huecos reales en el muro con
+	-- vidrio, para que entren el sol y sus sombras. Alto en studs sobre el piso; centros por pared.
+	Windows = {
+		Bottom = 12.5, Top = 22.5, Width = 16,
+		Side = { -115, -93, -71, -49, -27, -5, 17, 48, 70 }, -- z de cada ventana en las dos paredes laterales
+		Entrance = { -52, -30, 30, 52 }, -- x de cada ventana en la pared de la entrada (sur)
+		SkylightHalf = 8, -- tragaluz sobre el pasillo central: de x -8 a 8, todo el largo
+	},
 	RingHallZ = RingFirstZ + 14 + 10, -- donde empieza el tramo de rings (z = -6; ahí se angosta el edificio)
 	-- Tienda de cajas en el lobby (mostrador con ProximityPrompt «TiendaCajas»).
 	Shop = { X = -60, Z = 56 },

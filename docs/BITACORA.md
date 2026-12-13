@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Luz natural en el lobby y la zona de rings
+- Qué hice: las ventanitas altas (8×6) del edificio principal pasan a ventanas grandes como las del gym: huecos reales de 16×10 en el muro (zoclo, machones y dintel de ladrillo, vidrio casi transparente), 9 por pared lateral (lobby y rings) y 4 en la pared de la entrada. Marco con parteluces y travesaño (sus sombras se dibujan en el piso), repisa biselada. Tragaluz de 16 studs a todo lo largo del pasillo central con costillas de acero (sombras rayadas). Rayos suaves (Beam) solo en las ventanas del lado del sol, en la dirección del sol, máx. 12. Se quitaron las SurfaceLight de las ventanas viejas: ahora ilumina el sol real.
+- Archivos tocados: Config/Gym (Windows), GymService (muros con huecos), GymDecor (techo con tragaluz, marcos y rayos), Config/Lighting (WindowRays).
+- Cómo probarlo: Play; 22 vidrios y 9 rayos en GymFromRepo. FPS en simulador iPhone 17 Pro (750×381), tres vistas (lobby, pasillo de rings, rings del fondo): 60.1/55.7, 60.0/56.1, 60.0/55.7 (medio / 5 % peores). Luces del lugar sin cambio (101; menos las SurfaceLight quitadas). Capturas en docs/capturas/2026-12-13-edificio-luz-antes-despues.jpg.
+- Qué quedó mal o pendiente: el lobby a mediodía se ve bastante claro en el piso de losetas; si molesta, bajar el vidrio del tragaluz o el ancho. Medición en simulador de Studio, no en teléfono real.
+- Siguiente paso recomendado: guantes nuevos.
+
 ## 2026-12-13 · [claude] · Acabado más suave en el gym y el edificio principal
 - Qué hice: módulo nuevo BuildingPolish que corre al final de armar el club. En los muros de los dos edificios pone una franja de sombra de contacto con degradado donde el muro toca el piso y bajo el techo (oclusión ambiental pintada, quita el corte duro entre planos) y un zoclo biselado (cuña, sin esquina de 90°). Sombras más suaves (ShadowSoftness 0.7 → 0.85) y luz de cielo más pareja en las caras en sombra (EnvironmentDiffuseScale 0.45 → 0.55). Biseles en la orilla del tragaluz y en las repisas de las ventanas nuevas (van en el commit de luz natural).
 - Archivos tocados: Services/BuildingPolish.lua (nuevo), GymService (lo llama), Config/Lighting.

@@ -90,10 +90,32 @@ end
 local function ceiling(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Techo", root
-	part(folder, "Techo", Vector3.new(W * 2 + 2, 1, S - HALLZ + 2), at(0, H + 0.5, (HALLZ + S) / 2), C.Ceiling, Enum.Material.Concrete, true)
-	if HALLZ > N then
-		part(folder, "TechoRings", Vector3.new(HW * 2 + 2, 1, HALLZ - N + 2), at(0, H + 0.5, (N + HALLZ) / 2), C.Ceiling, Enum.Material.Concrete, true)
+	-- Techo en dos mitades con un tragaluz sobre el pasillo central (2026-12-13, como el gym): entra el sol.
+	local sky = Building.Windows and Building.Windows.SkylightHalf or 0
+	local function roof(name, half, z0, z1)
+		local len = z1 - z0 + 2
+		if sky <= 0 then
+			part(folder, name, Vector3.new(half * 2 + 2, 1, len), at(0, H + 0.5, (z0 + z1) / 2), C.Ceiling, Enum.Material.Concrete, true)
+			return
+		end
+		local w = half + 1 - sky
+		for _, side in ipairs({ -1, 1 }) do
+			part(folder, name, Vector3.new(w, 1, len), at(side * (sky + w / 2), H + 0.5, (z0 + z1) / 2), C.Ceiling, Enum.Material.Concrete, true)
+			-- Bisel de la orilla del tragaluz (sin canto recto).
+			local bevel = Instance.new("WedgePart")
+			bevel.Name, bevel.Anchored, bevel.CanCollide, bevel.CanQuery, bevel.CanTouch = "BiselTragaluz", true, false, false, false
+			bevel.Size, bevel.Color, bevel.Material = Vector3.new(len, 0.6, 0.6), C.Steel, Enum.Material.Metal
+			bevel.CFrame = CFrame.new(O + Vector3.new(side * (sky + 0.3), H - 0.3, (z0 + z1) / 2)) * CFrame.Angles(0, side > 0 and math.pi / 2 or -math.pi / 2, 0) * CFrame.Angles(0, 0, 0)
+			bevel.Parent = folder
+		end
+		local glass = part(folder, "Tragaluz", Vector3.new(sky * 2, 0.2, len), at(0, H + 0.9, (z0 + z1) / 2), Color3.fromRGB(208, 225, 231), Enum.Material.Glass, true)
+		glass.Transparency, glass.CastShadow = 0.8, false
+		for z = z0 + 6, z1 - 2, 12 do -- costillas del tragaluz: dejan sombras rayadas en el pasillo
+			part(folder, "CostillaTragaluz", Vector3.new(sky * 2, 0.5, 0.5), at(0, H + 0.6, z), C.Steel, Enum.Material.Metal)
+		end
 	end
+	roof("Techo", W, HALLZ, S)
+	if HALLZ > N then roof("TechoRings", HW, N, HALLZ) end
 	for x = -W + 4, W - 4, 12 do
 		local from = math.abs(x) < HW - 1 and N or HALLZ
 		part(folder, "Viga", Vector3.new(0.9, 1.4, S - from), at(x, H - 0.7, (from + S) / 2), C.Steel, Enum.Material.DiamondPlate)
@@ -184,39 +206,54 @@ local function walls(root)
 		strip("FranjaRoja", stripe, FLOOR + band + stripe / 2, 0.3, C.AccentRed)
 		strip("FranjaDorada", 0.15, FLOOR + band + stripe + 0.1, 0.3, C.Gold, Enum.Material.Metal)
 	end
-	-- Ventanas altas en las paredes laterales: marco, travesaños y vidrio claro que ilumina hacia dentro.
-	for _, side in ipairs({ -1, 1 }) do
-		local count = 0
-		for z = N + 14, S - 10, 22 do
-			if math.abs(z - HALLZ) < 6 then continue end -- esquina de la T
-			count += 1
-			local x = side * (halfWidthAt(z) - 0.55)
-			local cf = CFrame.lookAt(Vector3.new(x, 17, z), Vector3.new(x - side, 17, z))
-			part(folder, "MarcoVentana", Vector3.new(9, 6.6, 0.3), cf, C.Wainscot, Enum.Material.Metal)
-			local glass = part(folder, "Ventana", Vector3.new(8.2, 5.8, 0.2), cf * CFrame.new(0, 0, -0.12), C.Window, Enum.Material.Glass)
-			surface(glass, Enum.NormalId.Front, 20, function(gui)
-				local sky = frame(gui, Color3.new(1, 1, 1))
-				gradient(sky, Color3.fromRGB(150, 205, 255), Color3.fromRGB(255, 244, 222), 90)
-			end, true)
-			-- Luz solo en una de cada dos ventanas (rendimiento: el edificio es largo).
-			if count % 2 == 1 then
-				local light = Instance.new("SurfaceLight")
-				light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, 70, 14, 0.5
-				light.Color, light.Shadows = Color3.fromRGB(220, 235, 255), false
-				light.Parent = glass
-				if count <= LightConfig.WindowRays.MaxCount / 2 then
-				 local cfg=LightConfig.WindowRays
-				 local a=Instance.new("Attachment") a.Position=Vector3.new(0,0,-.3) a.Parent=glass
-				 local b=Instance.new("Attachment") b.Position=Vector3.new(0,-8,-cfg.Length) b.Parent=glass
-				 local beam=Instance.new("Beam") beam.Name="RayoVentana" beam.Attachment0=a beam.Attachment1=b beam.FaceCamera=true
-				 beam.Width0=cfg.Width beam.Width1=cfg.Width*1.6 beam.LightEmission=.3 beam.LightInfluence=1
-				 beam.Color=ColorSequence.new(Color3.fromRGB(225,237,250)) beam.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.2,cfg.Transparency),NumberSequenceKeypoint.new(1,1)}) beam.Parent=glass
-				end
-			end
-			part(folder, "Parteluz", Vector3.new(0.25, 5.8, 0.25), cf * CFrame.new(0, 0, -0.3), C.Wainscot, Enum.Material.Metal)
-			part(folder, "Travesano", Vector3.new(8.2, 0.25, 0.25), cf * CFrame.new(0, 0, -0.3), C.Wainscot, Enum.Material.Metal)
-			part(folder, "Repisa", Vector3.new(9.4, 0.3, 0.8), cf * CFrame.new(0, -3.4, -0.4), C.Cream, Enum.Material.Concrete)
+	-- Ventanas grandes (huecos reales, Config/Gym → Windows; los muros los arma GymService): marco con bisel,
+	-- parteluces que dejan sombras en el piso, repisa y un rayo de luz suave en las del lado del sol.
+	local Win = Building.Windows
+	local sun = game:GetService("Lighting"):GetSunDirection()
+	local rays = 0
+	local function trim(cf, inward, sunny)
+		-- cf: centro del hueco mirando hacia dentro del edificio.
+		local w, h = Win.Width, Win.Top - Win.Bottom
+		for _, dx in ipairs({ -1, 1 }) do
+			part(folder, "MarcoVentana", Vector3.new(0.5, h, 1.3), cf * CFrame.new(dx * (w / 2 - 0.25), 0, 0), C.Wainscot, Enum.Material.Metal)
 		end
+		part(folder, "MarcoVentana", Vector3.new(w, 0.5, 1.3), cf * CFrame.new(0, h / 2 - 0.25, 0), C.Wainscot, Enum.Material.Metal)
+		for i = 1, 3 do -- parteluces
+			part(folder, "Parteluz", Vector3.new(0.25, h, 0.3), cf * CFrame.new(-w / 2 + i * w / 4, 0, 0), C.Wainscot, Enum.Material.Metal)
+		end
+		part(folder, "Travesano", Vector3.new(w, 0.25, 0.3), cf * CFrame.new(0, h * 0.18, 0), C.Wainscot, Enum.Material.Metal)
+		-- Repisa biselada (cuña): canto suave hacia dentro.
+		local sill = Instance.new("WedgePart")
+		sill.Name, sill.Anchored, sill.CanCollide, sill.CanQuery, sill.CanTouch = "Repisa", true, false, false, false
+		sill.Size, sill.Color, sill.Material = Vector3.new(w + 1, 0.45, 1), C.Cream, Enum.Material.Concrete
+		sill.CFrame = CFrame.new(O) * cf * CFrame.new(0, -h / 2 - 0.22, -0.9) * CFrame.Angles(0, math.pi, 0)
+		sill.Parent = folder
+		if sunny and rays < (LightConfig.WindowRays.MaxCount or 8) then
+			rays += 1
+			-- Rayo suave en la dirección del sol (Beam: no es luz real, solo el polvo iluminado).
+			local cfg = LightConfig.WindowRays
+			local glassPos = (CFrame.new(O) * cf).Position
+			local a = Instance.new("Attachment") a.WorldPosition = glassPos a.Parent = workspace.Terrain
+			local b = Instance.new("Attachment") b.WorldPosition = glassPos - sun * cfg.Length a.Name, b.Name = "RayoA", "RayoB" b.Parent = workspace.Terrain
+			local beam = Instance.new("Beam") beam.Name = "RayoVentana" beam.Attachment0 = a beam.Attachment1 = b beam.FaceCamera = true
+			beam.Width0, beam.Width1, beam.LightEmission, beam.LightInfluence = cfg.Width, cfg.Width * 1.5, 0.25, 1
+			beam.Segments = 2
+			beam.Color = ColorSequence.new(Color3.fromRGB(255, 240, 214))
+			beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, cfg.Transparency), NumberSequenceKeypoint.new(1, 1) })
+			beam.Parent = folder
+		end
+	end
+	for _, side in ipairs({ -1, 1 }) do
+		for _, z in ipairs(Win.Side) do
+			local x = side * (halfWidthAt(z) - 0.75)
+			local inward = Vector3.new(-side, 0, 0)
+			local cf = CFrame.lookAt(Vector3.new(x, FLOOR + (Win.Bottom + Win.Top) / 2 - 0.5, z), Vector3.new(x, FLOOR + (Win.Bottom + Win.Top) / 2 - 0.5, z) + inward)
+			trim(cf, inward, inward:Dot(Vector3.new(-sun.X, 0, -sun.Z)) > 0.2)
+		end
+	end
+	for _, x in ipairs(Win.Entrance) do
+		local cf = CFrame.lookAt(Vector3.new(x, FLOOR + (Win.Bottom + Win.Top) / 2 - 0.5, S - 0.75), Vector3.new(x, FLOOR + (Win.Bottom + Win.Top) / 2 - 0.5, S - 2))
+		trim(cf, Vector3.new(0, 0, -1), Vector3.new(0, 0, -1):Dot(Vector3.new(-sun.X, 0, -sun.Z)) > 0.2)
 	end
 end
 

@@ -4,7 +4,7 @@
 -- debe seguir viéndose claro solo con la luz ambiente.
 return {
 	FixtureColor = Color3.fromRGB(245, 244, 238),
-	WindowRays = { Transparency = .94, Width = 4, Length = 13, MaxCount = 4 },
+	WindowRays = { Transparency = .93, Width = 7, Length = 24, MaxCount = 12 }, -- rayos suaves de las ventanas del lado del sol (2026-12-13)
 	Properties = {
 		ClockTime = 14.5,
 		Brightness = 1.6,

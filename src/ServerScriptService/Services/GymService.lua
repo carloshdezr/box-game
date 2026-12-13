@@ -73,16 +73,46 @@ function Gym.Build()
  part(shell,"PisoRings",Vector3.new(HW*2,1,HallZ-N),Vector3.new(0,.03,(N+HallZ)/2),palette.FloorBox,Enum.Material.WoodPlanks)
  -- Pared del fondo (detrás del último par de rings).
  part(shell,"ParedFondo",Vector3.new(HW*2,H,1),Vector3.new(0,H/2,N),palette.Brick,Enum.Material.Brick)
+ -- Muro con ventanas grandes (Config/Gym → Windows): zoclo abajo, dintel arriba, machones entre ventanas y
+ -- vidrio en el hueco. axis "z": pared lateral en x = fixed, de a a b; axis "x": pared en z = fixed.
+ local Win=Building.Windows
+ local function windowWall(name,axis,fixed,a,b,centers)
+  local function piece(pname,from,to,y0,y1,material)
+   if to-from<0.05 or y1-y0<0.05 then return end
+   local mid,len,y=(from+to)/2,to-from,(y0+y1)/2
+   local size=axis=="z" and Vector3.new(1,y1-y0,len) or Vector3.new(len,y1-y0,1)
+   local pos=axis=="z" and Vector3.new(fixed,y,mid) or Vector3.new(mid,y,fixed)
+   return part(shell,pname,size,pos,palette.Brick,material or Enum.Material.Brick)
+  end
+  piece(name,a,b,0,Win.Bottom)
+  piece(name.."Dintel",a,b,Win.Top,H)
+  local cursor=a
+  table.sort(centers)
+  for _,c in ipairs(centers) do
+   local w0,w1=c-Win.Width/2,c+Win.Width/2
+   if w0>a and w1<b then
+    piece(name.."Machon",cursor,w0,Win.Bottom,Win.Top)
+    local glass=piece("VidrioVentana",w0,w1,Win.Bottom,Win.Top,Enum.Material.Glass)
+    glass.Color,glass.Transparency,glass.CastShadow=Color3.fromRGB(200,222,235),0.86,false
+    glass.Size=axis=="z" and Vector3.new(0.2,glass.Size.Y,glass.Size.Z) or Vector3.new(glass.Size.X,glass.Size.Y,0.2)
+    cursor=w1
+   end
+  end
+  piece(name.."Machon",cursor,b,Win.Bottom,Win.Top)
+ end
  for _,side in ipairs({-1,1}) do
-  part(shell,"ParedLateral",Vector3.new(1,H,S-HallZ),Vector3.new(side*W,H/2,(HallZ+S)/2),palette.Brick,Enum.Material.Brick)
-  part(shell,"ParedLateralRings",Vector3.new(1,H,HallZ-N),Vector3.new(side*HW,H/2,(N+HallZ)/2),palette.Brick,Enum.Material.Brick)
+  local lobby,rings={},{}
+  for _,z in ipairs(Win.Side) do table.insert(z>HallZ and lobby or rings,z) end
+  windowWall("ParedLateral","z",side*W,HallZ,S,lobby)
+  windowWall("ParedLateralRings","z",side*HW,N,HallZ,rings)
   if W>HW then
    part(shell,"ParedEsquina",Vector3.new(W-HW+1,H,1),Vector3.new(side*(HW+W)/2,H/2,HallZ),palette.Brick,Enum.Material.Brick)
   end
  end
  local door=Building.DoorWidth/2
  for _,side in ipairs({-1,1}) do
-  part(shell,"ParedEntrada",Vector3.new(W-door,H,1),Vector3.new(side*(door+(W-door)/2),H/2,S),palette.Brick,Enum.Material.Brick)
+  local xs={} for _,x in ipairs(Win.Entrance) do if x*side>0 then table.insert(xs,x) end end
+  if side<0 then windowWall("ParedEntrada","x",S,-W,-door,xs) else windowWall("ParedEntrada","x",S,door,W,xs) end
  end
  part(shell,"Dintel",Vector3.new(Building.DoorWidth,H-12,1),Vector3.new(0,12+(H-12)/2,S),palette.Brick,Enum.Material.Brick)
  sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",Theme.UI.Red,24,4.4,"Both","🥊")
