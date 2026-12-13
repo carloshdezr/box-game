@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-12 23:29 · [codex] · Fase 4 · Etapa 3: VS
+- Qué hice: Presentación de 3 s con tarjetas que entran, nombre/rango, solicitud de foto Roblox y retrato 3D del NPC. Usa Presentacion del servidor; después ROUND 1 · ¡PELEA!. Play: NPC visible, datos idénticos al terminar.
+- Archivos tocados: configuración, módulos/cliente correspondientes y documentación.
+- Cómo probarlo: Play en placeId 111090309292395, revisión menor a 2 minutos.
+- Qué quedó mal o pendiente: Foto del jugador aún en carga en la primera captura; revisar fallback y celular en pase de UI.
+- Siguiente paso recomendado: continuar las etapas; no cerrar fase sin prueba manual.
+
+
 ## 2026-12-12 23:27 · [codex] · Fase 4 · Etapa 2: intensidad
 - Qué hice: Capas grave/chasquido, público con cooldown 3 s, sonidos más presentes y giro/reacción ampliados. Hitstop .065/.12/.15/.035 s, temblor máximo 2.2°, celular ×.5. Play NPC: daño y estados operativos; audio grave/gasp IsReady=true. Ring 10 y guardia 6 medidos. Snapshot antes/después idéntico 45/36/10/5, 7 victorias y 591 monedas.
 - Archivos tocados: configuración, módulos/cliente correspondientes y documentación.

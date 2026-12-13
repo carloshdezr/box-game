@@ -240,12 +240,12 @@ RunService.RenderStepped:Connect(function()
 	if showResult and not result.Visible then Kit.Pop(result, 0.5) end
 	result.Visible = showResult
 	if state == "Presentacion" then
-		banner.Text, sub.Text = "ROUND " .. round, "contra " .. (ring:GetAttribute("Rival") or "el rival")
+		banner.Text, sub.Text = "", ""
 	elseif state == "Descanso" then
 		banner.Text, sub.Text = "DESCANSO", string.format("Round %d en %d s · a tu esquina", round, left)
 	elseif state == "Round" then
 		local elapsed = fightStart and now - fightStart or 99
-		banner.Text = elapsed < 1.2 and "¡PELEA!" or ""
+		banner.Text = elapsed < 1.2 and ("ROUND " .. round .. " · ¡PELEA!") or ""
 		sub.Text = elapsed < 1.2 and ("Round " .. round) or ""
 	elseif state == "KO" then
 		local count = ring:GetAttribute("Conteo")
