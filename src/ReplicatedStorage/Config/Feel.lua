@@ -93,7 +93,7 @@ return {
 		-- Negro puro (2026-12-10, personaje C): el grosor del Highlight no se puede cambiar en Roblox.
 		OutlineColor = Color3.fromRGB(0, 0, 0),
 		OutlineTransparency = 0,
-		FillColor = Color3.fromRGB(255, 236, 214), FillTransparency = 0.9,
+		FillColor = Color3.fromRGB(255, 255, 255), FillTransparency = 1,
 		MaxOutlines = 12, MobileMax = 5, MaxDistance = 90,
 		RefreshSeconds = 0.25,
 	},

@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-12 · [codex] · Arte, UI y límites del personaje
+- UI comparte GothamBlack, carbón/azul y oro; VS usa foto Roblox y retrato 3D del NPC.
+- LightingStyle Realistic reemplaza el ajuste legado Future; luces neutras y postproceso tenue.
+- No deformar otra vez el cuerpo A sin recalcular moldes de colisión visual. Texturas/materiales ya mejorados por Claude se conservan; quitar relleno del Highlight permite leerlos. Piezas rígidas y tapas siguen limitando hombros/codos.
+
 ## 2026-12-12 · [codex] · Intensidad
 - Capas locales AudioPlayer/AudioDeviceOutput con caída por distancia, máximo 18 voces, público cada 3 s. Se conservan los impactos existentes elegidos por Carlos. Sin modificar daño, alcance ni cronología del servidor.
 

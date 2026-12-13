@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-12 23:32 · [codex] · Fase 4 · Etapa 6: personaje
+- Qué hice: Se quita el relleno cálido que aplanaba materiales del personaje. Se conservan modelo A, cuero/tela/piel mate, texturas 1024 repintadas y proporciones +20% previamente medidas sin cruces.
+- Archivos tocados: configuración, módulos/cliente correspondientes y documentación.
+- Cómo probarlo: Play en placeId 111090309292395, revisión menor a 2 minutos.
+- Qué quedó mal o pendiente: El modelo es de piezas rígidas; no obtiene deformación muscular continua mediante escala/material. Pliegue de hombro Bestia permanece; no se promete aspecto de modelo nuevo.
+- Siguiente paso recomendado: continuar las etapas; no cerrar fase sin prueba manual.
+
+
 ## 2026-12-12 23:31 · [codex] · Fase 4 · Etapa 5: iluminación
 - Qué hice: Paleta de luz diurna neutra, focos blancos, bloom .16 y atmósfera .13. LightingStyle Realistic desde proyecto Rojo (sustituto actual de Future), sombras suaves .7; rayos sutiles y limitados en ventanas.
 - Archivos tocados: configuración, módulos/cliente correspondientes y documentación.

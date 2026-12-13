@@ -20,6 +20,10 @@ Pendiente: Inspección móvil y capturas finales al cerrar el pase; creador here
 Paleta de luz diurna neutra, focos blancos, bloom .16 y atmósfera .13. LightingStyle Realistic desde proyecto Rojo (sustituto actual de Future), sombras suaves .7; rayos sutiles y limitados en ventanas.
 Pendiente: Validación visual y fps móvil en el pase final; no se afirma equivalencia con imagen de referencia.
 
+## Etapa 6: personaje · 2026-12-12 23:32
+Se quita el relleno cálido que aplanaba materiales del personaje. Se conservan modelo A, cuero/tela/piel mate, texturas 1024 repintadas y proporciones +20% previamente medidas sin cruces.
+Pendiente: El modelo es de piezas rígidas; no obtiene deformación muscular continua mediante escala/material. Pliegue de hombro Bestia permanece; no se promete aspecto de modelo nuevo.
+
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 
