@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-12 23:31 · [codex] · Fase 4 · Etapa 5: iluminación
+- Qué hice: Paleta de luz diurna neutra, focos blancos, bloom .16 y atmósfera .13. LightingStyle Realistic desde proyecto Rojo (sustituto actual de Future), sombras suaves .7; rayos sutiles y limitados en ventanas.
+- Archivos tocados: configuración, módulos/cliente correspondientes y documentación.
+- Cómo probarlo: Play en placeId 111090309292395, revisión menor a 2 minutos.
+- Qué quedó mal o pendiente: Validación visual y fps móvil en el pase final; no se afirma equivalencia con imagen de referencia.
+- Siguiente paso recomendado: continuar las etapas; no cerrar fase sin prueba manual.
+
+
 ## 2026-12-12 23:30 · [codex] · Fase 4 · Etapa 4: interfaz
 - Qué hice: Tema común con GothamBlack, paneles carbón/azul, borde dorado fino, radios más tensos, barras de vida por esquina; stats con imagen de guante y botones con sonido. Tienda/inventario ajustan modal al viewport y entran con desplazamiento suave. Compilación Luau sin errores.
 - Archivos tocados: configuración, módulos/cliente correspondientes y documentación.

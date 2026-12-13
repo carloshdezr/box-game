@@ -16,6 +16,10 @@ Pendiente: Foto del jugador aún en carga en la primera captura; revisar fallbac
 Tema común con GothamBlack, paneles carbón/azul, borde dorado fino, radios más tensos, barras de vida por esquina; stats con imagen de guante y botones con sonido. Tienda/inventario ajustan modal al viewport y entran con desplazamiento suave. Compilación Luau sin errores.
 Pendiente: Inspección móvil y capturas finales al cerrar el pase; creador hereda el tema pero falta revisar su distribución.
 
+## Etapa 5: iluminación · 2026-12-12 23:31
+Paleta de luz diurna neutra, focos blancos, bloom .16 y atmósfera .13. LightingStyle Realistic desde proyecto Rojo (sustituto actual de Future), sombras suaves .7; rayos sutiles y limitados en ventanas.
+Pendiente: Validación visual y fps móvil en el pase final; no se afirma equivalencia con imagen de referencia.
+
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 

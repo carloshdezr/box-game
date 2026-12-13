@@ -8,6 +8,7 @@ local Building = require(ReplicatedStorage.Config.Gym)
 local Theme = require(ReplicatedStorage.Config.Theme)
 local SignKit = require(ReplicatedStorage.SignKit)
 local Decor = {}
+local LightConfig = require(ReplicatedStorage.Config.Lighting)
 
 local C = Theme.Gym
 local O = Building.Origin
@@ -136,7 +137,7 @@ local function ceiling(root)
 		bulb.CFrame = CFrame.new(O + Vector3.new(x, y - 0.55, z)) * CFrame.Angles(0, 0, math.pi / 2)
 		local light = Instance.new("SpotLight")
 		light.Name, light.Face, light.Angle, light.Range = "Luz", Enum.NormalId.Left, 95, 26
-		light.Brightness, light.Color, light.Shadows = s[3], Color3.fromRGB(255, 226, 186), false
+		light.Brightness, light.Color, light.Shadows = s[3], LightConfig.FixtureColor, false
 		light.Parent = bulb
 	end
 end
@@ -192,7 +193,7 @@ local function walls(root)
 			local x = side * (halfWidthAt(z) - 0.55)
 			local cf = CFrame.lookAt(Vector3.new(x, 17, z), Vector3.new(x - side, 17, z))
 			part(folder, "MarcoVentana", Vector3.new(9, 6.6, 0.3), cf, C.Wainscot, Enum.Material.Metal)
-			local glass = part(folder, "Ventana", Vector3.new(8.2, 5.8, 0.2), cf * CFrame.new(0, 0, -0.12), C.Window, Enum.Material.SmoothPlastic)
+			local glass = part(folder, "Ventana", Vector3.new(8.2, 5.8, 0.2), cf * CFrame.new(0, 0, -0.12), C.Window, Enum.Material.Glass)
 			surface(glass, Enum.NormalId.Front, 20, function(gui)
 				local sky = frame(gui, Color3.new(1, 1, 1))
 				gradient(sky, Color3.fromRGB(150, 205, 255), Color3.fromRGB(255, 244, 222), 90)
@@ -203,6 +204,14 @@ local function walls(root)
 				light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, 70, 14, 0.5
 				light.Color, light.Shadows = Color3.fromRGB(220, 235, 255), false
 				light.Parent = glass
+				if count <= LightConfig.WindowRays.MaxCount / 2 then
+				 local cfg=LightConfig.WindowRays
+				 local a=Instance.new("Attachment") a.Position=Vector3.new(0,0,-.3) a.Parent=glass
+				 local b=Instance.new("Attachment") b.Position=Vector3.new(0,-8,-cfg.Length) b.Parent=glass
+				 local beam=Instance.new("Beam") beam.Name="RayoVentana" beam.Attachment0=a beam.Attachment1=b beam.FaceCamera=true
+				 beam.Width0=cfg.Width beam.Width1=cfg.Width*1.6 beam.LightEmission=.3 beam.LightInfluence=1
+				 beam.Color=ColorSequence.new(Color3.fromRGB(225,237,250)) beam.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.2,cfg.Transparency),NumberSequenceKeypoint.new(1,1)}) beam.Parent=glass
+				end
 			end
 			part(folder, "Parteluz", Vector3.new(0.25, 5.8, 0.25), cf * CFrame.new(0, 0, -0.3), C.Wainscot, Enum.Material.Metal)
 			part(folder, "Travesano", Vector3.new(8.2, 0.25, 0.25), cf * CFrame.new(0, 0, -0.3), C.Wainscot, Enum.Material.Metal)
