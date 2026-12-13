@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Cajas 3D · 2026-12-13
+- Tres modelos, exposición de premios, apertura y premio 3D probados en PC/iPhone horizontal. Galería antes/después. No se compraron ni concedieron objetos.
+- Pendientes: aprobación manual del diseño y compras premium cuando existan ProductId.
+
+
 ## Distribución pendiente de elección · 2026-12-13
 - Tres opciones en PROPUESTAS_DISTRIBUCION.md / REVISION_VISUAL.html. Ninguna aplicada; recomiendo 2 (cuatro islas).
 - Pregunta pendiente: elegir 1, 2 o 3 antes de modificar Config/Gym o Training.

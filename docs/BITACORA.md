@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-13 01:20 · [codex] · Fase 4 — ajuste 4: cajas 3D
+- Qué hice: básica de madera/flejes, Campeón azul/oro/corona, Leyenda violeta/cristales; exposición de premios, apertura con temblor 1.1 s + tapa .55 s + destello, ruleta y premio 3D adaptable.
+- Archivos tocados: CratePreview, Crates.client, Config/Cosmetics, galería y docs.
+- Cómo probarlo: Play PC e iPhone 17 Pro horizontal, flujo visual mediante PreviewCaja (solo Studio, nunca concede/compra/equipa). Compilación completa sin errores; consola sin errores nuevos del juego.
+- Qué quedó mal o pendiente: aprobación visual/manual; modelos compuestos de piezas nativas, no esculturas importadas. No se probó compra real ni recibo premium.
+- Siguiente paso recomendado: diagnóstico de FPS con MicroProfiler y seis boxeadores adicionales.
+
+
 ## 2026-12-13 01:10 · [codex] · Fase 4 — ajuste 3: distribuciones
 - Qué hice: tres maquetas temporales con 13 estaciones actuales, dos capturas por opción; ninguna aplicada. Herramienta reproducible.
 - Archivos tocados: PROPUESTAS_DISTRIBUCION, REVISION_VISUAL, referencias, ESTADO, DECISIONES y tools/preview_gym_layouts.lua.

@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 · [codex] · Exposición y apertura de cajas
+- Geometría local de madera, metal, cuero y cristales; sin assets ni subidas nuevas. Cada caja se distingue por silueta y materiales además del color.
+- Solo se anima un resultado ya decidido por el servidor. Probabilidades/precios intactos; visor de Studio no concede ni equipa premios. Se desconecta el callback de equipar anterior para evitar equipar premios antiguos en aperturas sucesivas.
+
+
 ## 2026-12-13 · [codex] · Solo propuestas de distribución
 - Conservar mapa y 13 estaciones de producción. Comparar circuito perimetral, cuatro islas y filas en maquetas temporales retiradas tras capturar. No aplicar sin elección de Carlos.
 

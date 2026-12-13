@@ -13,6 +13,7 @@ local Theme = require(Config:WaitForChild("Theme"))
 local Cosmetics = require(Config:WaitForChild("Cosmetics"))
 local Combat = require(Config:WaitForChild("Combat"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
+local CratePreview=require(ReplicatedStorage:WaitForChild("CratePreview"))
 local UI = Theme.UI
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -196,20 +197,19 @@ local function buildShop()
 	local paidAllowed = player:GetAttribute("CajasPagadasPermitidas") == true
 	for _, crate in ipairs(Cosmetics.Crates) do
 		if crate.Premium and not paidAllowed then continue end
-		local card = new("Frame", { Size = UDim2.fromOffset(290, 470), BackgroundColor3 = crate.Color:Lerp(Color3.fromRGB(20, 22, 36), 0.5) }, cratesRow)
+		local card = new("Frame", { Size = UDim2.fromOffset(290, 650), BackgroundColor3 = crate.Color:Lerp(Color3.fromRGB(20, 22, 36), 0.5) }, cratesRow)
 		Kit.Corner(card, UDim.new(0, 16))
 		Kit.Stroke(card, crate.Color, 3, 0)
-		local crateImages = { basica = "CajaBasica", campeon = "CajaCampeon", leyenda = "CajaLeyenda" }
-		local box = Kit.Image(card, crateImages[crate.Id] or "", UDim2.new(1, 0, 0, 96), { Position = UDim2.fromOffset(0, -6) })
-			or label(card, "BOX", 40, nil, { Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 6) })
-		local name = label(card, crate.Name, 24, Color3.new(1, 1, 1), { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 86) })
+  local boxHolder=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,150),Position=UDim2.fromOffset(0,0)},card)
+  CratePreview.Create(boxHolder,crate)
+		local name = label(card, crate.Name, 24, Color3.new(1, 1, 1), { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 150) })
 		Kit.Title(name, 24)
 		if crate.Premium then
-			local tag = label(card, "PREMIUM · objetos exclusivos", 13, UI.Gold, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 116) })
+			local tag = label(card, "PREMIUM · objetos exclusivos", 13, UI.Gold, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 181) })
 			Kit.TextStroke(tag, UI.Ink, 2)
 		end
 		-- Probabilidades exactas por rareza (suman 100 %).
-		local odds = new("Frame", { Position = UDim2.fromOffset(14, 140), Size = UDim2.new(1, -28, 0, 160), BackgroundTransparency = 1 }, card)
+		local odds = new("Frame", { Position = UDim2.fromOffset(14, 210), Size = UDim2.new(1, -28, 0, 160), BackgroundTransparency = 1 }, card)
 		new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, odds)
 		for i, rarity in ipairs(Cosmetics.RarityOrder) do
 			local r = Cosmetics.Rarities[rarity]
@@ -220,11 +220,22 @@ local function buildShop()
 			local v = label(row, pct(crate.Odds[rarity] or 0), 17, Color3.new(1, 1, 1), { Size = UDim2.new(0.4, -10, 1, 0), Position = UDim2.fromScale(0.6, 0), TextXAlignment = Enum.TextXAlignment.Right })
 			Kit.TextStroke(v, UI.Ink, 2)
 		end
-		local see = new("TextButton", { Size = UDim2.new(1, -28, 0, 38), Position = UDim2.fromOffset(14, 314), Text = "Ver objetos y %", TextSize = 16 }, card)
+  local samples=new("Frame",{BackgroundTransparency=1,Position=UDim2.fromOffset(14,378),Size=UDim2.new(1,-28,0,112)},card)
+  new("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,8)},samples)
+  local shown=0
+  for i=#Cosmetics.RarityOrder,1,-1 do
+   local rarity=Cosmetics.RarityOrder[i]
+   if (crate.Odds[rarity] or 0)>0 then
+    local pool=Cosmetics.Pool(crate,rarity)
+    if #pool>0 then local e=pool[1] itemCard(samples,e.Kind,Cosmetics.Item(e.Kind,e.Id),80,108) shown+=1 end
+   end
+   if shown==3 then break end
+  end
+  local see = new("TextButton", { Size = UDim2.new(1, -28, 0, 38), Position = UDim2.fromOffset(14, 500), Text = "Ver objetos y %", TextSize = 16 }, card)
 		Kit.Button(see, UI.Blue)
 		see.Activated:Connect(function() showDetail(crate) end)
 		local priceText = crate.Currency == "Monedas" and ("MONEDAS " .. crate.Price) or ("R$ " .. (crate.RobuxPrice or "?"))
-		local buy = new("TextButton", { Size = UDim2.new(1, -28, 0, 56), Position = UDim2.fromOffset(14, 362), Text = "Abrir · " .. priceText, TextSize = 22 }, card)
+		local buy = new("TextButton", { Size = UDim2.new(1, -28, 0, 56), Position = UDim2.fromOffset(14, 546), Text = "Abrir · " .. priceText, TextSize = 22 }, card)
 		if not Kit.SkinButton(buy, "BotonAbrir") then Kit.Button(buy, crate.Premium and UI.Gold or UI.Green, { TextColor = Color3.new(1, 1, 1) }) end
 		if crate.Premium and (not crate.ProductId or crate.ProductId == 0) then
 			buy.Text = "Próximamente"
@@ -278,9 +289,10 @@ local skip = new("TextButton", { AnchorPoint = Vector2.new(0.5, 0), Position = U
 Kit.Button(skip, UI.Blue)
 Kit.AutoScale(skip)
 local flashFrame = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 9 }, rollBack)
-local result = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.45, 110), Size = UDim2.fromOffset(520, 150),
+local result = new("Frame", { Name="Premio3D", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.45, 110), Size = UDim2.fromOffset(520, 150),
 	BackgroundTransparency = 1, Visible = false, ZIndex = 10 }, rollBack)
-Kit.AutoScale(result)
+-- Premio adaptable: botones a tamaño táctil real, sin escala diminuta.
+local prizeView
 local resultTitle = label(result, "", 30, Color3.new(1, 1, 1), { Size = UDim2.new(1, 0, 0, 38), ZIndex = 10 })
 Kit.Title(resultTitle, 30)
 local resultSub = label(result, "", 18, UI.Muted, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 38), ZIndex = 10 })
@@ -311,6 +323,25 @@ end
 
 local CELL, GAP = Cosmetics.Roulette.CellWidth, 8
 local current
+local equipConnection
+local function opening(crate)
+ window.Visible=false marker.Visible=false skip.Visible=false
+ local holder=new("Frame",{Name="Apertura3D",BackgroundTransparency=1,Position=UDim2.fromScale(.15,.05),Size=UDim2.fromScale(.7,.82)},rollBack)
+ local preview=CratePreview.Create(holder,crate)
+ local C=Cosmetics.Opening local started=os.clock()
+ while os.clock()-started<C.ShakeSeconds do
+  local t=os.clock()-started preview.Set(0,math.sin(t*55)*C.ShakeRadians*(t/C.ShakeSeconds))
+  RunService.RenderStepped:Wait()
+ end
+ started=os.clock()
+ while os.clock()-started<C.OpenSeconds do
+  local t=math.clamp((os.clock()-started)/C.OpenSeconds,0,1) preview.Set(1-(1-t)^3,0) RunService.RenderStepped:Wait()
+ end
+ flashFrame.BackgroundColor3=crate.Color flashFrame.BackgroundTransparency=.15
+ TweenService:Create(flashFrame,TweenInfo.new(C.FlashSeconds),{BackgroundTransparency=1}):Play()
+ play(TICK,.65,.7) holder:Destroy()
+ window.Visible=true marker.Visible=true skip.Visible=true
+end
 spin = function(data)
 	for _, c in ipairs(strip:GetChildren()) do c:Destroy() end
 	local crate = Cosmetics.CrateById[data.Crate]
@@ -318,6 +349,9 @@ spin = function(data)
 	result.Visible, skip.Visible, rollBack.Visible = false, true, true
 	skipping = false
 	current = data
+	if equipConnection then equipConnection:Disconnect() equipConnection=nil end
+	if prizeView then prizeView:Destroy() prizeView=nil end
+	opening(crate or Cosmetics.Crates[1])
 	for i, entry in ipairs(data.Strip) do
 		local item = Cosmetics.Item(entry.Kind, entry.Id)
 		if item then
@@ -383,14 +417,36 @@ spin = function(data)
 		.. (data.Duplicate and ("  ·  Repetido: +" .. data.Refund .. " 💰") or "  ·  ¡Nuevo!")
 	equipNow.Visible = true
 	equipNow.Text = "Equipar"
-	result.Visible = true
+ window.Visible=false marker.Visible=false rollTitle.Text="TU PREMIO"
+ result.AnchorPoint=Vector2.new(.5,.5) result.Position=UDim2.fromScale(.5,.52) result.Size=UDim2.fromScale(.9,.86)
+ local short=camera.ViewportSize.Y<450
+ local side=short and .4 or 0
+ resultTitle.Position=UDim2.fromScale(side,.08) resultTitle.Size=UDim2.fromScale(1-side,.16) resultTitle.TextScaled=true
+ resultSub.Position=UDim2.fromScale(side,.29) resultSub.Size=UDim2.fromScale(1-side,.16) resultSub.TextScaled=true
+ local size=math.min(camera.ViewportSize.Y*(short and .66 or .38),camera.ViewportSize.X*.45)
+ prizeView=require(ReplicatedStorage.CosmeticPreview).Create(result,item,prize.Kind,size)
+ prizeView.AnchorPoint=Vector2.new(.5,.5) prizeView.Position=short and UDim2.fromScale(.2,.48) or UDim2.fromScale(.5,.55) prizeView.ZIndex=10
+ for i,b in {equipNow,closeRoll} do b.AnchorPoint=Vector2.new(.5,1) b.Position=UDim2.fromScale(short and (.54+(i-1)*.3) or (.25+(i-1)*.5),.98) b.Size=UDim2.new(short and .27 or .46,0,0,44) b.TextSize=18 end
+ result.Visible = true
 	Kit.Pop(result, 0.7)
-	equipNow.Activated:Once(function()
+	equipConnection=equipNow.Activated:Connect(function()
+		if data.Preview then return end
 		EquipEvent:FireServer(prize.Kind, prize.Id)
 		equipNow.Text = "¡Equipado!"
 	end)
 end
 CrateShown.OnClientEvent:Connect(function(data) task.spawn(spin, data) end)
+-- Solo Studio: muestra un resultado ficticio, sin compra ni concesión ni persistencia.
+if RunService:IsStudio() then
+ local preview=Instance.new("BindableEvent") preview.Name="PreviewCaja" preview.Parent=gui
+ preview.Event:Connect(function(id)
+  local crate=Cosmetics.CrateById[id] or Cosmetics.Crates[1]
+  local strip={} local pool=Cosmetics.Pool(crate,"Legendario")
+  for i=1,Cosmetics.Roulette.Cells do strip[i]=pool[(i-1)%#pool+1] end
+  local prize=table.clone(strip[Cosmetics.Roulette.WinnerIndex]) prize.Rarity="Legendario"
+  task.spawn(function() spin({Crate=crate.Id,Strip=strip,Prize=prize,Preview=true}) equipNow.Visible=false end)
+ end)
+end
 
 ---------------------------------------------------------------- inventario
 local invBack, invPanel = modal("TU EQUIPO", 900, 560)

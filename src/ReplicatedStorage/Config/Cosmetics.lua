@@ -149,6 +149,7 @@ Cosmetics.Coins = {
 }
 
 -- Ruleta (cliente): duración del giro, casillas y casilla ganadora.
+Cosmetics.Opening = {ShakeSeconds=1.1,OpenSeconds=.55,FlashSeconds=.45,ShakeRadians=.035}
 Cosmetics.Roulette = {
 	Cells = 46, -- casillas en la tira
 	WinnerIndex = 40, -- en qué casilla cae el premio
