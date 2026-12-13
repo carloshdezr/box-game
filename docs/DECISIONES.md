@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 · Rendimiento y cámara acotada
+- Mantener calidad y cupos móviles existentes: perfiles de escena completa superan 45 FPS, no hay evidencia de saturación GPU que explique por sí sola 15 FPS. Registrar foco de Windows y no presentar un límite de segundo plano como defecto de partículas.
+- Inclinación temporal se retira antes de actualizar la cámara base; evita acumular ángulos entre cuadros. KO comprobado a 4°.
+- Rendimiento sostenido en teléfono real y aprobación manual siguen abiertos, aunque las muestras automáticas pasen.
+
 ## 2026-12-13 · Rareza por materiales y relieve
 - Corona/Dragón/Galaxia dejan de ser neón completo: cuero con metal, gema y luz pequeña; Diamante usa cuerpo de cuero y cristal solo en adornos. Reduce el aspecto de juguete y preserva la lectura de la mano.
 - Se mantienen IDs, rareza, probabilidades y poses guardadas. Estelas cosméticas solo en la mano activa alrededor del contacto. No se añadieron luces ni archivos externos.

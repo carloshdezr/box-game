@@ -27,3 +27,28 @@ No hay evidencia de una carga que obligue a 15 FPS en el estado medido: se cumpl
 4. Stop antes de completar la pelea, restablecer el simulador. Nunca cambiar datos guardados para esta revisión.
 
 ![Ocho personajes en el ring](referencias/performance_mobile_8.jpg)
+
+
+## Gym separado y efectos revisados · 2026-12-13 02:00
+
+| Muestra | FPS medios | p95 cuadro | Observación |
+|---|---:|---:|---|
+| Gym, antes del tragaluz final | 60.20 | no registrado | 5 s, navegación móvil |
+| Calentamiento, pelea + 6 extras | 55.39 | 18.56 ms | carga inicial |
+| Pelea con golpes/efectos + 6 extras | 59.81 | 18.00 ms | cámara parcialmente tapada; no usar como única prueba visual |
+| Ocho personajes visibles, ataques y FX | 55.21 | 18.43 ms | captura rendimiento_visible_8.jpg |
+| Revisión posterior con foco inestable | 13.89 | 69.51 ms | GPU Scene 3.09 ms, no saturación GPU demostrada |
+
+En la escena visible, snapshot LibMP IDs 3671–3696 (absolutos 1907831–1907856): GPU Scene 4.18 ms; Shadows 2.23 ms; Perform Main 3.88 ms; Present 1.34 ms. Scopes inclusivos: no sumarlos. Datos crudos en perf-gym-visible.json, perf-gym-active.json y perf-gym-background.json.
+
+101 luces en servidor; muestra de cliente: 2330 BaseParts, 97 luces cargadas, 12 emisores habilitados, 16 Trails y 6 Highlights. Streaming/cámara modifican conteos. Se mantienen los cupos móviles de producción (4 personajes con cosméticos, partículas a tasa móvil); no se desactivó ninguna categoría de efectos, sombras o postproceso para medir.
+
+### Los 15 FPS y el foco
+
+Carlos confirmó visor visible. La inspección nativa posterior de Windows encontró otra aplicación al frente. Durante la última comprobación paralela, 12/12 muestras de foco siguieron en otra aplicación pese a intentar activar Studio. Ver el visor no implica que tenga foco. Esto es compatible con la limitación de Studio en segundo plano; no demuestra la causa de cada muestra histórica. [Reporte de comportamiento de Studio](https://devforum.roblox.com/t/disable-fps-drop-on-server-client-session/4384870).
+
+La última captura LibMP falló por un hilo sin descriptor; se cortó la revisión y se hizo tolerante la herramienta a ese caso. No se inventa un FPS para esa captura. Se apagó profiler/captura y se restableció el simulador.
+
+**Resultado:** hay muestras de 55–60 FPS con la escena completa; no se garantiza aún 45+ sostenidos en teléfono real ni con el foco alternando. No se recortaron gráficos para esconder el problema. Pendiente revisión manual sostenida con Studio enfocado y prueba en dispositivo físico.
+
+![Escena con los ocho boxeadores](referencias/rendimiento_visible_8.jpg)

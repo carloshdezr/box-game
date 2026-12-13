@@ -1,20 +1,27 @@
 # Bitácora
 
-## 2026-12-13 02:06 · [codex] · Fase 4 — etapa 4: acabado visual
+## 2026-12-13 02:00 · [codex] · Fase 4 — etapa 5: revisión final
+- Qué hice: perfiles móviles con NPC, seis extras y efectos activos, escena visible de ocho personajes; registré 55.21–59.81 FPS y p95 18.00–18.43 ms. Corregí acumulación de inclinación de cámara: KO medido 4° tras corrección. Actualicé grafo y guía de prueba.
+- Archivos tocados: BoxerFX, tools/profile_quick, RENDIMIENTO_MOVIL, perfiles JSON, PRUEBA_GYM_APARTE, galería, ESTADO, DECISIONES y graphify-out.
+- Cómo probarlo: guía PRUEBA_GYM_APARTE; compilación completa sin errores; solo placeId autorizado. Snapshots guardados; 101 luces servidor. KO visual probado sin conceder premio.
+- Qué quedó mal o pendiente: foco de Windows se mantuvo en otra aplicación 12/12 muestras; volvió 13.89 FPS en una revisión. No afirmar 45+ sostenidos ni teléfono real. Último LibMP falló por descriptor de hilo ausente; se cortó y se hizo tolerante la herramienta. Escucha y arte requieren aprobación manual.
+- Siguiente paso recomendado: recorrido manual, escucha de audio y prueba sostenida con Studio enfocado/teléfono real. Studio detenido, profiler y simulador apagados. Datos 46/36/10/5, Semi-pro, 887 monedas, 10 victorias y apariencia intactos.
+
+## 2026-12-13 01:51 · [codex] · Fase 4 — etapa 4: acabado visual
 - Qué hice: guantes altos de cuero desaturado, costuras/remaches/escudo/gema, relieves más bajos; estela solo de mano activa cerca del impacto. Paneles con borde fino y menú de gym con imágenes de stat, cierre al viajar.
 - Archivos tocados: ExclusiveGloves, Config/Cosmetics y Theme, UIKit, CosmeticFX, Travel, galería, ECONOMIA, ESTADO y DECISIONES.
 - Cómo probarlo: Play móvil 750 × 381, vista previa de Corona/Dragón/Diamante y clic real en DESTINOS; capturas mismo encuadre, compilación completa sin errores. Consola sin errores nuevos del juego.
 - Qué quedó mal o pendiente: son relieves compuestos, no nuevos MeshParts esculpidos; aprobación artística manual. Se mantienen avisos históricos del plugin y asset 203785492.
 - Siguiente paso recomendado: perfil final con NPC, seis extras y efectos activos. No cambiaron IDs, inventario, precios ni probabilidades.
 
-## 2026-12-13 01:58 · [codex] · Fase 4 — etapa 3: animación anime
+## 2026-12-13 01:48 · [codex] · Fase 4 — etapa 3: animación anime
 - Qué hice: investigación con GDC, análisis académico de Ippo, principios de UW y contraste con ANALISIS_UBG; anticipación, cadera adelantada, overshoot, estela corta y ángulos de pantalla fuertes/KO. Impact frame reducido a 34 ms.
 - Archivos tocados: Config/Feel, BoxerFX, INVESTIGACION_ANIMACION_ANIME, galería, ESTADO y DECISIONES.
 - Cómo probarlo: pose pesada antes/después con mismo encuadre y golpe pesado NPC en Play. ImpactFrame creado; datos intactos.
 - Qué quedó mal o pendiente: muestra móvil cayó a 15 FPS; se pidió visor al frente para diagnóstico. El error de captura por personaje todavía sin cargar fue del comando de revisión, no del juego, y se corrigió esperando la carga. Validación artística en movimiento y KO pendiente de revisión final/manual.
 - Siguiente paso recomendado: pulir navegación/guantes y perfil móvil con escena completa.
 
-## 2026-12-13 01:51 · [codex] · Fase 4 — etapa 2: audio de golpes
+## 2026-12-13 01:45 · [codex] · Fase 4 — etapa 2: audio de golpes
 - Qué hice: whoosh durante recorrido, impactos secos distintos, retirada de capas/cosméticos y duplicación al esquivar. Corregí precarga sin Parent que disparaba fallback prematuro. Pose de contacto al confirmar hitstop.
 - Archivos tocados: Config/Combat, Boxer.client, BoxerAnimations, CosmeticFX, REVISION_AUDIO, RECURSOS_USADOS, ESTADO y DECISIONES.
 - Cómo probarlo: cuatro ataques NPC en Play móvil; archivos cargados y mediciones en REVISION_AUDIO.md. Whoosh pasó de 351–718 ms antes a 83–85 ms antes. Orden de impacto 1 ms tras pose confirmada; red sigue 33–49 ms.

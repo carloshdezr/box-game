@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Entrega por etapas · 2026-12-13
+- Gym aparte opción 2 (+25 % por eje), viajes validados; audio seco con precarga corregida; investigación anime aplicada; cuero/relieves y navegación pulidos. Cinco etapas documentadas; no cerrar Fase 4 sin prueba manual.
+- Play NPC y móvil: 55.21–59.81 FPS en perfiles con seis extras; otra muestra 13.89 FPS. Windows detectó otra aplicación al frente en 12/12 observaciones posteriores. Pendiente 45+ sostenidos con foco estable y teléfono real.
+- KO visual: inclinación acotada a 4°, sin acumulación. No se modificó persistencia ni progreso.
+- Siguiente paso: PRUEBA_GYM_APARTE.md; aprobar mapa, sonido y movimiento. Galería REVISION_VISUAL.html y medidas REVISION_AUDIO.md / RENDIMIENTO_MOVIL.md.
+
 ## Acabado visual · 2026-12-13
 - Cuero y relieves de guantes de rareza alta, bordes UI y destinos con íconos revisados en Play móvil. Galería actualizada.
 - No se alteró inventario ni balance de cajas; falta aprobación artística manual. Perfil final en curso.

@@ -250,6 +250,14 @@ function FX.Screen(kind)
 	sc.kind, sc.start = kind, os.clock()
 end
 
+-- Retirar el offset antes de que la cámara base se actualice; evita acumulación cuando no se reescribe.
+RunService:BindToRenderStep("RestaurarAnguloPantalla", Enum.RenderPriority.Camera.Value - 2, function()
+ if screen and screen.cameraApplied then
+  if workspace.CurrentCamera==screen.cameraObject then workspace.CurrentCamera.CFrame *= screen.cameraApplied:Inverse() end
+  screen.cameraApplied=nil
+ end
+end)
+
 RunService:BindToRenderStep("SensacionPantalla", Enum.RenderPriority.Camera.Value + 3, function()
 	if not screen then return end
 	local sc = screen
@@ -281,7 +289,9 @@ RunService:BindToRenderStep("SensacionPantalla", Enum.RenderPriority.Camera.Valu
 	sc.fovApplied = fov
     local player=Players.LocalPlayer
     if player:GetAttribute("EnPelea") and not player:GetAttribute("IntroCamera") and not player:GetAttribute("CamaraLibreDebug") then
-        camera.CFrame *= CFrame.Angles(rad((s.CameraPitch or 0)*w),0,rad((s.CameraRoll or 0)*w))
+        sc.cameraApplied=CFrame.Angles(rad((s.CameraPitch or 0)*w),0,rad((s.CameraRoll or 0)*w))
+        sc.cameraObject=camera
+        camera.CFrame *= sc.cameraApplied
     end
 end)
 

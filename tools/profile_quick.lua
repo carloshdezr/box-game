@@ -22,7 +22,10 @@ local function add(thread,timer,ticks,gpu)
  if ticks<=0 then return end
  local key=thread..":"..timer
  local row=totals[key]
- if not row then row={ms=0,scope=session:FetchTimerDesc(timer).TimerName,thread=session:FetchThreadDesc(thread).ThreadName} totals[key]=row end
+ if not row then
+  local td=session:FetchTimerDesc(timer) local th=session:FetchThreadDesc(thread)
+  row={ms=0,scope=td and td.TimerName or ("Timer "..timer),thread=th and th.ThreadName or ("Thread "..thread)} totals[key]=row
+ end
  row.ms+=ticks*(gpu and g.TickToMsGpu or g.TickToMsCpu)
 end
 while it:Step() do

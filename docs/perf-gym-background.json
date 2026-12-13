@@ -1,0 +1,165 @@
+{
+  "last": {
+    "id": 4013,
+    "absolute": 1912903
+  },
+  "p95ms": 69.50510293245316,
+  "fps": 13.88881350582594,
+  "first": {
+    "id": 3978,
+    "absolute": 1912868
+  },
+  "samples": 75,
+  "scopes": {
+    "1": {
+      "scope": "Scene",
+      "ms": 111.12652771943249,
+      "msPerFrame": 3.086847992206458,
+      "thread": "GPU"
+    },
+    "2": {
+      "scope": "$Event",
+      "ms": 85.51921627858343,
+      "msPerFrame": 2.375533785516206,
+      "thread": " RBX Main"
+    },
+    "3": {
+      "scope": "Shadows",
+      "ms": 79.22483179997653,
+      "msPerFrame": 2.2006897722215704,
+      "thread": "GPU"
+    },
+    "4": {
+      "scope": "depthPass",
+      "ms": 65.59641583438497,
+      "msPerFrame": 1.8221226620662492,
+      "thread": "GPU"
+    },
+    "5": {
+      "scope": "renderShadowQueue",
+      "ms": 62.18239984300453,
+      "msPerFrame": 1.7272888845279037,
+      "thread": "GPU"
+    },
+    "6": {
+      "scope": "Thread (FG)",
+      "ms": 45.12354371190122,
+      "msPerFrame": 1.253431769775034,
+      "thread": " RBX Worker A"
+    },
+    "7": {
+      "scope": "Id_OpaqueCasters",
+      "ms": 42.394623892963864,
+      "msPerFrame": 1.1776284414712184,
+      "thread": "GPU"
+    },
+    "8": {
+      "scope": "Perform",
+      "ms": 35.80469228273773,
+      "msPerFrame": 0.9945747856316037,
+      "thread": " RBX Main"
+    },
+    "9": {
+      "scope": "TS::JobStep",
+      "ms": 35.67554581656822,
+      "msPerFrame": 0.9909873837935615,
+      "thread": " RBX Worker A"
+    },
+    "10": {
+      "scope": "TS::ArbiterStep",
+      "ms": 33.852106555883836,
+      "msPerFrame": 0.9403362932189955,
+      "thread": " RBX Worker A"
+    },
+    "11": {
+      "scope": "Thread (FG)",
+      "ms": 30.480543490637444,
+      "msPerFrame": 0.8466817636288179,
+      "thread": " RBX Worker B"
+    },
+    "12": {
+      "scope": "TextureManager2::processPendingRequests",
+      "ms": 27.478044489538206,
+      "msPerFrame": 0.7632790135982835,
+      "thread": " RBX Main"
+    },
+    "13": {
+      "scope": "waitOnGpu",
+      "ms": 25.066736732022207,
+      "msPerFrame": 0.6962982425561725,
+      "thread": " RBX Main"
+    },
+    "14": {
+      "scope": "waitUntilCompleted",
+      "ms": 25.054723171012427,
+      "msPerFrame": 0.695964532528123,
+      "thread": " RBX Main"
+    },
+    "15": {
+      "scope": "TS::JobStep",
+      "ms": 24.58548601922348,
+      "msPerFrame": 0.6829301672006522,
+      "thread": " RBX Worker B"
+    },
+    "16": {
+      "scope": "Thread (FG)",
+      "ms": 24.08010675787756,
+      "msPerFrame": 0.6688918543854877,
+      "thread": " RBX Worker C"
+    },
+    "17": {
+      "scope": "TS::ArbiterStep",
+      "ms": 23.580199046508937,
+      "msPerFrame": 0.6550055290696927,
+      "thread": " RBX Worker B"
+    },
+    "18": {
+      "scope": "TS::JobStep",
+      "ms": 18.540714769247245,
+      "msPerFrame": 0.5150198547013124,
+      "thread": " RBX Worker C"
+    },
+    "19": {
+      "scope": "TS::ArbiterStep",
+      "ms": 17.325505723474464,
+      "msPerFrame": 0.48126404787429067,
+      "thread": " RBX Worker C"
+    },
+    "20": {
+      "scope": "Id_Glass",
+      "ms": 16.306175958830863,
+      "msPerFrame": 0.4529493321897462,
+      "thread": "GPU"
+    },
+    "21": {
+      "scope": "Scene",
+      "ms": 15.16284852502838,
+      "msPerFrame": 0.4211902368063439,
+      "thread": " RBX Main"
+    },
+    "22": {
+      "scope": "Thread (FG)",
+      "ms": 14.82445536311809,
+      "msPerFrame": 0.4117904267532803,
+      "thread": " RBX Worker E"
+    },
+    "23": {
+      "scope": "Present",
+      "ms": 14.286074102685632,
+      "msPerFrame": 0.39683539174126753,
+      "thread": " RBX Main"
+    },
+    "24": {
+      "scope": "Thread (FG)",
+      "ms": 13.23808484855067,
+      "msPerFrame": 0.3677245791264075,
+      "thread": " RBX Worker D"
+    },
+    "25": {
+      "scope": "TS::JobStep",
+      "ms": 13.200343900554685,
+      "msPerFrame": 0.36667621945985235,
+      "thread": " RBX Worker E"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "last": {
+    "id": 3696,
+    "absolute": 1907856
+  },
+  "p95ms": 18.433699384331703,
+  "fps": 55.20723640289295,
+  "first": {
+    "id": 3671,
+    "absolute": 1907831
+  },
+  "samples": 301,
+  "scopes": {
+    "1": {
+      "scope": "$Event",
+      "ms": 147.50912804012802,
+      "msPerFrame": 5.673428001543385,
+      "thread": " RBX Main"
+    },
+    "2": {
+      "scope": "Scene",
+      "ms": 108.74982372543309,
+      "msPerFrame": 4.182685527901272,
+      "thread": "GPU"
+    },
+    "3": {
+      "scope": "Perform",
+      "ms": 100.80322735730192,
+      "msPerFrame": 3.877047206050074,
+      "thread": " RBX Main"
+    },
+    "4": {
+      "scope": "Id_OpaqueCasters",
+      "ms": 59.728895849199034,
+      "msPerFrame": 2.297265224969194,
+      "thread": "GPU"
+    },
+    "5": {
+      "scope": "Shadows",
+      "ms": 57.90617585380096,
+      "msPerFrame": 2.2271606097615755,
+      "thread": "GPU"
+    },
+    "6": {
+      "scope": "depthPass",
+      "ms": 50.37875187280588,
+      "msPerFrame": 1.9376443028002261,
+      "thread": "GPU"
+    },
+    "7": {
+      "scope": "renderShadowQueue",
+      "ms": 47.9754238788737,
+      "msPerFrame": 1.8452086107259116,
+      "thread": "GPU"
+    },
+    "8": {
+      "scope": "Scene",
+      "ms": 47.1815153701973,
+      "msPerFrame": 1.8146736680845117,
+      "thread": " RBX Main"
+    },
+    "9": {
+      "scope": "Thread (FG)",
+      "ms": 46.64551866113584,
+      "msPerFrame": 1.794058410043686,
+      "thread": " RBX Worker A"
+    },
+    "10": {
+      "scope": "Present",
+      "ms": 34.9543165128124,
+      "msPerFrame": 1.344396788954323,
+      "thread": " RBX Main"
+    },
+    "11": {
+      "scope": "Thread (FG)",
+      "ms": 29.310228361659256,
+      "msPerFrame": 1.1273164754484328,
+      "thread": " RBX Worker B"
+    },
+    "12": {
+      "scope": "TS::JobStep",
+      "ms": 26.966606021137636,
+      "msPerFrame": 1.03717715465914,
+      "thread": " RBX Worker A"
+    },
+    "13": {
+      "scope": "TS::ArbiterStep",
+      "ms": 26.011074242743234,
+      "msPerFrame": 1.0004259324132012,
+      "thread": " RBX Worker A"
+    },
+    "14": {
+      "scope": "PrepareBound",
+      "ms": 22.964323464419635,
+      "msPerFrame": 0.883243210169986,
+      "thread": " RBX Main"
+    },
+    "15": {
+      "scope": "SceneUpdater::computeLightingPerform",
+      "ms": 22.7808771416461,
+      "msPerFrame": 0.8761875823710039,
+      "thread": " RBX Main"
+    },
+    "16": {
+      "scope": "ShadowMapSystem::updatePerform",
+      "ms": 21.939215829324894,
+      "msPerFrame": 0.8438159934355729,
+      "thread": " RBX Main"
+    },
+    "17": {
+      "scope": "Thread (FG)",
+      "ms": 21.330853348738742,
+      "msPerFrame": 0.8204174364899516,
+      "thread": " RBX Worker C"
+    },
+    "18": {
+      "scope": "PrepareStandalone",
+      "ms": 17.95865773832338,
+      "msPerFrame": 0.69071760532013,
+      "thread": " RBX Main"
+    },
+    "19": {
+      "scope": "TS::JobStep",
+      "ms": 16.913094497079157,
+      "msPerFrame": 0.6505036345030445,
+      "thread": " RBX Worker B"
+    },
+    "20": {
+      "scope": "drawFrustums",
+      "ms": 16.89336258291064,
+      "msPerFrame": 0.6497447147273323,
+      "thread": " RBX Main"
+    },
+    "21": {
+      "scope": "Prepare2dWindow",
+      "ms": 15.88859679177898,
+      "msPerFrame": 0.6110998766068838,
+      "thread": " RBX Main"
+    },
+    "22": {
+      "scope": "TS::ArbiterStep",
+      "ms": 15.430404166472272,
+      "msPerFrame": 0.5934770833258566,
+      "thread": " RBX Worker B"
+    },
+    "23": {
+      "scope": "Id_Opaque",
+      "ms": 14.991359962150455,
+      "msPerFrame": 0.5765907677750175,
+      "thread": "GPU"
+    },
+    "24": {
+      "scope": "Thread (FG)",
+      "ms": 14.270800843846814,
+      "msPerFrame": 0.5488769555325698,
+      "thread": " RBX Worker D"
+    },
+    "25": {
+      "scope": "RenderView",
+      "ms": 13.243473818145674,
+      "msPerFrame": 0.5093643776209874,
+      "thread": " RBX Main"
+    }
+  }
+}
