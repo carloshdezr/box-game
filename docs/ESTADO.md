@@ -4,6 +4,10 @@
 - Etapa 1: movimiento normal fuera del ring; 17 fuera de pasillo, 19 en pasillo, ring 10/6. Validación parcial en Play; pendiente Jogging (Carlos lo traerá).
 - En curso: audio/impactos, VS, UI, iluminación, personaje y cosméticos. No se cierra fase ni se modifican registros guardados.
 
+## Etapa 2: intensidad · 2026-12-12 23:27
+Capas grave/chasquido, público con cooldown 3 s, sonidos más presentes y giro/reacción ampliados. Hitstop .065/.12/.15/.035 s, temblor máximo 2.2°, celular ×.5. Play NPC: daño y estados operativos; audio grave/gasp IsReady=true. Ring 10 y guardia 6 medidos. Snapshot antes/después idéntico 45/36/10/5, 7 victorias y 591 monedas.
+Pendiente: Escucha manual de mezcla y prueba móvil; no se afirma aprobación artística.
+
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 

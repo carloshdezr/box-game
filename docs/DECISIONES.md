@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-12 · [codex] · Intensidad
+- Capas locales AudioPlayer/AudioDeviceOutput con caída por distancia, máximo 18 voces, público cada 3 s. Se conservan los impactos existentes elegidos por Carlos. Sin modificar daño, alcance ni cronología del servidor.
+
 ## 2026-12-12 · [codex] · Movimiento por pelea
 - EnPelea gobierna pasitos y velocidad de ring. ModoPelea sigue habilitando controles de box fuera del ring. Gym 17, pasillo 19; ring intacto.
 - No ralentizar artificialmente Male Standard Walk: provocaría patinado. Carlos traerá Jogging de Mixamo sin In Place para medir desplazamiento y calibrar el ciclo.

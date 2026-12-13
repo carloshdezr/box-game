@@ -192,8 +192,8 @@ return {
 	-- Sensación de impacto al conectar con un peleador (y en el saco). Cuatro tipos: Ligero (jab, recto, gancho),
 	-- Pesado (uppercut y golpe pesado), Contra (contragolpe tras esquivar) y Bloqueado. Vale igual si pega el NPC.
 	Impact = {
-		Hitstop = { Ligero = 0.05, Pesado = 0.1, Contra = 0.13, Bloqueado = 0.03 }, -- s que se congela la animación de los dos (UBG 2026-12-09: antes 0.04/0.08/0.11/0.02)
-		Shake = { Base = 0.3, PerDamage = 0.11, Max = 1.9, Seconds = 0.12 }, -- (UBG: más seco; antes 0.25/0.1/1.6/0.14) -- temblor en grados = Base + PerDamage × daño, con tope
+		Hitstop = { Ligero = 0.065, Pesado = 0.12, Contra = 0.15, Bloqueado = 0.035 }, -- s que se congela la animación de los dos (UBG 2026-12-09: antes 0.04/0.08/0.11/0.02)
+		Shake = { Base = 0.3, PerDamage = 0.11, Max = 2.2, Seconds = 0.14 }, -- (UBG: más seco; antes 0.25/0.1/1.6/0.14) -- temblor en grados = Base + PerDamage × daño, con tope
 		ShakeAttacker = 0.5, -- el que pega siente esta parte del temblor (el que recibe, todo)
 		ShakeMobile = 0.5, -- en celular el temblor es más suave (se multiplica)
 		-- Studs que retrocede el que recibe. Estilo anime (2026-12-10): los fuertes empujan de más (antes 0.8 y 1.0).
@@ -216,13 +216,13 @@ return {
 		Heavy = "rbxassetid://82235785832022", -- Heavy punch impact
 		Whoosh = "rbxassetid://123796710194563", -- Whoosh Swinging Sound
 		-- Impacto contra un peleador (NPC o jugador), uno por tipo: { ID, volumen }.
-		ImpactoLigero = { "rbxassetid://90934857711965", 0.8 }, -- Light Punch 1
-		ImpactoPesado = { "rbxassetid://127429272097426", 0.8 }, -- heavy Punch
-		ImpactoContra = { "rbxassetid://100216677561626", 0.9 }, -- mixkit-impact-of-a-strong-punch
-		ImpactoBloqueado = { "rbxassetid://18899135406", 0.7 }, -- Punch Block
+		ImpactoLigero = { "rbxassetid://90934857711965", 1.05 }, -- Light Punch 1
+		ImpactoPesado = { "rbxassetid://127429272097426", 1.2 }, -- heavy Punch
+		ImpactoContra = { "rbxassetid://100216677561626", 1.25 }, -- mixkit-impact-of-a-strong-punch
+		ImpactoBloqueado = { "rbxassetid://18899135406", 1.0 }, -- Punch Block
 		Fallback = "rbxasset://sounds/action_jump_land.mp3",
 		HitVolume = 0.9,
 		HeavyVolume = 0.55,
-		WhooshVolume = 0.25,
+		WhooshVolume = 0.55,
 	},
 }

@@ -28,3 +28,9 @@ Pendientes por falta de créditos (en UIAssets con ID 0; la interfaz usa el esti
 - Sonidos de golpes y silbido: IDs en `src/ReplicatedStorage/Config/Combat.lua` → `Sounds` (elegidos por Carlos el 2026-12-07).
 - Campana del ring: `src/ReplicatedStorage/Config/Fight.lua` → `Sounds`.
 - Cabello, caras y ropa del boxeador: IDs en `src/ReplicatedStorage/Config/Appearance.lua`.
+
+## 2026-12-12 · Capas de combate (Creator Store, gratuitos)
+- [SciFi Bass Punch Impact](https://create.roblox.com/store/asset/78514784290894), Starztwilightz: grave.
+- [Crowd GaspShock](https://create.roblox.com/store/asset/88495424108255), Hydn411: reacción fuerte.
+- [Crowd Cheering](https://create.roblox.com/store/asset/126615573673174), HalfBaKon: ovación KO.
+- Impacto, chasquido y whoosh reutilizan los IDs ya registrados 90934857711965, 127429272097426, 100216677561626 y 123796710194563. No son recursos de UBG.

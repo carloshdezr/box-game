@@ -18,6 +18,7 @@ local AnimeFX = require(ReplicatedStorage:WaitForChild("AnimeFX"))
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local F = Fight.Finisher
+local PresentationAudio = require(ReplicatedStorage.PresentationAudio)
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "Remate", false, true, 40
@@ -118,6 +119,8 @@ local function play(ring)
 	local impactPoint = loserRoot.Position + Vector3.new(0, 0.8, 0) - dir * 0.6
 	shockwave(impactPoint, dir, style.Color)
 	local sounds = Combat.Sounds
+	PresentationAudio.Play("Cheer", loserRoot.Position)
+	PresentationAudio.Play("Bass", loserRoot.Position, 1.4)
 	sound(sounds.ImpactoContra[1], 1, 0.75 * style.Pitch, loserRoot)
 	sound(sounds.ImpactoPesado[1], 1, 0.45 * style.Pitch, loserRoot)
 	task.delay(F.SlowSeconds, function()

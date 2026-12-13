@@ -13,18 +13,18 @@ return {
 	-- se queda HoldSeconds y regresa en ReturnSeconds.
 	Punch = {
 		AnticipationFraction = 0.55, -- parte de la preparación en la que el cuerpo se carga hacia atrás
-		Coil = 0.35, -- cuánto se carga hacia atrás (fracción del giro)
+		Coil = 0.45, -- cuánto se carga hacia atrás (fracción del giro)
 		HoldSeconds = 0.05, -- se queda estirado tras el impacto (UBG: 2 cuadros)
 		ReturnSeconds = 0.16, -- regreso a la guardia (UBG: ~5 cuadros)
 		HeadCounter = 0.45, -- la cabeza gira al revés esa fracción para seguir mirando al rival
 		-- Hand: lado del golpe. TorsoYaw/HipYaw: giro de torso y cadera. Reach: el hombro se estira hacia adelante.
 		-- Pitch: inclinación del torso (negativo = hacia adelante). Lift: el hombro sube (uppercut).
 		Moves = {
-			Jab = { Hand = "Left", TorsoYaw = 14, HipYaw = 6, Reach = 0.3, Pitch = -4, Lift = 0 },
+			Jab = { Hand = "Left", TorsoYaw = 18, HipYaw = 8, Reach = 0.3, Pitch = -4, Lift = 0 },
 			Recto = { Hand = "Right", TorsoYaw = 26, HipYaw = 14, Reach = 0.42, Pitch = -6, Lift = 0 },
 			Gancho = { Hand = "Left", TorsoYaw = 34, HipYaw = 16, Reach = 0.12, Pitch = -4, Lift = 0.05 },
 			Uppercut = { Hand = "Right", TorsoYaw = 18, HipYaw = 10, Reach = 0.15, Pitch = 12, Lift = 0.3 },
-			Pesado = { Hand = "Right", TorsoYaw = 40, HipYaw = 22, Reach = 0.5, Pitch = -8, Lift = 0 },
+			Pesado = { Hand = "Right", TorsoYaw = 46, HipYaw = 25, Reach = 0.5, Pitch = -8, Lift = 0 },
 			-- Contragolpe de lado: desde la inclinación del esquive, agachado y ladeado (gancho al cuerpo).
 			-- Roll: ladeo del torso; Drop: el cuerpo baja (studs).
 			ContraIzq = { Hand = "Left", TorsoYaw = 36, HipYaw = 18, Reach = 0.2, Pitch = -16, Lift = 0, Roll = 14, Drop = 0.35 },
@@ -35,9 +35,9 @@ return {
 	-- en SnapSeconds y regresan en ReturnSeconds.
 	React = {
 		SnapSeconds = 0.035,
-		Ligero = { TorsoPitch = 10, NeckPitch = 18, Yaw = 8, HoldSeconds = 0.04, ReturnSeconds = 0.24 },
+		Ligero = { TorsoPitch = 13, NeckPitch = 22, Yaw = 8, HoldSeconds = 0.04, ReturnSeconds = 0.24 },
 		-- Golpes fuertes (anime): el torso se dobla hacia adelante (TorsoPitch negativo) y la cabeza se va atrás.
-		Pesado = { TorsoPitch = -26, NeckPitch = 26, Yaw = 18, HoldSeconds = 0.12, ReturnSeconds = 0.5 },
+		Pesado = { TorsoPitch = -30, NeckPitch = 29, Yaw = 18, HoldSeconds = 0.12, ReturnSeconds = 0.5 },
 		Contra = { TorsoPitch = -32, NeckPitch = 32, Yaw = 22, HoldSeconds = 0.14, ReturnSeconds = 0.55 },
 		Bloqueado = { TorsoPitch = 6, NeckPitch = 4, Yaw = 3, HoldSeconds = 0.02, ReturnSeconds = 0.14 },
 	},

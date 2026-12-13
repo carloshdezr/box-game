@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-12 23:27 · [codex] · Fase 4 · Etapa 2: intensidad
+- Qué hice: Capas grave/chasquido, público con cooldown 3 s, sonidos más presentes y giro/reacción ampliados. Hitstop .065/.12/.15/.035 s, temblor máximo 2.2°, celular ×.5. Play NPC: daño y estados operativos; audio grave/gasp IsReady=true. Ring 10 y guardia 6 medidos. Snapshot antes/después idéntico 45/36/10/5, 7 victorias y 591 monedas.
+- Archivos tocados: configuración, módulos/cliente correspondientes y documentación.
+- Cómo probarlo: Play en placeId 111090309292395; revisiones cortas de esta sesión, después recorrido manual.
+- Qué quedó mal o pendiente: Escucha manual de mezcla y prueba móvil; no se afirma aprobación artística.
+- Siguiente paso recomendado: continuar las etapas solicitadas; no cerrar Fase 4 sin aprobación manual.
+
+
 ## 2026-12-12 17:00 · [codex] · Fase 4 · Etapa 1: movimiento
 - Qué hice: pasitos y velocidad de ring dependen de EnPelea, no de toda la zona Box; fuera 17, pasillo 19, ring 10/6.
 - Archivos tocados: Config/Combat, CombatService, Boxer.client; ESTADO y DECISIONES.

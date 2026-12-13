@@ -89,7 +89,9 @@ RunService:BindToRenderStep("BoxerShake", Enum.RenderPriority.Camera.Value + 1, 
 end)
 
 -- Sonidos del impacto según el tipo (provisionales hasta que Carlos elija los definitivos).
+local PresentationAudio = require(ReplicatedStorage.PresentationAudio)
 local function impactSound(class, point)
+	PresentationAudio.Impact(class, point)
 	local Impact = Combat.Impact
 	for _, name in ipairs(Impact.Sounds[class] or { "Hit" }) do
 		playAt(name, point, (Impact.Pitch[class] or 1) * (1 + (math.random() * 2 - 1) * Impact.PitchVariation))
