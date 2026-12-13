@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-13 01:10 · [codex] · Fase 4 — ajuste 3: distribuciones
+- Qué hice: tres maquetas temporales con 13 estaciones actuales, dos capturas por opción; ninguna aplicada. Herramienta reproducible.
+- Archivos tocados: PROPUESTAS_DISTRIBUCION, REVISION_VISUAL, referencias, ESTADO, DECISIONES y tools/preview_gym_layouts.lua.
+- Cómo probarlo: comparar vistas aérea/jugador en la galería; revisiones Edit breves en el mismo placeId. Maquetas y GymFromRepo temporal retirados.
+- Qué quedó mal o pendiente: elección de Carlos y acabado arquitectónico; son maquetas de circulación, no arte final. Config original intacta.
+- Siguiente paso recomendado: elegir 1/2/3; recomiendo 2 por agrupación y cruce despejado.
+
+
 ## 2026-12-13 01:01 · [codex] · Fase 4 — ajuste 2: poses de entrada
 - Qué hice: VS 2.6 s, pose de cada peleador 2 s, anuncio .7 s; cámara frontal y efecto equipado en cada pose. Una pose gratuita y tres de cajas; pestaña Entradas/Poses. Salto autorizado solo tras ver la secuencia en esta sesión.
 - Archivos tocados: FightService, EconomyService, schema/publicación de cosméticos, Config/Fight/Cosmetics, FightIntro/FightCamera/Festejo/Boxer/CosmeticFX/Crates y docs.

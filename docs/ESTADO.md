@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Distribución pendiente de elección · 2026-12-13
+- Tres opciones en PROPUESTAS_DISTRIBUCION.md / REVISION_VISUAL.html. Ninguna aplicada; recomiendo 2 (cuatro islas).
+- Pregunta pendiente: elegir 1, 2 o 3 antes de modificar Config/Gym o Training.
+
+
 ## Intro con poses · 2026-12-13 01:01
 - Implementada y probada en Play/iPhone: VS 2.6 s + 2 s por pose + .7 s de anuncio. Salto desde segunda presentación completa de la sesión.
 - Poses en cajas y equipo; campos opcionales compatibles, sin migración ni cambios de stats/apariencia. Falta aprobación manual.

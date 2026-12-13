@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-13 · [codex] · Solo propuestas de distribución
+- Conservar mapa y 13 estaciones de producción. Comparar circuito perimetral, cuatro islas y filas en maquetas temporales retiradas tras capturar. No aplicar sin elección de Carlos.
+
+
 ## 2026-12-13 01:01 · [codex] · Poses de entrada
 - Separar Pose (clip) de Entrada (efecto), combinarlas al enfocar cada peleador; reutilizar festejos existentes. Saludo gratuito, Retador raro, Estrella épico, Campeón legendario en cajas según probabilidades existentes. Sin precio directo nuevo.
 - Servidor controla tiempos y habilitación del salto; IntroVista vive en la sesión para no escribir progreso solo por ver una cinemática. El cliente controla únicamente cámara/UI.
