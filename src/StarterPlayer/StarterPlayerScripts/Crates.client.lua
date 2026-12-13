@@ -74,10 +74,16 @@ local function owned()
 end
 
 -- Ícono de un objeto: guante = bola del color del guante; remate = estrella del color del destello.
+-- Guantes: ícono renderizado del modelo (Config/GloveIcons); si no hay, la vista 3D en vivo.
+local GloveIcons = require(Config:WaitForChild("GloveIcons"))
 local function itemIcon(parent, kind, item, size)
 	local holder = new("Frame", { Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 }, parent)
-	local preview=require(ReplicatedStorage.CosmeticPreview).Create(holder,item,kind,size)
-
+	local image = kind == "Guante" and GloveIcons[item.Id]
+	if image then
+		new("ImageLabel", { Name = "Icono", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, holder)
+	else
+		require(ReplicatedStorage.CosmeticPreview).Create(holder, item, kind, size)
+	end
 	return holder
 end
 
@@ -115,6 +121,7 @@ end
 
 local function modal(title, width, height)
 	local back = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Visible = false, Active = true }, gui)
+	game:GetService("CollectionService"):AddTag(back, "Ventana") -- con una ventana abierta se ocultan los botones de viaje
 	local panel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(width, height) }, back)
 	Kit.Panel(panel)
 	new("UIScale", { Name = "EscalaKit" }, panel)
@@ -154,73 +161,93 @@ end
 buttons.Size = UDim2.fromOffset(240, 48)
 
 ---------------------------------------------------------------- tienda
-local shopBack, shopPanel = modal("GUANTES DE CAJA", 1000, 600)
-label(shopPanel,"Invierno 2026 · exclusivos Leyenda · 12 dic–31 ene (UTC)",13,UI.Muted,{Size=UDim2.new(1,-40,0,18),Position=UDim2.fromOffset(20,43)})
--- Contenido con desplazamiento vertical: vitrina de guantes por rareza arriba y las cajas abajo.
-local shopScroll = new("ScrollingFrame", { CanvasSize=UDim2.new(), AutomaticCanvasSize=Enum.AutomaticSize.Y, ScrollBarThickness=6, BorderSizePixel=0,
-	Position = UDim2.fromOffset(16, 64), Size = UDim2.new(1, -32, 1, -92), BackgroundTransparency = 1 }, shopPanel)
-new("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }, shopScroll)
-new("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10) }, shopScroll)
-local showcase = new("ScrollingFrame", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 262), BackgroundTransparency = 1, BorderSizePixel = 0,
-	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.X, ScrollBarThickness = 4, ScrollingDirection = Enum.ScrollingDirection.X }, shopScroll)
-local showcaseList = new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 14), VerticalAlignment = Enum.VerticalAlignment.Center }, showcase)
--- Centrada si cabe; si no (celular), alineada a la izquierda para poder deslizar hasta la primera tarjeta.
-local function alignShowcase()
-	local fits = showcaseList.AbsoluteContentSize.X + 20 <= showcase.AbsoluteSize.X
-	showcaseList.HorizontalAlignment = fits and Enum.HorizontalAlignment.Center or Enum.HorizontalAlignment.Left
+-- 2026-12-13 (Carlos: «se ve chica y apretada»): grande y aireada como docs/referencias/guantes-objetivo.png.
+-- Se diseña a 1240×720 y se escala a la pantalla (UIScale); en celular el contenido se desliza hacia abajo.
+local SHOP_W, SHOP_H = 1240, 720
+local shopBack = new("Frame", { Name = "TiendaCajas", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.25, Visible = false, Active = true }, gui)
+game:GetService("CollectionService"):AddTag(shopBack, "Ventana")
+local shopPanel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(SHOP_W, SHOP_H),
+	BackgroundColor3 = Color3.fromRGB(13, 15, 24) }, shopBack)
+Kit.Corner(shopPanel, UDim.new(0, 22))
+Kit.Stroke(shopPanel, UI.Gold, 2, 0.35)
+new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(30, 34, 50), Color3.fromRGB(9, 10, 16)) }, shopPanel)
+local shopScale = new("UIScale", {}, shopPanel)
+local function fitShop()
+	local v = camera.ViewportSize
+	local scale = math.min((v.X - 24) / SHOP_W, (v.Y - 24) / SHOP_H, 1.15)
+	if scale < 0.62 then scale = math.min((v.X - 24) / SHOP_W, 0.62) end -- celular: por ancho y se desliza
+	shopScale.Scale = scale
+	shopPanel.Size = UDim2.fromOffset(SHOP_W, math.min(SHOP_H, (v.Y - 20) / scale))
 end
-showcaseList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(alignShowcase)
-showcase:GetPropertyChangedSignal("AbsoluteSize"):Connect(alignShowcase)
-new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, showcase)
-local cratesRow = new("Frame", { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 440), BackgroundTransparency = 1 }, shopScroll)
-new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 16) }, cratesRow)
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitShop)
+fitShop()
+shopBack:GetPropertyChangedSignal("Visible"):Connect(function()
+	if shopBack.Visible then fitShop() shopPanel.Position = UDim2.fromScale(0.5, 0.53) TweenService:Create(shopPanel, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Position = UDim2.fromScale(0.5, 0.5) }):Play() end
+end)
+-- Título grande con líneas doradas a los lados.
+local shopTitle = label(shopPanel, "GUANTES DE CAJA", 46, Color3.fromRGB(236, 238, 246), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(560, 56), ZIndex = 3 })
+Kit.Title(shopTitle, 46, Color3.fromRGB(236, 238, 246))
+for _, side in ipairs({ -1, 1 }) do
+	local line = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, side * 390, 0, 44), Size = UDim2.fromOffset(170, 3), BackgroundColor3 = UI.Gold, BorderSizePixel = 0 }, shopPanel)
+	new("UIGradient", { Transparency = NumberSequence.new(side < 0 and 1 or 0, side < 0 and 0 or 1) }, line)
+end
+label(shopPanel, "Invierno 2026 · exclusivos Leyenda · 12 dic–31 ene (UTC)", 16, UI.Muted, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(700, 20) })
+local shopClose = new("TextButton", { Size = UDim2.fromOffset(52, 52), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Text = "X", TextSize = 28, ZIndex = 5 }, shopPanel)
+Kit.Button(shopClose, UI.Red, { Round = true })
+shopClose.Activated:Connect(function() shopBack.Visible = false end)
+local shopScroll = new("ScrollingFrame", { CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 6, BorderSizePixel = 0,
+	Position = UDim2.fromOffset(0, 100), Size = UDim2.new(1, 0, 1, -128), BackgroundTransparency = 1, ScrollingDirection = Enum.ScrollingDirection.Y }, shopPanel)
+new("UIListLayout", { Padding = UDim.new(0, 24), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }, shopScroll)
+new("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 10) }, shopScroll)
+local showcase = new("Frame", { LayoutOrder = 1, Size = UDim2.new(1, -40, 0, 340), BackgroundTransparency = 1 }, shopScroll)
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding = UDim.new(0, 18) }, showcase)
+local cratesRow = new("Frame", { LayoutOrder = 2, Size = UDim2.new(1, -40, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, shopScroll)
+new("UIGridLayout", { CellSize = UDim2.fromOffset(588, 236), CellPadding = UDim2.fromOffset(24, 22), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, cratesRow)
 
--- Tarjeta de vitrina: marco del color de la rareza con brillo, guante grande al centro y el nombre abajo.
+local function upperName(text) return (string.upper(text):gsub("á", "Á"):gsub("é", "É"):gsub("í", "Í"):gsub("ó", "Ó"):gsub("ú", "Ú")) end
+-- Tarjeta de vitrina: rareza grande arriba en su color, guante grande al centro y el nombre en una franja abajo.
 local function rarityCard(parent, item, order)
 	local r = rarityOf(item)
-	local holder = new("Frame", { Size = UDim2.fromOffset(170, 236), BackgroundTransparency = 1, LayoutOrder = order }, parent)
-	-- Brillo: dos halos del color de la rareza detrás de la tarjeta (más fuerte en las raras).
-	for i, grow in ipairs({ 14, 6 }) do
+	local holder = new("Frame", { Size = UDim2.fromOffset(222, 322), BackgroundTransparency = 1, LayoutOrder = order }, parent)
+	-- Brillo del color de la rareza detrás de la tarjeta (más fuerte en las raras).
+	for i, grow in ipairs({ 22, 10 }) do
 		local halo = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, grow, 1, grow),
-			BackgroundColor3 = r.Color, BackgroundTransparency = 1 - (0.12 + r.Glow * 0.28) * i, BorderSizePixel = 0 }, holder)
-		Kit.Corner(halo, UDim.new(0, 16 + grow / 2))
+			BackgroundColor3 = r.Color, BackgroundTransparency = 1 - (0.08 + r.Glow * 0.22) * i, BorderSizePixel = 0 }, holder)
+		Kit.Corner(halo, UDim.new(0, 18 + grow / 2))
 	end
-	local card = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 16, 28), BorderSizePixel = 0 }, holder)
-	Kit.Corner(card, UDim.new(0, 14))
+	local card = new("Frame", { Name = "Tarjeta", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 16, 28), BorderSizePixel = 0, ClipsDescendants = true }, holder)
+	Kit.Corner(card, UDim.new(0, 16))
 	Kit.Stroke(card, r.Color, 3, 0)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.35)),
-		ColorSequenceKeypoint.new(0.6, r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.8)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 18)) }) }, card)
-	-- Rayos de luz detrás del guante
-	local rays = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(150, 150),
-		BackgroundColor3 = r.Color, BackgroundTransparency = 0.55, BorderSizePixel = 0 }, card)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.45)),
+		ColorSequenceKeypoint.new(0.55, r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.78)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 18)) }) }, card)
+	-- Resplandor detrás del guante
+	local rays = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(230, 230),
+		BackgroundColor3 = r.Color, BackgroundTransparency = 0.45, BorderSizePixel = 0 }, card)
 	Kit.Corner(rays, UDim.new(1, 0))
-	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(1, 1) }) }, rays)
-	local view = require(ReplicatedStorage.CosmeticPreview).Create(card, item, "Guante", 158)
-	view.AnchorPoint, view.Position, view.ZIndex = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 34), 3
+	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.55, 0.75), NumberSequenceKeypoint.new(1, 1) }), Offset = Vector2.zero }, rays)
+	rays:FindFirstChildOfClass("UIGradient").Rotation = 0
+	local icon = itemIcon(card, "Guante", item, 206)
+	icon.AnchorPoint, icon.Position, icon.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 4), 3
+	local title = label(card, upperName(r.Name), 30, r.Color:Lerp(Color3.new(1, 1, 1), 0.25), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.new(1, -16, 0, 38), ZIndex = 4 })
+	Kit.Title(title, 30, r.Color:Lerp(Color3.new(1, 1, 1), 0.25))
+	local band = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(8, 9, 15),
+		BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 4 }, card)
+	local name = label(band, item.Name, 19, Color3.new(1, 1, 1), { Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), TextScaled = true, ZIndex = 5 })
+	new("UITextSizeConstraint", { MaxTextSize = 20 }, name)
+	Kit.TextStroke(name, UI.Ink, 2)
 	if item.Rarity == "Mitico" then
 		-- Corona dorada sobre la tarjeta (con piezas: la fuente no trae el símbolo).
-		local crown = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, -4), Size = UDim2.fromOffset(46, 30), BackgroundTransparency = 1, ZIndex = 6 }, holder)
-		local band = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 10), BackgroundColor3 = UI.Gold, ZIndex = 7 }, crown)
-		Kit.Corner(band, UDim.new(0, 3))
-		Kit.Stroke(band, UI.Ink, 2, 0)
+		local crown = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, -8), Size = UDim2.fromOffset(60, 38), BackgroundTransparency = 1, ZIndex = 6 }, holder)
+		local cb = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 12), BackgroundColor3 = UI.Gold, ZIndex = 7 }, crown)
+		Kit.Corner(cb, UDim.new(0, 3)) Kit.Stroke(cb, UI.Ink, 2, 0)
 		for i, x in ipairs({ 0.14, 0.5, 0.86 }) do
-			local spike = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(x, 0, i == 2 and 0.36 or 0.46, 0), Size = UDim2.fromOffset(i == 2 and 15 or 12, i == 2 and 15 or 12),
+			local spike = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(x, 0, i == 2 and 0.36 or 0.46, 0), Size = UDim2.fromOffset(i == 2 and 19 or 15, i == 2 and 19 or 15),
 				Rotation = 45, BackgroundColor3 = UI.Gold, ZIndex = 6 }, crown)
 			Kit.Stroke(spike, UI.Ink, 2, 0)
-			local gem = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(5, 5),
-				BackgroundColor3 = Color3.fromRGB(255, 70, 80), ZIndex = 8 }, spike)
+			new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Color3.fromRGB(255, 70, 80), ZIndex = 8 }, spike)
 		end
 	end
-	-- Rareza arriba, como en la referencia.
-	local pill = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(120, 24),
-		BackgroundColor3 = r.Color, ZIndex = 4 }, card)
-	Kit.Corner(pill, UDim.new(1, 0))
-	local upper = string.upper(r.Name):gsub("á", "Á"):gsub("é", "É"):gsub("í", "Í"):gsub("ó", "Ó"):gsub("ú", "Ú")
-	local rl = label(pill, upper, 16, Color3.new(1, 1, 1), { Size = UDim2.fromScale(1, 1), ZIndex = 5 })
-	Kit.TextStroke(rl, UI.Ink, 1.5)
-	local name = label(card, item.Name, 18, Color3.new(1, 1, 1), { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8),
-		Size = UDim2.new(1, -12, 0, 32), TextScaled = true, ZIndex = 4 })
-	Kit.TextStroke(name, UI.Ink, 2)
 	return holder
 end
 for i, id in ipairs(Cosmetics.Showcase or {}) do
@@ -228,22 +255,23 @@ for i, id in ipairs(Cosmetics.Showcase or {}) do
 	if item then rarityCard(showcase, item, i) end
 end
 
--- Probabilidades por rareza en cápsulas del color de cada rareza (suman 100 %).
+-- Probabilidades por rareza: cápsulas con el nombre arriba y el % grande abajo, como la referencia.
 local function oddsCapsules(parent, crate)
-	local box = new("Frame", { Size = UDim2.new(1, 0, 0, 64), BackgroundTransparency = 1 }, parent)
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, box)
+	local box = new("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1 }, parent)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, box)
 	for i, rarity in ipairs(Cosmetics.RarityOrder) do
 		local odds = crate.Odds[rarity] or 0
 		if odds > 0 then
 			local r = Cosmetics.Rarities[rarity]
-			local cap = new("Frame", { Size = UDim2.fromOffset(0, 28), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = r.Color:Lerp(Color3.new(0, 0, 0), 0.25), LayoutOrder = i }, box)
-			Kit.Corner(cap, UDim.new(1, 0))
-			Kit.Stroke(cap, r.Color:Lerp(Color3.new(1, 1, 1), 0.35), 1.5, 0.1)
-			new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170)) }, cap)
-			new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, cap)
-			local t = label(cap, r.Name .. " " .. pct(odds), 14, Color3.new(1, 1, 1), { Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X })
-			Kit.TextStroke(t, UI.Ink, 1.5)
+			local cap = new("Frame", { Name = "Cap" .. rarity, Size = UDim2.fromOffset(0, 56), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = r.Color:Lerp(Color3.fromRGB(10, 10, 18), 0.6), LayoutOrder = i }, box)
+			Kit.Corner(cap, UDim.new(0, 10))
+			Kit.Stroke(cap, r.Color, 2, 0.15)
+			new("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7) }, cap)
+			local top = label(cap, upperName(r.Name), 12, r.Color:Lerp(Color3.new(1, 1, 1), 0.3), { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(0, 4), TextWrapped = false, LayoutOrder = 1 })
+			Kit.TextStroke(top, UI.Ink, 1.5)
+			local value = label(cap, pct(odds), 22, Color3.new(1, 1, 1), { Size = UDim2.new(0, 0, 0, 28), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(0, 24), Font = UI.TitleFont, TextWrapped = false, LayoutOrder = 2 })
+			Kit.TextStroke(value, UI.Ink, 2)
+			new("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, cap)
 		end
 	end
 	return box
@@ -285,39 +313,46 @@ local busy = false
 local function buildShop()
 	for _, c in ipairs(cratesRow:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
 	local paidAllowed = player:GetAttribute("CajasPagadasPermitidas") == true
+	local list = {}
 	for _, crate in ipairs(Cosmetics.Crates) do
-		if crate.Premium and not paidAllowed then continue end
-		local card = new("Frame", { Size = UDim2.fromOffset(300, 430), BackgroundColor3 = crate.Color:Lerp(Color3.fromRGB(20, 22, 36), 0.55) }, cratesRow)
-		Kit.Corner(card, UDim.new(0, 16))
-		Kit.Stroke(card, crate.Premium and UI.Gold or crate.Color, 3, 0)
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(110, 110, 120)) }, card)
-  local boxHolder=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,140),Position=UDim2.fromOffset(0,0)},card)
-  CratePreview.Create(boxHolder,crate)
-		local name = label(card, crate.Name, 24, Color3.new(1, 1, 1), { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 140) })
-		Kit.Title(name, 24)
-		if crate.Premium then
-			local tag = label(card, "PREMIUM · objetos exclusivos", 13, UI.Gold, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 171) })
-			Kit.TextStroke(tag, UI.Ink, 2)
-		end
-		local capsules = oddsCapsules(card, crate)
-		capsules.Position = UDim2.fromOffset(0, 196)
-		capsules.Size = UDim2.new(1, 0, 0, 66)
-		new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, capsules)
-  local see = new("TextButton", { Size = UDim2.new(1, -28, 0, 36), Position = UDim2.fromOffset(14, 272), Text = "Ver objetos y %", TextSize = 16 }, card)
+		if not crate.Premium or paidAllowed then table.insert(list, crate) end
+	end
+	local width = 588 -- dos por fila (UIGridLayout de cratesRow)
+	for _, crate in ipairs(list) do
+		local accent = crate.Premium and UI.Gold or crate.Color
+		local card = new("Frame", { Name = "Caja", Size = UDim2.fromOffset(width, 236), BackgroundColor3 = accent:Lerp(Color3.fromRGB(14, 16, 26), 0.82) }, cratesRow)
+		Kit.Corner(card, UDim.new(0, 18))
+		Kit.Stroke(card, accent, 3, crate.Premium and 0 or 0.35)
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(120, 120, 130)) }, card)
+		local art = math.min(176, math.floor(width * 0.3))
+		local boxHolder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(art, art), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0) }, card)
+		CratePreview.Create(boxHolder, crate)
+		local info = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(art + 30, 14), Size = UDim2.new(1, -(art + 44), 1, -28) }, card)
+		local name = label(info, crate.Name, 32, crate.Premium and UI.Gold or Color3.new(1, 1, 1), { Size = UDim2.new(1, 0, 0, 38), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
+		Kit.Title(name, 32, crate.Premium and UI.Gold or Color3.new(1, 1, 1))
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		local sub = label(info, crate.Premium and "Probabilidades (mejores):" or "Probabilidades:", 15, UI.Muted,
+			{ Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 40), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
+		Kit.TextStroke(sub, UI.Ink, 1.5)
+		local capsules = oddsCapsules(info, crate)
+		capsules.Position = UDim2.fromOffset(0, 64)
+		local see = new("TextButton", { Size = UDim2.new(0.38, -6, 0, 46), Position = UDim2.new(0, 0, 1, -46), Text = "Ver objetos", TextSize = 17 }, info)
 		Kit.Button(see, UI.Blue)
 		see.Activated:Connect(function() showDetail(crate) end)
-		local priceText = crate.Currency == "Monedas" and ("MONEDAS " .. crate.Price) or ("R$ " .. (crate.RobuxPrice or "?"))
-		local buy = new("TextButton", { Size = UDim2.new(1, -28, 0, 54), Position = UDim2.fromOffset(14, 318), Text = "Abrir · " .. priceText, TextSize = 22 }, card)
+		local priceText = crate.Currency == "Monedas" and (crate.Price .. " monedas") or ("R$ " .. (crate.RobuxPrice or "?"))
+		local buy = new("TextButton", { Size = UDim2.new(0.62, -6, 0, 46), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 1, -46), Text = "Abrir · " .. priceText, TextSize = 20 }, info)
 		if not Kit.SkinButton(buy, "BotonAbrir") then Kit.Button(buy, crate.Premium and UI.Gold or UI.Green, { TextColor = Color3.new(1, 1, 1) }) end
+		for _, b in ipairs({ see, buy }) do -- que el texto siempre quepa en el botón
+			b.TextScaled = true
+			new("UITextSizeConstraint", { MaxTextSize = 20, MinTextSize = 10 }, b)
+			new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, b)
+		end
 		if crate.Premium and (not crate.ProductId or crate.ProductId == 0) then
 			buy.Text = "Próximamente"
 			buy.BackgroundColor3 = Color3.fromRGB(110, 110, 120)
 			local skin = buy:FindFirstChild("Piel")
 			if skin then skin.ImageColor3 = Color3.fromRGB(140, 140, 150) end
 		end
-		local hint = label(card, crate.Premium and "Se compra con Robux" or "Se compra con monedas del juego", 13, UI.Muted,
-			{ Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 1, -30) })
-		Kit.TextStroke(hint, UI.Ink, 2)
 		buy.Activated:Connect(function()
 			if busy then return end
 			busy = true
@@ -337,6 +372,7 @@ shopButton.Activated:Connect(function() buildShop() shopBack.Visible = true end)
 
 ---------------------------------------------------------------- ruleta
 local rollBack = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(8, 10, 20), BackgroundTransparency = 0.15, Visible = false, Active = true }, gui)
+game:GetService("CollectionService"):AddTag(rollBack, "Ventana")
 local rollTitle = label(rollBack, "", 36, UI.Gold, { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(700, 50), Position = UDim2.new(0.5, 0, 0.16, 0) })
 Kit.Title(rollTitle, 36, UI.Gold)
 local window = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(0.92, 0, 0, 190),

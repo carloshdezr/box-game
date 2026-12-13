@@ -31,14 +31,31 @@ for index,name in {"Gym","Lobby","Rings","Fuerza","Velocidad","Stamina","Defensa
  if icon then b.Text="     "..name end
  b.Activated:Connect(function() expanded=false bar.Visible=false travel(name) end) buttons[name]=b
 end
+-- ¿Hay alguna ventana abierta (tienda, inventario, ruleta, creador)? Las ventanas llevan la etiqueta «Ventana».
+local Tags=game:GetService("CollectionService")
+local function shown(o)
+ while o and not o:IsA("PlayerGui") do
+  if o:IsA("GuiObject") and not o.Visible then return false end
+  if o:IsA("LayerCollector") and not o.Enabled then return false end
+  o=o.Parent
+ end
+ return o~=nil
+end
+local function windowOpen()
+ for _,w in Tags:GetTagged("Ventana") do if w:IsDescendantOf(player.PlayerGui) and shown(w) then return true end end
+ return false
+end
 local function update()
  local gym=player:GetAttribute("Area")=="Gym"
  for name,b in buttons do b.Visible=(name=="Gym" and not gym) or (name~="Gym" and gym) end
- toggle.Visible=not player:GetAttribute("EnPelea") and not player:GetAttribute("TrainingStation")
+ toggle.Visible=not player:GetAttribute("EnPelea") and not player:GetAttribute("TrainingStation") and not windowOpen()
  toggle.Text=gym and "DESTINOS" or "GYM"
  bar.Visible=toggle.Visible and expanded and gym
 end
 for _,name in {"Area","EnPelea","TrainingStation"} do player:GetAttributeChangedSignal(name):Connect(update) end
 toggle.Activated:Connect(function() if player:GetAttribute("Area")=="Gym" then expanded=not expanded update() else travel("Gym") end end)
 update()
+-- Revisa las ventanas varias veces por segundo (abren y cierran desde scripts distintos).
+local lastOpen=false
+task.spawn(function() while true do task.wait(.12) local open=windowOpen() if open~=lastOpen then lastOpen=open if open then expanded=false end update() end end end)
 game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt) if prompt.Name=="ViajePortal" then travel(prompt:GetAttribute("Destino")) end end)

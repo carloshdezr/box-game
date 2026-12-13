@@ -1,5 +1,28 @@
 # Bitácora
 
+## 2026-12-13 · [claude] · Tienda grande e íconos de guantes; el botón GYM se oculta con ventanas abiertas
+- Qué hice:
+  - **Botón GYM/DESTINOS**: se oculta, junto con su barra, mientras hay una ventana abierta.
+    - Las ventanas llevan la etiqueta «Ventana»: tienda, inventario, detalle, ruleta y creador de personaje.
+    - Travel.client las revisa varias veces por segundo.
+  - **Tienda de cajas** rehecha grande y aireada, como docs/referencias/guantes-objetivo.png.
+    - Ventana de 1240×720 que se escala a la pantalla; en celular, por ancho y con desplazamiento.
+    - Título grande con líneas doradas.
+    - 5 tarjetas de rareza de 222×322: rareza grande en su color, guante grande con resplandor y el nombre en una franja abajo.
+    - Cajas en tarjetas horizontales, dos por fila: caja 3D a la izquierda; nombre, probabilidades en cápsulas (rareza arriba, % grande abajo) y botones a la derecha.
+  - **Íconos**: no había imágenes en docs/referencias/guantes-iconos/, así que rendericé el modelo en Blender (tools/guantes/iconos_guantes.py). Los 23 guantes en tres cuartos, fondo transparente y contraluz del color de la rareza.
+    - Se usan en la tienda, el inventario, la ruleta y el premio (itemIcon → Config/GloveIcons).
+    - Subí 11. Los otros 12 (entre ellos Básicos, Celestiales y Dragón de la vitrina) quedaron bloqueados por permiso de subida y por ahora usan la vista 3D en vivo.
+  - Dragón y fénix no se mejoraron porque no llegaron imágenes de referencia.
+- Archivos tocados: Crates.client (tienda, itemIcon, etiquetas), Travel.client, Appearance.client, Config/GloveIcons (nuevo), tools/guantes/iconos_guantes.py (nuevo).
+- Cómo probarlo:
+  - Play: con la tienda abierta el botón GYM tiene Visible=false.
+  - Capturas en PC y celular: docs/capturas/2026-12-13-tienda-grande-antes-despues.jpg (antes arriba a la izquierda).
+- Qué quedó mal o pendiente:
+  - Subir los 12 íconos que faltan.
+  - En celular (750×381) la tienda se ve completa pero el texto queda pequeño.
+- Siguiente paso recomendado: subir los íconos pendientes y agregarlos a Config/GloveIcons.
+
 ## 2026-12-13 · [claude] · Guantes: efectos que suben con la rareza
 - Qué hice:
   - **Común y Raro** ahora tienen el mismo diseño sencillo (malla con su color, puño blanco con estrella).

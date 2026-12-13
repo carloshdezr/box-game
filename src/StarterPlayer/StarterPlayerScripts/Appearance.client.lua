@@ -22,6 +22,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local shade = Instance.new("Frame")
 shade.Name, shade.Size, shade.BorderSizePixel = "Fondo", UDim2.fromScale(1, 1), 0
 shade.BackgroundColor3, shade.BackgroundTransparency, shade.Parent = UI.Ink, 0.55, gui
+game:GetService("CollectionService"):AddTag(shade, "Ventana")
 
 local WIDTH, HEIGHT = Theme.CreatorWidth, Theme.CreatorHeight
 local panel = Instance.new("Frame")
