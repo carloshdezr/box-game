@@ -80,15 +80,20 @@ local function panel(anchorX, offsetX, align, accent)
 	-- Relieve (2026-12-13): degradado teñido del color del peleador, brillo arriba, sombra interior y borde doble.
 	Kit.Gradient(frame, accent:Lerp(UI.PanelBottom, 0.55), UI.PanelBottom:Lerp(Color3.new(0, 0, 0), 0.35))
 	Kit.Relief(frame, { Shine = 0.74, ShineHeight = 0.42, Shadow = 0.3, ShadowHeight = 22, Inner = accent:Lerp(Color3.new(1, 1, 1), 0.35), InnerTransparency = 0.3, Inset = 3, OuterThickness = 2.5 })
-	local name = label(frame, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 4), nil, "", 18, Theme.Text)
+	local name = label(frame, UDim2.new(1, -86, 0, 22), UDim2.fromOffset(align == Enum.TextXAlignment.Left and 10 or 76, 4), nil, "", 18, Theme.Text)
 	name.TextXAlignment = align
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	-- Vida en número (2026-12-13): porcentaje grande del lado contrario al nombre, junto a la barra.
+	local percent = label(frame, UDim2.fromOffset(70, 26), UDim2.new(align == Enum.TextXAlignment.Left and 1 or 0, align == Enum.TextXAlignment.Left and -78 or 8, 0, 2), nil, "100 %", 24, Theme.Text)
+	percent.Name = "VidaPorcentaje"
+	percent.TextXAlignment = align == Enum.TextXAlignment.Left and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
 	local lifeBack, life, lifeBar = bar(frame, 30, accent, 18, true)
 	local _, energy, energyBar = bar(frame, 54, UI.Green, 10)
 	life.AnchorPoint = Vector2.new(anchorX == 1 and 1 or 0, 0)
 	life.Position = UDim2.fromScale(anchorX == 1 and 1 or 0, 0)
 	lifeBar.trail.AnchorPoint, lifeBar.trail.Position = life.AnchorPoint, life.Position
 	energy.AnchorPoint, energy.Position = life.AnchorPoint, life.Position
-	return { name = name, life = lifeBar, energy = energyBar, frame = frame, lifeBack = lifeBack }
+	return { name = name, life = lifeBar, energy = energyBar, frame = frame, lifeBack = lifeBack, percent = percent }
 end
 local mine = panel(1, -50, Enum.TextXAlignment.Left, UI.Blue)
 local rival = panel(0, 50, Enum.TextXAlignment.Right, UI.Red)
@@ -196,6 +201,13 @@ end
 
 ---------------------------------------------------------------- ciclo
 local lastState, fightStart, lastCounter = nil, nil, nil
+-- Porcentaje de vida: redondeado hacia arriba (1 % hasta caer a 0), y se pinta naranja y luego rojo al bajar.
+local function showPercent(entry, value, maximum)
+	local ratio = math.clamp((value or 0) / math.max(maximum or 1, 1), 0, 1)
+	local shown = math.ceil(ratio * 100 - 1e-6)
+	entry.percent.Text = shown .. " %"
+	entry.percent.TextColor3 = ratio > 0.5 and Theme.Text or (ratio > 0.25 and UI.Orange or UI.Red:Lerp(Color3.new(1, 1, 1), 0.15))
+end
 local function fill(meter, value, maximum)
 	Kit.SetBar(meter, (value or 0) / math.max(maximum or 1, 1))
 end
@@ -219,12 +231,14 @@ RunService.RenderStepped:Connect(function()
 	mine.name.Text = player.DisplayName
 	if character then
 		fill(mine.life, character:GetAttribute("Vida"), character:GetAttribute("VidaMax"))
+		showPercent(mine, character:GetAttribute("Vida"), character:GetAttribute("VidaMax"))
 		shakePanel(mine, "mine", character:GetAttribute("Vida") or 0)
 	end
 	fill(mine.energy, player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax"))
 	rival.name.Text = ring:GetAttribute("Rival") or "Rival"
 	if npc then
 		fill(rival.life, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
+		showPercent(rival, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
 		shakePanel(rival, "rival", npc:GetAttribute("Vida") or 0)
 		fill(rival.energy, npc:GetAttribute("Energia"), npc:GetAttribute("EnergiaMax"))
 	end
