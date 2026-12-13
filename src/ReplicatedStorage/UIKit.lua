@@ -139,7 +139,7 @@ function Kit.Panel(frame, options)
 	end
 	Kit.Corner(frame, options.Radius)
 	if options.Stroke ~= false then
-		Kit.Stroke(frame, options.StrokeColor or UI.PanelStroke, options.Thickness or 2, options.StrokeTransparency or UI.PanelStrokeTransparency)
+		Kit.Stroke(frame, options.StrokeColor or UI.PanelStroke, options.Thickness or 1.25, options.StrokeTransparency or UI.PanelStrokeTransparency)
 	end
 	return frame
 end

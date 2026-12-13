@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-13 02:06 · [codex] · Fase 4 — etapa 4: acabado visual
+- Qué hice: guantes altos de cuero desaturado, costuras/remaches/escudo/gema, relieves más bajos; estela solo de mano activa cerca del impacto. Paneles con borde fino y menú de gym con imágenes de stat, cierre al viajar.
+- Archivos tocados: ExclusiveGloves, Config/Cosmetics y Theme, UIKit, CosmeticFX, Travel, galería, ECONOMIA, ESTADO y DECISIONES.
+- Cómo probarlo: Play móvil 750 × 381, vista previa de Corona/Dragón/Diamante y clic real en DESTINOS; capturas mismo encuadre, compilación completa sin errores. Consola sin errores nuevos del juego.
+- Qué quedó mal o pendiente: son relieves compuestos, no nuevos MeshParts esculpidos; aprobación artística manual. Se mantienen avisos históricos del plugin y asset 203785492.
+- Siguiente paso recomendado: perfil final con NPC, seis extras y efectos activos. No cambiaron IDs, inventario, precios ni probabilidades.
+
 ## 2026-12-13 01:58 · [codex] · Fase 4 — etapa 3: animación anime
 - Qué hice: investigación con GDC, análisis académico de Ippo, principios de UW y contraste con ANALISIS_UBG; anticipación, cadera adelantada, overshoot, estela corta y ángulos de pantalla fuertes/KO. Impact frame reducido a 34 ms.
 - Archivos tocados: Config/Feel, BoxerFX, INVESTIGACION_ANIMACION_ANIME, galería, ESTADO y DECISIONES.

@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-13 · Rareza por materiales y relieve
+- Corona/Dragón/Galaxia dejan de ser neón completo: cuero con metal, gema y luz pequeña; Diamante usa cuerpo de cuero y cristal solo en adornos. Reduce el aspecto de juguete y preserva la lectura de la mano.
+- Se mantienen IDs, rareza, probabilidades y poses guardadas. Estelas cosméticas solo en la mano activa alrededor del contacto. No se añadieron luces ni archivos externos.
+
 ## 2026-12-13 · Claridad anime sin alterar combate
 - Reusar clips con poses y timing más marcados, cadera adelantada 18 ms y overshoot 35 ms. No cambiar daño, duración de ataques ni tamaño de hitboxes.
 - Estela corta equivale al smear; compresión/extensión mediante postura, no deformación física del rig. Impact frame 34 ms en fuertes/KO, cámara leve con prioridad de intro y escala táctil.

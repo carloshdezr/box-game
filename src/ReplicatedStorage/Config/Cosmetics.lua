@@ -30,11 +30,11 @@ Cosmetics.Gloves = {
 	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Color = C(40, 240, 255), Neon = true },
 	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Color = C(255, 60, 200), Neon = true },
 	{ Id = "lava", Name = "Lava", Rarity = "Epico", Color = C(255, 80, 20), Neon = true },
-	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Color = C(255, 196, 40), Material = "Foil" },
-	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Color = C(170, 230, 255), Material = "Glass" },
-	{ Id = "corona", Name = "Corona del campeón", Rarity = "Legendario", Color = C(255, 215, 80), Neon = true, Exclusive = true },
-	{ Id = "dragon", Name = "Dragón", Rarity = "Mitico", Color = C(220, 30, 30), Neon = true, Particles = C(255, 140, 30) },
-	{ Id = "galaxia", Name = "Galaxia", Rarity = "Mitico", Color = C(110, 40, 255), Neon = true, Particles = C(210, 190, 255), Exclusive = true },
+	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Color = C(145, 108, 45), Material = "Leather" },
+	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Color = C(75, 120, 139), Material = "Leather" },
+	{ Id = "corona", Name = "Corona del campeón", Rarity = "Legendario", Color = C(32, 46, 65), Material = "Leather", Exclusive = true },
+	{ Id = "dragon", Name = "Dragón", Rarity = "Mitico", Color = C(117, 39, 43), Material = "Leather", Particles = C(255, 140, 30) },
+	{ Id = "galaxia", Name = "Galaxia", Rarity = "Mitico", Color = C(61, 40, 92), Material = "Leather", Particles = C(210, 190, 255), Exclusive = true },
 }
 
 -- Remates (KO final). Color = destello y onda; Lines = líneas de velocidad; Pitch = tono del sonido épico.

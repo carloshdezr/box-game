@@ -157,3 +157,7 @@ Efecto en las cajas: en la básica, cada rareza tiene ahora más objetos para re
 - Guantes Legendarios/Míticos tienen adornos 3D sin colisión, partículas, estela al lanzar y una capa de audio propia por familia. Son formas compuestas del repo, todavía no mallas esculpidas premium. Vista 3D de la silueta en tienda/equipo; los emblemas de aura/entrada representan el efecto, no una simulación exacta de partículas en el ViewportFrame.
 - Rendimiento: hasta 8 personajes con efectos a 65 studs; móvil hasta 4 a 40 studs. Tasas y estelas en Config/Cosmetics.Visual. No afecta daño, alcance, defensa ni velocidad.
 - ProductId sigue en 0: las cajas premium dicen Próximamente. No se han habilitado cobros ni realizado compras durante esta revisión.
+
+
+### Acabado visual 2026-12-13
+Guantes legendarios/míticos conservan identificadores, rarezas y probabilidades. Cuerpo de cuero, escudo/gema y relieves propios; estela de la mano activa. No conceden ventaja de alcance ni daño. Se retira audio extra del cosmético para preservar un golpe seco único (decisión de audio del dueño). Auras, entradas y poses mantienen reglas de adquisición/equipo.

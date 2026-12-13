@@ -5,6 +5,7 @@ local Players=game:GetService("Players")
 local Tags=game:GetService("CollectionService")
 local Input=game:GetService("UserInputService")
 local C=require(RS.Config.Cosmetics)
+local Feel=require(RS.Config.Feel)
 local Audio=require(RS.PresentationAudio)
 local cache={}
 local entered=setmetatable({},{__mode="k"})
@@ -44,12 +45,14 @@ Run.Heartbeat:Connect(function(dt)
      local b=Instance.new("Attachment") b.Position=Vector3.new(g.Size.X*.4,0,0) b.Parent=g
      local t=Instance.new("Trail") t.Attachment0=a t.Attachment1=b t.Lifetime=C.Visual.TrailLife t.Color=ColorSequence.new(style.Color) t.LightEmission=1 t.Enabled=false t.Parent=g
      local e=emitter(g,style.Color,style.Effect,mobile and C.Visual.MobileRate or C.Visual.GloveRate)
-     for _,o in {a,b,t,e} do table.insert(d.items,o) end table.insert(d.trails,t) table.insert(d.emitters,e)
+     for _,o in {a,b,t,e} do table.insert(d.items,o) end table.insert(d.trails,{trail=t,side=g.Name:sub(1,4)=="Left" and "Left" or "Right"}) table.insert(d.emitters,e)
     end end
    end
   end
   local at=c:GetAttribute("GolpeInicio") or 0 local active=workspace:GetServerTimeNow()-at<(c:GetAttribute("GolpeDuracion") or 0)
-  for _,t in d.trails do t.Enabled=active end
+  local now=workspace:GetServerTimeNow() local hitTime=c:GetAttribute("GolpeImpactoEn") or 0
+  local move=Feel.Punch.Moves[c:GetAttribute("Golpe")]
+  for _,data in d.trails do data.trail.Enabled=active and move~=nil and data.side==move.Hand and now>=hitTime-Feel.Trail.LeadSeconds and now<=hitTime+Feel.Trail.TailSeconds end
   for _,e in d.emitters do e.LightEmission=.65+.25*math.sin(os.clock()*3) end
   local hit=c:GetAttribute("ImpactoInicio")
   if hit and hit~=d.hit then d.hit=hit end -- Un solo impacto seco; no sumar sonidos de cosméticos.

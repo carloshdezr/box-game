@@ -1,5 +1,9 @@
 # Estado actual del proyecto
 
+## Acabado visual · 2026-12-13
+- Cuero y relieves de guantes de rareza alta, bordes UI y destinos con íconos revisados en Play móvil. Galería actualizada.
+- No se alteró inventario ni balance de cajas; falta aprobación artística manual. Perfil final en curso.
+
 ## Animación anime · 2026-12-13
 - Investigación con fuentes y ajustes en Feel/BoxerFX aplicados. Pose comparativa y pesado NPC revisados; falta aprobación en movimiento.
 - Rendimiento final abierto: reaparecieron 15 FPS en muestra; esperando confirmación de Studio al frente.

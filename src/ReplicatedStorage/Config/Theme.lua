@@ -28,11 +28,11 @@ return {
 		BodyFont = Enum.Font.GothamBold,
 		-- Estilo del gym objetivo (docs/referencias/estilo-gym-objetivo.png, 2026-12-09): paneles oscuros casi
 		-- opacos con borde dorado fino; letra gruesa con contorno; íconos grandes (emoji) en vez de letras.
-		PanelTop = Color3.fromRGB(24, 32, 46),
+		PanelTop = Color3.fromRGB(29, 38, 51),
 		PanelBottom = Color3.fromRGB(6, 9, 16),
 		PanelTransparency = 0.02,
 		PanelStroke = Color3.fromRGB(211, 175, 97),
-		PanelStrokeTransparency = 0,
+		PanelStrokeTransparency = 0.12,
 		ButtonDark = Color3.fromRGB(30, 28, 36), -- botones del HUD (Equipo, Cajas)
 		KeyCream = Color3.fromRGB(246, 234, 204), -- tecla del botón de usar
 		Shadow = Color3.fromRGB(0, 0, 0),
