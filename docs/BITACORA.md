@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-12 17:00 · [codex] · Fase 4 · Etapa 1: movimiento
+- Qué hice: pasitos y velocidad de ring dependen de EnPelea, no de toda la zona Box; fuera 17, pasillo 19, ring 10/6.
+- Archivos tocados: Config/Combat, CombatService, Boxer.client; ESTADO y DECISIONES.
+- Cómo probarlo: caminar por lobby, pasillo, estaciones y pelear en ring. Revisión rápida en Play: 17 en recepción y Box fuera del ring; fuentes sincronizadas por MCP.
+- Qué quedó mal o pendiente: clip Male Standard Walk acelera ~5×; Carlos traerá Jogging de Mixamo, sin In Place, para calibrar zancada. Aún falta validar 19 y 10/6 en Play.
+- Siguiente paso recomendado: etapas de sonido, VS y arte; integrar Jogging cuando esté disponible. Datos cargados 45/36/10/5, Semi-pro, 7 victorias, 591 monedas; no se ejecutaron premios ni cambios de datos.
+
+
 ## 2026-12-12 · [claude] · Personaje: texturas repintadas sin manchas y fps reales en celular
 - **De dónde venían las manchas** (revisado de cerca en Flaco y Bestia):
   1. La sombra de dos tonos pintada en la textura seguía las arruguitas de la malla (normal de cada texel): en hombros y codos salían islas claras y oscuras.

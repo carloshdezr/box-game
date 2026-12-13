@@ -81,7 +81,7 @@ local function publish(player, state, now)
 		if humanoid then
 			-- En la zona de box y el ring (modo pelea) se camina más lento que en el resto del gym.
 			local speeds = Config.WalkSpeed
-			local box = character:GetAttribute("ModoPelea")
+			local box = character:GetAttribute("EnPelea") == true
 			-- En el pasillo central se camina más rápido (no aplica en pelea: EnPasillo se apaga en el ring).
 			local corridor = character:GetAttribute("EnPasillo") and not character:GetAttribute("EnPelea")
 			humanoid.WalkSpeed = staggered and Guard.StaggerWalkSpeed or exhausted and Config.Stun.WalkSpeed

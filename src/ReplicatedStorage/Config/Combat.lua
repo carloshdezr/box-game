@@ -158,7 +158,7 @@ return {
 	WalkSpeed = {
 		Box = 10, BoxTired = 7, -- zona de box y ring (modo pelea)
 		Corridor = 19, CorridorTired = 13, -- pasillo central (Config/Gym → Corridor): llegar rápido a los rings
-		Gym = 16, GymTired = 11, -- resto del gym
+		Gym = 17, GymTired = 13, -- todo fuera de una pelea; el pasillo conserva 19
 		Blocking = 6, -- cubriéndote (F)
 	},
 

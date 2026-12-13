@@ -1,5 +1,9 @@
 # Estado actual del proyecto
 
+## Revisión 2026-12-12 · [codex] · Pase solicitado por etapas
+- Etapa 1: movimiento normal fuera del ring; 17 fuera de pasillo, 19 en pasillo, ring 10/6. Validación parcial en Play; pendiente Jogging (Carlos lo traerá).
+- En curso: audio/impactos, VS, UI, iluminación, personaje y cosméticos. No se cierra fase ni se modifican registros guardados.
+
 ## Fase actual
 Fase 4: combate contra NPC (Fase 3 cerrada el 2026-11-28). Última revisión: Codex, 2026-12-08.
 

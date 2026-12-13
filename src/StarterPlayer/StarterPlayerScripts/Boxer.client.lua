@@ -740,7 +740,7 @@ RunService.PreSimulation:Connect(function(dt)
 			local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 			local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1
 			-- Fuera de la zona de box el personaje camina y está parado normal; dentro, en guardia.
-			local fighting = character:GetAttribute("ModoPelea") or false
+			local fighting = character:GetAttribute("EnPelea") == true
 			-- La transición Parado/Guardia se mezcla en BoxerAnimations.
 			-- Entrar a box no debe reproducir la cobertura de F.
 			-- Festejo (emote): el de victoria siempre; el del lobby solo mientras no te mueves.

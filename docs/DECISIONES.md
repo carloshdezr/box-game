@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-12 · [codex] · Movimiento por pelea
+- EnPelea gobierna pasitos y velocidad de ring. ModoPelea sigue habilitando controles de box fuera del ring. Gym 17, pasillo 19; ring intacto.
+- No ralentizar artificialmente Male Standard Walk: provocaría patinado. Carlos traerá Jogging de Mixamo sin In Place para medir desplazamiento y calibrar el ciclo.
+- Pase de arte autorizado por etapas hoy, aunque Fase 4 permanece abierta. Subidas de recursos autorizadas; no se resetean ni migran destructivamente datos.
+
 ## 2026-12-10 · [claude] · Personaje: tapas en las uniones en vez de malla con huesos
 - Los huecos venían de mallas abiertas por pieza. Se cierran con tapas del color de la orilla en lugar de rehacer el personaje como malla con huesos (skinning). Con huesos habría que pintar pesos y comprobar que funciona con el estirado por físico. Las tapas funcionan en cualquier pose y físico, no cambian UV, tamaño ni moldes, y suman unos 1,300 triángulos en total.
 - **Material por color de la textura:** la ropa ya está pintada con colores planos de paleta, así que cada texel se clasifica sin pintar máscaras a mano.
