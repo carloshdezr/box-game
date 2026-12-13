@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 · Claridad anime sin alterar combate
+- Reusar clips con poses y timing más marcados, cadera adelantada 18 ms y overshoot 35 ms. No cambiar daño, duración de ataques ni tamaño de hitboxes.
+- Estela corta equivale al smear; compresión/extensión mediante postura, no deformación física del rig. Impact frame 34 ms en fuertes/KO, cámara leve con prioridad de intro y escala táctil.
+- El estilo de Ippo/UBG se estudia, no se copian sus recursos. Ver INVESTIGACION_ANIMACION_ANIME.md.
+
 ## 2026-12-13 · Audio seco y contacto confirmado
 - Un impacto por resultado autorizado, sin capas de cosmético ni graves añadidos. Whoosh a 100 ms del contacto, nunca al comenzar aviso ni por esquivar.
 - Confirmación del servidor coloca la pose de contacto durante hitstop; no se anticipan impactos que podrían fallar. Se documenta por separado latencia de red y orden de audio.

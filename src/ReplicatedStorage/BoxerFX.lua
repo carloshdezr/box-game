@@ -30,7 +30,10 @@ local function punchCurve(e, impact, P)
 		return -P.Coil + (1 + P.Coil) * u * u
 	end
 	local r = e - impact - P.HoldSeconds
-	if r < 0 then return 1 end
+	if r < 0 then
+        local after=e-impact
+        return 1+(P.Overshoot or 0)*math.sin(math.clamp(after/(P.OvershootSeconds or .035),0,1)*math.pi)
+    end
 	local k = math.clamp(r / P.ReturnSeconds, 0, 1)
 	return (1 - k) * (1 - k)
 end
@@ -114,7 +117,8 @@ function FX.Body(character)
 			local v = punchCurve(now - p.start, p.impactAt - p.start, P)
 			local sign = m.Hand == "Right" and 1 or -1
 			yawT += m.TorsoYaw * v * sign
-			yawH += m.HipYaw * v * sign
+			local hip=punchCurve(now-p.start+(P.HipLeadSeconds or 0),p.impactAt-p.start,P)
+            yawH += m.HipYaw * hip * sign
 			pitchT += m.Pitch * v
 			neckYaw -= m.TorsoYaw * v * sign * P.HeadCounter
 			-- Ladeo y agachada (contragolpe de lado): se mantienen toda la preparación, no solo al impacto.
@@ -275,6 +279,10 @@ RunService:BindToRenderStep("SensacionPantalla", Enum.RenderPriority.Camera.Valu
 	local fov = (s.Fov or 0) * w
 	camera.FieldOfView = math.clamp(camera.FieldOfView + sc.fovApplied - fov, 20, 110)
 	sc.fovApplied = fov
+    local player=Players.LocalPlayer
+    if player:GetAttribute("EnPelea") and not player:GetAttribute("IntroCamera") and not player:GetAttribute("CamaraLibreDebug") then
+        camera.CFrame *= CFrame.Angles(rad((s.CameraPitch or 0)*w),0,rad((s.CameraRoll or 0)*w))
+    end
 end)
 
 return FX

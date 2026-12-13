@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-13 01:58 · [codex] · Fase 4 — etapa 3: animación anime
+- Qué hice: investigación con GDC, análisis académico de Ippo, principios de UW y contraste con ANALISIS_UBG; anticipación, cadera adelantada, overshoot, estela corta y ángulos de pantalla fuertes/KO. Impact frame reducido a 34 ms.
+- Archivos tocados: Config/Feel, BoxerFX, INVESTIGACION_ANIMACION_ANIME, galería, ESTADO y DECISIONES.
+- Cómo probarlo: pose pesada antes/después con mismo encuadre y golpe pesado NPC en Play. ImpactFrame creado; datos intactos.
+- Qué quedó mal o pendiente: muestra móvil cayó a 15 FPS; se pidió visor al frente para diagnóstico. El error de captura por personaje todavía sin cargar fue del comando de revisión, no del juego, y se corrigió esperando la carga. Validación artística en movimiento y KO pendiente de revisión final/manual.
+- Siguiente paso recomendado: pulir navegación/guantes y perfil móvil con escena completa.
+
 ## 2026-12-13 01:51 · [codex] · Fase 4 — etapa 2: audio de golpes
 - Qué hice: whoosh durante recorrido, impactos secos distintos, retirada de capas/cosméticos y duplicación al esquivar. Corregí precarga sin Parent que disparaba fallback prematuro. Pose de contacto al confirmar hitstop.
 - Archivos tocados: Config/Combat, Boxer.client, BoxerAnimations, CosmeticFX, REVISION_AUDIO, RECURSOS_USADOS, ESTADO y DECISIONES.

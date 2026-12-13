@@ -5,26 +5,28 @@ return {
 	-- Ritmo de la animación del golpe: la preparación se queda más tiempo atrás (anticipación) y suelta
 	-- el golpe de golpe justo antes del impacto; el regreso sale rápido y frena al final.
 	PunchTiming = {
-		WindupExponent = 1.7, -- >1: lento al principio, latigazo al final (UBG: ~8 cuadros atrás y 2-3 de golpe)
-		RecoverExponent = 2.2, -- >1: el brazo regresa rápido y frena al llegar a la guardia
+		WindupExponent = 2.05, -- >1: lento al principio, latigazo al final (UBG: ~8 cuadros atrás y 2-3 de golpe)
+		RecoverExponent = 2.35, -- >1: el brazo regresa rápido y frena al llegar a la guardia
 	},
 	-- Exageración encima de las animaciones (giro de cadera y torso, estirar el hombro, cabeza).
 	-- Curva: el cuerpo se carga hacia atrás (Coil) durante la preparación, gira de golpe al impacto,
 	-- se queda HoldSeconds y regresa en ReturnSeconds.
 	Punch = {
-		AnticipationFraction = 0.55, -- parte de la preparación en la que el cuerpo se carga hacia atrás
-		Coil = 0.45, -- cuánto se carga hacia atrás (fracción del giro)
+		AnticipationFraction = 0.60, -- parte de la preparación en la que el cuerpo se carga hacia atrás
+		Coil = 0.56, -- cuánto se carga hacia atrás (fracción del giro)
 		HoldSeconds = 0.05, -- se queda estirado tras el impacto (UBG: 2 cuadros)
-		ReturnSeconds = 0.16, -- regreso a la guardia (UBG: ~5 cuadros)
-		HeadCounter = 0.45, -- la cabeza gira al revés esa fracción para seguir mirando al rival
+		ReturnSeconds = 0.19, -- regreso a la guardia (UBG: ~5 cuadros)
+		HipLeadSeconds = 0.018,
+        Overshoot = 0.10, OvershootSeconds = 0.035,
+        HeadCounter = 0.45, -- la cabeza gira al revés esa fracción para seguir mirando al rival
 		-- Hand: lado del golpe. TorsoYaw/HipYaw: giro de torso y cadera. Reach: el hombro se estira hacia adelante.
 		-- Pitch: inclinación del torso (negativo = hacia adelante). Lift: el hombro sube (uppercut).
 		Moves = {
-			Jab = { Hand = "Left", TorsoYaw = 18, HipYaw = 8, Reach = 0.3, Pitch = -4, Lift = 0 },
+			Jab = { Hand = "Left", TorsoYaw = 21, HipYaw = 10, Reach = 0.3, Pitch = -4, Lift = 0 },
 			Recto = { Hand = "Right", TorsoYaw = 26, HipYaw = 14, Reach = 0.42, Pitch = -6, Lift = 0 },
-			Gancho = { Hand = "Left", TorsoYaw = 34, HipYaw = 16, Reach = 0.12, Pitch = -4, Lift = 0.05 },
+			Gancho = { Hand = "Left", TorsoYaw = 38, HipYaw = 20, Reach = 0.12, Pitch = -4, Lift = 0.05 },
 			Uppercut = { Hand = "Right", TorsoYaw = 18, HipYaw = 10, Reach = 0.15, Pitch = 12, Lift = 0.3 },
-			Pesado = { Hand = "Right", TorsoYaw = 46, HipYaw = 25, Reach = 0.5, Pitch = -8, Lift = 0 },
+			Pesado = { Hand = "Right", TorsoYaw = 50, HipYaw = 28, Reach = 0.5, Pitch = -8, Lift = 0 },
 			-- Contragolpe de lado: desde la inclinación del esquive, agachado y ladeado (gancho al cuerpo).
 			-- Roll: ladeo del torso; Drop: el cuerpo baja (studs).
 			ContraIzq = { Hand = "Left", TorsoYaw = 36, HipYaw = 18, Reach = 0.2, Pitch = -16, Lift = 0, Roll = 14, Drop = 0.35 },
@@ -53,8 +55,8 @@ return {
 	Trail = {
 		LeadSeconds = 0.12, -- antes del impacto (como máximo el 60 % de la preparación)
 		TailSeconds = 0.08, -- después del impacto
-		Lifetime = 0.14,
-		Width = 0.55, -- separación de los dos puntos de la estela (studs)
+		Lifetime = 0.11,
+		Width = 0.65, -- separación de los dos puntos de la estela (studs)
 		Colors = {
 			Ligero = Color3.fromRGB(255, 244, 214), -- jab, recto, gancho: estela blanca cálida
 			Pesado = Color3.fromRGB(255, 160, 70), -- uppercut y pesado: naranja
@@ -75,13 +77,13 @@ return {
 		-- suave. Esquivar al aire no tiene efecto. Solo en la pantalla de quien esquiva (en PvP no frena al otro).
 		Evade = { Saturation = -0.92, Contrast = 0.22, Brightness = 0.04, Vignette = 0.5, Tint = Color3.fromRGB(236, 244, 255), In = 0.02, Hold = 0.26, Out = 0.16, Fov = 2.5 },
 		-- Golpe fuerte que das (uppercut, pesado, contragolpe): destello y la cámara se acerca un instante.
-		GolpeFuerte = { Saturation = 0.08, Contrast = 0.14, Brightness = 0.03, Vignette = 0.12, Flash = 0.22, FlashColor = Color3.fromRGB(255, 236, 190), In = 0.03, Hold = 0.06, Out = 0.22, Fov = 6 }, -- acercamiento rápido estilo anime
+		GolpeFuerte = { Saturation = 0.08, Contrast = 0.14, Brightness = 0.03, Vignette = 0.12, Flash = 0.22, FlashColor = Color3.fromRGB(255, 236, 190), In = 0.025, Hold = 0.055, Out = 0.22, Fov = 6, CameraRoll = 2.2, CameraPitch = -1.1 }, -- acercamiento rápido estilo anime
 		-- Golpe fuerte que recibes: orillas rojizas y un poco de gris.
 		RecibidoFuerte = { Saturation = -0.3, Contrast = 0.12, Brightness = -0.02, Vignette = 0.45, VignetteColor = Color3.fromRGB(110, 10, 10), Flash = 0.15, FlashColor = Color3.fromRGB(255, 255, 255), In = 0.01, Hold = 0.06, Out = 0.3, Fov = -2 },
 		-- Sin aire (ruptura de stamina): gris y orillas oscuras mientras dura el mareo (además del desenfoque).
 		SinAire = { Saturation = -0.55, Contrast = 0.05, Brightness = -0.04, Vignette = 0.6, In = 0.1, Hold = 0.6, Out = 1.6, Fov = 0 },
 		-- KO (con el remate): destello, gris fuerte y contraste mientras va la cámara lenta.
-		KO = { Saturation = -0.85, Contrast = 0.3, Brightness = 0.02, Vignette = 0.5, Tint = Color3.fromRGB(236, 244, 255), Flash = 0.5, FlashColor = Color3.fromRGB(255, 255, 255), In = 0.01, Hold = 0.5, Out = 0.6, Fov = 0 },
+		KO = { Saturation = -0.85, Contrast = 0.3, Brightness = 0.02, Vignette = 0.5, Tint = Color3.fromRGB(236, 244, 255), Flash = 0.5, FlashColor = Color3.fromRGB(255, 255, 255), In = 0.02, Hold = 0.35, Out = 0.5, Fov = 0, CameraRoll = 4, CameraPitch = -2.5 },
 		MobileScale = 0.8, -- en celular los efectos son un poco más suaves (menos mareo)
 	},
 	-- Personaje estilo anime (2026-12-10): contorno negro tipo cel-shading con un Highlight solo de contorno
@@ -108,7 +110,7 @@ return {
 		SpeedLines = { Count = 30, Seconds = 0.28, Color = Color3.fromRGB(255, 255, 255), Thickness = 9, Inner = 0.2 }, -- Thickness en px a 1080p (escala con la pantalla),
 		-- «Impact frame»: 2 cuadros en blanco y negro de alto contraste (uno quemado en blanco, otro oscuro) al conectar
 		-- pesados, contragolpes y el KO. Roblox no puede invertir colores; se aproxima con ColorCorrection.
-		ImpactFrame = { Seconds = 0.07, Contrast = 2.5, BrightLift = 0.35, DarkDrop = -0.3 },
+		ImpactFrame = { Seconds = 0.034, Contrast = 1.8, BrightLift = 0.20, DarkDrop = -0.18 },
 		-- Acercamiento de cámara en el KO (grados de FOV). El de golpes fuertes es Screen.GolpeFuerte.Fov.
 		Zoom = { KO = 10 },
 		-- Onda de choque y chispas de caricatura (formas planas con contorno, en el punto de impacto). Studs.

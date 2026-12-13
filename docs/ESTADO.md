@@ -1,5 +1,9 @@
 # Estado actual del proyecto
 
+## Animación anime · 2026-12-13
+- Investigación con fuentes y ajustes en Feel/BoxerFX aplicados. Pose comparativa y pesado NPC revisados; falta aprobación en movimiento.
+- Rendimiento final abierto: reaparecieron 15 FPS en muestra; esperando confirmación de Studio al frente.
+
 ## Audio revisado · 2026-12-13
 - Corregidos whoosh temprano, capas superpuestas y fallback prematuro de precarga. Cuatro ataques NPC medidos en Play móvil; ver REVISION_AUDIO.md.
 - Pendiente escucha/aprobación; latencia de red medida 33–49 ms, no prometer cero latencia acústica.
