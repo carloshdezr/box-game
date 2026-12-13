@@ -1,0 +1,10 @@
+{
+  "className": "MaterialVariant",
+  "properties": {
+    "BaseMaterial": "Rubber",
+    "StudsPerTile": 6.0,
+    "ColorMap": "rbxassetid://133784709624646",
+    "NormalMap": "rbxassetid://114811387511918",
+    "RoughnessMap": "rbxassetid://122113859504025"
+  }
+}

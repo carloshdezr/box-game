@@ -2,6 +2,20 @@
 
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
+## Texturas PBR para MaterialVariants 2026-12-13 · [claude]
+De ambientCG (licencia CC0, sin atribución obligatoria), versión 1K-PNG reducida a 512 × 512. El mapa de color va en gris para que lo tiña el color de cada pieza. También se suben el normal (OpenGL) y la rugosidad. Subidas a la cuenta de Carlos con su OK del 2026-12-13. Archivos en `docs/referencias/texturas/`. Se usan desde `src/MaterialService/*.model.json` y `Config/Art.lua → Variants`.
+
+| MaterialVariant (material base) | ambientCG | Color | Normal | Rugosidad |
+|---|---|---|---|---|
+| HuleGym (Rubber) | [Rubber004](https://ambientcg.com/view?id=Rubber004) | 133784709624646 | 114811387511918 | 122113859504025 |
+| ConcretoPulido (Concrete) | [Concrete034](https://ambientcg.com/view?id=Concrete034) | 122444019289652 | 103025510871480 | 94990969251606 |
+| LadrilloViejo (Brick) | [Bricks090](https://ambientcg.com/view?id=Bricks090) | 132178801373850 | 131296388334899 | 111552428349558 |
+| DuelaMadera (WoodPlanks) | [WoodFloor041](https://ambientcg.com/view?id=WoodFloor041) | 122964684226189 | 126791137102614 | 86755927077268 |
+| LonaRing (Fabric) | [Fabric026](https://ambientcg.com/view?id=Fabric026) | 103669434787072 | 81663032239803 | 95545216317780 |
+| CueroCostal (Leather) | [Leather037](https://ambientcg.com/view?id=Leather037) | 125811462530420 | 72727031925050 | 139232119567645 |
+
+Subidas y descartadas: los primeros mapas de color de hule, ladrillo y duela salieron muy oscuros o deslavados y se reemplazaron. No se usan: 92794208758691, 99477086015477 y 104561056369616.
+
 ## Pase de arte 2026-12-09 · [claude]
 Sin recursos externos: solo materiales nativos de Roblox (Rubber, Concrete, Brick, Plaster, WoodPlanks, Wood, Fabric, Leather, Metal, DiamondPlate, Glass, Cardboard, Carpet, CeramicTiles). Por decisión del dueño se descartaron las texturas CC0 de ambientCG (no se subieron) y las imágenes con IA.
 

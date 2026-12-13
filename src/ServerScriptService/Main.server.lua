@@ -4,6 +4,7 @@ game:GetService("Players").CharacterAutoLoads = false
 local PlayerData = require(Services.PlayerDataService)
 PlayerData.Start()
 require(Services.LightingService).Start()
+require(Services.MaterialPass).Apply() -- texturas PBR (Config/Art.Variants)
 local stations, spawnCFrame = require(Services.GymService).Build()
 local Training = require(Services.TrainingService)
 Training.Start(PlayerData, stations, spawnCFrame)
