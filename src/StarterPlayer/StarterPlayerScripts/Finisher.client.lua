@@ -119,7 +119,6 @@ local function play(ring)
 	local impactPoint = loserRoot.Position + Vector3.new(0, 0.8, 0) - dir * 0.6
 	shockwave(impactPoint, dir, style.Color)
 	local sounds = Combat.Sounds
-	PresentationAudio.Play("Cheer", loserRoot.Position)
 	PresentationAudio.Play("Bass", loserRoot.Position, 1.4)
 	sound(sounds.ImpactoContra[1], 1, 0.75 * style.Pitch, loserRoot)
 	sound(sounds.ImpactoPesado[1], 1, 0.45 * style.Pitch, loserRoot)

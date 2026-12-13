@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Ajustes de presentación · 2026-12-13 00:56
+- Sonido: retirados ambiente/público y efectos sin golpe; validación técnica en Play sin cambiar datos. Falta escucha manual.
+- En curso: intro con poses, tres distribuciones sin aplicar, cajas y diagnóstico móvil.
+
+
 
 ## Jogging integrado · 2026-12-13 00:09 · [codex]
 - FBX de Carlos convertido a Caminar (78 cuadros, 30 fps), solo fuera de pelea. Apoyo de botas corregido por físico; reconstrucción del clip al crecer en vivo.

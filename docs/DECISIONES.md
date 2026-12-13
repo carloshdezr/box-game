@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-13 00:56 · [codex] · Audio centrado en acciones
+- Solo impactos, bloqueos, whoosh de golpes, KO, campana e interfaz. Retirar golpes ambientales ficticios, público, carga y pasos automáticos.
+- Las capas grave/chasquido varían por ligero, pesado y contra; bloqueo conserva su golpe seco. No modificar daño ni tiempos.
+
+
 ## 2026-12-13 00:09 · [codex] · Jogging y apoyo por físico
 - Usar el Jogging entregado por Carlos en el slot Caminar, conservar 16–19 fuera del ring y clips de boxeo durante pelea. No alterar los datos guardados ni el balance.
 - Quitar el ensanchamiento artificial ×1.6 del Walking anterior. Corregir la trayectoria de la pose raíz durante apoyo, con interpolación en vuelo, antes de BodyClearance. La raíz física y el servidor conservan el movimiento.

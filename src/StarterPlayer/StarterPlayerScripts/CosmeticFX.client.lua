@@ -56,7 +56,7 @@ Run.Heartbeat:Connect(function(dt)
   local fighting=c:GetAttribute("EnPelea")
   if fighting and not entered[c] then
    local entry=C.Item("Entrada",c:GetAttribute("EntradaEstilo"))
-   if entry and entry.Effect then local e=emitter(r,entry.Color,entry.Effect,0) e:Emit(mobile and 10 or 22) game:GetService("Debris"):AddItem(e,C.Visual.EntranceSeconds) Audio.Play("Intro",r.Position) end
+   if entry and entry.Effect then local e=emitter(r,entry.Color,entry.Effect,0) e:Emit(mobile and 10 or 22) game:GetService("Debris"):AddItem(e,C.Visual.EntranceSeconds)  end
   end
   entered[c]=fighting
  end

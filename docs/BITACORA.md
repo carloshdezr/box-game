@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-13 00:56 · [codex] · Fase 4 — ajuste 1: sonido
+- Qué hice: retiré ambiente, público, pasos automáticos y sonidos de carga/esquive sin impacto. Conservo golpes, bloqueos, whoosh de golpes, KO, campana y UI; mezcla grave/chasquido distinta por clase.
+- Archivos tocados: Ambience, Boxer, Stations, Finisher, CosmeticFX, PresentationAudio, Config/Presentation y documentación.
+- Cómo probarlo: Play NPC menor de 2 minutos; compilación Luau completa sin errores, sin fuentes MurmulloGym/CuerdaLejana/Gasp/Cheer/SonidoCarga. En reposo no hay sonidos activos.
+- Qué quedó mal o pendiente: escucha manual de potencia/distinción; no es una aprobación auditiva automática. Datos iguales antes/después: 46/36/10/5, Semi-pro, 9 victorias, 790 monedas, apariencia 2/3/1/2.
+- Siguiente paso recomendado: intro con poses; después propuestas de distribución, cajas y rendimiento.
+
+
 ## 2026-12-13 00:09 · [codex] · Fase 4 — Jogging fuera del ring
 - Qué hice: convertí Jogging de Mixamo, mantuve zancada original y añadí corrección del apoyo por físico; actualicé Caminar al crecer en vivo. 0 cruces en 1550 muestras; Play a 16/17/19 y móvil, datos intactos (688 monedas/8 victorias). PC ~60 FPS; móvil ~15. Herramientas de medición y capturas.
 - Archivos tocados: CapturedAnimations/Caminar.lua, Config/Boxer.lua, BoxerKeyframes.lua, BoxerAnimations.lua, tools/mixamo/, docs/PRUEBA_JOGGING.md, REVISION_VISUAL.html, ESTADO.md, DECISIONES.md, RECURSOS_USADOS.md y grafo.

@@ -227,7 +227,7 @@ local function combatSignals(controller, now)
  local start=c:GetAttribute("GolpeInicio")
  if cues and warning and start~=controller.lastWarning then
   controller.lastWarning=start
-  playAt(heavy and "ImpactoBloqueado" or "Whoosh",c.HumanoidRootPart.Position,
+  playAt("Whoosh",c.HumanoidRootPart.Position,
    heavy and timing.HeavyWarningPitch or timing.WarningPitch)
  end
  local openedAt=c:GetAttribute("AbiertoInicio")
@@ -243,7 +243,6 @@ local function combatSignals(controller, now)
    flash.OutlineColor=timing.PerfectColor; flash.FillTransparency=profile.PerfectFillTransparency; flash.OutlineTransparency=profile.PerfectOutlineTransparency; flash.Parent=c
    TweenService:Create(flash,TweenInfo.new(profile.PerfectFlashSeconds),{FillTransparency=1,OutlineTransparency=1}):Play()
    Debris:AddItem(flash,profile.PerfectFlashSeconds)
-   playAt("ImpactoContra",c.HumanoidRootPart.Position,timing.PerfectPitch)
   end
  end
  -- Mi esquive evitó un golpe que sí me iba a pegar: cámara lenta breve y gris solo en mi pantalla
@@ -707,21 +706,11 @@ local function chargeVisual(controller, character, root, progress)
 			light.Parent = glove
 			controller.chargeLight = light
 			glove:SetAttribute("ColorCarga", glove.Color)
-			local sound = sounds.Whoosh and sounds.Whoosh:Clone()
-			if sound and root then
-				sound.Name, sound.Looped, sound.Volume = "SonidoCarga", true, (Combat.Sounds.WhooshVolume or 0.5) * 0.8
-				sound.Parent = root
-				sound:Play()
-				controller.chargeSound = sound
-			end
 		end
 		local charge = Combat.Heavy.Charge
 		controller.chargeLight.Brightness = 0.6 + progress * 2.2
 		local base = glove:GetAttribute("ColorCarga") or glove.Color
 		glove.Color = base:Lerp(charge.GlowColor, 0.25 + 0.6 * progress)
-		if controller.chargeSound then
-			controller.chargeSound.PlaybackSpeed = charge.SoundPitchFrom + (charge.SoundPitchTo - charge.SoundPitchFrom) * progress
-		end
 	elseif controller.chargeLight then
 		controller.chargeLight:Destroy()
 		controller.chargeLight = nil
@@ -729,7 +718,6 @@ local function chargeVisual(controller, character, root, progress)
 			glove.Color = glove:GetAttribute("ColorCarga")
 			glove:SetAttribute("ColorCarga", nil)
 		end
-		if controller.chargeSound then controller.chargeSound:Destroy() controller.chargeSound = nil end
 	end
 end
 
@@ -862,7 +850,6 @@ RunService.PreSimulation:Connect(function(dt)
 				if now - stunAt < 0.6 then
 					if showCues(character) or controller.isLocal then popup(character, "¡SIN AIRE!", Combat.Feel.BreakColor, 1.6) end
 					local root = character:FindFirstChild("HumanoidRootPart")
-					if root then playAt("Heavy", root.Position, 0.5) end
 					if controller.isLocal then
 						local blur = game:GetService("Lighting"):FindFirstChild("SinAire") or Instance.new("BlurEffect")
 						blur.Name, blur.Size, blur.Parent = "SinAire", 14, game:GetService("Lighting")

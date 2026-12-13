@@ -14,17 +14,6 @@ local DoubleEnd = Training.BoxDrills.DoubleEnd
 local player = Players.LocalPlayer
 
 ---------------------------------------------------------------- sonido y avisos
-local whoosh = Instance.new("Sound")
-whoosh.SoundId, whoosh.Volume = Combat.Sounds.Whoosh, 0.4
-local function playAt(sound, position, pitch)
-	local holder = Instance.new("Attachment")
-	holder.WorldPosition, holder.Parent = position, workspace.Terrain
-	local copy = sound:Clone()
-	copy.PlaybackSpeed = pitch
-	copy.Parent = holder
-	copy:Play()
-	Debris:AddItem(holder, 2)
-end
 local function popup(character, text, color)
 	local head = character and character:FindFirstChild("Head")
 	if not head then return end
@@ -56,10 +45,6 @@ local function watchCharacter(character)
 				popup(character, "Racha ×" .. value, Theme.Accent)
 			elseif value == 0 and last >= 2 then
 				popup(character, "¡Racha perdida!", Theme.Warning)
-			end
-			if name == "Racha" and value > last then
-				local root = character:FindFirstChild("HumanoidRootPart")
-				if root then playAt(whoosh, root.Position, 1.25) end
 			end
 			last = value
 		end)
@@ -132,7 +117,6 @@ RunService.RenderStepped:Connect(function()
 			local result = bag.ball:GetAttribute("ResultadoInicio")
 			if result and result ~= bag.lastResult then
 				bag.lastResult = result
-				if bag.ball:GetAttribute("Resultado") == "Esquivado" and now - result < 0.5 then playAt(whoosh, position, 1.4) end
 			end
 		end
 	end
