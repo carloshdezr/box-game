@@ -1,6 +1,7 @@
 -- Peleas estilo anime (2026-12-10). Solo visual, solo cliente. Valores en Config/Feel.lua → Anime.
---  AnimeFX.Hit(point, outward, class): en el mundo (lo ven todos): onda de choque y chispas de caricatura
---    (formas planas con contorno) en el punto de impacto. Sin onomatopeyas (las quitó el dueño, 2026-12-10).
+--  AnimeFX.Hit(point, class, attacker): en el mundo (lo ven todos): impacto con rayos, onda en anillo y chispas
+--    dibujados en hojas flipbook (tools/vfx/flipbooks.py). Sin onomatopeyas (las quitó el dueño, 2026-12-10).
+--  AnimeFX.Smear(character, class, point, direction): corte de aire al lanzar pesados y contragolpes.
 --  AnimeFX.Screen(point, class): en tu pantalla (si pegaste o te pegaron fuerte): líneas de velocidad e «impact frame».
 --  AnimeFX.KO(point, mine): onda y chispas (todos) e impact frame y líneas (si peleabas tú).
 local RunService = game:GetService("RunService")
@@ -8,7 +9,6 @@ local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
-local Debris = game:GetService("Debris")
 local Feel = require(script.Parent.Config.Feel)
 local A = Feel.Anime
 local AnimeFX = {}
@@ -18,80 +18,97 @@ local function scale()
 	return (A.Intensity or 1) * (mobile and A.MobileScale or 1)
 end
 
--- Ancla invisible. Probado en Studio: un BillboardGui colgado de un Attachment en Terrain o de una Part en la cámara
--- no se dibuja, y con AlwaysOnTop = true tampoco; por eso Part en workspace (creada en el cliente: no se replica)
--- y el punto se acerca un poco a la cámara para que los cuerpos no tapen el efecto.
-local function holder(point)
-	local part = Instance.new("Part")
-	part.Name, part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = "AnimeFX", true, false, false, false
-	part.CastShadow, part.Transparency, part.Size = false, 1, Vector3.new(0.1, 0.1, 0.1)
-	local toCamera = workspace.CurrentCamera.CFrame.Position - point
-	if toCamera.Magnitude > 0.01 then point += toCamera.Unit * math.min(1.6, toCamera.Magnitude * 0.3) end
-	part.CFrame, part.Parent = CFrame.new(point), workspace
-	return part
+---------------------------------------------------------------- efectos dibujados (flipbook)
+-- Un emisor por hoja en una Part invisible del cliente (no se replica). Cada efecto mueve el Attachment al punto,
+-- ajusta tamaño, color, vida y giro, y suelta 1 partícula: la hoja 4x4 se reproduce una vez durante su vida.
+local F = A.Flipbook
+local Cosmetics = require(script.Parent.Config.Cosmetics)
+local anchor, emitters
+local function emitter(sheet)
+	if not anchor or not anchor.Parent then
+		anchor = Instance.new("Part")
+		anchor.Name, anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = "AnimeFX", true, false, false, false
+		anchor.CastShadow, anchor.Transparency, anchor.Size = false, 1, Vector3.new(0.1, 0.1, 0.1)
+		anchor.Parent = workspace
+		emitters = {}
+	end
+	local e = emitters[sheet]
+	if not e then
+		local at = Instance.new("Attachment")
+		at.Name = sheet
+		at.Parent = anchor
+		e = Instance.new("ParticleEmitter")
+		e.Texture = F.Textures[sheet]
+		e.FlipbookLayout, e.FlipbookMode = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot
+		e.Rate, e.Speed, e.Enabled = 0, NumberRange.new(0), false
+		e.LightEmission, e.LightInfluence, e.Brightness = 0, 0, 1
+		e.Orientation, e.ZOffset = Enum.ParticleOrientation.FacingCamera, F.ZOffset
+		e.Transparency = NumberSequence.new(0)
+		e.Parent = at
+		emitters[sheet] = e
+	end
+	return e
 end
 
-local function billboard(parent, size)
-	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromScale(size, size) -- en studs
-	gui.LightInfluence, gui.MaxDistance = 0, 120
-	gui.Parent = parent
-	return gui
+-- Precarga de las hojas al empezar (si no, el primer golpe sale sin dibujo).
+task.spawn(function()
+	local list = {}
+	for _, id in pairs(F.Textures) do
+		local decal = Instance.new("Decal")
+		decal.Texture = id
+		table.insert(list, decal)
+	end
+	pcall(game:GetService("ContentProvider").PreloadAsync, game:GetService("ContentProvider"), list)
+end)
+
+local function emit(sheet, point, size, life, color, rotation)
+	local e = emitter(sheet)
+	e.Parent.WorldPosition = point
+	e.Size, e.Lifetime = NumberSequence.new(size), NumberRange.new(life)
+	e.Color = ColorSequence.new(color)
+	e.Rotation = NumberRange.new(rotation or math.random(0, 359))
+	e:Emit(1)
 end
 
--- Onda de choque: aro plano con contorno grueso que crece y se desvanece.
-local function shockwave(parent, class, k)
-	local size = (A.Shockwave.Size[class] or 1.5) * k
-	local gui = billboard(parent, size)
-	local ring = Instance.new("Frame")
-	ring.AnchorPoint, ring.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-	ring.Size, ring.BackgroundTransparency = UDim2.fromScale(0.25, 0.25), 1
-	Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness, stroke.Color = A.Shockwave.Stroke * k, Color3.new(1, 1, 1)
-	stroke.Parent = ring
-	ring.Parent = gui
-	local info = TweenInfo.new(A.Shockwave.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(ring, info, { Size = UDim2.fromScale(1, 1) }):Play()
-	TweenService:Create(stroke, info, { Transparency = 1, Thickness = 1 }):Play()
+-- Color del guante equipado (FxColor por rareza, si no el color del guante).
+function AnimeFX.GloveColor(character)
+	local style = character and Cosmetics.Item("Guante", character:GetAttribute("GuanteEstilo"))
+	return style and (style.FxColor or style.Glow or style.Color) or nil
 end
 
--- Chispas de caricatura: picos (rombos alargados con contorno negro) que salen del centro.
-local function sparks(parent, class, k)
-	local count = math.max(1, math.floor((A.Sparks.Count[class] or 4) * k + 0.5))
-	local length = A.Sparks.Length * k
-	local gui = billboard(parent, length * 2.4)
-	local color = A.Sparks.Colors[class] or Color3.new(1, 1, 1)
-	for i = 1, count do
-		local angle = (i / count) * 360 + math.random(-12, 12)
-		local spike = Instance.new("Frame")
-		spike.AnchorPoint = Vector2.new(0, 0.5)
-		spike.Position = UDim2.fromScale(0.5, 0.5)
-		spike.Size = UDim2.fromScale(0.22, 0.08)
-		spike.Rotation = angle
-		spike.BackgroundColor3, spike.BorderSizePixel = color, 0
-		local s = Instance.new("UIStroke")
-		s.Thickness, s.Color = 3, Color3.new(0, 0, 0)
-		s.Parent = spike
-		Instance.new("UICorner", spike).CornerRadius = UDim.new(1, 0)
-		spike.Parent = gui
-		local rad = math.rad(angle)
-		local reach = 0.32 + math.random() * 0.12
-		local info = TweenInfo.new(A.Sparks.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(spike, info, {
-			Position = UDim2.fromScale(0.5 + math.cos(rad) * reach, 0.5 + math.sin(rad) * reach),
-			Size = UDim2.fromScale(0.02, 0.02), BackgroundTransparency = 0.4,
-		}):Play()
+local function play(list, point, class, k, glove)
+	local size = math.max(F.MinScale, k)
+	for _, fx in ipairs(list) do
+		local color = fx[4] == "Guante" and glove or F.ClassColors[class] or F.ClassColors.Ligero
+		if fx[5] then
+			task.delay(fx[5], emit, fx[1], point, fx[2] * size, fx[3], color)
+		else
+			emit(fx[1], point, fx[2] * size, fx[3], color)
+		end
 	end
 end
 
-function AnimeFX.Hit(point, class)
+-- attacker: personaje que pegó (opcional): la onda toma el color de su guante.
+function AnimeFX.Hit(point, class, attacker)
 	local k = scale()
-	if k <= 0 then return end
-	local h = holder(point)
-	shockwave(h, class, k)
-	sparks(h, class, k)
-	Debris:AddItem(h, A.Shockwave.Seconds + 0.2)
+	local list = F.Hit[class]
+	if k <= 0 or not list then return end
+	play(list, point, class, k, AnimeFX.GloveColor(attacker) or F.ClassColors[class])
+end
+
+-- Corte de aire al lanzar un golpe pesado o contragolpe: estela con la punta en el punto de impacto y la cola hacia
+-- atrás, girada según cómo se ve la dirección del golpe en pantalla.
+function AnimeFX.Smear(character, class, point, direction)
+	local cfg = F.Smear[class]
+	local k = scale()
+	if not cfg or k <= 0 or direction.Magnitude < 0.01 then return end
+	local size = cfg[1] * math.max(F.MinScale, k)
+	local camera = workspace.CurrentCamera
+	local a = camera:WorldToViewportPoint(point - direction.Unit)
+	local b = camera:WorldToViewportPoint(point)
+	local rotation = math.deg(math.atan2(b.Y - a.Y, b.X - a.X))
+	-- La punta de la estela está a 0.39 del tamaño a la derecha del centro de la hoja.
+	emit("Smear", point - direction.Unit * size * 0.39, size, cfg[2], AnimeFX.GloveColor(character) or F.ClassColors[class], rotation)
 end
 
 ---------------------------------------------------------------- pantalla
@@ -176,17 +193,14 @@ function AnimeFX.Screen(point, class)
 	impactFrame(k)
 end
 
-function AnimeFX.KO(point, mine)
+function AnimeFX.KO(point, mine, attacker)
 	local k = scale()
 	if k <= 0 then return end
 	if mine then
 		startLines(point, k)
 		impactFrame(k)
 	end
-	local h = holder(point)
-	shockwave(h, "Contra", k * 1.3)
-	sparks(h, "Contra", k * 1.2)
-	Debris:AddItem(h, A.Shockwave.Seconds + 0.3)
+	play(F.KO, point, "Contra", k, AnimeFX.GloveColor(attacker) or F.ClassColors.Contra)
 end
 
 return AnimeFX

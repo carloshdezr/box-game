@@ -28,6 +28,31 @@ return {
 				Color = 125811462530420, Normal = 72727031925050, Roughness = 139232119567645 },
 		},
 	},
+	-- Escena menos pesada (2026-12-14, ServerScriptService/Services/ScenePass.lua; docs/OPCIONES_SALTO_VISUAL.md A, B y C).
+	Scene = {
+		Enabled = true,
+		-- A. Paleta de 3 colores: cada color fuerte se lleva al de tono más cercano (con su saturación como tope).
+		Palette = {
+			Rojo = Color3.fromRGB(164, 52, 44), -- acento: rings, cuerdas, botones
+			Pizarra = Color3.fromRGB(54, 66, 84), -- fríos (azules, verdes azulados, morados)
+			Arena = Color3.fromRGB(168, 134, 96), -- cálidos (madera, dorados, amarillos, verdes)
+		},
+		NeutralSaturation = 0.16, -- por debajo de esto es gris/crema/negro: no cambia de tono
+		NeutralKeep = 0.7, -- y pierde un poco de color
+		MaxValue = 0.85, -- tope de brillo para los colores fuertes
+		-- B. Fondo más oscuro: multiplicador de brillo por carpeta de GymFromRepo (también quita color).
+		Background = { Gradas = 0.58, AreaEspectadores = 0.62, Techo = 0.68, Banderines = 0.7, Paredes = 0.8,
+			EdificioGym = 0.85, Edificio = 0.88, Posters = 0.7, Pasillo = 0.7 },
+		GuiTone = { "Lona" }, -- letreros pintados que también pasan a la paleta (logo del centro del ring)
+		KeepNames = { "TapeteRojo", "TapeteAzul", "LuzEstado" }, -- piezas que conservan su color (señales de juego)
+		-- C. Letreros: solo los necesarios (nombre de estación e ícono, número de ring, tapetes rojo/azul, zonas,
+		-- destinos, tienda y tablero). Se quitan pintas de piso repetidas, cenefas del ring y textos de adorno.
+		Signs = {
+			Parts = { "EmblemaPiso", "NumeroTapete", "MarcaRings", "Subtitulo" }, -- la pieza solo era el letrero
+			Guis = { "PisoBox", "Alfombra", "Inscripciones", "Vitrina", "Plataforma" }, -- SurfaceGui sobre estas piezas
+			KeepPosters = 4, -- los 4 de la pared del fondo
+		},
+	},
 	-- Tonos "sucios" para cuero, madera, metal y pintura.
 	Colors = {
 		Pera = Color3.fromRGB(128, 52, 40), -- cuero rojo gastado

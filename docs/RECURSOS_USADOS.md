@@ -2,6 +2,17 @@
 
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
+## 2026-12-14 · Efectos de anime propios (flipbook, subidos con OK de Carlos) · [claude]
+Dibujados por código con `tools/vfx/flipbooks.py` (Python + Pillow, sin IA). Hojas 4x4 de 1024 px, en blanco con contorno oscuro y fondo transparente. Originales en `docs/referencias/arte/vfx/`.
+
+| Efecto | Archivo | ID |
+|---|---|---|
+| Impacto con rayos radiales | vfx_impacto.png | rbxassetid://87030245759735 |
+| Onda de choque en anillo | vfx_onda.png | rbxassetid://114360791391636 |
+| Corte de aire (smear) | vfx_smear.png | rbxassetid://120161521505651 |
+| Chispas | vfx_chispas.png | rbxassetid://121149737355523 |
+| Destello de KO | vfx_ko.png | rbxassetid://93255438612037 |
+
 ## Texturas PBR para MaterialVariants 2026-12-13 · [claude]
 De ambientCG (licencia CC0, sin atribución obligatoria), versión 1K-PNG reducida a 512 × 512. El mapa de color va en gris para que lo tiña el color de cada pieza. También se suben el normal (OpenGL) y la rugosidad. Subidas a la cuenta de Carlos con su OK del 2026-12-13. Archivos en `docs/referencias/texturas/`. Se usan desde `src/MaterialService/*.model.json` y `Config/Art.lua → Variants`.
 

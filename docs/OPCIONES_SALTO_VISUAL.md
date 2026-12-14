@@ -137,3 +137,26 @@ Orden sugerido: **A + B + D** primero (rápidos y los más notables), luego C y 
 ## 4. Personaje
 
 El brief para contratar a un modelador está en [ENCARGO_PERSONAJE.md](ENCARGO_PERSONAJE.md), listo para copiar y mandar.
+
+---
+
+## Aplicado el 2026-12-14 (sin gastar dinero)
+
+**Efectos propios** (en lugar de los paquetes de pago): 5 hojas flipbook dibujadas por código (`tools/vfx/flipbooks.py`), en blanco con contorno, teñidas por golpe y por color del guante.
+
+![Hojas](capturas/vfx/vfx-propios-hojas.jpg)
+
+![Antes y después](capturas/vfx/vfx-propios-antes-despues.jpg)
+
+- Ligero: rayos y chispas chicos.
+- Pesado: rayos, onda del color del guante, chispas y corte de aire al lanzar.
+- Contragolpe: lo mismo con doble onda.
+- KO: estrella, onda y chispas.
+
+La cámara de estas capturas está muy cerca (FOV 45). En la cámara normal de pelea los efectos se ven más chicos que aquí.
+
+**Escena**: se aplicaron **A** (paleta de 3 colores), **B** (fondo oscuro y mitad de banderines), **C** (de 197 a 88 letreros) y **D** (sombras solo en tu ring: máximo 5 luces). E, F y G siguen sin aplicar.
+
+![Escena antes y después](capturas/vfx/escena-antes-despues.jpg)
+
+iPhone 17 Pro simulado: 60 fps en lobby y en pelea.

@@ -1,5 +1,39 @@
 # Bitácora
 
+## 2026-12-14 · [claude] · Efectos de anime propios (flipbook) y escena menos pesada
+- Qué hice:
+  - **VFX propios** sin gastar dinero: `tools/vfx/flipbooks.py` (Python + Pillow, sin IA) dibuja 5 hojas de 4x4 cuadros en blanco con contorno oscuro y fondo transparente:
+    - impacto con rayos radiales;
+    - onda de choque en anillo;
+    - corte de aire (smear);
+    - chispas;
+    - destello de KO.
+  - Las subí con el OK de Carlos. Los IDs están en RECURSOS_USADOS y en `Config/Feel.lua → Anime.Flipbook`.
+  - `AnimeFX` las usa con ParticleEmitter Flipbook (Grid4x4, OneShot), sin LightEmission, para que no se vean lechosas:
+    - **Ligero**: chico (rayos y chispas).
+    - **Pesado**: más grande y con onda del color del guante del que pega.
+    - **Contragolpe**: doble onda.
+    - **KO**: estrella, onda y chispas.
+    - Al lanzar un pesado o un contragolpe sale el corte de aire con el silbido.
+    - Las hojas se precargan.
+  - **Escena menos pesada** (`ScenePass.lua`, valores en `Config/Art.lua → Scene`):
+    - Paleta de 3 colores: rojo de acento, pizarra y arena. Los grises y cremas quedan casi igual. Los tapetes ROJO/AZUL y la luz de estado conservan su color.
+    - Fondo más oscuro: gradas, público, techo, paredes, banderines, pósters y pasillo.
+    - La mitad de los banderines y 2 de 4 estandartes (GymDecor).
+    - Letreros, de 197 a 88: fuera pintas de piso por estación (emblema y número), cenefas «CLUB DE BOXEO» del ring, subtítulos de murales, marcas del pasillo, textos de alfombra y vitrina, y 10 de 14 pósters. El logo de la lona pasa a la paleta.
+    - Si el pase falla, el juego arranca igual: va con pcall en Main.
+  - **Sombras solo en tu ring**: `SombrasRing.client.lua`. Solo el ring a menos de 22 studs conserva sus 5 luces con sombra; las demás se apagan en tu pantalla. Medido: 5 dentro del ring y 0 en el lobby (antes 40).
+- Pruebas:
+  - Capturas antes/después de los efectos (`docs/capturas/vfx/vfx-propios-antes-despues.jpg`, hojas en `vfx-propios-hojas.jpg`) y de la escena (`escena-antes-despues.jpg`).
+  - iPhone 17 Pro simulado: 60.0 fps en el lobby y 60.1 fps en pelea con contragolpes cada 0.5 s (5 % peores: 55.9).
+- Errores en el camino:
+  - La primera versión de ScenePass falló al arrancar (tabla usada antes de declararla) y detuvo el resto del servidor. Lo corregí y ahora va con pcall.
+  - Las texturas recién subidas tardan unos minutos en procesarse en Roblox: por eso la precarga.
+- **Datos de Carlos**: la pelea de prueba contra el NPC siguió sola durante las capturas y terminó: dio +40 monedas (276 → 316). Las regresé a 276 con StudioDebug SetCoins y lo confirmé en el DataStore. Victorias (15), rango, stats (48/36/12/5) y guante no cambiaron.
+- Pendiente:
+  - Que Carlos elija la tecla de la sala de sonidos (F7, sin cambios).
+  - Que vea los efectos en una pelea real (el tamaño se juzgó con la cámara de pelea y con una cámara de cerca).
+
 ## 2026-12-14 · [claude] · Opciones para el salto visual: VFX, sala de sonidos, escena pesada y encargo del personaje
 - Qué hice (todo en docs/OPCIONES_SALTO_VISUAL.md; nada aplicado al juego):
   - **VFX de anime**: 5 paquetes de pago de la Creator Store con enlace, precio y miniatura (docs/capturas/vfx/). No se pueden revisar por dentro sin comprarlos.

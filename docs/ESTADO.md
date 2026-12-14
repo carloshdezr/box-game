@@ -1,5 +1,17 @@
 # Estado actual del proyecto
 
+## Efectos de anime propios y escena menos pesada · 2026-12-14 · [claude]
+- **Efectos de golpe**: dibujados por código (`tools/vfx/flipbooks.py`), en blanco con contorno y teñidos por golpe y guante:
+  - impacto con rayos, onda en anillo, corte de aire al lanzar pesados y contragolpes, chispas y destello de KO.
+  - Pesado y contragolpe ya se distinguen del ligero.
+- **Escena**:
+  - Paleta de 3 colores (rojo, pizarra, arena) y fondo más oscuro.
+  - Mitad de banderines y letreros de 197 a 88.
+  - Sombras solo en el ring donde estás (máx. 5 luces).
+- 60 fps en el iPhone simulado, en lobby y en pelea.
+- Sala de sonidos (F7) sin cambios: falta que Carlos elija la tecla.
+- Datos de Carlos: 276 monedas, 15 victorias, 48/36/12/5, guante galaxia. Sin cambios: las +40 de una prueba se regresaron.
+
 ## Opciones de salto visual · 2026-12-14 · [claude]
 - docs/OPCIONES_SALTO_VISUAL.md: 5 paquetes de VFX (sin aplicar), sala de sonidos (F7 en Studio), análisis de la escena pesada con propuestas.
 - docs/ENCARGO_PERSONAJE.md: brief listo para contratar al modelador.

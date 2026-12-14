@@ -314,9 +314,11 @@ local function banners(root)
 	local lines = { { Vector3.new(-W + 1, 18, 0), Vector3.new(W - 1, 18, 0) } }
 	local zs = {}
 	for _, ring in ipairs(Building.Rings) do zs[ring.Z] = true end
+	local gaps = 0
 	for z in pairs(zs) do
-		-- En el hueco entre un par de rings y el siguiente.
-		if zs[z - Building.RingPitch] then
+		-- En el hueco entre un par de rings y el siguiente (2026-12-14: uno sí y uno no, la mitad de banderines).
+		if zs[z - Building.RingPitch] then gaps += 1 end
+		if zs[z - Building.RingPitch] and gaps % 2 == 1 then
 			local mid = z - Building.RingPitch / 2
 			table.insert(lines, { Vector3.new(-30, 18.5, mid), Vector3.new(30, 18.5, mid) })
 		end
@@ -324,7 +326,7 @@ local function banners(root)
 	for _, line in ipairs(lines) do
 		local a, b = line[1], line[2]
 		local length = (b - a).Magnitude
-		local count = math.floor(length / 2.2)
+		local count = math.floor(length / 3.2) -- (antes cada 2.2: escena menos pesada)
 		local cord = part(folder, "Cordel", Vector3.new(length, 0.1, 0.1), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), C.Cream)
 		cord.CastShadow = false
 		for i = 1, count do
@@ -340,8 +342,8 @@ local function banners(root)
 	end
 	-- Estandartes colgando de las vigas sobre la zona de box.
 	local hanging = {
-		{ -W + 5, 2, "CAMPEÓN", C.AccentRed }, { -W + 5, 30, "DISCIPLINA", C.AccentBlue },
-		{ W - 5, 2, "CORAZÓN", C.AccentBlue }, { W - 5, 30, "VELOCIDAD", C.Gold },
+		-- (2026-12-14: de 4 a 2, escena menos pesada.)
+		{ -W + 5, 30, "DISCIPLINA", C.AccentBlue }, { W - 5, 2, "CORAZÓN", C.AccentBlue },
 	}
 	for _, h in ipairs(hanging) do
 		local x, z = h[1], h[2]

@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-14 · Efectos propios en flipbook y escena de 3 colores · [claude]
+- Sin gastar dinero: los efectos de combate se dibujan por código (Pillow, sin IA) como hojas 4x4 en blanco con contorno oscuro. El color lo pone el ParticleEmitter: el blanco se tiñe y el contorno se queda oscuro. Carlos dio OK para subirlas (5 imágenes).
+- Sin LightEmission ni bloom en los efectos: color sólido para que no se vea lechoso. Los centros van huecos y la vida es de 0.2–0.5 s para no tapar a los boxeadores.
+- Solo pesados y contragolpes llevan onda y corte de aire. El ligero queda chico a propósito, para que el golpe fuerte destaque.
+- La paleta se aplica con un pase al final (`ScenePass`), no pieza por pieza en cada generador. Lleva cada color fuerte al tono más cercano de 3 (rojo, pizarra, arena) y oscurece el fondo por carpeta. Los tapetes ROJO/AZUL conservan su color porque son señales de juego.
+- Las sombras de los focos solo se activan en el cliente, para el ring donde estás. El servidor no cambia.
+
 ## 2026-12-13 · Estilo simple pero nítido · [claude]
 - Carlos pidió dejar el look «vago, de plastilina».
 - Los efectos son figuras de borde definido: glifos en BillboardGui con UIStroke, y Beams sin textura. Ya no se usan texturas de partículas difusas, humo ni luces. No hace falta subir imágenes.

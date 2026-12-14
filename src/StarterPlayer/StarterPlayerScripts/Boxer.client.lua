@@ -270,6 +270,19 @@ local function combatSignals(controller, now)
  end
 end
 
+-- Quién pegó: el otro peleador más cercano al punto de impacto (para teñir la onda con el color de su guante).
+local function attackerOf(character, point)
+	local best, bestDistance = nil, 7
+	for _, part in ipairs(workspace:GetPartBoundsInRadius(point, 7)) do
+		local model = part.Name == "HumanoidRootPart" and part.Parent
+		if model and model ~= character and model:FindFirstChildOfClass("Humanoid") then
+			local distance = (part.Position - point).Magnitude
+			if distance < bestDistance then best, bestDistance = model, distance end
+		end
+	end
+	return best
+end
+
 local function received(controller, punch, kind)
 	local character = controller.character
 	local root = character:FindFirstChild("HumanoidRootPart")
@@ -289,14 +302,14 @@ local function received(controller, punch, kind)
 	if kind == "Roto" then
 		impactSound("Bloqueado", point)
 		burst(point, outward, { Particles = 26, Flash = 3.4 }, Combat.Feel.BreakColor)
-		AnimeFX.Hit(point, "Pesado")
+		AnimeFX.Hit(point, "Pesado", attackerOf(character, point))
 		if showCues(character) or controller.isLocal then popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5) end
 		if controller.isLocal then addShake(Combat.Feel.BreakShake, Impact.Shake.Seconds * 2) end
 	else
 		impactSound(class, point)
 		burst(point, outward, { Particles = Impact.Sparks[class], Flash = Impact.Flash[class] }, Impact.Colors[class])
 		if Impact.Ring[class] then ring(point, outward, Impact.Ring[class], Impact.Colors[class]) end
-		AnimeFX.Hit(point, class)
+		AnimeFX.Hit(point, class, attackerOf(character, point)) -- la onda toma el color del guante del que pegó
 		if controller.isLocal and kind == "Limpio" then AnimeFX.Screen(point, class) end
 		if kind == "Limpio" then
 			-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
@@ -829,7 +842,15 @@ RunService.PreSimulation:Connect(function(dt)
 				end
 			end
 			if controller.whooshAt and now >= controller.whooshAt then
-                if punch and start==controller.whooshStart and now-controller.whooshAt<=Combat.AudioSync.WhooshMaxLateSeconds and root then playAt("Whoosh",root.Position,1) end
+                if punch and start==controller.whooshStart and now-controller.whooshAt<=Combat.AudioSync.WhooshMaxLateSeconds and root then
+                    playAt("Whoosh",root.Position,1)
+                    -- Corte de aire (AnimeFX.Smear) en pesados y contragolpes: llega al punto de impacto con el silbido.
+                    local smearClass=Combat.Impact.HeavyPunches[punch] and "Pesado" or (now<(character:GetAttribute("VentanaContra") or 0) and "Contra") or nil
+                    if smearClass then
+                        local look=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)
+                        AnimeFX.Smear(character,smearClass,root.Position+look.Unit*2.4+Vector3.new(0,0.9,0),look)
+                    end
+                end
                 controller.whooshAt=nil
             end
 			if controller.impactAt and now >= controller.impactAt then
