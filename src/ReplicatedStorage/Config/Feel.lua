@@ -149,6 +149,7 @@ return {
 			},
 			MinScale = 0.8, -- en celular el tamaño no baja de esto
 			ZOffset = 1.2, -- hacia la cámara: que el cuerpo no tape el efecto
+			Brightness = 0.9, -- (2026-12-14 v4: look menos brillante) sin LightInfluence, el color sale tal cual por este factor
 			Hit = {
 				-- estallido: núcleo cegador muy breve y rayos larguísimos y delgados (v3).
 				Ligero = { estallido = { 2.2, 0.12 }, chispas = { 1.6, 0.14 } },

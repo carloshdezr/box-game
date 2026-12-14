@@ -1,5 +1,55 @@
 # Bitácora
 
+## 2026-12-14 · [claude] · Efectos v4: look serio, aura alrededor del cuerpo y efectos pegados al guante
+- Qué hice (pedido de Carlos; solo inspiración de anime de pelea, nada copiado de ninguna serie):
+  1. **Look general menos «plastilina»** (`Config/Lighting.lua` y `Config/Gym.lua`):
+     - Probé 3 ajustes contra el actual (`docs/capturas/vfx/v4_look_ajustes.jpg`):
+       - A: mate y suave.
+       - B: frío y oscuro; el gym se veía turbio.
+       - C: blanquecino con bruma; se veía lavado.
+     - Dejé uno entre A y B:
+       - Saturación −0.24 (antes +0.04), contraste 0.14 y tinte frío leve (238,243,251).
+       - Exposición −0.08 (antes +0.12) y sol de 1.6 a 1.25.
+       - Sin reflejos del entorno: EnvironmentSpecularScale de 0.2 a 0.
+       - Sombra un poco más suave (0.2) y luz de cielo más fría.
+       - El tinte de la zona de box pasó de cálido a neutro frío.
+     - Los efectos salen a 0.9 de brillo (`Feel.Anime.Flipbook.Brightness`).
+     - La piel del personaje tiene SurfaceAppearance y no se puede cambiar en juego; su brillo se bajó desde la luz.
+  2. **Aura alrededor, no enfrente** (`CosmeticFX`):
+     - Ahora sale de un anillo de 16 ranuras pegadas al HumanoidRootPart (9 en celular), en elipse alrededor de la silueta: atrás, a los lados y adelante.
+     - Según la cámara, cada llama se clasifica:
+       - Las de atrás van detrás del cuerpo (ZOffset −1.6) y casi opacas.
+       - Las de los lados, semitransparentes.
+       - Las de adelante son pocas (45 %), bajas (piernas), más chicas y muy transparentes, para no tapar la cara.
+     - Cada llama se inclina un poco hacia afuera y se gira en pantalla según esa dirección: de lado sube pegada a la silueta y desde arriba se abre en corona.
+     - Colores blanquecinos y apagados: cuerpo gris claro (222,224,229) y orilla de color tenue (menos saturada y mezclada con blanco).
+     - Probé la orientación VelocityParallel: las llamas salían acostadas, así que se descartó.
+  3. **Efectos pegados a su pieza** (`FlipFX.Locked`, nuevo):
+     - Cada ranura es un Attachment fijo en la pieza con sus dos emisores (orilla y cuerpo) con LockedToPart.
+     - Solo se recoloca cuando su llama anterior ya terminó, así no arrastra partículas vivas. Las dos capas salen alineadas.
+     - Así van el aura (en el cuerpo) y las llamas, chispas, rayos y el destello de impacto del guante (en el guante). La estela del guante ya iba unida al guante.
+     - Comprobado cuadro por cuadro caminando, corriendo, golpeando y esquivando: antes las llamas se quedaban atrás; ahora se mueven con el cuerpo y el guante.
+  4. **Efectos de guante**:
+     - Blanquecinos con un toque de color.
+     - Detrás del guante (ZOffset −0.35), para que no lo traspasen.
+     - Más chicos y semitransparentes.
+     - La estela va de gris claro al color tenue.
+  - No usé paquetes ni repos externos. Lo que hacía falta ya estaba en el juego (hojas propias y LockedToPart de Roblox), así que no hubo código de terceros que revisar.
+- Archivos tocados: `src/ReplicatedStorage/FlipFX.lua`, `src/ReplicatedStorage/Config/{Cosmetics,Feel,Lighting,Gym}.lua`, `src/StarterPlayer/StarterPlayerScripts/CosmeticFX.client.lua`, `docs/capturas/vfx/v4_*.jpg`, docs.
+- Cómo probarlo: capturas antes/después en `docs/capturas/vfx/`:
+  - `v4_look_ajustes.jpg`: los 3 ajustes.
+  - `v4_look_antes_despues.jpg`: lobby y pelea.
+  - `v4_aura_vistas.jpg`: de lado, de espalda, desde arriba y de frente.
+  - `v4_caminar_correr.jpg` y `v4_pelea_cuadros.jpg`: esquiva y pesado cuadro por cuadro.
+  - `v4_guantes.jpg`.
+  - Celular (iPhone 17 Pro simulado), pelea con guante Mítico, aura, smear y KO de pantalla: 60 fps de media y 56 en el 5 % peor.
+  - Consola sin errores.
+  - Datos de Carlos verificados: 276 monedas y 15 victorias.
+- Qué quedó mal o pendiente:
+  - En la captura «antes» del lobby, el aura ya era la nueva; esa comparación es solo de luz.
+  - Los efectos de golpe (`AnimeFX`) siguen saliendo en el punto de contacto y no se pegan al guante, a propósito: el destello marca dónde pegó.
+- Siguiente paso recomendado: Carlos elige si se queda este look o prefiere el ajuste A o B; los valores están en `Config/Lighting.lua`.
+
 ## 2026-12-14 · [claude] · Efectos v3: anime de pelea (sincronía, líneas de pantalla, smear, auras de llamas)
 - Qué hice (pedido de Carlos; solo inspiración de técnicas, sin copiar dibujos, personajes, nombres ni sonidos de ninguna serie):
   1. **Sincronía, el efecto ya no sale atrás del guante.**

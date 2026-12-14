@@ -148,6 +148,25 @@ for _,g in Cosmetics.Gloves do
  if fx and not g.Default then g.Effect=g.Effect or fx.Effect g.FxColor=g.FxColor or (g.Effect==fx.Effect and fx.Color) or g.Glow or g.Color end
  if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end
 end
+-- Aspecto de auras y efectos de guante (v4 2026-12-14, Carlos: «serio, de anime de pelea, no caricatura brillante»).
+-- Todo va pegado a su pieza (FlipFX.Locked): el aura al cuerpo y los efectos al guante.
+--   White: cuerpo de las llamas y figuras (blanco grisáceo, ya no blanco puro).
+--   Mix/Sat/Val: la orilla de color se acerca a White, pierde saturación y brillo (color tenue).
+--   Aura: anillo de ranuras alrededor de la silueta (elipse RadiusX x RadiusZ en studs, alturas Low..High desde la
+--   cadera). Lean inclina la llama hacia afuera: así se abre en corona y se ve también desde arriba.
+--   Back/Side/Front: según queden atrás, a los lados o delante del cuerpo respecto a la cámara: z (ZOffset; negativo =
+--   detrás del cuerpo), transparencia de la orilla y del cuerpo, escala y probabilidad (Front.Chance: el resto pasa atrás).
+Cosmetics.Look = {
+	White = C(222, 224, 229), Mix = 0.3, Sat = 0.7, Val = 0.9,
+	Aura = { Slots = 16, MobileSlots = 9, RadiusX = 0.95, RadiusZ = 0.72, Lean = 0.24, Low = -2.1, High = 0.7,
+		Size = { 2.3, 3.2 }, Life = { 0.26, 0.36 }, Speed = { 2.6, 3.8 },
+		Back = { z = -1.6, alpha = 0.12, body = 0.3, scale = 1.1 },
+		Side = { z = -0.7, alpha = 0.18, body = 0.4, scale = 0.95 },
+		Front = { z = 0, alpha = 0.5, body = 0.72, scale = 0.6, Chance = 0.45 },
+		Arcs = 4 },
+	Glove = { FlameSlots = 6, SparkSlots = 4, alpha = 0.15, body = 0.38, z = -0.35 },
+}
+
 Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
 
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.

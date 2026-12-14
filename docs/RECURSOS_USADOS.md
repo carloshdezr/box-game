@@ -2,6 +2,9 @@
 
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
+## 2026-12-14 · Efectos v4 · [claude]
+Sin recursos nuevos. No se usaron paquetes ni repos externos: se reutilizan las hojas propias v2 y v3 (aura3, rayo, destello) con emisores pegados a la pieza.
+
 ## 2026-12-14 · Efectos v3 de anime de pelea (flipbook e imágenes, subidos con OK de Carlos) · [claude]
 Dibujados por código con `tools/vfx/flipbooks.py` v3 (Python + Pillow, sin IA). Filosos, 1024 px, sin bordes blandos. Originales en `docs/referencias/arte/vfx/`.
 

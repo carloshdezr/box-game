@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Efectos v4: look serio y aura alrededor · 2026-12-14 · [claude]
+- **Look menos brillante y saturado**: luz un poco más fría y sin reflejos. Elegí uno de 3 ajustes probados; Carlos puede pedir otro.
+- **Aura en anillo alrededor del cuerpo**: se ve de lado, de espalda, desde arriba y de frente.
+- **Aura y efectos de guante pegados a su pieza**: ya no se quedan atrás al caminar, correr, golpear o esquivar.
+- **Efectos de guante blanquecinos**, detrás del guante.
+- 60 fps en el iPhone simulado. Datos de Carlos sin cambios: 276 monedas, 15 victorias.
+
 ## Efectos v3 de anime de pelea · 2026-12-14 · [claude]
 - **Sincronía**: el efecto de golpe ahora lo crea cada cliente pegado al guante, en el cuadro exacto del contacto de la animación. Ya no sale atrás del guante.
 - **Agujas de pantalla** en pesado, contragolpe y KO (más en el KO).

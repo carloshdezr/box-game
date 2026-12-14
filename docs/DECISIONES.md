@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-14 · Efectos v4: pegados a su pieza y aura en anillo · [claude]
+- Los efectos de guante y de aura salen de ranuras fijas pegadas a la pieza (`FlipFX.Locked`, LockedToPart), no de un emisor suelto en el mundo.
+  - Una ranura solo se recoloca cuando su partícula ya terminó: moverla antes arrastraría la viva.
+  - Si todas están ocupadas, esa llama no sale.
+- El aura usa FacingCamera con un giro calculado por llama. VelocityParallel acuesta la textura, y FacingCameraWorldUp no se ve desde arriba.
+- Adelante del cuerpo salen pocas llamas, bajas y transparentes. Atrás van con ZOffset negativo.
+- Look: saturación negativa, exposición baja, tinte frío leve y sin reflejos del entorno. Así se ve serio y no de caricatura brillante.
+- Los golpes (`AnimeFX`) siguen en el punto de contacto: marcan dónde pegó y duran pocos cuadros.
+
 ## 2026-12-14 · Efectos v3: el golpe se dibuja en el cliente, en el guante · [claude]
 - Los efectos de golpe los crea cada cliente al llegar el cuadro de contacto de la animación, en el Attachment `PuntoGolpe` del guante. No los crea la posición que manda el servidor.
   - El servidor sigue decidiendo el daño.
