@@ -112,46 +112,7 @@ local function impactSound(class, point)
 	end
 end
 -- Anillo que se expande (contragolpe).
-local function ring(point, facing, size, color)
-	local disc = Instance.new("Part")
-	disc.Shape, disc.Material, disc.Color = Enum.PartType.Cylinder, Enum.Material.Neon, color
-	disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow = true, false, false, false, false
-	disc.Size, disc.Transparency = Vector3.new(0.05, 0.6, 0.6), 0.2
-	disc.CFrame = CFrame.lookAt(point, point + facing) * CFrame.Angles(0, math.rad(90), 0)
-	disc.Parent = workspace.Terrain
-	TweenService:Create(disc, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Size = Vector3.new(0.05, size, size), Transparency = 1 }):Play()
-	Debris:AddItem(disc, 0.3)
-end
-
-local function burst(point, from, feel, color)
-	local holder = Instance.new("Attachment")
-	holder.Parent = workspace.Terrain
-	holder.WorldCFrame = CFrame.lookAt(point, point + from)
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	color = color or Combat.Feel.FlashColor
-	emitter.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
-	emitter.LightEmission, emitter.Rate = 1, 0
-	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
-	emitter.Lifetime = NumberRange.new(0.12, 0.28)
-	emitter.Speed = NumberRange.new(14, 26)
-	emitter.SpreadAngle = Vector2.new(65, 65)
-	emitter.Drag = 6
-	emitter.EmissionDirection = Enum.NormalId.Front
-	emitter.Parent = holder
-	emitter:Emit(feel.Particles)
-	local flash = Instance.new("Part")
-	flash.Shape, flash.Material, flash.Color = Enum.PartType.Ball, Enum.Material.Neon, color
-	flash.Anchored, flash.CanCollide, flash.CanQuery, flash.CanTouch, flash.CastShadow = true, false, false, false, false
-	flash.Size, flash.Transparency, flash.Position = Vector3.one * 0.6, 0.15, point
-	flash.Parent = workspace.Terrain
-	TweenService:Create(flash, TweenInfo.new(Combat.Feel.FlashSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Size = Vector3.one * feel.Flash, Transparency = 1 }):Play()
-	Debris:AddItem(flash, Combat.Feel.FlashSeconds + 0.05)
-	Debris:AddItem(holder, 0.6)
-end
-
+-- (2026-12-14: el destello de neón y las chispas con brillo se quitaron; los efectos de impacto son AnimeFX.)
 local function impact(controller, name, now)
 	local character = controller.character
 	local feel = Combat.Feel[name]
@@ -166,7 +127,7 @@ local function impact(controller, name, now)
 	local Impact = Combat.Impact
 	local class = Shared.ImpactClass(name, "Limpio", false)
 	impactSound(class, point)
-	burst(point, root.Position - point, { Particles = Impact.Sparks[class], Flash = Impact.Flash[class] }, Impact.Colors[class])
+	AnimeFX.Hit(point, class, character, target, true) -- saco: sin polvo ni grietas
 	if controller.isLocal then
 		addShake(Shared.ShakeFor(Combat.PunchDamage[name]) * Impact.ShakeAttacker)
 		controller.anim.hitstop(Impact.Hitstop[class], now)
@@ -293,7 +254,6 @@ local function received(controller, punch, kind)
 	local direction = character:GetAttribute("GolpeRecibidoDir")
 	direction = typeof(direction) == "Vector3" and direction.Magnitude > 0.01 and direction or -root.CFrame.LookVector
 	local point = root.Position - direction * 1.3 + Vector3.new(0, 0.9, 0)
-	local outward = -direction
 	local class = character:GetAttribute("GolpeRecibidoClase") or (kind == "Bloqueado" and "Bloqueado" or "Ligero")
 	local felt = Shared.ShakeFor(character:GetAttribute("GolpeRecibidoDano") or (Combat.PunchDamage[punch] or 5))
 	if kind == "Esquivado" then
@@ -301,15 +261,12 @@ local function received(controller, punch, kind)
 	end
 	if kind == "Roto" then
 		impactSound("Bloqueado", point)
-		burst(point, outward, { Particles = 26, Flash = 3.4 }, Combat.Feel.BreakColor)
-		AnimeFX.Hit(point, "Pesado", attackerOf(character, point))
+		AnimeFX.Hit(point, "Pesado", attackerOf(character, point), character)
 		if showCues(character) or controller.isLocal then popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5) end
 		if controller.isLocal then addShake(Combat.Feel.BreakShake, Impact.Shake.Seconds * 2) end
 	else
 		impactSound(class, point)
-		burst(point, outward, { Particles = Impact.Sparks[class], Flash = Impact.Flash[class] }, Impact.Colors[class])
-		if Impact.Ring[class] then ring(point, outward, Impact.Ring[class], Impact.Colors[class]) end
-		AnimeFX.Hit(point, class, attackerOf(character, point)) -- la onda toma el color del guante del que pegó
+		AnimeFX.Hit(point, class, attackerOf(character, point), character)
 		if controller.isLocal and kind == "Limpio" then AnimeFX.Screen(point, class) end
 		if kind == "Limpio" then
 			-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
@@ -844,12 +801,10 @@ RunService.PreSimulation:Connect(function(dt)
 			if controller.whooshAt and now >= controller.whooshAt then
                 if punch and start==controller.whooshStart and now-controller.whooshAt<=Combat.AudioSync.WhooshMaxLateSeconds and root then
                     playAt("Whoosh",root.Position,1)
-                    -- Corte de aire (AnimeFX.Smear) en pesados y contragolpes: llega al punto de impacto con el silbido.
-                    local smearClass=Combat.Impact.HeavyPunches[punch] and "Pesado" or (now<(character:GetAttribute("VentanaContra") or 0) and "Contra") or nil
-                    if smearClass then
-                        local look=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)
-                        AnimeFX.Smear(character,smearClass,root.Position+look.Unit*2.4+Vector3.new(0,0.9,0),look)
-                    end
+                    -- Líneas de aire (AnimeFX.Lines) en cada golpe: llegan al punto de impacto con el silbido; más en pesados y contragolpes.
+                    local lineClass=Combat.Impact.HeavyPunches[punch] and "Pesado" or (now<(character:GetAttribute("VentanaContra") or 0) and "Contra") or "Ligero"
+                    local look=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)
+                    if look.Magnitude>0.01 then AnimeFX.Lines(lineClass,root.Position+look.Unit*2.4+Vector3.new(0,0.9,0),look) end
                 end
                 controller.whooshAt=nil
             end

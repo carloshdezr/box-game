@@ -1,5 +1,44 @@
 # Bitácora
 
+## 2026-12-14 · [claude] · Efectos de anime v2: filosos, gris/blanco, estilo anime de pelea
+- Qué hice (pedido de Carlos: más filosos, menos de juguete; solo inspiración de estilo, sin copiar imágenes, nombres ni sonidos):
+  - **Hojas nuevas** (`tools/vfx/flipbooks.py` v2): 12 hojas 4x4 con bordes duros y formas delgadas y puntiagudas en blanco y gris. Ya no hay rellenos redondos ni amarillos. Subidas con el OK de Carlos; IDs en RECURSOS_USADOS.
+    - Hojas de una capa: líneas de aire, impacto, onda, chispas, polvo y grietas.
+    - Hojas de dos capas: aura con picos, rayo y destello. La capa `_borde` lleva el color del guante y la capa `_cuerpo`, blanca, va encima. Así el color solo queda en la orilla.
+  - **`FlipFX.lua`** (nuevo): un emisor por hoja y orientación (`camera`, `up` para llamas derechas, `flat` en el piso), con `Emit` y `Emit2` para dos capas. Precarga todas las hojas.
+  - **Líneas de aire**: en cada golpe salen 1 a 3 estelas delgadas en la dirección del golpe y duran 0.1 a 0.14 s. Las líneas de velocidad de pantalla ahora son sólidas, sin degradado.
+  - **Impactos** (`AnimeFX.Hit` / `burst`):
+    - Ligero: estrella de puntas afiladas y chispas.
+    - Pesado: además onda de borde nítido, polvo que sube del piso, grietas planas en la lona y una distorsión de vidrio de 0.12 s.
+    - Contragolpe: lo mismo con doble onda.
+    - En el saco no hay polvo ni grietas.
+  - **KO** (`AnimeFX.KO`):
+    - Anillo de choque grande, polvo, grietas, líneas radiales y el cuadro de impacto blanco y negro de 1 a 2 cuadros.
+    - Quité los dos aros de neón de 13 y 22 studs con luz de `Finisher` (la bola roja y amarilla de antes). El KO queda más chico.
+  - **Fuera lo lechoso de `Boxer.client`**: las funciones `ring()` y `burst()` (bola neón y chispas con LightEmission 1).
+  - **Guantes y auras** (`CosmeticFX.client.lua` rehecho con FlipFX; sin glifos ni Beams):
+    - Épico: rayos eléctricos finos.
+    - Legendario: corona de destellos de 4 puntas que giran y parpadean.
+    - Mítico: llamas de aura con picos en el guante y el brazo, bajadas de 16 a 9 en guante y de 9 a 4 en brazo para no tapar.
+    - Auras: lenguas con picos que suben por las orillas de la silueta, a los lados y un poco atrás según la cámara, para no tapar cara ni cuerpo. Las auras eléctrica, de estrellas y de hielo suman su chispa.
+    - La estela del guante va de blanco al color del guante.
+  - Quité la configuración que ya no se usaba (`Anime.Shockwave` y `Anime.Sparks`).
+- Pruebas:
+  - Capturas antes/después en `docs/capturas/vfx/`:
+    - de cerca: `vfx2-cerca-antes-despues.jpg` (ligero, pesado, contra, KO);
+    - con la cámara normal de pelea: `vfx2-camara-pelea-antes-despues.jpg`;
+    - guantes y auras: `vfx2-guantes-auras-antes-despues.jpg`;
+    - hojas: `vfx2-hojas.png`.
+  - iPhone 17 Pro simulado, en pelea con guante Mítico, aura de fuego y contragolpes cada 0.5 s: **60.1 fps** de promedio y 55.9 en el 5 % de cuadros más lentos.
+  - Consola sin errores nuevos (solo el asset 203785492 de siempre).
+- Qué quedó mal o pendiente:
+  - La distorsión del aire (esfera de vidrio) casi no se nota en las capturas. Se queda porque no estorba; si no aporta, se quita.
+  - El aura de fuego se llama «ascua»; «llamarada» es una entrada.
+  - Las 2 pruebas de pelea se detuvieron antes del final con FightStop: 276 monedas y 15 victorias, sin cambios.
+  - El simulador quedó en el equipo normal. No se guardó ni se publicó el lugar.
+  - La sala de sonidos (F7) sigue igual, esperando el número que elija Carlos.
+- Siguiente paso recomendado: que Carlos juegue una pelea y diga si el polvo y las grietas del pesado se sienten bien, o si quiere el KO aún más chico.
+
 ## 2026-12-14 · [claude] · Efectos de anime propios (flipbook) y escena menos pesada
 - Qué hice:
   - **VFX propios** sin gastar dinero: `tools/vfx/flipbooks.py` (Python + Pillow, sin IA) dibuja 5 hojas de 4x4 cuadros en blanco con contorno oscuro y fondo transparente:

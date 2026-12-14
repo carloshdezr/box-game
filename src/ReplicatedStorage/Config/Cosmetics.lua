@@ -74,7 +74,7 @@ Cosmetics.GloveTier = {
 		UI = { Rays = 6, Sparks = 3, Shine = true } },
 	Legendario = { Pulse = 0.4, Sparks = 4, SparkSize = 0.4, Orbit = 3, OrbitSize = 0.6, Trail = 0.22, TrailWidth = 1.1,
 		Burst = 10, Spikes = 8, Ring = 3, UI = { Rays = 10, Sparks = 6, Shine = true } },
-	Mitico = { Pulse = 0.5, Sparks = 3, SparkSize = 0.42, Orbit = 4, OrbitSize = 0.6, Flames = 16, FlameSize = 1.1, ArmFlames = 9,
+	Mitico = { Pulse = 0.5, Sparks = 3, SparkSize = 0.42, Orbit = 4, OrbitSize = 0.6, Flames = 9, FlameSize = 0.9, ArmFlames = 4, -- (2026-12-14: llamas con cuerpo blanco; menos para no tapar el brazo)
 		Trail = 0.3, TrailWidth = 1.3, Burst = 12, Spikes = 12, Ring = 3.8, UI = { Rays = 14, Sparks = 9, Shine = true } },
 }
 
@@ -148,7 +148,7 @@ for _,g in Cosmetics.Gloves do
  if fx and not g.Default then g.Effect=g.Effect or fx.Effect g.FxColor=g.FxColor or (g.Effect==fx.Effect and fx.Color) or g.Glow or g.Color end
  if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end
 end
-Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=7, GloveRate=5, MobileRate=3, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
+Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=14, GloveRate=5, MobileRate=6, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
 
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.
 Cosmetics.Kinds = {

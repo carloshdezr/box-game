@@ -107,38 +107,42 @@ return {
 		-- Qué golpes conectados llevan efecto grande (clases de Config/Combat → Impact).
 		Strong = { Pesado = true, Contra = true },
 		-- Líneas de velocidad radiales en tu pantalla (golpe fuerte y contragolpe que das o recibes).
-		SpeedLines = { Count = 30, Seconds = 0.28, Color = Color3.fromRGB(255, 255, 255), Thickness = 9, Inner = 0.2 }, -- Thickness en px a 1080p (escala con la pantalla),
+		SpeedLines = { Count = 30, Seconds = 0.2, Color = Color3.fromRGB(255, 255, 255), Gray = Color3.fromRGB(175, 178, 186), Thickness = 5, Inner = 0.2 }, -- Thickness en px a 1080p (escala con la pantalla),
 		-- «Impact frame»: 2 cuadros en blanco y negro de alto contraste (uno quemado en blanco, otro oscuro) al conectar
 		-- pesados, contragolpes y el KO. Roblox no puede invertir colores; se aproxima con ColorCorrection.
 		ImpactFrame = { Seconds = 0.034, Contrast = 1.8, BrightLift = 0.20, DarkDrop = -0.18 },
 		-- Acercamiento de cámara en el KO (grados de FOV). El de golpes fuertes es Screen.GolpeFuerte.Fov.
 		Zoom = { KO = 10 },
-		-- Onda de choque y chispas de caricatura (formas planas con contorno, en el punto de impacto). Studs.
-		Shockwave = { Size = { Ligero = 1.6, Pesado = 4.2, Contra = 5, Bloqueado = 1.4 }, Seconds = 0.3, Stroke = 8 },
-		Sparks = { Count = { Ligero = 4, Pesado = 8, Contra = 10, Bloqueado = 3 }, Length = 1.4, Seconds = 0.22,
-			Colors = { Ligero = Color3.fromRGB(255, 244, 200), Pesado = Color3.fromRGB(255, 196, 60), Contra = Color3.fromRGB(255, 232, 90), Bloqueado = Color3.fromRGB(170, 215, 255) } },
 		-- Sin onomatopeyas (¡BAM!, ¡POW!...): las quitó el dueño (2026-12-10).
-		-- Efectos dibujados a mano por código (tools/vfx/flipbooks.py, 2026-12-14): hojas 4x4 en blanco con contorno
-		-- oscuro que se tiñen con Color. Size en studs (lado del cuadro), Life en segundos (dura toda la hoja).
-		-- Sin LightEmission: color sólido, no lechoso. Centros huecos para no tapar a los boxeadores.
+		-- Efectos de anime de pelea dibujados por código (tools/vfx/flipbooks.py v2, 2026-12-14; FlipFX.lua): bordes duros,
+		-- formas delgadas y puntiagudas en gris y blanco, pocos cuadros. { tamaño (studs), vida (s), retraso (s) }.
+		-- Los impactos no se tiñen (gris/blanco); el color del guante solo va en los efectos de guante y aura.
 		Flipbook = {
 			Textures = {
-				Impacto = "rbxassetid://87030245759735", Onda = "rbxassetid://114360791391636",
-				Smear = "rbxassetid://120161521505651", Chispas = "rbxassetid://121149737355523", KO = "rbxassetid://93255438612037",
+				lineas = "rbxassetid://99790443315166", impacto = "rbxassetid://107598210270180",
+				onda = "rbxassetid://72424034883455", chispas = "rbxassetid://105746726308137",
+				polvo = "rbxassetid://132145374220102", grietas = "rbxassetid://81341037173479",
+				aura_borde = "rbxassetid://120910356775339", aura_cuerpo = "rbxassetid://89806124029322",
+				rayo_borde = "rbxassetid://102864808952333", rayo_cuerpo = "rbxassetid://102888504025532",
+				destello_borde = "rbxassetid://85739577962584", destello_cuerpo = "rbxassetid://124150459752286",
 			},
-			MinScale = 0.8, -- en celular el tamaño no baja de esto (MobileScale baja las demás cosas)
-			ZOffset = 1.5, -- hacia la cámara: que el cuerpo no tape el efecto
-			-- Por clase: lista de { hoja, tamaño, vida, color ("Clase" = color del golpe, "Guante" = color del guante del que pega), retraso }
+			MinScale = 0.8, -- en celular el tamaño no baja de esto
+			ZOffset = 1.2, -- hacia la cámara: que el cuerpo no tape el efecto
 			Hit = {
-				Ligero = { { "Impacto", 2.2, 0.18, "Clase" }, { "Chispas", 2.2, 0.22, "Clase" } },
-				Pesado = { { "Impacto", 3.8, 0.28, "Clase" }, { "Onda", 4.2, 0.34, "Guante" }, { "Chispas", 3.8, 0.32, "Clase" } },
-				Contra = { { "Impacto", 4.4, 0.3, "Clase" }, { "Onda", 4.6, 0.34, "Guante" }, { "Onda", 6.2, 0.4, "Clase", 0.06 }, { "Chispas", 4.6, 0.34, "Clase" } },
-				Bloqueado = { { "Onda", 2.4, 0.22, "Clase" }, { "Chispas", 2, 0.2, "Clase" } },
+				Ligero = { impacto = { 1.6, 0.13 }, chispas = { 1.8, 0.15 } },
+				Pesado = { impacto = { 2.4, 0.16 }, onda = { 3.2, 0.18 }, chispas = { 2.8, 0.2 }, polvo = { 2.4, 0.42 },
+					grietas = { 2.6, 0.9 }, distorsion = { 2.6, 0.12 } },
+				Contra = { impacto = { 2.8, 0.16 }, onda = { 3.4, 0.18 }, onda2 = { 4.6, 0.22, 0.04 }, chispas = { 3.2, 0.2 },
+					polvo = { 2.8, 0.45 }, grietas = { 3, 0.9 }, distorsion = { 3, 0.12 } },
+				Bloqueado = { onda = { 1.5, 0.14 }, chispas = { 1.4, 0.14 } },
 			},
-			KO = { { "KO", 5.5, 0.5, "Clase" }, { "Impacto", 4.6, 0.34, "Guante" }, { "Onda", 7, 0.46, "Guante", 0.05 }, { "Chispas", 5.5, 0.44, "Clase" } },
-			-- Corte de aire al lanzar el golpe (sale con el silbido): solo pesados y contragolpes, para que destaquen.
-			Smear = { Pesado = { 3, 0.18 }, Contra = { 3.5, 0.2 } }, -- { tamaño, vida }
-			ClassColors = { Ligero = Color3.fromRGB(255, 246, 214), Pesado = Color3.fromRGB(255, 176, 64), Contra = Color3.fromRGB(255, 228, 80), Bloqueado = Color3.fromRGB(170, 215, 255) },
+			-- KO: anillo grande, polvo, líneas de velocidad alrededor y (si es tu pelea) 2 cuadros en blanco y negro.
+			KO = { impacto = { 3.4, 0.2 }, onda = { 6, 0.28 }, onda2 = { 4, 0.22, 0.05 }, chispas = { 4, 0.26 }, polvo = { 3.6, 0.55 },
+				grietas = { 4, 0.9 }, distorsion = { 4, 0.14 }, lineas = { 3.2, 0.16, Count = 8 } },
+			-- Líneas de aire al lanzar cada golpe (salen con el silbido): más y más largas en pesados y contragolpes.
+			Lines = { Ligero = { 2, 0.1, Count = 1 }, Pesado = { 3, 0.13, Count = 2 }, Contra = { 3.4, 0.14, Count = 3 } },
+			Colors = { Golpe = Color3.fromRGB(245, 245, 248), Bloqueado = Color3.fromRGB(205, 225, 255) },
+			DustRise = 1.6, -- studs/s que sube el polvo
 		},
 	},
 }

@@ -1,5 +1,15 @@
 # Estado actual del proyecto
 
+## Efectos de anime v2 (filosos) · 2026-12-14 · [claude]
+- **Golpes y KO**: 12 hojas nuevas con bordes duros, en blanco y gris.
+  - Líneas de aire en cada golpe.
+  - Estrella afilada, onda nítida y chispas finas al conectar.
+  - Pesado y contragolpe: además polvo, grietas en la lona y una distorsión breve.
+  - KO: más chico que antes y sin la bola roja; anillo grande, polvo, líneas y cuadro de impacto blanco y negro.
+- **Guantes y auras** en el mismo estilo: llamas con picos, rayos finos y destellos de 4 puntas. El color del guante queda solo en la orilla; el resto es blanco.
+- 60 fps en el iPhone simulado durante una pelea con todos los efectos.
+- Datos de Carlos sin cambios: 276 monedas y 15 victorias. La sala de sonidos (F7) sigue esperando su número.
+
 ## Efectos de anime propios y escena menos pesada · 2026-12-14 · [claude]
 - **Efectos de golpe**: dibujados por código (`tools/vfx/flipbooks.py`), en blanco con contorno y teñidos por golpe y guante:
   - impacto con rayos, onda en anillo, corte de aire al lanzar pesados y contragolpes, chispas y destello de KO.

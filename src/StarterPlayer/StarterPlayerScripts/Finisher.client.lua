@@ -48,34 +48,7 @@ local function sound(id, volume, pitch, parent)
 	task.delay(6, function() if s.Parent then s:Destroy() end end)
 end
 
-local function shockwave(position, dir, color)
-	-- Aro vertical que se abre de frente al golpe y otro plano en el piso.
-	for _, flat in ipairs({ false, true }) do
-		local ring = Instance.new("Part")
-		ring.Name = "OndaRemate"
-		ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
-		ring.Material, ring.Color, ring.Transparency = Enum.Material.Neon, color, 0.15
-		ring.Shape = Enum.PartType.Cylinder
-		ring.Size = Vector3.new(0.2, 1, 1)
-		-- El eje del cilindro (X) apunta en la dirección del golpe, o hacia arriba para el aro del piso.
-		local axis = flat and Vector3.yAxis or dir
-		local at = flat and (position - Vector3.new(0, 2.6, 0)) or position
-		local up = math.abs(axis:Dot(Vector3.yAxis)) > 0.9 and Vector3.zAxis or Vector3.yAxis
-		ring.CFrame = CFrame.fromMatrix(at, axis, up)
-		ring.Parent = workspace
-		local size = flat and 22 or 13
-		TweenService:Create(ring, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{ Size = Vector3.new(0.05, size, size), Transparency = 1 }):Play()
-		task.delay(0.7, function() ring:Destroy() end)
-	end
-	local light = Instance.new("Part")
-	light.Anchored, light.CanCollide, light.CanQuery, light.CanTouch, light.Transparency = true, false, false, false, 1
-	light.Size, light.CFrame, light.Parent = Vector3.one, CFrame.new(position), workspace
-	local glow = Instance.new("PointLight")
-	glow.Color, glow.Range, glow.Brightness, glow.Parent = color, 26, 6, light
-	TweenService:Create(glow, TweenInfo.new(0.6), { Brightness = 0 }):Play()
-	task.delay(0.7, function() light:Destroy() end)
-end
+-- (2026-12-14: los aros de neón de 13 y 22 studs y la luz del remate se quitaron; el anillo del KO es AnimeFX.KO.)
 
 -- Candidatos: personajes de jugadores y NPC de pelea.
 local function fighters()
@@ -117,7 +90,6 @@ local function play(ring)
 
 	-- Onda, destello y sonido para todos los que están cerca.
 	local impactPoint = loserRoot.Position + Vector3.new(0, 0.8, 0) - dir * 0.6
-	shockwave(impactPoint, dir, style.Color)
 	local sounds = Combat.Sounds
 	PresentationAudio.Play("Bass", loserRoot.Position, 1.4)
 	sound(sounds.ImpactoContra[1], 1, 0.75 * style.Pitch, loserRoot)
@@ -126,7 +98,7 @@ local function play(ring)
 		sound(sounds.Whoosh, 0.7, 0.6 * style.Pitch, loserRoot)
 		sound(sounds.Heavy, 0.8, 0.55 * style.Pitch, loserRoot)
 	end)
-	AnimeFX.KO(loserRoot.Position + Vector3.new(0, 1.2, 0), mine, winner) -- onda y chispas en el mundo; impact frame si es tu pelea
+	AnimeFX.KO(impactPoint, mine, winner, loser) -- onda y chispas en el mundo; impact frame si es tu pelea
 	if not mine then return end
 
 	playing = true

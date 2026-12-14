@@ -1,12 +1,24 @@
-"""Efectos de anime de combate dibujados por código (2026-12-14).
+"""Efectos de anime de pelea dibujados por código (v2, 2026-12-14). Sin IA: solo geometría con Pillow.
 
-Genera hojas flipbook 4x4 (1024x1024, 16 cuadros de 256 px) en blanco con contorno oscuro y fondo
-transparente. En Roblox se usan con ParticleEmitter.FlipbookLayout = Grid4x4 y FlipbookMode = OneShot;
-el blanco toma el color del emisor (color del guante o del golpe) y el contorno se queda oscuro.
+Estilo: bordes duros, formas delgadas y puntiagudas, gris y blanco con contorno oscuro fino, pocos cuadros.
+Hojas flipbook 4x4 (1024x1024, 16 cuadros de 256 px) con fondo transparente, para ParticleEmitter con
+FlipbookLayout = Grid4x4 y FlipbookMode = OneShot. El emisor tiñe multiplicando: el blanco toma el color y el
+negro se queda negro.
 
-  python tools/vfx/flipbooks.py            -> docs/referencias/arte/vfx/*.png y una hoja de contacto
+Hojas de una capa (gris/blanco, se usan casi sin teñir):
+  lineas   líneas de aire afiladas en la dirección del golpe (+X = hacia adelante)
+  impacto  destello de estrella con puntas muy afiladas y rayos radiales delgados
+  onda     onda de choque delgada con borde nítido que se rompe en arcos
+  chispas  agujas finas que salen disparadas
+  polvo    nubes de polvo angulosas (dos tonos de gris) que se levantan y se deshacen
+  grietas  grietas en la lona (se dibuja acostada sobre el piso)
+Hojas de dos capas (se emiten juntas, alineadas): *_borde se tiñe del color del guante y lleva el contorno
+oscuro; *_cuerpo va encima, en blanco/gris, y deja ver solo la orilla de color.
+  aura     lengua de energía con picos que sube como llama
+  rayo     chispa eléctrica quebrada con ramas
+  destello estrella de 4 puntas muy afilada
 
-Cada cuadro se dibuja a 4x y se reduce (bordes nítidos sin dientes). Sin IA: solo geometría.
+  python tools/vfx/flipbooks.py [nombres...]   -> docs/referencias/arte/vfx/vfx_<nombre>.png y contacto.png
 """
 import math
 import os
@@ -16,43 +28,24 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 CELL = 256
-SS = 4  # supersampling
+SS = 4  # supersampling: se dibuja a 1024 por cuadro y se reduce (bordes nítidos sin dientes)
 GRID = 4
 FRAMES = GRID * GRID
-INK = (22, 18, 30)  # contorno: casi negro, un poco morado (no se tiñe)
+INK = (28, 26, 34)
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "referencias", "arte", "vfx")
+BIG = CELL * SS
 
 
 def ease_out(t, p=3.0):
-    return 1 - (1 - t) ** p
+    return 1 - (1 - max(0.0, min(1.0, t))) ** p
 
 
 def ease_in(t, p=2.0):
-    return t ** p
-
-
-def finish(mask, outline_px):
-    """mask (L, a escala SS) -> cuadro RGBA 256 con relleno blanco y contorno de tinta."""
-    if outline_px > 0:
-        k = int(outline_px * SS) * 2 + 1
-        grown = mask.filter(ImageFilter.MaxFilter(k))
-    else:
-        grown = mask
-    big = Image.new("RGBA", mask.size, INK + (0,))
-    big.putalpha(grown)
-    white = Image.new("RGBA", mask.size, (255, 255, 255, 255))
-    big.paste(white, (0, 0), mask)
-    return big.resize((CELL, CELL), Image.LANCZOS)
-
-
-def canvas():
-    img = Image.new("L", (CELL * SS, CELL * SS), 0)
-    return img, ImageDraw.Draw(img)
+    return max(0.0, min(1.0, t)) ** p
 
 
 def P(x, y):
-    """coordenadas normalizadas (-1..1, centro 0) -> píxeles a escala SS."""
-    h = CELL * SS / 2
+    h = BIG / 2
     return (h + x * h, h - y * h)
 
 
@@ -60,208 +53,345 @@ def polar(r, a):
     return (r * math.cos(a), r * math.sin(a))
 
 
-# ---------------------------------------------------------------- 1. impacto con rayos radiales
-def impacto(i, rng_seed=7):
-    rng = random.Random(rng_seed)
-    t = i / (FRAMES - 1)
-    img, d = canvas()
-    n = 11
-    rays = [(2 * math.pi * k / n + rng.uniform(-0.12, 0.12), rng.uniform(0.62, 1.0), rng.uniform(0.7, 1.3)) for k in range(n)]
-    grow = ease_out(min(1, t / 0.22))  # 0-3: salen
-    hollow = ease_in(max(0, (t - 0.12) / 0.88), 1.6)  # el centro se vacía hacia afuera
-    for a, length, width in rays:
-        tip = 0.18 + 0.78 * length * grow
-        base = 0.10 + hollow * (tip - 0.04)
-        if tip - base < 0.02:
-            continue
-        half = 0.21 * width * (1 - 0.75 * hollow) * (0.55 if length < 0.8 else 1)
-        pts = [P(*polar(base, a - half)), P(*polar(tip, a)), P(*polar(base, a + half))]
-        d.polygon(pts, fill=255)
-    if t < 0.2:  # destello central en los primeros cuadros
-        r = 0.34 * (1 - t / 0.2) + 0.08
-        d.ellipse([P(-r, r), P(r, -r)], fill=255)
-    return finish(img, 3.2 * (1 - 0.5 * t))
+def layer():
+    img = Image.new("L", (BIG, BIG), 0)
+    return img, ImageDraw.Draw(img)
 
 
-# ---------------------------------------------------------------- 2. onda de choque en anillo
-def onda(i):
-    t = i / (FRAMES - 1)
-    img, d = canvas()
-    r = 0.14 + 0.80 * ease_out(t, 2.6)
-    th = 0.16 * (1 - t) ** 1.4 + 0.012
-    d.ellipse([P(-r, r), P(r, -r)], fill=255)
-    ri = max(0.0, r - th)
-    d.ellipse([P(-ri, ri), P(ri, -ri)], fill=0)
-    if t > 0.45:  # se rompe en segmentos al final
-        gaps = 10
-        cut = (t - 0.45) / 0.55
-        for k in range(gaps):
-            a0 = 2 * math.pi * k / gaps + 0.3
-            span = 0.62 * cut * (2 * math.pi / gaps)
-            pts = [P(0, 0)] + [P(*polar(1.2, a0 + span * s / 6)) for s in range(7)]
-            d.polygon(pts, fill=0)
-    # segundo anillo fino y retrasado
-    t2 = (t - 0.18) / 0.82
-    if 0 < t2 < 0.85:
-        r2 = 0.10 + 0.62 * ease_out(t2, 2.2)
-        th2 = 0.05 * (1 - t2) + 0.008
-        ring = Image.new("L", img.size, 0)
-        dd = ImageDraw.Draw(ring)
-        dd.ellipse([P(-r2, r2), P(r2, -r2)], fill=255)
-        dd.ellipse([P(-(r2 - th2), r2 - th2), P(r2 - th2, -(r2 - th2))], fill=0)
-        img = ImageChops.lighter(img, ring)
-    return finish(img, 2.6 * (1 - 0.6 * t))
+def grow(mask, px):
+    k = int(px * SS) * 2 + 1
+    return mask.filter(ImageFilter.MaxFilter(k)) if k > 1 else mask
 
 
-# ---------------------------------------------------------------- 3. corte de aire (smear) al lanzar el golpe
-def smear(i):
-    """Estela curva: la cabeza (el puño) a la derecha; la cola se come de atrás hacia adelante."""
-    t = i / (FRAMES - 1)
-    img, d = canvas()
-    reach = ease_out(min(1, t / 0.25))  # 0-4: se estira
-    eat = ease_in(max(0, (t - 0.18) / 0.82), 1.3)  # la cola desaparece
-    head = 0.78
-    tail = head - 1.65 * reach
-    start = tail + (head - tail) * eat
-    if head - start < 0.03:
-        return finish(img, 0)
-
-    def band(offset, width, bow, frac_len):
-        st = head - (head - start) * frac_len
-        n = 40
-        top, bot = [], []
-        for s in range(n + 1):
-            u = s / n
-            x = st + (head - st) * u
-            # grosor: cero en la cola, máximo cerca de la cabeza, redondo al frente
-            w = width * (u ** 0.8) * (1 - (max(0, u - 0.9) / 0.1) ** 2) ** 0.5
-            y = offset + bow * (x - head) ** 2  # curva suave
-            top.append(P(x, y + w))
-            bot.append(P(x, y - w))
-        d.polygon(top + bot[::-1], fill=255)
-
-    band(0.0, 0.17, -0.22, 1.0)
-    band(0.27, 0.045, -0.30, 0.72)
-    band(-0.25, 0.04, -0.14, 0.62)
-    band(0.43, 0.022, -0.36, 0.45)
-    return finish(img, 2.4)
+def shrink(mask, px):
+    k = int(px * SS) * 2 + 1
+    return mask.filter(ImageFilter.MinFilter(k)) if k > 1 else mask
 
 
-# ---------------------------------------------------------------- 4. chispas
-def chispas(i, seed=21):
+def compose(fills, outline_px=1.6, alpha=1.0):
+    """fills: lista de (máscara L, gris 0-255) de abajo hacia arriba. Devuelve cuadro RGBA 256."""
+    union = Image.new("L", (BIG, BIG), 0)
+    for m, _ in fills:
+        union = ImageChops.lighter(union, m)
+    edge = grow(union, outline_px) if outline_px > 0 else union
+    out = Image.new("RGBA", (BIG, BIG), INK + (0,))
+    out.putalpha(edge)
+    for m, g in fills:
+        out.paste(Image.new("RGBA", (BIG, BIG), (g, g, g, 255)), (0, 0), m)
+    if alpha < 1:
+        a = out.getchannel("A").point(lambda v: int(v * alpha))
+        out.putalpha(a)
+    return out.resize((CELL, CELL), Image.LANCZOS)
+
+
+def needle(d, x, y, ang, length, width, back=0.25):
+    """Aguja de dos puntas: punta larga adelante (ang), corta atrás."""
+    fx, fy = x + math.cos(ang) * length * (1 - back), y + math.sin(ang) * length * (1 - back)
+    bx, by = x - math.cos(ang) * length * back, y - math.sin(ang) * length * back
+    sx, sy = -math.sin(ang) * width, math.cos(ang) * width
+    d.polygon([P(fx, fy), P(x + sx, y + sy), P(bx, by), P(x - sx, y - sy)], fill=255)
+
+
+def star(d, x, y, n, ro, ri, rot):
+    pts = []
+    for k in range(n * 2):
+        r = ro[k // 2 % len(ro)] if k % 2 == 0 else ri
+        a = rot + k * math.pi / n
+        pts.append(P(x + r * math.cos(a), y + r * math.sin(a)))
+    d.polygon(pts, fill=255)
+
+
+# ---------------------------------------------------------------- una capa
+def lineas(i, seed=5):
     rng = random.Random(seed)
     t = i / (FRAMES - 1)
-    img, d = canvas()
-    for k in range(11):
-        a = 2 * math.pi * k / 11 + rng.uniform(-0.25, 0.25)
-        speed = rng.uniform(0.55, 1.0)
-        life = rng.uniform(0.65, 1.0)
+    white, dw = layer()
+    gray, dg = layer()
+    head = 0.92
+    for k in range(7):
+        y = rng.uniform(-0.32, 0.32)
+        L = rng.uniform(0.9, 1.75)
+        w = rng.uniform(0.010, 0.026)
+        delay = rng.uniform(0, 0.12)
+        u = (t - delay) / (1 - delay)
+        if u <= 0:
+            continue
+        out = ease_out(min(1, u / 0.22), 2.5)  # se estira de golpe
+        eat = ease_in(max(0, (u - 0.2) / 0.8), 1.2)  # la cola se come hacia la punta
+        tail = head - L * out
+        start = tail + (head - tail) * eat
+        if head - start < 0.02:
+            continue
+        x0, x1 = start, head - 0.06 * rng.random()
+        mid = x0 + (x1 - x0) * 0.78
+        ww = w * (1 - 0.6 * eat)
+        d = dw if k % 3 else dg
+        d.polygon([P(x0, y), P(mid, y + ww), P(x1, y), P(mid, y - ww)], fill=255)
+    return compose([(gray, 170), (white, 255)], 1.2)
+
+
+def impacto(i, seed=11):
+    rng = random.Random(seed)
+    t = i / (FRAMES - 1)
+    core, dc = layer()
+    rays, dr = layer()
+    gr, dgr = layer()
+    # estrella: 8 puntas muy afiladas, grande en 0-3 y se encoge rápido
+    s = ease_out(min(1, t / 0.12)) * (1 - ease_in(max(0, (t - 0.12) / 0.45), 1.3))
+    if s > 0.02:
+        ro = [0.62 * s, 0.34 * s]
+        star(dc, 0, 0, 8, ro, 0.06 * s, rng.uniform(0, 1))
+    # rayos delgados que salen y se adelgazan
+    for k in range(18):
+        a = 2 * math.pi * k / 18 + rng.uniform(-0.1, 0.1)
+        r0 = 0.18 + 0.7 * ease_out(t, 2.2)
+        L = (0.28 + 0.2 * rng.random()) * (1 - t) ** 0.8
+        w = (0.018 + 0.012 * rng.random()) * (1 - t)
+        if L < 0.02 or w < 0.002:
+            continue
+        cx, cy = polar(r0 + L * 0.5, a)
+        needle(dgr if k % 4 == 0 else dr, cx, cy, a, L, w, 0.5)
+    return compose([(gr, 160), (rays, 245), (core, 255)], 1.4)
+
+
+def onda(i):
+    t = i / (FRAMES - 1)
+    outer, do = layer()
+    inner, di = layer()
+    r = 0.14 + 0.82 * ease_out(t, 3.2)
+    th = 0.05 * (1 - t) ** 1.2 + 0.006
+    do.ellipse([P(-r, r), P(r, -r)], fill=255)
+    do.ellipse([P(-(r - th), r - th), P(r - th, -(r - th))], fill=0)
+    r2 = r - th - 0.025
+    th2 = th * 0.45
+    if r2 > 0.05:
+        di.ellipse([P(-r2, r2), P(r2, -r2)], fill=255)
+        di.ellipse([P(-(r2 - th2), r2 - th2), P(r2 - th2, -(r2 - th2))], fill=0)
+    if t > 0.35:  # se rompe en arcos con cortes en punta
+        cut = (t - 0.35) / 0.65
+        for m in (outer, inner):
+            dd = ImageDraw.Draw(m)
+            for k in range(9):
+                a0 = 2 * math.pi * k / 9 + 0.2
+                span = 0.7 * cut * (2 * math.pi / 9)
+                dd.polygon([P(0, 0), P(*polar(1.3, a0)), P(*polar(1.3, a0 + span))], fill=0)
+    return compose([(inner, 165), (outer, 255)], 1.3)
+
+
+def chispas(i, seed=23):
+    rng = random.Random(seed)
+    t = i / (FRAMES - 1)
+    w_, dw = layer()
+    g_, dg = layer()
+    for k in range(14):
+        a = 2 * math.pi * k / 14 + rng.uniform(-0.2, 0.2)
+        life = rng.uniform(0.55, 1.0)
         u = t / life
         if u >= 1:
             continue
-        dist = 0.12 + 0.78 * speed * ease_out(u, 2.2)
-        ln = (0.42 * speed) * (1 - u) ** 0.7 + 0.02
-        wd = 0.06 * (1 - u) + 0.01
-        c = polar(dist, a)
-        back = polar(dist - ln, a)
-        side = (-math.sin(a) * wd, math.cos(a) * wd)
-        mid = ((c[0] + back[0]) / 2, (c[1] + back[1]) / 2)
-        pts = [P(*c), P(mid[0] + side[0], mid[1] + side[1]), P(*back), P(mid[0] - side[0], mid[1] - side[1])]
-        d.polygon(pts, fill=255)
-    for k in range(6):  # puntitos
-        a = rng.uniform(0, 2 * math.pi)
-        u = t / rng.uniform(0.5, 0.9)
-        if u >= 1:
-            continue
-        dist = 0.2 + rng.uniform(0.4, 0.75) * ease_out(u)
-        r = 0.035 * (1 - u) + 0.006
-        x, y = polar(dist, a)
-        d.ellipse([P(x - r, y + r), P(x + r, y - r)], fill=255)
-    return finish(img, 2.2)
+        dist = 0.1 + 0.8 * rng.uniform(0.6, 1.0) * ease_out(u, 2.4)
+        L = 0.34 * rng.uniform(0.6, 1.0) * (1 - u) ** 0.6 + 0.03
+        w = 0.016 * (1 - u) + 0.004
+        cx, cy = polar(dist - L * 0.3, a)
+        needle(dg if k % 3 == 0 else dw, cx, cy, a, L, w, 0.3)
+    return compose([(g_, 160), (w_, 255)], 1.1)
 
 
-# ---------------------------------------------------------------- 5. destello de KO
-def ko(i, seed=3):
+def blob(d, cx, cy, r, seed, verts=15):
+    """Nube angulosa: polígono irregular de lóbulos con puntas (no círculos)."""
+    rng = random.Random(seed)
+    pts = []
+    for k in range(verts):
+        a = 2 * math.pi * k / verts + rng.uniform(-0.15, 0.15)
+        rr = r * (rng.uniform(0.9, 1.0) if k % 2 == 0 else rng.uniform(0.74, 0.82))
+        pts.append(P(cx + rr * math.cos(a), cy + rr * math.sin(a) * 0.8))
+    d.polygon(pts, fill=255)
+
+
+def polvo(i, seed=31):
     rng = random.Random(seed)
     t = i / (FRAMES - 1)
-    img, d = canvas()
-    spin = 0.35 * t
-    pop = ease_out(min(1, t / 0.15))
-    fade = ease_in(max(0, (t - 0.35) / 0.65), 1.4)
-    # estrella de 4 puntas («kira») grande + 4 puntas cortas en diagonal
-    for k, (L, W) in enumerate([(0.96, 0.15), (0.52, 0.10)]):
-        L = L * pop * (1 - 0.85 * fade)
-        W = W * (1 - 0.8 * fade)
-        if L < 0.03:
+    light, dl = layer()
+    shade, ds = layer()
+    for k in range(10):
+        side = -1 if k % 2 else 1
+        x0 = side * rng.uniform(0.0, 0.25)
+        spread = side * rng.uniform(0.25, 0.6)
+        u = ease_out(t, 2.2)
+        x = x0 + spread * u
+        y = -0.55 + rng.uniform(0.0, 0.25) + 0.35 * u * rng.uniform(0.5, 1)
+        r = (0.13 + 0.1 * rng.random()) * (0.5 + 0.8 * ease_out(t / 0.4)) * (1 - ease_in(max(0, (t - 0.55) / 0.45), 1.5))
+        if r < 0.015:
             continue
-        for q in range(4):
-            a = spin + q * math.pi / 2 + (math.pi / 4 if k else 0)
-            pts = [P(*polar(L, a)), P(*polar(W, a + math.pi / 2)), P(0, 0), P(*polar(W, a - math.pi / 2))]
-            d.polygon(pts, fill=255)
-    if t < 0.25:
-        r = 0.30 * pop * (1 - t / 0.25) + 0.05
-        d.ellipse([P(-r, r), P(r, -r)], fill=255)
-    # corona de rayos finos que se aleja
-    if t > 0.08:
-        u = (t - 0.08) / 0.92
-        for k in range(22):
-            a = 2 * math.pi * k / 22 + rng.uniform(-0.06, 0.06)
-            r0 = 0.32 + 0.6 * ease_out(u, 2)
-            r1 = r0 + (0.22 * rng.uniform(0.6, 1.2)) * (1 - u)
-            w = 0.022 * (1 - u) + 0.004
-            if r1 - r0 < 0.01:
-                continue
-            pts = [P(*polar(r0, a - w)), P(*polar(r1, a)), P(*polar(r0, a + w))]
-            d.polygon(pts, fill=255)
-    # anillo
-    rr = 0.2 + 0.75 * ease_out(t, 2.4)
-    th = 0.07 * (1 - t) + 0.006
-    ring = Image.new("L", img.size, 0)
-    dd = ImageDraw.Draw(ring)
-    dd.ellipse([P(-rr, rr), P(rr, -rr)], fill=255)
-    dd.ellipse([P(-(rr - th), rr - th), P(rr - th, -(rr - th))], fill=0)
-    img = ImageChops.lighter(img, ring)
-    return finish(img, 3.0 * (1 - 0.5 * t))
+        sd = seed * 100 + k * 7 + i // 3  # la silueta cambia cada 3 cuadros (se «hierve» como en anime)
+        blob(ds, x, y, r, sd)
+        blob(dl, x - r * 0.12, y + r * 0.18, r * 0.72, sd + 1)
+    return compose([(shade, 150), (light, 214)], 1.2)
 
 
-SHEETS = {"impacto": impacto, "onda": onda, "smear": smear, "chispas": chispas, "ko": ko}
+def grietas(i, seed=41):
+    rng = random.Random(seed)
+    t = i / (FRAMES - 1)
+    m, d = layer()
+    reach = ease_out(min(1, t / 0.18), 2)
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + rng.uniform(-0.3, 0.3)
+        r, x, y = 0.0, 0.0, 0.0
+        total = rng.uniform(0.5, 0.9) * reach
+        w = 0.022
+        while r < total:
+            step = rng.uniform(0.06, 0.12)
+            a2 = a + rng.uniform(-0.45, 0.45)
+            nx, ny = x + math.cos(a2) * step, y + math.sin(a2) * step
+            d.line([P(x, y), P(nx, ny)], fill=255, width=max(1, int(w * BIG / 2)))
+            if rng.random() < 0.25:  # rama corta
+                b = a2 + rng.choice([-1, 1]) * rng.uniform(0.6, 1.0)
+                d.line([P(nx, ny), P(nx + math.cos(b) * step * 0.8, ny + math.sin(b) * step * 0.8)], fill=255, width=max(1, int(w * 0.6 * BIG / 2)))
+            x, y, r = nx, ny, r + step
+            w *= 0.82
+    alpha = 1 - ease_in(max(0, (t - 0.5) / 0.5), 1.2)
+    out = Image.new("RGBA", (BIG, BIG), (34, 30, 30, 0))
+    out.putalpha(m.point(lambda v: int(v * 0.9 * alpha)))
+    return out.resize((CELL, CELL), Image.LANCZOS)
 
 
-def build(name, fn):
-    sheet = Image.new("RGBA", (CELL * GRID, CELL * GRID), (0, 0, 0, 0))
-    for i in range(FRAMES):
-        sheet.paste(fn(i), ((i % GRID) * CELL, (i // GRID) * CELL))
-    return sheet
+# ---------------------------------------------------------------- dos capas
+def two_layer(shape_fn, rim_px, body_gray=255, shade_gray=215, outline_px=1.6):
+    """shape_fn(i) -> máscara de la forma completa. Devuelve (borde, cuerpo) para el cuadro."""
+    def frames(i):
+        full = shape_fn(i)
+        rim = compose([(full, 255)], outline_px)  # se tiñe; el contorno queda oscuro
+        body = shrink(full, rim_px)
+        lower = Image.new("L", (BIG, BIG), 0)
+        ImageDraw.Draw(lower).rectangle([0, int(BIG * 0.62), BIG, BIG], fill=255)
+        shade = ImageChops.multiply(body, lower)
+        top = ImageChops.subtract(body, shade)
+        bodyimg = Image.new("RGBA", (BIG, BIG), (0, 0, 0, 0))
+        bodyimg.paste(Image.new("RGBA", (BIG, BIG), (shade_gray,) * 3 + (255,)), (0, 0), shade)
+        bodyimg.paste(Image.new("RGBA", (BIG, BIG), (body_gray,) * 3 + (255,)), (0, 0), top)
+        return rim, bodyimg.resize((CELL, CELL), Image.LANCZOS)
+    return frames
+
+
+def aura_shape(i, seed=51):
+    """Lengua de energía: base ancha abajo, pico principal y picos laterales que suben; al final la punta se
+    separa como esquirla y todo se adelgaza."""
+    rng = random.Random(seed)
+    t = i / (FRAMES - 1)
+    m, d = layer()
+    rise = ease_out(min(1, t / 0.35), 2)
+    thin = ease_in(max(0, (t - 0.35) / 0.65), 1.2)
+    base_y = -0.9 + 0.5 * thin
+    h = (0.35 + 1.25 * rise) * (1 - 0.35 * thin)
+    w = 0.26 * (1 - 0.75 * thin)
+    lean = 0.08 * math.sin(i * 0.9)
+    tip = (lean, base_y + h)
+    # silueta: izquierda sube con 2 picos, punta, derecha baja con 2 picos
+    left = [(-w * 0.45, base_y), (-w * 0.9, base_y + h * 0.22), (-w * 1.45, base_y + h * 0.48), (-w * 0.55, base_y + h * 0.42),
+            (-w * 0.7, base_y + h * 0.66), (-w * 1.05, base_y + h * 0.84), (-w * 0.25, base_y + h * 0.7)]
+    right = [(w * 0.3, base_y + h * 0.76), (w * 0.95, base_y + h * 0.95), (w * 0.62, base_y + h * 0.55),
+             (w * 1.35, base_y + h * 0.6), (w * 0.8, base_y + h * 0.3), (w * 1.1, base_y + h * 0.12), (w * 0.45, base_y)]
+    jitter = random.Random(seed + i // 2)
+    pts = [(x + jitter.uniform(-0.02, 0.02), y) for x, y in left] + [tip] + [(x + jitter.uniform(-0.02, 0.02), y) for x, y in right]
+    # base en punta hacia abajo (no redonda)
+    pts.append((0, base_y - 0.2 * (1 - thin)))
+    d.polygon([P(x, y) for x, y in pts], fill=255)
+    if t > 0.45:  # esquirla que se separa de la punta y sube
+        u = (t - 0.45) / 0.55
+        sy = tip[1] + 0.1 + 0.5 * u
+        sw = 0.07 * (1 - u)
+        if sw > 0.008:
+            d.polygon([P(tip[0], sy + 0.22 * (1 - u)), P(tip[0] + sw, sy), P(tip[0], sy - 0.12 * (1 - u)), P(tip[0] - sw, sy)], fill=255)
+    return m
+
+
+def rayo_shape(i, seed=61):
+    rng = random.Random(seed * 100 + i)  # cada cuadro un rayo nuevo (parpadeo)
+    t = i / (FRAMES - 1)
+    m, d = layer()
+    if i in (5, 10, 14):  # cuadros apagados: parpadeo eléctrico
+        return m
+    width = (0.075 * (1 - t) + 0.03) * BIG / 2
+
+    def bolt(x, y, ang, length, w, depth):
+        segs = rng.randint(5, 7)
+        pts = [(x, y)]
+        for k in range(segs):
+            step = length / segs
+            a = ang + rng.uniform(-0.7, 0.7)
+            x, y = x + math.cos(a) * step, y + math.sin(a) * step
+            pts.append((x, y))
+        d.line([P(*p) for p in pts], fill=255, width=max(2, int(w)), joint="curve")
+        if depth > 0:
+            for k in range(1, len(pts) - 1):
+                if rng.random() < 0.3:
+                    bolt(pts[k][0], pts[k][1], ang + rng.choice([-1, 1]) * rng.uniform(0.5, 1.1), length * 0.4, w * 0.6, depth - 1)
+
+    a0 = rng.uniform(0, 2 * math.pi)
+    sx, sy = polar(0.75, a0 + math.pi)
+    bolt(sx, sy, a0 + rng.uniform(-0.3, 0.3), 1.5 * (0.7 + 0.3 * (1 - t)), width, 1)
+    return m
+
+
+def destello_shape(i):
+    t = i / (FRAMES - 1)
+    m, d = layer()
+    s = ease_out(min(1, t / 0.15)) * (1 - ease_in(max(0, (t - 0.25) / 0.75), 1.5))
+    if s < 0.02:
+        return m
+    rot = 0.25 * t
+    star(d, 0, 0, 4, [0.95 * s, 0.6 * s], 0.07 * s, math.pi / 2 + rot)
+    star(d, 0, 0, 4, [0.38 * s], 0.05 * s, math.pi / 4 + rot)
+    return m
+
+
+SINGLE = {"lineas": lineas, "impacto": impacto, "onda": onda, "chispas": chispas, "polvo": polvo, "grietas": grietas}
+DOUBLE = {
+    "aura": two_layer(aura_shape, 4.5, shade_gray=255),
+    "rayo": two_layer(rayo_shape, 2.2, body_gray=255, shade_gray=255),
+    "destello": two_layer(destello_shape, 4),
+}
+
+
+def sheet(frames):
+    s = Image.new("RGBA", (CELL * GRID, CELL * GRID), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        s.paste(f, ((i % GRID) * CELL, (i // GRID) * CELL))
+    return s
+
+
+def tint(img, rgb):
+    r, g, b, a = img.split()
+    return Image.merge("RGBA", (r.point(lambda v: v * rgb[0] // 255), g.point(lambda v: v * rgb[1] // 255), b.point(lambda v: v * rgb[2] // 255), a))
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    only = sys.argv[1:] or list(SHEETS)
-    sheets = {}
-    for name in only:
-        s = build(name, SHEETS[name])
-        s.save(os.path.join(OUT, f"vfx_{name}.png"), optimize=True)
-        sheets[name] = s
+    names = sys.argv[1:] or list(SINGLE) + list(DOUBLE)
+    previews = []
+    for name in names:
+        if name in SINGLE:
+            frames = [SINGLE[name](i) for i in range(FRAMES)]
+            sheet(frames).save(os.path.join(OUT, f"vfx_{name}.png"), optimize=True)
+            previews.append((name, frames, None))
+        else:
+            pairs = [DOUBLE[name](i) for i in range(FRAMES)]
+            sheet([p[0] for p in pairs]).save(os.path.join(OUT, f"vfx_{name}_borde.png"), optimize=True)
+            sheet([p[1] for p in pairs]).save(os.path.join(OUT, f"vfx_{name}_cuerpo.png"), optimize=True)
+            previews.append((name, pairs, (255, 120, 40) if name == "aura" else (120, 170, 255) if name == "rayo" else (255, 205, 80)))
         print("ok", name)
-    # hoja de contacto sobre gris y teñida, para revisar
-    tints = [(255, 255, 255), (255, 170, 60), (90, 200, 255), (255, 90, 120), (190, 120, 255)]
-    rows = []
-    for j, (name, s) in enumerate(sheets.items()):
-        row = Image.new("RGB", (CELL * 8 // 2, CELL // 2), (70, 72, 78))
-        small = s.resize((512, 512), Image.LANCZOS)
-        tint = tints[j % len(tints)]
+    # hoja de contacto: 8 cuadros por efecto sobre gris medio (las de dos capas, compuestas con color de ejemplo)
+    contact = Image.new("RGB", (1024, 128 * len(previews)), (92, 94, 100))
+    for j, (name, frames, color) in enumerate(previews):
         for f in range(8):
-            fr = small.crop(((f * 2 % 4) * 128, (f * 2 // 4) * 128, (f * 2 % 4) * 128 + 128, (f * 2 // 4) * 128 + 128))
-            r, g, b, a = fr.split()
-            fr = Image.merge("RGBA", (r.point(lambda v, c=tint[0]: v * c // 255), g.point(lambda v, c=tint[1]: v * c // 255),
-                                      b.point(lambda v, c=tint[2]: v * c // 255), a))
-            row.paste(fr, (f * 128, 0), fr)
-        rows.append(row)
-    if rows:
-        contact = Image.new("RGB", (1024, 128 * len(rows)), (70, 72, 78))
-        for j, r in enumerate(rows):
-            contact.paste(r, (0, j * 128))
-        contact.save(os.path.join(OUT, "contacto.png"))
+            fr = frames[f * 2]
+            if color:
+                comp = tint(fr[0], color)
+                comp.alpha_composite(fr[1])
+                fr = comp
+            fr = fr.resize((128, 128), Image.LANCZOS)
+            contact.paste(fr, (f * 128, j * 128), fr)
+    contact.save(os.path.join(OUT, "contacto.png"))
 
 
 if __name__ == "__main__":

@@ -2,6 +2,26 @@
 
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
+## 2026-12-14 · Efectos de anime v2, filosos (flipbook, subidos con OK de Carlos) · [claude]
+Dibujados por código con `tools/vfx/flipbooks.py` v2 (Python + Pillow, sin IA). Hojas 4x4 de 1024 px con bordes duros, formas delgadas y puntiagudas, en blanco y gris. Las hojas de dos capas (`_borde` y `_cuerpo`) llevan el color del guante solo en la orilla. Originales en `docs/referencias/arte/vfx/`. Las uso desde `Config/Feel.lua → Anime.Flipbook.Textures`.
+
+| Efecto | Archivo | ID |
+|---|---|---|
+| Líneas de aire | vfx_lineas.png | rbxassetid://99790443315166 |
+| Impacto (estrella de puntas afiladas y rayos) | vfx_impacto.png | rbxassetid://107598210270180 |
+| Onda de choque de borde nítido | vfx_onda.png | rbxassetid://72424034883455 |
+| Chispas finas | vfx_chispas.png | rbxassetid://105746726308137 |
+| Polvo que se levanta | vfx_polvo.png | rbxassetid://132145374220102 |
+| Grietas en la lona | vfx_grietas.png | rbxassetid://81341037173479 |
+| Aura con picos (orilla) | vfx_aura_borde.png | rbxassetid://120910356775339 |
+| Aura con picos (cuerpo) | vfx_aura_cuerpo.png | rbxassetid://89806124029322 |
+| Rayo eléctrico (orilla) | vfx_rayo_borde.png | rbxassetid://102864808952333 |
+| Rayo eléctrico (cuerpo) | vfx_rayo_cuerpo.png | rbxassetid://102888504025532 |
+| Destello de 4 puntas (orilla) | vfx_destello_borde.png | rbxassetid://85739577962584 |
+| Destello de 4 puntas (cuerpo) | vfx_destello_cuerpo.png | rbxassetid://124150459752286 |
+
+Los 5 IDs v1 de abajo ya no se usan: siguen en la cuenta, pero el juego no los carga.
+
 ## 2026-12-14 · Efectos de anime propios (flipbook, subidos con OK de Carlos) · [claude]
 Dibujados por código con `tools/vfx/flipbooks.py` (Python + Pillow, sin IA). Hojas 4x4 de 1024 px, en blanco con contorno oscuro y fondo transparente. Originales en `docs/referencias/arte/vfx/`.
 

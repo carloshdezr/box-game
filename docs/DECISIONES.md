@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-14 · Efectos v2: filosos, en blanco y gris, con color solo en la orilla · [claude]
+- Los efectos van en blanco y gris; el color del guante solo en la orilla. Para eso se usan dos hojas por efecto: una orilla teñida debajo y un cuerpo blanco encima, mismo cuadro y misma posición. Con una sola hoja teñida, todo el efecto sale del color.
+- Los tiempos de vida son de 0.1 a 0.2 s para golpes y líneas (pocos cuadros, como en anime). El polvo y las grietas viven más porque se quedan en el piso.
+- Las auras salen por las orillas de la silueta según la cámara, nunca enfrente del cuerpo.
+- El polvo y las grietas solo salen en pesado, contragolpe y KO. En el saco nunca.
+- El KO ya no lleva aros de neón ni luz: el tamaño lo da el anillo flipbook.
+- Es solo inspiración de estilo de anime de pelea. No se usan imágenes, nombres ni sonidos de ninguna serie.
+
 ## 2026-12-14 · Efectos propios en flipbook y escena de 3 colores · [claude]
 - Sin gastar dinero: los efectos de combate se dibujan por código (Pillow, sin IA) como hojas 4x4 en blanco con contorno oscuro. El color lo pone el ParticleEmitter: el blanco se tiñe y el contorno se queda oscuro. Carlos dio OK para subirlas (5 imágenes).
 - Sin LightEmission ni bloom en los efectos: color sólido para que no se vea lechoso. Los centros van huecos y la vida es de 0.2–0.5 s para no tapar a los boxeadores.
