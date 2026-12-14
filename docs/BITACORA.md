@@ -1,5 +1,33 @@
 # Bitácora
 
+## 2026-12-14 · [claude] · Opciones para el salto visual: VFX, sala de sonidos, escena pesada y encargo del personaje
+- Qué hice (todo en docs/OPCIONES_SALTO_VISUAL.md; nada aplicado al juego):
+  - **VFX de anime**: 5 paquetes de pago de la Creator Store con enlace, precio y miniatura (docs/capturas/vfx/). No se pueden revisar por dentro sin comprarlos.
+    - Revisé 4 gratuitos y descarté 3:
+      - 133060042063817 trae una **puerta trasera** (script con firma falsa que hace require de código oculto).
+      - 81303707279833 trae una ventana falsa de «validación».
+      - 18181615152 es una herramienta con RemoteEvent, no VFX.
+    - El cuarto (13295712552) no trae código peligroso, pero es una recopilación con nombres de otros juegos y anime. Lo probé en el ring contra lo actual (ligero, pesado, contragolpe y KO) y no lo recomiendo.
+    - Los 4 se borraron del lugar.
+  - **Sala de sonidos** (`SalaSonidos.client.lua`, solo en Studio):
+    - F7 abre el panel; las teclas 1–0 tocan 10 candidatos de golpe conectado y R el sonido actual.
+    - Los 10 salen de 24 medidos con AudioAnalyzer (pico y graves contra agudos), con el volumen igualado.
+    - Los 11 cargan bien.
+  - **Escena pesada**: conteo de piezas, letreros, luces y colores (3,069 piezas, 177 letreros, 91 luces con 40 sombras, 20 % de superficies grandes muy saturadas) y 7 propuestas ordenadas.
+  - **Encargo del personaje** (docs/ENCARGO_PERSONAJE.md): brief en inglés y español con:
+    - el rig R15 (15 partes y nombres) y el límite de triángulos;
+    - las zonas de color;
+    - medidas medidas en Studio: centros, tamaños y pivotes de las 15 uniones;
+    - los entregables y los derechos.
+- Archivos: SalaSonidos.client.lua (nuevo), docs/OPCIONES_SALTO_VISUAL.md, docs/ENCARGO_PERSONAJE.md, docs/capturas/vfx/.
+- Qué quedó pendiente:
+  - Que Carlos elija el sonido y si compra un paquete de VFX (en ese caso lo reviso antes de usarlo).
+  - Las simplificaciones de la escena no se aplicaron.
+  - Nota: la pierna derecha superior de la malla actual mide distinto a la izquierda (1.19 × 2.10 contra 0.74 × 1.06); en el brief va como espejo de la izquierda.
+- Datos de Carlos:
+  - Monedas 276, victorias 15, guante galaxia.
+  - El cambio (de 1,169 a 182 a las 22:47 y a 276 a la 01:59, hora UTC) ya estaba en el historial del DataStore antes de mis pruebas de hoy. Mis pruebas no lo movieron (el guardado de las 02:11 sigue igual). No se tocó.
+
 ## 2026-12-13 · [claude] · Estilo nítido: efectos de guante anime, post-proceso limpio y Rojo sin errores
 - Qué hice:
   - **Efectos de guante** (CosmeticFX reescrito; Config/Cosmetics → GloveTier):

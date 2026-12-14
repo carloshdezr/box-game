@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Opciones de salto visual · 2026-12-14 · [claude]
+- docs/OPCIONES_SALTO_VISUAL.md: 5 paquetes de VFX (sin aplicar), sala de sonidos (F7 en Studio), análisis de la escena pesada con propuestas.
+- docs/ENCARGO_PERSONAJE.md: brief listo para contratar al modelador.
+- Esperando elección de Carlos: sonido de golpe, paquete de VFX y qué simplificaciones aplicar.
+
 ## Estilo nítido · 2026-12-13 · [claude]
 - **Efectos de guante estilo anime**, sin humo ni luces. Cada rareza tiene su forma:
   - Épico: rayitos.
