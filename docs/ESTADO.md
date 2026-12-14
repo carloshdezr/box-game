@@ -1,5 +1,14 @@
 # Estado actual del proyecto
 
+## Efectos v3 de anime de pelea · 2026-12-14 · [claude]
+- **Sincronía**: el efecto de golpe ahora lo crea cada cliente pegado al guante, en el cuadro exacto del contacto de la animación. Ya no sale atrás del guante.
+- **Agujas de pantalla** en pesado, contragolpe y KO (más en el KO).
+- **Smear del brazo**: copias blancas del guante y del brazo en los golpes.
+- **Destello de impacto**: núcleo cegador con rayos largos y finos.
+- **Auras de llamas altas y puntiagudas**, con núcleo blanco, orilla de color y rayitos. Los guantes Legendario y Mítico también llevan aura.
+- **Sombras más duras.**
+- 60 fps en el iPhone simulado. Datos de Carlos sin cambios: 276 monedas, 15 victorias.
+
 ## Efectos de anime v2 (filosos) · 2026-12-14 · [claude]
 - **Golpes y KO**: 12 hojas nuevas con bordes duros, en blanco y gris.
   - Líneas de aire en cada golpe.

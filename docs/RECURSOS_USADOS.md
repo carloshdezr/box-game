@@ -2,6 +2,19 @@
 
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
+## 2026-12-14 · Efectos v3 de anime de pelea (flipbook e imágenes, subidos con OK de Carlos) · [claude]
+Dibujados por código con `tools/vfx/flipbooks.py` v3 (Python + Pillow, sin IA). Filosos, 1024 px, sin bordes blandos. Originales en `docs/referencias/arte/vfx/`.
+
+| Efecto | Archivo | ID |
+|---|---|---|
+| Destello de impacto (núcleo cegador y rayos finos), hoja 4x4 | vfx_estallido.png | rbxassetid://119641577485827 |
+| Aura de llamas altas (orilla), hoja 4x4 | vfx_aura3_borde.png | rbxassetid://82494825556288 |
+| Aura de llamas altas (cuerpo), hoja 4x4 | vfx_aura3_cuerpo.png | rbxassetid://124627470083520 |
+| Aguja para líneas de pantalla (1024x96) | vfx_aguja.png | rbxassetid://86285294702153 |
+| Estela del guante (512x256) | vfx_estela.png | rbxassetid://108541263391540 |
+
+Los golpes ya no usan la hoja v2 `impacto` (la reemplaza `estallido`).
+
 ## 2026-12-14 · Efectos de anime v2, filosos (flipbook, subidos con OK de Carlos) · [claude]
 Dibujados por código con `tools/vfx/flipbooks.py` v2 (Python + Pillow, sin IA). Hojas 4x4 de 1024 px con bordes duros, formas delgadas y puntiagudas, en blanco y gris. Las hojas de dos capas (`_borde` y `_cuerpo`) llevan el color del guante solo en la orilla. Originales en `docs/referencias/arte/vfx/`. Las uso desde `Config/Feel.lua → Anime.Flipbook.Textures`.
 

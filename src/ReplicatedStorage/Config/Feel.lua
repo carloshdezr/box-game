@@ -56,14 +56,23 @@ return {
 		LeadSeconds = 0.12, -- antes del impacto (como máximo el 60 % de la preparación)
 		TailSeconds = 0.08, -- después del impacto
 		Lifetime = 0.11,
-		Width = 0.65, -- separación de los dos puntos de la estela (studs)
+		Width = 0.8, -- separación de los dos puntos de la estela (studs)
+		-- v3 (2026-12-14, anime de pelea): estela blanca con franjas duras (textura dibujada por código), sin brillo.
+		Texture = "rbxassetid://108541263391540",
 		Colors = {
-			Ligero = Color3.fromRGB(255, 244, 214), -- jab, recto, gancho: estela blanca cálida
-			Pesado = Color3.fromRGB(255, 160, 70), -- uppercut y pesado: naranja
-			Contra = Color3.fromRGB(255, 210, 80), -- ventana de contragolpe abierta: dorada
+			Ligero = Color3.fromRGB(245, 246, 250),
+			Pesado = Color3.fromRGB(255, 255, 255),
+			Contra = Color3.fromRGB(255, 255, 255),
 		},
-		StartTransparency = 0.15,
-		LightEmission = 0.8,
+		StartTransparency = 0,
+		LightEmission = 0,
+	},
+	-- Smear del brazo (2026-12-14): copias fantasma blancas del brazo que golpea en el último tramo antes del impacto
+	-- (bordes duros: son las mismas piezas del brazo, sin textura). Ghosts = cuántas copias; Window = segundos antes
+	-- del impacto en que salen; Life = lo que dura cada copia; Stretch = cuánto se estira el guante fantasma hacia atrás.
+	Smear = {
+		Ligero = { Ghosts = 2 }, Pesado = { Ghosts = 4 }, Contra = { Ghosts = 4 },
+		Window = 0.1, Life = 0.1, Transparency = 0.3, Color = Color3.fromRGB(255, 255, 255), MaxDistance = 45,
 	},
 	-- Cámara lenta al evitar un golpe (solo visual y solo en tu pantalla: las animaciones de los peleadores van
 	-- más lentas; el servidor y el otro jugador siguen a velocidad normal). Tu ventana de contragolpe ya está abierta.
@@ -106,10 +115,19 @@ return {
 		MobileScale = 0.6,
 		-- Qué golpes conectados llevan efecto grande (clases de Config/Combat → Impact).
 		Strong = { Pesado = true, Contra = true },
-		-- Líneas de velocidad radiales en tu pantalla (golpe fuerte y contragolpe que das o recibes).
-		SpeedLines = { Count = 30, Seconds = 0.2, Color = Color3.fromRGB(255, 255, 255), Gray = Color3.fromRGB(175, 178, 186), Thickness = 5, Inner = 0.2 }, -- Thickness en px a 1080p (escala con la pantalla),
 		-- «Impact frame»: 2 cuadros en blanco y negro de alto contraste (uno quemado en blanco, otro oscuro) al conectar
 		-- pesados, contragolpes y el KO. Roblox no puede invertir colores; se aproxima con ColorCorrection.
+		-- Líneas de velocidad en pantalla v3 (2026-12-14): agujas filosas (blancas con contorno negro; en el KO también
+		-- negras) que salen del punto de impacto hacia las orillas y llenan el fondo; se redibujan cada Jitter segundos.
+		-- Inner = hueco libre alrededor del impacto (fracción de la diagonal); Black = parte de agujas negras;
+		-- Width = grosor de la base en px a 1080p.
+		ScreenLines = {
+			Texture = "rbxassetid://86285294702153",
+			Pesado = { Count = 34, Seconds = 0.18, Inner = 0.2, Black = 0, Width = 22 },
+			Contra = { Count = 46, Seconds = 0.22, Inner = 0.18, Black = 0.15, Width = 26 },
+			KO = { Count = 72, Seconds = 0.3, Inner = 0.14, Black = 0.35, Width = 32 },
+			Jitter = 0.034,
+		},
 		ImpactFrame = { Seconds = 0.034, Contrast = 1.8, BrightLift = 0.20, DarkDrop = -0.18 },
 		-- Acercamiento de cámara en el KO (grados de FOV). El de golpes fuertes es Screen.GolpeFuerte.Fov.
 		Zoom = { KO = 10 },
@@ -125,19 +143,23 @@ return {
 				aura_borde = "rbxassetid://120910356775339", aura_cuerpo = "rbxassetid://89806124029322",
 				rayo_borde = "rbxassetid://102864808952333", rayo_cuerpo = "rbxassetid://102888504025532",
 				destello_borde = "rbxassetid://85739577962584", destello_cuerpo = "rbxassetid://124150459752286",
+				-- v3 (2026-12-14): destello de impacto y aura de tres tonos.
+				estallido = "rbxassetid://119641577485827",
+				aura3_borde = "rbxassetid://82494825556288", aura3_cuerpo = "rbxassetid://124627470083520",
 			},
 			MinScale = 0.8, -- en celular el tamaño no baja de esto
 			ZOffset = 1.2, -- hacia la cámara: que el cuerpo no tape el efecto
 			Hit = {
-				Ligero = { impacto = { 1.6, 0.13 }, chispas = { 1.8, 0.15 } },
-				Pesado = { impacto = { 2.4, 0.16 }, onda = { 3.2, 0.18 }, chispas = { 2.8, 0.2 }, polvo = { 2.4, 0.42 },
+				-- estallido: núcleo cegador muy breve y rayos larguísimos y delgados (v3).
+				Ligero = { estallido = { 2.2, 0.12 }, chispas = { 1.6, 0.14 } },
+				Pesado = { estallido = { 3.4, 0.15 }, onda = { 3.2, 0.18 }, chispas = { 2.8, 0.2 }, polvo = { 2.4, 0.42 },
 					grietas = { 2.6, 0.9 }, distorsion = { 2.6, 0.12 } },
-				Contra = { impacto = { 2.8, 0.16 }, onda = { 3.4, 0.18 }, onda2 = { 4.6, 0.22, 0.04 }, chispas = { 3.2, 0.2 },
+				Contra = { estallido = { 3.8, 0.16 }, onda = { 3.4, 0.18 }, onda2 = { 4.6, 0.22, 0.04 }, chispas = { 3.2, 0.2 },
 					polvo = { 2.8, 0.45 }, grietas = { 3, 0.9 }, distorsion = { 3, 0.12 } },
 				Bloqueado = { onda = { 1.5, 0.14 }, chispas = { 1.4, 0.14 } },
 			},
 			-- KO: anillo grande, polvo, líneas de velocidad alrededor y (si es tu pelea) 2 cuadros en blanco y negro.
-			KO = { impacto = { 3.4, 0.2 }, onda = { 6, 0.28 }, onda2 = { 4, 0.22, 0.05 }, chispas = { 4, 0.26 }, polvo = { 3.6, 0.55 },
+			KO = { estallido = { 4.6, 0.18 }, onda = { 6, 0.28 }, onda2 = { 4, 0.22, 0.05 }, chispas = { 4, 0.26 }, polvo = { 3.6, 0.55 },
 				grietas = { 4, 0.9 }, distorsion = { 4, 0.14 }, lineas = { 3.2, 0.16, Count = 8 } },
 			-- Líneas de aire al lanzar cada golpe (salen con el silbido): más y más largas en pesados y contragolpes.
 			Lines = { Ligero = { 2, 0.1, Count = 1 }, Pesado = { 3, 0.13, Count = 2 }, Contra = { 3.4, 0.14, Count = 3 } },

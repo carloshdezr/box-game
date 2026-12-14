@@ -77,6 +77,7 @@ end
 local body = {}
 function FlipFX.Emit2(base, pos, o)
 	FlipFX.Emit(base .. "_borde", pos, o)
+	table.clear(body) -- tabla nueva por llamada: si no, el giro o la velocidad de la llamada anterior se queda en el cuerpo
 	for k, v in pairs(o) do body[k] = v end
 	body.color, body.z = o.bodyColor or WHITE, (o.z or 0) + 0.03 -- el cuerpo blanco va encima y deja ver la orilla
 	FlipFX.Emit(base .. "_cuerpo", pos, body)

@@ -1,5 +1,43 @@
 # Bitácora
 
+## 2026-12-14 · [claude] · Efectos v3: anime de pelea (sincronía, líneas de pantalla, smear, auras de llamas)
+- Qué hice (pedido de Carlos; solo inspiración de técnicas, sin copiar dibujos, personajes, nombres ni sonidos de ninguna serie):
+  1. **Sincronía, el efecto ya no sale atrás del guante.**
+     - El cliente de cada jugador predice el golpe en el cuadro exacto del contacto de la animación (`controller.impactAt`). Repite la revisión del servidor: alcance, frente, esquive en ventana, bloqueo y ventana de contragolpe.
+     - Crea el efecto pegado al guante, en un Attachment `PuntoGolpe` en la cara del guante que mira al rival (`AnimeFX.GlovePoint`), en RenderStepped, ya con la pose del brazo de ese cuadro.
+     - Cuando llega la confirmación del servidor (`GolpeRecibido*`), si ya hubo predicción hace menos de 0.6 s, no repite el efecto ni el sonido.
+     - Si no hubo predicción, el efecto sale en el guante del atacante, ya no en la posición del servidor. El hitstop, la sacudida y la capa de pantalla tampoco se repiten.
+  2. **Líneas de velocidad en pantalla** (`AnimeFX.Screen` / `KO`): agujas filosas (hoja nueva `aguja`, sin degradado) que salen del punto de impacto en la pantalla y llenan el fondo.
+     - Pesado: 34 agujas, 0.18 s.
+     - Contragolpe: 46 agujas, 0.22 s, con algunas negras.
+     - KO: 72 agujas, 0.3 s.
+     - Se reacomodan cada 0.034 s y al final se retiran hacia afuera, sin desvanecerse.
+  3. **Smear del brazo** (`BoxerFX`): en los últimos 0.1 s antes del impacto salen copias blancas del guante, más una copia estirada a medio camino, y un brazo fantasma del hombro al guante (cilindro blanco). Son 2 copias en el ligero y 4 en pesado y contragolpe; viven 0.1 s.
+     - Copiar las partes del brazo salía en cajas porque son mallas con huesos, por eso el brazo es un cilindro.
+     - La estela del guante ahora usa la textura `estela`, en blanco duro y con cortes escalonados.
+  4. **Auras como anime**: hoja nueva `aura3` de dos capas, con lenguas altas y puntiagudas, núcleo blanco opaco, banda media semitransparente, orilla del color con contorno oscuro y astillas que se desprenden.
+     - Llamas grandes detrás del cuerpo (z negativo, no tapan al boxeador) que suben rápido. Salen más seguido: 22 por segundo, 10 en celular.
+     - Rayitos eléctricos pequeños alrededor de la silueta.
+     - Guantes Legendario y Mítico: aura de llamas chicas pegadas al guante, con rayitos. Quité las llamas del brazo.
+  5. **Destello de impacto**: hoja nueva `estallido`, con un núcleo blanco cegador solo en los primeros 3 cuadros y 40 rayos largos y muy delgados en todas direcciones. Reemplaza la estrella de impacto en ligero, pesado, contragolpe y KO.
+  6. **Contraste**: sombras duras (ShadowSoftness 0.35 → 0.1) y Contrast 0.16 → 0.2. Probé además bajar la luz de cielo a 0.42, pero las caras en sombra quedaban muy oscuras, así que la dejé en 0.55.
+  - **Error corregido en `FlipFX.Emit2`**: la capa blanca reusaba una tabla y heredaba el giro de la llamada anterior. Por eso salían manchones blancos chuecos sin orilla junto a las auras.
+  - 5 hojas nuevas hechas con `tools/vfx/flipbooks.py` v3 (filosas, 1024 px, sin bordes blandos) y subidas con el OK de Carlos. IDs en RECURSOS_USADOS.
+- Archivos tocados: `src/ReplicatedStorage/{AnimeFX,BoxerFX,FlipFX}.lua`, `src/ReplicatedStorage/Config/{Feel,Cosmetics,Lighting}.lua`, `src/StarterPlayer/StarterPlayerScripts/{Boxer,CosmeticFX}.client.lua`, `tools/vfx/flipbooks.py`, `docs/referencias/arte/vfx/` (5 hojas nuevas y contacto), `docs/capturas/vfx/v3_*.jpg`, docs.
+- Cómo probarlo:
+  - Capturas cuadro por cuadro antes/después en `docs/capturas/vfx/`: `v3_jab_cuadros.jpg`, `v3_pesado_cuadros.jpg`, `v3_contra_cuadros.jpg` y `v3_ko_cuadros.jpg`. Arriba están los 10 cuadros alrededor del impacto antes y abajo, después.
+    - Antes: el destello salía 1 o 2 cuadros tarde, con el guante ya regresando.
+    - Ahora: el núcleo blanco nace en el guante en el cuadro del contacto, y en el siguiente cuadro salen las agujas de pantalla.
+  - Auras y guantes antes/después: `v3_auras.jpg`.
+  - Celular (iPhone 17 Pro simulado), pelea con guante Mítico, aura, smear y 3 KO de pantalla: 60 fps de media y 55.6 en el 5 % peor.
+  - Consola sin errores en cliente ni servidor durante jab, pesado, contragolpe y KO.
+  - Datos de Carlos restaurados y verificados: 276 monedas, 15 victorias (el KO de prueba suma).
+- Qué quedó mal o pendiente:
+  - En el contragolpe sigue el efecto de cámara lenta en gris y cian del remate, de antes. No lo toqué.
+  - El tinte morado del KO también es de antes, del guante dragón.
+  - La sala de sonidos (F7) sigue esperando el número de Carlos.
+- Siguiente paso recomendado: que Carlos pruebe una pelea en el celular y diga si el smear y las agujas se sienten bien de duración.
+
 ## 2026-12-14 · [claude] · Efectos de anime v2: filosos, gris/blanco, estilo anime de pelea
 - Qué hice (pedido de Carlos: más filosos, menos de juguete; solo inspiración de estilo, sin copiar imágenes, nombres ni sonidos):
   - **Hojas nuevas** (`tools/vfx/flipbooks.py` v2): 12 hojas 4x4 con bordes duros y formas delgadas y puntiagudas en blanco y gris. Ya no hay rellenos redondos ni amarillos. Subidas con el OK de Carlos; IDs en RECURSOS_USADOS.

@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-12-14 · Efectos v3: el golpe se dibuja en el cliente, en el guante · [claude]
+- Los efectos de golpe los crea cada cliente al llegar el cuadro de contacto de la animación, en el Attachment `PuntoGolpe` del guante. No los crea la posición que manda el servidor.
+  - El servidor sigue decidiendo el daño.
+  - Si la predicción falla, por ejemplo por un esquive que llegó tarde, solo se ve el efecto y el número de vida no cambia. Es un riesgo aceptado a cambio de que el efecto no salga atrasado.
+- La confirmación del servidor no repite el efecto si ya hubo predicción hace menos de 0.6 s.
+- Las líneas de pantalla son agujas sólidas que se retiran hacia afuera, sin degradado: así se ve más como cuadro de anime y no como niebla.
+- El brazo fantasma del smear se dibuja como cilindro. Copiar las mallas del brazo no sirve porque tienen huesos y salen sin deformar.
+- Las auras van detrás del cuerpo (ZOffset negativo) para no tapar al boxeador.
+- Solo inspiración de técnicas de anime de pelea. No se usan dibujos, personajes, nombres ni sonidos de ninguna serie.
+
 ## 2026-12-14 · Efectos v2: filosos, en blanco y gris, con color solo en la orilla · [claude]
 - Los efectos van en blanco y gris; el color del guante solo en la orilla. Para eso se usan dos hojas por efecto: una orilla teñida debajo y un cuerpo blanco encima, mismo cuadro y misma posición. Con una sola hoja teñida, todo el efecto sale del color.
 - Los tiempos de vida son de 0.1 a 0.2 s para golpes y líneas (pocos cuadros, como en anime). El polvo y las grietas viven más porque se quedan en el piso.

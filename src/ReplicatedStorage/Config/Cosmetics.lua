@@ -148,7 +148,7 @@ for _,g in Cosmetics.Gloves do
  if fx and not g.Default then g.Effect=g.Effect or fx.Effect g.FxColor=g.FxColor or (g.Effect==fx.Effect and fx.Color) or g.Glow or g.Color end
  if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end
 end
-Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=14, GloveRate=5, MobileRate=6, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
+Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
 
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.
 Cosmetics.Kinds = {

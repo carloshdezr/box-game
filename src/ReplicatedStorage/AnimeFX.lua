@@ -5,6 +5,10 @@
 --    en pesados y contragolpes además onda de choque, polvo que se levanta, grietas en la lona y distorsión del aire.
 --  AnimeFX.Screen(point, class): en tu pantalla (si pegaste o te pegaron fuerte): líneas de velocidad e «impact frame».
 --  AnimeFX.KO(point, mine, attacker, victim): anillo grande, polvo, grietas y líneas; impact frame si peleabas tú.
+--  AnimeFX.GlovePoint(character, punch, toward): punto de contacto en el guante que pega (Attachment «PuntoGolpe»).
+--  AnimeFX.Remember(victim, point) / AnimeFX.LastContact(victim): último punto de contacto (para el KO).
+-- Sincronía (2026-12-14): Boxer.client llama a Hit en el cuadro del contacto de la animación, en el guante, en el
+-- cliente; ya no en la posición que manda el servidor (llegaba tarde y salía atrás del guante).
 -- Sin onomatopeyas (las quitó el dueño, 2026-12-10). Gris y blanco: el color del guante va en CosmeticFX.
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -57,6 +61,8 @@ local function burst(cfg, point, k, color, ignore, noFloor)
 	end
 	local spin = math.random(0, 359)
 	at("impacto", function(size, life) FlipFX.Emit("impacto", point, { size = size, life = life, color = color, rot = spin }) end)
+	-- Destello de impacto (v3): núcleo cegador muy breve y rayos largos y delgados; encima de todo.
+	at("estallido", function(size, life) FlipFX.Emit("estallido", point, { size = size, life = life, rot = spin, z = 0.3 }) end)
 	at("chispas", function(size, life) FlipFX.Emit("chispas", point, { size = size, life = life, color = color, rot = spin + 20 }) end)
 	at("onda", function(size, life) FlipFX.Emit("onda", point, { size = size, life = life, color = color, rot = spin }) end)
 	at("onda2", function(size, life) FlipFX.Emit("onda", point, { size = size, life = life, color = color, rot = spin + 40 }) end)
@@ -120,19 +126,55 @@ function AnimeFX.Lines(class, point, direction)
 	end
 end
 
+---------------------------------------------------------------- punto de contacto en el guante
+local Moves = Feel.Punch.Moves
+function AnimeFX.Glove(character, punch)
+	local side = (Moves[punch] and Moves[punch].Hand) or "Right"
+	local gloves = character and character:FindFirstChild("BoxingGloves")
+	return (gloves and gloves:FindFirstChild(side .. "Glove")) or (character and character:FindFirstChild(side .. "Hand"))
+end
+
+-- Attachment «PuntoGolpe» en el guante, en la cara que mira hacia el objetivo (la punta del puño).
+function AnimeFX.GlovePoint(character, punch, toward)
+	local glove = AnimeFX.Glove(character, punch)
+	if not glove then return nil end
+	local at = glove:FindFirstChild("PuntoGolpe")
+	if not at then
+		at = Instance.new("Attachment")
+		at.Name = "PuntoGolpe"
+		at.Parent = glove
+	end
+	local reach = math.min(glove.Size.X, glove.Size.Y, glove.Size.Z) * 0.5
+	local dir = toward and (toward - glove.Position) or Vector3.zero
+	at.Position = dir.Magnitude > 0.05 and glove.CFrame:VectorToObjectSpace(dir.Unit) * reach or Vector3.zero
+	return at.WorldPosition, at
+end
+
+local contacts = setmetatable({}, { __mode = "k" })
+function AnimeFX.Remember(victim, point)
+	if victim then contacts[victim] = { point = point, at = os.clock() } end
+end
+function AnimeFX.LastContact(victim, maxAge)
+	local c = victim and contacts[victim]
+	return c and os.clock() - c.at <= (maxAge or 1.5) and c.point or nil
+end
+
 ---------------------------------------------------------------- pantalla
 local gui, lines, cc
+local frameStart, frameSeconds = 0, 0
+local SL = A.ScreenLines
+local MAXLINES = 80
 local function ensure()
 	if gui and gui.Parent and cc and cc.Parent then return end
 	gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "AnimeFX", true, false, 49
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- Agujas filosas (textura dibujada por código: blanca con contorno negro; base afuera, punta hacia el impacto).
 	lines = {}
-	for i = 1, A.SpeedLines.Count do
-		local f = Instance.new("Frame")
-		f.AnchorPoint, f.BorderSizePixel, f.Visible = Vector2.new(0, 0.5), 0, false
-		-- Borde duro: sin degradado; una de cada tres en gris.
-		f.BackgroundColor3 = i % 3 == 0 and A.SpeedLines.Gray or A.SpeedLines.Color
+	for i = 1, MAXLINES do
+		local f = Instance.new("ImageLabel")
+		f.AnchorPoint, f.BorderSizePixel, f.BackgroundTransparency, f.Visible = Vector2.new(0.5, 0.5), 0, 1, false
+		f.Image, f.ScaleType = SL.Texture, Enum.ScaleType.Stretch
 		f.Parent = gui
 		lines[i] = { frame = f }
 	end
@@ -140,8 +182,19 @@ local function ensure()
 	cc.Name, cc.Enabled, cc.Parent = "ImpactFrame", false, Lighting
 end
 
-local linesUntil, linesSeconds, center = 0, 0.3, Vector2.zero
-local frameStart, frameSeconds = 0, 0
+local linesUntil, linesSeconds, center, spec, nextJitter = 0, 0.3, Vector2.zero, nil, 0
+local function shuffle()
+	-- Cada Jitter segundos las agujas cambian de ángulo y largo (parpadeo de las líneas de anime).
+	local count = math.min(spec.Count, MAXLINES)
+	for i, l in ipairs(lines) do
+		l.on = i <= count
+		l.angle = (i / count) * math.pi * 2 + (math.random() - 0.5) * (math.pi * 2 / count) * 1.6
+		l.inner = spec.Inner + math.random() * 0.12
+		l.len = 0.35 + math.random() * 0.45
+		l.width = 0.45 + math.random() * 0.9
+		l.black = math.random() < (spec.Black or 0)
+	end
+end
 RunService:BindToRenderStep("AnimeFX", Enum.RenderPriority.Camera.Value + 4, function()
 	if not gui then return end
 	local now = os.clock()
@@ -154,38 +207,44 @@ RunService:BindToRenderStep("AnimeFX", Enum.RenderPriority.Camera.Value + 4, fun
 	elseif cc.Enabled then
 		cc.Enabled = false
 	end
-	-- Líneas de velocidad desde el punto de impacto hacia las orillas.
+	-- Agujas desde el punto de impacto hacia las orillas (la base queda fuera de la pantalla).
 	local left = linesUntil - now
-	local active = left > 0
+	local active = left > 0 and spec ~= nil
+	if active and now >= nextJitter then
+		nextJitter = now + SL.Jitter
+		shuffle()
+	end
 	local view = workspace.CurrentCamera.ViewportSize
 	local diag = view.Magnitude
+	local px = diag / 2203 -- 1080p = 1
 	for _, l in ipairs(lines) do
-		l.frame.Visible = active
-		if active then
-			local fade = left / linesSeconds
-			local r = diag * (A.SpeedLines.Inner + (1 - fade) * 0.25 + l.offset)
-			l.frame.Position = UDim2.fromOffset(center.X + math.cos(l.angle) * r, center.Y + math.sin(l.angle) * r)
-			l.frame.Size = UDim2.fromOffset(diag * l.len, A.SpeedLines.Thickness * l.width * diag / 2200)
-			l.frame.Rotation = math.deg(l.angle)
-			l.frame.BackgroundTransparency = 1 - fade * 0.9
+		local show = active and l.on
+		l.frame.Visible = show
+		if show then
+			-- En el último tercio se recogen hacia afuera (no se desvanecen: borde duro).
+			local out = math.max(0, 1 - left / (linesSeconds * 0.35))
+			local r0 = diag * (l.inner + out * 0.25)
+			local len = diag * l.len
+			local mid = r0 + len / 2
+			l.frame.Position = UDim2.fromOffset(center.X + math.cos(l.angle) * mid, center.Y + math.sin(l.angle) * mid)
+			l.frame.Size = UDim2.fromOffset(len, spec.Width * l.width * px)
+			l.frame.Rotation = math.deg(l.angle) + 180 -- la punta (derecha de la textura) apunta al impacto
+			l.frame.ImageColor3 = l.black and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
+			l.frame.ImageTransparency = 0
 		end
 	end
 end)
 
-local function startLines(point, k)
+local function startLines(point, kind, k)
 	ensure()
 	local camera = workspace.CurrentCamera
 	local screen, visible = camera:WorldToViewportPoint(point)
 	local view = camera.ViewportSize
 	center = visible and Vector2.new(screen.X, screen.Y) or view / 2
-	linesSeconds = A.SpeedLines.Seconds * math.max(0.5, k)
+	spec = SL[kind] or SL.Pesado
+	linesSeconds = spec.Seconds * math.clamp(k, 0.7, 1)
 	linesUntil = os.clock() + linesSeconds
-	for _, l in ipairs(lines) do
-		l.angle = math.random() * math.pi * 2
-		l.offset = math.random() * 0.12
-		l.len = (0.15 + math.random() * 0.25) * math.max(0.5, k)
-		l.width = 0.5 + math.random()
-	end
+	nextJitter = 0
 end
 
 local function impactFrame(k)
@@ -196,15 +255,17 @@ end
 function AnimeFX.Screen(point, class)
 	local k = scale()
 	if k <= 0 or not A.Strong[class] then return end
-	startLines(point, k)
+	startLines(point, class, k)
 	impactFrame(k)
 end
 
 function AnimeFX.KO(point, mine, attacker, victim)
 	local k = scale()
 	if k <= 0 then return end
+	-- El KO nace donde conectó el golpe (el guante), no donde lo dice el servidor más tarde.
+	point = AnimeFX.LastContact(victim) or point
 	if mine then
-		startLines(point, k)
+		startLines(point, "KO", k)
 		impactFrame(k)
 	end
 	burst(F.KO, point, k, F.Colors.Golpe, { attacker, victim })

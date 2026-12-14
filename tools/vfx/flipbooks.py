@@ -18,6 +18,13 @@ oscuro; *_cuerpo va encima, en blanco/gris, y deja ver solo la orilla de color.
   rayo     chispa eléctrica quebrada con ramas
   destello estrella de 4 puntas muy afilada
 
+v3 (2026-12-14, técnicas de anime de pelea):
+  estallido  destello de impacto: núcleo cegador muy breve y rayos larguísimos y muy delgados en todas direcciones
+  aura3      (tres tonos) llamas altas y puntiagudas: orilla de color con contorno oscuro (_borde), banda media
+             blanca semitransparente que deja ver el fondo y núcleo blanco opaco (_cuerpo)
+  aguja      (imagen suelta, no hoja) aguja blanca con contorno negro: líneas de velocidad en pantalla
+  estela     (imagen suelta) franjas duras para la estela del brazo (Trail)
+
   python tools/vfx/flipbooks.py [nombres...]   -> docs/referencias/arte/vfx/vfx_<nombre>.png y contacto.png
 """
 import math
@@ -353,6 +360,130 @@ DOUBLE = {
 }
 
 
+# ---------------------------------------------------------------- v3
+def estallido(i, seed=71):
+    """Núcleo cegador (disco duro + cruz de destello) solo 3-4 cuadros; rayos larguísimos y muy delgados que se
+    disparan hacia afuera y se adelgazan."""
+    rng = random.Random(seed)
+    t = i / (FRAMES - 1)
+    core, dc = layer()
+    rays, dr = layer()
+    gr, dg = layer()
+    c = 1 - ease_in(min(1, t / 0.22), 0.8)  # núcleo: entero en el cuadro 0, desaparece hacia el cuadro 3-4
+    if c > 0.03:
+        r = 0.2 * c + 0.02
+        dc.ellipse([P(-r, r), P(r, -r)], fill=255)
+        star(dc, 0, 0, 4, [0.62 * c, 0.4 * c], 0.035 * c, math.pi / 2)
+        star(dc, 0, 0, 4, [0.3 * c], 0.03 * c, math.pi / 4)
+    for k in range(40):
+        a = 2 * math.pi * k / 40 + rng.uniform(-0.07, 0.07)
+        L = rng.uniform(0.35, 0.95)
+        life = rng.uniform(0.45, 0.9)
+        u = t / life
+        if u >= 1:
+            continue
+        head = 0.12 + (L + 0.05) * ease_out(min(1, u / 0.3), 2.5)  # sale disparado
+        tail = 0.06 + head * ease_in(u, 1.1)  # la cola alcanza a la punta
+        w = (0.0075 if k % 3 else 0.012) * (1 - u) ** 0.7 + 0.0015
+        if head - tail < 0.02:
+            continue
+        x0, y0 = polar(tail, a)
+        x1, y1 = polar(head, a)
+        mx, my = polar(tail + (head - tail) * 0.3, a)
+        sx, sy = -math.sin(a) * w, math.cos(a) * w
+        (dg if k % 5 == 0 else dr).polygon([P(x0, y0), P(mx + sx, my + sy), P(x1, y1), P(mx - sx, my - sy)], fill=255)
+    return compose([(gr, 175), (rays, 255), (core, 255)], 1.0)
+
+
+def aura3_shape(i, seed=81):
+    """Llamas altas, delgadas y puntiagudas, separadas entre sí, que suben y parpadean (la silueta cambia cada 2
+    cuadros). La central es la más ancha (lleva el núcleo blanco)."""
+    t = i / (FRAMES - 1)
+    m, d = layer()
+    rise = ease_out(min(1, t / 0.3), 2)
+    fade = ease_in(max(0, (t - 0.45) / 0.55), 1.3)
+    jit = random.Random(seed + i // 2)
+    tongues = [(-0.4, 0.5, 0.055), (-0.2, 0.78, 0.075), (0.0, 1.0, 0.14), (0.21, 0.72, 0.08), (0.4, 0.48, 0.055)]
+    base = -0.76 + 0.45 * fade
+    for x, h, w in tongues:
+        hh = (0.2 + 1.36 * h * rise) * (1 - 0.6 * fade)
+        ww = w * (1 - 0.6 * fade)
+        lean = 0.04 * math.sin(i * 1.3 + x * 9)
+        tip = (x + lean + jit.uniform(-0.015, 0.015), base + hh)
+        pts = [(x - ww * 0.8, base - 0.06), (x - ww, base + hh * 0.3), (x - ww * 1.35, base + hh * 0.46),
+               (x - ww * 0.5, base + hh * 0.6), (x - ww * 0.45, base + hh * 0.82), tip,
+               (x + ww * 0.35, base + hh * 0.74), (x + ww * 1.2, base + hh * 0.55), (x + ww * 0.6, base + hh * 0.42),
+               (x + ww, base + hh * 0.2), (x + ww * 0.8, base - 0.06)]
+        pts = [(px + jit.uniform(-0.01, 0.01), py) for px, py in pts]
+        d.polygon([P(px, py) for px, py in pts], fill=255)
+        if t > 0.35:  # esquirla que se separa de la punta
+            u = (t - 0.35) / 0.65
+            sy = tip[1] + 0.08 + 0.4 * u
+            sw = 0.04 * (1 - u) * (w / 0.1)
+            if sw > 0.006 and sy < 0.9:
+                d.polygon([P(tip[0], sy + 0.16 * (1 - u)), P(tip[0] + sw, sy), P(tip[0], sy - 0.07), P(tip[0] - sw, sy)], fill=255)
+    # base: una cuña delgada en punta que une las llamas abajo
+    d.polygon([P(-0.4, base - 0.04), P(0.4, base - 0.04), P(0.0, base - 0.16 * (1 - fade))], fill=255)
+    return m
+
+
+def three_tone(shape_fn, rim_px, core_px, mid_alpha=0.5, outline_px=1.6):
+    """(borde, cuerpo): borde = solo la orilla (se tiñe) con contorno oscuro; cuerpo = banda media blanca
+    semitransparente + núcleo blanco opaco. Todo con bordes duros (escalones de transparencia, no degradados)."""
+    def frames(i):
+        full = shape_fn(i)
+        inner = shrink(full, rim_px)
+        ring = ImageChops.subtract(full, inner)
+        edge = grow(full, outline_px)
+        rim = Image.new("RGBA", (BIG, BIG), INK + (0,))
+        rim.putalpha(ImageChops.subtract(edge, inner))
+        rim.paste(Image.new("RGBA", (BIG, BIG), (255, 255, 255, 255)), (0, 0), ring)
+        core = shrink(inner, core_px)
+        mid = ImageChops.subtract(inner, core)
+        body = Image.new("RGBA", (BIG, BIG), (255, 255, 255, 0))
+        body.putalpha(ImageChops.lighter(mid.point(lambda v: int(v * mid_alpha)), core))
+        return rim.resize((CELL, CELL), Image.LANCZOS), body.resize((CELL, CELL), Image.LANCZOS)
+    return frames
+
+
+def aguja_img():
+    """Aguja horizontal 1024x96: base ancha a la izquierda, punta a la derecha. Blanca con contorno negro."""
+    W, H, S = 1024, 96, 4
+    m = Image.new("L", (W * S, H * S), 0)
+    d = ImageDraw.Draw(m)
+    h = H * S / 2
+    d.polygon([(0, h - h * 0.62), (W * S * 0.18, h - h * 0.5), (W * S - 2, h), (W * S * 0.18, h + h * 0.5), (0, h + h * 0.62)], fill=255)
+    edge = m.filter(ImageFilter.MaxFilter(13))
+    img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    img.putalpha(edge)
+    img.paste(Image.new("RGBA", (W * S, H * S), (255, 255, 255, 255)), (0, 0), m)
+    return img.resize((W, H), Image.LANCZOS)
+
+
+def estela_img():
+    """Textura de estela 512x256 (el largo de la estela va en X): franjas duras blancas y grises con huecos y
+    contorno oscuro; se repite igual a lo largo, así sirve en cualquier sentido."""
+    W, H, S = 512, 256, 4
+    m_w = Image.new("L", (W * S, H * S), 0)
+    m_g = Image.new("L", (W * S, H * S), 0)
+    dw, dg = ImageDraw.Draw(m_w), ImageDraw.Draw(m_g)
+    bands = [(0.08, 0.16, "g"), (0.22, 0.4, "w"), (0.44, 0.56, "w"), (0.6, 0.78, "w"), (0.84, 0.92, "g")]
+    for a, b, kind in bands:
+        (dw if kind == "w" else dg).rectangle([0, int(a * H * S), W * S, int(b * H * S)], fill=255)
+    union = ImageChops.lighter(m_w, m_g)
+    edge = union.filter(ImageFilter.MaxFilter(9))
+    img = Image.new("RGBA", (W * S, H * S), INK + (0,))
+    img.putalpha(edge)
+    img.paste(Image.new("RGBA", (W * S, H * S), (170, 172, 180, 255)), (0, 0), m_g)
+    img.paste(Image.new("RGBA", (W * S, H * S), (255, 255, 255, 255)), (0, 0), m_w)
+    return img.resize((W, H), Image.LANCZOS)
+
+
+SINGLE["estallido"] = estallido
+DOUBLE["aura3"] = three_tone(aura3_shape, 3.6, 5, 0.5)
+IMAGES = {"aguja": aguja_img, "estela": estela_img}
+
+
 def sheet(frames):
     s = Image.new("RGBA", (CELL * GRID, CELL * GRID), (0, 0, 0, 0))
     for i, f in enumerate(frames):
@@ -369,6 +500,10 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     names = sys.argv[1:] or list(SINGLE) + list(DOUBLE)
     previews = []
+    for name in [n for n in names if n in IMAGES]:
+        IMAGES[name]().save(os.path.join(OUT, f"vfx_{name}.png"), optimize=True)
+        print("ok", name)
+    names = [n for n in names if n not in IMAGES]
     for name in names:
         if name in SINGLE:
             frames = [SINGLE[name](i) for i in range(FRAMES)]
@@ -378,7 +513,7 @@ def main():
             pairs = [DOUBLE[name](i) for i in range(FRAMES)]
             sheet([p[0] for p in pairs]).save(os.path.join(OUT, f"vfx_{name}_borde.png"), optimize=True)
             sheet([p[1] for p in pairs]).save(os.path.join(OUT, f"vfx_{name}_cuerpo.png"), optimize=True)
-            previews.append((name, pairs, (255, 120, 40) if name == "aura" else (120, 170, 255) if name == "rayo" else (255, 205, 80)))
+            previews.append((name, pairs, (255, 120, 40) if name.startswith("aura") else (120, 170, 255) if name == "rayo" else (255, 205, 80)))
         print("ok", name)
     # hoja de contacto: 8 cuadros por efecto sobre gris medio (las de dos capas, compuestas con color de ejemplo)
     contact = Image.new("RGB", (1024, 128 * len(previews)), (92, 94, 100))
@@ -391,7 +526,8 @@ def main():
                 fr = comp
             fr = fr.resize((128, 128), Image.LANCZOS)
             contact.paste(fr, (f * 128, j * 128), fr)
-    contact.save(os.path.join(OUT, "contacto.png"))
+    if previews:
+        contact.save(os.path.join(OUT, "contacto.png" if len(previews) > 3 else "contacto_" + "_".join(n for n, _, _ in previews) + ".png"))
 
 
 if __name__ == "__main__":

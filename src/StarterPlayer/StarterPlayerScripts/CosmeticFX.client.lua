@@ -13,7 +13,7 @@ local impactFx
 local function clear(c) local data=cache[c] if data then
  for _,p in data.pulses or {} do if p.sa then p.sa.EmissiveStrength=p.base end end
  for _,o in data.items do o:Destroy() end cache[c]=nil end end
--- Efectos de guante y auras estilo anime de pelea (v2 2026-12-14, Carlos): hojas flipbook de dos capas (FlipFX.Emit2):
+-- Efectos de guante y auras estilo anime de pelea (v2 2026-12-14, Carlos; v3 el mismo día: auras de llamas altas aura3): hojas flipbook de dos capas (FlipFX.Emit2):
 -- la orilla y el contorno con el color del guante, el cuerpo en blanco/gris encima. Bordes duros, formas delgadas y
 -- puntiagudas, pocos cuadros. Sin luces, sin humo y nada redondo ni inflado (antes: glifos ◆★ϟ y llamas de Beams).
 --   aura: lengua de energía con picos que sube (llamas del Mítico y del fuego, auras y entradas).
@@ -29,10 +29,17 @@ local function spark(at,color,kind,size,speed,life)
  FlipFX.Emit2(sheet,at,{size=size*(sheet=="rayo" and 1.8 or 1.4),life=life or rng:NextNumber(.16,.24),color=color,
   rot=rng:NextNumber(0,360),vel=unit()*speed+Vector3.new(0,speed*.3,0)})
 end
--- Lengua de energía: sube derecha (FacingCameraWorldUp) y se adelgaza.
-local function flame(at,color,height,life)
- FlipFX.Emit2("aura",at,{size=height*1.1,life=life or rng:NextNumber(.28,.38),color=color,orient="up",
-  vel=Vector3.new(rng:NextNumber(-.3,.3),rng:NextNumber(2.2,3.2),rng:NextNumber(-.3,.3))})
+-- Llamas v3 (2026-12-14, aura de anime de pelea; hoja aura3): altas y puntiagudas, núcleo blanco opaco, banda media
+-- semitransparente y orilla del color con contorno oscuro. Suben rápido y derechas (FacingCameraWorldUp).
+-- z: negativo = se dibuja detrás del cuerpo (el aura envuelve la silueta sin tapar al boxeador).
+local function flame(at,color,height,life,z,rise)
+ rise=rise or rng:NextNumber(3.5,5)
+ FlipFX.Emit2("aura3",at,{size=height*1.25,life=life or rng:NextNumber(.24,.32),color=color,orient="up",z=z,
+  vel=Vector3.new(rng:NextNumber(-.1,.1)*rise,rise,rng:NextNumber(-.1,.1)*rise)})
+end
+-- Rayito eléctrico pequeño alrededor del aura (parpadea pocos cuadros).
+local function arc(at,color,size)
+ FlipFX.Emit2("rayo",at,{size=size,life=rng:NextNumber(.08,.14),color=color,rot=rng:NextNumber(0,360),z=-.2})
 end
 -- Al conectar (Épico en adelante): destello de su color, chispas y, en el Mítico, llamas.
 impactFx=function(burst,tier,mobile)
@@ -89,7 +96,8 @@ Run.Heartbeat:Connect(function(dt)
      d.gloveParts[side]=g d.acc[side]={spark=rng:NextNumber(),flame=0,arm=0}
      d.bursts[side]={at=a,color=fxColor,kind=d.kind}
      -- Legendario y Mítico: corona de destellos afilados que parpadean girando alrededor del guante.
-     if tier.Orbit then d.orbits[side]={angle=side=="Left" and 1 or 0,acc=0,k=0} end
+     -- (v3) Legendario y Mítico: aura de llamas en los guantes (antes: corona de destellos que giraba).
+     if tier.Orbit then d.gloveAura=(tier.Flames and 8 or 6) end
      local arms={} for _,n in {"LowerArm","UpperArm"} do local part=c:FindFirstChild(side..n) if part then table.insert(arms,part) end end d.arms[side]=arms
      -- Brillo que late: la fuerza del brillo del guante sube y baja (sin resplandor alrededor).
      local sa=g:FindFirstChildOfClass("SurfaceAppearance")
@@ -113,7 +121,7 @@ Run.Heartbeat:Connect(function(dt)
    if entry and entry.Effect then
     for _=1,(mobile and 10 or 22) do
      local at=r.Position+Vector3.new(rng:NextNumber(-1.5,1.5),rng:NextNumber(-2.5,1),rng:NextNumber(-1.5,1.5))
-     if entry.Effect=="Fire" then flame(at,entry.Color,1.2,rng:NextNumber(.5,.8))
+     if entry.Effect=="Fire" then flame(at,entry.Color,1.6,rng:NextNumber(.3,.45))
      else spark(at,entry.Color,accentFor[entry.Effect] or "destello",.55,rng:NextNumber(3,6),rng:NextNumber(.2,.3)) end
     end
    end
@@ -135,25 +143,20 @@ Run.RenderStepped:Connect(function(dt)
     local acc=d.acc[side]
     if g.Parent and acc then
      local sparks=tier.Sparks*d.scale
-     local flames=(tier.Flames or (d.fire and 8 or 0))*d.scale
-     acc.spark+=dt*(d.fire and not tier.Flames and 0 or sparks) acc.flame+=dt*flames acc.arm+=dt*(tier.ArmFlames or 0)*d.scale
+     local flames=(d.gloveAura or (d.fire and 8 or 0))*d.scale
+     acc.spark+=dt*(d.fire and not tier.Flames and 0 or sparks) acc.flame+=dt*flames acc.arm+=0 -- (v3: sin llamas en el brazo; tapaban al boxeador)
      while acc.spark>=1 do acc.spark-=1 spark(g.Position+unit()*g.Size.X*.45,d.color,d.kind,tier.SparkSize,rng:NextNumber(1.6,3)) end
-     local orbit=d.orbits[side]
-     if orbit then
-      orbit.angle+=dt*2.4 orbit.acc+=dt*tier.Orbit*4*d.scale
-      local radius=g.Size.Magnitude*.55
-      while orbit.acc>=1 do
-       orbit.acc-=1 orbit.k+=1
-       local a=orbit.angle+(orbit.k%tier.Orbit)/tier.Orbit*math.pi*2
-       FlipFX.Emit2("destello",g.Position+Vector3.new(math.cos(a)*radius,.15+.2*math.sin(a*2),math.sin(a)*radius),
-        {size=tier.OrbitSize*1.3,life=.22,color=d.color,rot=rng:NextNumber(-15,15)})
-      end
+     -- Aura del guante: llamas altas detrás del guante (z negativo) y rayitos alrededor.
+     while acc.flame>=1 do
+      acc.flame-=1
+      -- Chicas y lentas: se quedan pegadas al guante (no suben a la cara ni tapan al rival).
+      flame(g.Position+unit()*g.Size.X*.2+Vector3.new(0,g.Size.Y*.25,0),d.color,.5*rng:NextNumber(.85,1.15),rng:NextNumber(.18,.24),-.3,rng:NextNumber(.6,1.2))
+      if rng:NextNumber()<.3 then arc(g.Position+unit()*g.Size.Magnitude*.5,d.color,.55) end
      end
-     while acc.flame>=1 do acc.flame-=1 flame(g.Position+unit()*g.Size.X*.35,d.color,(tier.FlameSize or .7)) end
      while acc.arm>=1 do
       acc.arm-=1
       local arms=d.arms[side] local part=#arms>0 and arms[rng:NextInteger(1,#arms)]
-      if part and part.Parent then flame((part.CFrame*CFrame.new(rng:NextNumber(-.3,.3)*part.Size.X,rng:NextNumber(-.5,.5)*part.Size.Y,0)).Position,d.color,tier.FlameSize*.75) end
+      if part and part.Parent then flame((part.CFrame*CFrame.new(rng:NextNumber(-.3,.3)*part.Size.X,rng:NextNumber(-.5,.5)*part.Size.Y,0)).Position,d.color,tier.FlameSize*.7,nil,-.6) end
      end
     end
    end
@@ -166,14 +169,18 @@ Run.RenderStepped:Connect(function(dt)
    a.acc+=dt*a.rate
    while a.acc>=1 do
     a.acc-=1
-    -- Aura de anime de pelea: lenguas de energía con picos que suben por las orillas de la silueta (a los lados y un
-    -- poco atrás, vistos desde la cámara: no tapan la cara ni el cuerpo); eléctrica/estrellas/hielo suman su chispa.
+    -- Aura de anime de pelea (v3): llamas altas y puntiagudas que suben alrededor de todo el cuerpo. Se dibujan
+    -- detrás del boxeador (ZOffset negativo): asoman por la silueta y no lo tapan. Rayitos eléctricos alrededor.
     local cam=workspace.CurrentCamera.CFrame
-    local right=cam.RightVector*Vector3.new(1,0,1) local back=cam.LookVector*Vector3.new(1,0,1)
-    local at=a.root.Position+right.Unit*(rng:NextInteger(0,1)*2-1)*rng:NextNumber(.8,1.35)+back.Unit*rng:NextNumber(.2,.7)+Vector3.new(0,rng:NextNumber(-2.6,.2),0)
-    flame(at,a.color,rng:NextNumber(.55,.85),rng:NextNumber(.34,.48))
+    local right=(cam.RightVector*Vector3.new(1,0,1)).Unit local back=(cam.LookVector*Vector3.new(1,0,1)).Unit
+    local at=a.root.Position+right*rng:NextNumber(-1.1,1.1)+back*rng:NextNumber(.3,.8)+Vector3.new(0,rng:NextNumber(-1.4,.4),0)
+    flame(at,a.color,rng:NextNumber(2.4,3.4),rng:NextNumber(.24,.34),-2.6)
+    if rng:NextNumber()<.45 then
+     local side=rng:NextInteger(0,1)*2-1
+     arc(a.root.Position+right*side*rng:NextNumber(1,1.5)+Vector3.new(0,rng:NextNumber(-2,1.4),0),a.color,rng:NextNumber(.5,.8))
+    end
     local accent=accentFor[a.effect]
-    if accent and rng:NextNumber()<.35 then spark(at+Vector3.new(0,.6,0),a.color,accent,.5,rng:NextNumber(1,2)) end
+    if accent and accent~="rayo" and rng:NextNumber()<.2 then spark(at+right*rng:NextNumber(-.5,.5)+Vector3.new(0,1,0),a.color,accent,.45,rng:NextNumber(1,2)) end
    end
   end
  end

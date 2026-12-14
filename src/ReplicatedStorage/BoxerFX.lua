@@ -60,7 +60,11 @@ local function makeTrail(glove)
 	trail.LightEmission = Feel.Trail.LightEmission
 	trail.FaceCamera = true
 	trail.MinLength = 0.05
-	trail.Transparency = NumberSequence.new(Feel.Trail.StartTransparency, 1)
+	-- Escalones de transparencia (bordes duros, sin degradado): entera, media y fuera.
+	local t0 = Feel.Trail.StartTransparency
+	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, t0), NumberSequenceKeypoint.new(0.5, t0),
+		NumberSequenceKeypoint.new(0.501, 0.45), NumberSequenceKeypoint.new(0.8, 0.45), NumberSequenceKeypoint.new(0.801, 1), NumberSequenceKeypoint.new(1, 1) })
+	if Feel.Trail.Texture then trail.Texture, trail.TextureMode = Feel.Trail.Texture, Enum.TextureMode.Stretch end
 	trail.WidthScale = NumberSequence.new(1, 0.2)
 	trail.Enabled = false
 	trail.Parent = glove
@@ -99,8 +103,14 @@ function FX.Body(character)
 	end
 	-- Golpe actual (lo pasa Boxer.client cada cuadro con los datos del servidor).
 	function body.punch(name, start, impactAt, class)
-		body.p = name and { name = name, start = start, impactAt = impactAt, class = class } or nil
+		local old = body.p
+		if name and old and old.start == start and old.name == name then
+			old.class = class
+			return
+		end
+		body.p = name and { name = name, start = start, impactAt = impactAt, class = class, ghosts = 0 } or nil
 	end
+	body.gloveOf = gloveOf
 	function body.react(class, now)
 		body.r = { cfg = Feel.React[class] or Feel.React.Ligero, start = now, side = math.random() < 0.5 and -1 or 1 }
 	end
@@ -195,6 +205,108 @@ RunService.PreSimulation:Connect(function()
 				if j and j.Parent then
 					j.Transform = j.Transform * cf
 					body.applied[key] = cf
+				end
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------- smear del brazo
+-- Copias fantasma blancas del brazo que golpea (Config/Feel.lua → Smear), tomadas de la pose ya dibujada
+-- (después de la simulación), en el último tramo antes del impacto. Cada copia es la misma pieza sin textura:
+-- bordes duros, sin brillo. El guante fantasma se estira un poco hacia atrás del movimiento.
+local TweenService = game:GetService("TweenService")
+local ghostFolder
+local function ghostOf(part, stretchBack)
+	local g = Instance.new("Part")
+	if part:IsA("MeshPart") then
+		g = part:Clone()
+		g:ClearAllChildren()
+		g.TextureID = ""
+	else
+		g.Shape = part:IsA("Part") and part.Shape or Enum.PartType.Block
+		g.Size = part.Size
+	end
+	g.Name, g.Anchored, g.CanCollide, g.CanQuery, g.CanTouch, g.CastShadow, g.Massless = "Smear", true, false, false, false, false, true
+	g.Material, g.Color, g.Reflectance = Enum.Material.SmoothPlastic, Feel.Smear.Color, 0
+	g.Transparency = Feel.Smear.Transparency
+	g.CFrame = part.CFrame
+	if stretchBack and stretchBack.Magnitude > 0.05 then
+		g.CFrame = part.CFrame - stretchBack * 0.5
+	end
+	if not ghostFolder or not ghostFolder.Parent then
+		ghostFolder = Instance.new("Folder")
+		ghostFolder.Name = "SmearBrazos"
+		ghostFolder.Parent = workspace
+	end
+	g.Parent = ghostFolder
+	-- Escalón: se queda media vida y luego desaparece rápido (sin desvanecido largo).
+	task.delay(Feel.Smear.Life * 0.5, function()
+		if g.Parent then TweenService:Create(g, TweenInfo.new(Feel.Smear.Life * 0.5, Enum.EasingStyle.Linear), { Transparency = 1 }):Play() end
+	end)
+	task.delay(Feel.Smear.Life + 0.05, g.Destroy, g)
+end
+
+-- Brazo fantasma: cilindro blanco del hombro al guante. (Las partes del brazo son mallas con huesos:
+-- copiadas sin sus huesos salen sin deformar, como cajas; por eso el brazo se dibuja como barra.)
+local function armGhost(from, to)
+	local span = to - from
+	if span.Magnitude < 0.2 then return end
+	local g = Instance.new("Part")
+	g.Shape = Enum.PartType.Cylinder
+	g.Size = Vector3.new(span.Magnitude, 0.42, 0.42)
+	g.CFrame = CFrame.lookAt(from + span / 2, to) * CFrame.Angles(0, math.rad(90), 0)
+	g.Name, g.Anchored, g.CanCollide, g.CanQuery, g.CanTouch, g.CastShadow, g.Massless = "Smear", true, false, false, false, false, true
+	g.Material, g.Color, g.Transparency = Enum.Material.SmoothPlastic, Feel.Smear.Color, Feel.Smear.Transparency
+	if not ghostFolder or not ghostFolder.Parent then
+		ghostFolder = Instance.new("Folder")
+		ghostFolder.Name = "SmearBrazos"
+		ghostFolder.Parent = workspace
+	end
+	g.Parent = ghostFolder
+	local life = Feel.Smear.Life
+	task.delay(life * 0.5, function()
+		if g.Parent then TweenService:Create(g, TweenInfo.new(life * 0.5), { Transparency = 1 }):Play() end
+	end)
+	task.delay(life + 0.05, g.Destroy, g)
+end
+
+local function spawnGhost(body, side, k, total)
+	local character = body.character
+	local glove = body.gloveOf(side)
+	if not glove then return end
+	local shoulder = character:FindFirstChild(side .. "UpperArm")
+	if shoulder then armGhost(shoulder.Position, glove.Position) end
+	-- Movimiento del guante desde la copia anterior: el fantasma del guante se estira hacia atrás.
+	local last = body.lastGhostPos
+	local move = last and (glove.Position - last) or Vector3.zero
+	body.lastGhostPos = glove.Position
+	ghostOf(glove, move)
+	if move.Magnitude > 0.15 then
+		ghostOf(glove, move * 2) -- copia extra a medio camino: el puño se «estira» con el movimiento
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	local cfg = Feel.Smear
+	if not cfg then return end
+	local now = workspace:GetServerTimeNow()
+	local camera = workspace.CurrentCamera
+	for character, body in pairs(bodies) do
+		local p = body.p
+		local move = p and Feel.Punch.Moves[p.name]
+		local spec = p and cfg[p.class or "Ligero"]
+		if move and spec and character.Parent and p.ghosts < spec.Ghosts then
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if root and (root.Position - camera.CFrame.Position).Magnitude <= cfg.MaxDistance then
+				local window = math.min(cfg.Window, (p.impactAt - p.start) * 0.7)
+				local due = p.impactAt - window + window * p.ghosts / spec.Ghosts
+				if now >= due and now <= p.impactAt + 0.02 then
+					if p.ghosts == 0 then body.lastGhostPos = nil end
+					p.ghosts += 1
+					spawnGhost(body, move.Hand, p.ghosts, spec.Ghosts)
+				elseif now > p.impactAt + 0.02 then
+					p.ghosts = spec.Ghosts
 				end
 			end
 		end

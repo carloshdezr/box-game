@@ -244,6 +244,71 @@ local function attackerOf(character, point)
 	return best
 end
 
+---------------------------------------------------------------- sincronía de efectos (2026-12-14)
+-- El efecto de un golpe nace en el cliente, en el guante, en el cuadro exacto del contacto de la animación
+-- (controller.impactAt), con la misma revisión de alcance y orientación que hace el servidor. Antes salía cuando
+-- llegaba el aviso del servidor, en el cuerpo del que recibe: llegaba tarde y a veces atrás del guante.
+-- El aviso del servidor (received / ImpactoInicio) ya solo pone reacción y vida; si el cliente no predijo el golpe,
+-- el efecto sale en el guante del que pegó.
+local FightConfig = require(ReplicatedStorage.Config:WaitForChild("Fight"))
+local predicted = setmetatable({}, { __mode = "k" }) -- [personaje que recibe] = { at = os.clock(), point }
+local contactQueue = {}
+
+local function predictTarget(character, punch, now)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not character:GetAttribute("EnPelea") or character:GetAttribute("PeleaPausa") then return nil end
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local best, bestDistance
+	for _, c in pairs(controllers) do
+		local other = c.character
+		local r = other ~= character and other.Parent and other:FindFirstChild("HumanoidRootPart")
+		if r and other:GetAttribute("EnPelea") and not other:GetAttribute("KO") then
+			local offset = (r.Position - root.Position) * Vector3.new(1, 0, 1)
+			local facing = offset.Magnitude < 0.1 or look.Magnitude < 0.01 or offset.Unit:Dot(look.Unit) >= Shared.FacingFor(punch, FightConfig.FacingDot)
+			local dodged = now - (other:GetAttribute("EsquiveInicio") or -10) <= Combat.DodgeWindowSeconds
+			if facing and not dodged and offset.Magnitude <= Shared.ReachFor(punch) + 0.3 and (not bestDistance or offset.Magnitude < bestDistance) then
+				best, bestDistance = other, offset.Magnitude
+			end
+		end
+	end
+	return best
+end
+
+local function queueContact(controller, punch, now)
+	local character = controller.character
+	local target = predictTarget(character, punch, now)
+	if not target then return end
+	local counter = now < (character:GetAttribute("VentanaContra") or 0)
+	local class = Shared.ImpactClass(punch, target:GetAttribute("Bloqueando") and "Bloqueado" or "Limpio", counter)
+	table.insert(contactQueue, { controller = controller, punch = punch, target = target, class = class, now = now })
+end
+
+-- Después de la simulación: la pose del brazo ya es la del cuadro del contacto.
+RunService.RenderStepped:Connect(function()
+	if #contactQueue == 0 then return end
+	local queue = contactQueue
+	contactQueue = {}
+	for _, q in ipairs(queue) do
+		local controller, target, class = q.controller, q.target, q.class
+		local character = controller.character
+		local head = target:FindFirstChild("Head") or target:FindFirstChild("HumanoidRootPart")
+		local point = head and AnimeFX.GlovePoint(character, q.punch, head.Position)
+		if point and character.Parent then
+			predicted[target] = { at = os.clock(), point = point }
+			AnimeFX.Remember(target, point)
+			impactSound(class, point)
+			AnimeFX.Hit(point, class, character, target)
+			if controller.isLocal then
+				controller.predictedAt = os.clock()
+				controller.anim.hitstop(Combat.Impact.Hitstop[class] or 0, workspace:GetServerTimeNow())
+				addShake(Shared.ShakeFor(Combat.PunchDamage[q.punch]) * Combat.Impact.ShakeAttacker)
+				if class == "Pesado" or class == "Contra" then FX.Screen("GolpeFuerte") end
+				AnimeFX.Screen(point, class)
+			end
+		end
+	end
+end)
+
 local function received(controller, punch, kind)
 	local character = controller.character
 	local root = character:FindFirstChild("HumanoidRootPart")
@@ -255,6 +320,19 @@ local function received(controller, punch, kind)
 	direction = typeof(direction) == "Vector3" and direction.Magnitude > 0.01 and direction or -root.CFrame.LookVector
 	local point = root.Position - direction * 1.3 + Vector3.new(0, 0.9, 0)
 	local class = character:GetAttribute("GolpeRecibidoClase") or (kind == "Bloqueado" and "Bloqueado" or "Ligero")
+	-- Sincronía: si este cliente ya dibujó el golpe en el cuadro del contacto, no se repite; si no, sale en el
+	-- guante del que pegó (no en el cuerpo del que recibe).
+	local pred = predicted[character]
+	local shown = pred ~= nil and os.clock() - pred.at < 0.6
+	predicted[character] = nil
+	if shown then
+		point = pred.point
+	else
+		local attacker = attackerOf(character, point)
+		local glovePoint = attacker and AnimeFX.GlovePoint(attacker, attacker:GetAttribute("Golpe") or punch, root.Position + Vector3.new(0, 0.9, 0))
+		if glovePoint then point = glovePoint end
+		AnimeFX.Remember(character, point)
+	end
 	local felt = Shared.ShakeFor(character:GetAttribute("GolpeRecibidoDano") or (Combat.PunchDamage[punch] or 5))
 	if kind == "Esquivado" then
 		return
@@ -265,8 +343,10 @@ local function received(controller, punch, kind)
 		if showCues(character) or controller.isLocal then popup(character, "¡GUARDIA ROTA!", Combat.Feel.BreakColor, 1.5) end
 		if controller.isLocal then addShake(Combat.Feel.BreakShake, Impact.Shake.Seconds * 2) end
 	else
-		impactSound(class, point)
-		AnimeFX.Hit(point, class, attackerOf(character, point), character)
+		if not shown then
+			impactSound(class, point)
+			AnimeFX.Hit(point, class, attackerOf(character, point), character)
+		end
 		if controller.isLocal and kind == "Limpio" then AnimeFX.Screen(point, class) end
 		if kind == "Limpio" then
 			-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
@@ -811,6 +891,7 @@ RunService.PreSimulation:Connect(function(dt)
 			if controller.impactAt and now >= controller.impactAt then
 				controller.impactAt = nil
 				impact(controller, controller.impactName, now)
+				queueContact(controller, controller.impactName, now)
 			end
 			-- Animación de aparato (repetición, salto o esfuerzo fallido) aprobada por el servidor.
 			local onceAt = character:GetAttribute("AparatoAnimInicio")
@@ -858,11 +939,18 @@ RunService.PreSimulation:Connect(function(dt)
 					local class = character:GetAttribute("ImpactoClase") or "Ligero"
 					-- Pesado cargado: un poco más de pausa de impacto para que se sienta el golpe.
 					local charged = character:GetAttribute("Golpe") == Combat.Heavy.Name and (character:GetAttribute("GolpeCarga") or 0) or 0
-					controller.anim.hitstop((Combat.Impact.Hitstop[class] or 0) + Combat.Heavy.Charge.ImpactHitstopBonus * charged, now)
-					if controller.isLocal then
+					-- Si este cliente ya lo dibujó en el contacto (sincronía), solo se suma el extra del pesado cargado.
+					local already = controller.predictedAt and os.clock() - controller.predictedAt < 0.6
+					if already then
+						if charged > 0 then controller.anim.hitstop(Combat.Heavy.Charge.ImpactHitstopBonus * charged, now) end
+					else
+						controller.anim.hitstop((Combat.Impact.Hitstop[class] or 0) + Combat.Heavy.Charge.ImpactHitstopBonus * charged, now)
+					end
+					if controller.isLocal and not already then
 						addShake(Shared.ShakeFor(character:GetAttribute("ImpactoDano")) * Combat.Impact.ShakeAttacker)
 						if class == "Pesado" or class == "Contra" then FX.Screen("GolpeFuerte") end
-						if root then AnimeFX.Screen(root.Position + root.CFrame.LookVector * 2.4 + Vector3.new(0, 0.9, 0), class) end
+						local glovePoint = AnimeFX.GlovePoint(character, character:GetAttribute("Golpe") or "Jab")
+						if glovePoint then AnimeFX.Screen(glovePoint, class) end
 					end
 				end
 			end
