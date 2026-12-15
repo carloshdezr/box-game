@@ -1,5 +1,17 @@
 # Bitácora
 
+## 2026-12-15 15:25 · [claude] · Diseño · Recta final 5: gráficos más definidos
+- Qué hice:
+  - **Rings**: esquineros de tres cojines redondos de cuero en lugar de una caja, faldón de tela con filo de metal, tapas redondas y un foco de estado más chico.
+  - **Público**: las 63 personas de las gradas eran bloques. Ahora usan el cuerpo del juego, sentadas, con ropa de tela de varios colores; algunas animan.
+  - **Recepción**: cajas de exhibición como baúles con cantos de metal, copas con tazón y asas, y lockers con marco y rendijas.
+  - La moldura y los focos que seguían en beige pasaron a tono frío.
+- Archivos tocados: nuevo `DetallePass.lua`; `Config/Art.lua` (`Detalle`), `GymDecor.lua`, `Main.server.lua`.
+- Cómo probarlo: en Play, mirar el mostrador de cajas y caminar al Ring 1.
+- Medido: 118 luces (tope 120), 4,351 piezas, 60 fps en iPhone 17 Pro simulado con dos Míticos peleando (55 en el peor 5 %).
+- Qué quedó mal o pendiente: todo el público tiene la misma cara y peinado, y no se mueve. Bancas, gradas y mostrador siguen siendo piezas simples con textura.
+- Siguiente paso recomendado: revisión final.
+
 ## 2026-12-15 14:55 · [claude] · Diseño · Recta final 4: interfaz de las maquetas
 - Qué hice:
   - Exporté 60 piezas de las maquetas a tres hojas PNG y reconstruí con ellas tienda, probabilidades, ruleta, premio, Equipo, stats, monedas, HUD de pelea, botones táctiles, avisos, viajes, creador de boxeador, presentación y letreros del mapa.

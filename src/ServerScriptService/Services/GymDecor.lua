@@ -363,30 +363,13 @@ local function banners(root)
 end
 
 ---------------------------------------------------------------- gradas con público junto al ring
-local shirtColors = {
-	Color3.fromRGB(214, 48, 49), Color3.fromRGB(40, 96, 214), Color3.fromRGB(255, 194, 60), Color3.fromRGB(60, 170, 90),
-	Color3.fromRGB(240, 240, 240), Color3.fromRGB(150, 60, 200), Color3.fromRGB(255, 120, 40), Color3.fromRGB(30, 30, 36),
-}
-local skins = { Color3.fromRGB(255, 214, 170), Color3.fromRGB(224, 172, 120), Color3.fromRGB(170, 110, 70), Color3.fromRGB(110, 70, 45) }
+-- Solo marca el lugar; DetallePass sienta ahí a una persona con el cuerpo del juego.
 local function spectator(parent, cframe, seed)
-	local rng = Random.new(seed)
-	local shirt = shirtColors[rng:NextInteger(1, #shirtColors)]
-	local skin = skins[rng:NextInteger(1, #skins)]
-	local cf = cframe
-	part(parent, "Piernas", Vector3.new(1.6, 0.7, 1.6), cf * CFrame.new(0, 0.35, -0.5), Color3.fromRGB(40, 44, 70))
-	part(parent, "Torso", Vector3.new(1.7, 1.8, 1), cf * CFrame.new(0, 1.6, 0.1), shirt)
-	local head = ball(parent, "Cabeza", 1.35, cf * CFrame.new(0, 3.05, 0.1), skin)
-	head.CastShadow = false
-	if rng:NextNumber() < 0.6 then
-		part(parent, "Pelo", Vector3.new(1.4, 0.45, 1.4), cf * CFrame.new(0, 3.6, 0.15), Color3.fromRGB(30, 24, 22))
-	end
-	-- Brazos: algunos levantados animando.
-	local cheer = rng:NextNumber() < 0.35
-	for _, side in ipairs({ -1, 1 }) do
-		local arm = part(parent, "Brazo", Vector3.new(0.5, 1.6, 0.5), cf * CFrame.new(side * 1.1, cheer and 2.9 or 1.5, cheer and 0.1 or -0.2) * CFrame.Angles(cheer and 0 or math.rad(-30), 0, cheer and side * math.rad(-15) or 0), cheer and shirt or skin)
-		arm.CastShadow = false
-	end
+	local seat = part(parent, "LugarPublico", Vector3.new(0.2, 0.2, 0.2), cframe, Color3.new())
+	seat.Transparency = 1
+	seat:SetAttribute("Semilla", seed)
 end
+
 ---------------------------------------------------------------- equipo de box de adorno
 local function equipment(root)
 	local folder = Instance.new("Folder")

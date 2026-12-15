@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-15 · Detalle de rings, público y recepción · [claude]
+- Decidido por mí: el público usa el cuerpo del boxeador en vez de modelos de la tienda; no agrega descargas ni estilos ajenos. Los trofeos pasan de dorado a plata por la regla de cero amarillos.
+- Se ajusta en `Config/Art.lua` → `Detalle`; con `Enabled = false` se apaga, pero las gradas quedan sin público.
+
 ## 2026-12-15 · Interfaz con las piezas de las maquetas · [claude]
 Decidido por mí mientras Carlos no estaba:
 - Tres hojas PNG con recortes en vez de 60 imágenes sueltas: cargan más rápido. Para cambiar una pieza, editar la maqueta y correr `tools/ui/exportar.py`.

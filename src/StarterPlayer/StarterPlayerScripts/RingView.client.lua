@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local CollectionService = game:GetService("CollectionService")
 
 local FADED, SPEED = 0.82, 6 -- transparencia de lo que estorba y cuánto cambia por segundo
+local NEAR = 4 -- todo lo suelto a esta distancia de la cámara también se aclara
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local faded = {}
@@ -42,11 +43,20 @@ local function obstacles(character)
 	local from, to = camera.CFrame.Position, root.Position + Vector3.new(0, 1, 0)
 	local length = (to - from).Magnitude - 1.2
 	if length < 1 or length > 40 then return seen end
-	for _, part in ipairs(workspace:GetPartBoundsInBox(CFrame.lookAt(from, to) * CFrame.new(0, 0, -length / 2), Vector3.new(3.4, 3.4, length), params)) do
+	local parts = workspace:GetPartBoundsInBox(CFrame.lookAt(from, to) * CFrame.new(0, 0, -length / 2), Vector3.new(3.4, 3.4, length), params)
+	-- Y lo que queda pegado a la cámara aunque no esté justo enmedio (el foco del poste se veía enorme).
+	for _, part in ipairs(workspace:GetPartBoundsInRadius(from, NEAR, params)) do table.insert(parts, part) end
+	for _, part in ipairs(parts) do
 		-- Ni personas ni superficies grandes (lona, piso, paredes): solo postes, cuerdas, esquineros y barandales.
 		local model = part:FindFirstAncestorOfClass("Model")
 		local big = math.min(math.max(part.Size.X, part.Size.Y), math.max(part.Size.Y, part.Size.Z), math.max(part.Size.X, part.Size.Z)) > 8
-		if not big and not (model and model:FindFirstChildOfClass("Humanoid")) then seen[part] = true end
+		if not big and not (model and model:FindFirstChildOfClass("Humanoid")) then
+			seen[part] = true
+			-- El esquinero se aclara completo, no solo el cojín que estorba.
+			if part.Parent and part.Parent.Name == "Esquinero" then
+				for _, piece in ipairs(part.Parent:GetChildren()) do seen[piece] = true end
+			end
+		end
 	end
 	return seen
 end
@@ -65,18 +75,18 @@ end
 
 -- Después de la cámara normal, la de pelea (Camera - 1) y la del festejo (Camera + 20).
 RunService:BindToRenderStep("VistaRing", Enum.RenderPriority.Camera.Value + 25, function(dt)
-	local ring = player:GetAttribute("EnPelea") and myRing()
+	local fighting = player:GetAttribute("EnPelea")
+	local ring = fighting and myRing()
 	local seen = {}
-	if ring and not player:GetAttribute("IntroCamera") then
+	if not player:GetAttribute("IntroCamera") then
 		seen = obstacles(subject(ring))
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root and camera.CameraType == Enum.CameraType.Custom then faceRival(root) end
-	else
-		lastPosition = nil
+		if ring and root and camera.CameraType == Enum.CameraType.Custom then faceRival(root) end
 	end
+	if not ring then lastPosition = nil end
 	for part in pairs(seen) do faded[part] = true end
 	for part in pairs(faded) do
-		local goal = seen[part] and FADED or 0
+		local goal = seen[part] and (part.Material == Enum.Material.Neon and 1 or FADED) or 0
 		local now = part.LocalTransparencyModifier
 		part.LocalTransparencyModifier = now + math.clamp(goal - now, -SPEED * dt, SPEED * dt)
 		if not part.Parent or (goal == 0 and part.LocalTransparencyModifier <= 0) then faded[part] = nil end

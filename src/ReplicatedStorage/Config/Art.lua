@@ -85,6 +85,27 @@ return {
 			Maceta = { Color = Color3.fromRGB(150, 146, 140) },
 		},
 	},
+	-- Último pase (DetallePass): público y ring.
+	Detalle = {
+		Enabled = true,
+		Publico = {
+			SeatHeight = 0.8, SeatBack = 0.35, Cheer = 0.35,
+			Shirts = { Color3.fromRGB(140, 72, 70), Color3.fromRGB(76, 98, 136), Color3.fromRGB(84, 108, 96), Color3.fromRGB(196, 200, 208),
+				Color3.fromRGB(88, 70, 120), Color3.fromRGB(52, 56, 66), Color3.fromRGB(120, 132, 150) },
+			Pants = { Color3.fromRGB(46, 54, 74), Color3.fromRGB(58, 60, 66), Color3.fromRGB(82, 88, 100) },
+		},
+		Ring = {
+			PadWidth = 1.05, PadSaturation = 0.78, PadValue = 0.56, White = Color3.fromRGB(206, 210, 218),
+			Skirt = Color3.fromRGB(38, 48, 76), Metal = Color3.fromRGB(150, 156, 166), Base = Color3.fromRGB(50, 54, 62),
+			Rail = Color3.fromRGB(120, 127, 138), Lamp = 0.7,
+		},
+		Lobby = { ChestBody = Color3.fromRGB(44, 48, 60), ChestTrim = Color3.fromRGB(150, 157, 170), Trophy = Color3.fromRGB(142, 149, 161) },
+		Parts = { -- bancas: madera clara en vez de negra
+			FranjaDorada = { Color = Color3.fromRGB(150, 157, 170) }, BaseTrofeo = { Color = Color3.fromRGB(42, 45, 54) },
+			Foco = { Color = Color3.fromRGB(211, 220, 238) }, FocoPared = { Color = Color3.fromRGB(211, 220, 238) }, -- focos fríos como el resto
+			BancaEspectador = { Color = Color3.fromRGB(176, 178, 184), Material = Enum.Material.Wood },
+		},
+	},
 	-- Tonos "sucios" para cuero, madera, metal y pintura.
 	Colors = {
 		Pera = Color3.fromRGB(128, 52, 40), -- cuero rojo gastado

@@ -5,7 +5,7 @@
 - [x] 2. Efectos más cerca de las referencias ([auras](capturas/v7/vs_auras.jpg), [impactos](capturas/v7/impactos.jpg), [remates](capturas/v7/remates.jpg)).
 - [x] 3. Luz de mañana fría ([opciones](capturas/v7/luz_opciones.jpg), [antes/después](capturas/v7/luz_antes_despues.jpg)). 60 fps en el simulador de celular.
 - [x] 4. Interfaz según las maquetas ([PC](capturas/v7/ui_pc.jpg), [celular](capturas/v7/ui_celular.jpg), [otras pantallas](capturas/v7/ui_otras.jpg)).
-- [ ] 5. Gráficos más definidos.
+- [x] 5. Gráficos más definidos ([rings y público](capturas/v7/graf_rings.jpg), [recepción](capturas/v7/graf_lobby.jpg)).
 - [ ] 6. Revisión final como jugador nuevo.
 
 ## Escala de rarezas y luz fría · 2026-12-15 · [claude]

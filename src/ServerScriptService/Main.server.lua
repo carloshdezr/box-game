@@ -26,6 +26,8 @@ local sceneOk, sceneError = pcall(require(Services.ScenePass).Apply)
 if not sceneOk then warn("[ScenePass] " .. tostring(sceneError)) end
 local warmOk, warmError = pcall(require(Services.AmbientePass).Apply) -- luz cálida, hule, neón y plantas (Config/Art.Ambiente)
 if not warmOk then warn("[AmbientePass] " .. tostring(warmError)) end
+local detailOk, detailError = pcall(require(Services.DetallePass).Apply) -- público y esquinas del ring (Config/Art.Detalle)
+if not detailOk then warn("[DetallePass] " .. tostring(detailError)) end
 require(Services.LeaderboardService).Start(PlayerData, Fight)
 local Economy = require(Services.EconomyService)
 Economy.Start(PlayerData)
