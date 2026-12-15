@@ -1,5 +1,19 @@
 # Bitácora
 
+## 2026-12-14 23:41 · [claude] · Diseño · Etapa 1 de 5: errores del personaje
+- Qué hice:
+  - **«Calvo» en `tema_c_plasma.jpg`**: el personaje sí tenía pelo. La cámara de esa captura corta la imagen justo debajo de la banda. Lo comprobé en vivo con la misma cámara y subiéndola. El pelo es parte de la malla de la cabeza, no un accesorio que se pueda perder.
+  - Sí había un modelo calvo de verdad: `BoxeadorAnimacion`, el muñeco del editor de animaciones guardado dentro del lugar (cabeza genérica). El servidor lo quita al arrancar el juego; en Edit sigue ahí.
+  - Revisé el pelo en el jugador, el rival del ring y 5 tarjetas 3D (aura, festejo, remate, pose y entrada).
+  - **Bordes dentados**: camiseta, cadera y piernas son cortes irregulares de una sola malla y cada pieza tenía una escala distinta, así que el corte asomaba. Igualé las escalas de piezas vecinas (también codos y rodillas).
+  - **Cinturón nuevo** liso, de esquinas redondas y con placa, como en la referencia. Tapa el dobladillo de la camiseta. Es una unión nativa: no subí nada.
+  - **Hombros**: había un hueco al colgar el brazo; ahora lleva un relleno de piel.
+- Archivos tocados: `Config/Character.lua`, `BoxerRig.lua`, `BoxerService.lua`, `tools/candidatoA/{generar_config.py,proporciones.json}`, `docs/capturas/v5/`.
+- Cómo probarlo: en Play, acercar la cámara al frente, de lado y de espalda. Comparación en `docs/capturas/v5/personaje_antes_despues.jpg`.
+- Qué quedó mal o pendiente: con zoom extremo todavía se ven puntos finos en la unión de la cadera, y la franja blanca lateral del short tiene un pequeño escalón. Quitarlos del todo pide mallas nuevas, y subir mallas del personaje necesita tu OK. Probado en Flaco, Atlético, Marcado y Bestia.
+- Datos: al empezar había 561 monedas, 18 victorias, guante dragón y aura ascua (no las 276/15 de antes). Es la nueva base y sigue igual.
+- Siguiente paso recomendado: etapa 2, VFX de guantes y auras.
+
 ## 2026-12-14 23:14 · [codex] · Diseño
 - Qué hice: 23 guantes con motivos e impactos, ocho auras visibles y vista ampliada desde tienda e inventario. Capturé cada objeto de cerca y contra Beto en el lugar 111090309292395. Sin cambios al audio ni migraciones de datos.
 - Archivos tocados: Cosmetics, CosmeticPreview, CosmeticFigure, CosmeticFX, Crates, REVISION_TEMAS.html, REVISION_VISUAL.html, capturas, referencia de Plasma, ESTADO y DECISIONES.

@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Pulido contra las referencias (5 etapas) · 2026-12-14 · [claude]
+- [x] 1. Personaje: pelo comprobado, cinturón nuevo y bordes limpios ([antes/después](capturas/v5/personaje_antes_despues.jpg)).
+- [ ] 2. VFX de guantes, auras y golpes.
+- [ ] 3. Sonidos (panel con 10 candidatos para que Carlos elija).
+- [ ] 4. Interfaz: maquetas para aprobar antes de tocar el juego.
+- [ ] 5. Gráficos generales.
+
 ## Temas de guantes y auras · 2026-12-14 · [codex]
 - [x] 23 guantes y ocho auras con efecto. [Comparador de 62 capturas](REVISION_TEMAS.html). En el ring se pausó la IA para las fotos. La postura varía entre tomas.
 - [x] Play en Studio. Creación de vistas 3D de todo el catálogo de guantes y auras, ejecución local de 23 impactos, práctica con Beto en simulador táctil a 750 × 381 y 60 FPS de media en 5 s.

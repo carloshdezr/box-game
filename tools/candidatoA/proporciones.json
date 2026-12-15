@@ -3,34 +3,34 @@
  "GloveScale": 0.8,
  "PartScale": {
   "UpperTorso": [
-   1.272,
+   1.2,
    1.01,
-   1.12
+   1.14
   ],
   "LowerTorso": [
-   0.8924,
-   1.04,
-   1.0368
+   1.07,
+   1.5,
+   1.09
   ],
   "LeftUpperArm": [
-   1.2,
-   1.18,
-   1.2
+   1.17,
+   1.14,
+   1.17
   ],
   "RightUpperArm": [
-   1.2,
-   1.18,
-   1.2
+   1.17,
+   1.14,
+   1.17
   ],
   "LeftLowerArm": [
-   1.0384,
-   1.18,
-   1.0384
+   1.16,
+   1.16,
+   1.16
   ],
   "RightLowerArm": [
-   1.0384,
-   1.18,
-   1.0384
+   1.16,
+   1.16,
+   1.16
   ],
   "LeftHand": [
    1.07,
@@ -43,24 +43,24 @@
    1.07
   ],
   "LeftUpperLeg": [
-   1.0622,
+   1.065,
    1.3224,
-   1.0622
+   1.085
   ],
   "RightUpperLeg": [
-   1.0622,
+   1.065,
    1.3224,
-   1.0622
+   1.085
   ],
   "LeftLowerLeg": [
-   1.11,
-   1.254,
-   1.11
+   1.08,
+   1.28,
+   1.09
   ],
   "RightLowerLeg": [
-   1.11,
-   1.254,
-   1.11
+   1.08,
+   1.28,
+   1.09
   ],
   "LeftFoot": [
    1.04,
@@ -73,5 +73,5 @@
    1.04
   ]
  },
- "_nota": "Cuerpo +20 % (2026-12-10): receta en tools/cuerpo/LEEME.md; base = la de la primera versión de A."
+ "_nota": "Cuerpo +20 % (2026-12-10): receta en tools/cuerpo/LEEME.md; base = la de la primera versiÃ³n de A. 2026-12-14: escalas vecinas casi iguales para que los cortes de la malla cierren (ver DECISIONES)."
 }

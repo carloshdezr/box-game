@@ -2,6 +2,8 @@
 -- (2026-11-30), elegido por Carlos el 2026-12-10 como cuerpo base, con texturas repintadas (ropa estilo del
 -- candidato D, cara de la referencia, sombreado de dos tonos) y banda roja aparte. ARCHIVO GENERADO por
 -- tools/candidatoA/generar_config.py. Recursos en docs/AVATARES_SUBIDOS.md.
+-- 2026-12-14: las piezas vecinas llevan casi la misma escala: son cortes irregulares de una sola malla y, con escalas
+-- distintas, el corte asomaba dentado (dobladillo de la camiseta, cadera del short, codos, hombros y rodillas).
 -- 2026-12-10: mallas con las uniones tapadas (tools/candidatoA/tapar_uniones.py) y mapas de material (rugosidad,
 -- metal y relieve: tools/candidatoA/materiales.py); IDs en tools/candidatoA/ids_materiales.json.
 return {
@@ -9,32 +11,33 @@ return {
 	Looks = "AparienciaBoxeadorA",
 	BaseScale = 0.9591,
 	GloveScale = 0.8,
-	Belt = { Height = 0.18, Y = 0.3, Width = 1.04, Depth = 1.08 },
+	Belt = { Rounded = { 1.47, 0.32, 1.12, 0.42 }, Height = 0.235, Y = 0.327, Width = 0.806, Depth = 0.747, Z = -0.05, Plate = { 0.3, 1.1, 0.09 } },
 	RootSize = {2,2,1},
 	RootAttachment = {0.0035,-0.7488,-0.1034},
 	HipHeight = 2.1828,
+	Shoulder = { Size = {1.06,0.62,0.86}, Offset = {0.08,-0.03,0.04}, Color = {238,172,126}, Shade = {206,128,96} }, -- relleno de piel (frente en luz, espalda en sombra): el brazo al colgar abría un hueco arriba
 	FixedScale = { Head = true },
 	HeadScale = 0.8,
 	PartScale = {
-		UpperTorso = {1.272,1.01,1.12},
-		LowerTorso = {0.8924,1.04,1.0368},
-		LeftUpperArm = {1.2,1.18,1.2},
-		RightUpperArm = {1.2,1.18,1.2},
-		LeftLowerArm = {1.0384,1.18,1.0384},
-		RightLowerArm = {1.0384,1.18,1.0384},
+		UpperTorso = {1.2,1.01,1.14},
+		LowerTorso = {1.07,1.5,1.09},
+		LeftUpperArm = {1.17,1.14,1.17},
+		RightUpperArm = {1.17,1.14,1.17},
+		LeftLowerArm = {1.16,1.16,1.16},
+		RightLowerArm = {1.16,1.16,1.16},
 		LeftHand = {1.07,1.07,1.07},
 		RightHand = {1.07,1.07,1.07},
-		LeftUpperLeg = {1.0622,1.3224,1.0622},
-		RightUpperLeg = {1.0622,1.3224,1.0622},
-		LeftLowerLeg = {1.11,1.254,1.11},
-		RightLowerLeg = {1.11,1.254,1.11},
+		LeftUpperLeg = {1.065,1.3224,1.085},
+		RightUpperLeg = {1.065,1.3224,1.085},
+		LeftLowerLeg = {1.08,1.28,1.09},
+		RightLowerLeg = {1.08,1.28,1.09},
 		LeftFoot = {1.04,1.04,1.04},
 		RightFoot = {1.04,1.04,1.04},
 	},
 	PhysiqueWeight = {
 		-- 2026-12-13: pecho 0.9 y antebrazo 0.75 (antes 1 y 0.9) y piernas un poco más, para que Bestia crezca en proporción.
-		UpperTorso = 0.9, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.75, RightLowerArm = 0.75,
-		LeftHand = 0.5, RightHand = 0.5, LowerTorso = 0.5,
+		UpperTorso = 0.9, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.9, RightLowerArm = 0.9,
+		LeftHand = 0.5, RightHand = 0.5, LowerTorso = 0.7,
 		LeftUpperLeg = 0.7, RightUpperLeg = 0.7, LeftLowerLeg = 0.55, RightLowerLeg = 0.55, LeftFoot = 0.25, RightFoot = 0.25,
 	},
 	Parts = {

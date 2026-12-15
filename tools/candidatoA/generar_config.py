@@ -29,10 +29,11 @@ out = ["-- Personaje del juego: «Boxeador A», el primer candidato generado con
        '\tLooks = "AparienciaBoxeadorA",',
        f"\tBaseScale = {base},",
        f"\tGloveScale = {cfg.get('GloveScale', 0.88)},",
-       f"\tBelt = {cfg.get('Belt', '{ Height = 0.18, Y = 0.3, Width = 1.04, Depth = 1.08 }')},",
+       f"\tBelt = {cfg.get('Belt', '{ Rounded = { 1.47, 0.32, 1.12, 0.42 }, Height = 0.235, Y = 0.327, Width = 0.806, Depth = 0.747, Z = -0.05, Plate = { 0.3, 1.1, 0.09 } }')},",
        f"\tRootSize = {L(spec['RootSize'])},",
        f"\tRootAttachment = {L(spec['RootAttachment'])},",
        f"\tHipHeight = {spec['HipHeight']:.4f},",
+       "\tShoulder = { Size = {1.06,0.62,0.86}, Offset = {0.08,-0.03,0.04}, Color = {238,172,126}, Shade = {206,128,96} }, -- relleno de piel (frente en luz, espalda en sombra): el brazo al colgar abría un hueco arriba",
        "\tFixedScale = { Head = true },",
        f"\tHeadScale = {HEAD},"]
 if cfg.get("PartScale"):
@@ -41,8 +42,8 @@ if cfg.get("PartScale"):
     out.append("\t},")
 out += ["\tPhysiqueWeight = {",
         "\t\t-- 2026-12-13: pecho 0.9 y antebrazo 0.75 (antes 1 y 0.9) y piernas un poco más, para que Bestia crezca en proporción.",
-        "\t\tUpperTorso = 0.9, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.75, RightLowerArm = 0.75,",
-        "\t\tLeftHand = 0.5, RightHand = 0.5, LowerTorso = 0.5,",
+        "\t\tUpperTorso = 0.9, LeftUpperArm = 1, RightUpperArm = 1, LeftLowerArm = 0.9, RightLowerArm = 0.9,",
+        "\t\tLeftHand = 0.5, RightHand = 0.5, LowerTorso = 0.7,",
         "\t\tLeftUpperLeg = 0.7, RightUpperLeg = 0.7, LeftLowerLeg = 0.55, RightLowerLeg = 0.55, LeftFoot = 0.25, RightFoot = 0.25,",
         "\t},",
         "\tParts = {"]

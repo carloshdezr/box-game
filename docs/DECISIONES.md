@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-14 · Uniones del personaje sin subir mallas · [claude]
+- Las piezas R15 son cortes irregulares de una sola malla. Regla: piezas vecinas con casi la misma escala X/Z (`PartScale` y `PhysiqueWeight`); si se separan, el corte asoma dentado.
+- Cinturón = unión nativa creada al armar la plantilla (con respaldo al cilindro si falla). Hombro = esferas de piel, una con el tono de luz y otra con el de sombra.
+- `BoxeadorAnimacion` (muñeco del editor de animaciones) se quita en el servidor al arrancar; no se borra del lugar.
+
 ## 2026-12-14 · Efectos por objeto · [codex]
 - CosmeticPreview comparte los trazos entre Play y la vista ampliada. Play reutiliza Beams con coordenadas locales, partículas bloqueadas a la pieza y cristales soldados. La vista 3D usa geometría simplificada. Solo se anima el objeto ampliado o premiado para evitar docenas de renderizados simultáneos.
 - ImpactoInicio del servidor activa el estallido en la mano correspondiente. Sin sonidos añadidos ni cambios en daño. Los efectos quedan fuera de las copias del personaje. El cliente táctil reduce segmentos y frecuencia a 30 Hz.

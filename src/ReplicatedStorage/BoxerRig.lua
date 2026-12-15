@@ -54,6 +54,31 @@ local function flatPart(meshId,size,role)
  return part
 end
 
+-- Caja de esquinas redondas: ancho, alto, fondo y radio.
+local function roundedBelt(x,y,z,r)
+ local parts={}
+ local function add(shape,size,cf)
+  local p=Instance.new("Part")
+  p.Shape,p.Size,p.CFrame,p.Anchored,p.Transparency=shape,size,cf+Vector3.yAxis*900,true,1
+  p.Parent=workspace -- la unión exige que las piezas estén en el mundo
+  table.insert(parts,p)
+ end
+ add(Enum.PartType.Block,Vector3.new(x-2*r,y,z),CFrame.identity)
+ add(Enum.PartType.Block,Vector3.new(x,y,z-2*r),CFrame.identity)
+ for _,sx in {-1,1} do for _,sz in {-1,1} do
+  add(Enum.PartType.Cylinder,Vector3.new(y,2*r,2*r),CFrame.new(sx*(x/2-r),0,sz*(z/2-r))*CFrame.Angles(0,0,math.pi/2))
+ end end
+ local first=table.remove(parts,1)
+ local ok,union=pcall(function() return first:UnionAsync(parts,Enum.CollisionFidelity.Box,Enum.RenderFidelity.Precise) end)
+ first:Destroy()
+ for _,p in parts do p:Destroy() end
+ if not ok then warn("BoxerRig: cinturón",union) return nil end
+ union.Parent=nil
+ union.UsePartColor,union.Anchored,union.Transparency=true,false,0
+ union.CanCollide,union.CanTouch,union.CanQuery,union.Massless=false,false,false,true
+ return union
+end
+
 local function build(Character)
  local model=Instance.new("Model")
  model.Name=templateName(Character)
@@ -124,6 +149,35 @@ local function build(Character)
    weld.Name,weld.Part0,weld.Part1,weld.C0="PiezaWeld",parent,piece,CFrame.new(vec(info.Offset))
    piece.CFrame=parent.CFrame*weld.C0
    weld.Parent,piece.Parent=piece,folder
+  end
+ end
+ -- Cinturón de esquinas redondas (unión nativa, sin subir mallas): tapa el dobladillo irregular de la camiseta.
+ -- Rig.Belt lo mide; si la unión falla, queda el cilindro de antes.
+ local belt=Character.Belt and Character.Belt.Rounded and roundedBelt(table.unpack(Character.Belt.Rounded))
+ if belt then
+  belt.Name,belt.Material="Cinturon",Enum.Material.Leather
+  local weld=Instance.new("Weld")
+  weld.Name,weld.Part0,weld.Part1,weld.Parent="CinturonWeld",model.LowerTorso,belt,belt
+  local plate=Instance.new("Part")
+  plate.Name,plate.Material="Placa",Enum.Material.Leather
+  plate.CanCollide,plate.CanTouch,plate.CanQuery,plate.Massless=false,false,false,true
+  local hold=Instance.new("Weld")
+  hold.Name,hold.Part0,hold.Part1,hold.Parent="PlacaWeld",belt,plate,plate
+  plate.Parent,belt.Parent=belt,model
+ end
+ -- Relleno de piel del hombro (Rig.Scale lo mide): cubre el hueco de la unión con el brazo abajo.
+ if Character.Shoulder then
+  for _,key in ipairs({"LeftLuz","LeftSombra","RightLuz","RightSombra"}) do
+   local side=key:match("^Left") or "Right"
+   local ball=Instance.new("Part")
+   ball.Name,ball.Color,ball.Material="Hombro"..key,rgb(key:find("Luz") and Character.Shoulder.Color or Character.Shoulder.Shade),Enum.Material.Plastic
+   ball.TopSurface,ball.BottomSurface=Enum.SurfaceType.Smooth,Enum.SurfaceType.Smooth
+   ball.CanCollide,ball.CanTouch,ball.CanQuery,ball.Massless,ball.CastShadow=false,false,false,true,false
+   local mesh=Instance.new("SpecialMesh")
+   mesh.MeshType,mesh.Parent=Enum.MeshType.Sphere,ball
+   local weld=Instance.new("Weld")
+   weld.Name,weld.Part0,weld.Part1,weld.Parent="HombroWeld",model[side.."UpperArm"],ball,ball
+   ball.Parent=model
   end
  end
  -- Low-poly: Roblox no respeta el Color de las 15 piezas R15 dentro de un Humanoid (las pinta con tono de piel;
@@ -382,12 +436,27 @@ function Rig.Belt(model)
   belt.Parent=model
  end
  local spec,scale=specFor(model).Belt,torso.Size/vec(specFor(model).Parts.LowerTorso.Size)
+ local weld=belt:FindFirstChild("CinturonWeld")
+ belt.Color=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
+ local chest=model:FindFirstChild("UpperTorso")
+ if spec.Rounded and chest and belt:IsA("PartOperation") then
+  -- Ancho y fondo según la camiseta, para abrazar su dobladillo en todos los físicos.
+  belt.Size=Vector3.new(chest.Size.X*spec.Width,spec.Height*scale.Y,chest.Size.Z*spec.Depth)
+  weld.C0=CFrame.new(0,spec.Y*scale.Y,spec.Z)
+  local plate=belt:FindFirstChild("Placa")
+  if plate then
+   plate.Size=Vector3.new(belt.Size.X*spec.Plate[1],belt.Size.Y*spec.Plate[2],spec.Plate[3])
+   plate.Color=belt.Color
+   plate.PlacaWeld.C0=CFrame.new(0,0,-belt.Size.Z*.5)
+   plate.CFrame=torso.CFrame*weld.C0*plate.PlacaWeld.C0
+  end
+  belt.CFrame=torso.CFrame*weld.C0
+  return
+ end
  -- El cilindro va acostado en X; se gira para que quede de pie alrededor de la cintura.
  belt.Size=Vector3.new(spec.Height*scale.Y,torso.Size.X*spec.Width,torso.Size.Z*spec.Depth)
- local weld=belt:FindFirstChild("CinturonWeld")
  weld.C0=CFrame.new(0,spec.Y*scale.Y,0)*CFrame.Angles(0,0,math.pi/2)
  belt.CFrame=torso.CFrame*weld.C0
- belt.Color=model:GetAttribute("ColorJugador") or Color3.fromRGB(table.unpack(Catalog.GloveColor))
 end
 
 -- Físico (Flaco → Bestia): ancho, alto y profundidad de cada pieza y de sus puntos de unión.
@@ -432,6 +501,15 @@ function Rig.Scale(model,data)
   local motor=child and child:FindFirstChild(jointName)
   if motor and parent then
    motor.C0,motor.C1=parent[joint[3]].CFrame,child[joint[3]].CFrame
+  end
+ end
+ for _,key in ipairs(Character.Shoulder and {"LeftLuz","LeftSombra","RightLuz","RightSombra"} or {}) do
+  local side=key:match("^Left") or "Right"
+  local ball,arm=model:FindFirstChild("Hombro"..key),model:FindFirstChild(side.."UpperArm")
+  if ball and arm then
+   local o=Character.Shoulder.Offset
+   ball.Size=vec(Character.Shoulder.Size)*arm.Size
+   ball.HombroWeld.C0=CFrame.new(arm[side.."ShoulderRigAttachment"].Position+Vector3.new(side=="Left" and -o[1] or o[1],o[2],key:find("Luz") and -o[3] or o[3])*arm.Size)
   end
  end
  local pieces=model:FindFirstChild("Piezas")
