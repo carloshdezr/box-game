@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-14 23:14 · [codex] · Diseño
+- Qué hice: 23 guantes con motivos e impactos, ocho auras visibles y vista ampliada desde tienda e inventario. Capturé cada objeto de cerca y contra Beto en el lugar 111090309292395. Sin cambios al audio ni migraciones de datos.
+- Archivos tocados: Cosmetics, CosmeticPreview, CosmeticFigure, CosmeticFX, Crates, REVISION_TEMAS.html, REVISION_VISUAL.html, capturas, referencia de Plasma, ESTADO y DECISIONES.
+- Cómo probarlo: abrir el detalle de premios de una caja y tocar una tarjeta. En Equipo tocar el candado o Ver. Equipar, girar cámara, probar guardia y conectar un jab. Comparar con [la galería](REVISION_TEMAS.html).
+- Qué quedó mal o pendiente: Studio llegó a 15 FPS y una captura perdió el mundo 3D. Corté la prueba y repetí con Studio visible. En simulación táctil con dos combatientes, Plasma, Galaxia, blanca y hielo se registró un jab conectado, 60 FPS medios y p95 de 17,8 ms en 5 s. Los 23 impactos se ejercitaron directamente en Play, sin conectar 23 golpes reales. Continúa el aviso previo del asset 203785492.
+- Siguiente paso recomendado: revisar a mano la semejanza, la legibilidad de los impactos y la fluidez en móvil físico.
+
 ## 2026-12-14 22:19 · [codex] · Diseño
 - Qué hice: rehice las auras con espirales, descargas breves, anillo, polvo y chispas. Verifiqué las seis variantes por atributo temporal y Sin aura. En Play con Beto y dos míticas el simulador táctil dio 60 FPS en 5 s.
 - Archivos tocados: Cosmetics, CosmeticFX, Crates, PlayerDataService, DECISIONES, ESTADO, REVISION_VISUAL, REVISION_AURAS, referencia y tres capturas.

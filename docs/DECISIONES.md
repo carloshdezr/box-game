@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-14 · Efectos por objeto · [codex]
+- CosmeticPreview comparte los trazos entre Play y la vista ampliada. Play reutiliza Beams con coordenadas locales, partículas bloqueadas a la pieza y cristales soldados. La vista 3D usa geometría simplificada. Solo se anima el objeto ampliado o premiado para evitar docenas de renderizados simultáneos.
+- ImpactoInicio del servidor activa el estallido en la mano correspondiente. Sin sonidos añadidos ni cambios en daño. Los efectos quedan fuera de las copias del personaje. El cliente táctil reduce segmentos y frecuencia a 30 Hz.
+- Se añadieron Sombra lunar y Luz divina como opciones comunes gratuitas para no alterar probabilidades ni premios de las cajas. Se conserva Sin aura y la selección previa. Ninguna textura nueva se subió a Roblox.
+
 ## 2026-12-14 · Auras blancas en espiral · [codex]
 - Los Beams siguen al personaje y giran en 3D. Se atenúan del lado de la cámara cerca de la cabeza. Las descargas reutilizan sus puntos y el anillo usa cuatro curvas con polvo ligero.
 - De común a mítica hay 2–6 espirales en escritorio y 1–5 en táctil, con actualizaciones de geometría limitadas a 30 Hz en táctil. La blanca lleva 5 y 3 respectivamente.

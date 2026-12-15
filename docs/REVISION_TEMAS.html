@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas de efectos · Box</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1600px;background:#0d0e14;color:#f7f5ff;font:16px/1.45 system-ui}small{color:#ffc669;letter-spacing:.18em;font-weight:800}
+h1{margin:.25em 0;line-height:1.04;font-size:clamp(34px,5vw,74px);letter-spacing:-.055em}p{color:#bbc0ce;max-width:80ch}
+nav{display:flex;gap:.5em;flex-wrap:wrap;margin:1.5em 0}button,select{color:inherit;background:#242632;font:inherit;font-weight:700;border:1px solid #484c60;padding:.7em 1em;border-radius:9px}button{cursor:pointer}select{max-width:100%;flex:auto}button:hover,button.on{color:#16161b;background:#ffcf76}
+main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}figure{margin:0}img{width:100%;aspect-ratio:1.06;object-fit:cover;border-radius:10px;display:block}
+figcaption{font-size:14px;font-weight:700;margin:10px 0}a{color:#ffcd78}.ref{position:relative;display:block;overflow:hidden;aspect-ratio:1.06;border-radius:10px}
+.ref img{position:absolute;width:100%;height:100%}.aura img{height:100%;width:auto;aspect-ratio:auto;right:0}.aura{aspect-ratio:1.78}
+@media(max-width:800px){main{grid-template-columns:1fr 1fr}figure:first-child{grid-column:1/-1}figure:first-child img{aspect-ratio:1.9}button,select{padding:.6em}select{order:5;width:100%}}
+</style>
+<small>BOX &nbsp; / &nbsp; REVISIÓN VISUAL</small>
+<h1 id="name"></h1>
+<nav><button id="g">Guantes · 23</button><button id="a">Auras · 8</button><select aria-label="Objeto"></select><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button></nav>
+<main>
+<figure><a target="_blank" class="ref"><img alt="Referencia proporcionada"></a><figcaption>01 &nbsp; Referencia de estilo</figcaption></figure>
+<figure><a target="_blank"><img alt="Primer plano en Studio"></a><figcaption>02 &nbsp; Lobby · de cerca</figcaption></figure>
+<figure><a target="_blank"><img alt="En el ring frente a Beto"></a><figcaption>03 &nbsp; Ring · práctica</figcaption></figure>
+</main>
+<p>Abre una imagen para ver el encuadre completo. Las capturas muestran un instante del efecto equipado. La IA de Beto está pausada para mantener la misma distancia y la misma postura.</p>
+<a href="capturas/vfx/tema_movil.jpg">Prueba móvil · Plasma y Galaxia con dos auras</a>
+<script>
+const data={"g":[["plasma","Guantes de Plasma"],["lava","Lava"],["escarcha_2026","Puños de escarcha"],["vortice","Guantes Vórtice"],["galaxia","Galaxia"],["celestiales","Guantes Celestiales"],["dragon","Guantes del Dragón"],["oro","Oro 24k"],["diamante","Diamante"],["corona","Corona del campeón"],["cromo","Cromo"],["neon_cian","Neón cian"],["neon_rosa","Neón rosa"],["morado","Morado"],["rosa","Rosa"],["turquesa","Turquesa"],["naranja","Naranja fuego"],["verde","Verde"],["negro","Negro mate"],["blanco","Blanco"],["azul","Azul eléctrico"],["basicos","Guantes Básicos"],["clasico","Clásico"]],"a":[["blanca","Espiral blanca"],["brisa","Brisa de plata"],["sombra","Sombra lunar"],["divina","Luz divina"],["chispa","Espíritu eléctrico"],["ascua","Corazón de fuego"],["constelacion","Constelación"],["aurora_invierno","Aurora de invierno"]]};
+const $=s=>document.querySelector(s), select=$('select')
+function show(kind,id){
+ const items=data[kind]
+ $('#g').className=kind==='g'?'on':''
+ $('#a').className=kind==='a'?'on':''
+ select.replaceChildren(...items.map(([key,label])=>new Option(label,key)))
+ let i=Math.max(0,items.findIndex(([key])=>key===id))
+ select.selectedIndex=i
+ let [key,label]=items[i]
+ $('#name').textContent=label
+ const urls=['referencias/'+(kind==='g'?'guante-plasma':'aura')+'-objetivo.png',...['c','r'].map(side=>'capturas/vfx/tema_'+side+'_'+key+'.jpg')]
+ $('.ref').className=kind==='a'?'ref aura':'ref'
+ document.querySelectorAll('figure a').forEach((a,j)=>{a.href=urls[j];a.firstChild.src=urls[j]})
+ select.onchange=()=>show(kind,select.value)
+ $('#prev').onclick=()=>show(kind,items[(i+items.length-1)%items.length][0])
+ $('#next').onclick=()=>show(kind,items[(i+1)%items.length][0])
+ location.hash=kind+'/'+key
+}
+$('#g').onclick=()=>show('g')
+$('#a').onclick=()=>show('a')
+function fromHash(){let [k,id]=location.hash.slice(1).split('/');show(k==='a'?'a':'g',id)}
+onhashchange=fromHash;fromHash()
+</script></html>

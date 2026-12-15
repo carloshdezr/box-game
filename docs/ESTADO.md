@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Temas de guantes y auras · 2026-12-14 · [codex]
+- [x] 23 guantes y ocho auras con efecto. [Comparador de 62 capturas](REVISION_TEMAS.html). En el ring se pausó la IA para las fotos. La postura varía entre tomas.
+- [x] Play en Studio. Creación de vistas 3D de todo el catálogo de guantes y auras, ejecución local de 23 impactos, práctica con Beto en simulador táctil a 750 × 381 y 60 FPS de media en 5 s.
+- [ ] Revisión manual abierta. Verificar tienda, inventario e impactos en teléfono real a 45+ FPS. Las vistas ampliadas simplifican las partículas. Las grietas son trazos sobre la malla y el dragón es una silueta de fuego estilizada.
+
 ## Auras en espiral · 2026-12-14 · [codex]
 - [x] Cinco rarezas y blanca neutra. Capturas de lobby y ring en [Revisión de auras](REVISION_AURAS.html). En Play se comprobó el cambio local de las seis variantes y la retirada del efecto.
 - [x] Simulador táctil de Studio con dos míticas frente a Beto, 750 × 381 durante 5 s, 60 FPS de media y p95 de 17,96 ms por cuadro.
