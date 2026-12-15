@@ -125,6 +125,8 @@ Cosmetics.EmoteCamera = { Distance = 7, Height = 1.2, Orbit = 25, BlendSeconds =
 -- Temporada Invierno 2026: solo Leyenda, ventana UTC visible antes de abrir.
 Cosmetics.Season = { Name="Invierno 2026", Starts=1797033600, Ends=1801440000 }
 Cosmetics.Auras = {
+ {Id="blanca",Name="Espiral blanca",Rarity="Comun",Free=true,Color=C(236,240,255),Effect="White"},
+ {Id="brisa",Name="Brisa de plata",Rarity="Comun",Free=true,Color=C(191,205,224),Effect="Silver"},
  {Id="sin_aura",Name="Sin aura",Default=true,Rarity="Comun",Color=C(255,255,255)},
  {Id="chispa",Name="Espíritu eléctrico",Rarity="Raro",Color=C(110,190,245),Effect="Lightning"},
  {Id="ascua",Name="Corazón de fuego",Rarity="Epico",Color=C(233,123,57),Effect="Fire"},
@@ -152,18 +154,14 @@ end
 -- Todo va pegado a su pieza (FlipFX.Locked): el aura al cuerpo y los efectos al guante.
 --   White: cuerpo de las llamas y figuras (blanco grisáceo, ya no blanco puro).
 --   Mix/Sat/Val: la orilla de color se acerca a White, pierde saturación y brillo (color tenue).
---   Aura: anillo de ranuras alrededor de la silueta (elipse RadiusX x RadiusZ en studs, alturas Low..High desde la
---   cadera). Lean inclina la llama hacia afuera: así se abre en corona y se ve también desde arriba.
---   Back/Side/Front: según queden atrás, a los lados o delante del cuerpo respecto a la cámara: z (ZOffset; negativo =
---   detrás del cuerpo), transparencia de la orilla y del cuerpo, escala y probabilidad (Front.Chance: el resto pasa atrás).
 Cosmetics.Look = {
 	White = C(222, 224, 229), Mix = 0.3, Sat = 0.7, Val = 0.9,
-	Aura = { Slots = 16, MobileSlots = 9, RadiusX = 0.95, RadiusZ = 0.72, Lean = 0.24, Low = -2.1, High = 0.7,
-		Size = { 2.3, 3.2 }, Life = { 0.26, 0.36 }, Speed = { 2.6, 3.8 },
-		Back = { z = -1.6, alpha = 0.12, body = 0.3, scale = 1.1 },
-		Side = { z = -0.7, alpha = 0.18, body = 0.4, scale = 0.95 },
-		Front = { z = 0, alpha = 0.5, body = 0.72, scale = 0.6, Chance = 0.45 },
-		Arcs = 4 },
+	Aura = {
+        -- Radio, espirales PC/móvil y descargas simultáneas.
+        Comun={1.56,2,1,2}, Raro={1.68,3,2,3}, Epico={1.80,4,3,4},
+        Legendario={1.94,5,4,5}, Mitico={2.07,6,5,6}, White={1.88,5,3,6},
+        Speed=2.35, Rise=1.52, Flash=.12, EdgeMix=.26, MobileHz=30,
+    },
 	Glove = { FlameSlots = 6, SparkSlots = 4, alpha = 0.15, body = 0.38, z = -0.35 },
 }
 
@@ -242,7 +240,7 @@ function Cosmetics.Pool(crate, rarity)
 	for _, info in ipairs(Cosmetics.Kinds) do
 		local kind = info.Kind
 		for _, item in ipairs(Cosmetics[info.Items]) do
-			if item.Rarity == rarity and not item.Default and (crate.Premium or not item.Exclusive)
+			if item.Rarity == rarity and not item.Default and not item.Free and (crate.Premium or not item.Exclusive)
 				and (not item.OnlyCrate or item.OnlyCrate==crate.Id)
 				and (not item.Season or (os.time()>=Cosmetics.Season.Starts and os.time()<Cosmetics.Season.Ends)) then
 				table.insert(list, { Kind = kind, Id = item.Id })

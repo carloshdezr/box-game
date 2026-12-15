@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Auras en espiral · 2026-12-14 · [codex]
+- [x] Cinco rarezas y blanca neutra. Capturas de lobby y ring en [Revisión de auras](REVISION_AURAS.html). En Play se comprobó el cambio local de las seis variantes y la retirada del efecto.
+- [x] Simulador táctil de Studio con dos míticas frente a Beto, 750 × 381 durante 5 s, 60 FPS de media y p95 de 17,96 ms por cuadro.
+- [ ] Sigue abierta la revisión visual. Probar Equipo → Auras, girar la cámara y comprobar la fluidez en un teléfono real. Los trazos son más geométricos que la referencia.
+
 ## Efectos v4: look serio y aura alrededor · 2026-12-14 · [claude]
 - **Look menos brillante y saturado**: luz un poco más fría y sin reflejos. Elegí uno de 3 ajustes probados; Carlos puede pedir otro.
 - **Aura en anillo alrededor del cuerpo**: se ve de lado, de espalda, desde arriba y de frente.

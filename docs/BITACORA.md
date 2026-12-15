@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-14 22:19 · [codex] · Diseño
+- Qué hice: rehice las auras con espirales, descargas breves, anillo, polvo y chispas. Verifiqué las seis variantes por atributo temporal y Sin aura. En Play con Beto y dos míticas el simulador táctil dio 60 FPS en 5 s.
+- Archivos tocados: Cosmetics, CosmeticFX, Crates, PlayerDataService, DECISIONES, ESTADO, REVISION_VISUAL, REVISION_AURAS, referencia y tres capturas.
+- Cómo probarlo: abrir Equipo → Auras, elegir Espiral blanca, caminar y girar la cámara en lobby y ring. Comparar con REVISION_AURAS.html y quitar con Sin aura.
+- Qué quedó mal o pendiente: se interrumpió la toma con Studio minimizado (solo interfaz a 15 FPS). Se repitió al frente. Falta dispositivo físico y validar la elección desde el inventario tras reconectar.
+- Siguiente paso recomendado: valorar el grosor de los trazos y la visibilidad del rival en movimiento antes de cerrar la revisión.
+
 ## 2026-12-14 · [claude] · Efectos v4: look serio, aura alrededor del cuerpo y efectos pegados al guante
 - Qué hice (pedido de Carlos; solo inspiración de anime de pelea, nada copiado de ninguna serie):
   1. **Look general menos «plastilina»** (`Config/Lighting.lua` y `Config/Gym.lua`):

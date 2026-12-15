@@ -282,7 +282,8 @@ end
 function Service.Equip(player, kind, id, defaultId)
 	local session = ready(player)
 	if not session or not LISTS[kind] then return false end
-	if id ~= defaultId and not Service.Owns(player, kind, id) then return false end
+	local item = require(game.ReplicatedStorage.Config.Cosmetics).Item(kind,id)
+	if id ~= defaultId and not (item and item.Free) and not Service.Owns(player, kind, id) then return false end
 	session.data.Cosmeticos = session.data.Cosmeticos or { Guantes = {}, Remates = {}, Festejos = {} }
 	session.data.Cosmeticos[kind] = id ~= defaultId and id or nil
 	publish(player, session.data)

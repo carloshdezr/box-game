@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-14 · Auras blancas en espiral · [codex]
+- Los Beams siguen al personaje y giran en 3D. Se atenúan del lado de la cámara cerca de la cabeza. Las descargas reutilizan sus puntos y el anillo usa cuatro curvas con polvo ligero.
+- De común a mítica hay 2–6 espirales en escritorio y 1–5 en táctil, con actualizaciones de geometría limitadas a 30 Hz en táctil. La blanca lleva 5 y 3 respectivamente.
+- Espiral blanca y Brisa de plata quedan disponibles en Equipo para comparar sin gastar. Se excluyen de las cajas para conservar los premios y probabilidades. Se conserva la selección inicial Sin aura y los identificadores previos.
+
 ## 2026-12-14 · Efectos v4: pegados a su pieza y aura en anillo · [claude]
 - Los efectos de guante y de aura salen de ranuras fijas pegadas a la pieza (`FlipFX.Locked`, LockedToPart), no de un emisor suelto en el mundo.
   - Una ranura solo se recoloca cuando su partícula ya terminó: moverla antes arrastraría la viva.

@@ -13,17 +13,11 @@ local impactFx
 local function clear(c) local data=cache[c] if data then
  for _,p in data.pulses or {} do if p.sa then p.sa.EmissiveStrength=p.base end end
  for _,o in data.items do o:Destroy() end cache[c]=nil end end
--- Efectos de guante y auras estilo anime de pelea (v2 y v3 2026-12-14; v4 el mismo día, Carlos: «serio, que rodee
--- al cuerpo y vaya pegado al guante»). Hojas flipbook de dos capas: orilla de color tenue y cuerpo blanco grisáceo.
--- v4: todo sale de ranuras pegadas a su pieza (FlipFX.Locked, LockedToPart): el aura en un anillo alrededor del
--- cuerpo (atrás, a los lados y adelante) y los efectos del guante en el guante. Al caminar, correr, golpear o
--- esquivar las llamas se mueven con su pieza y ya no se quedan atrás. Colores y transparencias en Cosmetics.Look.
---   aura3: llama alta y puntiaguda (auras, Mítico y fuego).  rayo: chispa eléctrica.  destello: estrella de 4 puntas.
 local FlipFX=require(RS.FlipFX)
 local Look=C.Look
 local rng=Random.new()
 local function unit() return rng:NextUnitVector() end
-local function between(r) return rng:NextNumber(r[1],r[2]) end
+
 local accentFor={Lightning="rayo",Stars="destello",Ice="destello",Sparks="destello"}
 -- Color tenue: menos saturado y brillante, y más cerca del blanco grisáceo.
 local function mute(color)
@@ -36,36 +30,190 @@ local function aim(pos,dir)
  dir=dir.Unit if dir.Y<-.999 then return CFrame.new(pos)*CFrame.Angles(math.pi,0,0) end
  return CFrame.lookAt(pos,pos+dir)*CFrame.Angles(-math.pi/2,0,0)
 end
--- Llama del aura en una ranura libre del anillo (coordenadas del HumanoidRootPart).
-local function auraFlame(a)
- local L=Look.Aura
- local cam=workspace.CurrentCamera.CFrame
- local flat=cam.LookVector*Vector3.new(1,0,1)
- local root=a.root
- a.set:Emit({life=between(L.Life),size=between(L.Size),speed=between(L.Speed),color=a.edge,bodyColor=Look.White,
-  place=function(at)
-   local th=rng:NextNumber(0,math.pi*2)
-   local out=Vector3.new(math.cos(th),0,math.sin(th))
-   -- Lado respecto a la cámara: atrás (>0), adelante (<0). Desde arriba todo cuenta como lado.
-   local function side(o) return flat.Magnitude>.25 and root.CFrame:VectorToWorldSpace(o):Dot(flat.Unit) or 0 end
-   local k=side(out)
-   if k<-.35 and rng:NextNumber()>L.Front.Chance then out=-out k=-k end -- pocas adelante: no tapan la cara
-   local class=k>.35 and L.Back or (k<-.35 and L.Front or L.Side)
-   local pos=Vector3.new(out.X*L.RadiusX,rng:NextNumber(L.Low,L.High),out.Z*L.RadiusZ)
-   if class==L.Front then pos=Vector3.new(pos.X,math.min(pos.Y,L.Low+.9),pos.Z) end -- adelante solo a la altura de las piernas
-   local up=(out*L.Lean+Vector3.yAxis).Unit
-   at.CFrame=CFrame.fromMatrix(pos,Vector3.yAxis:Cross(out),up)
-   -- De frente a la cámara, girada para que la punta siga la dirección de la llama en pantalla: de lado sube,
-   -- desde arriba se abre en corona hacia afuera (la partícula vive 0.3 s: la cámara casi no cambia en ese tiempo).
-   local w=root.CFrame:VectorToWorldSpace(up)
-   local rot=math.deg(math.atan2(w:Dot(cam.RightVector),w:Dot(cam.UpVector)))
-   return {z=class.z,alpha=class.alpha,bodyAlpha=class.body,size=between(L.Size)*class.scale,rot=rot}
-  end})
-end
--- Rayito eléctrico pequeño alrededor de la silueta (pegado al cuerpo).
-local function auraArc(a)
- a.arcs:Emit({life=rng:NextNumber(.08,.14),size=rng:NextNumber(.5,.8),color=a.edge,bodyColor=Look.White,rot=rng:NextNumber(0,360),z=-.4,alpha=.1,bodyAlpha=.25,
-  place=function(at) local s=rng:NextInteger(0,1)*2-1 at.CFrame=CFrame.new(s*rng:NextNumber(1,1.45),rng:NextNumber(-2,1.3),rng:NextNumber(-.5,.5)) end})
+-- Hélices de Bézier. Los puntos se reutilizan mientras se lleva el aura.
+local function spiralAura(root,item,mobile)
+ local cfg=Look.Aura
+ local tier=cfg[item.Effect] or cfg[item.Rarity]
+ local radius,count=tier[1],tier[mobile and 3 or 2]
+ local white=Color3.fromRGB(248,249,255)
+ local edge=Color3.fromRGB(200,210,235)
+ if item.Effect~="White" then edge=edge:Lerp(C.Rarities[item.Rarity].Color,cfg.EdgeMix) end
+ local base=Instance.new("Attachment")
+ base.Name="EspiralAura"
+ base.Parent=root
+ local function point()
+  local a=Instance.new("Attachment")
+  a.Parent=base
+  return a
+ end
+ local function line(a,b,w,v,bend,color,alpha)
+  local beam=Instance.new("Beam")
+  beam.Attachment0,beam.Attachment1=a,b
+  beam.FaceCamera=true
+  beam.Width0,beam.Width1=w,v
+  beam.CurveSize0,beam.CurveSize1=bend,bend
+  beam.Segments=bend==0 and 1 or (mobile and 7 or 11)
+  beam.Color=ColorSequence.new(color)
+  beam.Transparency=NumberSequence.new(alpha)
+  beam.LightEmission=1
+  beam.LightInfluence=0
+  beam.Brightness=2
+  beam.Parent=base
+  return beam
+ end
+ local function polar(a,r,h)
+  return Vector3.new(math.cos(a)*r,h,math.sin(a)*r)
+ end
+ local function knot(p,a,r,h,slope)
+  p.Position=polar(a,r,h)
+  p.Axis=polar(a+math.pi/2,1,slope).Unit
+ end
+ local ring={}
+ for i=1,4 do
+  local p=point()
+  knot(p,i*math.pi/2,radius,.16,0)
+  ring[i]=p
+  local dust=Instance.new("ParticleEmitter")
+  dust.Texture="rbxasset://textures/particles/smoke_main.dds"
+  dust.Color=ColorSequence.new(edge)
+  dust.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.3,.78),NumberSequenceKeypoint.new(1,1)})
+  dust.Size=NumberSequence.new(.45,1.65)
+  dust.Speed=NumberRange.new(.45,1)
+  dust.SpreadAngle=Vector2.new(60,60)
+  dust.LightEmission=1
+  dust.Brightness=2
+  dust.LightInfluence=0
+  dust.LockedToPart=true
+  dust.Lifetime=NumberRange.new(.4,.8)
+  dust.RotSpeed=NumberRange.new(-90,90)
+  dust.Rate=mobile and 3 or 6
+  dust.Parent=p
+  local spark=dust:Clone()
+  spark.Texture="rbxasset://textures/particles/sparkles_main.dds"
+  spark.Size=NumberSequence.new(.28,.04)
+  spark.Transparency=NumberSequence.new(.04,.88)
+  spark.Speed=NumberRange.new(2,6)
+  spark.SpreadAngle=Vector2.new(15,15)
+  spark.Brightness=3
+  spark.Rate=mobile and 5 or 10
+  spark.Parent=p
+ end
+ for i,p in ring do
+  local q=ring[i%4+1]
+  line(p,q,.42,.42,radius*.5523,edge,.80)
+  line(p,q,.15,.15,radius*.5523,edge,.52)
+  line(p,q,.06,.06,radius*.5523,white,.04)
+ end
+ local strands,bolts={},{}
+ local needles={}
+ for i=1,count*2 do
+  local a,b=point(),point()
+  local streak=line(a,b,.045,0,.34,white,.06)
+  local glow=line(a,b,.18,0,.34,edge,.79)
+  needles[i]={a,b,streak,glow}
+ end
+ for i=1,count do
+  local path={point(),point(),point()}
+  local width=i%2==0 and .085 or .125
+  local lines={}
+  for j=1,2 do
+   local w,v=j==1 and .002 or width,j==2 and .002 or width
+   local bend=radius*.59
+   local core=line(path[j],path[j+1],w,v,bend,white,.08)
+   local rim=line(path[j],path[j+1],w*2.8,v*2.8,bend,edge,.65)
+   table.insert(lines,{core,w,v})
+   table.insert(lines,{rim,w*2.8,v*2.8})
+  end
+  strands[i]={path=path,lines=lines}
+ end
+ for i=1,(mobile and tier[4]-1 or tier[4]) do
+  local bolt={points={point()},lines={},next=0}
+  for j=1,5 do
+   local p=point()
+   table.insert(bolt.lines,line(bolt.points[j],p,.042-j*.004,j==5 and 0 or .028,0,white,.08))
+   table.insert(bolt.points,p)
+  end
+  bolts[i]=bolt
+ end
+ local t,acc=0,1
+ local hum=root.Parent:FindFirstChildOfClass("Humanoid")
+ return base,function(dt)
+  t+=dt
+  acc+=dt
+  if mobile and acc<1/cfg.MobileHz then return end
+  acc=0
+  local floor=(hum and hum.HipHeight or 2)+root.Size.Y*.5
+  base.CFrame=CFrame.new(0,-floor,0)
+  local head=root.Parent:FindFirstChild("Head")
+  local camera=workspace.CurrentCamera
+  if not head or not camera then return end
+  local eye=root.CFrame:PointToObjectSpace(camera.CFrame.Position)
+  local face=root.CFrame:PointToObjectSpace(head.Position)
+  -- Atenuar el frente a la altura de la cara, aun con cámara inclinada.
+  local function safe(a,r,h)
+   local pos=polar(a,r,h-floor)
+   local view=(eye-face).Unit
+   local offset=pos-face
+   if offset:Dot(view)>0 and offset:Cross(view).Magnitude<1.48 then
+    return math.min(h,floor+face.Y-1.25)
+   end
+   return h
+  end
+  for i,n in needles do
+   local k=(t*1.55+i*.381)%1
+   local a=i*2.4+t*.48
+   local r=radius*(.87+.13*math.sin(i))
+   local y=.07+k*1.6
+   local outer=r*(1.12+.41*math.sin(i)^2)
+   local top=safe(a+.28,outer,y+1.6+4.1*math.sin(i)^2)
+   n[1].Position=polar(a,r,y)
+   n[2].Position=polar(a+.28,outer,top)
+   n[1].Axis=Vector3.yAxis
+   n[2].Axis=Vector3.yAxis
+   n[3].Width0=.095*math.sin(k*math.pi)
+   n[4].Width0=n[3].Width0*3.6
+  end
+  for i,strand in strands do
+   local path=strand.path
+   local phase=(t/cfg.Rise+i/count)%1
+   local a=t*cfg.Speed+i*2.4
+   local h=phase*5.3-.6
+   local fade=math.min(1,phase*6,(1-phase)*6)
+   for j,p in path do
+    local angle=a+(j-2)*math.pi/2
+    local r=radius*(1+.14*math.sin(t*3+i+j))
+    local y=math.clamp(h+(j-1)*1.24,.1,5.85)
+    knot(p,angle,r,safe(angle,r,y),.42*fade)
+   end
+   for _,spec in strand.lines do
+    local beam=spec[1]
+    local mid=(beam.Attachment0.Position+beam.Attachment1.Position)*.5
+    local delta=mid-Vector3.yAxis*floor-face
+    local dir=(eye-face).Unit
+    local attenuation=delta:Dot(dir)>0 and math.clamp((delta:Cross(dir).Magnitude-.88)*1.6,0,1) or 1
+    beam.Width0=spec[2]*fade*attenuation
+    beam.Width1=spec[3]*fade*attenuation
+   end
+  end
+  for i,b in bolts do
+   if t>=b.next then
+    b.next=t+cfg.Flash*rng:NextNumber(1.25,2.45)
+    b.off=t+cfg.Flash
+    local a=rng:NextNumber(0,math.pi*2)
+    local low=rng:NextNumber(.1,.9)
+    local length=rng:NextNumber(3.1,5.4)
+    for j,p in b.points do
+     local ang=a+.07*j+rng:NextNumber(-.09,.09)
+     local r=radius*rng:NextNumber(.66,1.06)
+     p.Position=polar(ang,r,safe(ang,r,low+length*(j-1)/5))
+    end
+    for _,l in b.lines do l.Enabled=true end
+   elseif b.off and t>b.off then
+    for _,l in b.lines do l.Enabled=false end
+    b.off=nil
+   end
+  end
+ end
 end
 -- Efectos del guante: ranuras en el guante; la posición se calcula en mundo y se pasa a la ranura.
 local G=Look.Glove
@@ -114,12 +262,10 @@ Run.Heartbeat:Connect(function(dt)
   if not d or d.key~=key or d.gloves~=gloves then
    clear(c) d={key=key,gloves=gloves,items={},trails={},emitters={}} cache[c]=d
    local aura=C.Item("Aura",c:GetAttribute("AuraEstilo"))
-   -- Aura equipada: figuras de su forma que suben alrededor del cuerpo (mismo estilo que los guantes).
    if aura and aura.Effect then
-    local L=Look.Aura
-    d.aura={edge=mute(aura.Color),effect=aura.Effect,rate=mobile and C.Visual.MobileRate or C.Visual.AuraRate,acc=0,root=r,
-     set=FlipFX.Locked(r,"aura3","camera",mobile and L.MobileSlots or L.Slots,true),arcs=FlipFX.Locked(r,"rayo","camera",L.Arcs,true)}
-    table.insert(d.items,d.aura.set) table.insert(d.items,d.aura.arcs)
+    local holder,step=spiralAura(r,aura,mobile)
+    d.stepAura=step
+    table.insert(d.items,holder)
    end
    local style=C.Item("Guante",c:GetAttribute("GuanteEstilo"))
    d.style=style
@@ -212,16 +358,5 @@ Run.RenderStepped:Connect(function(dt)
    end
   end
  end
- -- Auras equipadas (cosmético Aura): llamas en anillo pegadas al cuerpo y rayitos alrededor.
- for _,d in cache do
-  local a=d.aura
-  if a and a.root.Parent then
-   a.acc+=dt*a.rate
-   while a.acc>=1 do
-    a.acc-=1
-    auraFlame(a)
-    if rng:NextNumber()<.4 then auraArc(a) end
-   end
-  end
- end
+ for c,d in cache do if d.stepAura and c.Parent and c:FindFirstChild("HumanoidRootPart") then d.stepAura(dt) end end
 end)

@@ -69,6 +69,7 @@ local function owned()
 	for _, info in ipairs(Cosmetics.Kinds) do
 		set[info.Kind] = set[info.Kind] or {}
 		set[info.Kind][info.Default] = true
+        for _,item in Cosmetics[info.Items] do if item.Free then set[info.Kind][item.Id]=true end end
 	end
 	return set
 end
