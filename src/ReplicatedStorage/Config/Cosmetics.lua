@@ -37,7 +37,7 @@ Cosmetics.Gloves = {
 	{ Id = "cromo", Name = "Cromo", Rarity = "Epico", Design = "base_metal", Color = C(200, 205, 215) },
 	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Design = "base_neon", Color = C(40, 240, 255), Glow = C(40, 240, 255), GlowStrength = 1.2 },
 	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Design = "base_neon", Color = C(255, 60, 200), Glow = C(255, 60, 200), GlowStrength = 1.2 },
-	{ Id = "lava", Name = "Lava", Rarity = "Epico", Design = "base_neon", Color = C(255, 80, 20), Glow = C(255, 100, 30), GlowStrength = 1.2, Effect = "Fire" },
+	{ Id = "lava", Name = "Lava", Rarity = "Epico", Design = "base_neon", Color = C(66, 31, 27), Glow = C(255, 100, 30), GlowStrength = 1.2, Effect = "Fire" },
 	{ Id = "celestiales", Name = "Guantes Celestiales", Rarity = "Legendario", Design = "celestiales", Color = C(240, 220, 170), Glow = C(255, 210, 120), GlowStrength = 2 },
 	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Design = "oro", Color = C(222, 176, 70) },
 	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Design = "cristal", Color = C(140, 200, 230), Glow = C(200, 240, 255), GlowStrength = 1.5 },
@@ -47,9 +47,7 @@ Cosmetics.Gloves = {
 }
 -- Vitrina de la tienda de cajas (como docs/referencias/guantes-objetivo.png): un guante por rareza.
 Cosmetics.Showcase = { "basicos", "vortice", "plasma", "celestiales", "dragon" }
--- 2026-12-13 (Carlos): Común y Raro, el mismo diseño sencillo (malla con color del guante, puño blanco y estrella);
--- Raro solo agrega un brillo suave (base_neon con GlowStrength bajo) y ningún efecto grande. De Épico hacia arriba
--- cada nivel suma efectos (CosmeticFX): ver Cosmetics.GloveTier.
+-- El dibujo se elige por Id en CosmeticPreview.Hand.
 Cosmetics.RareGlow = 0.35 -- fuerza del brillo suave de los Raros
 -- Efectos de guante estilo anime (2026-12-13, CosmeticFX): figuras con borde definido, color sólido del guante
 -- (FxColor, si no Glow, si no Color), núcleo claro y contorno oscuro. Sin humo, sin nubes y sin luces (PointLight
@@ -127,6 +125,8 @@ Cosmetics.Season = { Name="Invierno 2026", Starts=1797033600, Ends=1801440000 }
 Cosmetics.Auras = {
  {Id="blanca",Name="Espiral blanca",Rarity="Comun",Free=true,Color=C(236,240,255),Effect="White"},
  {Id="brisa",Name="Brisa de plata",Rarity="Comun",Free=true,Color=C(191,205,224),Effect="Silver"},
+ {Id="sombra",Name="Sombra lunar",Rarity="Comun",Free=true,Color=C(43,21,67),Effect="Shadow"},
+ {Id="divina",Name="Luz divina",Rarity="Comun",Free=true,Color=C(255,190,57),Effect="Divine"},
  {Id="sin_aura",Name="Sin aura",Default=true,Rarity="Comun",Color=C(255,255,255)},
  {Id="chispa",Name="Espíritu eléctrico",Rarity="Raro",Color=C(110,190,245),Effect="Lightning"},
  {Id="ascua",Name="Corazón de fuego",Rarity="Epico",Color=C(233,123,57),Effect="Fire"},
@@ -151,10 +151,11 @@ for _,g in Cosmetics.Gloves do
  if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end
 end
 -- Aspecto de auras y efectos de guante (v4 2026-12-14, Carlos: «serio, de anime de pelea, no caricatura brillante»).
--- Todo va pegado a su pieza (FlipFX.Locked): el aura al cuerpo y los efectos al guante.
+-- Los trazos locales se actualizan por dispositivo. HandHz = escritorio y táctil.
 --   White: cuerpo de las llamas y figuras (blanco grisáceo, ya no blanco puro).
 --   Mix/Sat/Val: la orilla de color se acerca a White, pierde saturación y brillo (color tenue).
 Cosmetics.Look = {
+    HandHz={45,30},
 	White = C(222, 224, 229), Mix = 0.3, Sat = 0.7, Val = 0.9,
 	Aura = {
         -- Radio, espirales PC/móvil y descargas simultáneas.
@@ -162,7 +163,6 @@ Cosmetics.Look = {
         Legendario={1.94,5,4,5}, Mitico={2.07,6,5,6}, White={1.88,5,3,6},
         Speed=2.35, Rise=1.52, Flash=.12, EdgeMix=.26, MobileHz=30,
     },
-	Glove = { FlameSlots = 6, SparkSlots = 4, alpha = 0.15, body = 0.38, z = -0.35 },
 }
 
 Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }

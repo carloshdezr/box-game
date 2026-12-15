@@ -414,8 +414,6 @@ local function decorate(fig, kind, item, phase)
 		end
 		finisherShape(fig.model, at + Vector3.new(0, 0, -0.4), item.Preview and item.Preview.Shape, item.Color or Color3.new(1, 1, 1),
 			item.Lines or Color3.new(1, 1, 1), height / 5, phase)
-	elseif kind == "Aura" and not item.Default then
-		effectShape(fig.model, item.Effect, center + Vector3.new(0, height * 0.05, 0), height, item.Color, phase)
 	elseif kind == "Entrada" and not item.Default then
 		if not fig.model:FindFirstChild("Haz") then spotlight(fig.model, center, height, item.Color) end
 		effectShape(fig.model, item.Effect, center, height * 0.75, item.Color, phase)
@@ -442,9 +440,14 @@ function Figure.Create(parent, kind, item, size, options)
 	local clipName, at = clipFor(kind, item)
 	local data = clipData(clipName) or clipData("Guardia")
 	local rootCF = CFrame.new(0, 3, 0)
-	local function show(fraction, phase)
+	local animateAura
+ if kind=="Aura" and not item.Default and not options.Silhouette then
+  local _,step=require(ReplicatedStorage.CosmeticPreview).Aura(world,item,true,not options.Animated)
+  animateAura=step
+ end
+ local function show(fraction, phase)
 		if data then pose(fig, sample(data, fraction), rootCF) end
-		decorate(fig, kind, item, phase or 0)
+		if animateAura then animateAura(phase or 0) else decorate(fig, kind, item, phase or 0) end
 	end
 	show(at, 0)
 	-- Encuadre: el boxeador (el haz de la entrada y el aura alrededor no cuentan; el destello del remate sí).

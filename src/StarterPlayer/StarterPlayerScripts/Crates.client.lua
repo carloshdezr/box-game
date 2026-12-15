@@ -104,6 +104,15 @@ local function itemIcon(parent, kind, item, size, options)
 end
 
 local openPreview
+local function inspect(card,kind,item,small)
+ if kind~="Guante" and kind~="Aura" then return end
+ local b=new("TextButton",{Text=small and "VER" or "",Font=Enum.Font.GothamBold,TextSize=14,
+  TextColor3=UI.Gold,BackgroundColor3=UI.Ink,BackgroundTransparency=small and .08 or 1,ZIndex=9,
+  AnchorPoint=Vector2.new(1,1),Position=small and UDim2.new(1,-4,0,38) or UDim2.fromScale(1,1),
+  Size=small and UDim2.fromOffset(54,30) or UDim2.fromScale(1,1)},card)
+ if small then Kit.Corner(b,UDim.new(0,8)) end
+ b.Activated:Connect(function() openPreview(kind,item) end)
+end
 -- Candado dibujado (sin emoji): arco y cuerpo dorados sobre un círculo oscuro.
 local function lockBadge(parent)
 	local badge = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(30, 30),
@@ -269,6 +278,7 @@ local function rarityCard(parent, item, order)
 	rays:FindFirstChildOfClass("UIGradient").Rotation = 0
 	Kit.Relief(card, { Shine = 0.84, ShineHeight = 0.35, Shadow = 0.45, ShadowHeight = 60, Inner = r.Color:Lerp(Color3.new(1, 1, 1), 0.4), InnerTransparency = 0.45, Inset = 5, Outer = false })
 	local icon = itemIcon(card, "Guante", item, 206)
+ inspect(card,"Guante",item)
 	icon.AnchorPoint, icon.Position, icon.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 4), 3
 	local title = label(card, upperName(r.Name), 30, r.Color:Lerp(Color3.new(1, 1, 1), 0.25), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10),
 		Size = UDim2.new(1, -16, 0, 38), ZIndex = 4 })
@@ -341,6 +351,7 @@ local function showDetail(crate)
 		for _, entry in ipairs(odds > 0 and pool or {}) do
 			local item = Cosmetics.Item(entry.Kind, entry.Id)
 			local card = itemCard(detailList, entry.Kind, item, 160, 190)
+   inspect(card,entry.Kind,item)
 			order += 1
 			card.LayoutOrder = order
 			local p = label(card, pct(math.floor(odds / #pool * 1000 + 0.5) / 1000), 14, Color3.new(1, 1, 1),
@@ -453,6 +464,9 @@ local equipNow = new("TextButton", { Size = UDim2.fromOffset(200, 52), Position 
 if not Kit.SkinButton(equipNow, "BotonEquipar") then Kit.Button(equipNow, UI.Green) end
 local closeRoll = new("TextButton", { Size = UDim2.fromOffset(200, 52), Position = UDim2.new(0.5, 10, 0, 80), Text = "Cerrar", TextSize = 22, ZIndex = 10 }, result)
 if not Kit.SkinButton(closeRoll, "BotonCerrar") then Kit.Button(closeRoll, UI.Red) end
+rollBack:GetPropertyChangedSignal("Visible"):Connect(function()
+ if not rollBack.Visible and prizeView then prizeView:Destroy() prizeView=nil end
+end)
 closeRoll.Activated:Connect(function() rollBack.Visible = false end)
 
 local skipping = false
@@ -576,7 +590,7 @@ spin = function(data)
  resultTitle.Position=UDim2.fromScale(side,.08) resultTitle.Size=UDim2.fromScale(1-side,.16) resultTitle.TextScaled=true
  resultSub.Position=UDim2.fromScale(side,.29) resultSub.Size=UDim2.fromScale(1-side,.16) resultSub.TextScaled=true
  local size=math.min(camera.ViewportSize.Y*(short and .66 or .38),camera.ViewportSize.X*.45)
- prizeView=require(ReplicatedStorage.CosmeticPreview).Create(result,item,prize.Kind,size)
+ prizeView=require(ReplicatedStorage.CosmeticPreview).Create(result,item,prize.Kind,size,true)
  prizeView.AnchorPoint=Vector2.new(.5,.5) prizeView.Position=short and UDim2.fromScale(.2,.48) or UDim2.fromScale(.5,.55) prizeView.ZIndex=10
  for i,b in {equipNow,closeRoll} do b.AnchorPoint=Vector2.new(.5,1) b.Position=UDim2.fromScale(short and (.54+(i-1)*.3) or (.25+(i-1)*.5),.98) b.Size=UDim2.new(short and .27 or .46,0,0,44) b.TextSize=18 end
  result.Visible = true
@@ -626,23 +640,14 @@ function openPreview(kind, item)
 		local view, stop = Figure.Create(previewStage, kind, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.25 })
 		stopPreview = stop
 	else
-		-- Guante: el par en 3D girando despacio.
-		local view = require(ReplicatedStorage.CosmeticPreview).Create(previewStage, item, kind, 380)
-		view.Size = UDim2.fromScale(1, 1)
-		local model = view:FindFirstChildOfClass("Model")
-		local started = os.clock()
-		local connection = RunService.RenderStepped:Connect(function()
-			if model and model.Parent then
-				local pivot = model:GetPivot()
-				model:PivotTo(CFrame.new(pivot.Position) * CFrame.Angles(0, math.sin((os.clock() - started) * 1.2) * 0.6, 0))
-			end
-		end)
-		stopPreview = function() connection:Disconnect() end
+		local view,stop=require(ReplicatedStorage.CosmeticPreview).Create(previewStage,item,kind,380,true)
+  view.Size=UDim2.fromScale(1,1)
+  stopPreview=stop or function() end
 	end
 	previewName.Text = item.Name
 	previewName.TextColor3 = r.Color:Lerp(Color3.new(1, 1, 1), 0.35)
 	local where = item.OnlyCrate and "Solo sale en la caja de temporada." or "Sale en las cajas de la tienda."
-	previewInfo.Text = Cosmetics.KindInfo[kind].Label .. " · " .. r.Name .. " · BLOQUEADO. " .. where
+	previewInfo.Text = Cosmetics.KindInfo[kind].Label .. " · " .. r.Name .. (owned()[kind][item.Id] and " · DISPONIBLE" or " · BLOQUEADO. " .. where)
 	previewBack.Visible = true
 end
 previewBack:GetPropertyChangedSignal("Visible"):Connect(function() if not previewBack.Visible then stopPreview() stopPreview = function() end end end)
@@ -678,7 +683,8 @@ local function buildInventory()
 			local b = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 7 }, card)
 			b.Activated:Connect(function() openPreview(kind, item) end)
 		else
-			local isOn = item.Id == equipped
+			inspect(card,kind,item,true)
+   local isOn = item.Id == equipped
 			local b = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 6 }, card)
 			if isOn then
 				local tag = label(card, "EQUIPADO", 13, Color3.new(1, 1, 1), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4),
