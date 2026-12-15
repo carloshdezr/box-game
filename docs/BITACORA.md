@@ -1,5 +1,21 @@
 # Bitácora
 
+## 2026-12-15 15:25 · [claude] · Diseño · Recta final 6: revisión como jugador nuevo
+- Qué hice:
+  - Jugué en PC y en iPhone 17 Pro simulado, con datos de prueba en memoria: entrar, crear boxeador, recorrer, viajar al gym, cuerda, pera, costal y esquives, pelear, ganar y perder por KO.
+  - En PC, con clics reales: compré la Caja Básica (855 − 600 + 150 por repetido = 405), equipé guante y aura, e hice el festejo con G.
+  - Una pelea de duración normal pagó 83 monedas; las de menos de 25 s no pagan, como está diseñado.
+  - Arreglado: al salir del ring, el foco verde y el poste tapaban la cámara.
+  - Cambié `ui_otras.jpg`: dos de sus capturas eran de antes de los arreglos.
+- Archivos tocados: `RingView.client.lua`, `DetallePass.lua`.
+- Cómo probarlo: en Play, seguir el mismo recorrido.
+- Medido: 0 errores del juego; 60 fps en celular simulado con dos Míticos peleando (55 en el peor 5 %). Los datos guardados de Carlos son idénticos a los del inicio.
+- Qué quedó mal o pendiente:
+  - Para terminar las peleas bajé la vida por código; nadie ha ganado una pelea completa a mano con esta versión.
+  - En celular activé los avisos y abrí las ventanas por código: falta tocarlo con el dedo en un teléfono real.
+  - En la prueba corta de cuerda el ritmo se validó (16 de 16), pero no alcanzó a subir un punto entero de Stamina.
+- Siguiente paso recomendado: que Carlos juegue una pelea en su teléfono y juzgue la dificultad.
+
 ## 2026-12-15 15:25 · [claude] · Diseño · Recta final 5: gráficos más definidos
 - Qué hice:
   - **Rings**: esquineros de tres cojines redondos de cuero en lugar de una caja, faldón de tela con filo de metal, tapas redondas y un foco de estado más chico.

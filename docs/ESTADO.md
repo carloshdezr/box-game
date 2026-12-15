@@ -6,7 +6,8 @@
 - [x] 3. Luz de mañana fría ([opciones](capturas/v7/luz_opciones.jpg), [antes/después](capturas/v7/luz_antes_despues.jpg)). 60 fps en el simulador de celular.
 - [x] 4. Interfaz según las maquetas ([PC](capturas/v7/ui_pc.jpg), [celular](capturas/v7/ui_celular.jpg), [otras pantallas](capturas/v7/ui_otras.jpg)).
 - [x] 5. Gráficos más definidos ([rings y público](capturas/v7/graf_rings.jpg), [recepción](capturas/v7/graf_lobby.jpg)).
-- [ ] 6. Revisión final como jugador nuevo.
+- [x] 6. Revisión final como jugador nuevo, PC y celular simulado ([capturas](capturas/v7/revision_final.jpg)). 0 errores, 60 fps.
+- [ ] Falta de Carlos: probar en teléfono real, juzgar la dificultad de Beto, escuchar los sonidos Míticos y crear los productos de las cajas de Robux.
 
 ## Escala de rarezas y luz fría · 2026-12-15 · [claude]
 - [x] Guantes, auras, entradas, festejos y remates suben de nivel con la rareza ([guantes](capturas/v6/rarezas_guantes.jpg), [guante y aura](capturas/v6/rarezas_guante_y_aura.jpg), [de lejos](capturas/v6/rarezas_de_lejos.jpg)).
