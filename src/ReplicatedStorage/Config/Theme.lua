@@ -24,8 +24,8 @@ return {
 	-- Estilo de la interfaz (UIKit), versión suave: paneles translúcidos color pizarra, sin borde duro
 	-- (solo una sombra oscura difusa alrededor), esquinas muy redondeadas y colores pastel vivos.
 	UI = {
-		TitleFont = Enum.Font.GothamBlack,
-		BodyFont = Enum.Font.GothamBold,
+		TitleFont = Enum.Font.MontserratBlack,
+		BodyFont = Enum.Font.MontserratBold,
 		-- Estilo del gym objetivo (docs/referencias/estilo-gym-objetivo.png, 2026-12-09): paneles oscuros casi
 		-- opacos con borde dorado fino; letra gruesa con contorno; íconos grandes (emoji) en vez de letras.
 		PanelTop = Color3.fromRGB(29, 38, 51),
@@ -57,10 +57,9 @@ return {
 			Stamina = Color3.fromRGB(96, 216, 142),
 			Defensa = Color3.fromRGB(98, 162, 255),
 		},
-		StatIcons = { Fuerza = "💪", Velocidad = "⚡", Stamina = "🏃", Defensa = "🛡️" },
-		-- Letra corta del stat (donde no cabe un emoji, p. ej. pisos y letreros 3D).
+		StatIcons = { Fuerza = "StatFuerza", Velocidad = "StatVelocidad", Stamina = "StatStamina", Defensa = "StatDefensa" },
+		-- Letra corta del stat (pisos del gym).
 		StatLetters = { Fuerza = "F", Velocidad = "V", Stamina = "S", Defensa = "D" },
-		RankIcon = "🏆",
 		-- Color de la insignia de rango (sobre la cabeza, tablero y panel).
 		RankColors = { Novato = Color3.fromRGB(120, 196, 140), Amateur = Color3.fromRGB(88, 158, 255), ["Semi-pro"] = Color3.fromRGB(240, 168, 40) },
 	},

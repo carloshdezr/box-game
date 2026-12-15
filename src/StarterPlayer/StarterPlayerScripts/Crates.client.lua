@@ -1,7 +1,7 @@
--- Tienda de cajas, ruleta de apertura e inventario (2026-12-09). Solo cosméticos.
--- El servidor decide el premio ANTES de girar; esta ruleta solo lo muestra. Las casillas de relleno
--- también las sortea el servidor con las probabilidades reales de la caja.
--- Las probabilidades de cada rareza y de cada objeto se muestran antes de comprar.
+-- Tienda de cajas, contenido con probabilidades, ruleta de apertura y equipo (inventario). Solo cosméticos.
+-- Diseño: maquetas aprobadas de docs/maquetas-ui (tienda e inventario, PC y celular), con las piezas de UIKit.
+-- El servidor decide el premio ANTES de girar; esta ruleta solo lo muestra. Las casillas de relleno también las sortea
+-- el servidor con las probabilidades reales. Las probabilidades se muestran antes de comprar.
 -- Las cajas con Robux solo aparecen si PolicyService las permite (atributo CajasPagadasPermitidas).
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -9,54 +9,64 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = ReplicatedStorage:WaitForChild("Config")
-local Theme = require(Config:WaitForChild("Theme"))
 local Cosmetics = require(Config:WaitForChild("Cosmetics"))
 local Combat = require(Config:WaitForChild("Combat"))
+local GloveIcons = require(Config:WaitForChild("GloveIcons"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
-local CratePreview=require(ReplicatedStorage:WaitForChild("CratePreview"))
-local UI = Theme.UI
+local Figure = require(ReplicatedStorage:WaitForChild("CosmeticFigure"))
+local Preview = require(ReplicatedStorage:WaitForChild("CosmeticPreview"))
+local UI, Tone = Kit.Colors, Kit.Tone
 local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 local camera = workspace.CurrentCamera
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local CrateFunction = Remotes:WaitForChild("Cajas")
 local EquipEvent = Remotes:WaitForChild("Equipar")
 local CrateShown = Remotes:WaitForChild("CajaAbierta")
-
-local gui = Instance.new("ScreenGui")
-gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.IgnoreGuiInset = "Cajas", false, 30, true
-gui.Parent = player:WaitForChild("PlayerGui")
+local Center = Vector2.new(0.5, 0.5)
+local White = Color3.new(1, 1, 1)
 
 ---------------------------------------------------------------- utilidades
+local function screen(name, order)
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.IgnoreGuiInset, gui.Parent = name, false, order, true, playerGui
+	return gui
+end
 local function new(class, props, parent)
 	local o = Instance.new(class)
 	for k, v in pairs(props) do o[k] = v end
 	o.Parent = parent
 	return o
 end
-
-local function label(parent, text, size, color, props)
-	local l = new("TextLabel", { BackgroundTransparency = 1, Text = text, TextColor3 = color or Color3.new(1, 1, 1),
-		Font = UI.TitleFont, TextSize = size, TextWrapped = true }, parent)
+local function box(parent, x, y, w, h, props)
+	local f = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, parent)
+	for k, v in pairs(props or {}) do f[k] = v end
+	return f
+end
+-- Texto en una línea que se achica si no cabe.
+local function text(parent, value, size, color, x, y, w, h, props)
+	local l = Kit.Text(parent, value, size, color, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), TextScaled = true, ZIndex = 5 })
+	new("UITextSizeConstraint", { MaxTextSize = math.max(1, math.floor(size)) }, l)
 	for k, v in pairs(props or {}) do l[k] = v end
 	return l
 end
-
+local function clear(parent)
+	for _, c in ipairs(parent:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
+end
 local function play(id, volume, pitch)
 	local s = new("Sound", { SoundId = id, Volume = volume or 0.5, PlaybackSpeed = pitch or 1 }, SoundService)
 	s:Play()
 	s.Ended:Connect(function() s:Destroy() end)
 	task.delay(5, function() if s.Parent then s:Destroy() end end)
 end
-
 local TICK = "rbxasset://sounds/clickfast.wav"
 local function pct(n)
 	if n == math.floor(n) then return string.format("%d%%", n) end
 	if n * 10 == math.floor(n * 10) then return string.format("%.1f%%", n) end
 	return string.format("%.2f%%", n)
 end
-
+-- Inventario = «guantes|remates|festejos…» (ids separados por comas).
 local function owned()
-	-- Inventario = «guantes|remates|festejos» (ids separados por comas).
 	local raw = (player:GetAttribute("Inventario") or "") .. "|"
 	local set, i = {}, 0
 	for part in raw:gmatch("([^|]*)|") do
@@ -69,481 +79,336 @@ local function owned()
 	for _, info in ipairs(Cosmetics.Kinds) do
 		set[info.Kind] = set[info.Kind] or {}
 		set[info.Kind][info.Default] = true
-        for _,item in Cosmetics[info.Items] do if item.Free then set[info.Kind][item.Id]=true end end
+		for _, item in Cosmetics[info.Items] do if item.Free then set[info.Kind][item.Id] = true end end
 	end
 	return set
 end
+local function equippedId(kind)
+	local info = Cosmetics.KindInfo[kind]
+	return player:GetAttribute(info.Attr) or info.Default
+end
+local function rarityName(rarity) return Kit.Upper(Cosmetics.Rarities[rarity].Name) end
 
--- Ícono de un objeto: guante = bola del color del guante; remate = estrella del color del destello.
--- Guantes: ícono renderizado del modelo (Config/GloveIcons); si no hay, la vista 3D en vivo.
-local GloveIcons = require(Config:WaitForChild("GloveIcons"))
--- Remates, festejos, auras, entradas y poses: figura del boxeador posada con su efecto (CosmeticFigure).
--- options.Silhouette = forma oscura (objeto que aún no tienes).
-local Figure = require(ReplicatedStorage:WaitForChild("CosmeticFigure"))
-local IconGlow = require(ReplicatedStorage:WaitForChild("IconGlow"))
-local FIGURE_KINDS = { Remate = true, Festejo = true, Aura = true, Entrada = true, Pose = true }
-local function itemIcon(parent, kind, item, size, options)
-	options = options or {}
-	local holder = new("Frame", { Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 }, parent)
+---------------------------------------------------------------- tarjeta de un objeto (marco y energía de su rareza)
+local function energy(parent, rarity, size, position)
+	if rarity == "Comun" then return end
+	return Kit.Sprite(parent, "Energia" .. rarity, size, { Name = "Energia", AnchorPoint = Center, Position = position, ZIndex = 2 })
+end
+local KindIcon = { Aura = "StatVelocidad", Remate = "Pesado", Festejo = "Trofeo", Entrada = "Corona", Pose = "StatFuerza", Guante = "StatFuerza" }
+-- options: Silhouette (aún no lo tienes), Figure = false (sin figura, para la ruleta), Glow
+local function itemIcon(parent, kind, item, x, y, w, h, options)
+	local holder = box(parent, x, y, w, h)
+	local dark = options.Silhouette
 	local image = kind == "Guante" and GloveIcons[item.Id]
 	if image then
-		-- El render deja margen transparente: el ícono se dibuja un poco más grande que su espacio.
-		local icon = new("ImageLabel", { Name = "Icono", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.3, 1.3),
-			BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3,
-			ImageColor3 = options.Silhouette and Color3.fromRGB(14, 14, 22) or Color3.new(1, 1, 1) }, holder)
-		-- Épico, Legendario y Mítico: aura animada detrás del ícono (no en siluetas ni en la ruleta).
-		if not options.Silhouette and options.Figure ~= false then IconGlow.Attach(holder, icon, item) end
-	elseif FIGURE_KINDS[kind] and options.Figure ~= false then
-		local view = Figure.Create(holder, kind, item, size, { Silhouette = options.Silhouette })
+		if not dark then energy(holder, item.Rarity, UDim2.fromScale(1.34, 1.34), UDim2.fromScale(0.5, 0.5)) end
+		new("ImageLabel", { Name = "Icono", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.22, 1.22), BackgroundTransparency = 1,
+			Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, ImageColor3 = dark and Color3.fromRGB(14, 16, 24) or White }, holder)
+	elseif options.Figure == false then -- ruleta: ícono del tipo de premio (una figura por casilla pesaría mucho en celular)
+		energy(holder, item.Rarity, UDim2.fromScale(1.34, 1.34), UDim2.fromScale(0.5, 0.5))
+		Kit.Sprite(holder, KindIcon[kind], UDim2.fromScale(0.62, 0.62), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+	elseif kind ~= "Guante" then
+		local view = Figure.Create(holder, kind, item, UDim2.fromScale(1, 1), { Silhouette = dark })
 		view.ZIndex = 3
 	else
-		local view = require(ReplicatedStorage.CosmeticPreview).Create(holder, item, kind, size)
-		if options.Silhouette then view.ImageColor3, view.Ambient, view.LightColor = Color3.fromRGB(14, 14, 22), Color3.new(), Color3.new() end
+		local view = Preview.Create(holder, item, kind, math.min(w, h))
+		view.AnchorPoint, view.Position, view.ZIndex = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0), 3
+		if dark then view.ImageColor3, view.Ambient, view.LightColor = Color3.fromRGB(14, 16, 24), Color3.new(), Color3.new() end
 	end
 	return holder
 end
-
-local openPreview
-local function inspect(card,kind,item,small)
- if kind~="Guante" and kind~="Aura" then return end
- local b=new("TextButton",{Text=small and "VER" or "",Font=Enum.Font.GothamBold,TextSize=14,
-  TextColor3=UI.Gold,BackgroundColor3=UI.Ink,BackgroundTransparency=small and .08 or 1,ZIndex=9,
-  AnchorPoint=Vector2.new(1,1),Position=small and UDim2.new(1,-4,0,38) or UDim2.fromScale(1,1),
-  Size=small and UDim2.fromOffset(54,30) or UDim2.fromScale(1,1)},card)
- if small then Kit.Corner(b,UDim.new(0,8)) end
- b.Activated:Connect(function() openPreview(kind,item) end)
-end
--- Candado dibujado (sin emoji): arco y cuerpo dorados sobre un círculo oscuro.
-local function lockBadge(parent)
-	local badge = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(30, 30),
-		BackgroundColor3 = Color3.fromRGB(16, 16, 24), BackgroundTransparency = 0.15, ZIndex = 6 }, parent)
-	Kit.Corner(badge, UDim.new(1, 0))
-	Kit.Stroke(badge, UI.Gold, 1.5, 0.2)
-	local shackle = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 5), Size = UDim2.fromOffset(12, 13),
-		BackgroundTransparency = 1, ZIndex = 7 }, badge)
-	Kit.Corner(shackle, UDim.new(0.5, 0))
-	Kit.Stroke(shackle, UI.Gold, 2.5, 0)
-	local body = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.fromOffset(17, 12),
-		BackgroundColor3 = UI.Gold, ZIndex = 8 }, badge)
-	Kit.Corner(body, UDim.new(0, 3))
-	new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(3, 5),
-		BackgroundColor3 = Color3.fromRGB(16, 16, 24), BorderSizePixel = 0, ZIndex = 9 }, body)
-	return badge
-end
-local function rarityOf(item) return Cosmetics.Rarities[item.Rarity] end
-
--- Tarjeta de un objeto con el color de su rareza en borde y fondo.
-local function itemCard(parent, kind, item, width, height, options)
-	local r = rarityOf(item)
-	local card = new("Frame", { Size = UDim2.fromOffset(width, height), BackgroundColor3 = r.Color:Lerp(Color3.fromRGB(20, 22, 36), 0.55),
-		BorderSizePixel = 0 }, parent)
-	Kit.Corner(card, UDim.new(0, 12))
-	Kit.Stroke(card, r.Color, 3, 0)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(120, 120, 120)) }, card)
-	if r.Glow > 0 then
-		local glow = new("Frame", { Size = UDim2.new(1, 0, 0.5, 0), Position = UDim2.fromScale(0, 0.5), BackgroundColor3 = r.Color,
-			BackgroundTransparency = 1 - r.Glow * 0.55, BorderSizePixel = 0 }, card)
-		Kit.Corner(glow, UDim.new(0, 12))
-		new("UIGradient", { Rotation = -90, Transparency = NumberSequence.new(0, 1) }, glow)
-	end
-	-- Marco de rareza de ForgeGUI encima de la tarjeta (el borde de color queda como respaldo).
-	local frame = Kit.Image(card, "Marco" .. item.Rarity, UDim2.new(1, 12, 1, 12), { AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5), ScaleType = Enum.ScaleType.Stretch, ZIndex = card.ZIndex + 2 })
-	if frame then
-		local stroke = card:FindFirstChildOfClass("UIStroke")
-		if stroke then stroke.Transparency = 1 end
-	end
-	Kit.Relief(card, { Shine = 0.82, ShineHeight = 0.4, Shadow = 0.45, ShadowHeight = 40, Inner = r.Color:Lerp(Color3.new(1, 1, 1), 0.45), InnerTransparency = 0.5, Inset = 4 })
-	-- Las figuras (remates, festejos, auras, entradas, poses) usan más alto de la tarjeta que los guantes.
-	local figure = FIGURE_KINDS[kind] and not (options and options.Figure == false)
-	local icon = itemIcon(card, kind, item, math.floor(figure and height * 0.68 or math.min(width, height) * 0.6), options)
-	icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, figure and 4 or 8)
-	local name = label(card, item.Name, 15, Color3.new(1, 1, 1), { Size = UDim2.new(1, -8, 0, 34), Position = UDim2.new(0, 4, 1, -52), TextScaled = true })
-	Kit.TextStroke(name, UI.Ink, 2)
-	local rl = label(card, Cosmetics.KindInfo[kind].Label .. " · " .. r.Name, 12, r.Color, { Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 1, -18) })
-	Kit.TextStroke(rl, UI.Ink, 2)
+local function itemCard(parent, kind, item, w, h, options)
+	options = options or {}
+	local card = new("Frame", { Name = item.Id, Size = UDim2.fromOffset(w, h) }, parent)
+	Kit.Skin(card, "Marco" .. item.Rarity, { Cut = math.clamp(w * 0.08, 10, 22), Glow = options.Glow })
+	local square = math.min(w * 0.86, h * 0.7)
+	itemIcon(card, kind, item, (w - square) / 2, h * 0.06, square, square, options)
+	text(card, item.Name, math.max(h * 0.094, 12), White, w * 0.06, h * 0.79, w * 0.88, h * 0.13, { Name = "Nombre" })
 	return card
 end
 
-local function modal(title, width, height)
-	local back = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Visible = false, Active = true }, gui)
-	game:GetService("CollectionService"):AddTag(back, "Ventana") -- con una ventana abierta se ocultan los botones de viaje
-	local panel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(width, height) }, back)
-	Kit.Panel(panel)
-	new("UIScale", { Name = "EscalaKit" }, panel)
-	local function fit()
-	 local v=workspace.CurrentCamera.ViewportSize
-	 panel.EscalaKit.Scale=1
-	 panel.Size=UDim2.fromOffset(math.min(width,v.X-32),math.min(height,v.Y-60))
-	end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-	fit()
-	local t = label(panel, title, 30, UI.Gold, { Size = UDim2.new(1, -120, 0, 44), Position = UDim2.fromOffset(60, 8) })
-	Kit.Title(t, 30, UI.Gold)
-	local close = new("TextButton", { Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Text = "X", TextSize = 26 }, panel)
-	Kit.Button(close, UI.Red, { Round = true })
-	close.Activated:Connect(function() back.Visible = false end)
-	back:GetPropertyChangedSignal("Visible"):Connect(function() if back.Visible then panel.Position=UDim2.fromScale(.5,.53) TweenService:Create(panel,TweenInfo.new(.18,Enum.EasingStyle.Quad),{Position=UDim2.fromScale(.5,.5)}):Play() end end)
-	return back, panel
-end
-
 ---------------------------------------------------------------- botones del HUD (debajo de las monedas)
-local buttons = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -Theme.Margin, 0, Theme.Margin + 52),
-	Size = UDim2.fromOffset(170, 48), BackgroundTransparency = 1 }, new("ScreenGui", { Name = "CajasHUD", ResetOnSpawn = false, DisplayOrder = 6 }, player.PlayerGui))
-Kit.AutoScale(buttons, 1.3)
-new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 8) }, buttons)
--- Botones oscuros con borde dorado (estilo del gym objetivo). «Equipo» abre tu inventario de guantes y remates.
--- Con imágenes de ForgeGUI: botones con piel (el ícono viene en la imagen y el texto lo pone Roblox).
-local shopButton = new("TextButton", { Name = "Tienda", Size = UDim2.fromOffset(92, 42), Text = "CAJAS", TextSize = 18 }, buttons)
-local invButton = new("TextButton", { Name = "Inventario", Size = UDim2.fromOffset(100, 42), Text = "EQUIPO", TextSize = 18 }, buttons)
-for _, pair in ipairs({ { shopButton, "BotonCajas", "Cajas" }, { invButton, "BotonEquipo", "Equipo" } }) do
-	local button, image, word = pair[1], pair[2], pair[3]
-	if Kit.SkinButton(button, image) then
-		button.Text, button.Size, button.TextSize = word, UDim2.fromOffset(112, 44), 17
-	else
-		Kit.Button(button, UI.ButtonDark, { StrokeColor = UI.PanelStroke, StrokeTransparency = 0, Thickness = 2, Radius = 12 })
+local hud = new("ScreenGui", { Name = "CajasHUD", ResetOnSpawn = false, DisplayOrder = 6 }, playerGui)
+local buttons = new("Frame", { Name = "Botones", AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1 }, hud)
+local shopButton = new("TextButton", { Name = "Tienda", Text = "" }, buttons)
+local invButton = new("TextButton", { Name = "Inventario", Text = "" }, buttons)
+Kit.Adapt(buttons, function(phone, unit)
+	local w, h, gap = phone and 122 or 220, phone and 40 or 68, phone and 8 or 14
+	buttons.Size = UDim2.fromOffset(w, h * 2 + gap)
+	buttons.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 46 or 78) * unit)
+	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "CAJAS" } }) do
+		local b = spec[1]
+		clear(b)
+		b.Size, b.Position = UDim2.fromOffset(w, h), UDim2.fromOffset(0, (i - 1) * (h + gap))
+		if not b:GetAttribute("AudioKit") then Kit.Button(b, spec[2]) end
+		Kit.Skin(b, "Boton" .. spec[2], { Cut = h * 0.22, Glow = 0.5 })
+		if i == 1 then
+			new("ImageLabel", { BackgroundTransparency = 1, Image = GloveIcons.plasma or "", ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(h * 1.05, h * 1.05), Position = UDim2.fromOffset(h * 0.08, -h * 0.03), ZIndex = 3 }, b)
+		else
+			Kit.Sprite(b, "CajaBasica", h * 0.9, { Position = UDim2.fromOffset(h * 0.16, h * 0.02), ZIndex = 3 })
+		end
+		Kit.Text(b, spec[3], h * 0.36, White, { Position = UDim2.fromOffset(h * 1.08, 0), Size = UDim2.new(1, -h * 1.25, 1, 0), ZIndex = 4 })
 	end
-end
-buttons.Size = UDim2.fromOffset(240, 48)
+end)
 
 ---------------------------------------------------------------- tienda
--- 2026-12-13 (Carlos: «se ve chica y apretada»): grande y aireada como docs/referencias/guantes-objetivo.png.
--- Se diseña a 1240×720 y se escala a la pantalla (UIScale); en celular el contenido se desliza hacia abajo.
-local SHOP_W, SHOP_H = 1240, 720
-local shopBack = new("Frame", { Name = "TiendaCajas", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.25, Visible = false, Active = true }, gui)
-game:GetService("CollectionService"):AddTag(shopBack, "Ventana")
-local shopPanel = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(SHOP_W, SHOP_H),
-	BackgroundColor3 = Color3.fromRGB(13, 15, 24) }, shopBack)
-Kit.Corner(shopPanel, UDim.new(0, 22))
-Kit.Stroke(shopPanel, UI.Gold, 2, 0.35)
-new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(30, 34, 50), Color3.fromRGB(9, 10, 16)) }, shopPanel)
-Kit.Relief(shopPanel, { Shine = 0.9, ShineHeight = 0.25, Shadow = 0.5, ShadowHeight = 30, Inner = UI.Gold, InnerTransparency = 0.55, Inset = 6, OuterThickness = 3 })
-local shopScale = new("UIScale", {}, shopPanel)
-local function fitShop()
-	local v = camera.ViewportSize
-	local scale = math.min((v.X - 24) / SHOP_W, (v.Y - 24) / SHOP_H, 1.15)
-	if scale < 0.62 then scale = math.min((v.X - 24) / SHOP_W, 0.62) end -- celular: por ancho y se desliza
-	shopScale.Scale = scale
-	shopPanel.Size = UDim2.fromOffset(SHOP_W, math.min(SHOP_H, (v.Y - 20) / scale))
-end
-camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitShop)
-fitShop()
-shopBack:GetPropertyChangedSignal("Visible"):Connect(function()
-	if shopBack.Visible then fitShop() shopPanel.Position = UDim2.fromScale(0.5, 0.53) TweenService:Create(shopPanel, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Position = UDim2.fromScale(0.5, 0.5) }):Play() end
-end)
--- Título grande con líneas doradas a los lados.
-local shopTitle = label(shopPanel, "GUANTES DE CAJA", 46, Color3.fromRGB(236, 238, 246), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(560, 56), ZIndex = 3 })
-Kit.Title(shopTitle, 46, Color3.fromRGB(236, 238, 246))
-for _, side in ipairs({ -1, 1 }) do
-	local line = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, side * 390, 0, 44), Size = UDim2.fromOffset(170, 3), BackgroundColor3 = UI.Gold, BorderSizePixel = 0 }, shopPanel)
-	new("UIGradient", { Transparency = NumberSequence.new(side < 0 and 1 or 0, side < 0 and 0 or 1) }, line)
-end
-label(shopPanel, "Invierno 2026 · exclusivos Leyenda · 12 dic–31 ene (UTC)", 16, UI.Muted, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(700, 20) })
-local shopClose = new("TextButton", { Size = UDim2.fromOffset(52, 52), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Text = "X", TextSize = 28, ZIndex = 5 }, shopPanel)
-Kit.Button(shopClose, UI.Red, { Round = true })
-shopClose.Activated:Connect(function() shopBack.Visible = false end)
-local shopScroll = new("ScrollingFrame", { CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 6, BorderSizePixel = 0,
-	Position = UDim2.fromOffset(0, 100), Size = UDim2.new(1, 0, 1, -128), BackgroundTransparency = 1, ScrollingDirection = Enum.ScrollingDirection.Y }, shopPanel)
-new("UIListLayout", { Padding = UDim.new(0, 24), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }, shopScroll)
-new("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 10) }, shopScroll)
-local showcase = new("Frame", { LayoutOrder = 1, Size = UDim2.new(1, -40, 0, 340), BackgroundTransparency = 1 }, shopScroll)
-new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding = UDim.new(0, 18) }, showcase)
-local cratesRow = new("Frame", { LayoutOrder = 2, Size = UDim2.new(1, -40, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, shopScroll)
-new("UIGridLayout", { CellSize = UDim2.fromOffset(588, 236), CellPadding = UDim2.fromOffset(24, 22), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, cratesRow)
-
-local function upperName(text) return (string.upper(text):gsub("á", "Á"):gsub("é", "É"):gsub("í", "Í"):gsub("ó", "Ó"):gsub("ú", "Ú")) end
--- Tarjeta de vitrina: rareza grande arriba en su color, guante grande al centro y el nombre en una franja abajo.
-local function rarityCard(parent, item, order)
-	local r = rarityOf(item)
-	local holder = new("Frame", { Size = UDim2.fromOffset(222, 322), BackgroundTransparency = 1, LayoutOrder = order }, parent)
-	-- Brillo del color de la rareza detrás de la tarjeta (más fuerte en las raras).
-	for i, grow in ipairs({ 22, 10 }) do
-		local halo = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, grow, 1, grow),
-			BackgroundColor3 = r.Color, BackgroundTransparency = 1 - (0.08 + r.Glow * 0.22) * i, BorderSizePixel = 0 }, holder)
-		Kit.Corner(halo, UDim.new(0, 18 + grow / 2))
-	end
-	local rim = new("Frame", { Size = UDim2.new(1, 8, 1, 8), Position = UDim2.fromOffset(-4, -4), BackgroundTransparency = 1 }, holder)
-	Kit.Corner(rim, UDim.new(0, 20))
-	Kit.Stroke(rim, UI.Ink, 2, 0.1)
-	local card = new("Frame", { Name = "Tarjeta", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 16, 28), BorderSizePixel = 0, ClipsDescendants = true }, holder)
-	Kit.Corner(card, UDim.new(0, 16))
-	Kit.Stroke(card, r.Color, 3, 0)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.45)),
-		ColorSequenceKeypoint.new(0.55, r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.78)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 18)) }) }, card)
-	-- Resplandor detrás del guante
-	local rays = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(230, 230),
-		BackgroundColor3 = r.Color, BackgroundTransparency = 0.45, BorderSizePixel = 0 }, card)
-	Kit.Corner(rays, UDim.new(1, 0))
-	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.55, 0.75), NumberSequenceKeypoint.new(1, 1) }), Offset = Vector2.zero }, rays)
-	rays:FindFirstChildOfClass("UIGradient").Rotation = 0
-	Kit.Relief(card, { Shine = 0.84, ShineHeight = 0.35, Shadow = 0.45, ShadowHeight = 60, Inner = r.Color:Lerp(Color3.new(1, 1, 1), 0.4), InnerTransparency = 0.45, Inset = 5, Outer = false })
-	local icon = itemIcon(card, "Guante", item, 206)
- inspect(card,"Guante",item)
-	icon.AnchorPoint, icon.Position, icon.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 4), 3
-	local title = label(card, upperName(r.Name), 30, r.Color:Lerp(Color3.new(1, 1, 1), 0.25), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.new(1, -16, 0, 38), ZIndex = 4 })
-	Kit.Title(title, 30, r.Color:Lerp(Color3.new(1, 1, 1), 0.25))
-	local band = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = Color3.fromRGB(8, 9, 15),
-		BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 4 }, card)
-	local name = label(band, item.Name, 19, Color3.new(1, 1, 1), { Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), TextScaled = true, ZIndex = 5 })
-	new("UITextSizeConstraint", { MaxTextSize = 20 }, name)
-	Kit.TextStroke(name, UI.Ink, 2)
-	if item.Rarity == "Mitico" then
-		-- Corona dorada sobre la tarjeta (con piezas: la fuente no trae el símbolo).
-		local crown = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, -8), Size = UDim2.fromOffset(60, 38), BackgroundTransparency = 1, ZIndex = 6 }, holder)
-		local cb = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, 12), BackgroundColor3 = UI.Gold, ZIndex = 7 }, crown)
-		Kit.Corner(cb, UDim.new(0, 3)) Kit.Stroke(cb, UI.Ink, 2, 0)
-		for i, x in ipairs({ 0.14, 0.5, 0.86 }) do
-			local spike = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(x, 0, i == 2 and 0.36 or 0.46, 0), Size = UDim2.fromOffset(i == 2 and 19 or 15, i == 2 and 19 or 15),
-				Rotation = 45, BackgroundColor3 = UI.Gold, ZIndex = 6 }, crown)
-			Kit.Stroke(spike, UI.Ink, 2, 0)
-			new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Color3.fromRGB(255, 70, 80), ZIndex = 8 }, spike)
-		end
-	end
-	return holder
-end
-for i, id in ipairs(Cosmetics.Showcase or {}) do
-	local item = Cosmetics.GloveById[id]
-	if item then rarityCard(showcase, item, i) end
-end
-
--- Probabilidades por rareza: cápsulas con el nombre arriba y el % grande abajo, como la referencia.
-local function oddsCapsules(parent, crate)
-	local box = new("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1 }, parent)
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, box)
-	for i, rarity in ipairs(Cosmetics.RarityOrder) do
-		local odds = crate.Odds[rarity] or 0
-		if odds > 0 then
-			local r = Cosmetics.Rarities[rarity]
-			local cap = new("Frame", { Name = "Cap" .. rarity, Size = UDim2.fromOffset(0, 56), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = r.Color:Lerp(Color3.fromRGB(10, 10, 18), 0.6), LayoutOrder = i }, box)
-			Kit.Corner(cap, UDim.new(0, 10))
-			Kit.Stroke(cap, r.Color, 2, 0.15)
-			Kit.Relief(cap, { Shine = 0.72, ShineHeight = 0.45, Shadow = 0.55, ShadowHeight = 10, Inset = 2, InnerTransparency = 0.75, OuterTransparency = 0.3 })
-			new("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7) }, cap)
-			local top = label(cap, upperName(r.Name), 12, r.Color:Lerp(Color3.new(1, 1, 1), 0.3), { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(0, 4), TextWrapped = false, LayoutOrder = 1 })
-			Kit.TextStroke(top, UI.Ink, 1.5)
-			local value = label(cap, pct(odds), 22, Color3.new(1, 1, 1), { Size = UDim2.new(0, 0, 0, 28), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(0, 24), Font = UI.TitleFont, TextWrapped = false, LayoutOrder = 2 })
-			Kit.TextStroke(value, UI.Ink, 2)
-			new("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, cap)
-		end
-	end
-	return box
-end
-local notice = label(shopPanel, "", 16, Color3.new(1, 1, 1), { Size = UDim2.new(1, -40, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6) })
-Kit.TextStroke(notice, UI.Ink, 2)
-local function say(text)
-	notice.Text = text
-	task.delay(3, function() if notice.Text == text then notice.Text = "" end end)
-end
-
--- Lista de objetos de una caja con la probabilidad de cada uno (rareza / objetos de esa rareza).
-local detailBack, detailPanel = modal("Objetos y probabilidades", 760, 540)
-local detailList = new("ScrollingFrame", { Position = UDim2.fromOffset(20, 62), Size = UDim2.new(1, -40, 1, -80), BackgroundTransparency = 1,
-	ScrollBarThickness = 8, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, detailPanel)
-new("UIGridLayout", { CellSize = UDim2.fromOffset(160, 190), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, detailList)
-local function showDetail(crate)
-	for _, c in ipairs(detailList:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
-	local order = 0
-	for i = #Cosmetics.RarityOrder, 1, -1 do
-		local rarity = Cosmetics.RarityOrder[i]
-		local odds = crate.Odds[rarity] or 0
-		local pool = Cosmetics.Pool(crate, rarity)
-		for _, entry in ipairs(odds > 0 and pool or {}) do
-			local item = Cosmetics.Item(entry.Kind, entry.Id)
-			local card = itemCard(detailList, entry.Kind, item, 160, 190)
-   inspect(card,entry.Kind,item)
-			order += 1
-			card.LayoutOrder = order
-			local p = label(card, pct(math.floor(odds / #pool * 1000 + 0.5) / 1000), 14, Color3.new(1, 1, 1),
-				{ Size = UDim2.fromOffset(70, 20), Position = UDim2.fromOffset(6, 4), TextXAlignment = Enum.TextXAlignment.Left })
-			Kit.TextStroke(p, UI.Ink, 2)
-		end
-	end
-	detailBack.Visible = true
-end
-
-local spin -- se define abajo
+local spin, showDetail, showItem -- se definen abajo
 local busy = false
-local function buildShop()
-	for _, c in ipairs(cratesRow:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
-	local paidAllowed = player:GetAttribute("CajasPagadasPermitidas") == true
+local noticeLabel
+local function say(message)
+	noticeLabel.Text = message
+	task.delay(3, function() if noticeLabel.Text == message then noticeLabel.Text = "" end end)
+end
+local CrateSkin = { basica = { "Acero", "Comun", "CajaBasica" }, campeon = { "Oro", "Legendario", "CajaCampeon" }, leyenda = { "Mitico", "Mitico", "CajaLeyenda" } }
+local function open(crate)
+	if busy then return end
+	if crate.Premium and (crate.ProductId or 0) == 0 then say("Esta caja sale a la venta muy pronto") return end
+	busy = true
+	local ok, result = pcall(function() return CrateFunction:InvokeServer(crate.Premium and "Comprar" or "Abrir", crate.Id) end)
+	busy = false
+	if not ok or not result then say("No se pudo, intenta otra vez") return end
+	if result.Error then say(result.Error) return end
+	if result.Prompted then return end
+	return result
+end
+-- Cápsulas con la probabilidad de cada rareza; la última fila queda centrada.
+local function odds(parent, crate, x, y, w, h, gap, perRow)
+	local list = {}
+	for _, rarity in ipairs(Cosmetics.RarityOrder) do if (crate.Odds[rarity] or 0) > 0 then table.insert(list, rarity) end end
+	local columns = math.min(#list, perRow)
+	local cw = math.min(perRow == 5 and 104 or w, (w - gap * (columns - 1)) / columns)
+	local rows = math.ceil(#list / columns)
+	for i, rarity in ipairs(list) do
+		local row, column = math.floor((i - 1) / columns), (i - 1) % columns
+		local inRow = row == rows - 1 and #list - row * columns or columns
+		local chip = box(parent, x + (w - inRow * cw - (inRow - 1) * gap) / 2 + column * (cw + gap), y + row * (h + gap), cw, h)
+		Kit.Skin(chip, "Marco" .. rarity, { Cut = h * 0.2 })
+		text(chip, rarityName(rarity), math.min(h * 0.26, 14), Tone[rarity], 4, h * 0.13, cw - 8, h * 0.27)
+		text(chip, pct(crate.Odds[rarity]), h * 0.37, White, 4, h * 0.45, cw - 8, h * 0.39)
+	end
+end
+local shop
+shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA DE CAJAS", function(canvas, phone)
+	local W = phone and 874 or 1600
+	if not phone then
+		for i, id in ipairs(Cosmetics.Showcase or {}) do
+			local item = Cosmetics.GloveById[id]
+			if item then
+				local rarity = item.Rarity
+				local card = new("TextButton", { Name = id, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(50 + (i - 1) * 304, 140), Size = UDim2.fromOffset(284, 372) }, canvas)
+				Kit.Skin(card, "Marco" .. rarity, { Cut = 20, Glow = rarity == "Comun" and 0.35 or 0.85 })
+				energy(card, rarity, UDim2.fromOffset(320, 320), UDim2.fromOffset(142, 186))
+				new("ImageLabel", { BackgroundTransparency = 1, Image = GloveIcons[id] or "", AnchorPoint = Center, Position = UDim2.fromOffset(142, 186), Size = UDim2.fromOffset(290, 290), ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, card)
+				text(card, rarityName(rarity), 28, Tone[rarity], 0, 20, 284, 36)
+				new("Frame", { BorderSizePixel = 0, BackgroundColor3 = White, BackgroundTransparency = 0.8, Position = UDim2.fromOffset(12, 317), Size = UDim2.fromOffset(260, 1), ZIndex = 3 }, card)
+				text(card, item.Name, 16, White, 12, 322, 260, 34)
+				if rarity == "Mitico" then Kit.Sprite(card, "CoronaRoja", UDim2.fromOffset(80, 54), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(142, -42), ZIndex = 6 }) end
+				card.Activated:Connect(function() showItem("Guante", item, "tienda") end)
+			end
+		end
+		text(canvas, "Temporada Invierno 2026 · objetos exclusivos en la Caja Leyenda · 12 dic – 31 ene", 16, UI.Muted, 300, 92, 1000, 22)
+	end
 	local list = {}
 	for _, crate in ipairs(Cosmetics.Crates) do
-		if not crate.Premium or paidAllowed then table.insert(list, crate) end
+		if not crate.Premium or player:GetAttribute("CajasPagadasPermitidas") == true then table.insert(list, crate) end
 	end
-	local width = 588 -- dos por fila (UIGridLayout de cratesRow)
-	for _, crate in ipairs(list) do
-		local accent = crate.Premium and UI.Gold or crate.Color
-		local card = new("Frame", { Name = "Caja", Size = UDim2.fromOffset(width, 236), BackgroundColor3 = accent:Lerp(Color3.fromRGB(14, 16, 26), 0.82) }, cratesRow)
-		Kit.Corner(card, UDim.new(0, 18))
-		Kit.Stroke(card, accent, 3, crate.Premium and 0 or 0.35)
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(120, 120, 130)) }, card)
-		Kit.Relief(card, { Shine = 0.86, ShineHeight = 0.4, Shadow = 0.5, ShadowHeight = 26, Inner = accent:Lerp(Color3.new(1, 1, 1), 0.4), InnerTransparency = 0.5, Inset = 5 })
-		local art = math.min(176, math.floor(width * 0.3))
-		local boxHolder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(art, art), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0) }, card)
-		CratePreview.Create(boxHolder, crate)
-		local info = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(art + 30, 14), Size = UDim2.new(1, -(art + 44), 1, -28) }, card)
-		local name = label(info, crate.Name, 32, crate.Premium and UI.Gold or Color3.new(1, 1, 1), { Size = UDim2.new(1, 0, 0, 38), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
-		Kit.Title(name, 32, crate.Premium and UI.Gold or Color3.new(1, 1, 1))
-		name.TextXAlignment = Enum.TextXAlignment.Left
-		local sub = label(info, crate.Premium and "Probabilidades (mejores):" or "Probabilidades:", 15, UI.Muted,
-			{ Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 40), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
-		Kit.TextStroke(sub, UI.Ink, 1.5)
-		local capsules = oddsCapsules(info, crate)
-		capsules.Position = UDim2.fromOffset(0, 64)
-		local see = new("TextButton", { Size = UDim2.new(0.38, -6, 0, 46), Position = UDim2.new(0, 0, 1, -46), Text = "Ver objetos", TextSize = 17 }, info)
-		Kit.Button(see, UI.Blue)
-		see.Activated:Connect(function() showDetail(crate) end)
-		local priceText = crate.Currency == "Monedas" and (crate.Price .. " monedas") or ("R$ " .. (crate.RobuxPrice or "?"))
-		local buy = new("TextButton", { Size = UDim2.new(0.62, -6, 0, 46), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 1, -46), Text = "Abrir · " .. priceText, TextSize = 20 }, info)
-		if not Kit.SkinButton(buy, "BotonAbrir") then Kit.Button(buy, crate.Premium and UI.Gold or UI.Green, { TextColor = Color3.new(1, 1, 1) }) end
-		for _, b in ipairs({ see, buy }) do -- que el texto siempre quepa en el botón
-			b.TextScaled = true
-			new("UITextSizeConstraint", { MaxTextSize = 20, MinTextSize = 10 }, b)
-			new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, b)
+	local step, cw, ch, top = phone and 272 or 508, phone and 262 or 484, phone and 318 or 292, phone and 64 or 568
+	local left = (W - (#list - 1) * step - cw) / 2
+	for i, crate in ipairs(list) do
+		local skin = CrateSkin[crate.Id] or CrateSkin.basica
+		local card = box(canvas, left + (i - 1) * step, top, cw, ch, { Name = "Caja_" .. crate.Id })
+		Kit.Skin(card, "Marco" .. skin[1], { Cut = phone and 18 or 24, Glow = crate.Premium and 0.85 or 0.35 })
+		local x, y, name = 192, 78, Kit.Upper(crate.Name)
+		if phone then
+			text(card, name, 20, Tone[skin[2]], 10, 14, cw - 20, 26)
+			Kit.Sprite(card, skin[3], UDim2.fromOffset(150, 127), { Position = UDim2.fromOffset(56, 40), ZIndex = 3 })
+			odds(card, crate, 12, 172, 238, 34, 5, (crate.Odds.Comun or 0) > 0 and 3 or 2)
+			x, y = 14, 256
+		else
+			Kit.Sprite(card, skin[3], UDim2.fromOffset(184, 156), { Position = UDim2.fromOffset(6, 22), ZIndex = 3 })
+			text(card, name, 28, Tone[skin[2]], 192, 28, 276, 36)
+			text(card, "Probabilidades:", 15, UI.Muted, 192, 156, 276, 20)
+			odds(card, crate, 18, 192, 448, 76, 8, 5)
 		end
-		if crate.Premium and (not crate.ProductId or crate.ProductId == 0) then
-			buy.Text = "Próximamente"
-			buy.BackgroundColor3 = Color3.fromRGB(110, 110, 120)
-			local skin = buy:FindFirstChild("Piel")
-			if skin then skin.ImageColor3 = Color3.fromRGB(140, 140, 150) end
+		local vw, bw, bh, gap = phone and 78 or 118, phone and 146 or 148, phone and 48 or 58, 10
+		local see = new("TextButton", { Name = "Ver", Text = "VER", TextSize = phone and 15 or 20, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(vw, bh) }, card)
+		Kit.Button(see, "Acero", { Cut = phone and 10 or 12 })
+		see.Activated:Connect(function() showDetail(crate) end)
+		local soon = crate.Premium and (crate.ProductId or 0) == 0
+		local buy = new("TextButton", { Name = "Comprar", Text = "", TextSize = 25, Position = UDim2.fromOffset(x + vw + gap, y), Size = UDim2.fromOffset(bw, bh) }, card)
+		Kit.Button(buy, crate.Premium and "Verde" or "Naranja", { Cut = phone and 10 or 12, Glow = soon and 0 or 0.55 })
+		local icon, lift = phone and 26 or 32, soon and -6 or 0
+		Kit.Sprite(buy, crate.Premium and "Robux" or "Moneda", icon, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, bw * 0.17, 0.5, lift), ZIndex = 4 })
+		text(buy, tostring(crate.Premium and (crate.RobuxPrice or "?") or crate.Price), phone and 22 or 25, White, bw * 0.17 + icon + 4, lift, bw * 0.75 - icon, bh)
+		if soon then
+			Kit.Disable(buy, true)
+			text(buy, "MUY PRONTO", phone and 9 or 11, Tone.Oro, 0, bh * 0.68, bw, bh * 0.22)
 		end
 		buy.Activated:Connect(function()
-			if busy then return end
-			busy = true
-			local ok, result = pcall(function() return CrateFunction:InvokeServer(crate.Premium and "Comprar" or "Abrir", crate.Id) end)
-			busy = false
-			if not ok or not result then say("No se pudo, intenta otra vez") return end
-			if result.Error then say(result.Error) return end
-			if result.Prompted then return end
-			shopBack.Visible = false
-			spin(result)
+			local result = open(crate)
+			if result then
+				shop.Back.Visible = false
+				spin(result)
+			end
 		end)
 	end
+	noticeLabel = text(canvas, "", phone and 14 or 20, Tone.Oro, 0, phone and 384 or 866, W, phone and 16 or 26)
+end)
+player:GetAttributeChangedSignal("CajasPagadasPermitidas"):Connect(shop.Redraw)
+shopButton.Activated:Connect(shop.Open)
+
+---------------------------------------------------------------- contenido de una caja con la probabilidad de cada objeto
+local detailCrate, fillDetail
+local function scroller(canvas, phone, x, y, w, h, cw, ch, gap)
+	local list = new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = phone and 4 or 8, ScrollBarImageColor3 = Tone.Oro, CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, canvas)
+	new("UIPadding", { PaddingTop = UDim.new(0, phone and 10 or 16), PaddingLeft = UDim.new(0, 8), PaddingBottom = UDim.new(0, 12) }, list)
+	new("UIGridLayout", { CellSize = UDim2.fromOffset(cw, ch), CellPadding = UDim2.fromOffset(gap, gap), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	return list
 end
-player:GetAttributeChangedSignal("CajasPagadasPermitidas"):Connect(buildShop)
-buildShop()
-shopButton.Activated:Connect(function() buildShop() shopBack.Visible = true end)
+local detail = Kit.Window(screen("CajaContenido", 32), "ContenidoCaja", "PROBABILIDADES", function(canvas, phone)
+	local w, h = phone and 124 or 232, phone and 120 or 206
+	local list = phone and scroller(canvas, true, 34, 76, 814, 318, w, h, 9) or scroller(canvas, false, 50, 148, 1510, 730, w, h, 15)
+	local name = text(canvas, "", phone and 15 or 24, Tone.Oro, 0, phone and 52 or 104, phone and 874 or 1600, phone and 20 or 32)
+	fillDetail = function()
+		local crate = detailCrate
+		if not crate then return end
+		clear(list)
+		name.Text = Kit.Upper(crate.Name)
+		local order = 0
+		for i = #Cosmetics.RarityOrder, 1, -1 do
+			local rarity = Cosmetics.RarityOrder[i]
+			local total = crate.Odds[rarity] or 0
+			local pool = Cosmetics.Pool(crate, rarity)
+			for _, entry in ipairs(total > 0 and pool or {}) do
+				local item = Cosmetics.Item(entry.Kind, entry.Id)
+				local card = itemCard(list, entry.Kind, item, w, h)
+				order += 1
+				card.LayoutOrder = order
+				text(card, pct(math.floor(total / #pool * 1000 + 0.5) / 1000), phone and 12 or 17, Tone[rarity], w * 0.08, h * 0.06, w * 0.5, h * 0.12, { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6 })
+				local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 7 }, card)
+				hit.Activated:Connect(function() showItem(entry.Kind, item, "contenido") end)
+			end
+		end
+	end
+	fillDetail()
+end)
+function showDetail(crate)
+	detailCrate = crate
+	fillDetail()
+	shop.Back.Visible = false
+	detail.Open()
+end
+detail.OnClose = function() shop.Open() end
 
 ---------------------------------------------------------------- ruleta
-local rollBack = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(8, 10, 20), BackgroundTransparency = 0.15, Visible = false, Active = true }, gui)
-game:GetService("CollectionService"):AddTag(rollBack, "Ventana")
-local rollTitle = label(rollBack, "", 36, UI.Gold, { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(700, 50), Position = UDim2.new(0.5, 0, 0.16, 0) })
-Kit.Title(rollTitle, 36, UI.Gold)
-local window = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(0.92, 0, 0, 190),
-	BackgroundColor3 = Color3.fromRGB(16, 18, 32), ClipsDescendants = true }, rollBack)
-Kit.Corner(window, UDim.new(0, 14))
-Kit.Stroke(window, Color3.new(1, 1, 1), 2, 0.6)
-local strip = new("Frame", { Size = UDim2.new(0, 0, 1, -20), Position = UDim2.fromOffset(0, 10), BackgroundTransparency = 1 }, window)
--- Bordes oscurecidos a los lados (las casillas entran y salen en sombra).
-for _, side in ipairs({ 0, 1 }) do
-	local shade = new("Frame", { AnchorPoint = Vector2.new(side, 0), Position = UDim2.fromScale(side, 0), Size = UDim2.new(0.18, 0, 1, 0),
-		BackgroundColor3 = Color3.fromRGB(8, 10, 20), BorderSizePixel = 0, ZIndex = 5 }, window)
+local rollGui = screen("Ruleta", 36)
+local rollBack = new("Frame", { Name = "Ruleta", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.14, BorderSizePixel = 0, Visible = false, Active = true }, rollGui)
+Kit.WatchWindow(rollBack)
+local rollTitle = Kit.Text(rollBack, "", 40, White, { Size = UDim2.new(1, 0, 0, 50), ZIndex = 4 })
+local window = new("Frame", { Name = "Ventana", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(0.92, 0, 0, 196) }, rollBack)
+Kit.Skin(window, "VidrioOro", { Cut = 18, Glow = 0.5 })
+local clip = new("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(8, 6), Size = UDim2.new(1, -16, 1, -12) }, window)
+local strip = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundTransparency = 1 }, clip)
+for _, side in ipairs({ 0, 1 }) do -- las casillas entran y salen en sombra
+	local shade = new("Frame", { AnchorPoint = Vector2.new(side, 0), Position = UDim2.fromScale(side, 0), Size = UDim2.new(0.18, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(5, 7, 11), BorderSizePixel = 0, ZIndex = 8 }, clip)
 	new("UIGradient", { Rotation = side == 0 and 0 or 180, Transparency = NumberSequence.new(0, 1) }, shade)
 end
-local marker = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(4, 220),
-	BackgroundColor3 = UI.Gold, BorderSizePixel = 0, ZIndex = 8 }, rollBack)
-Kit.Stroke(marker, UI.Ink, 2, 0.2)
+local marker = new("Frame", { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(4, 210), BackgroundColor3 = Tone.Oro, BorderSizePixel = 0, ZIndex = 9 }, rollBack)
 for _, y in ipairs({ 0, 1 }) do
-	label(marker, y == 0 and "▼" or "▲", 26, UI.Gold, { AnchorPoint = Vector2.new(0.5, y), Position = UDim2.new(0.5, 0, y, y == 0 and -4 or 4),
-		Size = UDim2.fromOffset(30, 26), ZIndex = 8 })
+	Kit.Sprite(marker, "Flecha", 40, { AnchorPoint = Center, Position = UDim2.new(0.5, 0, y, y == 0 and -8 or 8), Rotation = y == 0 and 90 or -90, ImageColor3 = Tone.Oro, ZIndex = 9 })
 end
-local skip = new("TextButton", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.45, 130), Size = UDim2.fromOffset(200, 50), Text = "Saltar ⏩", TextSize = 22 }, rollBack)
-Kit.Button(skip, UI.Blue)
-Kit.AutoScale(skip)
-local flashFrame = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 9 }, rollBack)
-local result = new("Frame", { Name="Premio3D", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.45, 110), Size = UDim2.fromOffset(520, 150),
-	BackgroundTransparency = 1, Visible = false, ZIndex = 10 }, rollBack)
--- Premio adaptable: botones a tamaño táctil real, sin escala diminuta.
-local prizeView
-local resultTitle = label(result, "", 30, Color3.new(1, 1, 1), { Size = UDim2.new(1, 0, 0, 38), ZIndex = 10 })
-Kit.Title(resultTitle, 30)
-local resultSub = label(result, "", 18, UI.Muted, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 38), ZIndex = 10 })
-Kit.TextStroke(resultSub, UI.Ink, 2)
-local equipNow = new("TextButton", { Size = UDim2.fromOffset(200, 52), Position = UDim2.new(0.5, -210, 0, 80), Text = "Equipar", TextSize = 22, ZIndex = 10 }, result)
-if not Kit.SkinButton(equipNow, "BotonEquipar") then Kit.Button(equipNow, UI.Green) end
-local closeRoll = new("TextButton", { Size = UDim2.fromOffset(200, 52), Position = UDim2.new(0.5, 10, 0, 80), Text = "Cerrar", TextSize = 22, ZIndex = 10 }, result)
-if not Kit.SkinButton(closeRoll, "BotonCerrar") then Kit.Button(closeRoll, UI.Red) end
-rollBack:GetPropertyChangedSignal("Visible"):Connect(function()
- if not rollBack.Visible and prizeView then prizeView:Destroy() prizeView=nil end
-end)
+local skip = new("TextButton", { Name = "Saltar", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(190, 52), Text = "SALTAR", TextSize = 20 }, rollBack)
+Kit.Button(skip, "Azul")
+Kit.AutoScale(skip, 1.2)
+local flashFrame = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 20 }, rollBack)
+local result = new("Frame", { Name = "Premio3D", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromScale(0.9, 0.86), BackgroundTransparency = 1, Visible = false }, rollBack)
+local prizeHolder = new("Frame", { Name = "Premio", AnchorPoint = Center, BackgroundTransparency = 1 }, result)
+local resultTitle = Kit.Text(result, "", 40, White, { TextScaled = true, ZIndex = 10 })
+new("UITextSizeConstraint", { MaxTextSize = 54 }, resultTitle)
+local resultSub = Kit.Text(result, "", 20, UI.Muted, { TextScaled = true, ZIndex = 10 })
+new("UITextSizeConstraint", { MaxTextSize = 24 }, resultSub)
+local equipNow = new("TextButton", { Name = "Equipar", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(230, 60), Text = "EQUIPAR", TextSize = 22, ZIndex = 10 }, result)
+Kit.Button(equipNow, "Verde", { Glow = 0.5 })
+local closeRoll = new("TextButton", { Name = "Cerrar", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(230, 60), Text = "CERRAR", TextSize = 22, ZIndex = 10 }, result)
+Kit.Button(closeRoll, "Acero")
+for _, b in { equipNow, closeRoll } do Kit.AutoScale(b, 1.2) end
+rollBack:GetPropertyChangedSignal("Visible"):Connect(function() if not rollBack.Visible then clear(prizeHolder) end end)
 closeRoll.Activated:Connect(function() rollBack.Visible = false end)
-
 local skipping = false
 skip.Activated:Connect(function() skipping = true end)
 
 -- En pantallas bajas (celular) la ruleta se escala para que se vean más casillas y el título no se tape.
-local rollScale = Instance.new("UIScale")
-rollScale.Parent = window
+local rollScale = new("UIScale", {}, window)
 local function layoutRoll()
-	local s = math.clamp(camera.ViewportSize.Y / 720, 0.55, 1)
+	local s = math.clamp(camera.ViewportSize.Y / 720, 0.55, 1.2)
 	rollScale.Scale = s
-	window.Size = UDim2.new(0.92 / s, 0, 0, 190)
-	rollTitle.AnchorPoint, rollTitle.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.45, -100 * s)
-	rollTitle.TextSize = math.floor(36 * math.max(s, 0.7))
-	marker.Size = UDim2.fromOffset(4, 220 * s)
-	skip.Position = UDim2.new(0.5, 0, 0.45, 112 * s)
-	result.Position = UDim2.new(0.5, 0, 0.45, 104 * s)
+	window.Size = UDim2.new(0.92 / s, 0, 0, 196)
+	rollTitle.AnchorPoint, rollTitle.Position = Vector2.new(0, 1), UDim2.new(0, 0, 0.45, -128 * s)
+	rollTitle.TextSize = math.floor(40 * math.max(s, 0.7))
+	marker.Size = UDim2.fromOffset(4, 210 * s)
+	skip.Position = UDim2.new(0.5, 0, 0.45, 130 * s)
 	return s
 end
 
 local CELL, GAP = Cosmetics.Roulette.CellWidth, 8
-local current
-local equipConnection
+local current, equipConnection
+-- La caja dibujada tiembla cada vez más, crece y revienta en un destello de su color.
 local function opening(crate)
- window.Visible=false marker.Visible=false skip.Visible=false
- local holder=new("Frame",{Name="Apertura3D",BackgroundTransparency=1,Position=UDim2.fromScale(.15,.05),Size=UDim2.fromScale(.7,.82)},rollBack)
- local preview=CratePreview.Create(holder,crate)
- local C=Cosmetics.Opening local started=os.clock()
- while os.clock()-started<C.ShakeSeconds do
-  local t=os.clock()-started preview.Set(0,math.sin(t*55)*C.ShakeRadians*(t/C.ShakeSeconds))
-  RunService.RenderStepped:Wait()
- end
- started=os.clock()
- while os.clock()-started<C.OpenSeconds do
-  local t=math.clamp((os.clock()-started)/C.OpenSeconds,0,1) preview.Set(1-(1-t)^3,0) RunService.RenderStepped:Wait()
- end
- flashFrame.BackgroundColor3=crate.Color flashFrame.BackgroundTransparency=.15
- TweenService:Create(flashFrame,TweenInfo.new(C.FlashSeconds),{BackgroundTransparency=1}):Play()
- play(TICK,.65,.7) holder:Destroy()
- window.Visible=true marker.Visible=true skip.Visible=true
+	window.Visible, marker.Visible, skip.Visible = false, false, false
+	local skin = CrateSkin[crate.Id] or CrateSkin.basica
+	local size = math.min(camera.ViewportSize.Y * 0.62, 520)
+	local glow = Kit.Sprite(rollBack, "Radial", size * 1.9, { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48), ImageColor3 = Tone[skin[2]], ImageTransparency = 0.5 })
+	local art = Kit.Sprite(rollBack, skin[3], size, { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48), ZIndex = 3 })
+	local C = Cosmetics.Opening
+	local started = os.clock()
+	while os.clock() - started < C.ShakeSeconds do
+		local k = (os.clock() - started) / C.ShakeSeconds
+		art.Rotation = math.sin(os.clock() * 55) * math.deg(C.ShakeRadians) * 2 * k
+		glow.ImageTransparency = 0.55 - 0.35 * k
+		RunService.RenderStepped:Wait()
+	end
+	art.Rotation = 0
+	TweenService:Create(art, TweenInfo.new(C.OpenSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Size = UDim2.fromOffset(size * 1.35, size * 1.35) }):Play()
+	task.wait(C.OpenSeconds)
+	flashFrame.BackgroundColor3, flashFrame.BackgroundTransparency = Tone[skin[2]], 0.1
+	TweenService:Create(flashFrame, TweenInfo.new(C.FlashSeconds), { BackgroundTransparency = 1 }):Play()
+	play(TICK, 0.65, 0.7)
+	art:Destroy()
+	glow:Destroy()
+	window.Visible, marker.Visible, skip.Visible = true, true, true
 end
 spin = function(data)
-	for _, c in ipairs(strip:GetChildren()) do c:Destroy() end
-	local crate = Cosmetics.CrateById[data.Crate]
-	rollTitle.Text = crate and crate.Name or "Caja"
-	result.Visible, skip.Visible, rollBack.Visible = false, true, true
-	skipping = false
-	current = data
-	if equipConnection then equipConnection:Disconnect() equipConnection=nil end
-	if prizeView then prizeView:Destroy() prizeView=nil end
-	opening(crate or Cosmetics.Crates[1])
+	clear(strip)
+	clear(prizeHolder)
+	local crate = Cosmetics.CrateById[data.Crate] or Cosmetics.Crates[1]
+	layoutRoll()
+	rollTitle.Text = Kit.Upper(crate.Name)
+	result.Visible, rollBack.Visible, rollTitle.Visible = false, true, true
+	skipping, current = false, data
+	if equipConnection then equipConnection:Disconnect() equipConnection = nil end
+	opening(crate)
 	for i, entry in ipairs(data.Strip) do
 		local item = Cosmetics.Item(entry.Kind, entry.Id)
 		if item then
-			local card = itemCard(strip, entry.Kind, item, CELL, 170, { Figure = false })
-			card.Position = UDim2.fromOffset((i - 1) * (CELL + GAP), 0)
-			card.Name = "Casilla" .. i
+			local card = itemCard(strip, entry.Kind, item, CELL, 170, { Figure = math.abs(i - Cosmetics.Roulette.WinnerIndex) <= 5 })
+			card.Position, card.Name = UDim2.fromOffset((i - 1) * (CELL + GAP), 7), "Casilla" .. i
 		end
 	end
-	strip.Size = UDim2.new(0, #data.Strip * (CELL + GAP), 1, -20)
-	local width = window.AbsoluteSize.X / layoutRoll()
+	strip.Size = UDim2.new(0, #data.Strip * (CELL + GAP), 1, 0)
+	local width = clip.AbsoluteSize.X / layoutRoll()
 	-- Dónde queda el centro de la casilla ganadora: un poco desviado (suspenso) y luego rebota al centro.
 	local winnerCenter = (Cosmetics.Roulette.WinnerIndex - 1) * (CELL + GAP) + CELL / 2
 	local overshoot = (math.random() * 0.7 - 0.35) * CELL
 	local finalX = width / 2 - winnerCenter
 	local startX = width / 2 - 6.5 * (CELL + GAP)
 	local landX = finalX - overshoot
-	local duration = Cosmetics.Roulette.SpinSeconds
-	local t0 = os.clock()
-	local lastCell = -1
+	local t0, lastCell = os.clock(), -1
 	while true do
-		local t = math.min(1, (os.clock() - t0) / duration)
-		if skipping then t = 1 end
-		-- Rápido al principio y frenando poco a poco (ease out quíntico).
-		local e = 1 - (1 - t) ^ 5
+		local t = skipping and 1 or math.min(1, (os.clock() - t0) / Cosmetics.Roulette.SpinSeconds)
+		local e = 1 - (1 - t) ^ 5 -- rápido al principio y frenando poco a poco
 		local x = startX + (landX - startX) * e
-		strip.Position = UDim2.fromOffset(x, 10)
+		strip.Position = UDim2.fromOffset(x, 0)
 		local cell = math.floor((width / 2 - x) / (CELL + GAP))
 		if cell ~= lastCell and not skipping then
 			lastCell = cell
@@ -552,22 +417,16 @@ spin = function(data)
 		if t >= 1 then break end
 		RunService.RenderStepped:Wait()
 	end
-	-- Rebote final al centro exacto de la casilla ganadora.
-	TweenService:Create(strip, TweenInfo.new(skipping and 0.05 or 0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(finalX, 10) }):Play()
-	task.wait(skipping and 0.05 or 0.45)
+	local settle = skipping and 0.05 or 0.45
+	TweenService:Create(strip, TweenInfo.new(settle, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(finalX, 0) }):Play()
+	task.wait(settle)
 	if current ~= data then return end
 	local prize = data.Prize
 	local item = Cosmetics.Item(prize.Kind, prize.Id)
-	local r = Cosmetics.Rarities[prize.Rarity]
 	-- Destello y sonido según la rareza (más fuerte para Legendario y Mítico).
 	local big = prize.Rarity == "Legendario" or prize.Rarity == "Mitico"
-	flashFrame.BackgroundColor3, flashFrame.BackgroundTransparency = r.Color, big and 0.1 or 0.5
+	flashFrame.BackgroundColor3, flashFrame.BackgroundTransparency = Tone[prize.Rarity], big and 0.1 or 0.5
 	TweenService:Create(flashFrame, TweenInfo.new(big and 0.9 or 0.45), { BackgroundTransparency = 1 }):Play()
-	local winnerCard = strip:FindFirstChild("Casilla" .. Cosmetics.Roulette.WinnerIndex)
-	if winnerCard then
-		Kit.Pop(winnerCard, 0.8)
-		Kit.Stroke(winnerCard, UI.Gold, 5, 0)
-	end
 	local sounds = Combat.Sounds
 	play(sounds.ImpactoContra[1], 0.7, big and 0.6 or 1)
 	if big then
@@ -576,163 +435,203 @@ spin = function(data)
 	elseif prize.Rarity == "Epico" then
 		play(sounds.Heavy, 0.6, 0.8)
 	end
-	skip.Visible = false
-	resultTitle.Text = "¡" .. item.Name .. "!"
-	resultTitle.TextColor3 = r.Color
-	resultSub.Text = Cosmetics.KindInfo[prize.Kind].Label .. " " .. r.Name
-		.. (data.Duplicate and ("  ·  Repetido: +" .. data.Refund .. " 💰") or "  ·  ¡Nuevo!")
-	equipNow.Visible = true
-	equipNow.Text = "Equipar"
- window.Visible=false marker.Visible=false rollTitle.Text="TU PREMIO"
- result.AnchorPoint=Vector2.new(.5,.5) result.Position=UDim2.fromScale(.5,.52) result.Size=UDim2.fromScale(.9,.86)
- local short=camera.ViewportSize.Y<450
- local side=short and .4 or 0
- resultTitle.Position=UDim2.fromScale(side,.08) resultTitle.Size=UDim2.fromScale(1-side,.16) resultTitle.TextScaled=true
- resultSub.Position=UDim2.fromScale(side,.29) resultSub.Size=UDim2.fromScale(1-side,.16) resultSub.TextScaled=true
- local size=math.min(camera.ViewportSize.Y*(short and .66 or .38),camera.ViewportSize.X*.45)
- prizeView=require(ReplicatedStorage.CosmeticPreview).Create(result,item,prize.Kind,size,true)
- prizeView.AnchorPoint=Vector2.new(.5,.5) prizeView.Position=short and UDim2.fromScale(.2,.48) or UDim2.fromScale(.5,.55) prizeView.ZIndex=10
- for i,b in {equipNow,closeRoll} do b.AnchorPoint=Vector2.new(.5,1) b.Position=UDim2.fromScale(short and (.54+(i-1)*.3) or (.25+(i-1)*.5),.98) b.Size=UDim2.new(short and .27 or .46,0,0,44) b.TextSize=18 end
- result.Visible = true
+	-- Pantalla del premio.
+	window.Visible, marker.Visible, skip.Visible, rollTitle.Visible = false, false, false, false
+	resultTitle.Text, resultTitle.TextColor3 = Kit.Upper(item.Name), Tone[prize.Rarity]
+	resultSub.Text = Cosmetics.KindInfo[prize.Kind].Label .. " · " .. rarityName(prize.Rarity) .. (data.Duplicate and ("  ·  Repetido: +" .. data.Refund .. " monedas") or "  ·  ¡Nuevo!")
+	equipNow.Visible, equipNow.Text = true, "EQUIPAR"
+	local v = camera.ViewportSize
+	local short = v.Y < 560
+	local side = short and 0.42 or 0
+	resultTitle.Position, resultTitle.Size = UDim2.fromScale(side, short and 0.16 or 0.02), UDim2.fromScale(1 - side, 0.14)
+	resultSub.Position, resultSub.Size = UDim2.fromScale(side, short and 0.34 or 0.15), UDim2.fromScale(1 - side, short and 0.09 or 0.05)
+	local size = math.min(v.Y * (short and 0.78 or 0.5), v.X * 0.45)
+	prizeHolder.Size = UDim2.fromOffset(size, size)
+	prizeHolder.Position = short and UDim2.fromScale(0.2, 0.5) or UDim2.fromScale(0.5, 0.5)
+	Kit.Sprite(prizeHolder, "Radial", UDim2.fromScale(1.35, 1.35), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Tone[prize.Rarity], ImageTransparency = 0.6 })
+	energy(prizeHolder, prize.Rarity, UDim2.fromScale(1.25, 1.25), UDim2.fromScale(0.5, 0.5))
+	local view = prize.Kind ~= "Guante" and Figure.Create(prizeHolder, prize.Kind, item, UDim2.fromScale(1, 1), { Animated = true })
+		or Preview.Create(prizeHolder, item, prize.Kind, size, true)
+	view.ZIndex = 4
+	for i, b in { equipNow, closeRoll } do
+		b.Position = UDim2.fromScale(short and (0.56 + (i - 1) * 0.3) or (0.39 + (i - 1) * 0.22), short and 0.8 or 0.97)
+	end
+	result.Visible = true
 	Kit.Pop(result, 0.7)
-	equipConnection=equipNow.Activated:Connect(function()
+	equipConnection = equipNow.Activated:Connect(function()
 		if data.Preview then return end
 		EquipEvent:FireServer(prize.Kind, prize.Id)
-		equipNow.Text = "¡Equipado!"
+		equipNow.Text = "¡EQUIPADO!"
 	end)
 end
 CrateShown.OnClientEvent:Connect(function(data) task.spawn(spin, data) end)
 -- Solo Studio: muestra un resultado ficticio, sin compra ni concesión ni persistencia.
 if RunService:IsStudio() then
- local preview=Instance.new("BindableEvent") preview.Name="PreviewCaja" preview.Parent=gui
- preview.Event:Connect(function(id)
-  local crate=Cosmetics.CrateById[id] or Cosmetics.Crates[1]
-  local strip={} local pool=Cosmetics.Pool(crate,"Legendario")
-  for i=1,Cosmetics.Roulette.Cells do strip[i]=pool[(i-1)%#pool+1] end
-  local prize=table.clone(strip[Cosmetics.Roulette.WinnerIndex]) prize.Rarity="Legendario"
-  task.spawn(function() spin({Crate=crate.Id,Strip=strip,Prize=prize,Preview=true}) equipNow.Visible=false end)
- end)
+	local preview = new("BindableEvent", { Name = "PreviewCaja" }, rollGui)
+	preview.Event:Connect(function(id, rarity)
+		local crate = Cosmetics.CrateById[id] or Cosmetics.Crates[1]
+		local cells, pool = {}, Cosmetics.Pool(crate, rarity or "Legendario")
+		for i = 1, Cosmetics.Roulette.Cells do cells[i] = pool[(i - 1) % #pool + 1] end
+		local prize = table.clone(cells[Cosmetics.Roulette.WinnerIndex])
+		prize.Rarity = rarity or "Legendario"
+		task.spawn(spin, { Crate = crate.Id, Strip = cells, Prize = prize, Preview = true })
+	end)
 end
 
----------------------------------------------------------------- inventario
-local invBack, invPanel = modal("TU EQUIPO", 900, 560)
--- Vista previa grande (2026-12-13): al tocar un objeto bloqueado se ve en grande, en color y animado.
-local previewBack, previewPanel = modal("VISTA PREVIA", 640, 580)
--- Capa propia encima del inventario (las tarjetas usan ZIndex altos).
-previewBack.Parent = new("ScreenGui", { Name = "VistaPrevia", ResetOnSpawn = false, DisplayOrder = (gui.DisplayOrder or 0) + 5, IgnoreGuiInset = true }, player.PlayerGui)
-local previewStage = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 60), Size = UDim2.fromOffset(380, 380),
-	BackgroundColor3 = Color3.fromRGB(14, 16, 28), BackgroundTransparency = 0.2 }, previewPanel)
-Kit.Corner(previewStage, UDim.new(0, 16))
-local previewStroke = Kit.Stroke(previewStage, UI.Gold, 3, 0)
-local previewGlow = new("UIGradient", { Rotation = 90 }, previewStage)
-local previewName = label(previewPanel, "", 30, Color3.new(1, 1, 1), { Size = UDim2.new(1, -40, 0, 38), Position = UDim2.new(0, 20, 0, 446) })
-Kit.TextStroke(previewName, UI.Ink, 3)
-local previewInfo = label(previewPanel, "", 17, UI.Muted, { Size = UDim2.new(1, -40, 0, 48), Position = UDim2.new(0, 20, 0, 488), TextWrapped = true })
-Kit.TextStroke(previewInfo, UI.Ink, 2)
-local stopPreview = function() end
-function openPreview(kind, item)
-	stopPreview()
-	for _, c in ipairs(previewStage:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
-	local r = rarityOf(item)
-	previewGlow.Color = ColorSequence.new(r.Color:Lerp(Color3.fromRGB(14, 16, 28), 0.55), Color3.fromRGB(14, 16, 28))
-	if previewStroke then previewStroke.Color = r.Color end
-	if FIGURE_KINDS[kind] then
-		local view, stop = Figure.Create(previewStage, kind, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.25 })
-		stopPreview = stop
-	else
-		local view,stop=require(ReplicatedStorage.CosmeticPreview).Create(previewStage,item,kind,380,true)
-  view.Size=UDim2.fromScale(1,1)
-  stopPreview=stop or function() end
+---------------------------------------------------------------- equipo (inventario)
+local TABS = { { "Guante", "GUANTES" }, { "Aura", "AURAS" }, { "Remate", "REMATES" }, { "Pose", "POSES" }, { "Festejo", "FESTEJOS" }, { "Entrada", "ENTRADAS" } }
+local RANK = { Mitico = 1, Legendario = 2, Epico = 3, Raro = 4, Comun = 5 }
+local tab, selected, returnTo = "Guante", {}, nil
+local fillGrid, fillSide
+local inventory
+inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas, phone)
+	local sw, sh = phone and 196 or 440, phone and 324 or 720
+	local k = phone and 17 or 34
+	local stop
+	local side = box(canvas, phone and 34 or 50, phone and 60 or 140, sw, sh, { Name = "Elegido" })
+	local tabButtons = {}
+	local gw, gh = phone and 140 or 247, phone and 132 or 202
+	for i, info in ipairs(TABS) do
+		local b = new("TextButton", { Name = info[1], Text = info[2], TextSize = phone and 11 or 17, Size = phone and UDim2.fromOffset(95, 34) or UDim2.fromOffset(164, 54),
+			Position = phone and UDim2.fromOffset(244 + (i - 1) * 100, 60) or UDim2.fromOffset(520 + (i - 1) * 174, 140) }, canvas)
+		Kit.Button(b, "Naranja", { Cut = phone and 8 or 12, Glow = 0.5, NoHover = true })
+		tabButtons[info[1]] = b
+		b.Activated:Connect(function()
+			tab = info[1]
+			fillGrid()
+			fillSide()
+		end)
 	end
-	previewName.Text = item.Name
-	previewName.TextColor3 = r.Color:Lerp(Color3.new(1, 1, 1), 0.35)
-	local where = item.OnlyCrate and "Solo sale en la caja de temporada." or "Sale en las cajas de la tienda."
-	previewInfo.Text = Cosmetics.KindInfo[kind].Label .. " · " .. r.Name .. (owned()[kind][item.Id] and " · DISPONIBLE" or " · BLOQUEADO. " .. where)
-	previewBack.Visible = true
-end
-previewBack:GetPropertyChangedSignal("Visible"):Connect(function() if not previewBack.Visible then stopPreview() stopPreview = function() end end end)
+	local grid = phone and scroller(canvas, true, 236, 98, 618, 296, gw, gh, 10) or scroller(canvas, false, 512, 206, 1058, 676, gw, gh, 14)
 
-local tab = "Guante"
-local tabs = new("ScrollingFrame", { CanvasSize=UDim2.new(), AutomaticCanvasSize=Enum.AutomaticSize.X, ScrollBarThickness=3, BorderSizePixel=0, Position = UDim2.fromOffset(20, 60), Size = UDim2.new(1, -40, 0, 44), BackgroundTransparency = 1 }, invPanel)
-new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10) }, tabs)
-local grid = new("ScrollingFrame", { Position = UDim2.fromOffset(20, 114), Size = UDim2.new(1, -40, 1, -132), BackgroundTransparency = 1,
-	ScrollBarThickness = 8, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new() }, invPanel)
-new("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingLeft = UDim.new(0, 6) }, grid)
-new("UIGridLayout", { CellSize = UDim2.fromOffset(150, 186), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
-local tabButtons = {}
-local function buildInventory()
-	for _, c in ipairs(grid:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
-	local mine = owned()
-	local info = Cosmetics.KindInfo[tab]
-	local list = {}
-	for _,item in Cosmetics[info.Items] do table.insert(list,{item=item,kind=tab}) end
-	if tab=="Entrada" then for _,item in Cosmetics.Poses do table.insert(list,{item=item,kind="Pose"}) end end
-	local equipped = player:GetAttribute(info.Attr) or info.Default
-	local count, total = 0, 0
-	for i, entry in ipairs(list) do
-		local item,kind=entry.item,entry.kind
-		local equipped=player:GetAttribute(Cosmetics.KindInfo[kind].Attr) or Cosmetics.KindInfo[kind].Default
-		total += 1
-		local has = mine[kind][item.Id]
-		if has then count += 1 end
-		local card = itemCard(grid, kind, item, 150, 186, { Silhouette = not has })
-		card.LayoutOrder = (has and 0 or 1000) + i
+	-- Panel de la izquierda: tu boxeador con el objeto elegido puesto.
+	fillSide = function()
+		if not inventory or not inventory.Back.Visible then return end
+		if stop then stop() stop = nil end
+		clear(side)
+		local item = selected[tab] or Cosmetics.Item(tab, equippedId(tab))
+		local rarity = item.Rarity
+		Kit.Skin(side, "Marco" .. rarity, { Cut = sw * 0.06, Glow = rarity == "Comun" and 0.4 or 0.9 })
+		text(side, Kit.Upper(item.Name), k * 0.8, White, sw * 0.06, sh * 0.035, sw * 0.88, k)
+		text(side, rarityName(rarity), k * 0.6, Tone[rarity], 0, sh * 0.035 + k * 1.05, sw, k * 0.7)
+		local stage = box(side, sw * 0.04, sh * 0.14, sw * 0.92, sh * 0.69)
+		Kit.Sprite(stage, "Radial", UDim2.fromScale(1.25, 1.05), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ScaleType = Enum.ScaleType.Stretch, ImageColor3 = Tone[rarity], ImageTransparency = 0.72 })
+		if tab == "Guante" then energy(stage, rarity, UDim2.fromScale(1.06, 1.06), UDim2.fromScale(0.5, 0.5)) end
+		local view
+		view, stop = Figure.Create(stage, tab, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.1, Glove = tab == "Guante" and item or nil })
+		view.ZIndex = 4
+		local has, on = owned()[tab][item.Id], item.Id == equippedId(tab)
 		if not has then
-			-- Bloqueado: silueta del objeto, candado chico y, al tocar, vista previa grande animada.
-			lockBadge(card)
-			local b = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 7 }, card)
-			b.Activated:Connect(function() openPreview(kind, item) end)
-		else
-			inspect(card,kind,item,true)
-   local isOn = item.Id == equipped
-			local b = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 6 }, card)
-			if isOn then
-				local tag = label(card, "EQUIPADO", 13, Color3.new(1, 1, 1), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4),
-					Size = UDim2.fromOffset(90, 20), BackgroundTransparency = 0, BackgroundColor3 = UI.Green, ZIndex = 5 })
-				Kit.Corner(tag, UDim.new(1, 0))
+			local crate = item.OnlyCrate and Cosmetics.CrateById[item.OnlyCrate]
+			text(side, crate and "Solo en la " .. crate.Name or "Sale en las cajas", k * 0.46, UI.Muted, 0, sh * 0.795, sw, k * 0.6)
+		end
+		local b = new("TextButton", { Name = "Accion", Text = on and "EQUIPADO" or has and "EQUIPAR" or "VER CAJAS", TextSize = k * 0.8, Position = UDim2.fromOffset(sw * 0.12, sh * 0.85),
+			Size = UDim2.fromOffset(sw * 0.76, sh * 0.11) }, side)
+		Kit.Button(b, on and "Verde" or has and "Naranja" or "Azul", { Cut = k * 0.45, Glow = 0.6 })
+		b.Activated:Connect(function()
+			if not has then
+				returnTo = "tienda"
+				inventory.Close()
+			elseif not on then
+				EquipEvent:FireServer(tab, item.Id)
 			end
-			b.Activated:Connect(function()
-				EquipEvent:FireServer(kind, item.Id)
+		end)
+	end
+	fillGrid = function()
+		if not inventory or not inventory.Back.Visible then return end
+		clear(grid)
+		local mine, wearing = owned(), equippedId(tab)
+		for i, item in ipairs(Cosmetics[Cosmetics.KindInfo[tab].Items]) do
+			local has, on = mine[tab][item.Id], item.Id == wearing
+			local card = itemCard(grid, tab, item, gw, gh, { Silhouette = not has, Glow = on and 1 or 0.2 })
+			card.LayoutOrder = (on and 0 or has and 1000 or 10000) + RANK[item.Rarity] * 100 + i
+			if on then
+				local tag = box(card, gw * 0.18, -gh * 0.06, gw * 0.64, gh * 0.14, { ZIndex = 5 })
+				Kit.Skin(tag, "BotonVerde", { Cut = phone and 5 or 7 })
+				text(tag, "EQUIPADO", gh * 0.065, White, 0, 0, gw * 0.64, gh * 0.14, { ZIndex = 6 })
+			elseif not has then
+				Kit.Sprite(card, "Candado", gh * 0.2, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -gw * 0.06, 0, gh * 0.06), ZIndex = 6 })
+			end
+			local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 8 }, card)
+			hit.Activated:Connect(function()
+				selected[tab] = item
+				fillSide()
 			end)
 		end
+		for kind, b in pairs(tabButtons) do
+			Kit.SetSkin(b, kind == tab and "BotonNaranja" or "VidrioAcero", kind == tab and 0.5 or 0)
+			b.TextColor3 = kind == tab and White or UI.Muted
+		end
 	end
-	for kind, button in pairs(tabButtons) do
-		button.BackgroundColor3 = kind == tab and UI.Gold or UI.Blue
+	if inventory then
+		fillGrid()
+		fillSide()
 	end
-	tabButtons[tab].Text = (tab=="Entrada" and "Entradas/Poses" or info.Label) .. " " .. count .. "/" .. total
+end)
+local function openInventory()
+	inventory.Open()
+	fillGrid()
+	fillSide()
 end
-for _, kindInfo in ipairs(Cosmetics.Kinds) do
-	if kindInfo.Kind=="Pose" then continue end
-	local kind = kindInfo.Kind
-	local b = new("TextButton", { Size = UDim2.fromOffset(kind=="Entrada" and 210 or 158, 44), Text = kind=="Entrada" and "Entradas/Poses" or kindInfo.Label, TextSize = 17 }, tabs)
-	Kit.Button(b, UI.Blue)
-	tabButtons[kind] = b
-	b.Activated:Connect(function() tab = kind buildInventory() end)
+-- Abre el equipo en un objeto (desde la tienda o el contenido de una caja); al cerrar se regresa a donde estaba.
+function showItem(kind, item, from)
+	tab, selected[kind], returnTo = kind, item, from
+	shop.Back.Visible, detail.Back.Visible = false, false
+	openInventory()
 end
-local hintInv = label(invPanel, "Solo cambian el aspecto: no dan daño, velocidad ni stats. Festejo: al ganar y con la tecla G en el lobby.", 14, UI.Muted,
-	{ Size = UDim2.new(1, -40, 0, 20), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4) })
-Kit.TextStroke(hintInv, UI.Ink, 2)
-for _, attr in ipairs({ "Inventario", "GuanteEquipado", "RemateEquipado", "FestejoEquipado", "AuraEquipada", "EntradaEquipada", "PoseEquipada" }) do
-	player:GetAttributeChangedSignal(attr):Connect(buildInventory)
+inventory.OnClose = function()
+	table.clear(selected)
+	local to = returnTo
+	returnTo = nil
+	if to == "contenido" then detail.Open() elseif to then shop.Open() end
 end
-invButton.Activated:Connect(function() buildInventory() invBack.Visible = true end)
-buildInventory()
+for _, info in ipairs(Cosmetics.Kinds) do
+	player:GetAttributeChangedSignal(info.Attr):Connect(function()
+		fillGrid()
+		fillSide()
+	end)
+end
+player:GetAttributeChangedSignal("Inventario"):Connect(function()
+	fillGrid()
+	fillSide()
+end)
+invButton.Activated:Connect(openInventory)
+-- Solo Studio: abre una ventana para revisarla (en el simulador de celular no llegan los clics automáticos).
+if RunService:IsStudio() then
+	new("BindableEvent", { Name = "PreviewVentana" }, rollGui).Event:Connect(function(name, kind)
+		shop.Back.Visible, detail.Back.Visible, inventory.Back.Visible, rollBack.Visible = false, false, false, false
+		if name == "Tienda" then shop.Open()
+		elseif name == "Contenido" then showDetail(Cosmetics.CrateById[kind] or Cosmetics.Crates[1])
+		elseif name == "Equipo" then
+			tab = kind or "Guante"
+			openInventory()
+		end
+	end)
+end
 
 -- El mostrador de la tienda en el lobby abre esta misma ventana (ProximityPrompt «TiendaCajas»).
 game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
-	if prompt.Name == "TiendaCajas" then buildShop() shopBack.Visible = true end
+	if prompt.Name == "TiendaCajas" then shop.Open() end
 end)
 
--- Al empezar una pelea se cierran la tienda y el inventario (la ruleta en curso sigue).
+-- EQUIPO y CAJAS se esconden al pelear y, en celular, al usar un aparato (ahí van sus botones).
+local function showButtons()
+	local character = player.Character
+	local fighting = character and character:GetAttribute("EnPelea") == true
+	buttons.Visible = not fighting and not (player:GetAttribute("Aparato") and game:GetService("UserInputService").TouchEnabled)
+end
+player:GetAttributeChangedSignal("Aparato"):Connect(showButtons)
+
+-- Al empezar una pelea se cierran la tienda y el equipo (la ruleta en curso sigue).
 local function watchFight(character)
 	character:GetAttributeChangedSignal("EnPelea"):Connect(function()
-		local fighting = character:GetAttribute("EnPelea") == true
-		if fighting then
-			shopBack.Visible, detailBack.Visible, invBack.Visible = false, false, false
+		if character:GetAttribute("EnPelea") == true then
+			returnTo = nil
+			shop.Back.Visible, detail.Back.Visible, inventory.Back.Visible = false, false, false
 		end
-		-- En pelea se esconden los botones de cajas (en celular quedan junto a los de combate).
-		buttons.Visible = not fighting
+		showButtons()
 	end)
+	showButtons()
 end
 if player.Character then watchFight(player.Character) end
 player.CharacterAdded:Connect(watchFight)

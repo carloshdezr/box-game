@@ -29,7 +29,7 @@ local function build(prompt, inputType)
 	local board = Instance.new("BillboardGui")
 	board.Name, board.Adornee, board.AlwaysOnTop, board.Active = "BotonUsar", prompt.Parent, true, true
 	board.Size, board.StudsOffset, board.LightInfluence = UDim2.fromOffset(270, 66), Vector3.new(0, 6.4, 0), 0 -- arriba del nombre del jugador
-	board.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	board.ZIndexBehavior = Enum.ZIndexBehavior.Global
 	-- Estilo del gym objetivo: tarjeta oscura con borde dorado, la tecla en un cuadro crema, una raya y la
 	-- acción en grande («SALTAR CUERDA») con lo que suma debajo en el color del stat («+ Stamina»).
 	-- Toda la tarjeta se puede tocar.
@@ -38,22 +38,18 @@ local function build(prompt, inputType)
 	card.Position, card.Size = UDim2.fromScale(0.5, 0.5), UDim2.new(1, -8, 1, -8)
 	card.AutoButtonColor = false
 	card.Parent = board
-	Kit.Panel(card, { Radius = UDim.new(0, 12) })
+	Kit.Skin(card, "VidrioOro", { Cut = 13 })
 	local touch = inputType == Enum.ProximityPromptInputType.Touch and UserInputService.TouchEnabled
 	local keySize = 40
 	local key = Instance.new("TextLabel")
 	key.Name, key.AnchorPoint = "Tecla", Vector2.new(0, 0.5)
 	key.Position, key.Size = UDim2.new(0, 10, 0.5, 0), UDim2.fromOffset(keySize, keySize)
-	key.BackgroundColor3, key.BorderSizePixel, key.Text = UI.KeyCream or UI.Gold, 0, touch and "👆" or keyText(prompt, inputType)
-	key.TextColor3, key.TextScaled, key.ZIndex = UI.Ink, true, 3
-	key.Font = Kit.TitleFont
-	key.Parent = card
-	Kit.Corner(key, UDim.new(0, 8))
-	Kit.Stroke(key, Color3.fromRGB(120, 96, 50), 2, 0)
-	local keyPad = Instance.new("UIPadding")
-	keyPad.PaddingTop, keyPad.PaddingBottom = UDim.new(0, 7), UDim.new(0, 7)
-	keyPad.PaddingLeft, keyPad.PaddingRight = UDim.new(0, 7), UDim.new(0, 7)
-	keyPad.Parent = key
+	key.Text, key.TextScaled, key.ZIndex, key.Parent = touch and "" or keyText(prompt, inputType), true, 3, card
+	Kit.Title(key, 20, Color3.new(1, 1, 1))
+	Kit.Skin(key, "BotonOro", { Cut = 8 })
+	if touch then Kit.Sprite(key, "Toca", UDim2.fromScale(0.86, 0.86), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 5 }) end
+	local keyLimit = Instance.new("UITextSizeConstraint")
+	keyLimit.MaxTextSize, keyLimit.Parent = 20, key
 	-- Progreso de «mantener»: un cuadro dorado que crece dentro de la tecla.
 	local fill = Instance.new("Frame")
 	fill.Name, fill.AnchorPoint = "Progreso", Vector2.new(0.5, 0.5)
@@ -99,10 +95,6 @@ local function build(prompt, inputType)
 	table.insert(connections, prompt.PromptButtonHoldEnded:Connect(function()
 		holdTween(0, 0.12)
 		TweenService:Create(scale, TweenInfo.new(0.15, Enum.EasingStyle.Back), { Scale = rest }):Play()
-	end))
-	table.insert(connections, prompt.Triggered:Connect(function()
-		key.BackgroundColor3 = UI.Gold
-		TweenService:Create(key, TweenInfo.new(0.3), { BackgroundColor3 = UI.KeyCream or UI.Gold }):Play()
 	end))
 	for _, name in ipairs({ "ActionText", "ObjectText" }) do
 		table.insert(connections, prompt:GetPropertyChangedSignal(name):Connect(function()

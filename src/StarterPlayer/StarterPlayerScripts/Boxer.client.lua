@@ -641,69 +641,59 @@ end, false, Enum.ContextActionPriority.Default.Value + 50, Enum.KeyCode.Space, E
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.Parent = "BoxerControls", false, player:WaitForChild("PlayerGui")
 local UI = Kit.Colors
--- Ayuda de teclas (solo PC) en una cápsula abajo al centro.
+-- Ayuda de teclas de los aparatos (solo PC): placa abajo al centro, unos segundos.
 local hint = Instance.new("TextLabel")
-hint.Name, hint.AutomaticSize = "Ayuda", Enum.AutomaticSize.X
-hint.Size, hint.Position, hint.AnchorPoint = UDim2.fromOffset(0, 30), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1)
-hint.TextColor3, hint.TextSize = Theme.Text, 14
-hint.Text, hint.Parent = "Clic: combo · Clic derecho (mantener y soltar): pesado cargado · F (mantener): guardia · Espacio: esquivar · Ctrl: cursor", gui
-Kit.Panel(hint, { Radius = UDim.new(1, 0), Transparency = 0.6 })
-Kit.Title(hint, 14, Theme.Text)
-Kit.TextStroke(hint, UI.Ink, 2)
-local hintPadding = Instance.new("UIPadding")
-hintPadding.PaddingLeft, hintPadding.PaddingRight, hintPadding.Parent = UDim.new(0, 16), UDim.new(0, 16), hint
-hint.Visible = not Input.TouchEnabled
+hint.Name, hint.AnchorPoint, hint.TextSize, hint.Text, hint.Visible, hint.Parent = "Ayuda", Vector2.new(0.5, 1), 15, "", false, gui
+Kit.Title(hint, 15, Theme.Text)
+hint.Font = Kit.BodyFont
+Kit.Skin(hint, "VidrioAcero", { Cut = 9 })
 
--- Energía (verde → amarilla al cansarse → roja sin aire) y guardia encima.
--- Panel oscuro con borde dorado (estilo del gym objetivo): «⚡ ENERGÍA |» y la barra con «105 / 105».
+-- Energía (verde → amarilla al cansarse → roja sin aire) con la guardia encima (maquetas «lobby» y «pelea»).
 local energyPanel = Instance.new("Frame")
 energyPanel.Name, energyPanel.AnchorPoint = "PanelEnergia", Vector2.new(0.5, 1)
-energyPanel.Size, energyPanel.Position = UDim2.fromOffset(400, 40), UDim2.new(0.5, 0, 1, Input.TouchEnabled and -10 or -40)
-energyPanel.Parent = gui
-Kit.Panel(energyPanel, { Radius = UDim.new(1, 0) })
-Kit.AutoScale(energyPanel, 1.25)
-local energyLabel = Instance.new("TextLabel")
-energyLabel.Name, energyLabel.BackgroundTransparency = "Titulo", 1
-energyLabel.Position, energyLabel.Size = UDim2.fromOffset(14, 0), UDim2.new(0, 112, 1, 0)
-energyLabel.Text, energyLabel.TextXAlignment = "⚡ ENERGÍA", Enum.TextXAlignment.Left
-energyLabel.Parent = energyPanel
-Kit.Title(energyLabel, 16, Color3.new(1, 1, 1))
-local energyDivider = Instance.new("Frame")
-energyDivider.BorderSizePixel, energyDivider.BackgroundColor3, energyDivider.BackgroundTransparency = 0, Color3.new(1, 1, 1), 0.4
-energyDivider.Position, energyDivider.Size = UDim2.new(0, 124, 0.5, -10), UDim2.fromOffset(2, 20)
-energyDivider.Parent = energyPanel
-local bar = Instance.new("Frame")
-bar.Name, bar.AnchorPoint = "Energia", Vector2.new(0, 0.5)
-bar.Size, bar.Position = UDim2.new(1, -150, 0, 20), UDim2.new(0, 136, 0.5, 0)
-bar.Parent = energyPanel
-local fill = Instance.new("Frame")
-fill.Name, fill.Size = "Relleno", UDim2.fromScale(1, 1)
-fill.Parent = bar
-local energyBar = Kit.Bar(bar, fill, Theme.Success)
-local barText = Instance.new("TextLabel")
-barText.Size, barText.Position, barText.BackgroundTransparency, barText.ZIndex = UDim2.new(1, -12, 1, 0), UDim2.fromOffset(0, 0), 1, bar.ZIndex + 3
-barText.Font, barText.TextSize, barText.TextColor3 = Kit.TitleFont, 15, Theme.Text
-barText.TextXAlignment = Enum.TextXAlignment.Right
-Kit.TextStroke(barText, UI.Ink, 2)
-barText.Parent = bar
-local guardBar = Instance.new("Frame")
-guardBar.Name, guardBar.AnchorPoint = "Guardia", Vector2.new(0.5, 1)
-guardBar.Size, guardBar.Position = UDim2.fromOffset(200, 13), UDim2.new(0.5, 0, 0, -8)
-guardBar.Parent = energyPanel
-local guardFill = Instance.new("Frame")
-guardFill.Name, guardFill.Size = "Relleno", UDim2.fromScale(1, 1)
-guardFill.Parent = guardBar
-local guardMeter = Kit.Bar(guardBar, guardFill, Combat.Feel.BlockColor, { Thickness = 1.5 })
-local guardText = Instance.new("TextLabel")
-guardText.Size, guardText.BackgroundTransparency, guardText.ZIndex = UDim2.fromScale(1, 1), 1, guardBar.ZIndex + 3
-guardText.Font, guardText.TextSize, guardText.TextColor3 = Kit.TitleFont, 11, Theme.Text
-Kit.TextStroke(guardText, UI.Ink, 1.5)
-guardText.Parent = guardBar
+energyPanel.Size, energyPanel.Parent = UDim2.fromOffset(540, 60), gui
+Kit.Skin(energyPanel, "VidrioOro", { Cut = 17 })
+Kit.Adapt(energyPanel, function(phone, unit)
+	energyPanel.Position = UDim2.new(0.5, 0, 1, -(phone and 10 or 24) * unit)
+	hint.Position = UDim2.new(0.5, 0, 1, -(phone and 74 or 130) * unit)
+end, 0.62)
+Kit.Sprite(energyPanel, "StatVelocidad", 34, { Position = UDim2.fromOffset(14, 13) })
+local function meter(parent, name, x, y, w, h, color, segments, size)
+	local back, fill = Instance.new("Frame"), Instance.new("Frame")
+	back.Name, back.Position, back.Size, back.Parent = name, UDim2.fromOffset(x, y), UDim2.fromOffset(w, h), parent
+	return back, Kit.Bar(back, fill, color, { Segments = segments }), Kit.Text(back, "", size, nil, { ZIndex = 6 })
+end
+local function fightPaused()
+	if not player:GetAttribute("EnPelea") then return false end
+	for _, ring in ipairs(CollectionService:GetTagged("Ring")) do
+		if ring:GetAttribute("Jugador") == player.UserId or ring:GetAttribute("Jugador2") == player.UserId then
+			local state = ring:GetAttribute("Estado")
+			return state == "KO" or state == "Resultado"
+		end
+	end
+	return false
+end
+local _, energyBar, barText = meter(energyPanel, "Energia", 54, 19, 462, 22, Kit.Tone.Verde, 12, 17)
+local guardBar, guardMeter, guardText = meter(energyPanel, "Guardia", 160, -24, 220, 15, Kit.Tone.Azul, 6, 12)
+
+-- Teclas del combate (solo PC, en la zona de box): placas abajo a la derecha.
+local keys = Instance.new("Frame")
+keys.Name, keys.AnchorPoint, keys.BackgroundTransparency, keys.Size = "Teclas", Vector2.new(1, 1), 1, UDim2.fromOffset(446, 92)
+keys.Visible, keys.Parent = false, gui
+Kit.Adapt(keys, function(_, unit) keys.Position = UDim2.new(1, -34 * unit, 1, -18 * unit) end, 0.7)
+for i, spec in ipairs({ { "GOLPE", "Clic", "StatFuerza" }, { "PESADO", "Clic der.", "Pesado" }, { "BLOQUEO", "F", "StatDefensa" }, { "ESQUIVA", "Espacio", "Esquiva" } }) do
+	local tile = Instance.new("Frame")
+	tile.Name, tile.Position, tile.Size, tile.Parent = spec[1], UDim2.fromOffset((i - 1) * 114, 0), UDim2.fromOffset(104, 92), keys
+	Kit.Skin(tile, "VidrioAcero", { Cut = 14 })
+	Kit.Sprite(tile, spec[3], 38, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 9) })
+	Kit.Text(tile, spec[1], 13, nil, { Position = UDim2.fromOffset(0, 49), Size = UDim2.new(1, 0, 0, 16) })
+	Kit.Text(tile, spec[2], 12, Kit.Tone.Oro, { Position = UDim2.fromOffset(0, 67), Size = UDim2.new(1, 0, 0, 15) })
+end
 
 -- Aviso de zona ("Zona de box") arriba al centro.
 local zoneNotice = Instance.new("TextLabel")
 zoneNotice.Name, zoneNotice.AnchorPoint = "AvisoZona", Vector2.new(0.5, 0)
-zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(520, 60), UDim2.new(0.5, 0, 0, 128) -- debajo del nombre de la zona (ZoneBanner)
+zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(520, 60), UDim2.new(0.5, 0, 0, 150) -- debajo del nombre de la zona (ZoneBanner)
 zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Kit.TitleFont, 44
 zoneNotice.TextColor3 = Theme.Accent
 zoneNotice.TextTransparency = 1
@@ -715,31 +705,21 @@ local hintVersion, hintTouch = 0, nil
 
 -- El «+1» junto a la barra se reemplazó por números flotantes sobre la cabeza en cada acción (Training.client).
 
--- Botones táctiles grandes (solo celular), con ícono y rebote.
--- Estilo Blade Ball / simuladores: círculo de color con un ícono grande y la palabra chica debajo.
-local function touchButton(name, icon, text, size, position, color)
+-- Botones táctiles (solo celular, maqueta «pelea»): círculos con ícono y palabra. right y bottom = márgenes de la maqueta.
+local function touchButton(name, icon, text, size, right, bottom, tone)
 	local button = Instance.new("TextButton")
-	button.Name, button.Text = name, ""
-	button.Size, button.Position, button.AnchorPoint = UDim2.fromOffset(size, size), position, Vector2.new(1, 1)
-	button.Visible, button.Parent = Input.TouchEnabled, gui
-	Kit.Button(button, color, { Round = true, Transparency = 0.25, NoHover = true })
-	local glyph = Instance.new("TextLabel")
-	glyph.Name, glyph.BackgroundTransparency, glyph.Text = "Icono", 1, icon
-	glyph.AnchorPoint, glyph.Position, glyph.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.14), UDim2.fromScale(0.56, 0.5)
-	glyph.TextScaled, glyph.Font, glyph.TextColor3 = true, Kit.TitleFont, Color3.new(1, 1, 1)
-	glyph.Parent = button
-	local word = Instance.new("TextLabel")
-	word.Name, word.BackgroundTransparency, word.Text = "Texto", 1, text
-	word.AnchorPoint, word.Position, word.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.64), UDim2.fromScale(0.8, 0.2)
-	word.TextScaled, word.Parent = true, button
-	Kit.Title(word, nil, Color3.new(1, 1, 1))
-	Kit.TextStroke(word, UI.Ink, 2)
+	button.Name, button.Text, button.AnchorPoint = name, "", Vector2.new(1, 1)
+	button.Size, button.Visible, button.Parent = UDim2.fromOffset(size, size), Input.TouchEnabled, gui
+	Kit.Button(button, tone, { Round = true, NoHover = true })
+	Kit.Sprite(button, icon, UDim2.fromScale(0.48, 0.48), { Name = "Icono", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.12), ZIndex = 3 })
+	Kit.Text(button, text, size * (#text > 6 and 0.125 or 0.145), nil, { Position = UDim2.fromScale(0, 0.63), Size = UDim2.fromScale(1, 0.18), ZIndex = 3 })
+	Kit.Adapt(button, function(_, unit) button.Position = UDim2.new(1, -right * unit, 1, -bottom * unit) end)
 	return button
 end
-local hitButton = touchButton("Golpear", "🥊", "GOLPE", 108, UDim2.new(1, -22, 1, -34), UI.Red)
-local dodgeButton = touchButton("Esquivar", "💨", "ESQUIVA", 76, UDim2.new(1, -142, 1, -30), UI.Blue)
-local blockButton = touchButton("Bloquear", "🛡️", "BLOQUEO", 76, UDim2.new(1, -32, 1, -154), UI.Purple)
-local heavyButton = touchButton("Pesado", "💥", "PESADO", 76, UDim2.new(1, -132, 1, -134), UI.Orange)
+local hitButton = touchButton("Golpear", "StatFuerza", "GOLPE", 124, 28, 34, "Rojo")
+local dodgeButton = touchButton("Esquivar", "Esquiva", "ESQUIVA", 88, 162, 30, "Azul")
+local blockButton = touchButton("Bloquear", "StatDefensa", "BLOQUEO", 84, 46, 168, "Morado")
+local heavyButton = touchButton("Pesado", "Pesado", "PESADO", 84, 150, 130, "Naranja")
 -- Mantener el botón carga el pesado; al soltar sale el golpe.
 heavyButton.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then startHeavyCharge() end
@@ -1056,7 +1036,7 @@ RunService.PreSimulation:Connect(function(dt)
 		Kit.SetBar(energyBar, ratio)
 		local character = player.Character
 		local exhausted = character and character:GetAttribute("Agotado")
-		fill.BackgroundColor3 = exhausted and UI.Red or ratio < Combat.TiredFraction and Theme.Accent or UI.Green
+		Kit.SetBarColor(energyBar, exhausted and Kit.Tone.Rojo or ratio < Combat.TiredFraction and Kit.Tone.Oro or Kit.Tone.Verde)
 		barText.Text = exhausted and "¡SIN AIRE!" or (math.floor(energy) .. " / " .. math.floor(maximum))
 	end
 	-- Barra de guardia
@@ -1065,23 +1045,26 @@ RunService.PreSimulation:Connect(function(dt)
 		Kit.SetBar(guardMeter, guard / guardMax)
 		local locked = player:GetAttribute("GuardiaBloqueadaHasta")
 		if locked and locked > now then
-			guardFill.BackgroundColor3 = Combat.Feel.BreakColor
+			Kit.SetBarColor(guardMeter, Combat.Feel.BreakColor)
 			guardText.Text = string.format("ROTA %.1f", locked - now)
 		else
-			guardFill.BackgroundColor3 = Combat.Feel.BlockColor
+			Kit.SetBarColor(guardMeter, Kit.Tone.Azul)
 			guardText.Text = ""
 		end
 	end
-	energyPanel.Visible = not minigameOpen()
-	local boxing = inBox()
+	-- Presentación, conteo de KO y resultado: la pantalla queda libre (ahí no se puede golpear).
+	local intro = player:GetAttribute("IntroCamera") or fightPaused()
+	energyPanel.Visible = not minigameOpen() and not intro
+	local boxing = inBox() and not intro
 	local station = player:GetAttribute("Aparato")
 	guardBar.Visible = boxing and not station
+	keys.Visible = boxing and not station and not Input.TouchEnabled
 	hitButton.Visible = Input.TouchEnabled and (boxing or player:GetAttribute("Aparato") ~= nil)
 	dodgeButton.Visible = Input.TouchEnabled and (boxing or station ~= nil)
 	blockButton.Visible = Input.TouchEnabled and boxing and not station
 	heavyButton.Visible = Input.TouchEnabled and boxing and not station
-	hitButton.Text = player:GetAttribute("Aparato") and "REPETIR" or "GOLPE"
-	dodgeButton.Text = station and "BAJAR" or "ESQUIVA"
+	hitButton.Texto.Text = station and (station:find("Pera") and "IZQ" or "SALTAR") or "GOLPE"
+	dodgeButton.Texto.Text = station and "BAJAR" or "ESQUIVA"
 	-- Aviso corto al entrar a la zona de box.
 	if boxing ~= wasBoxing then
 		wasBoxing = boxing
@@ -1108,11 +1091,13 @@ RunService.PreSimulation:Connect(function(dt)
 	local kind = stationModel and stationModel:GetAttribute("StationType")
 	local apparatusConfig = kind and Training.Apparatus.Stations[kind]
 	local hintText = (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
-		or (boxing and "Clic golpe · Mantén clic der. pesado · Mantén F guardia · Espacio esquiva")
+		or (boxing and "Mantén clic derecho para cargar el pesado · Mantén F para cubrirte")
 		or "Clic derecho: girar la cámara · Entra a la zona de box para entrenar"
 	-- La ayuda de teclado solo en PC, y solo unos segundos cada vez que cambia (menos texto en pantalla).
-	if hintText ~= hint.Text or Input.TouchEnabled ~= hintTouch then
+	if intro then hint.Visible, hint.Text = false, "" end
+	if not intro and (hintText ~= hint.Text or Input.TouchEnabled ~= hintTouch) then
 		hint.Text, hintTouch = hintText, Input.TouchEnabled
+		Kit.FitText(hint, 900, 20, 9)
 		hintVersion += 1
 		local version = hintVersion
 		if Input.TouchEnabled then
@@ -1124,5 +1109,4 @@ RunService.PreSimulation:Connect(function(dt)
 			end)
 		end
 	end
-	energyPanel.Position = UDim2.new(0.5, 0, 1, Input.TouchEnabled and -10 or -40)
 end)

@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-12-15 · Interfaz con las piezas de las maquetas · [claude]
+Decidido por mí mientras Carlos no estaba:
+- Tres hojas PNG con recortes en vez de 60 imágenes sueltas: cargan más rápido. Para cambiar una pieza, editar la maqueta y correr `tools/ui/exportar.py`.
+- Letra Montserrat, la de las maquetas. Reemplaza FredokaOne.
+- La caja es un dibujo, no un modelo 3D. Remates y entradas se muestran como dibujo de energía.
+- Las cajas de Robux dicen «MUY PRONTO» hasta que existan sus productos.
+- Las monedas se esconden al pelear. En celular, EQUIPO y CAJAS se esconden al usar un aparato.
+- En el gym de PC el mouse mueve la cámara: un aviso recuerda que Ctrl libera el cursor.
+- Los portales pasan de amarillo a acero con letrero azul.
+
 ## 2026-12-15 · Luz de mañana fría (opción F) · [claude]
 - Elegida por mí entre seis ajustes ([comparación](capturas/v7/luz_opciones.jpg)). Se ajusta en `Config/Lighting.lua` y `Config/Art.lua` → `Ambiente`.
 - El ladrillo naranja y la duela miel pasan a gris: Carlos pidió cero naranjas y amarillos. Reemplaza «ladrillo naranja» de «Ambiente cálido y maquetas». `Ambiente.Cool` convierte cualquier pieza café o dorada nueva; para exceptuar una, agregar su nombre a `Except`.

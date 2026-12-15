@@ -21,6 +21,7 @@ local function rescale(object, k)
 		if object:IsA("TextLabel") or object:IsA("TextButton") or object:IsA("TextBox") then
 			if not object.TextScaled then object.TextSize = math.min(100, object.TextSize * k) end
 		end
+		if object:IsA("ImageLabel") and object.ScaleType == Enum.ScaleType.Slice then object.SliceScale *= k end
 		if object:IsA("ScrollingFrame") then object.CanvasSize = udim2(object.CanvasSize, k) end
 	elseif object:IsA("UIStroke") then
 		object.Thickness *= k

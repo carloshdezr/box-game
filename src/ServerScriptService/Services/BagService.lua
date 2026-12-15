@@ -89,7 +89,7 @@ local function reward(player, punch, tired)
 			if amount > 0 then gains[stat], progressLeft[stat] = amount, state.fraction[stat] end
 		end
 	end
-	-- Número flotante «+0.5 💪 Fuerza» y reacción del panel: lo que de verdad sumó esta acción.
+	-- Número flotante «+0.5 Fuerza» y reacción del panel: lo que de verdad sumó esta acción.
 	if next(gains) and player.Parent then ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Gain", gains, progressLeft) end
 	local count = 0
 	for _ in pairs(rewards) do count += 1 end

@@ -59,7 +59,7 @@ Cosmetics.RareGlow = 0.35 -- fuerza del brillo suave de los Raros
 --   Orbit = estrellas que giran; OrbitSize. Flames = llamas por segundo en el guante; FlameSize = alto (studs);
 --   ArmFlames = llamas por segundo en el brazo. Trail/TrailWidth = estela al golpear.
 --   Burst = chispas al conectar; Spikes = picos del destello de impacto; Ring = aro que se abre al conectar (studs).
---   UI = brillo de los íconos (IconGlow). En celular las cantidades se multiplican por Visual.MobileScale.
+--   UI = brillo de los íconos. En celular las cantidades se multiplican por Visual.MobileScale.
 -- Efecto y color por rareza (se asignan abajo a cada guante como Effect y FxColor). Lo que se dibuja en el mundo
 -- está en Config/Energia.lua, guante por guante. Común y Raro no llevan Effect.
 Cosmetics.GloveFx = {
@@ -78,15 +78,14 @@ Cosmetics.GloveTier = {
 
 
 -- Remates (KO final). Color = destello y onda; Lines = líneas de velocidad; Pitch = tono del sonido épico.
--- Preview = solo para la figura del inventario y la tienda (CosmeticFigure): golpe, momento del clip y forma del
--- destello, para que cada remate se distinga por su silueta y no solo por el color.
+-- Preview = golpe y momento del clip para la figura del equipo y la tienda (su dibujo: Config/Energia → Flat).
 Cosmetics.Finishers = {
-	{ Id = "golpe_final", Name = "Golpe final", Rarity = "Comun", Default = true, Color = C(255, 255, 255), Lines = C(255, 255, 255), Pitch = 1, Preview = { Clip = "Pesado", At = 0.55, Shape = "Estrella" } },
-	{ Id = "rayo", Name = "Rayo", Rarity = "Raro", Color = C(255, 230, 60), Lines = C(255, 240, 120), Pitch = 1.1, Preview = { Clip = "Uppercut", At = 0.5, Shape = "Rayo" } },
-	{ Id = "sakura", Name = "Sakura", Rarity = "Epico", Color = C(255, 150, 200), Lines = C(255, 200, 230), Pitch = 1.15, Preview = { Clip = "GanchoDer", At = 0.5, Shape = "Flor" } },
-	{ Id = "tormenta", Name = "Tormenta", Rarity = "Epico", Color = C(60, 160, 255), Lines = C(160, 210, 255), Pitch = 0.95, Preview = { Clip = "Gancho", At = 0.5, Shape = "Espiral" } },
-	{ Id = "sol_rojo", Name = "Sol rojo", Rarity = "Legendario", Color = C(255, 70, 40), Lines = C(255, 180, 60), Pitch = 0.85, Preview = { Clip = "GolpeFuerte", At = 0.55, Shape = "Sol" } },
-	{ Id = "supernova", Name = "Supernova", Rarity = "Mitico", Color = C(190, 120, 255), Lines = C(255, 255, 255), Pitch = 0.75, Exclusive = true, Preview = { Clip = "UppercutDer", At = 0.55, Shape = "Nova" } },
+	{ Id = "golpe_final", Name = "Golpe final", Rarity = "Comun", Default = true, Color = C(255, 255, 255), Lines = C(255, 255, 255), Pitch = 1, Preview = { Clip = "Pesado", At = 0.55 } },
+	{ Id = "rayo", Name = "Rayo", Rarity = "Raro", Color = C(255, 230, 60), Lines = C(255, 240, 120), Pitch = 1.1, Preview = { Clip = "Uppercut", At = 0.5 } },
+	{ Id = "sakura", Name = "Sakura", Rarity = "Epico", Color = C(255, 150, 200), Lines = C(255, 200, 230), Pitch = 1.15, Preview = { Clip = "GanchoDer", At = 0.5 } },
+	{ Id = "tormenta", Name = "Tormenta", Rarity = "Epico", Color = C(60, 160, 255), Lines = C(160, 210, 255), Pitch = 0.95, Preview = { Clip = "Gancho", At = 0.5 } },
+	{ Id = "sol_rojo", Name = "Sol rojo", Rarity = "Legendario", Color = C(255, 70, 40), Lines = C(255, 180, 60), Pitch = 0.85, Preview = { Clip = "GolpeFuerte", At = 0.55 } },
+	{ Id = "supernova", Name = "Supernova", Rarity = "Mitico", Color = C(190, 120, 255), Lines = C(255, 255, 255), Pitch = 0.75, Exclusive = true, Preview = { Clip = "UppercutDer", At = 0.55 } },
 }
 
 -- Festejos (emotes de victoria, 2026-12-10). Al ganar una pelea el ganador hace el suyo mientras la cámara lo
@@ -94,20 +93,20 @@ Cosmetics.Finishers = {
 -- (src/ReplicatedStorage/CapturedAnimations). Seconds = cuánto dura el festejo (de 2 a 4 s; el clip se repite o se
 -- corta). Icon y Color = ícono de la tarjeta.
 Cosmetics.Emotes = {
-	{ Id = "victoria", Name = "Victoria", Rarity = "Comun", Default = true, Clip = "FestejoVictoria", Seconds = 3, Icon = "🏆", Color = C(255, 200, 60) },
-	{ Id = "puno_arriba", Name = "Puño arriba", Rarity = "Comun", Clip = "FestejoPuno", Seconds = 2.5, Icon = "✊", Color = C(230, 90, 60) },
-	{ Id = "musculo", Name = "Músculo", Rarity = "Raro", Clip = "FestejoMusculo", Seconds = 3, Icon = "💪", Color = C(240, 150, 60) },
-	{ Id = "ovacion", Name = "Ovación", Rarity = "Raro", Clip = "FestejoOvacion", Seconds = 3, Icon = "🙌", Color = C(80, 190, 255) },
-	{ Id = "provocacion", Name = "Provocación", Rarity = "Epico", Clip = "FestejoProvocacion", Seconds = 3, Icon = "😤", Color = C(190, 80, 255) },
-	{ Id = "baile", Name = "Baile hip hop", Rarity = "Legendario", Clip = "FestejoBaile", Seconds = 4, Icon = "🕺", Color = C(255, 70, 160) },
+	{ Id = "victoria", Name = "Victoria", Rarity = "Comun", Default = true, Clip = "FestejoVictoria", Seconds = 3, Color = C(255, 200, 60) },
+	{ Id = "puno_arriba", Name = "Puño arriba", Rarity = "Comun", Clip = "FestejoPuno", Seconds = 2.5, Color = C(230, 90, 60) },
+	{ Id = "musculo", Name = "Músculo", Rarity = "Raro", Clip = "FestejoMusculo", Seconds = 3, Color = C(240, 150, 60) },
+	{ Id = "ovacion", Name = "Ovación", Rarity = "Raro", Clip = "FestejoOvacion", Seconds = 3, Color = C(80, 190, 255) },
+	{ Id = "provocacion", Name = "Provocación", Rarity = "Epico", Clip = "FestejoProvocacion", Seconds = 3, Color = C(190, 80, 255) },
+	{ Id = "baile", Name = "Baile hip hop", Rarity = "Legendario", Clip = "FestejoBaile", Seconds = 4, Color = C(255, 70, 160) },
 	-- Épicos (de Mixamo): los que se mueven de lugar terminan donde empezaron (el clip regresa la cadera).
 	-- CameraDistance: la cámara de victoria se aleja más para que quepa el salto o la patada.
-	{ Id = "shuffle", Name = "Shuffle", Rarity = "Epico", Clip = "FestejoShuffle", Seconds = 4, Icon = "👟", Color = C(60, 220, 200) },
-	{ Id = "patada", Name = "Patada giratoria", Rarity = "Epico", Clip = "FestejoPatada", CameraDistance = 9, Seconds = 2.5, Icon = "🦵", Color = C(255, 140, 40) },
-	{ Id = "mortal", Name = "Mortal atrás", Rarity = "Legendario", Clip = "FestejoMortal", CameraDistance = 9, Seconds = 2.8, Icon = "🤸", Color = C(255, 210, 60) },
-	{ Id = "breakdance", Name = "Breakdance", Rarity = "Legendario", Clip = "FestejoBreakdance", CameraDistance = 9, Seconds = 4, Icon = "🌀", Color = C(120, 200, 255) },
-	{ Id = "superheroe", Name = "Aterrizaje de superhéroe", Rarity = "Mitico", Clip = "FestejoSuperheroe", CameraDistance = 9, Seconds = 2.8, Icon = "🦸", Color = C(255, 60, 90) },
-	{ Id = "giro_cabeza", Name = "Giro de cabeza", Rarity = "Mitico", Clip = "FestejoGiroCabeza", CameraDistance = 9, Seconds = 2.6, Icon = "🌪️", Color = C(190, 90, 255) },
+	{ Id = "shuffle", Name = "Shuffle", Rarity = "Epico", Clip = "FestejoShuffle", Seconds = 4, Color = C(60, 220, 200) },
+	{ Id = "patada", Name = "Patada giratoria", Rarity = "Epico", Clip = "FestejoPatada", CameraDistance = 9, Seconds = 2.5, Color = C(255, 140, 40) },
+	{ Id = "mortal", Name = "Mortal atrás", Rarity = "Legendario", Clip = "FestejoMortal", CameraDistance = 9, Seconds = 2.8, Color = C(255, 210, 60) },
+	{ Id = "breakdance", Name = "Breakdance", Rarity = "Legendario", Clip = "FestejoBreakdance", CameraDistance = 9, Seconds = 4, Color = C(120, 200, 255) },
+	{ Id = "superheroe", Name = "Aterrizaje de superhéroe", Rarity = "Mitico", Clip = "FestejoSuperheroe", PreviewAt = 0.72, CameraDistance = 9, Seconds = 2.8, Color = C(255, 60, 90) },
+	{ Id = "giro_cabeza", Name = "Giro de cabeza", Rarity = "Mitico", Clip = "FestejoGiroCabeza", CameraDistance = 9, Seconds = 2.6, Color = C(190, 90, 255) },
 }
 -- Poses de entrada: categoría independiente, reutiliza clips de festejos.
 Cosmetics.Poses = {

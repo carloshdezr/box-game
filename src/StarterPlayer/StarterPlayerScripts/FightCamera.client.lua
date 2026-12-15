@@ -4,12 +4,14 @@
 -- Fuera de la zona de box vuelve la cámara normal de Roblox (girar con clic derecho).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
 local Input = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Camera"))
 local Gym = require(ReplicatedStorage.Config:WaitForChild("Gym"))
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
+local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 
 -- Solo con mouse; en táctil puro se conserva la cámara estándar.
 if Input.TouchEnabled and not Input.MouseEnabled then return end
@@ -20,10 +22,14 @@ local freed = false
 local mode, blendStart, blendFrom, rootStartYaw, normalDistance = "normal", 0, CFrame.new(), 0, 12.5
 local gameSettings = UserSettings():GetService("UserGameSettings")
 
--- Menús que necesitan el cursor: creador de apariencia y paneles de minijuego.
+-- Menús que necesitan el cursor: creador de apariencia, paneles de minijuego y cualquier ventana (etiqueta «Ventana»).
 local function menuOpen()
 	if not player:GetAttribute("AparienciaElegida") then return true end
 	local gui = player:FindFirstChild("PlayerGui")
+	for _, window in ipairs(CollectionService:GetTagged("Ventana")) do
+		local layer = window:FindFirstAncestorWhichIsA("ScreenGui")
+		if window.Visible and layer and layer.Enabled and gui and layer:IsDescendantOf(gui) then return true end
+	end
 	local training = gui and gui:FindFirstChild("TrainingHUD")
 	local panel = training and training:FindFirstChild("Round")
 	return panel ~= nil and panel.Visible
@@ -37,11 +43,14 @@ dot.BackgroundColor3, dot.BackgroundTransparency, dot.BorderSizePixel = Color3.n
 local round = Instance.new("UICorner")
 round.CornerRadius, round.Parent = UDim.new(1, 0), dot
 dot.Parent = hint
-local label = Instance.new("TextLabel")
-label.AnchorPoint, label.Position, label.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(320, 24)
-label.BackgroundTransparency, label.TextColor3, label.TextStrokeTransparency = 1, Color3.new(1, 1, 1), 0.4
-label.Font, label.TextSize, label.Text = Enum.Font.GothamBold, 14, "Cursor libre · Ctrl para volver a la cámara"
-label.Parent = hint
+-- Cómo soltar el cursor: placa bajo el botón de destinos (en la pelea se esconde).
+local tip = Instance.new("Frame")
+tip.Name, tip.Size, tip.Parent = "Cursor", UDim2.fromOffset(220, 44), hint
+Kit.Skin(tip, "VidrioAcero", { Cut = 10 })
+Kit.Adapt(tip, function(_, unit) tip.Position = UDim2.fromOffset(40 * unit, 432 * unit) end)
+local tipKey = Kit.Text(tip, "Ctrl", 15, Kit.Tone.Oro, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 44, 1, 0) })
+local label = Kit.Text(tip, "", 14, nil, { Position = UDim2.fromOffset(60, 0), Size = UDim2.new(1, -68, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
+tipKey.Name = "Tecla"
 hint.Parent = player:WaitForChild("PlayerGui")
 
 Input.InputBegan:Connect(function(input, processed)
@@ -56,15 +65,25 @@ Input.InputChanged:Connect(function(input, processed)
 	end
 end)
 
+local lastPosition -- nil = recién colocado por el servidor (presentación, viaje)
 local function step()
 	local character = player.Character
-	if player:GetAttribute("IntroCamera") then hint.Enabled=false Input.MouseBehavior=Enum.MouseBehavior.Default Input.MouseIconEnabled=true return end
+	if player:GetAttribute("IntroCamera") then lastPosition=nil hint.Enabled=false Input.MouseBehavior=Enum.MouseBehavior.Default Input.MouseIconEnabled=true return end
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- CamaraLibreDebug: solo para capturas de prueba en Studio.
 	local alive = root and humanoid and humanoid.Health > 0 and not player:GetAttribute("CamaraLibreDebug")
 	local wantFight = alive and player:GetAttribute("Zona") == Gym.CombatZone
 	local now = os.clock()
+	-- El servidor te acaba de colocar (esquina al empezar un round, viaje): la cámara mira hacia donde él te puso.
+	if root then
+		local position = root.Position * Vector3.new(1, 0, 1)
+		if not lastPosition or (position - lastPosition).Magnitude > 5 then
+			local look = root.CFrame.LookVector
+			yaw, pitch = math.atan2(-look.X, -look.Z), math.rad(Config.StartPitch)
+		end
+		lastPosition = position
+	end
 	if not alive then
 		-- Muerto o captura de prueba: vuelve la cámara normal al instante.
 		if mode ~= "normal" then
@@ -105,7 +124,9 @@ local function step()
 	Input.MouseBehavior = locked and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
 	Input.MouseIconEnabled = not locked
 	hint.Enabled = mode ~= "leaving"
-	dot.Visible, label.Visible = locked, mode == "fight" and not locked and freed and not menuOpen()
+	dot.Visible = locked
+	tip.Visible = mode == "fight" and not player:GetAttribute("EnPelea") and not menuOpen()
+	label.Text = freed and "Volver a la cámara" or "Usar el cursor"
 	if locked then
 		local delta = Input:GetMouseDelta()
 		local sensitivity = math.rad(Config.DegreesPerPixel) * gameSettings.MouseSensitivity

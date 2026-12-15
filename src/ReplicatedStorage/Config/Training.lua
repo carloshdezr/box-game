@@ -14,7 +14,7 @@ return {
  ActionNames = { Saco="Golpear costal", Pera="Pegar a la pera", CuerdaSaltar="Saltar cuerda",
   SacoDoble="Saco doble", CuerdaEsquive="Esquivar cuerda" },
  -- Ícono que flota sobre el tapete libre.
- StationIcons = { Saco="🥊", Pera="🎯", CuerdaSaltar="➰", SacoDoble="🛡️", CuerdaEsquive="💨" },
+ StationIcons = { Saco="StatFuerza", Pera="StatVelocidad", CuerdaSaltar="StatStamina", SacoDoble="StatDefensa", CuerdaEsquive="Esquiva" },
  DisplayNames = { Saco="Costal pesado · Fuerza", Pera="Pera · Velocidad",
   CuerdaSaltar="Cuerda · Stamina", SacoDoble="Saco doble · Defensa", CuerdaEsquive="Esquives · Defensa" },
  RankMaxLevel = { Novato=6, Amateur=8, ["Semi-pro"]=10 },

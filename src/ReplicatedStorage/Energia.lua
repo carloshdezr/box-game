@@ -826,10 +826,8 @@ end
 local TALL = { llama = true, zarza = true, rayo = true }
 local SIZE = { esquirla = 0.07, pluma = 0.13, voluta = 0.4, estrella = 0.13, cristal = 0.2 }
 
-function Energia.Flat(view, item, kind)
-	local aura = kind == "Aura"
-	local spec = aura and (Cfg.Auras[item.Effect] or Cfg.Auras.White) or not aura and (Cfg.Gloves[item.Id] or Cfg.Gloves.basicos)
-	-- Marco hermano del ViewportFrame, una capa atrás; copia su posición y tamaño.
+-- Marco hermano del ViewportFrame, una capa atrás; copia su posición y tamaño.
+local function behind(view)
 	local back = Instance.new("Frame")
 	back.Name, back.BackgroundTransparency = "Energia2D", 1
 	for _, prop in { "Position", "Size", "AnchorPoint", "Visible", "ZIndex" } do
@@ -844,6 +842,54 @@ function Energia.Flat(view, item, kind)
 	stage.Position, stage.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1)
 	Instance.new("UIAspectRatioConstraint").Parent = stage -- el dibujo no se estira con el marco
 	stage.Parent = back
+	return stage
+end
+
+-- Remate o entrada en una tarjeta: dibujos fijos de Config/Energia → Flat. anchor(): centro en fracción del cuadro.
+local FIT = 0.86 -- cabe en la tarjeta sin salirse del marco
+function Energia.FlatBurst(view, item, silhouette, anchor)
+	local stage = behind(view)
+	stage.UIAspectRatioConstraint.AspectType = Enum.AspectType.ScaleWithParentSize
+	stage.UIAspectRatioConstraint.DominantAxis = Enum.DominantAxis.Height
+	local pieces = {}
+	for k, spec in Cfg.Flat[item.Id] or {} do
+		for i = 1, spec.N or 1 do
+			local p = pair(stage, spec[1], silhouette and Color3.fromRGB(14, 16, 24) or spec[7])
+			fade(p, silhouette and math.max(spec[8], 0.1) or spec[8])
+			if silhouette then p[2].Visible = false end
+			if spec.Front then
+				local function sync() p[1].ZIndex, p[2].ZIndex = view.ZIndex + 1, view.ZIndex + 1 end
+				sync()
+				view:GetPropertyChangedSignal("ZIndex"):Connect(sync)
+			end
+			if silhouette and spec[1] == "halo" then p[1].Visible = false end
+			table.insert(pieces, { pair = p, spec = spec, i = i, seed = (i * 0.618 + k * 0.37) % 1 })
+		end
+	end
+	return function(t)
+		local x, y = anchor()
+		for _, e in pieces do
+			local spec, play = e.spec, Cfg.Play[e.spec[1]]
+			if play then
+				frameOf(e.pair, spec.Frame or type(play) == "number" and math.floor(t * play + e.seed * 16) % 16 or math.floor(e.seed * 97 + (spec[1] == "rayo" and t * 12 or 0)) % 16)
+			end
+			local beat = 1 + 0.05 * sin(t * 5 + e.seed * 6)
+			local turn, px, py = spec[6] + (spec.Spin or 0) * t, spec[2], spec[3]
+			if spec.N then -- repetido en círculo
+				local a = (e.i - 1) / spec.N * 2 * pi + math.rad(turn)
+				local r = spec.R * (spec.Out and 1 or 0.75 + 0.5 * e.seed)
+				px, py = px + sin(a) * r, py - cos(a) * r
+				turn = math.deg(a)
+			end
+			place(e.pair, x + px * FIT, y + py * FIT, spec[4] * beat * FIT, spec[5] * beat * FIT, turn)
+		end
+	end
+end
+
+function Energia.Flat(view, item, kind)
+	local aura = kind == "Aura"
+	local spec = aura and (Cfg.Auras[item.Effect] or Cfg.Auras.White) or not aura and (Cfg.Gloves[item.Id] or Cfg.Gloves.basicos)
+	local stage = behind(view)
 	local parts, ribbons = {}, {}
 	if not (spec.Layers or spec.Halo or aura) then return function() end end -- Común: solo el guante
 	local strong = spec.Coil or spec.Stars or spec.Curtain -- Legendario y Mítico

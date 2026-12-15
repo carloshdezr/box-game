@@ -18,7 +18,7 @@ text(shade,"FIGHT NIGHT",UDim2.fromScale(.3,.06),UDim2.fromScale(.4,.08),Kit.Col
 local cards={}
 for i=1,2 do
  local card=Instance.new("Frame") card.Name=i==1 and "Jugador" or "Rival" card.AnchorPoint=Vector2.new(.5,.5) card.Size=UDim2.fromScale(.38,.66) card.Position=UDim2.fromScale(i==1 and .26 or .74,.5) card.ZIndex=2 card.Parent=shade
- Kit.Panel(card,{Top=i==1 and Color3.fromRGB(28,57,93) or Color3.fromRGB(88,30,42),Bottom=Color3.fromRGB(10,14,24)})
+ Kit.Skin(card,i==1 and "MarcoRaro" or "MarcoMitico",{Cut=22,Glow=.9})
  local image=Instance.new("ImageLabel") image.Name="Retrato" image.BackgroundTransparency=1 image.Position=UDim2.fromScale(.08,.03) image.Size=UDim2.fromScale(.84,.68) image.ScaleType=Enum.ScaleType.Fit image.ZIndex=3 image.Parent=card
  local name=text(card,"",UDim2.fromScale(.04,.73),UDim2.fromScale(.92,.12))
  local rank=text(card,"",UDim2.fromScale(.04,.87),UDim2.fromScale(.92,.08),Kit.Colors.Gold)
@@ -26,8 +26,7 @@ for i=1,2 do
 end
 local vs=text(shade,"VS",UDim2.fromScale(.43,.39),UDim2.fromScale(.14,.23),Kit.Colors.Gold) vs.Rotation=-8
 text(shade,"EL COMBATE ESTÁ POR EMPEZAR",UDim2.fromScale(.2,.88),UDim2.fromScale(.6,.08))
-local thumb
- task.spawn(function() local ok,url=pcall(function() return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size420x420) end) if ok then thumb=url cards[1].image.Image=url end end)
+-- El retrato es el boxeador del juego (no la foto del avatar de Roblox, que tapaba al personaje).
 local viewport
 local playerViewport
 local function portrait(best, card)
@@ -61,14 +60,13 @@ end
 local function rivalPortrait(ring)
  if viewport then viewport:Destroy() end
  if playerViewport then playerViewport:Destroy() end
- -- El boxeador es respaldo visible si Roblox devuelve una miniatura vacía.
  playerViewport=portrait(player.Character,cards[1])
  local best,_,rank=rivalOf(ring)
  viewport=portrait(best,cards[2])
  cards[2].rank.Text=rank or "SPARRING"
 end
-local banner=text(gui,"",UDim2.fromScale(.1,.77),UDim2.fromScale(.8,.12),Kit.Colors.Gold)
-local skip=Instance.new("TextButton") skip.Name="SaltarIntro" skip.Text="SALTAR INTRO" skip.AnchorPoint=Vector2.new(1,1) skip.Position=UDim2.new(1,-18,1,-16) skip.Size=UDim2.fromOffset(158,44) skip.Parent=gui Kit.Button(skip,Kit.Colors.Gold)
+local banner=text(gui,"",UDim2.fromScale(.1,.84),UDim2.fromScale(.8,.1),Kit.Colors.Gold)
+local skip=Instance.new("TextButton") skip.Name="SaltarIntro" skip.Text="SALTAR INTRO" skip.AnchorPoint=Vector2.new(1,1) skip.Position=UDim2.new(1,-18,1,-16) skip.Size=UDim2.fromOffset(158,44) skip.TextSize=16 skip.Parent=gui Kit.Button(skip,"Azul") Kit.AutoScale(skip,1.1)
 skip.Activated:Connect(function() RS.Remotes.SaltarIntro:FireServer() end)
 local current
 local oldType

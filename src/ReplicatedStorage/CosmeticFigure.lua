@@ -169,220 +169,35 @@ local function pose(fig, transforms, rootCF)
 	end
 end
 
----------------------------------------------------------------- efectos hechos con piezas
-local function piece(parent, shape, size, cf, color, transparency, material)
-	local p = Instance.new("Part")
-	p.Anchored, p.CanCollide, p.CastShadow = true, false, false
-	p.Shape = shape or Enum.PartType.Block
-	p.Size, p.CFrame, p.Color = size, cf, color
-	p.Material = material or Enum.Material.Neon
-	p.Transparency = transparency or 0
-	p.Parent = parent
-	return p
-end
-local function star(parent, cf, size, color)
-	for k = 0, 2 do
-		piece(parent, nil, Vector3.new(size, size * 0.22, 0.05), cf * CFrame.Angles(0, 0, k * math.pi / 3), color)
-	end
-end
-local function lightning(parent, from, color, scale)
-	local p, dir = from, Vector3.new(0, -1, 0)
-	for k = 1, 4 do
-		local side = (k % 2 == 0 and 1 or -1) * 0.35 * scale
-		local nextP = p + Vector3.new(side, -0.45 * scale, 0)
-		local mid = (p + nextP) / 2
-		piece(parent, nil, Vector3.new(0.09 * scale, 0.09 * scale, (nextP - p).Magnitude), CFrame.lookAt(mid, nextP), color)
-		p = nextP
-	end
-end
-local function flame(parent, base, height, color)
-	-- Lengua de fuego: rombo alargado (cuña doble) que se afila hacia arriba.
-	local w = height * 0.38
-	local lower = Instance.new("WedgePart")
-	lower.Anchored, lower.CanCollide, lower.CastShadow = true, false, false
-	lower.Material, lower.Color = Enum.Material.Neon, color
-	lower.Size = Vector3.new(0.05, height * 0.35, w)
-	lower.CFrame = CFrame.new(base + Vector3.new(0, height * 0.175, 0)) * CFrame.Angles(math.pi, 0, 0)
-	lower.Parent = parent
-	local upper = lower:Clone()
-	upper.Size = Vector3.new(0.05, height * 0.65, w)
-	upper.CFrame = CFrame.new(base + Vector3.new(0, height * 0.35 + height * 0.325, 0))
-	upper.Parent = parent
-end
-local function shard(parent, cf, length, color)
-	piece(parent, nil, Vector3.new(0.16, length, 0.16), cf, color, 0.05, Enum.Material.Glass)
-	piece(parent, nil, Vector3.new(0.08, length * 0.9, 0.08), cf, color:Lerp(Color3.new(1, 1, 1), 0.5))
-end
--- Forma del efecto (Lightning, Fire, Stars, Ice) alrededor del cuerpo, centrada en center, de alto height.
-local function effectShape(parent, effect, center, height, color, spin)
-	local folder = Instance.new("Model")
-	folder.Name = "Efecto"
-	folder.Parent = parent
-	spin = spin or 0
-	local radius = height * 0.42
-	if effect == "Fire" then
-		for k = 0, 9 do
-			local a = k / 10 * math.pi * 2 + spin
-			local h = height * (0.35 + 0.2 * math.abs(math.sin(k * 1.7 + spin * 3)))
-			flame(folder, center + Vector3.new(math.cos(a) * radius, -height * 0.5, math.sin(a) * radius), h, color)
-		end
-	elseif effect == "Lightning" then
-		for k = 0, 4 do
-			local a = k / 5 * math.pi * 2 + spin
-			lightning(folder, center + Vector3.new(math.cos(a) * radius, height * 0.42, math.sin(a) * radius), color, height / 5)
-		end
-	elseif effect == "Stars" then
-		for k = 0, 7 do
-			local a = k / 8 * math.pi * 2 + spin
-			local y = math.sin(k * 2.3 + spin * 2) * height * 0.35
-			star(folder, CFrame.new(center + Vector3.new(math.cos(a) * radius, y, math.sin(a) * radius)) * CFrame.Angles(0, -a, spin * 2 + k),
-				height * (0.07 + 0.03 * (k % 3)), color)
-		end
-	elseif effect == "Ice" then
-		for k = 0, 8 do
-			local a = k / 9 * math.pi * 2 + spin
-			local base = center + Vector3.new(math.cos(a) * radius, -height * 0.45, math.sin(a) * radius)
-			local len = height * (0.2 + 0.12 * (k % 3))
-			shard(folder, CFrame.new(base + Vector3.new(0, len / 2, 0)) * CFrame.Angles(math.rad(14) * math.cos(a), 0, math.rad(14) * math.sin(a)), len, color)
-		end
-	else
-		-- Sin efecto propio: anillo de brillo suave.
-		local ring = piece(folder, Enum.PartType.Cylinder, Vector3.new(0.06, radius * 2, radius * 2),
-			CFrame.new(center + Vector3.new(0, -height * 0.48, 0)) * CFrame.Angles(0, 0, math.pi / 2), color, 0.35)
-		ring.Name = "Anillo"
-	end
-	return folder
-end
--- Destello del remate: bola de luz en el puño y líneas de velocidad alrededor.
-local function burst(parent, at, color, lines, scale, phase)
-	local folder = Instance.new("Model")
-	folder.Name = "Efecto"
-	folder.Parent = parent
-	phase = phase or 0
-	local s = scale * (1 + 0.15 * math.sin(phase * 6))
-	piece(folder, Enum.PartType.Ball, Vector3.one * 0.9 * s, CFrame.new(at), color, 0.1)
-	piece(folder, Enum.PartType.Ball, Vector3.one * 1.5 * s, CFrame.new(at), color, 0.6)
-	for k = 0, 11 do
-		local a = k / 12 * math.pi * 2 + phase
-		local len = (k % 2 == 0 and 1.6 or 1.05) * s
-		local dir = Vector3.new(math.cos(a), math.sin(a), 0)
-		local mid = at + dir * (0.75 * s + len / 2)
-		piece(folder, nil, Vector3.new(0.07 * s, 0.07 * s, len), CFrame.lookAt(mid, mid + dir) , lines)
-	end
-	return folder
-end
--- Forma propia de cada remate (Preview.Shape en Config/Cosmetics): se reconoce aunque sea silueta negra.
--- La figura mira a -Z: las formas van en el plano X-Y (de frente a la cámara), centradas en el puño.
-local function finisherShape(parent, at, shape, color, lines, scale, phase)
-	if shape == nil or shape == "Estrella" then return burst(parent, at, color, lines, scale, phase) end
-	local folder = Instance.new("Model")
-	folder.Name = "Efecto"
-	folder.Parent = parent
-	phase = phase or 0
-	local s = scale * 0.78 * (1 + 0.12 * math.sin(phase * 6)) -- un poco más chicas: caben en la tarjeta
-	local face = CFrame.new(at) -- plano X-Y
-	if shape == "Rayo" then
-		-- Tres rayos en zigzag que salen del puño hacia arriba y a los lados.
-		piece(folder, Enum.PartType.Ball, Vector3.one * 0.7 * s, face, color, 0.15)
-		for _, angle in ipairs({ -55, 0, 55 }) do
-			local dir = Vector3.new(math.sin(math.rad(angle)), math.cos(math.rad(angle)), 0)
-			local side = Vector3.new(dir.Y, -dir.X, 0)
-			local p = at + dir * 0.4 * s
-			for k = 1, 4 do
-				local nextP = p + dir * 0.55 * s + side * ((k % 2 == 1) and 0.32 or -0.32) * s
-				local mid = (p + nextP) / 2
-				piece(folder, nil, Vector3.new(0.16 * s, 0.16 * s, (nextP - p).Magnitude + 0.08 * s), CFrame.lookAt(mid, nextP), lines)
-				p = nextP
-			end
-		end
-	elseif shape == "Flor" then
-		-- Flor de cinco pétalos alrededor del puño y pétalos sueltos que caen.
-		piece(folder, Enum.PartType.Ball, Vector3.one * 0.55 * s, face, lines, 0)
-		for k = 0, 4 do
-			local a = k / 5 * math.pi * 2 + phase * 0.5
-			local dir = Vector3.new(math.cos(a), math.sin(a), 0)
-			piece(folder, Enum.PartType.Ball, Vector3.new(1.1 * s, 0.55 * s, 0.12 * s),
-				CFrame.new(at + dir * 0.75 * s) * CFrame.Angles(0, 0, a), color, 0.05)
-		end
-		for k = 0, 5 do
-			local x = math.sin(k * 2.1) * 1.8 * s
-			local y = -0.6 * s - ((k * 0.7 + phase) % 2.4) * s
-			piece(folder, Enum.PartType.Ball, Vector3.new(0.36 * s, 0.2 * s, 0.06 * s),
-				CFrame.new(at + Vector3.new(x, y, 0)) * CFrame.Angles(0, 0, k + phase), color, 0.1)
-		end
-	elseif shape == "Espiral" then
-		-- Torbellino: aros casi horizontales que se abren hacia arriba desde el puño (cono de viento).
-		for k = 0, 3 do
-			local r = (0.45 + k * 0.38) * s
-			local cf = CFrame.new(at + Vector3.new(0, (k * 0.55 - 0.3) * s, 0)) * CFrame.Angles(math.rad(-40), phase + k * 0.7, 0) -- inclinados hacia la cámara: se ven como óvalos
-			for j = 0, 15 do
-				if j % 8 ~= 7 then -- un hueco en cada aro: se lee como viento que gira, no como anillo
-					local a = j / 16 * math.pi * 2
-					local p = cf * Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
-					local q = cf * Vector3.new(math.cos(a + math.pi / 8) * r, 0, math.sin(a + math.pi / 8) * r)
-					piece(folder, nil, Vector3.new(0.13 * s, 0.13 * s, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q), k % 2 == 1 and lines or color, 0.05)
-				end
-			end
-		end
-	elseif shape == "Sol" then
-		-- Sol: disco grande con rayos en punta (rombos) alrededor.
-		piece(folder, Enum.PartType.Cylinder, Vector3.new(0.12 * s, 1.5 * s, 1.5 * s), face * CFrame.Angles(0, math.rad(90), 0), color, 0.05)
-		for k = 0, 11 do
-			local a = k / 12 * math.pi * 2 + phase * 0.3
-			local dir = Vector3.new(math.cos(a), math.sin(a), 0)
-			local len = (k % 2 == 0 and 1.0 or 0.7) * s
-			piece(folder, nil, Vector3.new(0.32 * s, 0.32 * s, 0.08 * s),
-				CFrame.new(at + dir * (0.95 * s + len * 0.35)) * CFrame.Angles(0, 0, a + math.rad(45)) * CFrame.new(0, 0, 0), lines)
-			piece(folder, nil, Vector3.new(len, 0.18 * s, 0.07 * s), CFrame.new(at + dir * (0.85 * s + len / 2)) * CFrame.Angles(0, 0, a), lines)
-		end
-	elseif shape == "Nova" then
-		-- Supernova: estrella grande de ocho puntas, aro y cuatro fragmentos que salen disparados.
-		for k = 0, 3 do
-			piece(folder, nil, Vector3.new(3.4 * s, 0.22 * s, 0.06 * s), face * CFrame.Angles(0, 0, k * math.pi / 4 + phase * 0.4), k % 2 == 0 and lines or color)
-		end
-		piece(folder, Enum.PartType.Ball, Vector3.one * 0.9 * s, face, color, 0.05)
-		for j = 0, 17 do
-			local a = j / 18 * math.pi * 2
-			local r = 1.25 * s
-			local p = at + Vector3.new(math.cos(a) * r, math.sin(a) * r, 0)
-			local q = at + Vector3.new(math.cos(a + math.pi / 9) * r, math.sin(a + math.pi / 9) * r, 0)
-			piece(folder, nil, Vector3.new(0.09 * s, 0.09 * s, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q), color, 0.2)
-		end
-		for k = 0, 3 do
-			local a = k / 4 * math.pi * 2 + math.rad(22) + phase
-			local dir = Vector3.new(math.cos(a), math.sin(a), 0)
-			piece(folder, nil, Vector3.new(0.3 * s, 0.3 * s, 0.3 * s), CFrame.new(at + dir * 2.1 * s) * CFrame.Angles(a, a, 0), lines)
-		end
-	end
-	return folder
-end
--- Haz de luz de la entrada: cono translúcido desde arriba y círculo en el piso.
-local function spotlight(parent, center, height, color)
-	local folder = Instance.new("Model")
-	folder.Name = "Haz"
-	folder.Parent = parent
-	piece(folder, Enum.PartType.Cylinder, Vector3.new(0.05, height * 1.05, height * 1.05),
-		CFrame.new(center + Vector3.new(0, -height * 0.5, 0)) * CFrame.Angles(0, 0, math.pi / 2), color, 0.45)
-	piece(folder, Enum.PartType.Cylinder, Vector3.new(height * 1.6, height * 0.7, height * 0.7),
-		CFrame.new(center + Vector3.new(0, height * 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2), color, 0.85)
-	return folder
-end
-
 ---------------------------------------------------------------- vista
+-- Caja del cuerpo en el mundo (la del modelo gira con él y falla cuando está de cabeza).
+local function bounds(model)
+	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and p.Transparency < 1 then
+			local c, h = p.CFrame, p.Size / 2
+			local reach = Vector3.new(math.abs(c.RightVector.X) * h.X + math.abs(c.UpVector.X) * h.Y + math.abs(c.LookVector.X) * h.Z,
+				math.abs(c.RightVector.Y) * h.X + math.abs(c.UpVector.Y) * h.Y + math.abs(c.LookVector.Y) * h.Z, math.abs(c.RightVector.Z) * h.X + math.abs(c.UpVector.Z) * h.Y + math.abs(c.LookVector.Z) * h.Z)
+			low, high = low:Min(c.Position - reach), high:Max(c.Position + reach)
+		end
+	end
+	return (low + high) / 2, high - low
+end
+-- La figura mira a -Z: la cámara va de frente, un poco de lado y arriba.
+local VIEW = Vector3.new(math.sin(math.rad(22)), 0.12, -math.cos(math.rad(22))).Unit
+local SLOPE = math.tan(math.rad(15))
 local function frame(view, model, distanceScale)
-	local cf, size = model:GetBoundingBox()
+	local center, size = bounds(model)
 	local cam = view.CurrentCamera or Instance.new("Camera")
 	cam.FieldOfView = 30
-	-- Tarjetas verticales: el ancho visible es menor que el alto, así que lo ancho (destellos del remate)
-	-- necesita más distancia. Proporción real del cuadro, o la de las tarjetas si aún no tiene tamaño.
+	-- Tarjetas verticales: el ancho visible es menor que el alto, así que lo ancho necesita más distancia.
 	local abs = view.AbsoluteSize
 	local tall = (abs.X > 0 and abs.Y > 0) and abs.Y / abs.X or 1.25
-	local fit = math.max(size.Y, size.X * math.max(1.1, tall * 1.05)) * 0.5 / math.tan(math.rad(15)) * (distanceScale or 1) * 0.98
-	-- La figura mira a -Z: la cámara va de frente, un poco de lado y arriba.
-	local dir = Vector3.new(math.sin(math.rad(22)), 0.12, -math.cos(math.rad(22))).Unit
-	cam.CFrame = CFrame.lookAt(cf.Position + dir * fit, cf.Position)
+	local fit = math.max(size.Y, size.X * math.max(1.1, tall * 1.05)) * 0.5 / SLOPE * (distanceScale or 1) * 0.98
+	cam.CFrame = CFrame.lookAt(center + VIEW * fit, center)
 	cam.Parent = view
 	view.CurrentCamera = cam
+	return center, fit
 end
 
 local function paintSilhouette(view, on)
@@ -393,32 +208,6 @@ local function paintSilhouette(view, on)
 		view.ImageColor3 = Color3.new(1, 1, 1)
 		view.Ambient, view.LightColor = Color3.fromRGB(150, 155, 170), Color3.new(1, 1, 1)
 		view.LightDirection = Vector3.new(-0.6, -1, 0.8)
-	end
-end
-
-local function decorate(fig, kind, item, phase)
-	local old = fig.model:FindFirstChild("Efecto")
-	if old then old:Destroy() end
-	local root = fig.model:FindFirstChild("HumanoidRootPart")
-	local center = root and root.Position or Vector3.zero
-	local _, size = fig.model:GetBoundingBox()
-	local height = math.max(size.Y, 4)
-	if kind == "Remate" then
-		-- El puño que golpea: el más lejos del cuerpo (el clip puede ser de mano izquierda o derecha).
-		local at = center
-		local best = -1
-		for _, name in ipairs({ "RightHand", "LeftHand" }) do
-			local hand = fig.model:FindFirstChild(name)
-			local d = hand and (hand.Position - center).Magnitude or -1
-			if d > best then best, at = d, hand.Position end
-		end
-		finisherShape(fig.model, at + Vector3.new(0, 0, -0.4), item.Preview and item.Preview.Shape, item.Color or Color3.new(1, 1, 1),
-			item.Lines or Color3.new(1, 1, 1), height / 5, phase)
-	elseif kind == "Entrada" and not item.Default then
-		if not fig.model:FindFirstChild("Haz") then spotlight(fig.model, center, height, item.Color) end
-		effectShape(fig.model, item.Effect, center, height * 0.75, item.Color, phase)
-	elseif kind == "Entrada" then
-		if not fig.model:FindFirstChild("Haz") then spotlight(fig.model, center, height, Color3.fromRGB(255, 240, 210)) end
 	end
 end
 
@@ -437,27 +226,46 @@ function Figure.Create(parent, kind, item, size, options)
 	local fig = build(options.Silhouette)
 	if not fig then return view, function() end end
 	fig.model.Parent = world
+	-- Guante elegido (Equipo): la copia se lo pone sin equiparlo de verdad.
+	if options.Glove then
+		local Rig = require(ReplicatedStorage.BoxerRig)
+		for _, p in ipairs(fig.model:GetDescendants()) do
+			if p:IsA("BasePart") and (p.Name == "LeftGlove" or p.Name == "RightGlove") then
+				Rig.GloveLook(p, options.Glove, options.Glove.Color or Color3.fromRGB(215, 35, 45))
+			end
+		end
+	end
 	local clipName, at = clipFor(kind, item)
 	local data = clipData(clipName) or clipData("Guardia")
 	local rootCF = CFrame.new(0, 3, 0)
-	local animateAura
- if kind=="Aura" and not item.Default and not options.Silhouette then
-  animateAura=require(ReplicatedStorage.Energia).Flat(view,item,kind)
- end
- local function show(fraction, phase)
+	local energy
+	local model = fig.model
+	local Energia = require(ReplicatedStorage.Energia)
+	if kind == "Aura" and not item.Default and not options.Silhouette then
+		energy = Energia.Flat(view, item, kind)
+	elseif kind == "Remate" or kind == "Entrada" then
+		-- Centro del dibujo: el puño que golpea (el más lejos del cuerpo) o la cintura.
+		energy = Energia.FlatBurst(view, item, options.Silhouette, function()
+			if kind == "Entrada" then return 0.5, 0.5 end
+			local hip, best, at = model.LowerTorso.Position, -1, nil
+			for _, name in ipairs({ "RightHand", "LeftHand" }) do
+				local hand = model:FindFirstChild(name)
+				local far = hand and (hand.Position - hip).Magnitude or -1
+				if far > best then best, at = far, hand.Position end
+			end
+			local p = view.CurrentCamera.CFrame:PointToObjectSpace(at or hip)
+			local scale = 0.5 / (-p.Z * SLOPE)
+			return 0.5 + p.X * scale, 0.5 - p.Y * scale
+		end)
+	end
+	local function show(fraction, phase)
 		if data then pose(fig, sample(data, fraction), rootCF) end
-		if animateAura then animateAura(phase or 0) else decorate(fig, kind, item, phase or 0) end
+		if energy and view.CurrentCamera then energy(phase) end
 	end
 	show(at, 0)
-	-- Encuadre: el boxeador (el haz de la entrada y el aura alrededor no cuentan; el destello del remate sí).
-	local hidden = {}
-	for _, name in ipairs(kind == "Remate" and {} or { "Haz", "Efecto" }) do
-		local x = fig.model:FindFirstChild(name)
-		if x then x.Parent = nil table.insert(hidden, x) end
-	end
-	-- Remate: los destellos salen del puño hacia los lados; un poco más de distancia para que no se corten.
-	frame(view, fig.model, (options.Distance or 1) * ((kind == "Aura" or kind == "Entrada") and 1.2 or kind == "Remate" and 1.18 or 1))
-	for _, x in ipairs(hidden) do x.Parent = fig.model end
+	-- Remate, entrada y aura: más distancia para que el dibujo quepa alrededor.
+	local center, fit = frame(view, model, (options.Distance or 1) * ((kind == "Aura" or kind == "Entrada") and 1.2 or kind == "Remate" and 1.3 or 1))
+	show(at, 0)
 	if not options.Animated then return view, function() end end
 	-- Animada: el clip se repite a su velocidad y el efecto gira.
 	local started = os.clock()
@@ -467,7 +275,11 @@ function Figure.Create(parent, kind, item, size, options)
 		if not view.Parent then connection:Disconnect() return end
 		if not view.Visible then return end
 		local t = os.clock() - started
-		show(kind == "Aura" and (t / length) or (t / length), t)
+		show(t / length, t)
+		if kind == "Festejo" or kind == "Pose" then -- saltos y giros: la cámara sigue al cuerpo
+			center = center:Lerp(model.LowerTorso.Position, 0.12)
+			view.CurrentCamera.CFrame = CFrame.lookAt(center + VIEW * fit * 1.15, center)
+		end
 	end)
 	return view, function() if connection then connection:Disconnect() end end
 end

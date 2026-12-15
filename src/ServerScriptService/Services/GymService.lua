@@ -115,7 +115,7 @@ function Gym.Build()
   if side<0 then windowWall("ParedEntrada","x",S,-W,-door,xs) else windowWall("ParedEntrada","x",S,door,W,xs) end
  end
  part(shell,"Dintel",Vector3.new(Building.DoorWidth,H-12,1),Vector3.new(0,12+(H-12)/2,S),palette.Brick,Enum.Material.Brick)
- sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",Theme.UI.Red,24,4.4,"Both","🥊")
+ sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",Theme.UI.Red,24,4.4,"Both","StatFuerza")
  local arch=Building.BoxArches[1]
  local half=arch.Width/2
  -- Ladrillo abajo y vidrio arriba: desde la entrada se ve la fila de rings del fondo.
@@ -134,10 +134,10 @@ function Gym.Build()
   end
  end
  part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)
- sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,Theme.UI.Red,13,2.6,"Both","🥊")
+ sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,Theme.UI.Red,13,2.6,"Both","StatFuerza")
  -- Colgado del techo sobre el pasillo, donde empieza el tramo de rings.
  local hangZ=Building.RingHallZ-2
- sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–8 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","🥊")
+ sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–8 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","StatFuerza")
  for _,x in ipairs({-9,9}) do
   local cable=part(shell,"CableLetrero",Vector3.new(0.18,H-20,0.18),Vector3.new(x,20+(H-20)/2,hangZ),palette.Steel,Enum.Material.Metal)
   cable.CanCollide,cable.CanQuery=false,false
@@ -148,7 +148,7 @@ function Gym.Build()
   part(decor,"BancoDescanso",Vector3.new(10,.5,2),Vector3.new(x,1.9,48),palette.Wood,Enum.Material.WoodPlanks)
   for _,dx in ipairs({-4,4}) do part(decor,"PataBanco",Vector3.new(.4,1.3,1.5),Vector3.new(x+dx,1.05,48),palette.Metal) end
  end
- sign(decor,"Descanso",Vector3.new(-24,9,53.9),"ZONA DE DESCANSO",Theme.UI.Green,14,2.4,"Front","💤")
+ sign(decor,"Descanso",Vector3.new(-24,9,53.9),"ZONA DE DESCANSO",Theme.UI.Green,14,2.4,"Front","StatStamina")
 	---------------------------------------------------------------- zonas de color por stat
 	-- Piso teñido con orilla y letrero colgado (FUERZA rojo, VELOCIDAD amarillo, STAMINA verde, DEFENSA azul).
 	local zoneFolder = Instance.new("Folder")
@@ -217,7 +217,7 @@ function Gym.Build()
 				numberGui.Parent = plate
 				local digits = Instance.new("TextLabel")
 				digits.BackgroundTransparency, digits.Size, digits.Text = 1, UDim2.fromScale(1, 1), string.format("%02d", numbers[stat])
-				digits.Font, digits.TextScaled, digits.TextColor3 = Enum.Font.FredokaOne, true, LineColor
+				digits.Font, digits.TextScaled, digits.TextColor3 = Enum.Font.MontserratBlack, true, LineColor
 				digits.Parent = numberGui
 				local digitsStroke = Instance.new("UIStroke")
 				digitsStroke.Color, digitsStroke.Thickness, digitsStroke.Parent = Color3.fromRGB(20, 20, 24), 3, digits
@@ -235,10 +235,7 @@ function Gym.Build()
 				glowRound.CornerRadius, glowRound.Parent = UDim.new(1, 0), glow
 				local glowLine = Instance.new("UIStroke")
 				glowLine.Color, glowLine.Thickness, glowLine.Transparency, glowLine.Parent = statColor, 3, 0, glow
-				local emoji = Instance.new("TextLabel")
-				emoji.BackgroundTransparency, emoji.AnchorPoint, emoji.Position = 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
-				emoji.Size, emoji.Text, emoji.TextScaled = UDim2.fromScale(0.7, 0.7), Config.StationIcons and Config.StationIcons[kind] or "🥊", true
-				emoji.Font, emoji.Parent = Enum.Font.FredokaOne, glow
+				SignKit.Sprite(glow, Config.StationIcons and Config.StationIcons[kind] or "StatFuerza", UDim2.fromScale(0.7, 0.7))
 				-- Rack junto al tapete (atrás a la izquierda): banca, tablero con el equipo colgado, toallas
 				-- dobladas y una botella del color de la zona.
 				local rackPos = center + Vector3.new(-7.25, 0, -4.5)
@@ -284,10 +281,10 @@ function Gym.Build()
 				round.CornerRadius, round.Parent = UDim.new(1, 0), badge
 				local letter = Instance.new("TextLabel")
 				letter.BackgroundTransparency, letter.Size, letter.Text = 1, UDim2.fromScale(1, 1), Theme.UI.StatLetters[stat]
-				letter.Font, letter.TextScaled, letter.TextColor3, letter.Parent = Enum.Font.FredokaOne, true, Color3.new(1, 1, 1), badge
+				letter.Font, letter.TextScaled, letter.TextColor3, letter.Parent = Enum.Font.MontserratBlack, true, Color3.new(1, 1, 1), badge
 				local word = Instance.new("TextLabel")
 				word.BackgroundTransparency, word.Size, word.Position = 1, UDim2.fromOffset(170, 40), UDim2.new(0, 102, 1, -81)
-				word.Text, word.Font, word.TextScaled = string.upper(stat), Enum.Font.FredokaOne, true
+				word.Text, word.Font, word.TextScaled = string.upper(stat), Enum.Font.MontserratBlack, true
 				word.TextXAlignment, word.TextColor3, word.TextTransparency = Enum.TextXAlignment.Left, statColor, 0.1
 				-- En la cuerda de esquive las marcas del piso cruzarían la palabra: ahí va solo el emblema.
 				word.Parent = kind ~= "CuerdaEsquive" and floorArt or nil

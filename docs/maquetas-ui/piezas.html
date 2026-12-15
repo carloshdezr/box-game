@@ -1,0 +1,44 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Piezas</title><body style="background:#456;margin:0"><script src="kit.js"></script><script>
+// Exporta las piezas de las maquetas a PNG sueltos y a 3 hojas (atlas) para Roblox.
+// Lo usa tools/ui/exportar.py (guarda lo que esta página le manda). Medidas en px de la hoja = 2 × px de maqueta.
+const K=2,P=10,CUT=24;
+const strip=s=>s.replace(/class="[^"]*"|style="[^"]*"/g,'');
+const svgSize=(s,w,h)=>{s=strip(s).trim();if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return s.replace(/<svg([^>]*)>/,(m,a)=>`<svg${a.replace(/ (width|height)="[^"]*"/g,'')} width="${w}" height="${h}">`)};
+const draw=(s,w,h)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);ok(c)};i.onerror=()=>no('svg '+s.slice(0,200));i.src=/^img/.test(s)?s:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgSize(s,w,h))});
+const FW=62,FH=100,frame=(kind,c,t,tint)=>[frameSVG(FW,FH,{kind,c,cut:CUT,t,glow:0,tint,P,sh:3}),(FW+2*P)*K,(FH+2*P)*K,'marco'];
+const A={},B={},C={};
+for(const [n,c] of [['Comun','comun'],['Raro','raro'],['Epico','epico'],['Legendario','legendario'],['Mitico','mitico'],['Oro','oro'],['Acero','acero']])A['Marco'+n]=frame('panel',c,4,n==='Acero'?0:1);
+for(const c of ['acero','naranja','verde','azul','rojo','morado','oro'])A['Boton'+c[0].toUpperCase()+c.slice(1)]=frame('btn',c,5,0);
+for(const c of ['oro','azul','rojo','acero'])A['Vidrio'+c[0].toUpperCase()+c.slice(1)]=frame('glass',c,4.5,0);
+const halo=`<svg viewBox="-26 -26 140 140"><defs><filter id="q" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter></defs><path d="${chamfer(88,88,24)}" fill="none" stroke="#fff" stroke-width="9" filter="url(#q)"/></svg>`;
+B.Halo=[halo,280,280,'halo'];
+B.Radial=[`<svg viewBox="0 0 64 64"><defs><radialGradient id="r"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" fill="url(#r)"/></svg>`,128,128];
+for(const c of ['rojo','naranja','morado','azul','oro','verde','acero'])B['Circulo'+c[0].toUpperCase()+c.slice(1)]=[circleSVG(100,c),206,206];
+// Barras: 160×24 de maqueta; margen 6. Los extremos inclinados no se estiran (rebanada horizontal).
+const H=24,W=110,k=H*.55,sk=(a,b)=>`M${a+k} 0H${b}L${b-k} ${H}H${a}Z`;
+const bsvg=(body,flip)=>`<svg viewBox="-6 -6 ${W+12} ${H+12}"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#c4c4c4"/><stop offset="1" stop-color="#4a4a4a"/></linearGradient><linearGradient id="l" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#aab4c6"/><stop offset="1" stop-color="#3d4658"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient><clipPath id="c"><path d="${sk(0,W)}"/></clipPath></defs><g ${flip?`transform="translate(${W} 0) scale(-1 1)"`:''}>${body}</g></svg>`;
+for(const [s,f] of [['',0],['I',1]]){
+ B['BarraFondo'+s]=[bsvg(`<path d="${sk(0,W)}" fill="#0a0c12" stroke="#04060a" stroke-width="7"/>`,f),(W+12)*K,(H+12)*K,'barra'];
+ B['BarraRelleno'+s]=[bsvg(`<path d="${sk(0,W)}" fill="url(#g)"/>`,f),(W+12)*K,(H+12)*K,'barra'];
+ B['BarraBrillo'+s]=[bsvg(`<g clip-path="url(#c)"><path d="M0 0H${W}V9H0Z" fill="url(#w)"/><path d="M${W-1.5} 0L${W-1.5-k} ${H}" stroke="#fff" stroke-width="3.5"/></g>`,f),(W+12)*K,(H+12)*K,'barra'];
+ B['BarraMarco'+s]=[bsvg(`<path d="${sk(0,W)}" fill="none" stroke="url(#l)" stroke-width="3"/>`,f),(W+12)*K,(H+12)*K,'barra'];
+ B['BarraRaya'+s]=[`<svg viewBox="0 0 ${k+4} ${H}"><path d="${f?`M2 0L${k+2} ${H}`:`M${k+2} 0L2 ${H}`}" stroke="#05070b" stroke-opacity=".6" stroke-width="2.4"/></svg>`,Math.round((k+4)*K),H*K];
+}
+const ico=(d,w=9,c='#f4f8ff')=>`<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#05070b" stroke-width="${w+7}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/></svg>`;
+const I={Corona:[ICON.corona('legendario'),150,99],CoronaRoja:[ICON.corona('mitico'),150,99],Moneda:[ICON.moneda(),128,128],Robux:[ICON.robux(),128,128],Equis:[ICON.x(),110,110],Pesado:[ICON.pesado(),128,128],Esquiva:[ICON.esquiva(),128,128],Candado:[ICON.candado(),110,110],
+ Palomita:[ico('M12 34L26 48L52 16'),96,96],Flecha:[ico('M24 12L44 32L24 52'),96,96],Doble:[ico('M12 14L30 32L12 50M34 14L52 32L34 50',8),96,96],Mas:[ico('M32 12V52M12 32H52',10),96,96],Menos:[ico('M12 32H52',10),96,96],
+ Toca:[`<svg viewBox="0 0 64 64"><path d="M24 34V12a5 5 0 0 1 10 0V28l12 3q7 2 6 10l-2 12q-1 7-8 7H32q-5 0-8-4L12 41q-3-5 2-7q4-1 7 3Z" fill="#f4f8ff" stroke="#05070b" stroke-width="4" stroke-linejoin="round"/><path d="M15 14a14 14 0 0 1 28 0" fill="none" stroke="#ffcb45" stroke-width="4" stroke-linecap="round"/></svg>`,110,110],
+ Trofeo:[`<svg viewBox="0 0 64 64"><path d="M14 12H6q0 18 14 20M50 12h8q0 18-14 20" fill="none" stroke="#05070b" stroke-width="10"/><path d="M14 12H6q0 18 14 20M50 12h8q0 18-14 20" fill="none" stroke="#d98f12" stroke-width="5"/><path d="M14 5H50Q50 34 36 39V48H46V58H18V48H28V39Q14 34 14 5Z" fill="#ffb92e" stroke="#05070b" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 9H30V34Q20 28 20 9Z" fill="#fff0a8"/><path d="M18 52H46" stroke="#c57d0a" stroke-width="4"/></svg>`,120,120],
+ Pin:[`<svg viewBox="0 0 64 64"><path d="M32 3C18 3 9 13 9 26C9 41 32 61 32 61S55 41 55 26C55 13 46 3 32 3Z" fill="#2d7bff" stroke="#05070b" stroke-width="4"/><path d="M32 8C21 8 14 16 14 26C14 30 16 35 19 39Q17 14 40 10Q36 8 32 8Z" fill="#9fd0ff"/><circle cx="32" cy="26" r="9" fill="#fff" stroke="#0a2352" stroke-width="3"/></svg>`,120,120]};
+for(const n in I)B[n]=I[n];
+for(const c of ['basica','campeon','leyenda'])C['Caja'+c[0].toUpperCase()+c.slice(1)]=[ICON.caja(c).replace('0 0 260 220','-14 -6 288 244'),330,280];
+for(const c of ['raro','epico','legendario','mitico'])C['Energia'+c[0].toUpperCase()+c.slice(1)]=[`img/e_${c}.png`,334,334];
+async function sheet(name,set,S=1024){
+ const items=Object.entries(set).map(([n,v])=>({n,s:v[0],w:Math.round(v[1]),h:Math.round(v[2]),t:v[3]})).sort((a,b)=>b.h-a.h||b.w-a.w);
+ const cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');let x=3,y=3,row=0;const map={};
+ for(const i of items){ if(x+i.w+3>S){x=3;y+=row+4;row=0} if(y+i.h>S)throw name+' lleno en '+i.n; const c=await draw(i.s,i.w,i.h);g.drawImage(c,x,y);
+  await fetch('/guardar/piezas/'+i.n+'.png',{method:'POST',body:await new Promise(r=>c.toBlob(r))}); map[i.n]=[x,y,i.w,i.h,i.t||''];x+=i.w+4;row=Math.max(row,i.h)}
+ document.body.append(cv);await fetch('/guardar/'+name+'.png',{method:'POST',body:await new Promise(r=>cv.toBlob(r))});return map}
+(async()=>{try{const m={HojaMarcos:await sheet('HojaMarcos',A),HojaPiezas:await sheet('HojaPiezas',B),HojaCajas:await sheet('HojaCajas',C)};
+ await fetch('/guardar/mapa.json',{method:'POST',body:JSON.stringify(m)});document.title='listo '+JSON.stringify(Object.fromEntries(Object.entries(m).map(([k,v])=>[k,Object.keys(v).length])))}catch(e){document.title='ERROR '+e}})();
+</script>

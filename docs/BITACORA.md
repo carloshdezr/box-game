@@ -1,5 +1,20 @@
 # Bitácora
 
+## 2026-12-15 14:55 · [claude] · Diseño · Recta final 4: interfaz de las maquetas
+- Qué hice:
+  - Exporté 60 piezas de las maquetas a tres hojas PNG y reconstruí con ellas tienda, probabilidades, ruleta, premio, Equipo, stats, monedas, HUD de pelea, botones táctiles, avisos, viajes, creador de boxeador, presentación y letreros del mapa.
+  - Equipo muestra al boxeador con el guante puesto.
+  - Fallos encontrados al jugar y arreglados:
+    - El rival dejaba de atacar hasta 17 s si quedaba a 3.9 studs. Ahora siempre se acerca.
+    - Al empezar la pelea la cámara no miraba al rival, y el poste de la esquina te tapaba. Ahora mira al rival y lo que estorba se vuelve translúcido (PC y celular).
+    - En la presentación, la foto del avatar de Roblox tapaba al boxeador. También se encimaban el HUD y los nombres.
+    - En celular, los botones de la pera se encimaban con las monedas.
+- Archivos tocados: `UIKit`, `SignKit`, `CosmeticFigure`, `Energia`, `Config/{UISprites,UIAssets,Theme,Cosmetics,Energia,Training}`, `NpcBrain` y los scripts de interfaz; nuevo `RingView.client.lua`; `tools/ui/exportar.py`. Se borraron `CratePreview` e `IconGlow`.
+- Cómo probarlo: en Play, abrir CAJAS y EQUIPO; viajar al gym; pelear en el Ring 1.
+- Medido: 0 errores del juego en PC y en iPhone 17 Pro simulado. Con el jugador quieto, el rival hizo 65 de daño en unos 40 s.
+- Qué quedó mal o pendiente: el simulador no acepta toques automáticos; en celular abrí las ventanas y activé los avisos por código, no con el dedo. El rival es más activo que antes: conviene que Carlos juzgue la dificultad.
+- Siguiente paso recomendado: gráficos y revisión final.
+
 ## 2026-12-15 13:41 · [claude] · Diseño · Recta final 3: luz de mañana fría
 - Qué hice:
   - Comparé seis ajustes en lobby, gym, pasillo y rings (dos rondas de tres). En la primera, dos se veían de noche; la segunda afinó la luz pareja. Elegí la F: sol bajo y frío que entra por las ventanas y deja manchas de luz en el piso, con sombras suaves.

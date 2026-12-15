@@ -32,10 +32,10 @@ function Service.Start()
   local function part(n,size,at,color,mat)
    local p=Instance.new("Part") p.Name=n p.Size=size p.Position=at p.Anchored=true p.Color=color p.Material=mat p.Parent=m return p
   end
-  for _,x in {-4,4} do part("Marco",Vector3.new(.6,10,.8),position+Vector3.new(x,5,0),Color3.fromRGB(155,130,82),Enum.Material.Metal) end
+  for _,x in {-4,4} do part("Marco",Vector3.new(.6,10,.8),position+Vector3.new(x,5,0),Color3.fromRGB(62,70,84),Enum.Material.Metal) end
   local door=part("Puerta",Vector3.new(7.4,9,.4),position+Vector3.new(0,4.5,0),Color3.fromRGB(36,56,67),Enum.Material.DiamondPlate)
   local sign=part("Rotulo",Vector3.new(9,2,.2),position+Vector3.new(0,10.5,.2),Color3.fromRGB(180,149,88),Enum.Material.Metal)
-  Sign.Board(sign,{Title=name,Color=Color3.fromRGB(180,149,88)},"Both",35)
+  Sign.Board(sign,{Title=name,Color=Color3.fromRGB(45,123,255)},"Both",35)
   local prompt=Instance.new("ProximityPrompt") prompt.Name="ViajePortal" prompt.ActionText="Ir a "..name prompt.ObjectText=name prompt:SetAttribute("Destino",destination)
   prompt.KeyboardKeyCode=Enum.KeyCode.E prompt.MaxActivationDistance=12 prompt.RequiresLineOfSight=false prompt.Parent=door
  end

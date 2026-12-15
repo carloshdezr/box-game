@@ -59,7 +59,7 @@ local function buildRing(info, index)
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency, l.Text, l.TextScaled = 1, text, true
 		l.Size, l.Position, l.TextColor3 = size, position, color
-		l.Font = font or Enum.Font.FredokaOne
+		l.Font = font or Enum.Font.MontserratBlack
 		l.Parent = parent
 		local outline = Instance.new("UIStroke")
 		outline.Color, outline.Thickness, outline.Parent = Color3.fromRGB(10, 12, 24), 3, l
@@ -74,14 +74,14 @@ local function buildRing(info, index)
 	round.CornerRadius, round.Parent = UDim.new(1, 0), circle
 	local ringStroke = Instance.new("UIStroke")
 	ringStroke.Color, ringStroke.Thickness, ringStroke.Parent = palette.Gold, 10, circle
-	label(circle, "🥊", UDim2.fromScale(0.5, 0.4), UDim2.fromScale(0.25, 0.08), Color3.new(1, 1, 1))
+	SignKit.Sprite(circle, "StatFuerza", UDim2.fromScale(0.5, 0.42), UDim2.fromScale(0.5, 0.29))
 	label(circle, "CLUB DE BOXEO", UDim2.fromScale(0.84, 0.24), UDim2.fromScale(0.08, 0.5), Color3.new(1, 1, 1))
 	for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right }) do
 		local apron = gui(platform, face, 20)
 		local bar = Instance.new("Frame")
 		bar.BorderSizePixel, bar.BackgroundColor3, bar.Size = 0, palette.AccentRed, UDim2.new(1, 0, 0.14, 0)
 		bar.Parent = apron
-		label(apron, "★ CLUB DE BOXEO ★", UDim2.fromScale(0.7, 0.6), UDim2.fromScale(0.15, 0.25), palette.Gold)
+		label(apron, "CLUB DE BOXEO", UDim2.fromScale(0.7, 0.6), UDim2.fromScale(0.15, 0.25), palette.Gold)
 	end
 	-- Tapete azul alrededor del ring (en el piso).
 	part(model, "TapeteRing", Vector3.new(half * 2 + 6, 0.08, half * 2 + 6), CFrame.new(center.X, center.Y + 0.04, center.Z), palette.AccentBlue, Enum.Material.Rubber).CanCollide = false
@@ -211,20 +211,18 @@ local function buildRing(info, index)
 	local holder = Instance.new("Frame")
 	holder.Name, holder.BackgroundTransparency, holder.Size = "Nombre", 1, UDim2.fromScale(1, 0.62)
 	holder.Parent = gui
-	SignKit.Plate(holder, { Color = Color3.fromRGB(255, 190, 60), Icon = "🥊", Title = index == Config.PracticeRing and ("RING " .. index .. " · PRÁCTICA") or ("RING " .. index .. " · JUGADORES"), Height = 3.4 * 0.62 * PPS })
+	SignKit.Plate(holder, { Color = Color3.fromRGB(255, 190, 60), Icon = "StatFuerza", Title = index == Config.PracticeRing and ("RING " .. index .. " · PRÁCTICA") or ("RING " .. index .. " · JUGADORES"), Height = 3.4 * 0.62 * PPS })
 	local pill = Instance.new("TextLabel")
 	pill.Name, pill.AnchorPoint, pill.Position = "Estado", Vector2.new(0.5, 0), UDim2.fromScale(0.55, 0.66)
 	pill.Size, pill.BorderSizePixel = UDim2.fromScale(0.62, 0.3), 0
-	pill.Font, pill.TextScaled, pill.TextColor3 = Enum.Font.FredokaOne, true, Color3.new(1, 1, 1)
+	pill.Font, pill.TextScaled, pill.TextColor3 = Enum.Font.MontserratBlack, true, Color3.new(1, 1, 1)
 	pill.Parent = gui
-	local pillCorner = Instance.new("UICorner")
-	pillCorner.CornerRadius, pillCorner.Parent = UDim.new(1, 0), pill
-	local pillBorder = Instance.new("UIStroke")
-	pillBorder.Color, pillBorder.Thickness, pillBorder.Parent = Color3.new(1, 1, 1), 4, pill
+	SignKit.Skin(pill, "BotonVerde", 14)
+	pill.ZIndex = 3
 	local pillText = Instance.new("UIStroke")
 	pillText.ApplyStrokeMode, pillText.Color, pillText.Thickness, pillText.Parent = Enum.ApplyStrokeMode.Contextual, Color3.fromRGB(16, 18, 32), 3, pill
-	local pillPad = Instance.new("UIPadding")
-	pillPad.PaddingTop, pillPad.PaddingBottom, pillPad.Parent = UDim.new(0, 6), UDim.new(0, 6), pill
+	local pillLimit = Instance.new("UITextSizeConstraint")
+	pillLimit.MaxTextSize, pillLimit.Parent = 22, pill
 	-- Foco de color en lo alto del poste de la esquina del jugador: verde libre, rojo ocupado.
 	local lamp = part(model, "LuzEstado", Vector3.new(1.2, 1.2, 1.2), CFrame.new(center.X + half, top + 6, center.Z + half), Color3.fromRGB(80, 220, 120), Enum.Material.Neon)
 	lamp.Shape, lamp.CanCollide, lamp.CanQuery = Enum.PartType.Ball, false, false
@@ -275,7 +273,7 @@ local function buildRing(info, index)
 			holder.Parent = g
 			local l = Instance.new("TextLabel")
 			l.BackgroundTransparency, l.Size, l.Position = 1, UDim2.fromScale(0.9, 0.5), UDim2.fromScale(0.05, 0.12)
-			l.Text, l.TextScaled, l.Font, l.TextColor3 = i == 1 and "ROJO" or "AZUL", true, Enum.Font.FredokaOne, Color3.fromRGB(255, 245, 225)
+			l.Text, l.TextScaled, l.Font, l.TextColor3 = i == 1 and "ROJO" or "AZUL", true, Enum.Font.MontserratBlack, Color3.fromRGB(255, 245, 225)
 			l.Parent = holder
 			local sub = l:Clone()
 			sub.Text, sub.Size, sub.Position = "RING " .. index, UDim2.fromScale(0.8, 0.26), UDim2.fromScale(0.1, 0.64)
@@ -296,7 +294,7 @@ local function buildRing(info, index)
 		bb.Name, bb.Size, bb.AlwaysOnTop, bb.MaxDistance = "Cuenta", UDim2.fromScale(6, 3), false, 80
 		bb.Parent = anchor
 		local text = Instance.new("TextLabel")
-		text.BackgroundTransparency, text.Size, text.TextScaled, text.Font = 1, UDim2.fromScale(1, 1), true, Enum.Font.FredokaOne
+		text.BackgroundTransparency, text.Size, text.TextScaled, text.Font = 1, UDim2.fromScale(1, 1), true, Enum.Font.MontserratBlack
 		text.TextColor3, text.Text = Color3.fromRGB(255, 214, 90), ""
 		text.Parent = bb
 		local stroke = Instance.new("UIStroke")
@@ -325,7 +323,7 @@ local function updateSign(r)
 		text = waiting == 0 and "LIBRE · PÁRATE EN UN TAPETE" or waiting == 1 and "FALTA 1 RIVAL" or "¡A PELEAR!"
 	end
 	r.statusPill.Text = text
-	r.statusPill.BackgroundColor3 = busy and BusyColor or held and HeldColor or FreeColor
+	SignKit.Skin(r.statusPill, busy and "BotonRojo" or held and "BotonNaranja" or "BotonVerde", 14)
 	r.statusLamp.Color = busy and BusyColor or held and HeldColor or FreeColor
 	r.model:SetAttribute("Fila", #r.queue)
 	r.prompt.ActionText = busy and "Formarse en la fila" or "Pelear contra NPC"

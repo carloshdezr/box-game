@@ -16,29 +16,16 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local holder = Instance.new("Frame")
 holder.Name, holder.AnchorPoint, holder.BackgroundTransparency = "Monedas", Vector2.new(1, 0), 1
-holder.Position, holder.Size = UDim2.new(1, -Theme.Margin, 0, Theme.Margin), UDim2.fromOffset(170, 46)
-holder.Parent = gui
-Kit.AutoScale(holder)
-local pill = Instance.new("Frame")
-pill.Name, pill.Size = "Pastilla", UDim2.fromScale(1, 1)
-pill.Parent = holder
-Kit.Panel(pill, { Radius = UDim.new(0, 14) })
--- Moneda de ForgeGUI (si no hay ID, la burbuja con 💰 de antes).
-local coin = Kit.Image(pill, "Moneda", 42, { Position = UDim2.fromOffset(2, 2) }) or Kit.IconBubble(pill, "💰", UI.Gold, 36)
-if coin:IsA("Frame") then coin.Position = UDim2.fromOffset(6, 5) end
-local amount = Instance.new("TextLabel")
-amount.Name, amount.BackgroundTransparency = "Cantidad", 1
-amount.Position, amount.Size = UDim2.fromOffset(48, 0), UDim2.new(1, -58, 1, 0)
-amount.TextXAlignment, amount.Text = Enum.TextXAlignment.Right, "0"
-amount.TextColor3 = UI.Gold
-amount.Parent = pill
-Kit.Title(amount, 26, UI.Gold)
+holder.Size, holder.Parent = UDim2.fromOffset(190, 52), gui
+Kit.Adapt(holder, function(phone, unit)
+	holder.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 3 or 10) * unit)
+end, 0.66)
+local pill, amount = Kit.Money(holder, 1)
 
+-- En la pelea no estorban (maqueta «pelea»).
+player:GetAttributeChangedSignal("EnPelea"):Connect(function() holder.Visible = not player:GetAttribute("EnPelea") end)
 local shown = 0
-local function format(n)
-	local s = tostring(math.floor(n))
-	return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
-end
+local format = Kit.Number
 local function refresh()
 	local target = player:GetAttribute("Monedas") or 0
 	if target == shown then return end
@@ -58,14 +45,16 @@ player:GetAttributeChangedSignal("Monedas"):Connect(refresh)
 shown = player:GetAttribute("Monedas") or 0
 amount.Text = format(shown)
 
--- Número flotante: «+40 💰» y el motivo, salen a la izquierda de la pastilla y suben.
+-- Número flotante: «+40» con la moneda y el motivo, salen a la izquierda de la pastilla y suben.
 local function float(value, reason)
 	local label = Instance.new("TextLabel")
 	label.Name, label.BackgroundTransparency, label.AnchorPoint = "MonedasGanadas", 1, Vector2.new(1, 0.5)
-	label.Position, label.Size = UDim2.new(0, -10, 0.5, 0), UDim2.fromOffset(260, 30)
-	label.TextXAlignment, label.Text = Enum.TextXAlignment.Right, "+" .. value .. " 💰"
+	label.Position, label.Size = UDim2.new(0, -24, 0.5, 0), UDim2.fromOffset(260, 30)
+	label.TextXAlignment, label.Text = Enum.TextXAlignment.Right, "+" .. value
 	label.Parent = holder
-	Kit.Title(label, 26, UI.Gold)
+	Kit.Title(label, 26, Kit.Tone.Oro)
+	local coin = Kit.Sprite(label, "Moneda", 30, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -game:GetService("TextService"):GetTextSize(label.Text, 26, label.Font, Vector2.new(400, 60)).X - 8, 0.5, 0) })
+	TweenService:Create(coin, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.1), { ImageTransparency = 1 }):Play()
 	if reason then
 		local sub = Instance.new("TextLabel")
 		sub.BackgroundTransparency, sub.Position, sub.Size = 1, UDim2.fromOffset(0, 26), UDim2.new(1, 0, 0, 18)
@@ -77,7 +66,7 @@ local function float(value, reason)
 	end
 	Kit.Pop(label, 0.4)
 	Kit.Pop(pill, 0.85)
-	TweenService:Create(label, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, -10, 0.5, -34) }):Play()
+	TweenService:Create(label, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, -24, 0.5, -20) }):Play()
 	local stroke = label:FindFirstChildOfClass("UIStroke")
 	TweenService:Create(label, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.1), { TextTransparency = 1 }):Play()
 	if stroke then TweenService:Create(stroke, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.1), { Transparency = 1 }):Play() end

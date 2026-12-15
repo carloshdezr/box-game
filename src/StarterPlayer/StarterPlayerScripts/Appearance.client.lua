@@ -29,7 +29,7 @@ local panel = Instance.new("Frame")
 panel.Name, panel.Size = "Panel", UDim2.fromOffset(WIDTH, HEIGHT)
 panel.AnchorPoint, panel.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 panel.Parent = gui
-Kit.Panel(panel, { Transparency = 0.22, Thickness = 3 })
+Kit.Skin(panel, "VidrioOro", { Cut = 22, Glow = 0.5 })
 local scale = Instance.new("UIScale")
 scale.Parent = panel
 local fit = 1
@@ -59,11 +59,9 @@ local header = Instance.new("Frame")
 header.Name, header.BorderSizePixel = "Encabezado", 0
 header.AnchorPoint, header.Position, header.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, -14), UDim2.new(0.7, 0, 0, 58)
 header.Parent = panel
-Kit.Gradient(header, UI.Red:Lerp(Color3.new(1, 1, 1), 0.2), UI.Red:Lerp(Color3.new(0, 0, 0), 0.15))
-Kit.Corner(header, UDim.new(1, 0))
-Kit.Stroke(header, Color3.new(1, 1, 1), 3, 0.2)
+Kit.Skin(header, "BotonRojo", { Cut = 13, Glow = 0.5 })
 local title = text(header, "TU BOXEADOR", 30, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1))
-title.Name = "Title"
+title.Name, title.ZIndex = "Title", 3
 Kit.TextStroke(title, UI.Ink, 3)
 
 -- Vista previa: escenario con degradado y el boxeador girando despacio.
@@ -71,9 +69,7 @@ local stage = Instance.new("Frame")
 stage.Name, stage.Position, stage.Size = "Escenario", UDim2.fromOffset(16, 70), UDim2.fromOffset(250, HEIGHT - 86)
 stage.BorderSizePixel = 0
 stage.Parent = panel
-Kit.Gradient(stage, Color3.fromRGB(58, 82, 150), Color3.fromRGB(20, 26, 52))
-Kit.Corner(stage, 10)
-Kit.Stroke(stage, UI.Gold, 2, 0.4)
+Kit.Skin(stage, "MarcoRaro", { Cut = 16 })
 local viewport = Instance.new("ViewportFrame")
 viewport.Name, viewport.Size, viewport.BackgroundTransparency = "Preview", UDim2.fromScale(1, 1), 1
 viewport.Ambient, viewport.LightColor, viewport.LightDirection = Color3.fromRGB(190, 190, 200), Color3.new(1, 1, 1), Vector3.new(-1, -1, -1)
@@ -82,10 +78,8 @@ local world = Instance.new("WorldModel")
 world.Parent = viewport
 local camera = Instance.new("Camera")
 camera.FieldOfView=35
-camera.CFrame, camera.Parent = CFrame.lookAt(Vector3.new(3, 1.6, -7), Vector3.new(0, 0.2, 0)), viewport
+camera.CFrame, camera.Parent = CFrame.lookAt(Vector3.new(3.3, 1.4, -7.8), Vector3.new(0, -0.05, 0)), viewport
 viewport.CurrentCamera = camera
-local floorTag = text(stage, "VISTA PREVIA", 12, UI.Muted, Kit.TitleFont, UDim2.new(0, 0, 1, -24), UDim2.new(1, 0, 0, 20))
-floorTag.TextTransparency = 0.2
 
 local preview
 local previewRevision = 0
@@ -166,7 +160,9 @@ for index, field in ipairs(Config.Visible or Config.Fields) do
 			swatch.Name, swatch.Text = entry.Name, ""
 			swatch.Size, swatch.Position = UDim2.fromOffset(44, 44), UDim2.fromOffset(4 + (option - 1) * 58, 26)
 			swatch.Parent = group
-			Kit.Button(swatch, Color3.fromRGB(entry.Color[1], entry.Color[2], entry.Color[3]), { Round = true, Thickness = 3 })
+			swatch.AutoButtonColor, swatch.BackgroundColor3 = false, Color3.fromRGB(entry.Color[1], entry.Color[2], entry.Color[3])
+			Kit.Corner(swatch, UDim.new(1, 0))
+			Kit.Stroke(swatch, UI.Ink, 3)
 			swatch.Activated:Connect(function() pick(option) end)
 			swatches[option] = swatch
 		end
@@ -183,10 +179,11 @@ for index, field in ipairs(Config.Visible or Config.Fields) do
 		-- Flechas ‹ › para recorrer las opciones.
 		local function arrow(name, glyph, x, delta)
 			local button = Instance.new("TextButton")
-			button.Name, button.Text, button.TextSize = name, glyph, 28
+			button.Name, button.Text = name, ""
 			button.Size, button.Position = UDim2.fromOffset(44, 44), UDim2.fromOffset(x, 26)
 			button.Parent = group
-			Kit.Button(button, Color3.fromRGB(40, 54, 96), { Round = true })
+			Kit.Button(button, "Acero", { Cut = 10 })
+			Kit.Sprite(button, "Flecha", 26, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = glyph == "‹" and 180 or 0, ZIndex = 3 })
 			button.Activated:Connect(function()
 				local count = #Config[field]
 				pick((choice[field] - 1 + delta) % count + 1)
@@ -207,10 +204,8 @@ for _, refresh in ipairs(refreshers) do refresh() end
 local tip = Instance.new("Frame")
 tip.Name = "Consejo"
 tip.Position, tip.Size = UDim2.fromOffset(284, HEIGHT - 226), UDim2.fromOffset(WIDTH - 300, 92)
-tip.BackgroundColor3, tip.BackgroundTransparency, tip.BorderSizePixel = UI.PanelTop, 0.6, 0
 tip.Parent = panel
-Kit.Corner(tip, 16)
-Kit.Stroke(tip, Color3.new(1, 1, 1), 2, 0.6)
+Kit.Skin(tip, "VidrioAcero", { Cut = 13 })
 local tipTitle = text(tip, "CÓMO SUBIR DE RANGO", 14, UI.Gold, Kit.TitleFont, UDim2.fromOffset(12, 6), UDim2.new(1, -24, 0, 18))
 tipTitle.TextXAlignment = Enum.TextXAlignment.Left
 Kit.TextStroke(tipTitle, UI.Ink, 2)
@@ -222,10 +217,10 @@ tipRow.Parent = tip
 local tipLayout = Instance.new("UIListLayout")
 tipLayout.FillDirection, tipLayout.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
 tipLayout.Padding, tipLayout.Parent = UDim.new(0, 6), tipRow
-for _, item in ipairs({ { "Fuerza", "Costal" }, { "Velocidad", "Pera" }, { "Stamina", "Cuerda" }, { "Defensa", "Saco doble" } }) do
+for _, item in ipairs({ { "Fuerza", "Costal" }, { "Velocidad", "Pera" }, { "Stamina", "Cuerda" }, { "Defensa", "Esquives" } }) do
 	local cell = Instance.new("Frame")
 	cell.BackgroundTransparency, cell.Size, cell.Parent = 1, UDim2.new(0.25, -6, 1, 0), tipRow
-	local bubble = Kit.IconBubble(cell, UI.StatIcons[item[1]], UI.StatColors[item[1]], 36)
+	local bubble = Kit.Sprite(cell, "Stat" .. item[1], 38)
 	bubble.AnchorPoint, bubble.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
 	local word = text(cell, item[2], 13, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 40), UDim2.new(1, 0, 0, 18))
 	Kit.TextStroke(word, UI.Ink, 2)
@@ -235,8 +230,8 @@ local save = Instance.new("TextButton")
 save.Name, save.Text, save.TextSize = "Confirmar", "¡LISTO, A ENTRENAR!", 24
 save.Position, save.Size = UDim2.fromOffset(284, HEIGHT - 120), UDim2.fromOffset(WIDTH - 300, 56)
 save.Parent = panel
-Kit.Button(save, UI.Green, { Round = true, Thickness = 3 })
-local message = text(panel, "Elige tu color: se ve en los guantes y el cinturón. Se guardará tu elección.", 14, UI.Muted, Kit.BodyFont,
+Kit.Button(save, "Verde", { Cut = 13, Glow = 0.5 })
+local message = text(panel, "Se ve en los guantes y el cinturón.", 14, UI.Muted, Kit.BodyFont,
 	UDim2.fromOffset(284, HEIGHT - 56), UDim2.fromOffset(WIDTH - 300, 40))
 message.Name, message.TextWrapped = "Message", true
 

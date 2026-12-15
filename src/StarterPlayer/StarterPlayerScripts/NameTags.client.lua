@@ -4,9 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Theme = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Theme"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
-local UI = Theme.UI
 local player = Players.LocalPlayer
 local TagDistance = 90
 
@@ -32,17 +30,14 @@ local function build(other, character)
 	Kit.Title(name, nil, Color3.new(1, 1, 1))
 	local badge = Instance.new("TextLabel")
 	badge.Name, badge.AnchorPoint, badge.Position = "Rango", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 31)
-	badge.Size, badge.AutomaticSize = UDim2.fromOffset(0, 22), Enum.AutomaticSize.X
-	badge.BorderSizePixel, badge.TextColor3, badge.TextSize = 0, Color3.new(1, 1, 1), 15
 	badge.Parent = board
-	Kit.Title(badge, 15, Color3.new(1, 1, 1))
-	Kit.Corner(badge, UDim.new(1, 0))
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft, pad.PaddingRight, pad.Parent = UDim.new(0, 10), UDim.new(0, 10), badge
+	Kit.Title(badge, 13, Color3.new(1, 1, 1))
+	badge.Size = UDim2.fromOffset(96, 22)
+	Kit.Skin(badge, "BotonNaranja", { Cut = 6 })
 	local function refresh()
 		local rank = other:GetAttribute("Rango")
 		badge.Text = rankText(rank)
-		badge.BackgroundColor3 = (UI.RankColors and UI.RankColors[rank]) or UI.Muted
+		Kit.SetSkin(badge, rank == "Semi-pro" and "BotonNaranja" or rank == "Amateur" and "BotonAzul" or "BotonVerde")
 	end
 	refresh()
 	local connection = other:GetAttributeChangedSignal("Rango"):Connect(function()

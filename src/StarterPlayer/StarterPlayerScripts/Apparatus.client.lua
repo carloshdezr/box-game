@@ -52,25 +52,27 @@ end, false, Enum.ContextActionPriority.Default.Value + 61,
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.Enabled = "ApparatusButtons", false, false
 gui.Parent = player:WaitForChild("PlayerGui")
-local function levelButton(name, text, x, delta)
+-- right y bottom = márgenes de la maqueta de celular; nada se encima con GOLPE, BAJAR ni las monedas.
+local function levelButton(name, text, right, delta)
 	local button = Instance.new("TextButton")
-	button.Name, button.Text = name, text
-	button.AnchorPoint, button.Size, button.Position = Vector2.new(1, 1), UDim2.fromOffset(68, 68), UDim2.new(1, x, 1, -150)
+	button.Name, button.Text = name, ""
+	button.AnchorPoint, button.Size, button.Position = Vector2.new(1, 1), UDim2.fromOffset(64, 64), UDim2.new(1, -right, 1, -232)
+	Kit.Adapt(button, function(_, unit) button.Position = UDim2.new(1, -right * unit, 1, -232 * unit) end)
 	button.TextSize = 36
-	Kit.Button(button, Color3.fromRGB(40, 54, 96), { Round = true, Transparency = 0.12, NoHover = true })
-	Kit.Stroke(button, Kit.Colors.Gold, 3, 0.2)
+	Kit.Button(button, "Azul", { Round = true, NoHover = true })
+	Kit.Sprite(button, text, UDim2.fromScale(0.5, 0.5), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
 	button.Activated:Connect(function() Remote:FireServer("Level", delta) end)
 	button.Parent = gui
 end
-levelButton("Bajar", "−", -132, -1)
-levelButton("Subir", "+", -40, 1)
+levelButton("Bajar", "Menos", 112, -1)
+levelButton("Subir", "Mas", 34, 1)
 -- En la pera, GOLPE es la mano izquierda y este botón la derecha.
 local rightButton = Instance.new("TextButton")
 rightButton.Name, rightButton.Text, rightButton.Visible = "ManoDerecha", "DER", false
-rightButton.AnchorPoint, rightButton.Size, rightButton.Position = Vector2.new(1, 1), UDim2.fromOffset(96, 96), UDim2.new(1, -24, 1, -250)
-rightButton.TextSize = 22
-Kit.Button(rightButton, Kit.Colors.Orange, { Round = true, Transparency = 0.12, NoHover = true })
-Kit.Stroke(rightButton, Color3.new(1, 1, 1), 3, 0.35)
+rightButton.AnchorPoint, rightButton.Size = Vector2.new(1, 1), UDim2.fromOffset(96, 96)
+rightButton.TextSize = 24
+Kit.Adapt(rightButton, function(_, unit) rightButton.Position = UDim2.new(1, -158 * unit, 1, -126 * unit) end)
+Kit.Button(rightButton, "Naranja", { Round = true, NoHover = true })
 rightButton.Activated:Connect(function() if onSpeedBag() then action("Der") end end)
 rightButton.Parent = gui
 task.spawn(function()

@@ -65,7 +65,7 @@ local function buildBoard()
 	local model = Instance.new("Model")
 	model.Name = "TableroVictorias"
 	-- Tablero estilo juegos populares: panel azul redondo con borde blanco sobre una pieza invisible, título en
-	-- placa dorada con trofeo, medallas 🥇🥈🥉 y letra gruesa con contorno (antes: caja negra con marco).
+	-- placa dorada con trofeo, medallas de metal y letra gruesa con contorno (antes: caja negra con marco).
 	local board = Instance.new("Part")
 	board.Name, board.Anchored, board.CanCollide, board.CanQuery = "Tablero", true, false, false
 	board.Size = Vector3.new(Settings.BoardWidth, Settings.BoardHeight, 0.3)
@@ -106,26 +106,22 @@ local function buildBoard()
 		l.BackgroundTransparency, l.Text, l.TextScaled = 1, text, true
 		l.Size, l.Position, l.TextColor3 = size, position, color
 		l.Font, l.TextXAlignment = UI.TitleFont, align or Enum.TextXAlignment.Center
-		l.Parent = parent
+		l.ZIndex, l.Parent = 3, parent
 		outline(l, 3, true)
 		return l
 	end
 	local panel = Instance.new("Frame")
 	panel.Name, panel.BorderSizePixel = "Panel", 0
 	panel.Position, panel.Size = UDim2.fromScale(0.02, 0.1), UDim2.fromScale(0.96, 0.88)
-	panel.BackgroundColor3, panel.BackgroundTransparency = Color3.new(1, 1, 1), 0.1
 	panel.Parent = gui
-	local shade = Instance.new("UIGradient")
-	shade.Color, shade.Rotation, shade.Parent = ColorSequence.new(UI.PanelTop, UI.PanelBottom), 90, panel
-	round(panel)
-	outline(panel, 10)
+	SignKit.Skin(panel, "MarcoAcero", 44)
 	local header = Instance.new("Frame")
 	header.Name, header.BackgroundTransparency = "Titulo", 1
 	header.AnchorPoint, header.Position, header.Size = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0), UDim2.fromScale(0.78, 0.17)
 	header.Parent = gui
-	SignKit.Plate(header, { Color = UI.Gold, Icon = UI.RankIcon or "🏆", Title = "TOP 10 · VICTORIAS", Height = Settings.BoardHeight * 0.17 * PPS })
+	SignKit.Plate(header, { Color = UI.Gold, Icon = "Trofeo", Title = "TOP 10 · VICTORIAS", Height = Settings.BoardHeight * 0.17 * PPS })
 	local list = {}
-	local medals = { "🥇", "🥈", "🥉" }
+	local medals = { "CirculoOro", "CirculoAcero", "CirculoNaranja" }
 	for i = 1, Settings.Size do
 		local y = 0.13 + (i - 1) * 0.076
 		local row = Instance.new("Frame")
@@ -133,11 +129,13 @@ local function buildBoard()
 		row.BackgroundColor3, row.BackgroundTransparency = Color3.new(1, 1, 1), i <= 3 and 0.78 or 0.88
 		row.Parent = panel
 		round(row, UDim.new(1, 0))
-		local place = label(row, medals[i] or tostring(i), UDim2.fromScale(0.1, 0.9), UDim2.fromScale(0.015, 0.05), Color3.new(1, 1, 1))
+		local place = label(row, tostring(i), UDim2.fromScale(0.1, 0.9), UDim2.fromScale(0.015, 0.05), Color3.new(1, 1, 1))
 		place.Name = "Puesto"
+		if medals[i] then SignKit.Sprite(row, medals[i], UDim2.fromScale(0.12, 1.3), UDim2.fromScale(0.065, 0.5), 1) end
 		local name = label(row, "—", UDim2.fromScale(0.64, 0.78), UDim2.fromScale(0.14, 0.11), Color3.new(1, 1, 1), Enum.TextXAlignment.Left)
 		local wins = label(row, "", UDim2.fromScale(0.2, 0.86), UDim2.fromScale(0.77, 0.07), UI.Gold, Enum.TextXAlignment.Right)
-		list[i] = { name = name, wins = wins }
+		list[i] = { name = name, wins = wins, crown = SignKit.Sprite(row, "Corona", UDim2.fromScale(0.07, 0.8), UDim2.fromScale(0.78, 0.5)) }
+		list[i].crown.Visible = false
 	end
 	local foot = label(panel, "", UDim2.fromScale(0.9, 0.05), UDim2.fromScale(0.05, 0.9), UI.Muted)
 	local folder = workspace:FindFirstChild("GymFromRepo") or workspace
@@ -166,7 +164,8 @@ local function refreshBoard(list, foot)
 	for i, line in ipairs(list) do
 		local row = rows[i]
 		line.name.Text = row and nameOf(row.userId) or "—"
-		line.wins.Text = row and ("🥊 " .. tostring(row.wins)) or ""
+		line.crown.Visible = row ~= nil
+		line.wins.Text = row and tostring(row.wins) or ""
 	end
 	foot.Text = store and (updated and ("Se actualiza cada " .. math.floor(Settings.RefreshSeconds / 60) .. " min") or "Sin conexión al tablero")
 		or "Sin conexión al tablero"

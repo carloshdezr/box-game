@@ -1,80 +1,142 @@
--- Estilo común de la interfaz (HUD, avisos, botones táctiles, menús). Solo visual: no decide nada del juego.
--- Paleta del club: azul marino, borde dorado, rojo de acento; títulos en FredokaOne (estilo anime).
+-- Kit de la interfaz (2026-12-15): todo se arma con las piezas de las maquetas aprobadas (docs/maquetas-ui): marcos
+-- y botones biselados de metal, barras inclinadas con segmentos, círculos e íconos. Solo visual: no decide nada del juego.
+--   Kit.Sprite(padre, "Moneda", tamaño, props)   ícono o pieza suelta
+--   Kit.Skin(objeto, "MarcoMitico", {Cut, Glow}) marco biselado detrás del objeto (se estira sin deformarse)
+--   Kit.Panel / Kit.Button / Kit.Bar             marco, botón y barra con su comportamiento
+--   Kit.Adapt(objeto, fn)                        fn(celular, unidad): medidas de la maqueta de PC (1600×900) o celular (874×402)
+--   Kit.Window(gui, nombre, título)              ventana a pantalla completa con las medidas de la maqueta
 local TweenService = game:GetService("TweenService")
-local Theme = require(script.Parent:WaitForChild("Config"):WaitForChild("Theme"))
-
-local Kit = {}
+local TextService = game:GetService("TextService")
+local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
+local Config = script.Parent:WaitForChild("Config")
+local Theme = require(Config:WaitForChild("Theme"))
+local Assets = require(Config:WaitForChild("UIAssets"))
+local Sprites = require(Config:WaitForChild("UISprites"))
 local Audio = require(script.Parent.PresentationAudio)
 local UI = Theme.UI
--- Imágenes de ForgeGUI (Config/UIAssets). Kit.Asset devuelve nil si aún no hay ID, y cada pantalla cae al estilo anterior.
-local okAssets, Assets = pcall(function() return require(script.Parent.Config:WaitForChild("UIAssets", 5)) end)
-Assets = okAssets and type(Assets) == "table" and Assets or {}
+local White = Color3.new(1, 1, 1)
+local rgb = Color3.fromRGB
+
+local Kit = { Colors = UI, TitleFont = UI.TitleFont, BodyFont = UI.BodyFont }
+-- Color vivo de cada pieza (para brillos y letras).
+Kit.Tone = {
+	Comun = rgb(227, 233, 243), Raro = rgb(95, 182, 255), Epico = rgb(213, 139, 255), Legendario = rgb(255, 203, 69), Mitico = rgb(255, 106, 102),
+	Oro = rgb(255, 214, 107), Acero = rgb(170, 182, 204), Verde = rgb(47, 192, 74), Azul = rgb(45, 123, 255), Rojo = rgb(242, 54, 69),
+	Naranja = rgb(255, 138, 31), Morado = rgb(122, 77, 255),
+}
+local GlowTone = { Comun = rgb(154, 166, 184), Raro = rgb(31, 134, 255), Epico = rgb(160, 43, 255), Legendario = rgb(255, 179, 31),
+	Mitico = rgb(255, 43, 60), Oro = rgb(217, 160, 50), Acero = rgb(85, 97, 122) }
+local function toneOf(skin)
+	local name = skin:gsub("^Marco", ""):gsub("^Boton", ""):gsub("^Vidrio", ""):gsub("^Circulo", "")
+	return GlowTone[name] or Kit.Tone[name] or White
+end
+
 function Kit.Asset(name)
 	local id = Assets[name]
-	if id and id ~= 0 and id ~= "" then return "rbxassetid://" .. tostring(id) end
-	return nil
+	return id and id ~= 0 and "rbxassetid://" .. tostring(id) or nil
 end
--- ImageLabel con la imagen `name` (fondo transparente, se ajusta sin deformarse). nil si no hay imagen.
-function Kit.Image(parent, name, size, props)
-	local asset = Kit.Asset(name)
-	if not asset then return nil end
+task.spawn(function()
+	local list = {}
+	for _, id in pairs(Assets) do
+		local image = Instance.new("ImageLabel")
+		image.Image = "rbxassetid://" .. id
+		table.insert(list, image)
+	end
+	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+end)
+
+---------------------------------------------------------------- piezas
+local function toSize(size) return typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32) end
+local function useSprite(image, name)
+	local s = Sprites[name]
+	if s then
+		image.Image, image.ImageRectOffset, image.ImageRectSize = Kit.Asset(s[1]), Vector2.new(s[2], s[3]), Vector2.new(s[4], s[5])
+	else
+		image.Image, image.ImageRectOffset, image.ImageRectSize = Kit.Asset(name) or "", Vector2.zero, Vector2.zero
+	end
+end
+Kit.SetSprite = useSprite
+function Kit.Sprite(parent, name, size, props)
 	local image = Instance.new("ImageLabel")
-	image.Name, image.BackgroundTransparency, image.Image = name, 1, asset
-	image.ScaleType = Enum.ScaleType.Fit
-	image.Size = typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32)
+	image.Name, image.BackgroundTransparency, image.ScaleType = name, 1, Enum.ScaleType.Fit
+	image.Size = toSize(size)
+	useSprite(image, name)
 	for key, value in pairs(props or {}) do image[key] = value end
 	image.Parent = parent
 	return image
 end
--- Ícono: imagen si existe, si no el emoji de siempre (TextLabel).
-function Kit.Icon(parent, name, emoji, size, props)
-	local image = Kit.Image(parent, name, size, props)
-	if image then return image end
-	local label = Instance.new("TextLabel")
-	label.Name, label.BackgroundTransparency, label.Text = name, 1, emoji or ""
-	label.TextScaled, label.Font = true, UI.TitleFont
-	label.Size = typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32)
-	for key, value in pairs(props or {}) do label[key] = value end
-	label.Parent = parent
-	return label
-end
--- Botón con piel de imagen (ForgeGUI): la imagen va detrás y el texto de Roblox encima, nítido.
--- Devuelve true si se aplicó la imagen; si no, el que llama usa Kit.Button como antes.
-function Kit.SkinButton(button, name, options)
-	local asset = Kit.Asset(name)
-	if not asset then return false end
-	options = options or {}
-	button.BackgroundTransparency, button.BorderSizePixel, button.AutoButtonColor = 1, 0, false
-	for _, child in ipairs(button:GetChildren()) do
-		if child:IsA("UIStroke") and child.Name ~= "ContornoTexto" or child:IsA("UIGradient") then child:Destroy() end
-	end
-	local skin = button:FindFirstChild("Piel") or Instance.new("ImageLabel")
-	skin.Name, skin.BackgroundTransparency, skin.Image = "Piel", 1, asset
-	skin.ScaleType = options.ScaleType or Enum.ScaleType.Stretch
-	skin.Size, skin.Position = UDim2.fromScale(1, 1), UDim2.new()
-	skin.ZIndex = button.ZIndex
-	skin.Parent = button
-	button.ZIndex = button.ZIndex + 1
-	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
-	button.Font = UI.TitleFont
-	local pad = button:FindFirstChildOfClass("UIPadding") or Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(options.IconSide or 0.22, 0)
-	pad.PaddingRight = UDim.new(0.06, 0)
-	pad.Parent = button
-	Kit.TextStroke(button, UI.Ink, 2)
-	-- Rebote al pasar el mouse y al presionar.
-	local scale = button:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
-	scale.Parent = button
-	button.MouseEnter:Connect(function() TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1.05 }):Play() end)
-	button.MouseLeave:Connect(function() TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1 }):Play() end)
-	button.MouseButton1Down:Connect(function() TweenService:Create(scale, TweenInfo.new(0.06), { Scale = 0.94 }):Play() end)
-	button.MouseButton1Up:Connect(function() TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1 }):Play() end)
-	return true
-end
-Kit.Colors = UI
-Kit.TitleFont = UI.TitleFont
-Kit.BodyFont = UI.BodyFont
+Kit.Image = Kit.Sprite
+Kit.Icon = function(parent, name, _, size, props) return Kit.Sprite(parent, name, size, props) end
 
+-- Las piezas van en una carpeta: los UIListLayout y UIPadding del objeto no las mueven.
+local function skinFolder(object)
+	local folder = object:FindFirstChild("Piel")
+	if folder then folder:ClearAllChildren() return folder end
+	folder = Instance.new("Folder")
+	folder.Name = "Piel"
+	-- El texto propio de un botón o letrero queda encima de su piel (ZIndexBehavior Global).
+	if (object:IsA("TextLabel") or object:IsA("TextButton")) and not object:GetAttribute("PielZ") then
+		object:SetAttribute("PielZ", object.ZIndex)
+		object.ZIndex += 1
+	end
+	folder.Parent = object
+	return folder
+end
+local function slice(folder, name, z, cut, margin, center)
+	local s = cut / 48 -- el bisel mide 48 px en la hoja
+	local image = Kit.Sprite(folder, name, UDim2.new(1, margin * 2 * s, 1, margin * 2 * s), { Position = UDim2.fromOffset(-margin * s, -margin * s),
+		ScaleType = Enum.ScaleType.Slice, SliceCenter = center, SliceScale = s, ZIndex = z })
+	return image
+end
+-- options: Cut (bisel en px), Glow (0–1), GlowColor, Transparency
+function Kit.Skin(object, name, options)
+	options = options or {}
+	local folder = skinFolder(object)
+	local z = object:GetAttribute("PielZ") or object.ZIndex
+	object.BackgroundTransparency, object.BorderSizePixel = 1, 0
+	object:SetAttribute("PielNombre", name)
+	if name:find("^Circulo") then
+		local image = Kit.Sprite(folder, name, UDim2.fromScale(1.287, 1.287), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = z })
+		image.Name = "Marco"
+		return folder
+	end
+	local height = object.Size.Y.Offset
+	local cut = options.Cut or math.clamp(height > 0 and height * 0.22 or 16, 7, 24)
+	if options.Glow and options.Glow > 0 then
+		local halo = slice(folder, "Halo", z, cut, 52, Rect.new(110, 110, 170, 170))
+		halo.Name, halo.ImageColor3, halo.ImageTransparency = "Halo", options.GlowColor or toneOf(name), 1 - 0.8 * options.Glow
+	end
+	local image = slice(folder, name, z, cut, 20, Rect.new(79, 79, 85, 161))
+	image.Name, image.ImageTransparency = "Marco", options.Transparency or 0
+	if name:find("^Marco") then -- las tarjetas se apagan hacia abajo, para que el nombre se lea
+		local shade = Instance.new("Frame")
+		shade.Name, shade.BackgroundColor3, shade.BorderSizePixel, shade.ZIndex = "Sombra", Color3.fromRGB(5, 7, 11), 0, z
+		local edge = cut > 12 and 4 or 2
+		shade.Position, shade.Size, shade.Parent = UDim2.fromOffset(edge, edge), UDim2.new(1, -edge * 2, 1, -edge * 2), folder
+		Kit.Corner(shade, UDim.new(0, cut * 1.6))
+		Kit.Fog(shade)
+	end
+	return folder
+end
+function Kit.Fog(frame)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.3, 0.72), NumberSequenceKeypoint.new(0.65, 0.4), NumberSequenceKeypoint.new(1, 0.14) })
+	gradient.Parent = frame
+end
+-- Cambia la pieza de un objeto que ya tiene piel (pestañas, botones que cambian de estado).
+function Kit.SetSkin(object, name, glow)
+	if object:GetAttribute("PielNombre") ~= name then
+		object:SetAttribute("PielNombre", name)
+		useSprite(object.Piel.Marco, name)
+	end
+	local halo = object.Piel:FindFirstChild("Halo")
+	if halo then halo.ImageColor3, halo.ImageTransparency = toneOf(name), 1 - 0.8 * (glow or 0) end
+end
+
+---------------------------------------------------------------- ayudas sueltas
 local function ensure(parent, class)
 	local found = parent:FindFirstChildOfClass(class)
 	if not found then
@@ -83,32 +145,33 @@ local function ensure(parent, class)
 	end
 	return found
 end
-
 function Kit.Corner(object, radius)
 	local corner = ensure(object, "UICorner")
 	corner.CornerRadius = typeof(radius) == "UDim" and radius or UDim.new(0, radius or UI.Radius)
 	return corner
 end
-
 function Kit.Stroke(object, color, thickness, transparency)
-	local stroke = ensure(object, "UIStroke")
+	local stroke = object:FindFirstChild("Borde") or Instance.new("UIStroke")
+	stroke.Name, stroke.Parent = "Borde", object
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Color, stroke.Thickness, stroke.Transparency = color or UI.Gold, thickness or 2, transparency or 0
 	return stroke
 end
-
--- Contorno del texto (no del marco): da el look de letrero anime.
+function Kit.Gradient(object, top, bottom, rotation)
+	local gradient = ensure(object, "UIGradient")
+	gradient.Color, gradient.Rotation = ColorSequence.new(top, bottom), rotation or 90
+	object.BackgroundColor3 = White
+	return gradient
+end
+-- Contorno del texto (no del marco). Sigue al texto cuando se desvanece.
 function Kit.TextStroke(label, color, thickness)
 	local holder = label:FindFirstChild("ContornoTexto")
 	if not holder then
 		holder = Instance.new("UIStroke")
-		holder.Name = "ContornoTexto"
-		holder.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-		holder.Parent = label
+		holder.Name, holder.ApplyStrokeMode, holder.Parent = "ContornoTexto", Enum.ApplyStrokeMode.Contextual, label
 	end
 	holder.Color, holder.Thickness = color or UI.Ink, thickness or 2
 	label.TextStrokeTransparency = 1
-	-- El contorno sigue al texto cuando se desvanece (si no, queda un letrero fantasma).
 	if not label:GetAttribute("ContornoLigado") then
 		label:SetAttribute("ContornoLigado", true)
 		local function follow() holder.Transparency = label.TextTransparency end
@@ -117,215 +180,176 @@ function Kit.TextStroke(label, color, thickness)
 	end
 	return holder
 end
-
-function Kit.Gradient(object, top, bottom, rotation)
-	local gradient = ensure(object, "UIGradient")
-	gradient.Color = ColorSequence.new(top, bottom)
-	gradient.Rotation = rotation or 90
-	object.BackgroundColor3 = Color3.new(1, 1, 1)
-	return gradient
-end
-
--- Panel suave: pizarra translúcida, esquinas muy redondas y una sombra difusa en vez de borde.
-function Kit.Panel(frame, options)
-	options = options or {}
-	frame.BorderSizePixel = 0
-	frame.BackgroundTransparency = options.Transparency or UI.PanelTransparency
-	if frame:IsA("TextLabel") or frame:IsA("TextButton") then
-		-- UIGradient también tiñe el texto: en objetos con texto se usa color liso.
-		frame.BackgroundColor3 = (options.Top or UI.PanelTop):Lerp(options.Bottom or UI.PanelBottom, 0.55)
-	else
-		Kit.Gradient(frame, options.Top or UI.PanelTop, options.Bottom or UI.PanelBottom)
-	end
-	Kit.Corner(frame, options.Radius)
-	if options.Stroke ~= false then
-		Kit.Stroke(frame, options.StrokeColor or UI.PanelStroke, options.Thickness or 1.25, options.StrokeTransparency or UI.PanelStrokeTransparency)
-	end
-	if options.Relief ~= false and not frame:IsA("ScrollingFrame") then
-		Kit.Relief(frame, { Shine = 0.88, ShineHeight = 0.4, Shadow = 0.6, ShadowHeight = 14, Inner = options.StrokeColor or UI.PanelStroke, InnerTransparency = 0.6 })
-	end
-	return frame
-end
-
--- Relieve (2026-12-13, Carlos: «la UI se ve plana»): brillo arriba, sombra interior abajo, borde doble (oscuro por
--- fuera y claro por dentro) y, si existe la imagen TexturaPanel en Config/UIAssets, una textura sutil.
--- Las piezas van en una carpeta «Relieve» (los UIListLayout/UIGridLayout no las acomodan) y no reciben clics.
--- options: Shine (transparencia del brillo, 0–1), ShineHeight (fracción), Shadow (transparencia), ShadowHeight (px),
--- Inner (color del borde interior), InnerTransparency, Outer (color del borde exterior; false = sin él), Inset (px).
-function Kit.Relief(frame, options)
-	options = options or {}
-	local old = frame:FindFirstChild("Relieve")
-	if old then old:Destroy() end
-	local folder = Instance.new("Folder")
-	folder.Name = "Relieve"
-	local corner = frame:FindFirstChildOfClass("UICorner")
-	local radius = corner and corner.CornerRadius or UDim.new(0, 0)
-	local function round(o, minus)
-		local c = Instance.new("UICorner")
-		c.CornerRadius = radius.Scale > 0 and radius or UDim.new(0, math.max(0, radius.Offset - (minus or 0)))
-		c.Parent = o
-	end
-	local z = frame.ZIndex
-	local function piece(name)
-		local f = Instance.new("Frame")
-		f.Name, f.BorderSizePixel, f.ZIndex, f.Active = name, 0, z, false
-		pcall(function() f.Interactable = false end)
-		f.Parent = folder
-		return f
-	end
-	local inset = options.Inset or 3
-	-- Textura sutil (opcional, imagen de Config/UIAssets → TexturaPanel).
-	local texture = Kit.Asset("TexturaPanel")
-	if texture and options.Texture ~= false then
-		local t = Instance.new("ImageLabel")
-		t.Name, t.BackgroundTransparency, t.Image, t.ZIndex = "Textura", 1, texture, z
-		t.ScaleType, t.TileSize, t.ImageTransparency = Enum.ScaleType.Tile, UDim2.fromOffset(128, 128), options.TextureTransparency or 0.9
-		t.Size = UDim2.fromScale(1, 1)
-		round(t)
-		t.Parent = folder
-	end
-	-- Brillo arriba: blanco que se desvanece hacia abajo.
-	local shine = piece("Brillo")
-	shine.BackgroundColor3 = Color3.new(1, 1, 1)
-	shine.Size = UDim2.new(1, -inset * 2, options.ShineHeight or 0.5, -inset)
-	shine.Position = UDim2.fromOffset(inset, inset)
-	round(shine, inset)
-	local g = Instance.new("UIGradient")
-	g.Rotation = 90
-	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, options.Shine or 0.8), NumberSequenceKeypoint.new(1, 1) })
-	g.Parent = shine
-	-- Sombra interior abajo.
-	local shadow = piece("SombraInterior")
-	shadow.BackgroundColor3 = Color3.new(0, 0, 0)
-	shadow.AnchorPoint = Vector2.new(0, 1)
-	shadow.Size = UDim2.new(1, 0, 0, options.ShadowHeight or 12)
-	shadow.Position = UDim2.fromScale(0, 1)
-	round(shadow)
-	local sg = Instance.new("UIGradient")
-	sg.Rotation = 90
-	sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, options.Shadow or 0.5) })
-	sg.Parent = shadow
-	-- Borde interior claro (el exterior es el UIStroke del objeto).
-	local inner = piece("BordeInterior")
-	inner.BackgroundTransparency = 1
-	inner.Size = UDim2.new(1, -inset * 2, 1, -inset * 2)
-	inner.Position = UDim2.fromOffset(inset, inset)
-	round(inner, inset)
-	local stroke = Instance.new("UIStroke")
-	stroke.Color, stroke.Thickness, stroke.Transparency = options.Inner or Color3.new(1, 1, 1), 1, options.InnerTransparency or 0.72
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Parent = inner
-	-- Borde exterior oscuro (contorno de la pieza).
-	if options.Outer ~= false then
-		local outer = piece("BordeExterior")
-		outer.BackgroundTransparency = 1
-		local o = options.OuterThickness or 2
-		local own = frame:FindFirstChildOfClass("UIStroke")
-		local gap = (own and own.Thickness or 0) + o / 2
-		outer.Size = UDim2.new(1, gap * 2, 1, gap * 2)
-		outer.Position = UDim2.fromOffset(-gap, -gap)
-		local oc = Instance.new("UICorner")
-		oc.CornerRadius = radius.Scale > 0 and radius or UDim.new(0, radius.Offset + gap)
-		oc.Parent = outer
-		local os_ = Instance.new("UIStroke")
-		os_.Color, os_.Thickness, os_.Transparency = options.Outer or UI.Ink, o, options.OuterTransparency or 0.15
-		os_.Parent = outer
-	end
-	folder.Parent = frame
-	return { folder = folder, shine = shine, shadow = shadow, inner = inner }
-end
-
 function Kit.Title(label, size, color)
 	label.Font = UI.TitleFont
 	if size then label.TextSize = size end
 	label.TextColor3 = color or label.TextColor3
-	-- Contorno grueso estilo caricatura (como en los simuladores populares).
-	Kit.TextStroke(label, UI.Ink, size and math.clamp(math.floor(size / 8), 2, 5) or 3)
+	Kit.TextStroke(label, UI.Ink, size and math.clamp(size / 11, 1.2, 4) or 2)
 	return label
 end
-
--- Ícono grande en círculo de color (emoji encima con contorno). Para chips de stats, rango y botones.
-function Kit.IconBubble(parent, icon, color, size)
-	local bubble = Instance.new("TextLabel")
-	bubble.Name, bubble.Size, bubble.BorderSizePixel = "Icono", UDim2.fromOffset(size, size), 0
-	bubble.BackgroundColor3, bubble.BackgroundTransparency = color, 0.05
-	bubble.Text, bubble.TextScaled, bubble.Font = icon, true, UI.TitleFont
-	local images = { ["🥊"]="StatFuerza", ["💪"]="StatFuerza", ["⚡"]="StatVelocidad", ["🏃"]="StatStamina", ["🛡️"]="StatDefensa", ["📦"]="CajaBasica" }
-	if images[icon] and Kit.Image(bubble,images[icon],UDim2.fromScale(1,1)) then bubble.Text="" end
-	bubble.TextColor3 = Color3.new(1, 1, 1)
-	Kit.Corner(bubble, UDim.new(1, 0))
-	Kit.Stroke(bubble, Color3.new(1, 1, 1), math.max(2, math.floor(size / 14)), 0.2)
-	local pad = Instance.new("UIPadding")
-	local p = UDim.new(0, math.floor(size * 0.16))
-	pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = p, p, p, p
-	pad.Parent = bubble
-	bubble.Parent = parent
-	return bubble
-end
-
 function Kit.Body(label, size)
 	label.Font = UI.BodyFont
 	if size then label.TextSize = size end
 	return label
 end
-
--- Barra con fondo oscuro, relleno con brillo y una estela blanca que baja despacio (vida perdida).
-function Kit.Bar(back, fill, color, options)
-	options = options or {}
-	back.BorderSizePixel, back.BackgroundColor3, back.BackgroundTransparency = 0, UI.BarBack, 0.35
-	Kit.Corner(back, UDim.new(1, 0))
-	Kit.Stroke(back, UI.Shadow, options.Thickness or 2, 0.35)
-	-- Canal hundido: sombra arriba dentro del fondo de la barra.
-	if not back:FindFirstChild("CanalBarra") then
-		local groove = Instance.new("Frame")
-		groove.Name, groove.BorderSizePixel, groove.BackgroundColor3, groove.ZIndex = "CanalBarra", 0, Color3.new(0, 0, 0), back.ZIndex
-		groove.Size = UDim2.new(1, 0, 0.6, 0)
-		Kit.Corner(groove, UDim.new(1, 0))
-		local cg = Instance.new("UIGradient")
-		cg.Rotation, cg.Transparency = 90, NumberSequence.new(0.45, 1)
-		cg.Parent = groove
-		groove.Parent = back
-	end
-	back.ClipsDescendants = false
-	fill.BorderSizePixel, fill.BackgroundTransparency = 0, 0
-	Kit.Corner(fill, UDim.new(1, 0))
-	-- El degradado solo sombrea (blanco → gris): el color real es BackgroundColor3 y se puede cambiar en vivo.
-	local shade = ensure(fill, "UIGradient")
-	shade.Color, shade.Rotation = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170)), 90
-	fill.BackgroundColor3 = color
-	fill.ZIndex = back.ZIndex + 2
-	-- Brillo de vidrio en la mitad de arriba del relleno.
-	if not fill:FindFirstChild("BrilloBarra") then
-		local gloss = Instance.new("Frame")
-		gloss.Name, gloss.BorderSizePixel, gloss.BackgroundColor3, gloss.ZIndex = "BrilloBarra", 0, Color3.new(1, 1, 1), fill.ZIndex + 1
-		gloss.Size, gloss.Position = UDim2.new(1, -4, 0.45, 0), UDim2.fromOffset(2, 1)
-		Kit.Corner(gloss, UDim.new(1, 0))
-		local gg = Instance.new("UIGradient")
-		gg.Rotation, gg.Transparency = 90, NumberSequence.new(0.35, 1)
-		gg.Parent = gloss
-		gloss.Parent = fill
-	end
-	local trail
-	if options.Trail then
-		trail = Instance.new("Frame")
-		trail.Name = "Estela"
-		trail.BorderSizePixel, trail.BackgroundColor3, trail.BackgroundTransparency = 0, UI.Trail, 0.15
-		trail.Size, trail.AnchorPoint, trail.Position = fill.Size, fill.AnchorPoint, fill.Position
-		trail.ZIndex = back.ZIndex + 1
-		Kit.Corner(trail, UDim.new(1, 0))
-		trail.Parent = back
-	end
-	return { back = back, fill = fill, trail = trail, value = -1 }
+-- Letrero con contorno en una línea: Kit.Text(padre, texto, tamaño, color, props).
+function Kit.Text(parent, text, size, color, props)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency, label.Text, label.Name = 1, text or "", "Texto"
+	label.Size = UDim2.fromScale(1, 1)
+	Kit.Title(label, size, color or White)
+	for key, value in pairs(props or {}) do label[key] = value end
+	label.Parent = parent
+	return label
+end
+-- Tamaño de un aviso según su texto (con el ancho máximo dado).
+function Kit.FitText(label, maxWidth, padX, padY)
+	local bounds = TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(maxWidth, 1000))
+	label.TextWrapped = true
+	label.Size = UDim2.fromOffset(bounds.X + (padX or 24) * 2 + 4, bounds.Y + (padY or 12) * 2)
+end
+function Kit.Upper(text)
+	text = string.upper(text)
+	for low, high in pairs({ ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" }) do text = text:gsub(low, high) end
+	return text
+end
+function Kit.Number(n)
+	return (tostring(math.floor(n)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+function Kit.IconBubble(parent, icon, _, size)
+	return Kit.Sprite(parent, Sprites[icon] and icon or Assets[icon] and icon or "StatFuerza", size, { Name = "Icono" })
 end
 
+---------------------------------------------------------------- panel y botón
+-- options: Skin, StrokeColor (elige el vidrio más parecido), Cut, Glow
+function Kit.Panel(frame, options)
+	options = options or {}
+	local skin = options.Skin
+	if not skin then
+		local c = options.StrokeColor
+		local h, s = 0.12, 1
+		if c then h, s = c:ToHSV() end
+		skin = s < 0.25 and "VidrioAcero" or (h > 0.5 and h < 0.72) and "VidrioAzul" or (h < 0.04 or h > 0.92) and "VidrioRojo" or "VidrioOro"
+	end
+	Kit.Skin(frame, skin, options)
+	return frame
+end
+
+local function buttonSkin(color)
+	local h, s, v = color:ToHSV()
+	if s < 0.3 or v < 0.35 then return "Acero" end
+	if h < 0.03 or h > 0.93 then return "Rojo" end
+	if h < 0.105 then return "Naranja" end
+	if h < 0.18 then return "Oro" end
+	if h < 0.47 then return "Verde" end
+	if h < 0.68 then return "Azul" end
+	return "Morado"
+end
+local restingScale
+local scaled = {}
+local function scaleOf(object)
+	local scale = object:FindFirstChild("EscalaKit")
+	if not scale then
+		scale = Instance.new("UIScale")
+		scale.Name, scale.Parent = "EscalaKit", object
+	end
+	return scale
+end
+-- Botón de metal. color = Color3 (se elige la pieza más parecida) o nombre ("Rojo"). options: Round (círculo), Cut, Glow, NoHover, TextStroke
+function Kit.Button(button, color, options)
+	options = options or {}
+	local tone = type(color) == "string" and color or buttonSkin(color)
+	button.AutoButtonColor, button.Selectable = false, true
+	if not button:GetAttribute("AudioKit") then
+		button:SetAttribute("AudioKit", true)
+		button.Activated:Connect(function() Audio.Play("UI") end)
+	end
+	local size = button.Size
+	local round = options.Round and size.X.Scale == 0 and math.abs(size.X.Offset - size.Y.Offset) < 2
+	Kit.Skin(button, (round and "Circulo" or "Boton") .. tone, options)
+	button.Font, button.TextColor3 = UI.TitleFont, options.TextColor or White
+	Kit.TextStroke(button, UI.Ink, options.TextStroke or math.clamp(button.TextSize / 10, 1.2, 3))
+	local scale = scaleOf(button)
+	local function to(value, seconds)
+		TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value }):Play()
+	end
+	local function press(down)
+		local skin = button.Piel:FindFirstChild("Marco")
+		if skin then skin.ImageColor3 = down and rgb(185, 185, 185) or button:GetAttribute("Apagado") and rgb(120, 124, 135) or White end
+		to(restingScale(button) * (down and 0.94 or 1), down and 0.07 or 0.16)
+	end
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(true) end
+	end)
+	button.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(false) end
+	end)
+	button.MouseEnter:Connect(function() if not options.NoHover then to(restingScale(button) * 1.04, 0.12) end end)
+	button.MouseLeave:Connect(function() press(false) end)
+	return button
+end
+-- Botón apagado (no disponible): metal oscuro y letra gris.
+function Kit.Disable(button, off)
+	button:SetAttribute("Apagado", off or nil)
+	button.Piel.Marco.ImageColor3 = off and rgb(120, 124, 135) or White
+	button.TextColor3 = off and rgb(190, 196, 208) or White
+end
+
+---------------------------------------------------------------- barras inclinadas
+local SLANT = 0.55 -- inclinación: ancho de la punta respecto al alto
+local BarCenter = Rect.new(46, 35, 198, 37)
+-- Barra inclinada. options: Flip (se vacía hacia la derecha), Segments, Trail. El alto debe ir en píxeles.
+function Kit.Bar(back, fill, color, options)
+	options = options or {}
+	local h = back.Size.Y.Offset
+	local side = options.Flip and "I" or ""
+	local s, cap = h / 48, SLANT * h
+	back.BorderSizePixel, back.BackgroundTransparency, back.ClipsDescendants = 0, 1, false
+	local z = back.ZIndex
+	local function piece(parent, name, layer)
+		return Kit.Sprite(parent, name .. side, UDim2.new(1, 12 * 2 * s, 1, 12 * 2 * s), { Position = UDim2.fromOffset(-12 * s, -12 * s),
+			ScaleType = Enum.ScaleType.Slice, SliceCenter = BarCenter, SliceScale = s, ZIndex = z + layer })
+	end
+	piece(back, "BarraFondo", 0)
+	local function lane(frame, layer)
+		frame.BorderSizePixel, frame.BackgroundTransparency, frame.ZIndex = 0, 1, z + layer
+		frame.AnchorPoint = Vector2.new(options.Flip and 1 or 0, 0)
+		frame.Position = UDim2.fromScale(options.Flip and 1 or 0, 0)
+		frame.Parent = back
+	end
+	local bar = { back = back, fill = fill, cap = cap, value = -1 }
+	if options.Trail then
+		bar.trail = Instance.new("Frame")
+		bar.trail.Name = "Estela"
+		lane(bar.trail, 1)
+		piece(bar.trail, "BarraRelleno", 1).ImageColor3 = UI.Trail
+	end
+	lane(fill, 2)
+	bar.paint = piece(fill, "BarraRelleno", 2)
+	piece(fill, "BarraBrillo", 2)
+	local n = options.Segments or 10
+	for i = 1, n - 1 do
+		Kit.Sprite(back, "BarraRaya" .. side, UDim2.fromOffset(cap + h / 6, h), { Name = "Raya", AnchorPoint = Vector2.new(0.5, 0), ScaleType = Enum.ScaleType.Stretch,
+			Position = UDim2.new(i / n, cap * (0.5 - i / n), 0, 0), ZIndex = z + 3 })
+	end
+	piece(back, "BarraMarco", 3)
+	Kit.SetBarColor(bar, color)
+	return bar
+end
+function Kit.SetBarColor(bar, color)
+	if bar.color == color then return end
+	bar.color = color
+	-- La pieza es gris: arriba queda el color aclarado y abajo se oscurece sola.
+	bar.paint.ImageColor3 = color:Lerp(White, 0.06)
+end
 -- Mueve la barra con suavidad. La estela espera un poco y luego alcanza al relleno.
 function Kit.SetBar(bar, fraction)
 	fraction = math.clamp(fraction or 0, 0, 1)
 	if math.abs(fraction - bar.value) < 0.001 then return end
-	local first = bar.value < 0
-	local dropping = fraction < bar.value
+	local first, dropping = bar.value < 0, fraction < bar.value
 	bar.value = fraction
-	local size = UDim2.fromScale(fraction, 1)
+	local size = UDim2.new(fraction, bar.cap * (1 - fraction), 1, 0)
+	bar.fill.Visible = fraction > 0
 	if first then
 		bar.fill.Size = size
 		if bar.trail then bar.trail.Size = size end
@@ -341,68 +365,12 @@ function Kit.SetBar(bar, fraction)
 	end
 end
 
--- Objetos con escala automática (AutoScale) y su multiplicador en celular.
-local scaled = {}
-local function scaleOf(object)
-	local scale = object:FindFirstChild("EscalaKit")
-	if not scale then
-		scale = Instance.new("UIScale")
-		scale.Name = "EscalaKit"
-		scale.Parent = object
-	end
-	return scale
-end
-
--- Escala «en reposo»: la de AutoScale si el objeto la tiene; si no, 1. Pop y los botones regresan a ella.
-local restingScale
-
--- Botón grande con degradado, borde y rebote al tocarlo (celular y PC).
-function Kit.Button(button, color, options)
-	options = options or {}
-	button.AutoButtonColor = false
-	if not button:GetAttribute("AudioKit") then button:SetAttribute("AudioKit",true) button.Activated:Connect(function() Audio.Play("UI") end) end
-	button.BorderSizePixel, button.BackgroundTransparency = 0, options.Transparency or 0.05
-	-- Sombreado suave (blanco → gris claro) que no tiñe el texto blanco de color.
-	local shade = ensure(button, "UIGradient")
-	shade.Color, shade.Rotation = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 205)), 90
-	button.BackgroundColor3 = color
-	Kit.Corner(button, options.Radius or (options.Round and UDim.new(1, 0)) or UI.Radius)
-	-- Borde blanco grueso y semitransparente: el botón «redondo con color» de los simuladores.
-	Kit.Stroke(button, options.StrokeColor or UI.Gold, options.Thickness or 1.5, options.StrokeTransparency or 0.1)
-	button.Font = UI.TitleFont
-	button.TextColor3 = options.TextColor or Color3.new(1, 1, 1)
-	Kit.TextStroke(button, UI.Ink, options.TextStroke or 3)
-	-- Relieve: brillo arriba y labio oscuro abajo; al tocarlo se hunde (sin brillo ni labio, sombreado invertido).
-	local relief = options.Relief ~= false and Kit.Relief(button, { Shine = 0.62, ShineHeight = 0.5, Shadow = 0.35, ShadowHeight = 7, Inset = 2,
-		InnerTransparency = 0.55, OuterTransparency = 0.25 })
-	local scale = scaleOf(button)
-	local function to(value, seconds)
-		TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value }):Play()
-	end
-	local raised = shade.Color
-	local function press(down)
-		if relief then relief.shine.Visible, relief.shadow.Visible = not down, not down end
-		shade.Color = down and ColorSequence.new(Color3.fromRGB(150, 150, 150), Color3.fromRGB(215, 215, 215)) or raised
-	end
-	button.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(true) to(restingScale(button) * 0.92, 0.08) end
-	end)
-	button.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(false) to(restingScale(button), 0.18) end
-	end)
-	button.MouseEnter:Connect(function() if not options.NoHover then to(restingScale(button) * 1.04, 0.12) end end)
-	button.MouseLeave:Connect(function() to(restingScale(button), 0.12) end)
-	return button
-end
-
--- Aparece con un rebote (escala 0.6 → 1) y, si se pide, se desvanece al final.
+---------------------------------------------------------------- aparecer, rebotar, desvanecer
 function Kit.Pop(object, from)
-	local scale = scaleOf(object)
-	local rest = restingScale(object)
+	local scale, rest = scaleOf(object), restingScale(object)
 	scale.Scale = (from or 0.6) * rest
 	TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = rest }):Play()
 end
-
 function Kit.Fade(object, transparency, seconds)
 	local goal = {}
 	if object:IsA("TextLabel") or object:IsA("TextButton") then goal.TextTransparency = transparency end
@@ -411,33 +379,26 @@ function Kit.Fade(object, transparency, seconds)
 	tween:Play()
 	return tween
 end
-
--- Aparecer y desaparecer suave (fondo, texto y sombras con tween). Recuerda la transparencia original.
-local function remember(item)
-	if item:GetAttribute("KitBase") then return end
-	item:SetAttribute("KitBase", true)
-	if item:IsA("GuiObject") then item:SetAttribute("KitBg", item.BackgroundTransparency) end
-	if item:IsA("TextLabel") or item:IsA("TextButton") then item:SetAttribute("KitText", item.TextTransparency) end
-	if item:IsA("UIStroke") and item.Name ~= "ContornoTexto" then item:SetAttribute("KitStroke", item.Transparency) end
-	if item:IsA("ImageLabel") or item:IsA("ImageButton") then item:SetAttribute("KitImage", item.ImageTransparency) end
-end
+-- Recuerda la transparencia original de cada pieza para volver a ella.
+local FADES = { { "GuiObject", "BackgroundTransparency" }, { "TextLabel", "TextTransparency" }, { "TextButton", "TextTransparency" },
+	{ "ImageLabel", "ImageTransparency" }, { "ImageButton", "ImageTransparency" }, { "UIStroke", "Transparency" } }
 local function fadeAll(object, hide, seconds)
 	local info = TweenInfo.new(seconds or 0.22, Enum.EasingStyle.Quad, hide and Enum.EasingDirection.In or Enum.EasingDirection.Out)
 	local items = object:GetDescendants()
 	table.insert(items, object)
 	for _, item in ipairs(items) do
-		remember(item)
-		if item:IsA("GuiObject") then
-			TweenService:Create(item, info, { BackgroundTransparency = hide and 1 or item:GetAttribute("KitBg") }):Play()
-		end
-		if item:IsA("TextLabel") or item:IsA("TextButton") then
-			TweenService:Create(item, info, { TextTransparency = hide and 1 or item:GetAttribute("KitText") }):Play()
-		end
-		if item:IsA("UIStroke") and item.Name ~= "ContornoTexto" then
-			TweenService:Create(item, info, { Transparency = hide and 1 or item:GetAttribute("KitStroke") }):Play()
-		end
-		if item:IsA("ImageLabel") or item:IsA("ImageButton") then
-			TweenService:Create(item, info, { ImageTransparency = hide and 1 or (item:GetAttribute("KitImage") or 0) }):Play()
+		if item.Name ~= "ContornoTexto" then
+			for _, pair in ipairs(FADES) do
+				local property = pair[2]
+				if item:IsA(pair[1]) then
+					local base = item:GetAttribute("Kit" .. property)
+					if not base then
+						base = item[property]
+						item:SetAttribute("Kit" .. property, base)
+					end
+					TweenService:Create(item, info, { [property] = hide and 1 or base }):Play()
+				end
+			end
 		end
 	end
 end
@@ -445,47 +406,171 @@ function Kit.Show(object, seconds)
 	object.Visible = true
 	fadeAll(object, false, seconds)
 end
-function Kit.Hide(object, seconds)
-	fadeAll(object, true, seconds)
-end
+function Kit.Hide(object, seconds) fadeAll(object, true, seconds) end
 
--- Escala según la pantalla: en celular (pantallas bajas) los paneles se reducen para no tapar el juego.
-function Kit.CurrentScale()
+---------------------------------------------------------------- pantallas: PC (1600×900) y celular (874×402)
+local function viewport()
 	local camera = workspace.CurrentCamera
-	local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
-	return math.clamp(math.min(viewport.Y / UI.ReferenceHeight, viewport.X / UI.ReferenceWidth), UI.MinScale, 1)
+	local size = camera and camera.ViewportSize or Vector2.new(1280, 720)
+	return size.X > 10 and size or Vector2.new(1280, 720)
 end
--- compactBoost: cuánto más grande se ve en celular (para textos chicos que deben leerse).
-local function valueFor(base, boost)
-	return base < 0.8 and base * boost or base
+function Kit.IsPhone() return viewport().Y < 560 end
+Kit.IsCompact = Kit.IsPhone
+-- Cuántos píxeles mide 1 px de la maqueta que toca.
+function Kit.Unit()
+	local v = viewport()
+	if Kit.IsPhone() then return math.clamp(math.min(v.X / 874, v.Y / 402), 0.7, 1.4) end
+	return math.clamp(math.min(v.X / 1600, v.Y / 900), 0.68, 1.5)
 end
-restingScale = function(object)
-	return scaled[object] and valueFor(Kit.CurrentScale(), scaled[object]) or 1
+-- Escala de los avisos sueltos (se diseñan a 760 px de alto).
+function Kit.CurrentScale()
+	local v = viewport()
+	return math.clamp(math.min(v.Y / UI.ReferenceHeight, v.X / UI.ReferenceWidth), UI.MinScale, 1)
 end
-function Kit.AutoScale(object, compactBoost)
-	scaled[object] = compactBoost or 1
-	local scale = scaleOf(object)
-	scale.Scale = valueFor(Kit.CurrentScale(), scaled[object])
-	object.Destroying:Connect(function() scaled[object] = nil end)
-	return scale
+restingScale = function(object) return scaled[object] and scaled[object]() or 1 end
+local adapts = {}
+local function refresh()
+	for object, value in pairs(scaled) do scaleOf(object).Scale = value() end
+	for object, fn in pairs(adapts) do fn(Kit.IsPhone(), Kit.Unit()) end
 end
-local function rescale()
-	local value = Kit.CurrentScale()
-	for object, multiplier in pairs(scaled) do
-		local scale = object:FindFirstChild("EscalaKit")
-		if scale then scale.Scale = valueFor(value, multiplier) end
-	end
+local function register(object, value)
+	scaled[object] = value
+	scaleOf(object).Scale = value()
+	object.Destroying:Connect(function() scaled[object], adapts[object] = nil, nil end)
+end
+-- boost: cuánto más grande se ve en celular (para textos chicos que deben leerse).
+function Kit.AutoScale(object, boost)
+	register(object, function()
+		local base = Kit.CurrentScale()
+		return base < 0.8 and base * (boost or 1) or base
+	end)
+end
+-- El objeto mide lo de la maqueta; fn(celular, unidad) pone su posición y tamaño al empezar y cuando cambia la pantalla.
+-- phoneFactor: en celular, cuánto mide respecto a la maqueta de PC. Las posiciones sueltas van multiplicadas por la unidad; los tamaños no (los escala el kit).
+function Kit.Adapt(object, fn, phoneFactor)
+	adapts[object] = fn
+	fn(Kit.IsPhone(), Kit.Unit())
+	register(object, function() return Kit.Unit() * (Kit.IsPhone() and phoneFactor or 1) end)
 end
 local function watchCamera()
 	local camera = workspace.CurrentCamera
-	if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale) end
-	rescale()
+	if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(refresh) end
+	refresh()
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
 watchCamera()
 
-function Kit.IsCompact()
-	return Kit.CurrentScale() < 0.8
+---------------------------------------------------------------- monedas y ventanas
+-- Pastilla de monedas (190×52 de maqueta). k = escala. Devuelve el marco y el texto.
+function Kit.Money(parent, k)
+	local player = Players.LocalPlayer
+	local pill = Instance.new("Frame")
+	pill.Name, pill.Size = "Monedas", UDim2.fromOffset(190 * k, 52 * k)
+	Kit.Skin(pill, "VidrioOro", { Cut = 12 * k })
+	pill.Parent = parent
+	Kit.Sprite(pill, "Moneda", 60 * k, { Position = UDim2.fromOffset(-12 * k, -5 * k) })
+	local amount = Kit.Text(pill, Kit.Number(player:GetAttribute("Monedas") or 0), 25 * k, Kit.Tone.Oro, { Name = "Cantidad", Position = UDim2.fromOffset(48 * k, 0), Size = UDim2.new(1, -58 * k, 1, 0) })
+	return pill, amount
+end
+
+-- Con una ventana abierta se esconden los botones y paneles del lobby, y el juego se ve borroso detrás.
+local HUD = { "StatsHUD", "MonedasHUD", "CajasHUD", "Viajes", "Emparejamiento", "NombreZona", "Festejo", "TrainingHUD", "BoxerControls" }
+local openWindows, hidden, blur = 0, {}, nil
+local function windowShown(open)
+	openWindows = math.max(0, openWindows + (open and 1 or -1))
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	if openWindows == 1 and open then
+		hidden = {}
+		for _, name in ipairs(HUD) do
+			local gui = playerGui:FindFirstChild(name)
+			if gui and gui.Enabled then gui.Enabled = false table.insert(hidden, gui) end
+		end
+		if not blur then
+			blur = Instance.new("BlurEffect")
+			blur.Name, blur.Parent = "DesenfoqueVentana", game:GetService("Lighting")
+		end
+		blur.Size, blur.Enabled = 18, true
+	elseif openWindows == 0 then
+		for _, gui in ipairs(hidden) do gui.Enabled = true end
+		hidden = {}
+		if blur then blur.Enabled = false end
+	end
+end
+-- Marca un marco a pantalla completa como ventana (oculta el HUD mientras se ve).
+function Kit.WatchWindow(back)
+	CollectionService:AddTag(back, "Ventana")
+	local was = false
+	local function check()
+		if back.Visible ~= was then was = back.Visible windowShown(was) end
+	end
+	back:GetPropertyChangedSignal("Visible"):Connect(check)
+	check()
+end
+-- Ventana a pantalla completa: fondo oscuro, título con líneas doradas, monedas y cerrar. build(lienzo, celular) dibuja
+-- el contenido con las medidas de la maqueta; se vuelve a llamar si la pantalla cambia entre PC y celular.
+function Kit.Window(gui, name, title, build)
+	local back = Instance.new("Frame")
+	back.Name, back.Size, back.Visible, back.Active, back.BorderSizePixel = name, UDim2.fromScale(1, 1), false, true, 0
+	back.BackgroundColor3, back.BackgroundTransparency, back.Parent = rgb(3, 5, 10), 0.22, gui
+	Kit.WatchWindow(back)
+	local window = { Back = back }
+	local function close() back.Visible = false if window.OnClose then window.OnClose() end end
+	window.Close = close
+	local function header(canvas, phone)
+		local w, s, y = phone and 874 or 1600, phone and 24 or 50, phone and 12 or 26
+		local text = Kit.Text(canvas, title, s, White, { Name = "Titulo", Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(w, s * 1.3), ZIndex = 3 })
+		local width = TextService:GetTextSize(title, s, UI.TitleFont, Vector2.new(2000, 200)).X
+		window.Title = text
+		for _, side in ipairs({ -1, 1 }) do
+			local line = Instance.new("Frame")
+			line.Name, line.BorderSizePixel, line.BackgroundColor3, line.AnchorPoint = "Linea", 0, Kit.Tone.Oro, Vector2.new(side < 0 and 1 or 0, 0.5)
+			line.Size, line.Position = UDim2.fromOffset(s * 3, phone and 2 or 3), UDim2.fromOffset(w / 2 + side * (width / 2 + s * 0.6), y + s * 0.65)
+			local fade = Instance.new("UIGradient")
+			fade.Transparency = NumberSequence.new(side < 0 and 1 or 0, side < 0 and 0 or 1)
+			fade.Parent, line.Parent = line, canvas
+		end
+		local money, amount = Kit.Money(canvas, phone and 0.66 or 1)
+		money.Position = phone and UDim2.fromOffset(668, 10) or UDim2.fromOffset(1290, 32)
+		window.Amount = amount
+		local x = Instance.new("TextButton")
+		x.Name, x.Text, x.Size = "Cerrar", "", phone and UDim2.fromOffset(38, 38) or UDim2.fromOffset(56, 56)
+		x.Position = phone and UDim2.fromOffset(812, 9) or UDim2.fromOffset(1510, 30)
+		x.Parent = canvas
+		Kit.Button(x, "Rojo", { Cut = phone and 9 or 13 })
+		Kit.Sprite(x, "Equis", UDim2.fromScale(0.6, 0.6), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+		x.Activated:Connect(close)
+	end
+	local canvas, built
+	local function fit()
+		local phone, v = Kit.IsPhone(), viewport()
+		if built ~= phone then
+			built = phone
+			if canvas then canvas:Destroy() end
+			canvas = Instance.new("Frame")
+			canvas.Name, canvas.BackgroundTransparency, canvas.AnchorPoint = "Lienzo", 1, Vector2.new(0.5, 0.5)
+			canvas.Position, canvas.Size = UDim2.fromScale(0.5, 0.5), phone and UDim2.fromOffset(874, 402) or UDim2.fromOffset(1600, 900)
+			canvas.Parent = back
+			scaleOf(canvas)
+			window.Canvas, window.Phone = canvas, phone
+			header(canvas, phone)
+			build(canvas, phone, window)
+		end
+		local value = phone and math.min(v.X / 874, v.Y / 402) or math.min(v.X / 1600, v.Y / 900)
+		scaled[canvas] = function() return value end
+		scaleOf(canvas).Scale = value
+	end
+	adapts[back] = fit
+	fit()
+	function window.Redraw() built = nil fit() end
+	Players.LocalPlayer:GetAttributeChangedSignal("Monedas"):Connect(function()
+		window.Amount.Text = Kit.Number(Players.LocalPlayer:GetAttribute("Monedas") or 0)
+	end)
+	function window.Open()
+		fit()
+		back.Visible = true
+		Kit.Pop(canvas, 0.96)
+	end
+	return window
 end
 
 return Kit

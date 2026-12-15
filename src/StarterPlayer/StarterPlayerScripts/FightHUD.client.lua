@@ -69,57 +69,45 @@ local function label(parent, size, position, anchor, text, textSize, color, font
 	Kit.TextStroke(l, UI.Ink, math.clamp(math.floor((textSize or 16) / 12), 1, 4))
 	return l
 end
-local function bar(parent, y, color, height, trail)
-	local back = Instance.new("Frame")
-	back.Size, back.Position = UDim2.new(1, -20, 0, height), UDim2.fromOffset(10, y)
-	back.Parent = parent
-	local fill = Instance.new("Frame")
-	fill.Size, fill.Parent = UDim2.fromScale(1, 1), back
-	return back, fill, Kit.Bar(back, fill, color, { Trail = trail })
-end
--- Contenedor superior: los dos paneles y el reloj se escalan juntos en celular.
+-- Marcador (maqueta «pelea»): dos paneles biselados azul y rojo con la vida por segmentos y el reloj dorado al centro.
 local top = Instance.new("Frame")
-top.Name, top.BackgroundTransparency = "Marcador", 1
-top.AnchorPoint, top.Position, top.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 6), UDim2.fromOffset(680, 78)
-top.Parent = gui
-Kit.AutoScale(top)
--- Panel de cada peleador: nombre, vida (roja con estela) y energía (verde).
-local function panel(anchorX, offsetX, align, accent)
-	local frame = Instance.new("Frame")
-	frame.Size, frame.AnchorPoint = UDim2.fromOffset(290, 74), Vector2.new(anchorX, 0)
-	frame.Position = UDim2.new(0.5, offsetX, 0, 0)
-	frame.Parent = top
-	Kit.Panel(frame, { StrokeColor = accent, Thickness = 2, Relief = false })
-	-- Relieve (2026-12-13): degradado teñido del color del peleador, brillo arriba, sombra interior y borde doble.
-	Kit.Gradient(frame, accent:Lerp(UI.PanelBottom, 0.55), UI.PanelBottom:Lerp(Color3.new(0, 0, 0), 0.35))
-	Kit.Relief(frame, { Shine = 0.74, ShineHeight = 0.42, Shadow = 0.3, ShadowHeight = 22, Inner = accent:Lerp(Color3.new(1, 1, 1), 0.35), InnerTransparency = 0.3, Inset = 3, OuterThickness = 2.5 })
-	local name = label(frame, UDim2.new(1, -86, 0, 22), UDim2.fromOffset(align == Enum.TextXAlignment.Left and 10 or 76, 4), nil, "", 18, Theme.Text)
-	name.TextXAlignment = align
-	name.TextTruncate = Enum.TextTruncate.AtEnd
-	-- Vida en número (2026-12-13): porcentaje grande del lado contrario al nombre, junto a la barra.
-	local percent = label(frame, UDim2.fromOffset(70, 26), UDim2.new(align == Enum.TextXAlignment.Left and 1 or 0, align == Enum.TextXAlignment.Left and -78 or 8, 0, 2), nil, "100 %", 24, Theme.Text)
-	percent.Name = "VidaPorcentaje"
-	percent.TextXAlignment = align == Enum.TextXAlignment.Left and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
-	local lifeBack, life, lifeBar = bar(frame, 30, accent, 18, true)
-	local _, energy, energyBar = bar(frame, 54, UI.Green, 10)
-	life.AnchorPoint = Vector2.new(anchorX == 1 and 1 or 0, 0)
-	life.Position = UDim2.fromScale(anchorX == 1 and 1 or 0, 0)
-	lifeBar.trail.AnchorPoint, lifeBar.trail.Position = life.AnchorPoint, life.Position
-	energy.AnchorPoint, energy.Position = life.AnchorPoint, life.Position
-	return { name = name, life = lifeBar, energy = energyBar, frame = frame, lifeBack = lifeBack, percent = percent }
+top.Name, top.BackgroundTransparency, top.AnchorPoint = "Marcador", 1, Vector2.new(0.5, 0)
+top.Size, top.Parent = UDim2.fromOffset(1080, 140), gui
+Kit.Adapt(top, function(phone, unit) top.Position = UDim2.new(0.5, 0, 0, (phone and 2 or 4) * unit) end, 0.56)
+local function bar(parent, x, y, width, height, color, options)
+	local back, fill = Instance.new("Frame"), Instance.new("Frame")
+	back.Position, back.Size, back.Parent = UDim2.fromOffset(x, y), UDim2.fromOffset(width, height), parent
+	return back, Kit.Bar(back, fill, color, options)
 end
-local mine = panel(1, -50, Enum.TextXAlignment.Left, UI.Blue)
-local rival = panel(0, 50, Enum.TextXAlignment.Right, UI.Red)
+local function panel(left, skin, color)
+	local frame = Instance.new("Frame")
+	frame.Name, frame.Size = left and "Tu" or "Rival", UDim2.fromOffset(470, 106)
+	frame.Position, frame.Parent = UDim2.fromOffset(left and 0 or 610, 12), top
+	Kit.Skin(frame, skin, { Cut = 20, Glow = 0.7 })
+	local L, R = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
+	local name = Kit.Text(frame, "", 22, nil, { Name = "Nombre", Position = UDim2.fromOffset(left and 22 or 122, 12), Size = UDim2.fromOffset(326, 28),
+		TextXAlignment = left and L or R, TextTruncate = Enum.TextTruncate.AtEnd })
+	local percent = Kit.Text(frame, "100 %", 24, nil, { Name = "VidaPorcentaje", Position = UDim2.fromOffset(left and 348 or 22, 12), Size = UDim2.fromOffset(100, 28),
+		TextXAlignment = left and R or L })
+	local lifeBack, life = bar(frame, 22, 45, 426, 24, color, { Flip = left, Trail = true })
+	local _, energy = bar(frame, left and 90 or 22, 80, 358, 11, Kit.Tone.Verde, { Flip = left, Segments = 6 })
+	return { name = name, life = life, energy = energy, frame = frame, lifeBack = lifeBack, percent = percent, tone = left and Kit.Tone.Raro or Kit.Tone.Mitico }
+end
+local mine = panel(true, "VidrioAzul", Kit.Tone.Azul)
+local rival = panel(false, "VidrioRojo", Kit.Tone.Rojo)
 local roundBox = Instance.new("Frame")
-roundBox.Size, roundBox.AnchorPoint, roundBox.Position = UDim2.fromOffset(92, 78), Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, -2)
-roundBox.Parent = top
-Kit.Panel(roundBox, { StrokeColor = UI.Gold, Thickness = 2, Relief = false })
-Kit.Relief(roundBox, { Shine = 0.72, ShineHeight = 0.42, Shadow = 0.3, ShadowHeight = 22, Inner = UI.Gold, InnerTransparency = 0.35, Inset = 3, OuterThickness = 2.5 })
-local roundText = label(roundBox, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), nil, "R1/3", 18, Theme.Accent)
-local clock = label(roundBox, UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 32), nil, "1:00", 32, Theme.Text)
+roundBox.Name, roundBox.Size, roundBox.Position, roundBox.Parent = "Reloj", UDim2.fromOffset(156, 130), UDim2.fromOffset(462, 0), top
+Kit.Skin(roundBox, "MarcoOro", { Cut = 34, Glow = 0.8 })
+local roundText = Kit.Text(roundBox, "ROUND 1/3", 16, Kit.Tone.Oro, { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 20) })
+local clock = Kit.Text(roundBox, "1:00", 44, nil, { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 48) })
+local dots = {}
+for i = 1, Config.Rounds do
+	dots[i] = Kit.Sprite(roundBox, "BarraRelleno", UDim2.fromOffset(26, 8), { Name = "Round", ScaleType = Enum.ScaleType.Stretch, AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, (i - (Config.Rounds + 1) / 2) * 25, 0, 100) })
+end
 
 -- Letrero grande al centro y aviso corto.
-local banner = label(gui, UDim2.fromOffset(760, 100), UDim2.fromScale(0.5, 0.32), Vector2.new(0.5, 0.5), "", 76, Theme.Accent)
+local banner = label(gui, UDim2.fromOffset(900, 100), UDim2.fromScale(0.5, 0.32), Vector2.new(0.5, 0.5), "", 76, Theme.Accent)
 Kit.TextStroke(banner, UI.Ink, 5)
 Kit.AutoScale(banner)
 local sub = label(gui, UDim2.fromOffset(700, 36), UDim2.fromScale(0.5, 0.41), Vector2.new(0.5, 0.5), "", 28, Theme.Text)
@@ -131,20 +119,15 @@ Kit.AutoScale(flash)
 
 -- Resultado.
 local result = Instance.new("Frame")
-result.Size, result.AnchorPoint, result.Position = UDim2.fromOffset(440, 220), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+result.Name, result.Size, result.AnchorPoint, result.Position = "Resultado", UDim2.fromOffset(500, 250), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 result.Visible, result.Parent = false, gui
-Kit.Panel(result, { Thickness = 4, StrokeColor = UI.Gold, Relief = false })
-Kit.Relief(result, { Shine = 0.78, ShineHeight = 0.35, Shadow = 0.35, ShadowHeight = 40, Inner = UI.Gold, InnerTransparency = 0.4, Inset = 6, OuterThickness = 3 })
-Kit.AutoScale(result)
-local ribbon = Instance.new("Frame")
-ribbon.Size, ribbon.Position, ribbon.BorderSizePixel = UDim2.new(1, 0, 0, 6), UDim2.fromOffset(0, 0), 0
-ribbon.BackgroundColor3, ribbon.Parent = UI.Gold, result
-Kit.Corner(ribbon, 3)
-local resultTitle = label(result, UDim2.new(1, 0, 0, 60), UDim2.fromOffset(0, 16), nil, "", 52, Theme.Accent)
-local resultMethod = label(result, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 80), nil, "", 22, Theme.Text)
-local resultDamage = label(result, UDim2.new(1, -24, 0, 48), UDim2.fromOffset(12, 112), nil, "", 17, Theme.Text, Kit.BodyFont)
+Kit.Skin(result, "MarcoOro", { Cut = 24, Glow = 0.8 })
+Kit.AutoScale(result, 1.15)
+local resultTitle = label(result, UDim2.new(1, 0, 0, 60), UDim2.fromOffset(0, 22), nil, "", 50, Theme.Accent)
+local resultMethod = label(result, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 88), nil, "", 22, Theme.Text)
+local resultDamage = label(result, UDim2.new(1, -24, 0, 48), UDim2.fromOffset(12, 126), nil, "", 17, Theme.Text, Kit.BodyFont)
 resultDamage.TextWrapped = true
-local resultBack = label(result, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 176), nil, "Regresas a tu esquina con la vida llena", 15, UI.Muted, Kit.BodyFont)
+local resultBack = label(result, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 200), nil, "Regresas a tu esquina con la vida llena", 15, UI.Muted, Kit.BodyFont)
 
 -- Rebote cada vez que cambia el letrero grande.
 local lastBanner = ""
@@ -217,9 +200,9 @@ local lastState, fightStart, lastCounter = nil, nil, nil
 -- Porcentaje de vida: redondeado hacia arriba (1 % hasta caer a 0), y se pinta naranja y luego rojo al bajar.
 local function showPercent(entry, value, maximum)
 	local ratio = math.clamp((value or 0) / math.max(maximum or 1, 1), 0, 1)
-	local shown = math.ceil(ratio * 100 - 1e-6)
+	local shown = math.max(0, math.ceil(ratio * 100 - 1e-6))
 	entry.percent.Text = shown .. " %"
-	entry.percent.TextColor3 = ratio > 0.5 and Theme.Text or (ratio > 0.25 and UI.Orange or UI.Red:Lerp(Color3.new(1, 1, 1), 0.15))
+	entry.percent.TextColor3 = ratio > 0.5 and entry.tone or (ratio > 0.25 and UI.Orange or UI.Red:Lerp(Color3.new(1, 1, 1), 0.15))
 end
 local function fill(meter, value, maximum)
 	Kit.SetBar(meter, (value or 0) / math.max(maximum or 1, 1))
@@ -236,19 +219,20 @@ RunService.RenderStepped:Connect(function()
 		if fighting then Kit.Pop(top, 0.85) end
 	end
 	gui.Enabled = fighting
+	top.Visible = not player:GetAttribute("IntroCamera")
 	if not fighting then lastState, lastLife = nil, {} return end
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
 	local npc, rivalName, flipped = rivalView(ring)
 	-- Barras
-	mine.name.Text = player.DisplayName
+	mine.name.Text = Kit.Upper(player.DisplayName)
 	if character then
 		fill(mine.life, character:GetAttribute("Vida"), character:GetAttribute("VidaMax"))
 		showPercent(mine, character:GetAttribute("Vida"), character:GetAttribute("VidaMax"))
 		shakePanel(mine, "mine", character:GetAttribute("Vida") or 0)
 	end
 	fill(mine.energy, player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax"))
-	rival.name.Text = rivalName
+	rival.name.Text = Kit.Upper(rivalName)
 	if npc then
 		fill(rival.life, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
 		showPercent(rival, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
@@ -259,7 +243,8 @@ RunService.RenderStepped:Connect(function()
 	end
 	-- Round y tiempo
 	local round, rounds = ring:GetAttribute("Round") or 1, ring:GetAttribute("Rounds") or Config.Rounds
-	roundText.Text = string.format("R%d/%d", round, rounds)
+	roundText.Text = string.format("ROUND %d/%d", round, rounds)
+	for i, dot in ipairs(dots) do dot.ImageColor3 = i <= round and Kit.Tone.Oro or Color3.fromRGB(70, 78, 94) end
 	local ends = ring:GetAttribute("Fin")
 	local left = ends and math.max(0, math.ceil(ends - now)) or 0
 	clock.Text = state == "Round" and string.format("%d:%02d", math.floor(left / 60), left % 60) or "—"
@@ -273,6 +258,8 @@ RunService.RenderStepped:Connect(function()
 	local showResult = state == "Resultado" and not celebrating
 	if showResult and not result.Visible then Kit.Pop(result, 0.5) end
 	result.Visible = showResult
+	-- En el festejo el letrero va abajo, para no tapar al que gana.
+	banner.Position = UDim2.fromScale(0.5, celebrating and 0.86 or 0.32)
 	if state == "Presentacion" then
 		banner.Text, sub.Text = "", ""
 	elseif state == "Descanso" then
@@ -293,7 +280,8 @@ RunService.RenderStepped:Connect(function()
 		sub.Text = ""
 		local winner = w
 		resultTitle.Text = winner == "Jugador" and "¡GANASTE!" or winner == "Rival" and "PERDISTE" or "EMPATE"
-		resultTitle.TextColor3 = winner == "Jugador" and Theme.Accent or winner == "Rival" and UI.Red or Theme.Text
+		Kit.SetSkin(result, winner == "Rival" and "MarcoMitico" or "MarcoOro", 0.8)
+		resultTitle.TextColor3 = winner == "Jugador" and Kit.Tone.Oro or winner == "Rival" and UI.Red or Theme.Text
 		resultMethod.Text = "por " .. (ring:GetAttribute("Metodo") == "KO" and "KO" or "decisión")
 		resultDamage.Text = string.format("Daño que hiciste: %d · daño que recibiste: %d%s",
 			ring:GetAttribute(flipped and "DanoRival" or "DanoJugador") or 0, ring:GetAttribute(flipped and "DanoJugador" or "DanoRival") or 0,

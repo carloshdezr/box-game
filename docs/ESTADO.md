@@ -4,7 +4,7 @@
 - [x] 1. Efectos de guante solo entre puño y codo ([23 guantes](capturas/v7/guantes_23.jpg), [de cerca](capturas/v7/guantes_cerca.jpg)).
 - [x] 2. Efectos más cerca de las referencias ([auras](capturas/v7/vs_auras.jpg), [impactos](capturas/v7/impactos.jpg), [remates](capturas/v7/remates.jpg)).
 - [x] 3. Luz de mañana fría ([opciones](capturas/v7/luz_opciones.jpg), [antes/después](capturas/v7/luz_antes_despues.jpg)). 60 fps en el simulador de celular.
-- [ ] 4. Interfaz según las maquetas aprobadas.
+- [x] 4. Interfaz según las maquetas ([PC](capturas/v7/ui_pc.jpg), [celular](capturas/v7/ui_celular.jpg), [otras pantallas](capturas/v7/ui_otras.jpg)).
 - [ ] 5. Gráficos más definidos.
 - [ ] 6. Revisión final como jugador nuevo.
 
@@ -19,7 +19,7 @@
 - [x] 1. Personaje: pelo comprobado, cinturón nuevo y bordes limpios ([antes/después](capturas/v5/personaje_antes_despues.jpg)).
 - [x] 2. VFX de guantes, auras y golpes: motor nuevo `Energia` ([auras](capturas/v5/vs_auras.jpg), [guante](capturas/v5/vs_guante_plasma.jpg), [golpe](capturas/v5/golpe_pesado_plasma.jpg)). 60 fps en el simulador de celular.
 - [ ] 3. Sonidos: panel con botones listo; los 10 nuevos [están elegidos](SONIDOS_CANDIDATOS.md), falta que Carlos conecte su cuenta gratis y elija.
-- [ ] 4. Interfaz: [maquetas hechas](maquetas-ui/index.html), **esperan la aprobación de Carlos**. El juego no ha cambiado.
+- [ ] 4. Interfaz: [maquetas hechas](maquetas-ui/index.html), aprobadas y aplicadas (ver recta final 4).
 - [x] 5. Gráficos generales: ambiente del mapa (cálido; la luz cambió a fría después) ([antes/después](capturas/v5/mapa_antes_despues.jpg), [contra la referencia](capturas/v5/vs_gym.jpg)). 60 fps en el simulador de celular.
 
 ## Temas de guantes y auras · 2026-12-14 · [codex]

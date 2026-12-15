@@ -344,4 +344,29 @@ E.Finishers = {
 		{ "estrella", N = 40, T = 0.24, Size = { 0.75, 0.05 }, Life = { 0.7, 1.5 }, Speed = 11, Spread = 180, Color = STAR },
 		{ "anillo", N = 1, T = 0.3, Size = { 1, 4.6 }, Life = { 1.2, 1.2 }, Spin = 220, Color = C(120, 170, 255), Alpha = 0.05 } },
 }
+-- VISTA 2D (tarjetas de la tienda y del equipo) de remates y entradas. Cada renglón es un dibujo:
+-- { hoja, X, Y, Ancho, Alto, Giro, Color, Alpha, Frame = cuadro, Spin = grados/s, N y R = repetir en círculo, Front = delante }.
+-- X, Y y tamaños van en fracción del alto de la tarjeta; el origen es el puño (remate) o la cintura (entrada).
+E.Flat = {
+	golpe_final = { { "golpe", 0, 0, 0.62, 0.62, 0, WHITE, 0.05, Frame = 5 }, { "estrella", 0, 0, 0.34, 0.34, 0, WHITE, 0, Front = true } },
+	rayo = { { "halo", 0, 0, 0.8, 0.8, 0, C(255, 206, 60), 0.5 }, { "rayo", 0, 0, 0.5, 0.75, 35, C(255, 226, 70), 0, N = 5, R = 0.2 }, { "estrella", 0, 0, 0.36, 0.36, 0, C(255, 240, 150), 0, Front = true } },
+	sakura = { { "halo", 0, 0, 0.8, 0.8, 0, C(255, 110, 180), 0.5 }, { "onda", 0, 0, 0.6, 0.6, 0, C(255, 130, 190), 0.15 }, { "petalo", 0, 0, 0.15, 0.15, 0, C(255, 130, 188), 0, N = 8, R = 0.28, Spin = 30 },
+		{ "petalo", 0, 0.1, 0.11, 0.11, 60, C(255, 180, 214), 0, N = 6, R = 0.42, Spin = -20, Front = true }, { "estrella", 0, 0, 0.28, 0.28, 0, WHITE, 0, Front = true } },
+	tormenta = { { "halo", 0, 0, 0.9, 0.9, 0, C(40, 120, 255), 0.5 }, { "voluta", 0, 0, 0.5, 0.5, 0, C(60, 150, 255), 0, N = 5, R = 0.16, Spin = 120, Frame = 7 },
+		{ "rayo", 0, 0, 0.45, 0.6, 20, C(140, 206, 255), 0, N = 3, R = 0.2 }, { "estrella", 0, 0, 0.28, 0.28, 0, WHITE, 0, Front = true } },
+	sol_rojo = { { "halo", 0, 0, 1.2, 1.2, 0, C(255, 60, 24), 0.2 }, { "anillo", 0, 0, 0.82, 0.82, 0, C(255, 76, 30), 0, Spin = 40 }, { "latigo", 0, 0, 0.34, 0.6, 0, C(255, 96, 24), 0.05, N = 8, R = 0.34, Out = true, Spin = 12 },
+		{ "estrella", 0, 0, 0.62, 0.62, 0, C(255, 190, 90), 0 }, { "esquirla", 0, 0, 0.09, 0.09, 0, C(255, 190, 80), 0, N = 9, R = 0.42, Spin = -18, Front = true } },
+	supernova = { { "nebula", 0, 0, 1.25, 1.25, 0, C(160, 84, 255), 0, Spin = 40 }, { "onda", 0, 0, 0.95, 0.95, 0, C(90, 200, 255), 0.1, Spin = -20 }, { "anillo", 0, 0, 0.66, 0.66, 0, C(255, 150, 220), 0.1, Spin = -70 },
+		{ "estrella", 0, 0, 0.85, 0.85, 0, WHITE, 0, Spin = 12 }, { "estrella", 0, 0, 0.14, 0.14, 0, C(214, 190, 255), 0, N = 8, R = 0.46, Spin = 24, Front = true } },
+	sin_entrada = { { "halo", 0, 0.44, 0.8, 0.2, 0, WHITE, 0.45 } },
+	chispazo = { { "anillo", 0, 0.42, 0.8, 0.22, 0, C(255, 214, 90), 0.1 }, { "halo", 0, 0, 0.9, 1, 0, C(255, 200, 70), 0.6 }, { "rayo", 0, 0, 0.46, 0.7, 0, C(255, 222, 90), 0, N = 4, R = 0.3 },
+		{ "esquirla", 0, 0, 0.08, 0.08, 0, C(255, 230, 140), 0, N = 7, R = 0.4, Front = true } },
+	llamarada = { { "halo", 0, 0.1, 1, 1.1, 0, C(255, 80, 14), 0.4 }, { "anillo", 0, 0.42, 0.95, 0.26, 0, C(255, 120, 30), 0 }, { "zarza", -0.26, 0.06, 0.6, 0.86, 0, C(255, 96, 16), 0 }, { "zarza", 0.26, 0.06, 0.6, 0.86, 0, C(255, 96, 16), 0 },
+		{ "llama", 0, 0, 0.7, 1, 0, C(255, 150, 40), 0.1 }, { "llama", -0.24, 0.34, 0.26, 0.34, 0, C(255, 130, 30), 0, Front = true }, { "llama", 0.24, 0.34, 0.26, 0.34, 0, C(255, 130, 30), 0, Front = true } },
+	superestrella = { { "halo", 0, -0.05, 1.1, 1.2, 0, GOLD, 0.35 }, { "estrella", 0, -0.12, 1.15, 1.15, 0, C(255, 214, 120), 0.05 }, { "anillo", 0, 0.42, 0.95, 0.26, 0, GOLD, 0 },
+		{ "latigo", 0, 0.1, 0.3, 0.8, 0, C(255, 190, 70), 0.1, N = 6, R = 0.34, Out = true }, { "estrella", 0, 0, 0.15, 0.15, 0, C(255, 232, 170), 0, N = 8, R = 0.43, Spin = 14, Front = true } },
+	cometa_invierno = { { "halo", 0, 0, 1.1, 1.2, 0, C(70, 180, 255), 0.4 }, { "copo", 0, -0.1, 0.95, 0.95, 0, ICE, 0.1, Spin = 14 }, { "anillo", 0, 0.42, 0.95, 0.26, 0, ICE, 0 },
+		{ "cristal", -0.3, 0.3, 0.3, 0.42, -14, C(150, 224, 255), 0, Frame = 2 }, { "cristal", 0.3, 0.3, 0.3, 0.42, 14, C(150, 224, 255), 0, Frame = 5 }, { "cristal", -0.17, 0.37, 0.2, 0.26, -6, C(190, 236, 255), 0, Frame = 8, Front = true },
+		{ "cristal", 0.19, 0.38, 0.2, 0.26, 8, C(190, 236, 255), 0, Frame = 11, Front = true }, { "esquirla", 0, 0, 0.08, 0.08, 0, WHITE, 0, N = 8, R = 0.42, Spin = 16, Front = true } },
+}
 return E

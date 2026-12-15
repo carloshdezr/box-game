@@ -15,19 +15,10 @@ local TweenService = game:GetService("TweenService")
 -- Aviso tipo «toast»: sube desde abajo con rebote y se desvanece.
 local notice = Instance.new("TextLabel")
 notice.Name, notice.AnchorPoint = "Notice", Vector2.new(0.5, 1)
-notice.Position, notice.Size = UDim2.new(0.5, 0, 1, -96), UDim2.fromOffset(0, 0)
--- Se ajusta al texto (hasta 480 px de ancho) para no tapar más de lo necesario.
-notice.AutomaticSize = Enum.AutomaticSize.XY
-local limit = Instance.new("UISizeConstraint")
-limit.MaxSize, limit.Parent = Vector2.new(480, 220), notice
-notice.TextSize, notice.TextColor3, notice.TextWrapped = 18, Theme.Text, true
-notice.Visible, notice.Parent = false, gui
-Kit.Panel(notice, { Radius = UDim.new(0, 22) })
+notice.Position = UDim2.new(0.5, 0, 1, -150)
+notice.TextWrapped, notice.Visible, notice.Parent = true, false, gui
 Kit.Title(notice, 18, Theme.Text)
-local padding = Instance.new("UIPadding")
-padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
-padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 18), UDim.new(0, 18)
-padding.Parent = notice
+Kit.Skin(notice, "VidrioOro", { Cut = 13 })
 Kit.AutoScale(notice, 1.2)
 
 local version = 0
@@ -36,21 +27,18 @@ State.OnClientEvent:Connect(function(kind, message)
 	if not message then return end
 	version += 1
 	local mine = version
-	notice.Text, notice.Visible = message, true
-	notice.TextTransparency, notice.BackgroundTransparency = 0, Kit.Colors.PanelTransparency
-	local stroke = notice:FindFirstChild("UIStroke")
-	if stroke then stroke.Transparency = Kit.Colors.PanelStrokeTransparency end
+	notice.Text = message
+	Kit.FitText(notice, 460, 22, 13) -- se ajusta al texto para no tapar más de lo necesario
+	Kit.Show(notice, 0.12)
 	Kit.Pop(notice, 0.7)
 	task.delay(Config.NoticeSeconds, function()
 		if mine ~= version then return end
-		local fade = TweenInfo.new(0.3, Enum.EasingStyle.Quad)
-		TweenService:Create(notice, fade, { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
-		if stroke then TweenService:Create(stroke, fade, { Transparency = 1 }):Play() end
-		task.delay(0.3, function() if mine == version then notice.Visible = false end end)
+		Kit.Hide(notice, 0.3)
+		task.delay(0.32, function() if mine == version then notice.Visible = false end end)
 	end)
 end)
 
--- Números de progreso: cada acción que suma (costal, pera, cuerda, esquive) saca «+0.5 💪 Fuerza»
+-- Números de progreso: cada acción que suma (costal, pera, cuerda, esquive) saca «+0.5 Fuerza» con su ícono
 -- sobre la cabeza con el color del stat; sube y se desvanece. El servidor manda lo que de verdad sumó.
 local UI = Theme.UI
 local function formatAmount(amount)
@@ -68,8 +56,9 @@ local function floatGain(stat, amount)
 	board.Size, board.StudsOffsetWorldSpace = UDim2.fromOffset(240, 46), Vector3.new((stack - 1) * 0.9, 2.6, 0)
 	board.MaxDistance, board.Parent = 80, player:WaitForChild("PlayerGui")
 	local label = Instance.new("TextLabel")
-	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-	label.Text = "+" .. formatAmount(amount) .. " " .. (UI.StatIcons[stat] or "") .. " " .. stat
+	label.Position, label.Size, label.BackgroundTransparency = UDim2.fromOffset(52, 5), UDim2.new(1, -52, 1, -10), 1
+	label.Text, label.TextXAlignment = "+" .. formatAmount(amount) .. " " .. stat, Enum.TextXAlignment.Left
+	local icon = Kit.Sprite(board, "Stat" .. stat, 46)
 	label.Font, label.TextScaled, label.TextColor3 = Kit.TitleFont, true, UI.StatColors[stat] or Theme.Accent
 	label.Parent = board
 	local stroke = Kit.TextStroke(label, UI.Ink, 3)
@@ -80,6 +69,7 @@ local function floatGain(stat, amount)
 	TweenService:Create(board, rise, { StudsOffsetWorldSpace = board.StudsOffsetWorldSpace + Vector3.new(0, 2.4, 0) }):Play()
 	task.delay(0.55, function()
 		local fade = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(icon, fade, { ImageTransparency = 1 }):Play()
 		TweenService:Create(label, fade, { TextTransparency = 1 }):Play()
 		if stroke then TweenService:Create(stroke, fade, { Transparency = 1 }):Play() end
 	end)

@@ -61,7 +61,7 @@ end
 local function text(parent, value, props)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency, label.Text, label.TextScaled = 1, value, true
-	label.Font, label.TextColor3 = Enum.Font.FredokaOne, Color3.new(1, 1, 1)
+	label.Font, label.TextColor3 = Enum.Font.MontserratBlack, Color3.new(1, 1, 1)
 	label.Size, label.Position = UDim2.fromScale(1, 1), UDim2.new()
 	for k, v in pairs(props or {}) do label[k] = v end
 	label.Parent = parent
@@ -355,7 +355,7 @@ local function banners(root)
 			gradient(bg, Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170), 90)
 			frame(bg, C.Gold, { Size = UDim2.new(1, 0, 0, 8), Position = UDim2.fromScale(0, 0.06) })
 			frame(bg, C.Gold, { Size = UDim2.new(1, 0, 0, 8), Position = UDim2.fromScale(0, 0.92) })
-			text(bg, "🥊", { Size = UDim2.fromScale(0.6, 0.22), Position = UDim2.fromScale(0.2, 0.14) })
+			SignKit.Sprite(bg, "StatFuerza", UDim2.fromScale(0.6, 0.22), UDim2.fromScale(0.5, 0.25))
 			local word = text(bg, h[3], { Size = UDim2.fromScale(0.86, 0.5), Position = UDim2.fromScale(0.07, 0.4), TextWrapped = true })
 			stroke(word, Color3.new(0, 0, 0), 3)
 		end)
@@ -427,7 +427,15 @@ local function equipment(root)
 	local clock = part(folder, "Reloj", Vector3.new(0.2, 2.6, 2.6), at(W - 0.65, 17, 40), Color3.new(1, 1, 1))
 	clock.Shape = Enum.PartType.Cylinder
 	surface(clock, Enum.NormalId.Left, 40, function(gui)
-		text(gui, "🕘", { TextColor3 = Color3.new(0, 0, 0) })
+		-- Las 9:00: marcas y dos manecillas.
+		local function hand(angle, from, length, width)
+			local a = math.rad(angle)
+			local mid = from + length / 2
+			frame(gui, Color3.fromRGB(24, 26, 34), { AnchorPoint = Vector2.new(0.5, 0.5), Rotation = angle, Size = UDim2.fromScale(width, length), Position = UDim2.fromScale(0.5 + math.sin(a) * mid, 0.5 - math.cos(a) * mid) })
+		end
+		for i = 0, 11 do hand(i * 30, 0.4, i % 3 == 0 and 0.08 or 0.04, 0.02) end
+		hand(0, 0, 0.34, 0.025)
+		hand(270, 0, 0.22, 0.04)
 	end)
 end
 
@@ -457,7 +465,7 @@ local function lobby(root)
 	surface(rug, Enum.NormalId.Top, 20, function(gui)
 		local bg = frame(gui, C.AccentRed)
 		local inner = frame(bg, C.Navy, { Size = UDim2.fromScale(0.92, 0.88), Position = UDim2.fromScale(0.04, 0.06) })
-		local logo = text(inner, "🥊 CLUB DE BOXEO 🥊", { Size = UDim2.fromScale(0.86, 0.4), Position = UDim2.fromScale(0.07, 0.3), TextColor3 = C.Gold })
+		local logo = text(inner, "CLUB DE BOXEO", { Size = UDim2.fromScale(0.86, 0.4), Position = UDim2.fromScale(0.07, 0.3), TextColor3 = C.Gold })
 		stroke(logo, Color3.new(0, 0, 0), 2)
 	end)
 	-- Mostrador de recepción (este).
@@ -529,7 +537,7 @@ local function lobby(root)
 	surface(stand, Enum.NormalId.Back, 50, function(gui)
 		local bg = frame(gui, C.Navy)
 		frame(bg, C.Gold, { Size = UDim2.new(1, 0, 0.06, 0) })
-		text(bg, "🥊", { Size = UDim2.fromScale(0.5, 0.25), Position = UDim2.fromScale(0.25, 0.1) })
+		SignKit.Sprite(bg, "StatFuerza", UDim2.fromScale(0.5, 0.25), UDim2.fromScale(0.5, 0.23))
 		stroke(text(bg, "¡ENTRENA HOY!", { Size = UDim2.fromScale(0.9, 0.18), Position = UDim2.fromScale(0.05, 0.4), TextColor3 = C.Gold }), Color3.new(0, 0, 0), 2)
 		text(bg, "Costal · Pera · Cuerda · Esquives · Ring", { Size = UDim2.fromScale(0.86, 0.26), Position = UDim2.fromScale(0.07, 0.62), TextColor3 = C.Cream, TextWrapped = true })
 	end)
@@ -831,11 +839,12 @@ local function crateShop(root)
 	local x, z = shop.X, shop.Z
 	part(folder, "Mostrador", Vector3.new(14, 3.6, 3), at(x, FLOOR + 1.8, z), C.Navy, Enum.Material.SmoothPlastic, true)
 	part(folder, "Cubierta", Vector3.new(14.4, 0.3, 3.4), at(x, FLOOR + 3.75, z), C.Gold, Enum.Material.Metal, true)
-	local front = part(folder, "FrenteTienda", Vector3.new(13.4, 1.6, 0.1), at(x, FLOOR + 2.1, z + 1.55), Color3.fromRGB(255, 150, 40))
+	local front = part(folder, "FrenteTienda", Vector3.new(13.4, 1.6, 0.1), at(x, FLOOR + 2.1, z + 1.55), C.Navy)
+	front.Transparency = 1
 	surface(front, Enum.NormalId.Back, 40, function(gui)
-		local bg = frame(gui, Color3.fromRGB(255, 150, 40))
-		gradient(bg, Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200), 90)
-		stroke(text(bg, "📦 CAJAS DE GUANTES Y REMATES", { Size = UDim2.fromScale(0.94, 0.8), Position = UDim2.fromScale(0.03, 0.1) }), Color3.new(0, 0, 0), 2)
+		local bg = frame(gui, C.Navy, { Size = UDim2.new(1, -16, 1, -8), Position = UDim2.fromOffset(8, 4) })
+		SignKit.Skin(bg, "MarcoOro", 16)
+		stroke(text(bg, "CAJAS DE GUANTES Y REMATES", { Size = UDim2.fromScale(0.9, 0.5), Position = UDim2.fromScale(0.05, 0.23), ZIndex = 3 }), Color3.new(0, 0, 0), 2)
 	end)
 	-- Cajas de exhibición sobre el mostrador (colores de Config/Cosmetics → Crates).
 	local crates = require(ReplicatedStorage.Config.Cosmetics).Crates
@@ -849,7 +858,7 @@ local function crateShop(root)
 	-- Letrero grande colgado arriba.
 	local board = part(folder, "LetreroTienda", Vector3.new(16, 3.6, 0.3), at(x, FLOOR + 11, z - 0.5), C.Gold)
 	board.Transparency = 1
-	SignKit.Board(board, { Color = Color3.fromRGB(255, 150, 40), Icon = "📦", Title = "TIENDA DE CAJAS" }, "Both", 40)
+	SignKit.Board(board, { Color = Color3.fromRGB(255, 150, 40), Icon = "CajaBasica", Title = "TIENDA DE CAJAS" }, "Both", 40)
 	for _, dx in ipairs({ -6, 6 }) do
 		part(folder, "CableLetrero", Vector3.new(0.18, H - 13, 0.18), at(x + dx, 13 + (H - 13) / 2 + FLOOR, z - 0.5), C.Steel, Enum.Material.Metal)
 	end

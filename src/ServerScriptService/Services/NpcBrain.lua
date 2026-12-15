@@ -133,8 +133,10 @@ function Brain:Step()
 		target = root.Position - direction * 4 + direction:Cross(Vector3.yAxis) * self.circleDir * 2
 	elseif now < self.openingUntil then
 		target = nil -- se queda quieto: oportunidad para el jugador
-	elseif distance > ai.Distance + 0.6 then
-		target = foeRoot.Position - direction * ai.Distance
+	elseif distance > ai.Distance + 0.6 or (distance > reach - 0.05 and now >= self.nextAttack - 0.3) then
+		-- Se acerca hasta quedar a su distancia. MoveTo da por hecho cualquier paso de menos de 1 stud: si el
+		-- destino queda más cerca que eso, el NPC se quedaba quieto justo fuera de alcance sin atacar.
+		target = root.Position + direction * math.max(distance - ai.Distance, 1.5)
 	elseif distance < ai.Distance - 1.2 then
 		target = root.Position - direction * 1.5
 	elseif now < self.circleUntil then

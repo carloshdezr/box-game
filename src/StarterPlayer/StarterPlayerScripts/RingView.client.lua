@@ -1,0 +1,84 @@
+-- Vista despejada en el ring (solo en esta pantalla, PC y celular):
+--  · Lo que se cruza entre la cámara y el boxeador que se mira (el poste de la esquina, una cuerda) se vuelve
+--    translúcido: así nunca tapa la pelea ni el festejo del ganador.
+--  · Celular: al colocarte el servidor en tu esquina, la cámara gira para mirar al rival (en PC lo hace FightCamera).
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local CollectionService = game:GetService("CollectionService")
+
+local FADED, SPEED = 0.82, 6 -- transparencia de lo que estorba y cuánto cambia por segundo
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local faded = {}
+
+local function myRing()
+	for _, ring in ipairs(CollectionService:GetTagged("Ring")) do
+		if ring:GetAttribute("Jugador") == player.UserId or ring:GetAttribute("Jugador2") == player.UserId then return ring end
+	end
+end
+
+-- A quién se mira: al ganador durante su festejo; si no, a tu boxeador.
+local function subject(ring)
+	local own = player.Character
+	if ring and ring:GetAttribute("Estado") == "Resultado" and workspace:GetServerTimeNow() < (ring:GetAttribute("FestejoHasta") or 0) then
+		local fighters = ring:FindFirstChild("Peleadores")
+		local list = fighters and fighters:GetChildren() or {}
+		for _, other in ipairs(Players:GetPlayers()) do table.insert(list, other.Character) end
+		for _, character in ipairs(list) do
+			if character:GetAttribute("FestejoVictoria") then return character end
+		end
+	end
+	return own
+end
+
+local function obstacles(character)
+	local seen = {}
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then return seen end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local from, to = camera.CFrame.Position, root.Position + Vector3.new(0, 1, 0)
+	local length = (to - from).Magnitude - 1.2
+	if length < 1 or length > 40 then return seen end
+	for _, part in ipairs(workspace:GetPartBoundsInBox(CFrame.lookAt(from, to) * CFrame.new(0, 0, -length / 2), Vector3.new(3.4, 3.4, length), params)) do
+		-- Ni personas ni superficies grandes (lona, piso, paredes): solo postes, cuerdas, esquineros y barandales.
+		local model = part:FindFirstAncestorOfClass("Model")
+		local big = math.min(math.max(part.Size.X, part.Size.Y), math.max(part.Size.Y, part.Size.Z), math.max(part.Size.X, part.Size.Z)) > 8
+		if not big and not (model and model:FindFirstChildOfClass("Humanoid")) then seen[part] = true end
+	end
+	return seen
+end
+
+local lastPosition
+local function faceRival(root)
+	local position = root.Position * Vector3.new(1, 0, 1)
+	local moved = not lastPosition or (position - lastPosition).Magnitude > 5
+	lastPosition = position
+	if not moved or not (UserInputService.TouchEnabled and not UserInputService.MouseEnabled) then return end
+	local look = (root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
+	local focus = root.Position + Vector3.new(0, 1.5, 0)
+	local distance = math.clamp((camera.CFrame.Position - camera.Focus.Position).Magnitude, 8, 13)
+	camera.CFrame = CFrame.lookAt(focus - look * distance + Vector3.new(0, distance * 0.32, 0), focus)
+end
+
+-- Después de la cámara normal, la de pelea (Camera - 1) y la del festejo (Camera + 20).
+RunService:BindToRenderStep("VistaRing", Enum.RenderPriority.Camera.Value + 25, function(dt)
+	local ring = player:GetAttribute("EnPelea") and myRing()
+	local seen = {}
+	if ring and not player:GetAttribute("IntroCamera") then
+		seen = obstacles(subject(ring))
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and camera.CameraType == Enum.CameraType.Custom then faceRival(root) end
+	else
+		lastPosition = nil
+	end
+	for part in pairs(seen) do faded[part] = true end
+	for part in pairs(faded) do
+		local goal = seen[part] and FADED or 0
+		local now = part.LocalTransparencyModifier
+		part.LocalTransparencyModifier = now + math.clamp(goal - now, -SPEED * dt, SPEED * dt)
+		if not part.Parent or (goal == 0 and part.LocalTransparencyModifier <= 0) then faded[part] = nil end
+	end
+end)

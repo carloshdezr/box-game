@@ -9,7 +9,6 @@ local Input = game:GetService("UserInputService")
 
 local Cosmetics = require(ReplicatedStorage.Config:WaitForChild("Cosmetics"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
-local UI = require(ReplicatedStorage.Config:WaitForChild("Theme")).UI
 local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Festejo")
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -35,15 +34,11 @@ local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "Festejo", false, 5
 gui.Parent = player:WaitForChild("PlayerGui")
 local button = Instance.new("TextButton")
-button.Name = "BotonFestejo"
-button.AnchorPoint = Vector2.new(1, 1)
-button.Size = UDim2.fromOffset(64, 64)
-button.Position = UDim2.new(1, -112, 1, -28) -- a la izquierda del botón de saltar
-button.Text = "🏆"
-button.TextSize = 30
-button.Visible = false
-button.Parent = gui
-Kit.Button(button, UI.Gold, { Round = true })
+button.Name, button.Text, button.AnchorPoint = "BotonFestejo", "", Vector2.new(1, 1)
+button.Size, button.Position = UDim2.fromOffset(68, 68), UDim2.new(1, -112, 1, -28) -- a la izquierda del botón de saltar
+button.Visible, button.Parent = false, gui
+Kit.Button(button, "Oro", { Round = true, NoHover = true })
+Kit.Sprite(button, "Trofeo", UDim2.fromScale(0.58, 0.58), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
 button.Activated:Connect(request)
 
 -- Moverte corta el festejo del lobby (el servidor no lo corta solo: no sabe si quieres seguir).

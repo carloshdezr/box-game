@@ -13,7 +13,7 @@ const chamfer = (w, h, c, i = 0) => {
 };
 
 function frameSVG(w, h, o) {
-  const [lt, md, dk] = COLORS[o.c] || COLORS.acero, n = 'f' + uid++, P = 26, cut = o.cut, t = o.t;
+  const [lt, md, dk] = COLORS[o.c] || COLORS.acero, n = 'f' + uid++, P = o.P || 26, cut = o.cut, t = o.t;
   const out = chamfer(w, h, cut), inn = chamfer(w, h, cut, t + 1.5), line = chamfer(w, h, cut, t / 2);
   const btn = o.kind === 'btn', off = o.kind === 'off';
   const body = btn
@@ -24,7 +24,7 @@ function frameSVG(w, h, o) {
   <linearGradient id="${n}l" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="${lt}"/><stop offset=".5" stop-color="${md}"/><stop offset=".86" stop-color="${btn ? dk : md}"/><stop offset="1" stop-color="${btn ? '#000' : lt}"/></linearGradient>
   <linearGradient id="${n}g" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${btn ? 0.55 : 0.13}"/><stop offset="1" stop-color="#fff" stop-opacity="${btn ? 0.08 : 0}"/></linearGradient>
   <radialGradient id="${n}r" cx=".5" cy=".52" r=".62"><stop offset="0" stop-color="${md}" stop-opacity="${o.tint ? 0.5 : 0.1}"/><stop offset="1" stop-color="${md}" stop-opacity="0"/></radialGradient>
-  <clipPath id="${n}c"><path d="${inn}"/></clipPath><filter id="${n}s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${o.glow > 1 ? 9 : 6}"/></filter></defs>
+  <clipPath id="${n}c"><path d="${inn}"/></clipPath><filter id="${n}s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${o.sh || (o.glow > 1 ? 9 : 6)}"/></filter></defs>
   <path d="${out}" transform="translate(0 5)" fill="#000" opacity=".6" filter="url(#${n}s)"/>
   ${o.glow && !off ? `<path d="${out}" fill="none" stroke="${md}" stroke-width="${6 * o.glow}" opacity=".75" filter="url(#${n}s)"/>` : ''}
   <path d="${out}" fill="url(#${n}b)" opacity="${o.kind === 'glass' ? 0.86 : 1}"/>
