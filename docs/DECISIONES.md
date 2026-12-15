@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-15 · Luz de mañana fría (opción F) · [claude]
+- Elegida por mí entre seis ajustes ([comparación](capturas/v7/luz_opciones.jpg)). Se ajusta en `Config/Lighting.lua` y `Config/Art.lua` → `Ambiente`.
+- El ladrillo naranja y la duela miel pasan a gris: Carlos pidió cero naranjas y amarillos. Reemplaza «ladrillo naranja» de «Ambiente cálido y maquetas». `Ambiente.Cool` convierte cualquier pieza café o dorada nueva; para exceptuar una, agregar su nombre a `Except`.
+
 ## 2026-12-15 · Recta final · [claude]
 - Guante = del puño al codo; cuerpo = solo aura (pedido por Carlos). Reemplaza «Mítico aura completa» y «entrada propia» de la entrada siguiente. Se comprueba con `tools/vfx/alcance.lua`.
 - Las pruebas que pelean, compran o equipan se hacen con `ServerStorage.DatosPrueba` = `nuevo` o `copia`. Fuera de Studio el atributo no hace nada.

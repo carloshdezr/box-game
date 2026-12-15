@@ -57,26 +57,31 @@ return {
 	-- Con Enabled = false se vuelve a la escena anterior.
 	Ambiente = {
 		Enabled = true,
-		Brick = Color3.fromRGB(166, 100, 72), -- ladrillo naranja quemado
+		Brick = Color3.fromRGB(164, 157, 157), -- ladrillo gris claro (antes naranja quemado 166,100,72)
 		LampColor = Color3.fromRGB(214, 222, 240), -- luz de día fría (antes ámbar 255,216,170; misma luminosidad)
 		BulbColor = Color3.fromRGB(211, 220, 238),
-		RingLight = Color3.fromRGB(231, 241, 255), -- los focos del ring, casi blancos: se lee la pelea
-		LightBoost = 1.35, LightRange = 36, LightAngle = 120, -- las luces que ya había en el lobby y el pasillo: más brillo y alcance
-		WashBrightness = 1.5,
-		Pendant = { Height = 15.5, Angle = 125, Range = 34, Brightness = 2.1, Bulb = 1.9, Shade = Color3.fromRGB(30, 30, 33),
+		RingLight = Color3.fromRGB(231, 241, 255), RingBoost = 0.8, -- los focos del ring, casi blancos: se lee la pelea
+		LightBoost = 0.75, LightRange = 36, LightAngle = 120, -- las luces que ya había en el lobby y el pasillo: más brillo y alcance
+		WashBrightness = 0.9,
+		Pendant = { Height = 15.5, Angle = 125, Range = 34, Brightness = 1.1, Bulb = 1.9, Shade = Color3.fromRGB(30, 30, 33),
 			Steps = { { 0.5, 3.6, 0.25 }, { 0.6, 2.7, 0.75 }, { 0.6, 1.5, 1.3 } } },
 		Plant = { Leaves = 12, Length = 3.4, Colors = { Color3.fromRGB(62, 112, 48), Color3.fromRGB(84, 136, 56), Color3.fromRGB(46, 92, 44) } },
 		Zone = { Thickness = 0.14, Colors = { Fuerza = Color3.fromRGB(190, 52, 42), Velocidad = Color3.fromRGB(205, 142, 40),
 			Stamina = Color3.fromRGB(48, 168, 96), Defensa = Color3.fromRGB(50, 112, 200) } },
 		Tile = { Size = 8, Width = 0.07, Color = Color3.fromRGB(20, 21, 24) }, -- juntas de las losetas de hule
 		BrickNames = { "Pared", "Dintel", "Zocalo" }, -- muros (el resto de piezas de ladrillo conserva su color)
+		-- Todo lo café, naranja o dorado pasa a gris azulado con la misma claridad. Se quedan los trofeos.
+		Cool = { Hue = { 0.02, 0.18 }, MinSaturation = 0.08, Tone = 0.6, Keep = 0.12, Except = { "Copa", "Trofeo", "Asa", "Banderita", "Planta", "Tapete", "Franja" } },
 		Parts = { -- pieza → color (y material)
 			Piso = { Color = Color3.fromRGB(88, 88, 91), Material = Enum.Material.Rubber },
-			PisoGym = { Color = Color3.fromRGB(84, 84, 87) },
+			PisoGym = { Color = Color3.fromRGB(104, 106, 112) },
 			IslaFuerza = { Color = Color3.fromRGB(76, 76, 79) }, IslaVelocidad = { Color = Color3.fromRGB(76, 76, 79) },
 			IslaStamina = { Color = Color3.fromRGB(76, 76, 79) }, IslaDefensa = { Color = Color3.fromRGB(76, 76, 79) },
 			Pasillo = { Color = Color3.fromRGB(128, 56, 48) }, Cruce = { Color = Color3.fromRGB(128, 56, 48) },
-			PisoRings = { Color = Color3.fromRGB(176, 124, 78) },
+			PisoRings = { Color = Color3.fromRGB(172, 170, 170) }, -- duela gris (antes miel)
+			Techo = { Color = Color3.fromRGB(96, 100, 108) }, TechoRings = { Color = Color3.fromRGB(96, 100, 108) },
+			Viga = { Color = Color3.fromRGB(70, 74, 82) }, Travesano = { Color = Color3.fromRGB(70, 74, 82) },
+			Zoclo = { Color = Color3.fromRGB(70, 74, 84) }, ZocloBisel = { Color = Color3.fromRGB(84, 88, 98) }, EscalonArena = { Color = Color3.fromRGB(58, 61, 68) },
 			Maceta = { Color = Color3.fromRGB(150, 146, 140) },
 		},
 	},

@@ -1,5 +1,15 @@
 # Bitácora
 
+## 2026-12-15 13:41 · [claude] · Diseño · Recta final 3: luz de mañana fría
+- Qué hice:
+  - Comparé seis ajustes en lobby, gym, pasillo y rings (dos rondas de tres). En la primera, dos se veían de noche; la segunda afinó la luz pareja. Elegí la F: sol bajo y frío que entra por las ventanas y deja manchas de luz en el piso, con sombras suaves.
+  - Lo naranja ya no venía de las luces, venía de los materiales: ladrillo, duela, bancas y barandales pasaron a gris azulado. Techo, vigas y zócalo dejaron de ser negros.
+- Archivos tocados: `Config/{Lighting,Art}.lua`, `AmbientePass.lua`.
+- Cómo probarlo: en Play, caminar de la puerta al pasillo y viajar al gym.
+- Medido: iPhone 17 Pro simulado en esta PC, 60 fps de media en el lobby (55.4 en el peor 5 %) y 60 en pelea con dos Míticos con aura Mítica (56.2). 0 errores del juego.
+- Qué quedó mal o pendiente: siguen en amarillo los letreros, la zona de Velocidad y los trofeos, porque son señalización o colores de zona. La lona queda muy clara.
+- Siguiente paso recomendado: interfaz.
+
 ## 2026-12-15 13:30 · [claude] · Diseño · Recta final 2: efectos más cerca de las referencias
 - Qué hice:
   - **Látigos**: filamentos curvos con hebras enroscadas y púas finas (`latigo` y `latigo_b`, hechos con `tools/vfx/energia.py`, sin IA). Nacen en el aro del piso y rematan en punta arriba, como en `aura-objetivo.png`. Los usan seis de las ocho auras; brisa conserva sus giros de viento y divina su halo y plumas.

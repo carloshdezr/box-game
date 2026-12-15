@@ -1,5 +1,5 @@
--- Ambiente del club (2026-12-15) según docs/referencias/estilo-gym-objetivo.png: ladrillo cálido, piso de hule
--- oscuro, lámparas colgantes con charcos de luz ámbar, orillas de neón por zona y plantas de hojas. Va después de
+-- Ambiente del club (2026-12-15) según docs/referencias/estilo-gym-objetivo.png: ladrillo, piso de hule con
+-- juntas, lámparas colgantes, orillas de neón por zona y plantas de hojas. Va después de
 -- ScenePass (la paleta) y solo cambia lo que dice Config/Art.lua → Ambiente. Solo visual: no mueve piezas que
 -- choquen ni toca personajes, interfaz o reglas.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,7 +32,7 @@ local function spot(parent, face, angle, range, brightness)
 	return light
 end
 
--- Lámpara colgante industrial: cable, campana de metal oscuro en dos pisos y foco ámbar.
+-- Lámpara colgante industrial: cable, campana de metal oscuro en dos pisos y foco.
 local function pendant(folder, position, ceilingY)
 	local L = A.Pendant
 	local cable = ceilingY - position.Y
@@ -89,6 +89,17 @@ local function isWall(name)
 	return false
 end
 
+-- Café, naranja y dorado → gris azulado (Config/Art → Ambiente.Cool).
+local function cool(d)
+	local C = A.Cool
+	if d.Material == Enum.Material.Neon or d:FindFirstAncestorWhichIsA("Accessory") then return end
+	for _, word in ipairs(C.Except) do
+		if string.find(d.Name, word, 1, true) then return end
+	end
+	local h, s, v = d.Color:ToHSV()
+	if h > C.Hue[1] and h < C.Hue[2] and s > C.MinSaturation then d.Color = Color3.fromHSV(C.Tone, s * C.Keep, v * 0.95) end
+end
+
 function Ambiente.Apply()
 	if not A or not A.Enabled then return end
 	local gym = Workspace:FindFirstChild("GymFromRepo")
@@ -105,6 +116,8 @@ function Ambiente.Apply()
 				if paint.Material then d.Material = paint.Material end
 			elseif d.Material == Enum.Material.Brick and isWall(d.Name) then
 				d.Color = A.Brick
+			else
+				cool(d)
 			end
 			if d.Name == "Planta" then table.insert(plants, d) end
 		elseif d:IsA("Light") then
@@ -155,7 +168,8 @@ function Ambiente.Apply()
 	end
 	for _, ring in ipairs(CollectionService:GetTagged("Ring")) do
 		for _, d in ipairs(ring:GetDescendants()) do
-			if d:IsA("Light") then d.Color = A.RingLight end
+			if d:IsA("Light") then d.Color, d.Brightness = A.RingLight, d.Brightness * A.RingBoost
+			elseif d:IsA("BasePart") then cool(d) end
 		end
 	end
 end

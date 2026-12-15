@@ -3,7 +3,7 @@
 ## Recta final antes de publicar · 2026-12-15 · [claude]
 - [x] 1. Efectos de guante solo entre puño y codo ([23 guantes](capturas/v7/guantes_23.jpg), [de cerca](capturas/v7/guantes_cerca.jpg)).
 - [x] 2. Efectos más cerca de las referencias ([auras](capturas/v7/vs_auras.jpg), [impactos](capturas/v7/impactos.jpg), [remates](capturas/v7/remates.jpg)).
-- [ ] 3. Luz de día fría (3 opciones).
+- [x] 3. Luz de mañana fría ([opciones](capturas/v7/luz_opciones.jpg), [antes/después](capturas/v7/luz_antes_despues.jpg)). 60 fps en el simulador de celular.
 - [ ] 4. Interfaz según las maquetas aprobadas.
 - [ ] 5. Gráficos más definidos.
 - [ ] 6. Revisión final como jugador nuevo.
