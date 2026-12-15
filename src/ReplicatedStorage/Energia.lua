@@ -1,6 +1,7 @@
 -- Dibuja la energía de los cosméticos a partir de las recetas de Config/Energia.lua (v6, 2026-12-15). Solo cliente.
 --   Energia.Hand(guante, item, celular, antebrazo) -> raíz, paso(t, desdeElGolpe)
---   Energia.Aura(HumanoidRootPart, item, celular, { Spec = receta, Only = solo la figura }) -> raíz, paso(dt)
+--   Energia.Aura(HumanoidRootPart, item, celular, { Spec = receta }) -> raíz, paso(dt)
+--   Energia.Ignite(guantes, item): encendido de los guantes Míticos al entrar al ring.
 --   Energia.Play(pasos, { Pos, Ground, Dir, Root, Scale, Mobile, Life }): efectos de una sola vez en el mundo
 --     (impactos, entradas, festejos y remates).
 --   Energia.Impact(punto, atacante, tipo, rival): el impacto propio del guante, con su sonido si es Mítico.
@@ -144,7 +145,7 @@ end
 -- Borde grueso de luz: copia neón del guante un poco más grande, puesta detrás de él vista desde la cámara. El guante
 -- tapa el centro y solo asoma la orilla. Va fuera del personaje para que su contorno negro no la rodee.
 local shells
-local function shell(g, color, scale)
+local function shell(g, color, scale, grow)
 	local s = g:Clone()
 	s:ClearAllChildren()
 	for _, tag in s:GetTags() do s:RemoveTag(tag) end
@@ -152,7 +153,7 @@ local function shell(g, color, scale)
 	s.CanCollide, s.CanQuery, s.CanTouch = false, false, false
 	if s:IsA("MeshPart") then s.TextureID = "" end
 	s.Material, s.Color, s.Transparency = Enum.Material.Neon, color, 0
-	s.Size = g.Size * Cfg.Rim.Scale
+	s.Size = g.Size * (grow or Cfg.Rim.Scale)
 	if not shells or not shells.Parent then
 		shells = Instance.new("Folder")
 		shells.Name = "BordesLuz"
@@ -188,22 +189,25 @@ function Energia.Hand(g, item, mobile, arm)
 		-- Segundo resplandor, más chico y fuerte, detrás del antebrazo: hace de orilla de luz del brazo.
 		emitter({ "halo", Size = { spec.Halo[1] * 0.42, spec.Halo[1] * 0.42 }, Life = { 1, 1 }, Z = -0.8, Alpha = spec.Halo[2] - 0.2 }, color, 2.5, spots.brazo)
 	end
-	local moveShell
+	local moveShell = {}
 	if spec.Rim then
 		local rim = Instance.new("Highlight")
 		rim.Adornee, rim.OutlineColor = g, color:Lerp(WHITE, 0.55)
 		rim.FillTransparency, rim.OutlineTransparency, rim.DepthMode = 1, 0, Enum.HighlightDepthMode.Occluded
 		rim.Parent = root
-		if arm then
+		if arm and spec.Rim ~= "guante" then
 			local edge = rim:Clone()
 			edge.Adornee, edge.Parent = arm, root
 		end
+		local glow = color:Lerp(WHITE, Cfg.Rim.White)
 		local part
-		part, moveShell = shell(g, color:Lerp(WHITE, Cfg.Rim.White), scale)
-		root.Destroying:Once(function() part:Destroy() end)
+		part, moveShell[1] = shell(g, glow, scale, spec.Rim == "guante" and Cfg.Rim.Thin)
+		local sleeve
+		if arm and spec.Rim ~= "guante" then sleeve, moveShell[2] = shell(arm, glow, scale, Cfg.Rim.Arm) end
+		root.Destroying:Once(function() part:Destroy() if sleeve then sleeve:Destroy() end end)
 	end
 	-- Cordones que rodean el antebrazo y el guante. El eje Y de cada hélice va del codo al puño.
-	local coils, turnHead = {}, nil
+	local coils = {}
 	local cl = spec.Coil
 	if cl then
 		local strands = mobile and math.max(1, cl.Strands - 1) or cl.Strands
@@ -216,15 +220,15 @@ function Energia.Hand(g, item, mobile, arm)
 				local a = x * cl.Turns * 2 * pi + phase
 				return V(cos(a) * r, from + (to - from) * x, sin(a) * r) * scale
 			end
-			local hub, tip = helix(root, cl, cl.Color or color, cl.Width[1] * scale, cl.Width[2] * scale, cl.Turns, path, mobile and 5 or 8)
-			if cl.Head then
-				local snout = attachment(hub)
-				local d = (path(1) - path(0.99)).Unit
-				snout.Position = path(1) + (d + V(0, 0.55, 0)).Unit * cl.Head * scale
-				turnHead = dragonHead(tip, snout, cl.Head * scale, cl.Color or color, hub)
-			end
+			local hub = helix(root, cl, cl.Color or color, cl.Width[1] * scale, cl.Width[2] * scale, cl.Turns, path, mobile and 5 or 8)
 			coils[i] = hub
 		end
+	end
+	-- Cabeza de dragón que asoma de la muñeca hacia afuera.
+	local head
+	if spec.Head then
+		local a, b = attachment(root), attachment(root)
+		head = { a = a, b = b, size = spec.Head * scale, turn = dragonHead(a, b, spec.Head * scale, (cl and cl.Color) or color, root) }
 	end
 	local wing
 	if spec.Wing then
@@ -232,9 +236,19 @@ function Energia.Hand(g, item, mobile, arm)
 		local size = spec.Wing * scale
 		wing = { a = a, b = b, size = size, beam = beam(a, b, "ala", color, size, 0.05, root) }
 	end
+	-- Volutas: pinceladas curvas que nacen en la orilla del guante y se enroscan hacia afuera (referencia de plasma).
+	local curls, cu = {}, spec.Curl
+	if cu then
+		for i = 1, mobile and math.max(1, cu.Count - 1) or cu.Count do
+			local a, b = attachment(root), attachment(root)
+			local x = beam(a, b, "trazo", cu.Color or color, cu.Width, 1, root)
+			x.Segments, x.ZOffset, x.Brightness = mobile and 8 or 14, -0.1, 1.1
+			curls[i] = { a = a, b = b, beam = x, cycle = -1 }
+		end
+	end
 	local rings = {}
 	if spec.Ring then
-		for i = 1, spec.Ring.Count do rings[i] = disc(root, "anillo", color, 0.05) end
+		for i = 1, spec.Ring.Count do rings[i] = disc(root, spec.Ring.Tex or "anillo", spec.Ring.Color or color, 0.05) end
 	end
 	local burst = spec.Burst
 	local burstEmitter = burst and emitter({ burst[1], Size = { burst[3], burst[3] * 0.5 }, Life = { burst[5] * 0.7, burst[5] }, Speed = burst[4],
@@ -254,17 +268,54 @@ function Energia.Hand(g, item, mobile, arm)
 			end
 			l.at.Position = l.off + up * l.h * scale
 		end
-		if moveShell then moveShell((workspace.CurrentCamera.CFrame.Position - g.Position).Unit) end
+		local camera = workspace.CurrentCamera.CFrame
+		local toEye = (camera.Position - g.Position).Unit
+		for _, move in moveShell do move(toEye) end
+		if curls[1] or head then
+			-- Lado de afuera: el que se aleja del cuerpo en pantalla. Las volutas nunca van hacia el torso.
+			local torso = arm and arm.Parent and arm.Parent:FindFirstChild("HumanoidRootPart")
+			local across = torso and (g.Position - torso.Position):Dot(camera.RightVector) or 1
+			local out = camera.RightVector * (across < 0 and -1 or 1)
+			out = (out - toEye * out:Dot(toEye)).Unit
+			local high = toEye:Cross(out).Unit
+			if high.Y < 0 then high = -high end
+			local armW = g.CFrame:VectorToWorldSpace(along)
+			if head then
+				local d = (out * 0.82 + high * (0.5 + 0.1 * sin(t * 2.2))).Unit
+				local neck = armW * (0.42 + 0.05 * sin(t * 1.7)) * scale + out * 0.22 * scale + high * 0.1 * scale - toEye * 0.1 * scale
+				head.a.Position, head.b.Position = g.CFrame:VectorToObjectSpace(neck), g.CFrame:VectorToObjectSpace(neck + d * head.size)
+				head.turn()
+			end
+			for i, c in curls do
+				local x = t / cu.Life + (i - 1) / #curls
+				local cycle, u = math.floor(x), x % 1
+				if cycle ~= c.cycle then
+					c.cycle = cycle
+					c.from = (i % 2 == 0 and rng:NextNumber(0.4, 0.85) or rng:NextNumber(-0.3, 0.1)) -- puño o antebrazo, alternados
+					c.reach, c.rise, c.lean = rng:NextNumber(0.55, 0.8), rng:NextNumber(0.7, 1.05), rng:NextNumber(0.4, 1.3)
+				end
+				-- Nace en la orilla del guante (escondida detrás de él), sale hacia afuera y se enrosca hacia arriba.
+				local size = cu.Size * scale
+				local grow = 1 - (1 - math.min(1, u * 2.2)) ^ 3
+				local base = armW * c.from * scale + out * 0.28 * scale - toEye * 0.12 * scale
+				local tip = base + (out * c.reach + high * c.rise) * size * (0.35 + 0.65 * grow) + high * 0.12 * u
+				c.a.Position, c.b.Position = g.CFrame:VectorToObjectSpace(base), g.CFrame:VectorToObjectSpace(tip)
+				c.a.Axis = g.CFrame:VectorToObjectSpace((out - high * 0.1).Unit)
+				c.b.Axis = g.CFrame:VectorToObjectSpace((high * 0.55 - out * c.lean).Unit)
+				c.beam.CurveSize0, c.beam.CurveSize1 = size * 0.95 * grow, size * 0.6 * grow
+				local fade = math.clamp(math.min(u * 6, (1 - u) * 2.6), 0, 1)
+				c.beam.Transparency = NumberSequence.new(1 - fade)
+				c.beam.Width0, c.beam.Width1 = cu.Width * scale * (0.5 + 0.5 * fade), cu.Width * scale * (0.5 + 0.5 * fade)
+			end
+		end
 		for i, hub in coils do
 			local y = -along
 			local x = y:Cross(math.abs(y.X) < 0.9 and Vector3.xAxis or Vector3.zAxis).Unit
 			hub.CFrame = CFrame.fromMatrix(Vector3.zero, x, y) * CFrame.Angles(0, t * cl.Speed, 0)
 		end
-		if turnHead then turnHead() end
 		if wing then
 			-- Ala: nace en la muñeca, por fuera del cuerpo, y sube junto al antebrazo. Aletea despacio.
-			local camera = workspace.CurrentCamera
-			local toEye, right = (camera.CFrame.Position - g.Position).Unit, camera.CFrame.RightVector
+			local right = camera.RightVector
 			local body = arm and arm.Parent and arm.Parent:FindFirstChild("HumanoidRootPart")
 			local outward = body and (g.Position - body.Position):Dot(right) < 0 and -1 or 1
 			local arm3 = g.CFrame:VectorToWorldSpace(along)
@@ -293,10 +344,19 @@ function Energia.Hand(g, item, mobile, arm)
 	return root, step
 end
 
+-- Encendido: al entrar al ring los dos guantes Míticos prenden su energía (solo en las manos).
+function Energia.Ignite(gloves, item)
+	local spec = Cfg.Gloves[item.Id]
+	if not spec or not spec.Rise then return end
+	for _, name in { "LeftGlove", "RightGlove" } do
+		local g = gloves:FindFirstChild(name)
+		if g then Energia.Play(spec.Rise, { Pos = g.Position, Scale = g.Size.Z / 1.3194 }) end
+	end
+end
+
 ---------------------------------------------------------------- aura
 function Energia.Aura(hrp, item, mobile, o)
 	local spec = o and o.Spec or Cfg.Auras[item.Effect] or Cfg.Auras.White
-	if o and o.Only then spec = { Color = spec.Color, Coil = spec.Coil, Orbit = spec.Orbit, Stars = spec.Stars } end
 	local color = spec.Color
 	local base = attachment(hrp)
 	base.Name, base.Archivable = "EnergiaAura", false

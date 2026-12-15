@@ -1,5 +1,17 @@
 # Bitácora
 
+## 2026-12-15 13:15 · [claude] · Diseño · Recta final 1: los efectos de guante solo en el guante
+- Qué hice:
+  - **Regla nueva**: lo de un guante vive entre el puño y el codo; lo que rodea el cuerpo es solo del aura. Quité el aura de cuerpo y la entrada de cuerpo de los tres guantes Míticos. Al entrar al ring ahora prenden sus propios guantes.
+  - **Más cerca de la referencia de plasma**: borde de luz en guante y antebrazo, y volutas curvas de punta fina que nacen en la orilla del guante y siempre salen hacia afuera del cuerpo. El dragón asoma su cabeza de la muñeca.
+  - **Datos de prueba**: el atributo `ServerStorage.DatosPrueba` (`nuevo` o `copia`), solo en Studio, deja la partida en memoria y no escribe nada.
+- Archivos tocados: `Energia.lua`, `Config/Energia.lua`, `CosmeticFX.client.lua`, `PlayerDataService.lua`, `LeaderboardService.lua`, `tools/vfx/alcance.lua`.
+- Cómo probarlo: en Play, correr `tools/vfx/alcance.lua` en el cliente, o equipar dragón, galaxia y plasma.
+- Medido: los 23 guantes quieto, caminando y golpeando. Lo más que se aleja un efecto del eje codo-puño es 1.09 studs (tope 1.35). 0 errores del juego.
+- Qué quedó mal o pendiente: el alcance se calcula con posiciones y tamaños de cada pieza, no por píxel. El resplandor suave puede rozar el short cuando el brazo va pegado al cuerpo. El golpe en sí (onda, líneas) sí sale en el rival: es impacto, no efecto puesto.
+- Datos: al empezar eran 855 monedas, 21 victorias y guante `celestiales` (la bitácora anterior decía 757, 20 y `galaxia`). Ya estaban así en la primera captura de esta sesión, antes de mi primera pelea, y siguen igual.
+- Siguiente paso recomendado: seguir con auras, impactos y remates contra las referencias.
+
 ## 2026-12-15 10:45 · [claude] · Diseño · Escala de rarezas, auras coherentes y luz fría
 - Qué hice:
   - **Guantes por rareza**: Común sin efectos; Raro solo brillo; Épico grietas que brillan y un impacto chico; Legendario energía enrollada en mano y antebrazo, figura propia e impacto propio; Mítico aura completa de su tema (dragón que sube enrollado, anillos de galaxia o cristales de hielo), impacto con onda y líneas de velocidad, sonido propio y entrada propia.

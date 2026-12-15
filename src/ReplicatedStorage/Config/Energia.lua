@@ -5,10 +5,12 @@
 -- ESCALA DE RAREZAS (regla para cualquier cosmético nuevo):
 --   Común       sin efectos en guantes; en auras, solo el aro del piso y dos arcos bajos.
 --   Raro        brillo sutil (Halo). En auras, descargas o arcos chicos.
---   Épico       efectos pequeños pegados al guante (chispas, grietas que brillan) e impacto un poco especial.
---   Legendario  energía que envuelve mano y antebrazo (Coil), estela larga, figura propia al impactar.
---   Mítico      además: criatura o figura del tema alrededor de todo el cuerpo (Body), impacto con doble onda y
---               líneas de velocidad, sonido propio (Config/Cosmetics → HitSound) y entrada especial (Rise).
+--   Épico       efectos pequeños pegados al guante (grietas que brillan, chispas, una voluta) e impacto un poco especial.
+--   Legendario  borde de luz en guante y antebrazo, cordones (Coil), volutas, figura propia al impactar.
+--   Mítico      todo lo anterior más grande y con su criatura o figura; doble onda y líneas de velocidad al impactar,
+--               sonido propio (Config/Cosmetics → HitSound) y encendido de los guantes al entrar al ring (Rise).
+-- LÍMITE (Carlos, 2026-12-15): lo de un GUANTE vive entre el puño y el codo. Lo que rodea el cuerpo es solo del AURA.
+--   E.Reach es cuánto puede separarse del eje codo-puño; lo comprueba tools/vfx/alcance.lua.
 -- Todas las hojas suman luz: ninguna capa es oscura ni opaca (Carlos, 2026-12-15: el humo negro no combinaba).
 --
 -- Capa (Layers) = { hoja, At, Rate por segundo, Size {inicio, fin} en studs (medio lado del cuadro), Life {mín, máx}, y opcionales:
@@ -18,10 +20,12 @@
 --   At en guantes: "puno", "muneca", "brazo". En auras: "suelo", "lados" (a los lados del cuerpo, según la cámara),
 --   "atras", "cuerpo".
 -- Guantes: Coil = cordón que rodea de verdad el antebrazo y el guante { Tex, Strands, Turns, Radius, Width {codo, puño},
---     Speed, Color, Head = tamaño de la cabeza de dragón }; Ring = aros { Count, Size, Speed, Travel };
---   Rim = contorno de luz; Halo = { tamaño, transparencia }; Wing = tamaño del ala en la muñeca.
+--     Speed, Color }; Ring = aros { Count, Size, Speed, Travel };
+--   Rim = contorno de luz (true = guante y antebrazo, "guante" = solo guante, delgado); Halo = { tamaño, transparencia }; Wing = tamaño del ala en la muñeca.
 --   Burst = lo que suelta el guante al conectar { hoja, cantidad, tamaño, velocidad, vida }.
---   Impact = pasos del impacto; Body = aura del guante Mítico; Rise = pasos de su entrada (ver Pasos).
+--   Head = cabeza de dragón que asoma de la muñeca (tamaño);
+--   Curl = volutas que nacen en la orilla del guante { Count, Size, Width, Life (s), Color };
+--   Impact = pasos del impacto; Rise = encendido de cada guante al entrar al ring (ver Pasos).
 --   Sign = figura en la tienda, detrás del guante { hoja, tamaño, giro, grados por segundo }.
 -- Auras: Ring = { hoja, radio, giro, Alpha }; Streaks = rayos finos verticales { Count, Width, Height, Speed, Alpha };
 --   Ribbon = remolinos { Count, Width, Radius, Rise (segundos por vuelta), Alpha, Tall, Flat }; Crown = aro sobre la cabeza;
@@ -50,10 +54,11 @@ E.Play = { llama = 16, zarza = 14, voluta = "Once", golpe = "Once", rayo = "Pick
 
 E.Bright = 1.5 -- cuánto se quema el centro
 E.MobileRate = 0.55 -- partículas en celular
-E.Rim = { Scale = 1.16, Back = 0.8, White = 0.2 } -- borde grueso de luz: tamaño, cuánto se aleja de la cámara, blanco
+E.Rim = { Scale = 1.16, Thin = 1.14, Arm = 1.2, Back = 0.8, White = 0.2 } -- borde de luz: tamaño en guante, en guante Épico y en antebrazo; cuánto se aleja de la cámara; blanco
 -- Estela del golpe por rareza: ancho (0 = sin estela) y cuánto tarda en apagarse (× Config/Feel → Smear).
 E.Trail = { Comun = { 0, 1 }, Raro = { 0.5, 1 }, Epico = { 0.75, 1.1 }, Legendario = { 1.15, 1.9 }, Mitico = { 1.45, 2.4 } }
 E.ImpactScale = { Ligero = 0.62, Pesado = 1, Contra = 1.15, Bloqueado = 0.35 } -- tamaño del impacto por tipo de golpe
+E.Reach = 1.35 -- studs: tope de lo que un efecto de guante se aleja del eje codo-puño
 E.StepHz = { 60, 30 } -- actualizaciones por segundo de listones y posiciones (PC, celular)
 
 local VIOLET, ORANGE, RED, ICE, GOLD = C(142, 44, 255), C(255, 104, 18), C(255, 50, 22), C(120, 200, 255), C(255, 176, 48)
@@ -82,107 +87,110 @@ E.Gloves = {
 	negro = { Color = C(150, 154, 170) }, blanco = { Color = C(224, 230, 246) }, verde = { Color = C(60, 220, 110) },
 
 	-- RARO: brillo sutil, nada más.
-	vortice = { Color = C(38, 128, 255), Halo = { 1.35, 0.86 } }, morado = { Color = C(140, 60, 235), Halo = { 1.3, 0.86 } },
-	naranja = { Color = C(255, 120, 20), Halo = { 1.3, 0.88 } }, rosa = { Color = C(255, 120, 190), Halo = { 1.3, 0.88 } },
-	turquesa = { Color = C(30, 214, 200), Halo = { 1.3, 0.88 } },
+	vortice = { Color = C(38, 128, 255), Halo = { 1.05, 0.8 } }, morado = { Color = C(140, 60, 235), Halo = { 1.05, 0.8 } },
+	naranja = { Color = C(255, 120, 20), Halo = { 1.05, 0.82 } }, rosa = { Color = C(255, 120, 190), Halo = { 1.05, 0.82 } },
+	turquesa = { Color = C(30, 214, 200), Halo = { 1.05, 0.82 } },
 
 	-- ÉPICO: efectos pequeños pegados al guante e impacto un poco especial.
-	plasma = { Color = VIOLET, Halo = { 1.4, 0.8 }, Layers = {
-			{ "rayo", At = "puno", Rate = 3.5, Size = { 0.5, 0.56 }, Life = { 0.06, 0.12 }, Z = 0.12, Tilt = { 0, 360 }, Color = C(190, 90, 255) },
-			{ "esquirla", At = "puno", Rate = 4, Size = { 0.14, 0.02 }, Life = { 0.4, 0.7 }, Speed = 1, Spread = 180, Rise = 1.5, Color = C(200, 120, 255) },
-		}, Burst = { "rayo", 2, 0.6, 1, 0.12 }, Impact = smallhit(VIOLET) },
-	lava = { Color = ORANGE, Halo = { 1.4, 0.82 }, Layers = {
-			{ "esquirla", At = "puno", Rate = 2.5, Size = { 0.17, 0.09 }, Life = { 0.4, 0.6 }, Rise = -14, Color = C(255, 140, 30) }, -- gota
-			{ "esquirla", At = "puno", Rate = 5, Size = { 0.10, 0.02 }, Life = { 0.7, 1.1 }, Speed = 0.9, Spread = 60, Rise = 3.5, Tilt = { -60, 60 } }, -- brasa
-		}, Burst = { "esquirla", 6, 0.2, 6, 0.35 }, Impact = smallhit(ORANGE, 10) },
-	cromo = { Color = C(206, 220, 244), Halo = { 1.2, 0.9 }, Layers = {
-			{ "estrella", At = "puno", Rate = 1.6, Size = { 0.34, 0.05 }, Life = { 0.25, 0.4 }, Z = 0.3, Tilt = { -15, 15 } },
-		}, Burst = { "esquirla", 6, 0.22, 7, 0.3 }, Impact = smallhit(C(206, 220, 244)) },
-	neon_cian = { Color = C(20, 220, 255), Halo = { 1.5, 0.8 }, Layers = {
-			{ "rayo", At = "puno", Rate = 2.5, Size = { 0.5, 0.55 }, Life = { 0.06, 0.1 }, Z = 0.12, Tilt = { 0, 360 } },
-		}, Burst = { "rayo", 2, 0.6, 1, 0.12 }, Impact = smallhit(C(20, 220, 255)) },
-	neon_rosa = { Color = C(255, 40, 180), Halo = { 1.5, 0.8 }, Layers = {
-			{ "esquirla", At = "puno", Rate = 5, Size = { 0.14, 0.02 }, Life = { 0.4, 0.8 }, Speed = 0.8, Spread = 180, Rise = 1 },
-		}, Burst = { "esquirla", 7, 0.2, 6, 0.3 }, Impact = smallhit(C(255, 40, 180)) },
+	plasma = { Color = VIOLET, Rim = "guante", Halo = { 1.1, 0.74 }, Curl = { Count = 2, Size = 0.8, Width = 0.42, Life = 1.7, Color = C(170, 70, 255) }, Layers = {
+			{ "llama", At = "brazo", Rate = 4, Size = { 0.36, 0.46 }, Life = { 0.4, 0.65 }, Z = -0.45, Up = true, Alpha = 0.1, Color = C(150, 50, 255) }, -- lenguas finas en la muñeca
+			{ "rayo", At = "puno", Rate = 3.5, Size = { 0.42, 0.46 }, Life = { 0.06, 0.12 }, Z = 0.12, Tilt = { 0, 360 }, Color = C(190, 90, 255) },
+			{ "esquirla", At = "puno", Rate = 4, Size = { 0.14, 0.02 }, Life = { 0.4, 0.7 }, Speed = 0.8, Spread = 180, Rise = 1, Color = C(200, 120, 255) },
+		}, Burst = { "rayo", 2, 0.5, 1, 0.12 }, Impact = smallhit(VIOLET) },
+	lava = { Color = ORANGE, Rim = "guante", Halo = { 1.1, 0.76 }, Curl = { Count = 1, Size = 0.7, Width = 0.32, Life = 1.3, Color = C(255, 110, 14) }, Layers = {
+			{ "esquirla", At = "puno", Rate = 2.5, Size = { 0.17, 0.09 }, Life = { 0.25, 0.36 }, Rise = -12, Color = C(255, 140, 30) }, -- gota
+			{ "esquirla", At = "puno", Rate = 5, Size = { 0.10, 0.02 }, Life = { 0.5, 0.8 }, Speed = 0.6, Spread = 60, Rise = 1.6, Tilt = { -60, 60 } }, -- brasa
+		}, Burst = { "esquirla", 6, 0.2, 4, 0.2 }, Impact = smallhit(ORANGE, 10) },
+	cromo = { Color = C(206, 220, 244), Rim = "guante", Halo = { 1, 0.86 }, Layers = {
+			{ "estrella", At = "puno", Rate = 2, Size = { 0.34, 0.05 }, Life = { 0.25, 0.4 }, Z = 0.3, Tilt = { -15, 15 } },
+			{ "esquirla", At = "brazo", Rate = 2.5, Size = { 0.12, 0.02 }, Life = { 0.3, 0.5 }, Speed = 0.5, Spread = 180 },
+		}, Burst = { "esquirla", 6, 0.22, 4, 0.2 }, Impact = smallhit(C(206, 220, 244)) },
+	neon_cian = { Color = C(20, 220, 255), Rim = "guante", Halo = { 1.1, 0.76 }, Curl = { Count = 1, Size = 0.7, Width = 0.28, Life = 1.1 }, Layers = {
+			{ "rayo", At = "puno", Rate = 2.5, Size = { 0.42, 0.46 }, Life = { 0.06, 0.1 }, Z = 0.12, Tilt = { 0, 360 } },
+		}, Burst = { "rayo", 2, 0.5, 1, 0.12 }, Impact = smallhit(C(20, 220, 255)) },
+	neon_rosa = { Color = C(255, 40, 180), Rim = "guante", Halo = { 1.1, 0.76 }, Curl = { Count = 1, Size = 0.7, Width = 0.28, Life = 1.3 }, Layers = {
+			{ "esquirla", At = "puno", Rate = 5, Size = { 0.14, 0.02 }, Life = { 0.4, 0.7 }, Speed = 0.7, Spread = 180, Rise = 0.8 },
+		}, Burst = { "esquirla", 7, 0.2, 4, 0.2 }, Impact = smallhit(C(255, 40, 180)) },
 
 	-- LEGENDARIO: la energía envuelve mano y antebrazo; figura propia al impactar.
-	celestiales = { Color = GOLD, Rim = true, Halo = { 2.5, 0.78 }, Wing = 1.8, Sign = { "ala", 1.1, 0, 0 },
-		Coil = { Tex = "lazo", Strands = 2, Turns = 1.5, Radius = 0.57, Bright = 0.95, Width = { 0.26, 0.45 }, Speed = 2.2, Color = C(255, 196, 84) },
+	celestiales = { Color = GOLD, Rim = true, Halo = { 1.2, 0.66 }, Wing = 1.2, Sign = { "ala", 1.1, 0, 0 },
+		Coil = { Tex = "lazo", Strands = 2, Turns = 1.5, Radius = 0.48, Bright = 0.95, Width = { 0.2, 0.34 }, Speed = 2.2, Color = C(255, 196, 84) },
+		Curl = { Count = 2, Size = 0.8, Width = 0.36, Life = 1.7, Color = C(255, 190, 70) },
 		Layers = {
-			{ "pluma", At = "brazo", Rate = 2.6, Size = { 0.36, 0.28 }, Life = { 1.2, 1.7 }, Speed = 0.5, Spread = 180, Rise = -0.9, Spin = 40, Tilt = { -70, 70 }, Alpha = 0.05 },
-			{ "esquirla", At = "puno", Rate = 6, Size = { 0.16, 0.01 }, Life = { 0.5, 0.9 }, Speed = 0.5, Spread = 180, Rise = 1.4, Color = C(255, 226, 150) },
-		}, Burst = { "pluma", 8, 0.4, 5, 0.5 },
-		Impact = { { "estrella", N = 1, Size = { 2.6, 1.2 }, Life = { 0.2, 0.2 }, Color = C(255, 220, 140) }, wave(GOLD, 2.6), sparks(C(255, 226, 150), 12, 0.26),
-			{ "pluma", N = 9, Size = { 0.42, 0.3 }, Life = { 0.6, 1 }, Speed = 7, Spread = 180, Rise = -5, Spin = 140, Tilt = { 0, 360 }, Color = C(255, 214, 130) },
-			{ "ala", N = 1, Side = 1, Size = { 1.2, 2.2 }, Life = { 0.34, 0.34 }, Alpha = 0.1, Z = -3, Color = GOLD }, { "ala_espejo", N = 1, Side = -1, Size = { 1.2, 2.2 }, Life = { 0.34, 0.34 }, Alpha = 0.1, Z = -3, Color = GOLD } } },
-	oro = { Color = GOLD, Rim = true, Halo = { 2.4, 0.78 }, Sign = { "estrella", 1, 0, 14 },
-		Coil = { Tex = "lazo", Strands = 2, Turns = 2, Radius = 0.55, Bright = 0.95, Width = { 0.22, 0.38 }, Speed = 3.2, Color = C(255, 186, 60) },
-		Ring = { Count = 1, Size = 1.7, Speed = 1.2, Travel = 0.2 },
+			{ "pluma", At = "brazo", Rate = 2.2, Size = { 0.26, 0.2 }, Life = { 0.8, 1.1 }, Speed = 0.35, Spread = 180, Rise = -0.7, Spin = 40, Tilt = { -70, 70 }, Alpha = 0.05 },
+			{ "esquirla", At = "puno", Rate = 6, Size = { 0.16, 0.01 }, Life = { 0.4, 0.8 }, Speed = 0.5, Spread = 180, Rise = 0.9, Color = C(255, 226, 150) },
+		}, Burst = { "pluma", 6, 0.3, 2.4, 0.3 },
+		Impact = { { "estrella", N = 1, Size = { 2.2, 1 }, Life = { 0.2, 0.2 }, Color = C(255, 220, 140) }, wave(GOLD, 2.1), sparks(C(255, 226, 150), 12, 0.26),
+			{ "pluma", N = 9, Size = { 0.42, 0.3 }, Life = { 0.5, 0.8 }, Speed = 6, Spread = 180, Rise = -5, Spin = 140, Tilt = { 0, 360 }, Color = C(255, 214, 130) },
+			{ "ala", N = 1, Side = 1, Size = { 0.8, 1.35 }, Life = { 0.34, 0.34 }, Alpha = 0.1, Z = -2, Color = GOLD }, { "ala_espejo", N = 1, Side = -1, Size = { 0.8, 1.35 }, Life = { 0.34, 0.34 }, Alpha = 0.1, Z = -2, Color = GOLD } } },
+	oro = { Color = GOLD, Rim = true, Halo = { 1.2, 0.66 }, Sign = { "estrella", 1, 0, 14 },
+		Coil = { Tex = "lazo", Strands = 2, Turns = 2, Radius = 0.47, Bright = 0.95, Width = { 0.18, 0.3 }, Speed = 3.2, Color = C(255, 186, 60) },
+		Curl = { Count = 2, Size = 0.75, Width = 0.3, Life = 1.3, Color = C(255, 176, 40) },
+		Ring = { Count = 1, Size = 1.3, Speed = 1.2, Travel = 0.2 },
 		Layers = {
-			{ "estrella", At = "puno", Rate = 2, Size = { 0.42, 0.04 }, Life = { 0.25, 0.45 }, Z = 0.3, Color = C(255, 232, 170) },
-			{ "esquirla", At = "brazo", Rate = 9, Size = { 0.17, 0.02 }, Life = { 0.5, 0.9 }, Speed = 1, Spread = 180, Rise = -4, Tilt = { 0, 360 }, Color = C(255, 214, 110) },
-		}, Burst = { "esquirla", 12, 0.3, 8, 0.4 },
-		Impact = { { "estrella", N = 1, Size = { 2.9, 1.2 }, Life = { 0.22, 0.22 }, Color = C(255, 220, 130) }, wave(GOLD, 2.7), wave(C(255, 226, 150), 1.7, 0.05), sparks(C(255, 206, 90), 20, 0.3) } },
-	corona = { Color = C(255, 206, 96), Rim = true, Halo = { 2.4, 0.78 }, Sign = { "anillo", 1.15, 0, 20 },
-		Coil = { Tex = "lazo", Strands = 2, Turns = 1.5, Radius = 0.57, Bright = 0.95, Width = { 0.26, 0.45 }, Speed = 2.4, Color = C(96, 150, 255) }, -- azul rey y oro
-		Ring = { Count = 1, Size = 1.85, Speed = 1.4, Travel = 0.1 },
+			{ "estrella", At = "puno", Rate = 2.4, Size = { 0.42, 0.04 }, Life = { 0.25, 0.45 }, Z = 0.3, Color = C(255, 232, 170) },
+			{ "esquirla", At = "brazo", Rate = 9, Size = { 0.17, 0.02 }, Life = { 0.35, 0.6 }, Speed = 0.8, Spread = 180, Rise = -2.5, Tilt = { 0, 360 }, Color = C(255, 214, 110) },
+		}, Burst = { "esquirla", 10, 0.26, 4, 0.2 },
+		Impact = { { "estrella", N = 1, Size = { 2.4, 1 }, Life = { 0.22, 0.22 }, Color = C(255, 220, 130) }, wave(GOLD, 2.2), wave(C(255, 226, 150), 1.4, 0.05), sparks(C(255, 206, 90), 20, 0.3) } },
+	corona = { Color = C(255, 206, 96), Rim = true, Halo = { 1.2, 0.66 }, Sign = { "anillo", 1.15, 0, 20 },
+		Coil = { Tex = "lazo", Strands = 2, Turns = 1.5, Radius = 0.48, Bright = 0.95, Width = { 0.2, 0.34 }, Speed = 2.4, Color = C(96, 150, 255) }, -- azul rey y oro
+		Curl = { Count = 2, Size = 0.78, Width = 0.34, Life = 1.6, Color = C(90, 140, 255) },
+		Ring = { Count = 1, Size = 1.35, Speed = 1.4, Travel = 0.1 },
 		Layers = {
-			{ "estrella", At = "muneca", Rate = 1.8, Size = { 0.4, 0.04 }, Life = { 0.3, 0.5 }, Z = 0.3 },
-			{ "esquirla", At = "puno", Rate = 7, Size = { 0.18, 0.01 }, Life = { 0.5, 0.9 }, Speed = 0.8, Spread = 40, Rise = 2.4 },
-		}, Burst = { "esquirla", 12, 0.3, 8, 0.4 },
-		Impact = { { "estrella", N = 1, Size = { 2.7, 1.2 }, Life = { 0.22, 0.22 }, Color = C(255, 224, 140) }, wave(C(96, 150, 255), 2.8), wave(GOLD, 1.9, 0.04), sparks(C(255, 214, 110), 16, 0.28),
-			{ "anillo", N = 1, Size = { 0.6, 1.9 }, Life = { 0.4, 0.4 }, Spin = 200, Color = GOLD, Alpha = 0.05 } } },
-	diamante = { Color = C(150, 214, 255), Rim = true, Halo = { 2.4, 0.78 }, Sign = { "estrella", 1, 0, -10 },
-		Coil = { Tex = "lazo", Strands = 2, Turns = 1.5, Radius = 0.57, Bright = 0.95, Width = { 0.21, 0.38 }, Speed = -2.2, Color = C(176, 226, 255) },
+			{ "estrella", At = "muneca", Rate = 2, Size = { 0.4, 0.04 }, Life = { 0.3, 0.5 }, Z = 0.3 },
+			{ "esquirla", At = "puno", Rate = 7, Size = { 0.18, 0.01 }, Life = { 0.4, 0.7 }, Speed = 0.7, Spread = 40, Rise = 1.2 },
+		}, Burst = { "esquirla", 10, 0.26, 4, 0.2 },
+		Impact = { { "estrella", N = 1, Size = { 2.2, 1 }, Life = { 0.22, 0.22 }, Color = C(255, 224, 140) }, wave(C(96, 150, 255), 2.2), wave(GOLD, 1.5, 0.04), sparks(C(255, 214, 110), 16, 0.28),
+			{ "anillo", N = 1, Size = { 0.5, 1.5 }, Life = { 0.4, 0.4 }, Spin = 200, Color = GOLD, Alpha = 0.05 } } },
+	diamante = { Color = C(150, 214, 255), Rim = true, Halo = { 1.2, 0.66 }, Sign = { "estrella", 1, 0, -10 },
+		Coil = { Tex = "lazo", Strands = 2, Turns = 1.5, Radius = 0.48, Bright = 0.95, Width = { 0.18, 0.3 }, Speed = -2.2, Color = C(176, 226, 255) },
+		Curl = { Count = 1, Size = 0.72, Width = 0.28, Life = 1.6, Color = C(120, 200, 255) },
 		Layers = {
-			{ "cristal", At = "brazo", Rate = 3.4, Size = { 0.14, 0.5 }, Life = { 0.6, 0.9 }, Z = -0.3, Alpha = 0.1, Tilt = { -70, 70 } },
-			{ "estrella", At = "puno", Rate = 2.6, Size = { 0.4, 0.04 }, Life = { 0.2, 0.4 }, Z = 0.3, Color = WHITE },
-		}, Burst = { "cristal", 6, 0.45, 6, 0.35 },
-		Impact = { { "estrella", N = 1, Size = { 2.6, 1 }, Life = { 0.2, 0.2 }, Color = WHITE }, wave(C(150, 214, 255), 2.6), sparks(WHITE, 14, 0.28),
-			{ "cristal", N = 9, Size = { 0.3, 0.9 }, Life = { 0.25, 0.4 }, Speed = 7, Spread = 180, Radial = true, Alpha = 0.05 } } },
+			{ "cristal", At = "brazo", Rate = 4, Size = { 0.12, 0.38 }, Life = { 0.6, 0.9 }, Z = -0.3, Alpha = 0.1, Tilt = { -70, 70 } },
+			{ "estrella", At = "puno", Rate = 3, Size = { 0.4, 0.04 }, Life = { 0.2, 0.4 }, Z = 0.3, Color = WHITE },
+		}, Burst = { "cristal", 6, 0.36, 3, 0.22 },
+		Impact = { { "estrella", N = 1, Size = { 2.2, 0.9 }, Life = { 0.2, 0.2 }, Color = WHITE }, wave(C(150, 214, 255), 2.1), sparks(WHITE, 14, 0.28),
+			{ "cristal", N = 9, Size = { 0.3, 0.8 }, Life = { 0.25, 0.4 }, Speed = 6, Spread = 180, Radial = true, Alpha = 0.05 } } },
 
-	-- MÍTICO: lo más espectacular; se reconoce desde lejos.
-	dragon = { Color = RED, Rim = true, Halo = { 2.6, 0.76 }, Body = "Dragon", Sign = { "cabeza", 1.35, 62, 0 },
-		Coil = { Tex = "escama", Strands = 1, Turns = 1.6, Radius = 0.74, Width = { 0.3, 0.85 }, Speed = 2.6, Color = C(255, 70, 20), Solid = 0.5, Bright = 1.3 },
+	-- MÍTICO: lo más espectacular que cabe entre el puño y el codo.
+	dragon = { Color = RED, Rim = true, Halo = { 1.35, 0.6 }, Sign = { "cabeza", 1.35, 62, 0 },
+		Coil = { Tex = "escama", Strands = 1, Turns = 1.7, Radius = 0.56, Width = { 0.16, 0.5 }, Speed = 2.4, Color = C(255, 70, 20), Solid = 0.5, Bright = 1.3 }, Head = 1.1,
+		Curl = { Count = 3, Size = 0.9, Width = 0.46, Life = 1.2, Color = C(255, 76, 10) },
 		Layers = {
-			{ "llama", At = "brazo", Rate = 6, Size = { 0.75, 1 }, Life = { 0.45, 0.8 }, Z = -0.7, Up = true, Alpha = 0.05 },
-			{ "llama", At = "puno", Rate = 3.5, Size = { 0.7, 0.9 }, Life = { 0.45, 0.7 }, Z = -0.8, Up = true, Alpha = 0.1, Color = C(255, 120, 24) },
-			{ "esquirla", At = "brazo", Rate = 10, Size = { 0.14, 0.03 }, Life = { 0.6, 1.1 }, Speed = 1.6, Spread = 60, Rise = 5, Tilt = { -60, 60 }, Color = C(255, 160, 50) },
-		}, Burst = { "llama", 6, 1.3, 2, 0.36 },
-		Impact = { { "lunge", Size = 4.6, Life = 0.42, Color = C(255, 74, 20) }, { "garra", N = 1, T = 0.03, Size = { 2.2, 2.7 }, Life = { 0.26, 0.26 }, Color = C(255, 120, 40), Tilt = { -30, 30 }, Z = 0.6 },
-			wave(RED, 4), wave(C(255, 150, 50), 2.6, 0.06), ground(C(255, 90, 24), 4.6, 0.03), speedlines(C(255, 150, 60), 22, 44), sparks(C(255, 160, 50), 22, 0.3),
-			{ "llama", N = 6, Size = { 0.9, 1.7 }, Life = { 0.3, 0.5 }, Speed = 5, Spread = 180, Up = true, Color = C(255, 80, 16) } },
-		Rise = { { "fisura", N = 1, Size = { 1, 5 }, Life = { 1.8, 1.8 }, Floor = true, Color = C(255, 90, 20) }, ground(RED, 8, 0), ground(C(255, 150, 50), 6, 0.2),
-			{ "lunge", T = 0.1, Size = 8, Life = 1.1, Up = true, Color = C(255, 74, 20) },
-			{ "llama", N = 16, Spots = 8, Radius = 2.6, Size = { 1.6, 2.7 }, Life = { 0.6, 1.1 }, Up = true, Color = C(255, 70, 14) },
-			{ "esquirla", N = 40, Spots = 6, Radius = 2, Size = { 0.22, 0.03 }, Life = { 0.8, 1.6 }, Speed = 9, Spread = 35, Rise = 2, Color = C(255, 160, 50) } } },
-	galaxia = { Color = C(132, 84, 255), Rim = true, Halo = { 2.8, 0.72 }, Body = "Galaxia", Sign = { "nebula", 1.25, 0, 24 },
-		Coil = { Tex = "lazo", Strands = 2, Turns = 1.75, Radius = 0.65, Bright = 0.95, Width = { 0.30, 0.56 }, Speed = 2, Color = C(170, 110, 255) },
-		Ring = { Count = 1, Size = 2.1, Speed = 0.8, Travel = 0.16 },
+			{ "llama", At = "brazo", Rate = 4, Size = { 0.4, 0.52 }, Life = { 0.35, 0.6 }, Z = -0.6, Up = true, Alpha = 0.35, Color = C(255, 40, 8) },
+			{ "zarza", At = "puno", Rate = 4, Size = { 0.45, 0.6 }, Life = { 0.35, 0.55 }, Z = -0.6, Up = true, Alpha = 0.05, Color = C(255, 110, 20) },
+			{ "esquirla", At = "brazo", Rate = 10, Size = { 0.13, 0.03 }, Life = { 0.4, 0.7 }, Speed = 1, Spread = 60, Rise = 2, Tilt = { -60, 60 }, Color = C(255, 160, 50) },
+		}, Burst = { "llama", 5, 0.7, 1.5, 0.3 },
+		Impact = { { "lunge", Size = 3.6, Life = 0.42, Color = C(255, 74, 20) }, { "garra", N = 1, T = 0.03, Size = { 1.7, 2.1 }, Life = { 0.26, 0.26 }, Color = C(255, 120, 40), Tilt = { -30, 30 }, Z = 0.6 },
+			wave(RED, 3), wave(C(255, 150, 50), 2, 0.06), speedlines(C(255, 150, 60), 22, 40), sparks(C(255, 160, 50), 22, 0.3),
+			{ "llama", N = 5, Size = { 0.7, 1.2 }, Life = { 0.3, 0.45 }, Speed = 4, Spread = 180, Up = true, Color = C(255, 80, 16) } },
+		Rise = { { "estrella", N = 1, Size = { 0.5, 1.5 }, Life = { 0.4, 0.4 }, Color = C(255, 170, 90) }, wave(RED, 1.35, 0, 0.4), { "llama", N = 6, Size = { 0.6, 1 }, Life = { 0.4, 0.8 }, Speed = 1.2, Spread = 180, Up = true, Color = C(255, 80, 16) }, sparks(C(255, 160, 50), 18, 0.24) } },
+	galaxia = { Color = C(132, 84, 255), Rim = true, Halo = { 1.35, 0.58 }, Sign = { "nebula", 1.25, 0, 24 },
+		Coil = { Tex = "lazo", Strands = 2, Turns = 1.75, Radius = 0.52, Bright = 0.95, Width = { 0.24, 0.42 }, Speed = 2, Color = C(170, 110, 255) },
+		Curl = { Count = 3, Size = 0.92, Width = 0.4, Life = 1.7, Color = C(150, 90, 255) },
+		Ring = { Count = 2, Size = 1.5, Speed = 0.9, Travel = 0.22, Color = C(90, 200, 255) },
 		Layers = {
-			{ "nebula", At = "muneca", Rate = 1.4, Size = { 1.5, 1.65 }, Life = { 1.6, 1.9 }, Spin = 80, Z = -0.7, Alpha = 0.05, Tilt = { 0, 360 } },
-			{ "estrella", At = "brazo", Rate = 4, Size = { 0.36, 0.03 }, Life = { 0.3, 0.6 }, Speed = 0.3, Spread = 180, Color = STAR },
-			{ "esquirla", At = "brazo", Rate = 12, Size = { 0.16, 0.01 }, Life = { 0.5, 1.2 }, Speed = 0.4, Spread = 180, Color = STAR },
-		}, Burst = { "estrella", 6, 0.5, 5, 0.35 },
-		Impact = { { "nebula", N = 1, Size = { 0.6, 3.7 }, Life = { 0.5, 0.5 }, Spin = 420, Color = C(150, 90, 255), Alpha = 0.1, Z = -3 }, { "estrella", N = 1, Size = { 2.4, 1 }, Life = { 0.24, 0.24 }, Color = STAR },
-			wave(C(120, 90, 255), 4.2), wave(C(90, 200, 255), 2.8, 0.07), ground(C(150, 100, 255), 4.8, 0.03), speedlines(STAR, 22, 44),
-			{ "estrella", N = 12, Size = { 0.6, 0.05 }, Life = { 0.4, 0.8 }, Speed = 8, Spread = 180, Color = STAR } },
-		Rise = { { "nebula", N = 1, Size = { 1, 6 }, Life = { 2.2, 2.2 }, Floor = true, Spin = 160, Color = C(150, 90, 255) }, { "cometa", T = 0.1, Life = 0.8, Size = 1.8, Color = C(170, 120, 255) },
-			{ "estrella", N = 1, T = 0.9, At = 3, Size = { 6, 2 }, Life = { 0.4, 0.4 }, Color = STAR, Z = -1 }, wave(C(120, 90, 255), 6, 0.9, 0.5), ground(C(90, 200, 255), 8, 0.9),
-			{ "estrella", N = 36, Spots = 6, Radius = 2.4, Size = { 0.6, 0.03 }, Life = { 0.8, 1.8 }, Speed = 5, Spread = 25, Rise = 2, Color = STAR } } },
-	escarcha_2026 = { Color = ICE, Rim = true, Halo = { 2.7, 0.76 }, Body = "Escarcha", Sign = { "copo", 1.15, 0, 12 },
-		Coil = { Tex = "lazo", Strands = 2, Turns = 1.6, Radius = 0.63, Bright = 0.95, Width = { 0.30, 0.56 }, Speed = -1.8, Color = C(150, 224, 255) },
+			{ "nebula", At = "muneca", Rate = 1.4, Size = { 0.95, 1.05 }, Life = { 1.6, 1.9 }, Spin = 80, Z = -0.6, Alpha = 0.05, Tilt = { 0, 360 } },
+			{ "estrella", At = "brazo", Rate = 6, Size = { 0.34, 0.03 }, Life = { 0.3, 0.6 }, Speed = 0.3, Spread = 180, Color = STAR },
+			{ "esquirla", At = "brazo", Rate = 12, Size = { 0.16, 0.01 }, Life = { 0.5, 1 }, Speed = 0.3, Spread = 180, Color = STAR },
+		}, Burst = { "estrella", 6, 0.42, 2.6, 0.28 },
+		Impact = { { "nebula", N = 1, Size = { 0.6, 2.8 }, Life = { 0.5, 0.5 }, Spin = 420, Color = C(150, 90, 255), Alpha = 0.1, Z = -2.5 }, { "estrella", N = 1, Size = { 2, 0.9 }, Life = { 0.24, 0.24 }, Color = STAR },
+			wave(C(120, 90, 255), 3.1), wave(C(90, 200, 255), 2.1, 0.07), speedlines(STAR, 22, 40),
+			{ "estrella", N = 12, Size = { 0.6, 0.05 }, Life = { 0.4, 0.7 }, Speed = 7, Spread = 180, Color = STAR } },
+		Rise = { { "nebula", N = 1, Size = { 0.4, 1.35 }, Life = { 0.8, 0.8 }, Spin = 300, Color = C(150, 90, 255) }, { "estrella", N = 1, Size = { 1.6, 0.5 }, Life = { 0.4, 0.4 }, Color = STAR }, wave(C(90, 200, 255), 1.35, 0, 0.4), { "estrella", N = 8, Size = { 0.36, 0.03 }, Life = { 0.4, 0.8 }, Speed = 2.4, Spread = 180, Color = STAR } } },
+	escarcha_2026 = { Color = ICE, Rim = true, Halo = { 1.35, 0.6 }, Sign = { "copo", 1.15, 0, 12 },
+		Coil = { Tex = "lazo", Strands = 2, Turns = 1.6, Radius = 0.52, Bright = 0.95, Width = { 0.22, 0.4 }, Speed = -1.8, Color = C(150, 224, 255) },
+		Curl = { Count = 2, Size = 0.9, Width = 0.38, Life = 1.8, Color = C(90, 200, 255) },
+		Ring = { Count = 1, Size = 1.9, Speed = 0.8, Travel = 0.12, Tex = "copo" },
 		Layers = {
-			{ "cristal", At = "brazo", Rate = 6, Size = { 0.17, 0.72 }, Life = { 0.7, 1.1 }, Z = -0.5, Alpha = 0.05, Tilt = { -80, 80 } },
-			{ "estrella", At = "puno", Rate = 2.4, Size = { 0.4, 0.04 }, Life = { 0.25, 0.45 }, Z = 0.3, Color = WHITE },
-			{ "esquirla", At = "brazo", Rate = 9, Size = { 0.11, 0.04 }, Life = { 0.8, 1.3 }, Speed = 0.4, Spread = 180, Rise = -2.2, Spin = 120, Tilt = { 0, 360 } },
-		}, Burst = { "cristal", 8, 0.6, 6, 0.4 },
-		Impact = { { "copo", N = 1, Size = { 0.6, 3 }, Life = { 0.48, 0.48 }, Spin = 70, Color = C(120, 206, 255), Alpha = 0.1, Z = -3 }, { "estrella", N = 1, Size = { 2.2, 0.9 }, Life = { 0.22, 0.22 }, Color = WHITE },
-			wave(ICE, 4), wave(WHITE, 2.7, 0.06), ground(ICE, 4.6, 0.03), speedlines(C(200, 238, 255), 20, 42),
-			{ "cristal", N = 9, Size = { 0.3, 0.95 }, Life = { 0.3, 0.5 }, Speed = 12, Spread = 180, Radial = true, Color = C(120, 206, 255), Alpha = 0.15, Bright = 1.1 } },
-		Rise = { { "copo", N = 1, Size = { 0.5, 5 }, Life = { 2.2, 2.2 }, Floor = true, Spin = 30, Color = C(130, 214, 255) }, ground(ICE, 8, 0.1), ground(WHITE, 5.5, 0.3),
-			{ "cristal", N = 20, T = 0.1, Spots = 10, Radius = 3, Size = { 0.6, 2.3 }, Life = { 1.2, 1.7 }, Up = true, Lift = 0.4, Color = C(150, 224, 255) },
-			{ "esquirla", N = 40, Spots = 6, Radius = 2.4, Size = { 0.16, 0.04 }, Life = { 1, 2 }, Speed = 7, Spread = 40, Rise = -3, Spin = 120, Color = WHITE } } },
+			{ "cristal", At = "brazo", Rate = 7, Size = { 0.15, 0.5 }, Life = { 0.7, 1.1 }, Z = -0.4, Alpha = 0.05, Tilt = { -80, 80 } },
+			{ "estrella", At = "puno", Rate = 3, Size = { 0.4, 0.04 }, Life = { 0.25, 0.45 }, Z = 0.3, Color = WHITE },
+			{ "esquirla", At = "brazo", Rate = 9, Size = { 0.11, 0.04 }, Life = { 0.5, 0.8 }, Speed = 0.3, Spread = 180, Rise = -1.4, Spin = 120, Tilt = { 0, 360 } },
+		}, Burst = { "cristal", 7, 0.46, 3, 0.26 },
+		Impact = { { "copo", N = 1, Size = { 0.6, 2.4 }, Life = { 0.48, 0.48 }, Spin = 70, Color = C(120, 206, 255), Alpha = 0.1, Z = -2.5 }, { "estrella", N = 1, Size = { 2, 0.8 }, Life = { 0.22, 0.22 }, Color = WHITE },
+			wave(ICE, 3), wave(WHITE, 2, 0.06), speedlines(C(200, 238, 255), 20, 40),
+			{ "cristal", N = 9, Size = { 0.3, 0.9 }, Life = { 0.3, 0.45 }, Speed = 9, Spread = 180, Radial = true, Color = C(120, 206, 255), Alpha = 0.15, Bright = 1.1 } },
+		Rise = { { "copo", N = 1, Size = { 0.4, 1.35 }, Life = { 0.8, 0.8 }, Spin = 80, Color = C(130, 214, 255) }, { "estrella", N = 1, Size = { 1.5, 0.5 }, Life = { 0.4, 0.4 }, Color = WHITE }, { "cristal", N = 6, Size = { 0.2, 0.7 }, Life = { 0.5, 0.8 }, Speed = 1.2, Spread = 180, Radial = true, Color = C(150, 224, 255) } } },
 }
 
 E.Auras = {
@@ -245,32 +253,6 @@ E.Auras = {
 			{ "cristal", At = "atras", Rate = 2.4, Size = { 0.8, 2.6 }, Life = { 1.2, 1.8 }, Up = true, Lift = 0.4, Alpha = 0.1, Color = C(120, 226, 255) },
 			{ "estrella", At = "lados", Rate = 6, Size = { 0.42, 0.03 }, Life = { 0.4, 0.9 }, Speed = 0.2, Spread = 180, Color = WHITE },
 			{ "esquirla", At = "lados", Rate = 14, Size = { 0.13, 0.06 }, Life = { 1.2, 2 }, Speed = 0.5, Spread = 180, Rise = -1.6, Spin = 90, Tilt = { 0, 360 }, Color = WHITE },
-		} },
-
-	-- Auras propias de los guantes Míticos. Si el jugador trae otra aura solo queda la figura (Coil, Orbit, Stars).
-	Dragon = { Color = RED, Ring = { "anillo", 3, 30, 0 }, Dust = 0.86,
-		Coil = { Tex = "escama", Turns = 2.05, Radius = { 2.5, 1.9 }, From = 0.4, To = 7.2, Width = { 0.35, 1.3 }, Speed = 1.15, Color = C(255, 58, 14), Head = 2.7, Fine = 2, Solid = 0.35, Bright = 1.3 },
-		Layers = {
-			{ "zarza", At = "lados", Rate = 5, Size = { 2.4, 3 }, Life = { 0.45, 0.8 }, Up = true, Alpha = 0.05, Color = C(255, 60, 10), Bright = 1.25 },
-			{ "llama", At = "lados", Rate = 4, Size = { 1.8, 2.3 }, Life = { 0.5, 0.8 }, Up = true, Alpha = 0.25, Color = C(255, 50, 6) },
-			{ "zarza", At = "atras", Rate = 2.6, Size = { 2.7, 3.4 }, Life = { 0.5, 0.9 }, Up = true, Alpha = 0.15, Color = C(255, 46, 8), Bright = 1.2 },
-			{ "esquirla", At = "suelo", Rate = 18, Size = { 0.15, 0.02 }, Life = { 0.8, 1.6 }, Speed = 2.4, Spread = 25, Rise = 4.5, Tilt = { -50, 50 }, Color = C(255, 150, 50) },
-		} },
-	Galaxia = { Color = C(132, 84, 255), Ring = { "nebula", 3.7, 30, 0 }, Dust = 0.86,
-		Orbit = { { "anillo", 2.7, 3, 18, 0.9 }, { "anillo", 3.1, 3.2, -24, -0.6, C(90, 200, 255) } },
-		Stars = { Count = 7, Radius = 2.8, Size = 0.7, Speed = -0.5, Color = C(160, 220, 255), NoLines = true },
-		Ribbon = { Count = 3, Width = 1.3, Radius = 2.3, Rise = 2.6, Alpha = 0.05, Color = C(176, 110, 255) },
-		Layers = {
-			{ "nebula", At = "atras", Rate = 0.9, Size = { 4, 4.4 }, Life = { 2, 2.4 }, Spin = 46, Alpha = 0.2, Tilt = { 0, 360 } },
-			{ "estrella", At = "lados", Rate = 8, Size = { 0.5, 0.03 }, Life = { 0.4, 1 }, Speed = 0.2, Spread = 180, Color = STAR },
-		} },
-	Escarcha = { Color = ICE, Ring = { "copo", 3.3, -14, 0 }, Dust = 0.86,
-		Orbit = { { "anillo", 2.4, 2.8, 16, 1 } },
-		Stars = { Count = 8, Radius = 2.4, Size = 0.75, Speed = 0.8, Color = C(110, 200, 255), Sheet = "cristal", NoLines = true },
-		Streaks = { Count = 5, Width = 2, Height = 6.6, Speed = -0.5, Alpha = 0.25, Color = C(150, 220, 255) },
-		Layers = {
-			{ "cristal", At = "suelo", Rate = 10, Size = { 0.3, 1.5 }, Life = { 1, 1.6 }, Up = true, Lift = 0.4, Alpha = 0.03 },
-			{ "esquirla", At = "lados", Rate = 12, Size = { 0.13, 0.06 }, Life = { 1.2, 2 }, Speed = 0.5, Spread = 180, Rise = -1.6, Spin = 90, Tilt = { 0, 360 }, Color = WHITE },
 		} },
 }
 

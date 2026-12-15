@@ -1,5 +1,13 @@
 # Estado actual del proyecto
 
+## Recta final antes de publicar · 2026-12-15 · [claude]
+- [x] 1. Efectos de guante solo entre puño y codo ([23 guantes](capturas/v7/guantes_23.jpg), [de cerca](capturas/v7/guantes_cerca.jpg)).
+- [ ] 2. Efectos más cerca de las referencias.
+- [ ] 3. Luz de día fría (3 opciones).
+- [ ] 4. Interfaz según las maquetas aprobadas.
+- [ ] 5. Gráficos más definidos.
+- [ ] 6. Revisión final como jugador nuevo.
+
 ## Escala de rarezas y luz fría · 2026-12-15 · [claude]
 - [x] Guantes, auras, entradas, festejos y remates suben de nivel con la rareza ([guantes](capturas/v6/rarezas_guantes.jpg), [guante y aura](capturas/v6/rarezas_guante_y_aura.jpg), [de lejos](capturas/v6/rarezas_de_lejos.jpg)).
 - [x] Aura morada sin humo negro ([antes/después](capturas/v6/aura_morada_antes_despues.jpg)).

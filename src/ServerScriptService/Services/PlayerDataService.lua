@@ -338,12 +338,38 @@ function Service.SetRank(player, rank)
 	return true
 end
 
+-- Solo Studio: con el atributo ServerStorage.DatosPrueba puesto antes de Play, los datos viven en memoria y
+-- NADA se escribe en el DataStore. "nuevo" = jugador nuevo; "copia" = empieza con una copia de los datos reales.
+function Service.TestMode()
+	local mode = game:GetService("RunService"):IsStudio() and game:GetService("ServerStorage"):GetAttribute("DatosPrueba")
+	return (mode == "nuevo" or mode == "copia") and mode or nil
+end
+
+local function memoryStore(real, mode)
+	local records = {}
+	return { UpdateAsync = function(_, key, callback)
+		if records[key] == nil and mode == "copia" and real then
+			local record = real:GetAsync(key)
+			if record then record.Session = nil end
+			records[key] = record
+		end
+		local result = callback(records[key])
+		if result ~= nil then records[key] = result end
+		return result
+	end }
+end
+
 function Service.Start()
 	if started then return end
 	started = true
 	-- GetDataStore can fail in an unpublished place; load then fails safely too.
 	local ok, result = pcall(function() return DataStoreService:GetDataStore(Config.StoreName) end)
 	if ok then store = result else warn("[PlayerData] " .. tostring(result)) end
+	local mode = Service.TestMode()
+	if mode then
+		store = memoryStore(store, mode)
+		print("[PlayerData] Datos de prueba en memoria (" .. mode .. "): no se guarda nada")
+	end
 	Players.PlayerAdded:Connect(load)
 	Players.PlayerRemoving:Connect(function(player)
 		local session = sessions[player]

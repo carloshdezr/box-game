@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-15 · Recta final · [claude]
+- Guante = del puño al codo; cuerpo = solo aura (pedido por Carlos). Reemplaza «Mítico aura completa» y «entrada propia» de la entrada siguiente. Se comprueba con `tools/vfx/alcance.lua`.
+- Las pruebas que pelean, compran o equipan se hacen con `ServerStorage.DatosPrueba` = `nuevo` o `copia`. Fuera de Studio el atributo no hace nada.
+
 ## 2026-12-15 · Rarezas y luz de día · [claude]
 - Regla de efectos (pedida por Carlos): Común nada; Raro brillo; Épico chico; Legendario envuelve mano y antebrazo; Mítico aura completa, impacto, sonido y entrada propios. Las recetas están en `Config/Energia.lua`; al agregar un guante, respetar su nivel. No cambié precios, probabilidades ni catálogo.
 - Las auras Comunes sí llevan efecto (aro y arcos discretos): sin nada serían igual que no traer aura.

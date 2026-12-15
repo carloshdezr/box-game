@@ -24,12 +24,10 @@ local function entrance(c,r)
  local entry=C.Item("Entrada",c:GetAttribute("EntradaEstilo"))
  local recipe=entry and EnergiaCfg.Entrances[entry.Id]
  if recipe then Energia.Play(recipe,{Pos=floor,Ground=floor,Root=r}) end
- -- Guante Mítico: además su propia entrada, después de la equipada.
- local glove=EnergiaCfg.Gloves[c:GetAttribute("GuanteEstilo") or ""]
- if glove and glove.Rise then
-  task.delay(recipe and C.Visual.RiseDelay or 0,function()
-   if r.Parent then Energia.Play(glove.Rise,{Pos=floor,Ground=floor,Root=r}) end
-  end)
+ -- Guante Mítico: además prenden sus guantes, después de la entrada equipada.
+ local style,gloves=C.Item("Guante",c:GetAttribute("GuanteEstilo") or ""),c:FindFirstChild("BoxingGloves")
+ if style and gloves then
+  task.delay(recipe and C.Visual.RiseDelay or 0,function() if gloves.Parent then Energia.Ignite(gloves,style) end end)
  end
 end
 local function celebrate(c,r)
@@ -64,13 +62,6 @@ Run.Heartbeat:Connect(function(dt)
    if aura and aura.Effect then
     local holder,step=Energia.Aura(r,aura,mobile)
     d.stepAura=step
-    table.insert(d.items,holder)
-   end
-   -- Guante Mítico: aura completa de su tema. Con otra aura puesta solo queda la figura (dragón, aros, cristales).
-   local own=EnergiaCfg.Gloves[c:GetAttribute("GuanteEstilo") or ""]
-   if own and own.Body and gloves then
-    local holder,step=Energia.Aura(r,{Effect=own.Body},mobile,{Spec=EnergiaCfg.Auras[own.Body],Only=d.stepAura~=nil})
-    d.stepBody=step
     table.insert(d.items,holder)
    end
    local style=C.Item("Guante",c:GetAttribute("GuanteEstilo") or C.DefaultGlove)
@@ -112,7 +103,6 @@ Run.RenderStepped:Connect(function(dt)
  for c,d in cache do
   if not c.Parent then continue end
   if d.stepAura and c:FindFirstChild("HumanoidRootPart") then d.stepAura(dt) end
-  if d.stepBody and c:FindFirstChild("HumanoidRootPart") then d.stepBody(dt) end
   local hit=c:GetAttribute("ImpactoInicio")
   if hit and hit~=d.hit then
    d.hit=hit

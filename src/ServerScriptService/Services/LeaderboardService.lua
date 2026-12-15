@@ -42,7 +42,7 @@ end
 
 local function writeScore(player)
 	local wins = player:GetAttribute("Victorias")
-	if not store or type(wins) ~= "number" then return end
+	if not store or type(wins) ~= "number" or require(script.Parent.PlayerDataService).TestMode() then return end
 	local ok, err = pcall(function()
 		store:UpdateAsync(tostring(player.UserId), function(old)
 			if old == wins then return nil end
