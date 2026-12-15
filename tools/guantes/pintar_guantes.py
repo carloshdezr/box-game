@@ -4,7 +4,7 @@
 # Sale en tools/lowpoly/exportar/guantes/: <diseño>_color.png (1024) y, si brilla, <diseño>_brillo.png (512);
 # además rugosidad.png y metal_<diseño>.png donde hace falta.
 # Diseños: base (para teñir con el color del guante: alfa 1 = se tiñe), basicos, vortice, plasma, celestiales,
-# dragon, galaxia, cristal, corona, oro.
+# dragon, galaxia, cristal, corona, oro, lava (v5: plasma y lava con grietas orgánicas, 2026-12-14).
 import sys, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -315,19 +315,116 @@ def d_vortice():
     save("vortice", finish(col, sheen=0.34), glow=glow)
 
 
+def surface(p):
+    """Texel del guante más cercano a un punto 3D (para que las grietas sigan la superficie)."""
+    q = _flat[np.argmin(((_flat - p) ** 2).sum(1))]
+    return q
+
+
+_flat = P[used][::37]
+
+
+def cracks(nodes, links, seed, wide=.0048, flare=.017, branches=2):
+    """Grietas orgánicas: camino quebrado con curva entre nudos, ancho que se afina al alejarse del nudo (estrella de
+    lados cóncavos en el cruce) y ramitas que mueren en punta. Devuelve la distancia con signo al borde (<0 adentro)."""
+    r = np.random.default_rng(seed)
+    nodes = [surface(np.array(n, np.float32)) for n in nodes]
+    out = np.full(used.shape, 9.0, np.float32)
+
+    def path(a, b, w0, w1, n=9, rough=.017):
+        d = b - a
+        L = float(np.linalg.norm(d))
+        pts = []
+        side = np.cross(d, r.normal(size=3)); side /= np.linalg.norm(side) + 1e-6
+        bend = r.uniform(-.12, .12) * L
+        for k in range(n + 1):
+            t = k / n
+            jig = r.normal(size=3) * rough * L * 1.6 * (0 < k < n)
+            pts.append(surface(a + d * t + side * bend * math.sin(math.pi * t) + jig))
+        for k in range(n):
+            p0, p1 = pts[k], pts[k + 1]
+            t0, t1 = k / n, (k + 1) / n
+            w = lambda t: w0 * math.exp(-t * L / .030) + w1 * math.exp(-(1 - t) * L / .030) + wide * (1 if w1 else (1 - t)) * (.65 + .35 * math.sin(t * 17 + seed))
+            lo, hi = np.minimum(p0, p1) - .07, np.maximum(p0, p1) + .07
+            m = used & np.all((P > lo) & (P < hi), axis=-1)
+            if not m.any():
+                continue
+            e = p1 - p0
+            u = np.clip(((P[m] - p0) @ e) / (e @ e + 1e-9), 0, 1)
+            dist = np.linalg.norm(P[m] - p0 - u[:, None] * e, axis=1)
+            out[m] = np.minimum(out[m], dist - (w(t0) + (w(t1) - w(t0)) * u))
+        return pts
+    deg = [sum(q in l for l in links) for q in range(len(nodes))]
+    for a, b in links:
+        if deg[a] < 2:
+            a, b = b, a
+        pts = path(nodes[a], nodes[b], flare * r.uniform(.7, 1), flare * r.uniform(.7, 1) if deg[b] > 1 else 0, n=14)
+        for _ in range(branches):
+            k = int(r.integers(2, 8))
+            d = r.normal(size=3); d -= d @ N_at(pts[k]) * N_at(pts[k]); d /= np.linalg.norm(d) + 1e-6
+            path(pts[k], surface(pts[k] + d * r.uniform(.06, .15)), wide * .8, 0, n=5)
+    return out
+
+
+def N_at(p):
+    m = np.argmin(((_flat - p) ** 2).sum(1))
+    return N[used][::37][m]
+
+
+def cuff_star4(col, band, core):
+    """Muñequera de la referencia: dos bandas claras y estrella de 4 puntas dentro de un círculo."""
+    b = cuff & ((np.abs(Z - .235) < .026) | (np.abs(Z - .655) < .026))
+    col[b] = band
+    y, z = np.abs(Y), np.abs(Z - .445)
+    rad = np.hypot(y, z)
+    st = cuff & (X < -.1) & (np.sqrt(y / .135) + np.sqrt(z / .135) < 1)
+    ring = cuff & (X < -.1) & (np.abs(rad - .158) < .007)
+    halo = (cuff & (X < -.1)) * np.exp(-(rad / .085) ** 2)
+    col[:] = mix(col, band * .75, halo * .35)
+    col[ring] = band
+    col[st] = core
+    return np.clip(b * .55 + st * 1.0 + ring * .7 + halo * .05, 0, 1)
+
+
+# Nudos de las grietas sobre el dorso (-X), nudillos (-Z) y costados.
+NODES = [(-.42, .02, -.12), (-.40, .20, -.22), (-.36, -.22, -.20), (-.30, .04, -.42), (-.38, -.10, .08), (-.30, .34, -.05),
+         (-.10, -.12, -.56), (-.08, .24, -.50), (-.22, -.40, -.06), (.22, -.20, -.40), (.26, .10, -.46), (.30, -.28, -.05),
+         (-.08, .45, -.22), (-.10, -.44, .06), (.12, -.46, -.16), (.36, .02, -.20), (.34, -.12, .04)]
+LINKS = [(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 7), (3, 6), (3, 7), (2, 8), (2, 6), (6, 9), (7, 10), (9, 10), (8, 11), (9, 11), (5, 12), (7, 12), (8, 13), (13, 14), (14, 9), (14, 11), (10, 15), (9, 15), (15, 16), (11, 16)]
+
+
 def d_plasma():
-    col = leather(C(64, 28, 104), C(18, 10, 28), C(110, 50, 170))
-    e = voronoi_edges(70, 11) + 0.02 * noise3(14, 5) + 0.012 * noise3(30, 6)
-    keep = noise3(4, 9) > -0.15  # algunas grietas se cortan
-    crack = body & keep & (e < 0.011)
-    core = body & keep & (e < 0.004)
-    halo = body & keep & (e < 0.035)
-    col[halo] = col[halo] * 0.6 + C(150, 60, 220) * 0.4
-    col[crack] = C(206, 110, 255)
-    col[core] = C(250, 225, 255)
-    col = common(col, C(30, 14, 46), C(170, 100, 230), C(26, 20, 34), C(150, 60, 220), C(190, 100, 255), C(150, 60, 220))
-    glow = np.clip(crack * 0.8 + core * 1.0 + halo * 0.18 + star * 0.9 + star_ring * 0.9 + cuff_rim * 0.4, 0, 1)
-    save("plasma", finish(col, sheen=0.3), glow=glow)
+    col = leather(C(40, 30, 56), C(20, 15, 30), C(66, 52, 88))
+    d = cracks(NODES, LINKS, 3)
+    d[cuff] = 9
+    halo = np.exp(-np.maximum(d, 0) / .030)
+    rim_ = np.exp(-np.maximum(d, 0) / .008)
+    core = ss(.0015, -.0025, d)
+    col = cuff_paint(col, C(20, 15, 28), C(30, 22, 42), C(60, 44, 84))
+    col[rim_st] = C(74, 48, 104)
+    col[thumb_seam] = col[thumb_seam] * .5
+    g = cuff_star4(col, C(196, 150, 255), C(252, 244, 255))
+    out = finish(col, sheen=.34)
+    out = mix(out, C(112, 22, 214), halo * .62)
+    out = mix(out, C(190, 84, 255), rim_ * .85)
+    out = mix(out, C(255, 244, 255), core)
+    save("plasma", out, glow=np.clip(core + rim_ * .4 + halo * .10 + g, 0, 1))
+
+
+def d_lava():
+    """Roca negra partida en placas con lava entre ellas (celdas anchas, no red fina como el plasma)."""
+    e = voronoi_edges(34, 19) + .030 * noise3(11, 5) + .014 * noise3(26, 6)
+    e[~body & ~thumb] = 9
+    e = e + .018 * ss(.0, .5, noise3(3.4, 9)) + .004  # unas placas más cerradas que otras
+    col = leather(C(62, 48, 45), C(30, 22, 21), C(92, 74, 68)) + (noise3(40, 8) * .035)[..., None]
+    col = cuff_paint(col, C(34, 26, 25), C(56, 38, 32), C(120, 60, 30))
+    heat = np.exp(-np.maximum(e, 0) / .050)
+    g = cuff_star4(col, C(226, 98, 34), C(255, 226, 150))
+    out = finish(col, sheen=.12)
+    out = mix(out, C(140, 24, 6), heat * .8)
+    out = mix(out, C(246, 92, 14), ss(.032, .012, e))
+    out = mix(out, C(255, 206, 92), ss(.014, .0, e))
+    save("lava", out, glow=np.clip(ss(.036, .004, e) + heat * .25 + g * .9, 0, 1))
 
 
 def d_celestiales():
@@ -413,7 +510,7 @@ def d_oro():
     save("oro", finish(col, sheen=0.45), metal=(body | thumb | rim | cuff_rim | star).astype(np.float32))
 
 
-DESIGNS = {"base": d_base, "basicos": d_basicos, "vortice": d_vortice, "plasma": d_plasma, "celestiales": d_celestiales,
+DESIGNS = {"base": d_base, "basicos": d_basicos, "vortice": d_vortice, "plasma": d_plasma, "lava": d_lava, "celestiales": d_celestiales,
            "dragon": d_dragon, "galaxia": d_galaxia, "cristal": d_cristal, "corona": d_corona, "oro": d_oro}
 for name, fn in DESIGNS.items():
     if not ONLY or name in ONLY:

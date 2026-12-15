@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-15 · Efectos por recetas (`Energia`) · [claude]
+- Un solo motor para guantes, auras y vistas 2D. Para cambiar un tema se edita su receta en `Config/Energia.lua`; no se escribe código por guante.
+- Texturas = solo intensidad (blanco con alfa), emitidas en aditivo. Así una hoja sirve para todos los colores.
+- Borde de luz = copia neón detrás del guante, fuera del personaje (si va dentro, el contorno negro la rodea).
+- Smear = un Beam curvo por golpe. No volver a las copias del brazo ni a Trails: con pocos cuadros se ven como placas.
+- No se usó ninguna librería externa: de lo encontrado, nada MIT cubría listones, auras y flipbooks en Luau.
+- Los fps se miden con la ventana de Studio enfocada; sin foco Studio se limita a 15.
+
 ## 2026-12-14 · Uniones del personaje sin subir mallas · [claude]
 - Las piezas R15 son cortes irregulares de una sola malla. Regla: piezas vecinas con casi la misma escala X/Z (`PartScale` y `PhysiqueWeight`); si se separan, el corte asoma dentado.
 - Cinturón = unión nativa creada al armar la plantilla (con respaldo al cilindro si falla). Hombro = esferas de piel, una con el tono de luz y otra con el de sombra.

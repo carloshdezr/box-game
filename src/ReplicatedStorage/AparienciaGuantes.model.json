@@ -53,10 +53,10 @@
       "Name": "plasma",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://132739398499276",
+        "ColorMap": "rbxassetid://98492672859035",
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
-        "EmissiveMaskContent": "rbxassetid://107302030680415"
+        "EmissiveMaskContent": "rbxassetid://92183467679353"
       }
     },
     {
@@ -119,6 +119,16 @@
         "RoughnessMap": "rbxassetid://114697644664857",
         "AlphaMode": "Opaque",
         "MetalnessMap": "rbxassetid://127908648507085"
+      }
+    },
+    {
+      "Name": "lava",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://113126210137492",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "EmissiveMaskContent": "rbxassetid://84742244357117"
       }
     }
   ]

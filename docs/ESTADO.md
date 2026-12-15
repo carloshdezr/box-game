@@ -2,7 +2,7 @@
 
 ## Pulido contra las referencias (5 etapas) · 2026-12-14 · [claude]
 - [x] 1. Personaje: pelo comprobado, cinturón nuevo y bordes limpios ([antes/después](capturas/v5/personaje_antes_despues.jpg)).
-- [ ] 2. VFX de guantes, auras y golpes.
+- [x] 2. VFX de guantes, auras y golpes: motor nuevo `Energia` ([auras](capturas/v5/vs_auras.jpg), [guante](capturas/v5/vs_guante_plasma.jpg), [golpe](capturas/v5/golpe_pesado_plasma.jpg)). 60 fps en el simulador de celular.
 - [ ] 3. Sonidos (panel con 10 candidatos para que Carlos elija).
 - [ ] 4. Interfaz: maquetas para aprobar antes de tocar el juego.
 - [ ] 5. Gráficos generales.

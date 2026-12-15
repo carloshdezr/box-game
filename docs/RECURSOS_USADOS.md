@@ -141,3 +141,9 @@ Medí 26 candidatos en Studio con AudioAnalyzer: pico, energía, % de graves (<2
 Render del modelo propio en Blender con `tools/guantes/iconos_guantes.py`: un par de guantes en tres cuartos, fondo transparente y luz de tres puntos con contraluz del color de la rareza. PNG en `tools/lowpoly/exportar/guantes/iconos/`.
 - Subidos a la cuenta (IDs en `src/ReplicatedStorage/Config/GloveIcons.lua`): verde, neon_cian, oro, neon_rosa, negro, naranja, vortice, rosa, plasma, turquesa, morado.
 - Los 12 restantes (azul, basicos, blanco, celestiales, clasico, corona, cromo, diamante, dragon, escarcha_2026, galaxia, lava) se subieron después, con el permiso de Carlos. Los 23 están en Config/GloveIcons.
+
+## 2026-12-15 · Efectos de energía v5 (propios, por script, sin IA)
+Hechos con `tools/vfx/energia.py` y `tools/guantes/pintar_guantes.py`; PNG en `docs/referencias/arte/vfx5/` y `tools/lowpoly/exportar/guantes/`. Licencia: propios.
+- En uso: llama 92842233576761, zarza 73567658063245, sombra 87694417366200, voluta 108266257501857, rayo 71727130611115, esquirla 129160430984223, cristal 114666956139290, pluma 92692597976891, golpe 93594885631737, trazo 136448838381298, anillo 94327749275543, hebras 123092500433043, nebula 70501730271643, halo 133344717740725.
+- Superficie de guantes: plasma color 98492672859035 y brillo 92183467679353; lava color 113126210137492 y brillo 84742244357117.
+- Versiones subidas que ya no se usan: 108555731878694, 109708149055813, 108089498460622, 115405424850068, 119888340546144, 90218044951624, 120867085134890.

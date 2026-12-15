@@ -47,28 +47,12 @@ local function snapCurve(e, snap, hold, back)
 	return (1 - k) * (1 - k)
 end
 
-local function makeTrail(glove)
-	local half = Feel.Trail.Width / 2
-	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	a0.Name, a1.Name = "EstelaA", "EstelaB"
-	a0.Position, a1.Position = Vector3.new(0, half, 0), Vector3.new(0, -half, 0)
-	a0.Parent, a1.Parent = glove, glove
-	local trail = Instance.new("Trail")
-	trail.Name = "EstelaGolpe"
-	trail.Attachment0, trail.Attachment1 = a0, a1
-	trail.Lifetime = Feel.Trail.Lifetime
-	trail.LightEmission = Feel.Trail.LightEmission
-	trail.FaceCamera = true
-	trail.MinLength = 0.05
-	-- Escalones de transparencia (bordes duros, sin degradado): entera, media y fuera.
-	local t0 = Feel.Trail.StartTransparency
-	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, t0), NumberSequenceKeypoint.new(0.5, t0),
-		NumberSequenceKeypoint.new(0.501, 0.45), NumberSequenceKeypoint.new(0.8, 0.45), NumberSequenceKeypoint.new(0.801, 1), NumberSequenceKeypoint.new(1, 1) })
-	if Feel.Trail.Texture then trail.Texture, trail.TextureMode = Feel.Trail.Texture, Enum.TextureMode.Stretch end
-	trail.WidthScale = NumberSequence.new(1, 0.2)
-	trail.Enabled = false
-	trail.Parent = glove
-	return trail
+local function dropSmear(body)
+	if body.smear then
+		body.smear.a:Destroy()
+		body.smear.b:Destroy()
+		body.smear = nil
+	end
 end
 
 function FX.Body(character)
@@ -84,22 +68,10 @@ function FX.Body(character)
 	end
 	refresh()
 	body.refresh = refresh
-	-- Estelas: en el guante si existe, si no en la mano.
+	-- Guante que golpea; si no hay, la mano.
 	local function gloveOf(side)
 		local gloves = character:FindFirstChild("BoxingGloves")
 		return gloves and gloves:FindFirstChild(side .. "Glove") or character:FindFirstChild(side .. "Hand")
-	end
-	body.trails = {}
-	function body.trail(side)
-		local glove = gloveOf(side)
-		if not glove then return nil end
-		local t = body.trails[side]
-		if not t or t.Parent ~= glove then
-			if t then t:Destroy() end
-			t = makeTrail(glove)
-			body.trails[side] = t
-		end
-		return t
 	end
 	-- Golpe actual (lo pasa Boxer.client cada cuadro con los datos del servidor).
 	function body.punch(name, start, impactAt, class)
@@ -108,7 +80,7 @@ function FX.Body(character)
 			old.class = class
 			return
 		end
-		body.p = name and { name = name, start = start, impactAt = impactAt, class = class, ghosts = 0 } or nil
+		body.p = name and { name = name, start = start, impactAt = impactAt, class = class } or nil
 	end
 	body.gloveOf = gloveOf
 	function body.react(class, now)
@@ -137,21 +109,6 @@ function FX.Body(character)
 			rollT += (m.Roll or 0) * hold
 			drop += (m.Drop or 0) * hold
 			if v > 0 then reach, lift, side = m.Reach * v, m.Lift * v, m.Hand end
-			-- Trail: encendido cerca del impacto, solo en el guante que pega.
-			local lead = math.min(Feel.Trail.LeadSeconds, (p.impactAt - p.start) * 0.6)
-			local on = now >= p.impactAt - lead and now <= p.impactAt + Feel.Trail.TailSeconds
-			local t = body.trail(m.Hand)
-			if t then
-				if on and not t.Enabled then
-					local color = Feel.Trail.Colors[p.class] or Feel.Trail.Colors.Ligero
-					t.Color = ColorSequence.new(color)
-				end
-				t.Enabled = on
-			end
-			local other = body.trails[m.Hand == "Right" and "Left" or "Right"]
-			if other then other.Enabled = false end
-		else
-			for _, t in pairs(body.trails) do t.Enabled = false end
 		end
 		local r = body.r
 		if r then
@@ -181,7 +138,10 @@ function FX.Body(character)
 		return o
 	end
 	bodies[character] = body
-	character.Destroying:Once(function() bodies[character] = nil end)
+	character.Destroying:Once(function()
+		dropSmear(body)
+		bodies[character] = nil
+	end)
 	return body
 end
 
@@ -212,81 +172,26 @@ RunService.PreSimulation:Connect(function()
 end)
 
 ---------------------------------------------------------------- smear del brazo
--- Copias fantasma blancas del brazo que golpea (Config/Feel.lua → Smear), tomadas de la pose ya dibujada
--- (después de la simulación), en el último tramo antes del impacto. Cada copia es la misma pieza sin textura:
--- bordes duros, sin brillo. El guante fantasma se estira un poco hacia atrás del movimiento.
-local TweenService = game:GetService("TweenService")
-local ghostFolder
-local function ghostOf(part, stretchBack)
-	local g = Instance.new("Part")
-	if part:IsA("MeshPart") then
-		g = part:Clone()
-		g:ClearAllChildren()
-		g.TextureID = ""
-	else
-		g.Shape = part:IsA("Part") and part.Shape or Enum.PartType.Block
-		g.Size = part.Size
+-- Smear del golpe (Config/Feel.lua → Smear): una sola pincelada curva de energía, del color del guante, que sigue el
+-- arco real del puño en el último tramo antes del impacto y se apaga enseguida (v5, 2026-12-15; antes eran copias del
+-- brazo y parecían plastilina).
+local Energia = require(script.Parent.Config.Energia)
+local function newSmear(character)
+	local energy = Energia.Gloves[character:GetAttribute("GuanteEstilo") or ""] or Energia.Gloves.basicos
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	a.Parent, b.Parent = workspace.Terrain, workspace.Terrain
+	local beams = {}
+	-- Capa ancha del color y núcleo fino casi blanco.
+	for i, look in { { energy.Color, 1, 0.1 }, { energy.Color:Lerp(Color3.new(1, 1, 1), Feel.Smear.White), 0.45, 0 } } do
+		local x = Instance.new("Beam")
+		x.Attachment0, x.Attachment1, x.FaceCamera, x.Segments = a, b, true, 24
+		x.Texture, x.TextureMode, x.TextureLength, x.TextureSpeed = Energia.Textures.trazo, Enum.TextureMode.Stretch, 1, 0
+		x.LightEmission, x.LightInfluence, x.Brightness = 1, 0, Energia.Bright
+		x.Color, x.ZOffset, x.Parent = ColorSequence.new(look[1]), 0.1 * i, a
+		beams[i] = { beam = x, width = look[2], alpha = look[3] }
 	end
-	g.Name, g.Anchored, g.CanCollide, g.CanQuery, g.CanTouch, g.CastShadow, g.Massless = "Smear", true, false, false, false, false, true
-	g.Material, g.Color, g.Reflectance = Enum.Material.SmoothPlastic, Feel.Smear.Color, 0
-	g.Transparency = Feel.Smear.Transparency
-	g.CFrame = part.CFrame
-	if stretchBack and stretchBack.Magnitude > 0.05 then
-		g.CFrame = part.CFrame - stretchBack * 0.5
-	end
-	if not ghostFolder or not ghostFolder.Parent then
-		ghostFolder = Instance.new("Folder")
-		ghostFolder.Name = "SmearBrazos"
-		ghostFolder.Parent = workspace
-	end
-	g.Parent = ghostFolder
-	-- Escalón: se queda media vida y luego desaparece rápido (sin desvanecido largo).
-	task.delay(Feel.Smear.Life * 0.5, function()
-		if g.Parent then TweenService:Create(g, TweenInfo.new(Feel.Smear.Life * 0.5, Enum.EasingStyle.Linear), { Transparency = 1 }):Play() end
-	end)
-	task.delay(Feel.Smear.Life + 0.05, g.Destroy, g)
+	return { a = a, b = b, beams = beams, points = {} }
 end
-
--- Brazo fantasma: cilindro blanco del hombro al guante. (Las partes del brazo son mallas con huesos:
--- copiadas sin sus huesos salen sin deformar, como cajas; por eso el brazo se dibuja como barra.)
-local function armGhost(from, to)
-	local span = to - from
-	if span.Magnitude < 0.2 then return end
-	local g = Instance.new("Part")
-	g.Shape = Enum.PartType.Cylinder
-	g.Size = Vector3.new(span.Magnitude, 0.42, 0.42)
-	g.CFrame = CFrame.lookAt(from + span / 2, to) * CFrame.Angles(0, math.rad(90), 0)
-	g.Name, g.Anchored, g.CanCollide, g.CanQuery, g.CanTouch, g.CastShadow, g.Massless = "Smear", true, false, false, false, false, true
-	g.Material, g.Color, g.Transparency = Enum.Material.SmoothPlastic, Feel.Smear.Color, Feel.Smear.Transparency
-	if not ghostFolder or not ghostFolder.Parent then
-		ghostFolder = Instance.new("Folder")
-		ghostFolder.Name = "SmearBrazos"
-		ghostFolder.Parent = workspace
-	end
-	g.Parent = ghostFolder
-	local life = Feel.Smear.Life
-	task.delay(life * 0.5, function()
-		if g.Parent then TweenService:Create(g, TweenInfo.new(life * 0.5), { Transparency = 1 }):Play() end
-	end)
-	task.delay(life + 0.05, g.Destroy, g)
-end
-
-local function spawnGhost(body, side, k, total)
-	local character = body.character
-	local glove = body.gloveOf(side)
-	if not glove then return end
-	local shoulder = character:FindFirstChild(side .. "UpperArm")
-	if shoulder then armGhost(shoulder.Position, glove.Position) end
-	-- Movimiento del guante desde la copia anterior: el fantasma del guante se estira hacia atrás.
-	local last = body.lastGhostPos
-	local move = last and (glove.Position - last) or Vector3.zero
-	body.lastGhostPos = glove.Position
-	ghostOf(glove, move)
-	if move.Magnitude > 0.15 then
-		ghostOf(glove, move * 2) -- copia extra a medio camino: el puño se «estira» con el movimiento
-	end
-end
-
 RunService.RenderStepped:Connect(function()
 	local cfg = Feel.Smear
 	if not cfg then return end
@@ -295,20 +200,40 @@ RunService.RenderStepped:Connect(function()
 	for character, body in pairs(bodies) do
 		local p = body.p
 		local move = p and Feel.Punch.Moves[p.name]
-		local spec = p and cfg[p.class or "Ligero"]
-		if move and spec and character.Parent and p.ghosts < spec.Ghosts then
-			local root = character:FindFirstChild("HumanoidRootPart")
-			if root and (root.Position - camera.CFrame.Position).Magnitude <= cfg.MaxDistance then
-				local window = math.min(cfg.Window, (p.impactAt - p.start) * 0.7)
-				local due = p.impactAt - window + window * p.ghosts / spec.Ghosts
-				if now >= due and now <= p.impactAt + 0.02 then
-					if p.ghosts == 0 then body.lastGhostPos = nil end
-					p.ghosts += 1
-					spawnGhost(body, move.Hand, p.ghosts, spec.Ghosts)
-				elseif now > p.impactAt + 0.02 then
-					p.ghosts = spec.Ghosts
-				end
-			end
+		local width = move and cfg[p.class or "Ligero"]
+		local root = character.Parent and character:FindFirstChild("HumanoidRootPart")
+		local window = width and math.min(cfg.Window, (p.impactAt - p.start) * 0.7)
+		local live = width and root and now >= p.impactAt - window and now <= p.impactAt + cfg.Life
+			and (root.Position - camera.CFrame.Position).Magnitude <= cfg.MaxDistance
+		local glove = live and body.gloveOf(move.Hand)
+		if not glove then
+			dropSmear(body)
+			continue
+		end
+		if body.smear and body.smear.punch ~= p.impactAt then dropSmear(body) end
+		local s = body.smear
+		if not s then
+			s = newSmear(character)
+			s.punch = p.impactAt
+			body.smear = s
+		end
+		local points = s.points
+		if now <= p.impactAt + 0.02 or #points < 3 then table.insert(points, glove.Position) end
+		local from, to, mid = points[1], points[#points], points[math.ceil(#points / 2)]
+		local span = (to - from).Magnitude
+		-- Curva que pasa por el principio, la mitad y el final del recorrido.
+		local control = mid * 2 - (from + to) / 2
+		local c0, c1 = (control - from) * (2 / 3), (to - control) * (2 / 3)
+		s.a.WorldPosition, s.b.WorldPosition = from, to
+		if c0.Magnitude > 0.01 then s.a.WorldAxis = c0.Unit end
+		if c1.Magnitude > 0.01 then s.b.WorldAxis = c1.Unit end
+		local fade = math.clamp((now - p.impactAt) / cfg.Life, 0, 1)
+		for _, x in s.beams do
+			x.beam.Enabled = span > 0.4
+			x.beam.CurveSize0, x.beam.CurveSize1 = c0.Magnitude, c1.Magnitude
+			local w = width * x.width * (1 - fade * 0.6)
+			x.beam.Width0, x.beam.Width1 = w * 0.5, w
+			x.beam.Transparency = NumberSequence.new(1 - (1 - x.alpha) * (1 - fade))
 		end
 	end
 end)

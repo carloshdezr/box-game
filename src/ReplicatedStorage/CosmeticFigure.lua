@@ -442,8 +442,7 @@ function Figure.Create(parent, kind, item, size, options)
 	local rootCF = CFrame.new(0, 3, 0)
 	local animateAura
  if kind=="Aura" and not item.Default and not options.Silhouette then
-  local _,step=require(ReplicatedStorage.CosmeticPreview).Aura(world,item,true,not options.Animated)
-  animateAura=step
+  animateAura=require(ReplicatedStorage.Energia).Flat(view,item,kind)
  end
  local function show(fraction, phase)
 		if data then pose(fig, sample(data, fraction), rootCF) end

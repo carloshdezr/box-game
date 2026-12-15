@@ -37,7 +37,7 @@ Cosmetics.Gloves = {
 	{ Id = "cromo", Name = "Cromo", Rarity = "Epico", Design = "base_metal", Color = C(200, 205, 215) },
 	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Design = "base_neon", Color = C(40, 240, 255), Glow = C(40, 240, 255), GlowStrength = 1.2 },
 	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Design = "base_neon", Color = C(255, 60, 200), Glow = C(255, 60, 200), GlowStrength = 1.2 },
-	{ Id = "lava", Name = "Lava", Rarity = "Epico", Design = "base_neon", Color = C(66, 31, 27), Glow = C(255, 100, 30), GlowStrength = 1.2, Effect = "Fire" },
+	{ Id = "lava", Name = "Lava", Rarity = "Epico", Design = "lava", Color = C(66, 31, 27), Glow = C(255, 120, 40), GlowStrength = 3, Effect = "Fire" },
 	{ Id = "celestiales", Name = "Guantes Celestiales", Rarity = "Legendario", Design = "celestiales", Color = C(240, 220, 170), Glow = C(255, 210, 120), GlowStrength = 2 },
 	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Design = "oro", Color = C(222, 176, 70) },
 	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Design = "cristal", Color = C(140, 200, 230), Glow = C(200, 240, 255), GlowStrength = 1.5 },
@@ -47,7 +47,7 @@ Cosmetics.Gloves = {
 }
 -- Vitrina de la tienda de cajas (como docs/referencias/guantes-objetivo.png): un guante por rareza.
 Cosmetics.Showcase = { "basicos", "vortice", "plasma", "celestiales", "dragon" }
--- El dibujo se elige por Id en CosmeticPreview.Hand.
+-- La energía de cada guante y aura es una receta en Config/Energia.lua (por Id del guante o Effect del aura).
 Cosmetics.RareGlow = 0.35 -- fuerza del brillo suave de los Raros
 -- Efectos de guante estilo anime (2026-12-13, CosmeticFX): figuras con borde definido, color sólido del guante
 -- (FxColor, si no Glow, si no Color), núcleo claro y contorno oscuro. Sin humo, sin nubes y sin luces (PointLight
@@ -157,12 +157,6 @@ end
 Cosmetics.Look = {
     HandHz={45,30},
 	White = C(222, 224, 229), Mix = 0.3, Sat = 0.7, Val = 0.9,
-	Aura = {
-        -- Radio, espirales PC/móvil y descargas simultáneas.
-        Comun={1.56,2,1,2}, Raro={1.68,3,2,3}, Epico={1.80,4,3,4},
-        Legendario={1.94,5,4,5}, Mitico={2.07,6,5,6}, White={1.88,5,3,6},
-        Speed=2.35, Rise=1.52, Flash=.12, EdgeMix=.26, MobileHz=30,
-    },
 }
 
 Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }

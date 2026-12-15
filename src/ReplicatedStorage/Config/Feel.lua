@@ -51,29 +51,9 @@ return {
 		EsquiveAtras = { Roll = 0, Pitch = 18 },
 		EsquiveAbajo = { Roll = 0, Pitch = -24 },
 	},
-	-- Estelas de color en el guante que pega (Trail). Se encienden poco antes del impacto y se apagan poco después.
-	Trail = {
-		LeadSeconds = 0.12, -- antes del impacto (como máximo el 60 % de la preparación)
-		TailSeconds = 0.08, -- después del impacto
-		Lifetime = 0.11,
-		Width = 0.8, -- separación de los dos puntos de la estela (studs)
-		-- v3 (2026-12-14, anime de pelea): estela blanca con franjas duras (textura dibujada por código), sin brillo.
-		Texture = "rbxassetid://108541263391540",
-		Colors = {
-			Ligero = Color3.fromRGB(245, 246, 250),
-			Pesado = Color3.fromRGB(255, 255, 255),
-			Contra = Color3.fromRGB(255, 255, 255),
-		},
-		StartTransparency = 0,
-		LightEmission = 0,
-	},
-	-- Smear del brazo (2026-12-14): copias fantasma blancas del brazo que golpea en el último tramo antes del impacto
-	-- (bordes duros: son las mismas piezas del brazo, sin textura). Ghosts = cuántas copias; Window = segundos antes
-	-- del impacto en que salen; Life = lo que dura cada copia; Stretch = cuánto se estira el guante fantasma hacia atrás.
-	Smear = {
-		Ligero = { Ghosts = 2 }, Pesado = { Ghosts = 4 }, Contra = { Ghosts = 4 },
-		Window = 0.1, Life = 0.1, Transparency = 0.3, Color = Color3.fromRGB(255, 255, 255), MaxDistance = 45,
-	},
+	-- Smear del golpe (2026-12-15): pincelada curva de energía que sigue el arco del puño. Ligero/Pesado/Contra = ancho
+	-- en studs; Window = segundos antes del impacto en que empieza; Life = lo que tarda en apagarse después.
+	Smear = { Ligero = 1.5, Pesado = 2.6, Contra = 3, Window = 0.16, Life = 0.12, White = 0.6, MaxDistance = 45 },
 	-- Cámara lenta al evitar un golpe (solo visual y solo en tu pantalla: las animaciones de los peleadores van
 	-- más lentas; el servidor y el otro jugador siguen a velocidad normal). Tu ventana de contragolpe ya está abierta.
 	Evade = { SlowSeconds = 0.4, SlowSpeed = 0.25 },
@@ -143,8 +123,8 @@ return {
 				aura_borde = "rbxassetid://120910356775339", aura_cuerpo = "rbxassetid://89806124029322",
 				rayo_borde = "rbxassetid://102864808952333", rayo_cuerpo = "rbxassetid://102888504025532",
 				destello_borde = "rbxassetid://85739577962584", destello_cuerpo = "rbxassetid://124150459752286",
-				-- v3 (2026-12-14): destello de impacto y aura de tres tonos.
-				estallido = "rbxassetid://119641577485827",
+				-- estallido: destello filoso v5 (tools/vfx/energia.py, «golpe»). aura3: llamas de tres tonos (entrada).
+				estallido = "rbxassetid://93594885631737",
 				aura3_borde = "rbxassetid://82494825556288", aura3_cuerpo = "rbxassetid://124627470083520",
 			},
 			MinScale = 0.8, -- en celular el tamaño no baja de esto

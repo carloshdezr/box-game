@@ -1,5 +1,20 @@
 # Bitácora
 
+## 2026-12-15 00:35 · [claude] · Diseño · Etapa 2 de 5: VFX de guantes, auras y golpes
+- Qué hice:
+  - **Motor nuevo `Energia`**: cada guante y cada aura es una receta en `Config/Energia.lua` (llamas, listones, aro de piso, rayos finos, cristales, plumas, galaxia). El centro se quema a blanco y la orilla conserva el color del tema. Reemplaza los trazos rectos anteriores, también en las vistas de tienda e inventario.
+  - **Texturas propias** hechas con script (`tools/vfx/energia.py`, sin IA). La última, `zarza`, dibuja solo el contorno de la llama: picos en aguja y valles en V, como en la referencia.
+  - **Guantes plasma y lava**: grietas que brillan pintadas sobre la malla, puño con dos franjas y estrella.
+  - **Borde grueso de luz** en plasma, lava, dragón, galaxia y escarcha: una copia neón un poco más grande detrás del guante.
+  - **Golpes**: smear nuevo (una pincelada curva que sigue el puño) en lugar de las copias blancas del brazo y las dos estelas viejas. El destello del impacto ahora es una estrella filosa, no un disco.
+- Archivos tocados: `Energia.lua`, `Config/{Energia,Feel,Cosmetics}.lua`, `BoxerFX.lua`, `CosmeticFX.client.lua`, `CosmeticPreview.lua`, `CosmeticFigure.lua`, `AparienciaGuantes.model.json`, `tools/vfx/energia.py`, `tools/guantes/`.
+- Cómo probarlo: en Play, equipar plasma, lava o dragón con aura blanca o ascua, y pelear con Beto. Comparaciones en `docs/capturas/v5/` y arriba en `docs/REVISION_VISUAL.html`.
+- Medido: simulador iPhone 17 Pro, golpes continuos contra Beto, 60 fps de media y 55.9 en el peor 5 %. Es el simulador en esta PC, no un teléfono real. 0 errores del juego.
+- Qué quedó mal o pendiente: el contorno de luz del brazo es de 1 píxel (límite de Highlight) y en la referencia es grueso. Los guantes de la referencia son más grandes. Algún listón cruza el short un instante. Varios guantes comunes (negro, rosa, azul) llevan un efecto muy discreto. El relleno celeste del esquive perfecto es anterior y se ve plano.
+- Subidas a la cuenta: además de las hojas de efectos subí 4 texturas de superficie (color y brillo de plasma y lava). El OK decía «texturas flipbook»: si no las quieres, se quitan sin afectar lo demás.
+- Datos: 561 monedas, 18 victorias, guante dragón y aura ascua, sin cambios.
+- Siguiente paso recomendado: etapa 3, sonidos.
+
 ## 2026-12-14 23:41 · [claude] · Diseño · Etapa 1 de 5: errores del personaje
 - Qué hice:
   - **«Calvo» en `tema_c_plasma.jpg`**: el personaje sí tenía pelo. La cámara de esa captura corta la imagen justo debajo de la banda. Lo comprobé en vivo con la misma cámara y subiéndola. El pelo es parte de la malla de la cabeza, no un accesorio que se pueda perder.
