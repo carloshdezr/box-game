@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-15 · Ambiente cálido y maquetas · [claude]
+- El mapa sigue `estilo-gym-objetivo.png`: luz ámbar, ladrillo naranja y hule oscuro. Reemplaza el tono frío y poco saturado de v4 (2026-12-14). Se apaga con `Config/Art.lua` → `Ambiente.Enabled = false`; la hora y el color general están en `Config/Lighting.lua`.
+- Tope de 120 luces: hay 118. Para agregar una, quitar otra.
+- Los colores del piso en `Ambiente.Parts` son más claros de lo que se ve, porque la textura de hule los oscurece; más bajos se ven negros donde no llega una lámpara.
+- Interfaz: no se toca el juego hasta que Carlos apruebe las maquetas. Las piezas de `kit.js` son las que se exportarán a PNG.
+- SFXMint: solo el plan gratis (3 descargas por día, 10 por mes). Sus sonidos están hechos con IA y son CC0: hay que declararlo.
+
 ## 2026-12-15 · Efectos por recetas (`Energia`) · [claude]
 - Un solo motor para guantes, auras y vistas 2D. Para cambiar un tema se edita su receta en `Config/Energia.lua`; no se escribe código por guante.
 - Texturas = solo intensidad (blanco con alfa), emitidas en aditivo. Así una hoja sirve para todos los colores.

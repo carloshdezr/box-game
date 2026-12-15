@@ -53,6 +53,33 @@ return {
 			KeepPosters = 4, -- los 4 de la pared del fondo
 		},
 	},
+	-- Ambiente del club (2026-12-15, AmbientePass.lua): se acerca a docs/referencias/estilo-gym-objetivo.png.
+	-- Con Enabled = false se vuelve a la escena anterior.
+	Ambiente = {
+		Enabled = true,
+		Brick = Color3.fromRGB(166, 100, 72), -- ladrillo naranja quemado
+		LampColor = Color3.fromRGB(255, 216, 170), -- luz ámbar de las lámparas
+		BulbColor = Color3.fromRGB(255, 214, 150),
+		RingLight = Color3.fromRGB(255, 238, 214), -- los focos del ring siguen casi blancos: se lee la pelea
+		LightBoost = 1.35, LightRange = 36, LightAngle = 120, -- las luces que ya había en el lobby y el pasillo: más brillo y alcance
+		WashBrightness = 1.5,
+		Pendant = { Height = 15.5, Angle = 125, Range = 34, Brightness = 2.1, Bulb = 1.9, Shade = Color3.fromRGB(30, 30, 33),
+			Steps = { { 0.5, 3.6, 0.25 }, { 0.6, 2.7, 0.75 }, { 0.6, 1.5, 1.3 } } },
+		Plant = { Leaves = 12, Length = 3.4, Colors = { Color3.fromRGB(62, 112, 48), Color3.fromRGB(84, 136, 56), Color3.fromRGB(46, 92, 44) } },
+		Zone = { Thickness = 0.14, Colors = { Fuerza = Color3.fromRGB(190, 52, 42), Velocidad = Color3.fromRGB(205, 142, 40),
+			Stamina = Color3.fromRGB(48, 168, 96), Defensa = Color3.fromRGB(50, 112, 200) } },
+		Tile = { Size = 8, Width = 0.07, Color = Color3.fromRGB(20, 21, 24) }, -- juntas de las losetas de hule
+		BrickNames = { "Pared", "Dintel", "Zocalo" }, -- muros (el resto de piezas de ladrillo conserva su color)
+		Parts = { -- pieza → color (y material)
+			Piso = { Color = Color3.fromRGB(84, 88, 98), Material = Enum.Material.Rubber },
+			PisoGym = { Color = Color3.fromRGB(80, 84, 94) },
+			IslaFuerza = { Color = Color3.fromRGB(72, 76, 86) }, IslaVelocidad = { Color = Color3.fromRGB(72, 76, 86) },
+			IslaStamina = { Color = Color3.fromRGB(72, 76, 86) }, IslaDefensa = { Color = Color3.fromRGB(72, 76, 86) },
+			Pasillo = { Color = Color3.fromRGB(128, 56, 48) }, Cruce = { Color = Color3.fromRGB(128, 56, 48) },
+			PisoRings = { Color = Color3.fromRGB(176, 124, 78) },
+			Maceta = { Color = Color3.fromRGB(150, 146, 140) },
+		},
+	},
 	-- Tonos "sucios" para cuero, madera, metal y pintura.
 	Colors = {
 		Pera = Color3.fromRGB(128, 52, 40), -- cuero rojo gastado

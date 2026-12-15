@@ -1,5 +1,17 @@
 # Bitácora
 
+## 2026-12-15 00:58 · [claude] · Diseño · Etapas 3, 4 y 5 de 5: sonidos, maquetas y ambiente del mapa
+- Qué hice:
+  - **Sonidos (a medias)**: panel de Studio con botones en pantalla (botón SONIDOS o F7). Toca el sonido actual y los 10 candidatos anteriores. Los 10 nuevos de SFXMint salen apagados: faltan descargar y subir. Lista, medidas y páginas en `docs/SONIDOS_CANDIDATOS.md`.
+  - **Interfaz (por aprobar)**: maquetas de tienda, equipo, pelea y lobby (stats y botones), en PC y celular. Figma pide iniciar sesión, así que usé el plan B (HTML/SVG con Playwright). El juego no cambió.
+  - **Ambiente del mapa** (`AmbientePass`): ladrillo cálido, piso de hule oscuro con juntas, 19 lámparas colgantes, orillas de neón por zona, plantas con hojas y cielo de tarde sin disco de sol. Nada subido a la cuenta.
+- Archivos tocados: `SalaSonidos.client.lua`, `AmbientePass.lua` (nuevo), `GymAnnex.lua`, `LightingService.lua`, `Main.server.lua`, `Config/{Art,Lighting}.lua`, `docs/maquetas-ui/`, `tools/ui/energia_tarjeta.py`.
+- Cómo probarlo: abrir `docs/maquetas-ui/index.html`. En Play, caminar por lobby, gym y rings. Comparaciones arriba en `docs/REVISION_VISUAL.html`.
+- Medido: simulador iPhone 17 Pro (en esta PC, no un teléfono real): lobby, gym y pelea a 60 fps de media; peor 5 % entre 55.6 y 56.0. 118 luces (tope 120). 0 errores del juego.
+- Qué quedó mal o pendiente: el techo sale casi negro y sin la estructura visible de la referencia; las ventanas son grandes y azules; los murales están en un panel, no pintados sobre el ladrillo; las estaciones son más sencillas. Al viajar del lobby al gym las luces pueden tardar unos segundos en encender (visto en Studio). Nadie ha escuchado los sonidos nuevos. En la maqueta de Equipo el boxeador no lleva puesto el guante Dragón.
+- Datos: 561 monedas, 18 victorias, guante dragón y aura ascua, sin cambios.
+- Siguiente paso recomendado: que Carlos apruebe las maquetas y elija sonidos; después exportar las piezas, subirlas y reconstruir la interfaz.
+
 ## 2026-12-15 00:35 · [claude] · Diseño · Etapa 2 de 5: VFX de guantes, auras y golpes
 - Qué hice:
   - **Motor nuevo `Energia`**: cada guante y cada aura es una receta en `Config/Energia.lua` (llamas, listones, aro de piso, rayos finos, cristales, plumas, galaxia). El centro se quema a blanco y la orilla conserva el color del tema. Reemplaza los trazos rectos anteriores, también en las vistas de tienda e inventario.

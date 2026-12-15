@@ -22,6 +22,9 @@ function Service.Start()
 	for _, child in ipairs(Lighting:GetChildren()) do
 		if child:IsA("DepthOfFieldEffect") then child.Enabled = false end
 	end
+	local sky = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
+	for key, value in pairs(Config.Sky) do sky[key] = value end
+	sky.Parent = Lighting
 	effect("BloomEffect", "Bloom", Config.Bloom)
 	effect("ColorCorrectionEffect", "ColorClub", Config.Color)
 	effect("SunRaysEffect", "SunRays", Config.SunRays)

@@ -24,6 +24,8 @@ require(Services.GymArt).ApplyRings() -- pase de arte de los rings (Config/Art)
 -- Paleta de 3 colores, fondo oscuro y menos letreros (Config/Art.Scene). Solo visual: si falla, el juego sigue.
 local sceneOk, sceneError = pcall(require(Services.ScenePass).Apply)
 if not sceneOk then warn("[ScenePass] " .. tostring(sceneError)) end
+local warmOk, warmError = pcall(require(Services.AmbientePass).Apply) -- luz cálida, hule, neón y plantas (Config/Art.Ambiente)
+if not warmOk then warn("[AmbientePass] " .. tostring(warmError)) end
 require(Services.LeaderboardService).Start(PlayerData, Fight)
 local Economy = require(Services.EconomyService)
 Economy.Start(PlayerData)

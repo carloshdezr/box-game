@@ -47,9 +47,6 @@ function Annex.Build(root,stations)
   station.Model:PivotTo(CFrame.new(O+Vector3.new(p[1],0,p[2]))*CFrame.new(oldBase):ToObjectSpace(station.Model:GetPivot()))
   station.Model.ModelStreamingMode=Enum.ModelStreamingMode.Atomic
  end
- -- Tope de luces: sustituir primero luces decorativas, lejos de los rings.
- local lights={} for _,v in root:GetDescendants() do if v:IsA("Light") and not v:IsDescendantOf(model) then table.insert(lights,v) end end
- table.sort(lights,function(a,b) local ap=a.Parent local bp=b.Parent return (ap:IsA("BasePart") and ap.Position.Z or -1000) > (bp:IsA("BasePart") and bp.Position.Z or -1000) end)
- for i=1,math.min(4,#lights) do lights[i]:Destroy() end
+ -- (2026-12-15) Ya no se quitan 4 luces de la entrada del lobby: con AmbientePass el mapa suma 118 (tope: 120).
 end
 return Annex

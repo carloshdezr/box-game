@@ -147,3 +147,9 @@ Hechos con `tools/vfx/energia.py` y `tools/guantes/pintar_guantes.py`; PNG en `d
 - En uso: llama 92842233576761, zarza 73567658063245, sombra 87694417366200, voluta 108266257501857, rayo 71727130611115, esquirla 129160430984223, cristal 114666956139290, pluma 92692597976891, golpe 93594885631737, trazo 136448838381298, anillo 94327749275543, hebras 123092500433043, nebula 70501730271643, halo 133344717740725.
 - Superficie de guantes: plasma color 98492672859035 y brillo 92183467679353; lava color 113126210137492 y brillo 84742244357117.
 - Versiones subidas que ya no se usan: 108555731878694, 109708149055813, 108089498460622, 115405424850068, 119888340546144, 90218044951624, 120867085134890.
+
+## 2026-12-15 · Maquetas de interfaz (solo docs, nada subido)
+- Montserrat Black, licencia SIL OFL 1.1, copiada de la instalación de Roblox Studio a `docs/maquetas-ui/`.
+- Energía de las tarjetas: propia, con `tools/ui/energia_tarjeta.py` (sin IA). Marcos, botones y cajas: SVG propio en `kit.js`.
+- Íconos de guantes y de stats: los que ya usaba el juego.
+- Sonidos de SFXMint (CC0, hechos con IA): candidatos en `SONIDOS_CANDIDATOS.md`; ninguno descargado ni usado todavía.
