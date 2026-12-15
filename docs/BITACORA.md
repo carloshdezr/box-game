@@ -1,5 +1,16 @@
 # Bitácora
 
+## 2026-12-15 13:30 · [claude] · Diseño · Recta final 2: efectos más cerca de las referencias
+- Qué hice:
+  - **Látigos**: filamentos curvos con hebras enroscadas y púas finas (`latigo` y `latigo_b`, hechos con `tools/vfx/energia.py`, sin IA). Nacen en el aro del piso y rematan en punta arriba, como en `aura-objetivo.png`. Los usan seis de las ocho auras; brisa conserva sus giros de viento y divina su halo y plumas.
+  - **Impactos, remates, entradas y festejos**: los mismos filamentos se abren desde el golpe o suben en círculo, más chicos en Épico y más grandes en Mítico.
+  - **Nada tapa al boxeador**: lo que sale en círculo deja libre el frente que ve la cámara.
+  - **Borde del guante**: ya no se despega al golpear.
+- Archivos tocados: `Energia.lua`, `Config/Energia.lua`, `CosmeticFX.client.lua`, `tools/vfx/energia.py`.
+- Cómo probarlo: en Play, equipar ascua, constelación o aurora de invierno, y pelear con Beto.
+- Qué quedó mal o pendiente: el golpe fuerte sigue con su cuadro en blanco y negro y el centro muy blanco. En la referencia el aura es más delgada y el gym más oscuro.
+- Siguiente paso recomendado: luz.
+
 ## 2026-12-15 13:15 · [claude] · Diseño · Recta final 1: los efectos de guante solo en el guante
 - Qué hice:
   - **Regla nueva**: lo de un guante vive entre el puño y el codo; lo que rodea el cuerpo es solo del aura. Quité el aura de cuerpo y la entrada de cuerpo de los tres guantes Míticos. Al entrar al ring ahora prenden sus propios guantes.

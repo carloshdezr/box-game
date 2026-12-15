@@ -1,5 +1,7 @@
 # Recursos usados de la Creator Store
 
+- **2026-12-15 · Texturas de efecto propias** (script `tools/vfx/energia.py`, sin IA): `latigo` rbxassetid://84965787415231, `latigo_b` rbxassetid://106380356766134.
+
 Registro de modelos, texturas, sonidos e íconos externos usados en el juego (nombre, enlace y creador).
 
 ## 2026-12-14 · Efectos v4 · [claude]

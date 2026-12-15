@@ -270,7 +270,6 @@ function Energia.Hand(g, item, mobile, arm)
 		end
 		local camera = workspace.CurrentCamera.CFrame
 		local toEye = (camera.Position - g.Position).Unit
-		for _, move in moveShell do move(toEye) end
 		if curls[1] or head then
 			-- Lado de afuera: el que se aleja del cuerpo en pantalla. Las volutas nunca van hacia el torso.
 			local torso = arm and arm.Parent and arm.Parent:FindFirstChild("HumanoidRootPart")
@@ -341,7 +340,11 @@ function Energia.Hand(g, item, mobile, arm)
 		lastHit = sinceHit or math.huge
 	end
 	step(0)
-	return root, step
+	-- El borde va en cada cuadro: con el puño en movimiento, un cuadro de retraso lo despega del guante.
+	return root, step, moveShell[1] and function()
+		local toEye = (workspace.CurrentCamera.CFrame.Position - g.Position).Unit
+		for _, move in moveShell do move(toEye) end
+	end
 end
 
 -- Encendido: al entrar al ring los dos guantes Míticos prenden su energía (solo en las manos).
@@ -418,6 +421,17 @@ function Energia.Aura(hrp, item, mobile, o)
 			local x = beam(a, b, "trazo", rb.Color or color, rb.Width, 1, base)
 			x.Segments = mobile and 12 or 20
 			ribbons[i] = { a = a, b = b, beam = x, side = i % 2 == 0 and 1 or -1, phase = i / rb.Count, cycle = -1 }
+		end
+	end
+	-- Látigos: filamentos con púas que nacen en el aro del piso, se abren a los lados y rematan en punta arriba.
+	local whips = {}
+	local wh = spec.Whips
+	if wh then
+		for i = 1, mobile and math.ceil(wh.Count * 0.65) or wh.Count do
+			local a, b = attachment(base), attachment(base)
+			local x = beam(b, a, i % 2 == 0 and "latigo" or "latigo_b", wh.Color or color, wh.Width, 1, base)
+			x.Segments, x.Brightness = mobile and 8 or 12, wh.Bright or Cfg.Bright
+			whips[i] = { a = a, b = b, beam = x, phase = (i * 0.618) % 1, cycle = -1 }
 		end
 	end
 	local rng = Random.new()
@@ -540,6 +554,26 @@ function Energia.Aura(hrp, item, mobile, o)
 			local a = s.ang + 0.12 * sin(t * 0.7 + s.ang)
 			s.a.Position, s.b.Position = at(a, 1.7, 0.05), at(a, 1.95, s.h)
 		end
+		for i, w in whips do
+			local x = t / wh.Life + w.phase
+			local cycle, u = math.floor(x), x % 1
+			if cycle ~= w.cycle then
+				w.cycle = cycle
+				-- Repartidos de un costado al otro por atrás: nunca enfrente del cuerpo.
+				w.ang = rad(58 + 244 * ((i + rng:NextNumber(0, 0.9)) / #whips % 1))
+				w.h = rng:NextNumber(wh.Height[1], wh.Height[2])
+				w.out, w.turn = rng:NextNumber(0.1, 0.75), rng:NextNumber(0.1, 0.5) * (rng:NextNumber() < 0.5 and -1 or 1)
+				w.wide = wh.Width * rng:NextNumber(0.75, 1.2)
+			end
+			local grow = 1 - (1 - math.min(1, u * 2.4)) ^ 3
+			local r, h = wh.Radius, w.h * (0.3 + 0.7 * grow) + 0.5 * u
+			w.a.Position, w.b.Position = at(w.ang, r, 0.1 + 0.7 * math.max(0, u - 0.4)), at(w.ang + w.turn, r * (0.92 + 0.2 * w.out), h)
+			w.a.Axis = (at(w.ang, 1, 0) * (0.3 + w.out) + V(0, 1, 0)).Unit
+			w.b.Axis = (at(w.ang, 1, 0) * -(0.5 - w.out) + V(0, 1, 0)).Unit
+			w.beam.CurveSize0, w.beam.CurveSize1 = -h * 0.34, -h * 0.38 -- el Beam va de la punta a la base
+			w.beam.Transparency = NumberSequence.new(1 - (1 - (wh.Alpha or 0)) * math.clamp(math.min(u * 7, (1 - u) * 2.8), 0, 1))
+			w.beam.Width0, w.beam.Width1 = w.wide * 0.85, w.wide
+		end
 		-- Remolinos, trazados según la cámara (de canto se verían como una mancha). Normales: arcos grandes a los
 		-- costados, ( ), que nacen junto a los pies y suben hasta el hombro o más. Flat (viento): arcos acostados, por
 		-- enfrente solo a la altura de las piernas y por atrás a cualquier altura.
@@ -605,6 +639,11 @@ local function animate(seconds, fn, done)
 end
 
 local special = {}
+-- Ángulo i de n alrededor de un punto, dejando libre el frente (hacia la cámara) para no tapar al boxeador.
+local function around(origin, i, n, jitter)
+	local eye = workspace.CurrentCamera.CFrame.Position - origin
+	return math.atan2(eye.Z, eye.X) + rad(60 + 240 * (n > 1 and (i - 1 + (jitter or 0)) / (n - 1 + (jitter and 1 or 0)) or 0.5))
+end
 -- Cabeza de dragón que embiste en la dirección del golpe (o sale del piso con Up), con su cuerpo detrás.
 function special.lunge(s, o)
 	local dir = s.Up and Vector3.yAxis or o.Dir or -Vector3.zAxis
@@ -652,6 +691,44 @@ function special.cometa(s, o)
 		task.delay(1, hub.Destroy, hub)
 	end)
 end
+-- Látigos: filamentos curvos que salen del golpe hacia afuera, o con Radius suben en círculo desde el piso.
+function special.latigos(s, o)
+	local origin = s.Radius and (o.Ground or o.Pos) or o.Pos
+	local hub = attachment(ground())
+	local camera = workspace.CurrentCamera.CFrame
+	local list = {}
+	local n = math.max(2, math.ceil(s.N * (o.Mobile and 0.6 or 1)))
+	local turn = math.random() * 2 * pi
+	for i = 1, n do
+		local ang = turn + (i + math.random() * 0.7) / n * 2 * pi
+		local dir, side
+		if s.Radius then
+			ang = around(origin, i, n, math.random())
+			dir, side = Vector3.yAxis, V(cos(ang), 0, sin(ang))
+		else
+			dir = camera.RightVector * cos(ang) + camera.UpVector * sin(ang)
+			side = camera.RightVector * -sin(ang) + camera.UpVector * cos(ang)
+		end
+		local a, b = attachment(hub), attachment(hub)
+		local x = beam(b, a, i % 2 == 0 and "latigo" or "latigo_b", s.Color, 1, 1, hub)
+		x.Segments, x.ZOffset = o.Mobile and 8 or 12, s.Z or -0.5
+		list[i] = { a = a, b = b, beam = x, dir = dir, side = side, bend = s.Radius and 0.25 or (math.random() < 0.5 and -1 or 1) * (0.2 + 0.35 * math.random()),
+			size = s.Size * o.Scale * (0.65 + 0.45 * math.random()), root = s.Radius and side * s.Radius * o.Scale or dir * s.Size * o.Scale * 0.18 }
+	end
+	animate(s.Life, function(u)
+		local grow = 1 - (1 - math.min(1, u * 2.2)) ^ 3
+		local alive = math.clamp((1 - u) * 1.9, 0, 1)
+		for _, w in list do
+			local long = w.size * grow
+			w.a.Position = origin + w.root + w.dir * w.size * 0.45 * math.max(0, u - 0.35) -- la base se suelta al final
+			w.b.Position = origin + w.root + (w.dir + w.side * w.bend).Unit * long
+			w.a.Axis, w.b.Axis = (w.dir - w.side * w.bend * 0.8).Unit, (w.dir * 0.7 + w.side * w.bend * 2.2).Unit
+			w.beam.CurveSize0, w.beam.CurveSize1 = -long * 0.36, -long * 0.36
+			w.beam.Width0, w.beam.Width1 = w.size * 0.26 * alive, w.size * 0.3 * alive
+			w.beam.Transparency = NumberSequence.new(1 - alive)
+		end
+	end, function() hub:Destroy() end)
+end
 -- Aura temporal en el boxeador (entradas y festejos).
 function special.aura(s, o)
 	if not o.Root or not o.Root.Parent then return end
@@ -675,10 +752,9 @@ local function play(s, o)
 	if s.Side then origin += workspace.CurrentCamera.CFrame.RightVector * s.Side * layer.Size[2] * 0.95 end
 	local spots = s.Spots or 1
 	local count = math.max(1, math.ceil(s.N * (o.Mobile and s.N > 2 and Cfg.MobileRate or 1) / spots))
-	local turn = math.random() * 2 * pi
 	for i = 1, spots do
 		local at = attachment(ground())
-		local a, r = turn + i / spots * 2 * pi, spots > 1 and s.Radius * k or 0
+		local a, r = around(origin, i, spots), spots > 1 and s.Radius * k or 0
 		-- Llamas y cristales en círculo: la base de la hoja toca el piso.
 		at.Position = origin + V(cos(a) * r, spots > 1 and s.Up and layer.Size[2] * (s.Lift or 0.9) or 0, sin(a) * r)
 		emitter(layer, s.Color, 0, at, true):Emit(count)

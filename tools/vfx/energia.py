@@ -15,6 +15,7 @@ Hojas 4x4 de 1024 (celda 256, con margen transparente) e imágenes sueltas:
   pluma     16 plumas de luz
   golpe     una vez: destello filoso con agujas largas y arcos rotos
   trazo     (suelta 256x1024) pincelada de energía para cintas curvas
+  latigos   (2 sueltas 256x1024) filamentos de llama con púas, para las auras
   anillo    (suelta 1024) aro de energía para el piso
   hebras    (suelta 512x1024, se repite en vertical) rayos finos verticales
   nebula    (suelta 1024) remolino de galaxia
@@ -277,6 +278,52 @@ def trazo():
     x = np.linspace(0, 1, n)
     g = np.clip(body + glowing(core, 5, 22, .5, .55), 0, 1) * ss(1, .75, np.abs(np.linspace(-1, 1, m))[:, None]) * ss(0, .01, x) * ss(1, .99, x)
     save(rgba(small(g, (1024, 256))).transpose(Image.ROTATE_90), "trazo")  # en un Beam el largo corre por el eje vertical
+
+
+def latigo(seed=3):
+    """Látigo de llama para Beams (base -> punta): un filo que ondula y se afila, con hebras que se enroscan en él y se
+    despegan en púas curvas, como los filamentos de aura-objetivo.png."""
+    n, m = 2048, 640
+    r = np.random.default_rng(seed)
+    s = np.linspace(0, 1, 200)
+    k = np.array([1.1, 2.3, 3.7]) * r.uniform(.85, 1.15, 3)
+    ph = r.uniform(0, 6.28, 3)
+
+    def spine(u):
+        return (.085 * np.sin(u * k[0] * 3.1 + ph[0]) + .04 * np.sin(u * k[1] * 3.1 + ph[1]) + .018 * np.sin(u * k[2] * 3.1 + ph[2])) * ss(0, .25, u)
+
+    core, body = np.zeros((m, n)), np.zeros((m, n))
+
+    def line(u, y, w, lv, halo=False):
+        nonlocal core, body
+        core = np.maximum(core, stroke(np.c_[u * 2 - 1, y], w, lv, n, m))
+        if halo:
+            body = np.maximum(body, stroke(np.c_[u * 2 - 1, y], w * 7, .2 * lv, n, m, soft=20))
+
+    taper = ss(0, .18, s) * (1 - s) ** .75
+    line(.01 + .98 * s, spine(.01 + .98 * s), .0062 * taper + .0005, np.minimum(1, taper * 6), True)
+    for j in range(5):  # hebras enroscadas en el filo
+        a0, a1 = r.uniform(0, .3), r.uniform(.55, .95)
+        u = a0 + (a1 - a0) * s
+        prof = np.sin(math.pi * s ** .8)
+        y = spine(u) + r.choice([-1, 1]) * (.06 + .06 * r.random()) * np.sin(u * r.uniform(7, 13) + j) * prof
+        line(u, y, .0026 * prof + .0004, .85 * np.minimum(1, prof * 2))
+    for j in range(9):  # púas: salen tangentes y se abren hacia un lado
+        a0 = .08 + .78 * (j + r.uniform(0, .8)) / 9
+        L = r.uniform(.14, .3) * (1.15 - .6 * a0)
+        u = a0 + L * s
+        side = (1 if j % 2 else -1)
+        y = spine(u) * (1 - s * .25) + side * r.uniform(.08, .17) * s ** 1.9
+        line(np.minimum(u, .995), y, .0042 * (1 - s) ** .9 * ss(0, .12, s) + .0005, (1 - s * .35) * ss(0, .15, s), j < 3)
+    x = np.linspace(0, 1, n)
+    g = np.clip(body + glowing(core, 5, 20, .5, .55), 0, 1)
+    g = g * ss(1, .8, np.abs(np.linspace(-1, 1, m))[:, None]) * ss(0, .03, x) * ss(1, .99, x)
+    return rgba(small(g, (1024, 320))).resize((1024, 256), Image.LANCZOS).transpose(Image.ROTATE_90)
+
+
+def latigos():
+    save(latigo(3), "latigo")
+    save(latigo(11), "latigo_b")
 
 
 def anillo():
@@ -794,7 +841,7 @@ def petalo(i):
 
 SHEETS = dict(llama=llama, zarza=zarza, sombra=sombra, voluta=voluta, rayo=rayo, esquirla=esquirla, cristal=cristal, pluma=pluma, golpe=golpe, petalo=petalo)
 SINGLES = dict(trazo=trazo, anillo=anillo, hebras=hebras, nebula=nebula, halo=halo, lazo=lazo, escama=escama, cabeza=cabeza, garra=garra,
-               copo=copo, aurora=aurora, estrella=estrella, onda=onda, fisura=fisura, ala=ala)
+               copo=copo, aurora=aurora, estrella=estrella, onda=onda, fisura=fisura, ala=ala, latigos=latigos)
 if __name__ == "__main__":
     for nm in sys.argv[1:] or [*SHEETS, *SINGLES]:
         if nm in SHEETS:

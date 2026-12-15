@@ -74,10 +74,10 @@ Run.Heartbeat:Connect(function(dt)
     d.color=(EnergiaCfg.Gloves[style.Id] or EnergiaCfg.Gloves.basicos).Color
     for _,g in gloves:GetChildren() do if g:IsA("BasePart") and (g.Name=="LeftGlove" or g.Name=="RightGlove") then
      local side=g.Name:sub(1,4)=="Left" and "Left" or "Right"
-     local root,step=Energia.Hand(g,style,mobile,c:FindFirstChild(side.."LowerArm"))
+     local root,step,rim=Energia.Hand(g,style,mobile,c:FindFirstChild(side.."LowerArm"))
      if root then
       table.insert(d.items,root)
-      d.hands[side]={step=step}
+      d.hands[side]={step=step,rim=rim}
      end
      if not tier then continue end
      local sa=g:FindFirstChildOfClass("SurfaceAppearance")
@@ -112,6 +112,7 @@ Run.RenderStepped:Connect(function(dt)
     d.elapsed=1
    end
   end
+  for _,hand in d.hands do if hand.rim then hand.rim() end end
   d.elapsed=(d.elapsed or 1)+dt
   if d.elapsed<1/Look.HandHz[Input.PreferredInput==Enum.PreferredInput.Touch and 2 or 1] then continue end
   d.elapsed=0
