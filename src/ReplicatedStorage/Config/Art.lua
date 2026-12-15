@@ -58,9 +58,9 @@ return {
 	Ambiente = {
 		Enabled = true,
 		Brick = Color3.fromRGB(166, 100, 72), -- ladrillo naranja quemado
-		LampColor = Color3.fromRGB(255, 216, 170), -- luz ámbar de las lámparas
-		BulbColor = Color3.fromRGB(255, 214, 150),
-		RingLight = Color3.fromRGB(255, 238, 214), -- los focos del ring siguen casi blancos: se lee la pelea
+		LampColor = Color3.fromRGB(214, 222, 240), -- luz de día fría (antes ámbar 255,216,170; misma luminosidad)
+		BulbColor = Color3.fromRGB(211, 220, 238),
+		RingLight = Color3.fromRGB(231, 241, 255), -- los focos del ring, casi blancos: se lee la pelea
 		LightBoost = 1.35, LightRange = 36, LightAngle = 120, -- las luces que ya había en el lobby y el pasillo: más brillo y alcance
 		WashBrightness = 1.5,
 		Pendant = { Height = 15.5, Angle = 125, Range = 34, Brightness = 2.1, Bulb = 1.9, Shade = Color3.fromRGB(30, 30, 33),
@@ -71,10 +71,10 @@ return {
 		Tile = { Size = 8, Width = 0.07, Color = Color3.fromRGB(20, 21, 24) }, -- juntas de las losetas de hule
 		BrickNames = { "Pared", "Dintel", "Zocalo" }, -- muros (el resto de piezas de ladrillo conserva su color)
 		Parts = { -- pieza → color (y material)
-			Piso = { Color = Color3.fromRGB(84, 88, 98), Material = Enum.Material.Rubber },
-			PisoGym = { Color = Color3.fromRGB(80, 84, 94) },
-			IslaFuerza = { Color = Color3.fromRGB(72, 76, 86) }, IslaVelocidad = { Color = Color3.fromRGB(72, 76, 86) },
-			IslaStamina = { Color = Color3.fromRGB(72, 76, 86) }, IslaDefensa = { Color = Color3.fromRGB(72, 76, 86) },
+			Piso = { Color = Color3.fromRGB(88, 88, 91), Material = Enum.Material.Rubber },
+			PisoGym = { Color = Color3.fromRGB(84, 84, 87) },
+			IslaFuerza = { Color = Color3.fromRGB(76, 76, 79) }, IslaVelocidad = { Color = Color3.fromRGB(76, 76, 79) },
+			IslaStamina = { Color = Color3.fromRGB(76, 76, 79) }, IslaDefensa = { Color = Color3.fromRGB(76, 76, 79) },
 			Pasillo = { Color = Color3.fromRGB(128, 56, 48) }, Cruce = { Color = Color3.fromRGB(128, 56, 48) },
 			PisoRings = { Color = Color3.fromRGB(176, 124, 78) },
 			Maceta = { Color = Color3.fromRGB(150, 146, 140) },

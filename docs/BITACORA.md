@@ -1,5 +1,19 @@
 # Bitácora
 
+## 2026-12-15 10:45 · [claude] · Diseño · Escala de rarezas, auras coherentes y luz fría
+- Qué hice:
+  - **Guantes por rareza**: Común sin efectos; Raro solo brillo; Épico grietas que brillan y un impacto chico; Legendario energía enrollada en mano y antebrazo, figura propia e impacto propio; Mítico aura completa de su tema (dragón que sube enrollado, anillos de galaxia o cristales de hielo), impacto con onda y líneas de velocidad, sonido propio y entrada propia.
+  - **Auras, entradas, festejos y remates** con la misma escala. Los de Mítico son los más grandes: supernova, aterrizaje de superhéroe y giro de cabeza.
+  - **Aura morada**: sin humo negro. Arcos, aro y trazos violetas del mismo estilo. Revisé las ocho auras: ninguna usa ya manchas oscuras.
+  - **Luz de día**: cada color cálido se cambió por uno frío de luminosidad parecida. Los pisos de hule pasaron a gris neutro.
+  - **Detalle**: el dragón y las líneas de estrellas se apagan al pasar enfrente del cuerpo; las alas del impacto salen detrás; el destello del superhéroe sale justo al tocar el piso; quité una esfera blanca que tapaba a los dos en el cuadro de impacto.
+- Archivos tocados: `Energia.lua`, `AnimeFX.lua`, `BoxerFX.lua`, `PresentationAudio.lua`, `Config/{Energia,Lighting,Art,Cosmetics,Presentation}.lua`, `Boxer.client.lua`, `CosmeticFX.client.lua`, `Finisher.client.lua`, `tools/vfx/energia.py`, 13 texturas en `docs/referencias/arte/vfx5/`.
+- Cómo probarlo: en Play, equipar básicos, vórtice, plasma, celestiales y dragón, y pelear con Beto. Capturas en `docs/capturas/v6/` y arriba en `docs/REVISION_VISUAL.html`.
+- Medido: simulador iPhone 17 Pro en esta PC (no un teléfono real): 60 fps de media y 55 en el peor 5 % con dos Míticos con aura Mítica peleando. La primera toma del lobby, recién cargado, dio 47 de media. 0 errores del juego. Brillo mediano antes → después (0–255): stamina 65→64, fuerza 61→70 (el personaje se movió entre tomas), lobby 76→83, rings 82→82.
+- Qué quedó mal o pendiente: los efectos se lavan contra el ventanal claro del lobby. Cada guante tiene una sola rareza, así que la comparación usa un guante distinto por rareza con el aura más afín; en Legendario combina dorado con morado porque solo hay una aura Legendaria. Nadie ha escuchado los 3 sonidos de impacto Mítico; solo medí que cargan y suenan al instante. Los remates los revisé como efecto suelto, no en un KO completo, para no dar monedas. En el cuadro exacto del golpe fuerte el centro se quema a blanco.
+- Datos: 757 monedas y 20 victorias, sin cambios durante el trabajo (ya estaban así al empezar; la bitácora anterior decía 561 y 18). El guante guardado pasó a `galaxia`; mis pruebas no equipan nada, solo cambian la apariencia.
+- Siguiente paso recomendado: que Carlos escuche los 3 sonidos y apruebe las maquetas de interfaz.
+
 ## 2026-12-15 00:58 · [claude] · Diseño · Etapas 3, 4 y 5 de 5: sonidos, maquetas y ambiente del mapa
 - Qué hice:
   - **Sonidos (a medias)**: panel de Studio con botones en pantalla (botón SONIDOS o F7). Toca el sonido actual y los 10 candidatos anteriores. Los 10 nuevos de SFXMint salen apagados: faltan descargar y subir. Lista, medidas y páginas en `docs/SONIDOS_CANDIDATOS.md`.

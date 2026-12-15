@@ -60,8 +60,8 @@ Cosmetics.RareGlow = 0.35 -- fuerza del brillo suave de los Raros
 --   ArmFlames = llamas por segundo en el brazo. Trail/TrailWidth = estela al golpear.
 --   Burst = chispas al conectar; Spikes = picos del destello de impacto; Ring = aro que se abre al conectar (studs).
 --   UI = brillo de los íconos (IconGlow). En celular las cantidades se multiplican por Visual.MobileScale.
--- Efecto y color por rareza (se asignan abajo a cada guante como Effect y FxColor): Épico rayitos morados,
--- Legendario estrellas doradas, Mítico fuego rojo. Común y Raro no llevan.
+-- Efecto y color por rareza (se asignan abajo a cada guante como Effect y FxColor). Lo que se dibuja en el mundo
+-- está en Config/Energia.lua, guante por guante. Común y Raro no llevan Effect.
 Cosmetics.GloveFx = {
 	Epico = { Effect = "Lightning", Color = C(190, 100, 255) },
 	Legendario = { Effect = "Stars", Color = C(255, 210, 110) },
@@ -148,7 +148,7 @@ for _,g in Cosmetics.Gloves do
  local spec=special[g.Id] if spec then g.Shape=spec[1] g.Effect=g.Effect or spec[2] end
  local fx=Cosmetics.GloveFx[g.Rarity]
  if fx and not g.Default then g.Effect=g.Effect or fx.Effect g.FxColor=g.FxColor or (g.Effect==fx.Effect and fx.Color) or g.Glow or g.Color end
- if g.Shape then g.HitSound=({Crown="GoldHit",Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] end
+ if g.Shape then g.HitSound=g.Rarity=="Mitico" and ({Crystal="CrystalHit",Dragon="DragonHit",Orbit="OrbitHit"})[g.Shape] or nil end
 end
 -- Aspecto de auras y efectos de guante (v4 2026-12-14, Carlos: «serio, de anime de pelea, no caricatura brillante»).
 -- Los trazos locales se actualizan por dispositivo. HandHz = escritorio y táctil.
@@ -159,7 +159,7 @@ Cosmetics.Look = {
 	White = C(222, 224, 229), Mix = 0.3, Sat = 0.7, Val = 0.9,
 }
 
-Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, MaxCharacters=8, MobileCharacters=4 }
+Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, RiseDelay=.9, MaxCharacters=8, MobileCharacters=4 }
 
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.
 Cosmetics.Kinds = {

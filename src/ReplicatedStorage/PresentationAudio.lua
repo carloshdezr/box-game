@@ -13,7 +13,9 @@ function Audio.Play(name,position,multiplier)
  if gain<=0 then return end
  local folder=Instance.new("Folder") folder.Name="AudioPresentacion" folder.Parent=game:GetService("SoundService")
  local player=Instance.new("AudioPlayer") player.Name=name player.Asset="rbxassetid://"..spec[1]
- player.Volume=spec[2]*gain*(multiplier or 1) player.PlaybackSpeed=spec[3] player.Parent=folder
+ player.Volume=spec[2]*gain*(multiplier or 1) player.PlaybackSpeed=spec[3]
+ if spec[5] then player.PlaybackRegion=NumberRange.new(spec[4],spec[5]) end
+ player.Parent=folder
  local output=Instance.new("AudioDeviceOutput") output.Parent=folder
  local wire=Instance.new("Wire") wire.SourceInstance=player wire.TargetInstance=output wire.Parent=folder
  active+=1 folder.Destroying:Once(function() active-=1 end)

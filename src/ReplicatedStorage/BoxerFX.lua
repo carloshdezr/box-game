@@ -175,7 +175,13 @@ end)
 -- Smear del golpe (Config/Feel.lua → Smear): una sola pincelada curva de energía, del color del guante, que sigue el
 -- arco real del puño en el último tramo antes del impacto y se apaga enseguida (v5, 2026-12-15; antes eran copias del
 -- brazo y parecían plastilina).
+-- La rareza del guante manda el ancho y lo que dura (Config/Energia → Trail): Común no lleva estela.
 local Energia = require(script.Parent.Config.Energia)
+local Cosmetics = require(script.Parent.Config.Cosmetics)
+local function trailOf(character)
+	local item = Cosmetics.GloveById[character:GetAttribute("GuanteEstilo") or Cosmetics.DefaultGlove]
+	return Energia.Trail[item and item.Rarity or "Comun"]
+end
 local function newSmear(character)
 	local energy = Energia.Gloves[character:GetAttribute("GuanteEstilo") or ""] or Energia.Gloves.basicos
 	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
@@ -200,10 +206,12 @@ RunService.RenderStepped:Connect(function()
 	for character, body in pairs(bodies) do
 		local p = body.p
 		local move = p and Feel.Punch.Moves[p.name]
-		local width = move and cfg[p.class or "Ligero"]
+		local trail = move and trailOf(character)
+		local width = trail and trail[1] > 0 and cfg[p.class or "Ligero"] * trail[1]
+		local life = trail and cfg.Life * trail[2]
 		local root = character.Parent and character:FindFirstChild("HumanoidRootPart")
 		local window = width and math.min(cfg.Window, (p.impactAt - p.start) * 0.7)
-		local live = width and root and now >= p.impactAt - window and now <= p.impactAt + cfg.Life
+		local live = width and root and now >= p.impactAt - window and now <= p.impactAt + life
 			and (root.Position - camera.CFrame.Position).Magnitude <= cfg.MaxDistance
 		local glove = live and body.gloveOf(move.Hand)
 		if not glove then
@@ -227,7 +235,7 @@ RunService.RenderStepped:Connect(function()
 		s.a.WorldPosition, s.b.WorldPosition = from, to
 		if c0.Magnitude > 0.01 then s.a.WorldAxis = c0.Unit end
 		if c1.Magnitude > 0.01 then s.b.WorldAxis = c1.Unit end
-		local fade = math.clamp((now - p.impactAt) / cfg.Life, 0, 1)
+		local fade = math.clamp((now - p.impactAt) / life, 0, 1)
 		for _, x in s.beams do
 			x.beam.Enabled = span > 0.4
 			x.beam.CurveSize0, x.beam.CurveSize1 = c0.Magnitude, c1.Magnitude

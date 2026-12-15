@@ -153,3 +153,7 @@ Hechos con `tools/vfx/energia.py` y `tools/guantes/pintar_guantes.py`; PNG en `d
 - Energía de las tarjetas: propia, con `tools/ui/energia_tarjeta.py` (sin IA). Marcos, botones y cajas: SVG propio en `kit.js`.
 - Íconos de guantes y de stats: los que ya usaba el juego.
 - Sonidos de SFXMint (CC0, hechos con IA): candidatos en `SONIDOS_CANDIDATOS.md`; ninguno descargado ni usado todavía.
+
+## 2026-12-15 · Efectos por rareza
+- Texturas propias hechas con `tools/vfx/energia.py` (sin IA), PNG en `docs/referencias/arte/vfx5/`: lazo 77175505057056, escama 92521267242863, cabeza 121392336563446, cabeza_espejo 123395227487655, garra 106805915788504, copo 87235103709112, aurora 100807605096889, estrella 109141832795641, onda 91800267743691, fisura 86332503865177, ala 114380508059286, ala_espejo 110832438455782, petalo 87061806599811.
+- Sonidos de impacto Mítico, Pro Sound Effects, biblioteca gratis de Roblox: dragón 9126100173, galaxia 9125646721, escarcha 9125610574.

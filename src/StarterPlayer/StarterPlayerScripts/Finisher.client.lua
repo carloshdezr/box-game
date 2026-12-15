@@ -19,6 +19,8 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local F = Fight.Finisher
 local PresentationAudio = require(ReplicatedStorage.PresentationAudio)
+local Energia = require(ReplicatedStorage:WaitForChild("Energia"))
+local EnergiaCfg = require(Config:WaitForChild("Energia"))
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder = "Remate", false, true, 40
@@ -29,7 +31,7 @@ flash.Parent = gui
 local linesFrame = Instance.new("Frame")
 linesFrame.Size, linesFrame.BackgroundTransparency = UDim2.fromScale(1, 1), 1
 linesFrame.Parent = gui
-local LINE_COUNT = 34
+local LINE_COUNT = 46 -- máximo; cuántas se ven depende de la rareza (Config/Energia → Finishers.Lines)
 local lines = {}
 for i = 1, LINE_COUNT do
 	local line = Instance.new("Frame")
@@ -99,6 +101,10 @@ local function play(ring)
 		sound(sounds.Heavy, 0.8, 0.55 * style.Pitch, loserRoot)
 	end)
 	AnimeFX.KO(impactPoint, mine, winner, loser) -- onda y chispas en el mundo; impact frame si es tu pelea
+	-- La escena del remate crece con su rareza (Config/Energia → Finishers).
+	local scene = EnergiaCfg.Finishers[style.Id] or EnergiaCfg.Finishers.golpe_final
+	local contact = AnimeFX.LastContact(loser) or impactPoint
+	Energia.Play(scene, { Pos = contact, Ground = Energia.FloorBelow(contact, { winner, loser }), Dir = dir, Root = winnerRoot, Life = F.Seconds })
 	if not mine then return end
 
 	playing = true
@@ -136,8 +142,8 @@ local function play(ring)
 		TweenService:Create(flash, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
 	end)
 	-- Líneas de velocidad.
-	for _, l in ipairs(lines) do
-		l.frame.BackgroundColor3, l.frame.Visible = style.Lines, true
+	for i, l in ipairs(lines) do
+		l.frame.BackgroundColor3, l.frame.Visible = style.Lines, i <= scene.Lines
 		l.angle, l.radius, l.speed = math.random() * math.pi * 2, 0.3 + math.random() * 0.4, 0.6 + math.random() * 1.4
 	end
 	local startFov = camera.FieldOfView

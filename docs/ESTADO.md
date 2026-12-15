@@ -1,11 +1,18 @@
 # Estado actual del proyecto
 
+## Escala de rarezas y luz fría · 2026-12-15 · [claude]
+- [x] Guantes, auras, entradas, festejos y remates suben de nivel con la rareza ([guantes](capturas/v6/rarezas_guantes.jpg), [guante y aura](capturas/v6/rarezas_guante_y_aura.jpg), [de lejos](capturas/v6/rarezas_de_lejos.jpg)).
+- [x] Aura morada sin humo negro ([antes/después](capturas/v6/aura_morada_antes_despues.jpg)).
+- [x] Luz de día blanca azulada, casi el mismo brillo ([antes/después](capturas/v6/luz_antes_despues.jpg)).
+- [x] 60 fps en el simulador de celular con dos Míticos peleando.
+- [ ] Falta que Carlos escuche los 3 sonidos de impacto Mítico y probar en un teléfono real.
+
 ## Pulido contra las referencias (5 etapas) · 2026-12-14 · [claude]
 - [x] 1. Personaje: pelo comprobado, cinturón nuevo y bordes limpios ([antes/después](capturas/v5/personaje_antes_despues.jpg)).
 - [x] 2. VFX de guantes, auras y golpes: motor nuevo `Energia` ([auras](capturas/v5/vs_auras.jpg), [guante](capturas/v5/vs_guante_plasma.jpg), [golpe](capturas/v5/golpe_pesado_plasma.jpg)). 60 fps en el simulador de celular.
 - [ ] 3. Sonidos: panel con botones listo; los 10 nuevos [están elegidos](SONIDOS_CANDIDATOS.md), falta que Carlos conecte su cuenta gratis y elija.
 - [ ] 4. Interfaz: [maquetas hechas](maquetas-ui/index.html), **esperan la aprobación de Carlos**. El juego no ha cambiado.
-- [x] 5. Gráficos generales: ambiente cálido del mapa ([antes/después](capturas/v5/mapa_antes_despues.jpg), [contra la referencia](capturas/v5/vs_gym.jpg)). 60 fps en el simulador de celular.
+- [x] 5. Gráficos generales: ambiente del mapa (cálido; la luz cambió a fría después) ([antes/después](capturas/v5/mapa_antes_despues.jpg), [contra la referencia](capturas/v5/vs_gym.jpg)). 60 fps en el simulador de celular.
 
 ## Temas de guantes y auras · 2026-12-14 · [codex]
 - [x] 23 guantes y ocho auras con efecto. [Comparador de 62 capturas](REVISION_TEMAS.html). En el ring se pausó la IA para las fotos. La postura varía entre tomas.

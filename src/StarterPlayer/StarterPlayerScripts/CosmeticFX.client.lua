@@ -8,30 +8,40 @@ local C=require(RS.Config.Cosmetics)
 local Feel=require(RS.Config.Feel)
 local cache={}
 local entered=setmetatable({},{__mode="k"})
+local cheered=setmetatable({},{__mode="k"})
 local Energia=require(RS.Energia)
 local EnergiaCfg=require(RS.Config.Energia)
 local function clear(c) local data=cache[c] if data then
  for _,p in data.pulses or {} do if p.sa then p.sa.EmissiveStrength=p.base end end
  for _,o in data.items do o:Destroy() end cache[c]=nil end end
-local FlipFX=require(RS.FlipFX)
 local Look=C.Look
-local rng=Random.new()
-local function unit() return rng:NextUnitVector() end
-
-local accentFor={Lightning="rayo",Stars="destello",Ice="destello",Sparks="destello"}
--- Color tenue: menos saturado y brillante, y más cerca del blanco grisáceo.
-local function mute(color)
- local h,sat,v=color:ToHSV()
- return Color3.fromHSV(h,sat*Look.Sat,v*Look.Val):Lerp(Look.White,Look.Mix)
+-- Entrada y festejo: una vez, en los pies del boxeador (recetas en Config/Energia.lua).
+local function feet(c,r)
+ return Energia.FloorBelow(r.Position,{c}) or r.Position-Vector3.new(0,3,0)
 end
--- Entrada al ring (una vez): figuras sueltas en el mundo, no van pegadas a nada.
-local function spark(at,color,kind,size,speed,life)
- local sheet=kind=="rayo" and "rayo" or "destello"
- FlipFX.Emit2(sheet,at,{size=size*(sheet=="rayo" and 1.8 or 1.4),life=life or rng:NextNumber(.16,.24),color=mute(color),bodyColor=Look.White,
-  rot=rng:NextNumber(0,360),vel=unit()*speed+Vector3.new(0,speed*.3,0)})
+local function entrance(c,r)
+ local floor=feet(c,r)
+ local entry=C.Item("Entrada",c:GetAttribute("EntradaEstilo"))
+ local recipe=entry and EnergiaCfg.Entrances[entry.Id]
+ if recipe then Energia.Play(recipe,{Pos=floor,Ground=floor,Root=r}) end
+ -- Guante Mítico: además su propia entrada, después de la equipada.
+ local glove=EnergiaCfg.Gloves[c:GetAttribute("GuanteEstilo") or ""]
+ if glove and glove.Rise then
+  task.delay(recipe and C.Visual.RiseDelay or 0,function()
+   if r.Parent then Energia.Play(glove.Rise,{Pos=floor,Ground=floor,Root=r}) end
+  end)
+ end
 end
-local function flame(at,color,height,life)
- FlipFX.Emit2("aura3",at,{size=height*1.25,life=life,color=mute(color),bodyColor=Look.White,orient="up",vel=Vector3.new(0,rng:NextNumber(3,4.5),0)})
+local function celebrate(c,r)
+ local emote=C.EmoteById[c:GetAttribute("Festejo") or ""]
+ if not emote or c:GetAttribute("PoseEntrada") then return end
+ local tier=EnergiaCfg.EmoteTier[emote.Rarity]
+ local recipe=EnergiaCfg.Emotes[emote.Id] or tier and tier(emote.Color)
+ if not recipe then return end
+ local floor=feet(c,r)
+ local started=c:GetAttribute("FestejoInicio")
+ Energia.Play(recipe,{Pos=floor,Ground=floor,Root=r,Life=emote.Seconds,
+  Alive=function() return c:GetAttribute("FestejoInicio")==started and (c:GetAttribute("FestejoHasta") or 0)>workspace:GetServerTimeNow() end})
 end
 local elapsed=0
 Run.Heartbeat:Connect(function(dt)
@@ -56,6 +66,13 @@ Run.Heartbeat:Connect(function(dt)
     d.stepAura=step
     table.insert(d.items,holder)
    end
+   -- Guante Mítico: aura completa de su tema. Con otra aura puesta solo queda la figura (dragón, aros, cristales).
+   local own=EnergiaCfg.Gloves[c:GetAttribute("GuanteEstilo") or ""]
+   if own and own.Body and gloves then
+    local holder,step=Energia.Aura(r,{Effect=own.Body},mobile,{Spec=EnergiaCfg.Auras[own.Body],Only=d.stepAura~=nil})
+    d.stepBody=step
+    table.insert(d.items,holder)
+   end
    local style=C.Item("Guante",c:GetAttribute("GuanteEstilo") or C.DefaultGlove)
    d.style=style
    local tier=style and C.GloveTier[style.Rarity]
@@ -67,8 +84,10 @@ Run.Heartbeat:Connect(function(dt)
     for _,g in gloves:GetChildren() do if g:IsA("BasePart") and (g.Name=="LeftGlove" or g.Name=="RightGlove") then
      local side=g.Name:sub(1,4)=="Left" and "Left" or "Right"
      local root,step=Energia.Hand(g,style,mobile,c:FindFirstChild(side.."LowerArm"))
-     table.insert(d.items,root)
-     d.hands[side]={step=step}
+     if root then
+      table.insert(d.items,root)
+      d.hands[side]={step=step}
+     end
      if not tier then continue end
      local sa=g:FindFirstChildOfClass("SurfaceAppearance")
      if sa and sa.EmissiveStrength>0 then table.insert(d.pulses,{sa=sa,base=sa.EmissiveStrength}) end
@@ -77,16 +96,12 @@ Run.Heartbeat:Connect(function(dt)
   end
   local fighting=c:GetAttribute("EntradaInicio")
   if fighting and fighting~=entered[c] and workspace:GetServerTimeNow()-fighting<C.Visual.EntranceSeconds then
-   local entry=C.Item("Entrada",c:GetAttribute("EntradaEstilo"))
-   if entry and entry.Effect then
-    for _=1,(mobile and 10 or 22) do
-     local at=r.Position+Vector3.new(rng:NextNumber(-1.5,1.5),rng:NextNumber(-2.5,1),rng:NextNumber(-1.5,1.5))
-     if entry.Effect=="Fire" then flame(at,entry.Color,1.6,rng:NextNumber(.3,.45))
-     else spark(at,entry.Color,accentFor[entry.Effect] or "destello",.55,rng:NextNumber(3,6),rng:NextNumber(.2,.3)) end
-    end
-   end
+   entrance(c,r)
   end
   entered[c]=fighting
+  local cheer=c:GetAttribute("FestejoInicio")
+  if cheer and cheer~=cheered[c] and workspace:GetServerTimeNow()-cheer<.6 then celebrate(c,r) end
+  cheered[c]=cheer
  end
  for c in cache do if not keep[c] then clear(c) end end
 end)
@@ -97,6 +112,7 @@ Run.RenderStepped:Connect(function(dt)
  for c,d in cache do
   if not c.Parent then continue end
   if d.stepAura and c:FindFirstChild("HumanoidRootPart") then d.stepAura(dt) end
+  if d.stepBody and c:FindFirstChild("HumanoidRootPart") then d.stepBody(dt) end
   local hit=c:GetAttribute("ImpactoInicio")
   if hit and hit~=d.hit then
    d.hit=hit

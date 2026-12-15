@@ -1,13 +1,19 @@
--- Dibuja la energía de guantes y auras a partir de las recetas de Config/Energia.lua (v5, 2026-12-14). Solo cliente.
+-- Dibuja la energía de los cosméticos a partir de las recetas de Config/Energia.lua (v6, 2026-12-15). Solo cliente.
 --   Energia.Hand(guante, item, celular, antebrazo) -> raíz, paso(t, desdeElGolpe)
---   Energia.Aura(HumanoidRootPart, item, celular) -> raíz, paso(dt)
+--   Energia.Aura(HumanoidRootPart, item, celular, { Spec = receta, Only = solo la figura }) -> raíz, paso(dt)
+--   Energia.Play(pasos, { Pos, Ground, Dir, Root, Scale, Mobile, Life }): efectos de una sola vez en el mundo
+--     (impactos, entradas, festejos y remates).
+--   Energia.Impact(punto, atacante, tipo, rival): el impacto propio del guante, con su sonido si es Mítico.
 --   Energia.Flat(vista, item, tipo) -> paso(t): la misma receta en 2D detrás de un ViewportFrame (ahí no se dibujan
 --     partículas ni Beams), para la tienda, el inventario y los premios.
 -- Todo cuelga de Attachments de la pieza (LockedToPart): se mueve con el guante o el cuerpo. Lo que podría tapar al
--- personaje va detrás (Z negativo) o se coloca a los lados y atrás según dónde está la cámara.
+-- personaje va detrás (Z negativo) o se coloca a los lados y atrás según dónde está la cámara. Los cordones (Coil) son
+-- hélices de verdad en 3D: pasan por delante y por detrás del brazo o del cuerpo sin atravesarlo.
 local RunService = game:GetService("RunService")
 local ContentProvider = game:GetService("ContentProvider")
 local Cfg = require(script.Parent.Config.Energia)
+local Cosmetics = require(script.Parent.Config.Cosmetics)
+local Audio = require(script.Parent.PresentationAudio)
 local T = Cfg.Textures
 local Energia = {}
 local rad, sin, cos, pi = math.rad, math.sin, math.cos, math.pi
@@ -19,7 +25,11 @@ local function shape(alpha) -- aparece rápido, se sostiene y se va
 	return NumberSequence.new({ Key(0, 1), Key(0.18, alpha), Key(0.6, alpha), Key(1, 1) })
 end
 
-local function emitter(layer, color, rate, parent)
+local function punch(alpha) -- de una sola vez: entra de golpe y se apaga al final
+	return NumberSequence.new({ Key(0, alpha), Key(0.5, alpha), Key(1, 1) })
+end
+
+local function emitter(layer, color, rate, parent, once)
 	local sheet = layer[1]
 	local play = Cfg.Play[sheet]
 	local e = Instance.new("ParticleEmitter")
@@ -32,7 +42,10 @@ local function emitter(layer, color, rate, parent)
 		if play ~= "Once" then e.FlipbookFramerate = NumberRange.new(play == "Pick" and 0 or play) end
 	end
 	local size, life, speed = layer.Size, layer.Life, layer.Speed or 0
-	e.Size = NumberSequence.new(size[1], size[2])
+	-- Las ondas y figuras de una vez se abren rápido y frenan.
+	e.Size = once and size[2] > size[1] and NumberSequence.new({ Key(0, size[1]), Key(0.35, size[1] + (size[2] - size[1]) * 0.78), Key(1, size[2]) })
+		or NumberSequence.new(size[1], size[2])
+	if layer.Squash then e.Squash = NumberSequence.new(layer.Squash) end
 	e.Lifetime = NumberRange.new(life[1], life[2])
 	e.Rate = rate
 	e.Speed = NumberRange.new(speed * 0.5, speed)
@@ -41,16 +54,16 @@ local function emitter(layer, color, rate, parent)
 	e.Acceleration = V(0, layer.Rise or 0, 0)
 	local tilt, spin = layer.Tilt, layer.Spin or 0
 	if tilt then e.Rotation = NumberRange.new(tilt[1], tilt[2]) end
-	e.RotSpeed = sheet == "nebula" and NumberRange.new(spin) or NumberRange.new(-spin, spin)
-	e.Orientation = layer.Floor and Enum.ParticleOrientation.VelocityPerpendicular or layer.Up and Enum.ParticleOrientation.FacingCameraWorldUp or Enum.ParticleOrientation.FacingCamera
+	e.RotSpeed = (sheet == "nebula" or once) and NumberRange.new(spin) or NumberRange.new(-spin, spin)
+	e.Orientation = layer.Floor and Enum.ParticleOrientation.VelocityPerpendicular or layer.Radial and Enum.ParticleOrientation.VelocityParallel or layer.Up and Enum.ParticleOrientation.FacingCameraWorldUp or Enum.ParticleOrientation.FacingCamera
 	e.ZOffset = layer.Z or 0
 	e.Color = ColorSequence.new(layer.Color or color)
 	-- Las descargas no se desvanecen: prenden y apagan.
-	e.Transparency = life[2] < 0.2 and NumberSequence.new(layer.Alpha or 0) or shape(layer.Alpha or 0)
+	e.Transparency = life[2] < 0.2 and NumberSequence.new(layer.Alpha or 0) or (once and punch or shape)(layer.Alpha or 0)
 	e.LightInfluence = 0
-	e.LightEmission = layer.Light or 1
+	e.LightEmission = 1
 	e.Brightness = layer.Bright or Cfg.Bright
-	e.LockedToPart = true
+	e.LockedToPart = not once
 	e.Parent = parent
 	return e
 end
@@ -89,6 +102,44 @@ local function disc(parent, texture, color, alpha)
 	end
 end
 
+-- Hélice alrededor del eje Y de un Attachment propio: tramos de un quinto de vuelta, cada uno una curva exacta. Para
+-- girarla basta con girar ese Attachment. path(s) da la posición de 0 (cola) a 1 (cabeza).
+local function helix(parent, c, color, width0, width1, turns, path, segments)
+	local hub = attachment(parent)
+	local n = math.max(2, math.ceil(turns * 5)) * (c.Fine or 1)
+	local joints, pieces = {}, {}
+	for i = 0, n do
+		local s = i / n
+		local a = attachment(hub)
+		local d = (path(s + 0.002) - path(s - 0.002)) / 0.004
+		a.Position, a.Axis = path(s), d.Unit
+		joints[i] = { at = a, bend = d.Magnitude / n / 3 }
+	end
+	for i = 1, n do
+		local s0, s1 = (i - 1) / n, i / n
+		local x = beam(joints[i - 1].at, joints[i].at, c.Tex, color, 1, 0, hub)
+		x.Segments, x.LightEmission = segments, c.Solid or 1
+		x.Brightness, x.TextureLength = c.Bright or Cfg.Bright, 1 / (c.Fine or 1) -- Fine: más tramos, cada uno con su parte de la hoja
+		x.CurveSize0, x.CurveSize1 = joints[i - 1].bend, joints[i].bend
+		x.Width0, x.Width1 = width0 + (width1 - width0) * s0, width0 + (width1 - width0) * s1
+		if i == 1 then x.Transparency = NumberSequence.new(1, c.Alpha or 0)
+		elseif i == n then x.Transparency = NumberSequence.new(c.Alpha or 0, 1) -- se afina en punta o entra en la cabeza
+		else x.Transparency = NumberSequence.new(c.Alpha or 0) end
+		pieces[i] = { beam = x, mid = path((s0 + s1) / 2), first = i == 1, last = i == n }
+	end
+	return hub, joints[n].at, pieces
+end
+-- Cabeza de dragón entre dos Attachments (cuello y hocico). Dos hojas en espejo: se prende la que queda derecha.
+local function dragonHead(a, b, size, color, parent)
+	local right, left = beam(a, b, "cabeza", color, size, 0, parent), beam(a, b, "cabeza_espejo", color, size, 0, parent)
+	for _, x in { right, left } do x.ZOffset, x.LightEmission = 0.3, 0.6 end -- con algo de cuerpo: se lee también sobre fondos claros
+	return function()
+		local d = b.WorldPosition - a.WorldPosition
+		local toRight = d:Dot(workspace.CurrentCamera.CFrame.RightVector) >= 0
+		right.Enabled, left.Enabled = toRight, not toRight
+	end, right, left
+end
+
 ---------------------------------------------------------------- guante
 -- Borde grueso de luz: copia neón del guante un poco más grande, puesta detrás de él vista desde la cámara. El guante
 -- tapa el centro y solo asoma la orilla. Va fuera del personaje para que su contorno negro no la rodee.
@@ -118,6 +169,7 @@ end
 
 function Energia.Hand(g, item, mobile, arm)
 	local spec = Cfg.Gloves[item.Id] or Cfg.Gloves.basicos
+	if not (spec.Layers or spec.Halo) then return nil end -- Común: sin efectos
 	local color = spec.Color
 	local root = attachment(g)
 	root.Name, root.Archivable = "Energia", false
@@ -126,7 +178,7 @@ function Energia.Hand(g, item, mobile, arm)
 	-- En el guante de malla los nudillos miran a +Z y el antebrazo queda hacia -Z.
 	local spots = { puno = attachment(root), muneca = attachment(root), brazo = attachment(root) }
 	local lifts = {}
-	for _, layer in spec.Layers do
+	for _, layer in spec.Layers or {} do
 		local at = attachment(spots[layer.At])
 		emitter(layer, color, layer.Rate * k, at)
 		table.insert(lifts, { at = at, h = layer.Up and layer.Size[1] * 0.95 or 0, jitter = layer.At == "brazo" and 0.55 or 0.3, next = 0 })
@@ -150,24 +202,43 @@ function Energia.Hand(g, item, mobile, arm)
 		part, moveShell = shell(g, color:Lerp(WHITE, Cfg.Rim.White), scale)
 		root.Destroying:Once(function() part:Destroy() end)
 	end
-	local ribbons = {}
-	local rb = spec.Ribbon
-	if rb then
-		for i = 1, (mobile and math.max(1, rb.Count - 1) or rb.Count) do
-			local a, b = attachment(root), attachment(root)
-			local x = beam(a, b, "trazo", rb.Color or color, rb.Width * scale, rb.Alpha, root)
-			x.Segments = mobile and 10 or 18
-			ribbons[i] = { a = a, b = b, beam = x, phase = i / rb.Count, cycle = -1 }
+	-- Cordones que rodean el antebrazo y el guante. El eje Y de cada hélice va del codo al puño.
+	local coils, turnHead = {}, nil
+	local cl = spec.Coil
+	if cl then
+		local strands = mobile and math.max(1, cl.Strands - 1) or cl.Strands
+		for i = 1, strands do
+			local phase = (i - 1) / strands * 2 * pi
+			local from, to = -1.35, 0.42
+			local function path(x)
+				-- Pegado al antebrazo en el codo, se abre para librar el guante y se cierra sobre los nudillos.
+				local r = cl.Radius * (0.72 + 0.28 * sin(pi * math.clamp(x * 1.15, 0, 1) ^ 1.6))
+				local a = x * cl.Turns * 2 * pi + phase
+				return V(cos(a) * r, from + (to - from) * x, sin(a) * r) * scale
+			end
+			local hub, tip = helix(root, cl, cl.Color or color, cl.Width[1] * scale, cl.Width[2] * scale, cl.Turns, path, mobile and 5 or 8)
+			if cl.Head then
+				local snout = attachment(hub)
+				local d = (path(1) - path(0.99)).Unit
+				snout.Position = path(1) + (d + V(0, 0.55, 0)).Unit * cl.Head * scale
+				turnHead = dragonHead(tip, snout, cl.Head * scale, cl.Color or color, hub)
+			end
+			coils[i] = hub
 		end
+	end
+	local wing
+	if spec.Wing then
+		local a, b = attachment(root), attachment(root)
+		local size = spec.Wing * scale
+		wing = { a = a, b = b, size = size, beam = beam(a, b, "ala", color, size, 0.05, root) }
 	end
 	local rings = {}
 	if spec.Ring then
 		for i = 1, spec.Ring.Count do rings[i] = disc(root, "anillo", color, 0.05) end
 	end
 	local burst = spec.Burst
-	local dark = burst[1] == "sombra"
-	local burstEmitter = emitter({ burst[1], Size = { burst[3], burst[3] * 0.5 }, Life = { burst[5] * 0.7, burst[5] }, Speed = burst[4],
-		Spread = 180, Tilt = { 0, 360 }, Light = dark and 0 or 1, Bright = dark and 1 or nil }, color, 0, root)
+	local burstEmitter = burst and emitter({ burst[1], Size = { burst[3], burst[3] * 0.5 }, Life = { burst[5] * 0.7, burst[5] }, Speed = burst[4],
+		Spread = 180, Tilt = { 0, 360 } }, color, 0, root)
 	local rng = Random.new()
 	local lastHit = math.huge
 	local function step(t, sinceHit)
@@ -184,12 +255,16 @@ function Energia.Hand(g, item, mobile, arm)
 			l.at.Position = l.off + up * l.h * scale
 		end
 		if moveShell then moveShell((workspace.CurrentCamera.CFrame.Position - g.Position).Unit) end
-		-- Listones: nacen en el guante, salen hacia afuera del cuerpo y suben en curva por el antebrazo. Se trazan en el
-		-- plano de la cámara (de canto se verían como una mancha) y cada ciclo cambia la forma.
-		if rb then
+		for i, hub in coils do
+			local y = -along
+			local x = y:Cross(math.abs(y.X) < 0.9 and Vector3.xAxis or Vector3.zAxis).Unit
+			hub.CFrame = CFrame.fromMatrix(Vector3.zero, x, y) * CFrame.Angles(0, t * cl.Speed, 0)
+		end
+		if turnHead then turnHead() end
+		if wing then
+			-- Ala: nace en la muñeca, por fuera del cuerpo, y sube junto al antebrazo. Aletea despacio.
 			local camera = workspace.CurrentCamera
-			local toEye = (camera.CFrame.Position - g.Position).Unit
-			local right = camera.CFrame.RightVector
+			local toEye, right = (camera.CFrame.Position - g.Position).Unit, camera.CFrame.RightVector
 			local body = arm and arm.Parent and arm.Parent:FindFirstChild("HumanoidRootPart")
 			local outward = body and (g.Position - body.Position):Dot(right) < 0 and -1 or 1
 			local arm3 = g.CFrame:VectorToWorldSpace(along)
@@ -197,36 +272,19 @@ function Energia.Hand(g, item, mobile, arm)
 			alongW = alongW.Magnitude > 0.1 and alongW.Unit or Vector3.yAxis
 			local side = alongW:Cross(toEye).Unit
 			if side:Dot(right) * outward < 0 then side = -side end
-			local rate = 0.55 + math.abs(rb.Speed) * 0.3
-			for _, r in ribbons do
-				local x = t * rate + r.phase
-				local cycle, u = math.floor(x), x % 1
-				if cycle ~= r.cycle then
-					r.cycle = cycle
-					r.start, r.reach, r.bulge, r.hook = rng:NextNumber(-0.45, 0.25), rng:NextNumber(1.1, 2), rng:NextNumber(0.75, 1.25), rng:NextNumber(-0.5, 1)
-					r.s = rng:NextNumber() < 0.78 and 1 or -1 -- casi siempre por fuera, lejos del cuerpo
-				end
-				local sideR = side * r.s
-				local p = alongW * (r.start + u * 0.25) + sideR * 0.28 - toEye * (r.s > 0 and 0.35 or 1.3) -- por dentro pasa detrás del cuerpo
-				local q = p + alongW * r.reach + sideR * (0.35 + 0.35 * r.hook)
-				local a0 = (sideR - alongW * 0.35).Unit
-				local a1 = (alongW * 0.5 - sideR * r.hook).Unit
-				r.a.Position = g.CFrame:VectorToObjectSpace(p * scale)
-				r.b.Position = g.CFrame:VectorToObjectSpace(q * scale)
-				r.a.Axis, r.b.Axis = g.CFrame:VectorToObjectSpace(a0), g.CFrame:VectorToObjectSpace(a1)
-				r.beam.CurveSize0, r.beam.CurveSize1 = rb.Bulge * r.bulge * scale, rb.Bulge * 0.8 * scale
-				local show = math.clamp(math.min(u * 5, (1 - u) * 3), 0, 1)
-				r.beam.Transparency = NumberSequence.new(1 - (1 - rb.Alpha) * show)
-				r.beam.Width0 = rb.Width * scale * (0.5 + 0.5 * show)
-				r.beam.Width1 = r.beam.Width0
-			end
+			local lift = (alongW + side * (0.35 + 0.12 * sin(t * 3))).Unit
+			local out = lift:Cross(toEye).Unit
+			if out:Dot(side) < 0 then out = -out end
+			local a = side * 0.3 * scale + out * wing.size * 0.40 - toEye * 0.3 - lift * 0.1
+			wing.a.Position, wing.b.Position = g.CFrame:VectorToObjectSpace(a), g.CFrame:VectorToObjectSpace(a + lift * wing.size)
+			wing.beam.Texture = out:Dot(lift:Cross(toEye)) > 0 and T.ala_espejo or T.ala
 		end
 		for i, ring in rings do
 			local s = spec.Ring
 			local u = sin(t * s.Speed + (i - 1) * pi)
 			ring(CFrame.new(along * (0.42 + u * s.Travel) * scale) * CFrame.Angles(pi / 2 + 0.12 * u, 0, 0) * CFrame.Angles(0, t * 1.5, 0), s.Size * scale)
 		end
-		if sinceHit and sinceHit >= 0 and sinceHit < lastHit and sinceHit < 0.15 then
+		if burst and sinceHit and sinceHit >= 0 and sinceHit < lastHit and sinceHit < 0.15 then
 			burstEmitter:Emit(mobile and math.ceil(burst[2] * 0.6) or burst[2])
 		end
 		lastHit = sinceHit or math.huge
@@ -236,14 +294,15 @@ function Energia.Hand(g, item, mobile, arm)
 end
 
 ---------------------------------------------------------------- aura
-function Energia.Aura(hrp, item, mobile)
-	local spec = Cfg.Auras[item.Effect] or Cfg.Auras.White
+function Energia.Aura(hrp, item, mobile, o)
+	local spec = o and o.Spec or Cfg.Auras[item.Effect] or Cfg.Auras.White
+	if o and o.Only then spec = { Color = spec.Color, Coil = spec.Coil, Orbit = spec.Orbit, Stars = spec.Stars } end
 	local color = spec.Color
 	local base = attachment(hrp)
 	base.Name, base.Archivable = "EnergiaAura", false
 	local k = mobile and Cfg.MobileRate or 1
 	local light = spec.RingColor or color
-	local ring = disc(base, spec.Ring[1], light, spec.Ring[4])
+	local ring = spec.Ring and disc(base, spec.Ring[1], light, spec.Ring[4])
 	local crown = spec.Crown and disc(base, "anillo", color, 0)
 	-- Anclas: a los lados y atrás (siguen a la cámara), seis en el piso y una en el pecho.
 	local anchors = { lados = {}, atras = {}, suelo = {}, cuerpo = { attachment(base) } }
@@ -261,7 +320,7 @@ function Energia.Aura(hrp, item, mobile)
 	end
 	anchors.cuerpo[1].Position = V(0, 3, 0)
 	local lifts = {}
-	for _, layer in spec.Layers do
+	for _, layer in spec.Layers or {} do
 		local group = anchors[layer.At]
 		for _, x in group do
 			local at = attachment(x)
@@ -302,6 +361,63 @@ function Energia.Aura(hrp, item, mobile)
 		end
 	end
 	local rng = Random.new()
+	-- Criatura que rodea el cuerpo, de los pies a la cabeza.
+	local coilHub, turnHead, pieces
+	local cl = spec.Coil
+	if cl then
+		local function path(x)
+			local a = x * cl.Turns * 2 * pi
+			local r = cl.Radius[1] + (cl.Radius[2] - cl.Radius[1]) * x + 0.14 * sin(x * 17)
+			return V(cos(a) * r, cl.From + (cl.To - cl.From) * x ^ 1.15 + 0.12 * sin(x * 23), -sin(a) * r)
+		end
+		local tip
+		coilHub, tip, pieces = helix(base, cl, cl.Color or color, cl.Width[1], cl.Width[2], cl.Turns, function(x) return path(math.max(x, 0)) end, mobile and 6 or 12)
+		-- El cuello de la hoja se encima con el final del cuerpo.
+		local neck, snout = attachment(coilHub), attachment(coilHub)
+		local d = (tip.Axis + V(0, 0.08, 0)).Unit
+		neck.Position = tip.Position - d * cl.Head * 0.2
+		snout.Position = neck.Position + d * cl.Head
+		turnHead = dragonHead(neck, snout, cl.Head, cl.Color or color, coilHub)
+	end
+	-- Aros inclinados que giran alrededor del cuerpo.
+	local orbits = {}
+	for i, x in spec.Orbit or {} do orbits[i] = disc(base, x[1], x[6] or color, 0.25) end
+	-- Constelación: estrellas fijas en un aro que gira, unidas con líneas finas.
+	local starHub
+	local lines, stars = {}, {}
+	local ss = spec.Stars
+	if ss then
+		starHub = attachment(base)
+		local last
+		for i = 1, ss.Count do
+			local a = (i + 0.25 * sin(i * 5)) / ss.Count * 2 * pi
+			local at = attachment(starHub)
+			at.Position = V(cos(a) * ss.Radius, 3 + 2.1 * sin(i * 2.4), sin(a) * ss.Radius)
+			local size = ss.Size * (i % 3 == 0 and 1.3 or 0.85)
+			stars[i] = { at = at, e = emitter({ ss.Sheet or "estrella", Size = { size, size * 0.8 }, Life = { 0.9, 1.1 }, Alpha = 0, Tilt = ss.Sheet and { -25, 25 } or { 0, 0 } }, ss.Color or color, mobile and 1.8 or 2.4, at) }
+			if last and not ss.NoLines and i % 5 ~= 0 then
+				local line = beam(last, at, "trazo", ss.Color or color, 0.07, 0.2, starHub)
+				line.Texture = ""
+				table.insert(lines, { beam = line, mid = (last.Position + at.Position) / 2 })
+			end
+			last = at
+		end
+	end
+	-- Cortinas de aurora detrás del cuerpo: dos mitades de un arco vertical.
+	local curtain = {}
+	local cu = spec.Curtain
+	if cu then
+		for i = 1, 2 do
+			local a, b = attachment(base), attachment(base)
+			local x = beam(a, b, "aurora", color, cu.Height, 0.15, base)
+			x.FaceCamera, x.Segments, x.TextureSpeed, x.Brightness = false, mobile and 10 or 18, i == 1 and 0.06 or 0.06, 1.2
+			local k1, k2, k3 = cu.Colors[1], cu.Colors[2], cu.Colors[3]
+			if i == 2 then k1, k3 = k3, k1 end
+			x.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, k1), ColorSequenceKeypoint.new(0.5, k2), ColorSequenceKeypoint.new(1, i == 1 and k3 or k3) })
+			x.Transparency = i == 1 and NumberSequence.new({ Key(0, 1), Key(0.35, 0.15), Key(1, 0.15) }) or NumberSequence.new({ Key(0, 0.15), Key(0.65, 0.15), Key(1, 1) })
+			curtain[i] = { a = a, b = b, beam = x }
+		end
+	end
 	local t, acc, hum = rng:NextNumber(0, 10), 1, hrp.Parent:FindFirstChildOfClass("Humanoid")
 	local hz = Cfg.StepHz[mobile and 2 or 1]
 	local function step(dt)
@@ -315,7 +431,42 @@ function Energia.Aura(hrp, item, mobile)
 		local eye = camera and hrp.CFrame:PointToObjectSpace(camera.CFrame.Position) or -Vector3.zAxis
 		local face = math.atan2(eye.Z, eye.X)
 		local function at(angle, r, h) return V(cos(face + angle) * r, h, sin(face + angle) * r) end
-		ring(CFrame.new(0, 0.07, 0) * CFrame.Angles(0, t * rad(spec.Ring[3]), 0), spec.Ring[2] * 2 * (1 + 0.025 * sin(t * 5)))
+		if ring then ring(CFrame.new(0, 0.07, 0) * CFrame.Angles(0, t * rad(spec.Ring[3]), 0), spec.Ring[2] * 2 * (1 + 0.025 * sin(t * 5))) end
+		if coilHub then
+			coilHub.CFrame = CFrame.new(0, 0.12 * sin(t * 1.7), 0) * CFrame.Angles(0, t * cl.Speed, 0)
+			turnHead()
+			-- Los tramos que pasan por enfrente del cuerpo se aclaran para no taparlo.
+			local toEye = V(eye.X, 0, eye.Z).Unit
+			for _, p in pieces do
+				local front = (coilHub.CFrame * (p.mid * V(1, 0, 1))):Dot(toEye) / cl.Radius[1]
+				local alpha = 0.6 * math.clamp(front * 2, 0, 1)
+				p.beam.Transparency = p.first and NumberSequence.new(1, alpha) or p.last and NumberSequence.new(alpha, 1) or NumberSequence.new(alpha)
+			end
+		end
+		for i, orbit in orbits do
+			local x = spec.Orbit[i]
+			orbit(CFrame.new(0, x[3] + 0.1 * sin(t * 1.4 + i), 0) * CFrame.Angles(rad(x[4]), 0, rad(x[4] * 0.6)) * CFrame.Angles(0, t * x[5], 0), x[2] * 2)
+		end
+		if starHub then
+			starHub.CFrame = CFrame.Angles(0, t * ss.Speed, 0)
+			-- Las líneas que pasan por enfrente del cuerpo se apagan: no lo cruzan.
+			local toEye = V(eye.X, 0, eye.Z).Unit
+			for _, x in stars do x.e.Enabled = (starHub.CFrame * x.at.Position):Dot(toEye) / ss.Radius < 0.3 end
+			for _, l in lines do
+				local front = (starHub.CFrame * l.mid):Dot(toEye) / ss.Radius
+				l.beam.Transparency = NumberSequence.new(0.15 + 0.85 * math.clamp(front * 2.2 + 0.3, 0, 1))
+			end
+		end
+		for i, x in curtain do
+			local a0 = i == 1 and rad(100) or pi
+			local a1 = i == 1 and pi or rad(260)
+			local r, h = cu.Radius, cu.Height * 0.46
+			x.a.Position, x.b.Position = at(a0, r, h), at(a1, r, h)
+			x.a.Axis, x.b.Axis = V(-sin(face + a0), 0, cos(face + a0)), V(-sin(face + a1), 0, cos(face + a1))
+			x.a.SecondaryAxis, x.b.SecondaryAxis = Vector3.yAxis, Vector3.yAxis
+			local bend = 4 / 3 * math.tan((a1 - a0) / 4) * r
+			x.beam.CurveSize0, x.beam.CurveSize1 = bend, bend
+		end
 		if crown then crown(CFrame.new(0, floor + spec.Crown[2] - 0.6 + 0.05 * sin(t * 2), 0) * CFrame.Angles(0.1, t, 0), spec.Crown[1] * 2) end
 		for _, m in moving do m.at.Position = at(m.a, m.r, 0) end
 		for _, l in lifts do
@@ -340,7 +491,8 @@ function Energia.Aura(hrp, item, mobile)
 			if cycle ~= r.cycle then
 				r.cycle = cycle
 				r.x0, r.x1 = rng:NextNumber(0.7, 1.7), rng:NextNumber(0.9, 2.1)
-				r.y0, r.h = rng:NextNumber(0.1, 1.5), rng:NextNumber(2.4, 4.3)
+				local tall = rb.Tall or 1
+				r.y0, r.h = rng:NextNumber(0.1, 1.5) * tall, rng:NextNumber(2.4, 4.3) * tall
 				r.bulge, r.depth, r.lean = rng:NextNumber(0.8, 1.5), rng:NextNumber(-0.3, 1.2), rng:NextNumber(-0.7, 0.9)
 			end
 			if rb.Flat then
@@ -369,6 +521,143 @@ function Energia.Aura(hrp, item, mobile)
 	return base, step
 end
 
+---------------------------------------------------------------- efectos de una sola vez
+local world
+local function ground()
+	if not world or not world.Parent then
+		world = Instance.new("Part")
+		world.Name, world.Anchored, world.CanCollide, world.CanQuery, world.CanTouch = "EnergiaMundo", true, false, false, false
+		world.CastShadow, world.Transparency, world.Size = false, 1, V(0.1, 0.1, 0.1)
+		world.CFrame = CFrame.identity
+		world.Parent = workspace
+	end
+	return world
+end
+local function animate(seconds, fn, done)
+	local started, connection = os.clock(), nil
+	connection = RunService.RenderStepped:Connect(function(dt)
+		local u = (os.clock() - started) / seconds
+		if u >= 1 or fn(u, dt) == false then
+			connection:Disconnect()
+			done()
+		end
+	end)
+end
+
+local special = {}
+-- Cabeza de dragón que embiste en la dirección del golpe (o sale del piso con Up), con su cuerpo detrás.
+function special.lunge(s, o)
+	local dir = s.Up and Vector3.yAxis or o.Dir or -Vector3.zAxis
+	local size = s.Size * o.Scale
+	local hub = attachment(ground())
+	local tail, neck, snout = attachment(hub), attachment(hub), attachment(hub)
+	local turn, right, left = dragonHead(neck, snout, size * 0.55, s.Color, hub)
+	local body = beam(tail, neck, "escama", s.Color, size * 0.3, 0, hub)
+	body.Segments, body.Width0 = 14, size * 0.08
+	local side = workspace.CurrentCamera.CFrame.RightVector
+	if math.abs(side:Dot(dir)) > 0.7 then side = Vector3.yAxis end
+	animate(s.Life, function(u)
+		local go = 1 - (1 - math.min(1, u / 0.6)) ^ 3
+		local k = 0.6 + 0.4 * go
+		local front = o.Pos + dir * size * (-0.35 + 0.75 * go)
+		neck.Position = front - dir * size * 0.55 * k
+		snout.Position = front
+		tail.Position = neck.Position - dir * size * 0.95 * go - (s.Up and Vector3.zero or side * size * 0.22)
+		tail.Axis, neck.Axis = (dir + side * 1.2).Unit, (dir - side * 0.5).Unit
+		body.CurveSize0, body.CurveSize1 = size * 0.4 * go, size * 0.4 * go
+		local fade = math.clamp((u - 0.55) / 0.45, 0, 1)
+		for _, x in { right, left } do x.Width0, x.Width1, x.Transparency = size * 0.55 * k, size * 0.55 * k, NumberSequence.new(fade) end
+		body.Transparency = NumberSequence.new(1, fade)
+		turn()
+	end, function() hub:Destroy() end)
+end
+-- Cometa: cae en diagonal hasta los pies.
+function special.cometa(s, o)
+	local hub = attachment(ground())
+	local head, tail = attachment(hub), attachment(hub)
+	local from = o.Pos + workspace.CurrentCamera.CFrame.RightVector * 7 + V(0, 20, 0)
+	local core = emitter({ "estrella", Size = { s.Size, s.Size }, Life = { 0.3, 0.3 }, Spin = 200 }, s.Color, 16, head)
+	local dust = emitter({ "esquirla", Size = { 0.35, 0.03 }, Life = { 0.4, 0.8 }, Speed = 2, Spread = 180 }, s.Color, 60, head, true)
+	core.Parent, dust.Parent = head, head
+	for i, w in { 1.6, 0.7 } do
+		local x = beam(tail, head, "trazo", i == 1 and s.Color or s.Color:Lerp(WHITE, 0.6), s.Size * w, 0, hub)
+		x.Width0 = s.Size * w * 0.2
+	end
+	animate(s.Life, function(u)
+		local p = u * u
+		head.Position, tail.Position = from:Lerp(o.Pos, p), from:Lerp(o.Pos, math.max(0, p - 0.45))
+	end, function()
+		core.Enabled, dust.Enabled = false, false
+		for _, x in hub:GetChildren() do if x:IsA("Beam") then x:Destroy() end end
+		task.delay(1, hub.Destroy, hub)
+	end)
+end
+-- Aura temporal en el boxeador (entradas y festejos).
+function special.aura(s, o)
+	if not o.Root or not o.Root.Parent then return end
+	local base, step = Energia.Aura(o.Root, {}, o.Mobile, { Spec = s.Spec })
+	animate(math.max(0.3, (s.Life or o.Life or 2) - (s.T or 0)), function(_, dt)
+		if not o.Root.Parent or o.Alive and not o.Alive() then return false end
+		step(dt)
+	end, function() base:Destroy() end)
+end
+
+local function play(s, o)
+	if special[s[1]] then return special[s[1]](s, o) end
+	local origin = (s.Floor or s.Grounded) and o.Ground or not s.Floor and o.Pos
+	if not origin then return end
+	local k = o.Scale
+	local layer = table.clone(s)
+	layer.Size = { s.Size[1] * k, s.Size[2] * k }
+	layer.Speed = s.Floor and 0.05 or (s.Speed or 0) * (0.5 + 0.5 * k)
+	origin += V(0, s.At or 0, 0)
+	if s.Floor then origin += V(0, 0.08, 0) end
+	if s.Side then origin += workspace.CurrentCamera.CFrame.RightVector * s.Side * layer.Size[2] * 0.95 end
+	local spots = s.Spots or 1
+	local count = math.max(1, math.ceil(s.N * (o.Mobile and s.N > 2 and Cfg.MobileRate or 1) / spots))
+	local turn = math.random() * 2 * pi
+	for i = 1, spots do
+		local at = attachment(ground())
+		local a, r = turn + i / spots * 2 * pi, spots > 1 and s.Radius * k or 0
+		-- Llamas y cristales en círculo: la base de la hoja toca el piso.
+		at.Position = origin + V(cos(a) * r, spots > 1 and s.Up and layer.Size[2] * (s.Lift or 0.9) or 0, sin(a) * r)
+		emitter(layer, s.Color, 0, at, true):Emit(count)
+		task.delay(s.Life[2] + 0.2, at.Destroy, at)
+	end
+end
+function Energia.Play(steps, o)
+	o.Scale = o.Scale or 1
+	if o.Mobile == nil then o.Mobile = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch end
+	for _, s in ipairs(steps) do
+		if s.T and s.T > 0 then task.delay(s.T, play, s, o) else play(s, o) end
+	end
+end
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+function Energia.FloorBelow(point, ignore)
+	rayParams.FilterDescendantsInstances = ignore
+	local hit = workspace:Raycast(point, V(0, -9, 0), rayParams)
+	return hit and hit.Position or nil
+end
+
+function Energia.Impact(point, attacker, class, victim)
+	local item = attacker and Cosmetics.Item("Guante", attacker:GetAttribute("GuanteEstilo") or "")
+	local spec = item and Cfg.Gloves[item.Id]
+	if not spec or not spec.Impact then return end
+	local scale = Cfg.ImpactScale[class] or 1
+	local dir = victim and attacker and (victim:GetPivot().Position - attacker:GetPivot().Position) * V(1, 0, 1)
+	local strong = class == "Pesado" or class == "Contra"
+	local steps = spec.Impact
+	if class == "Bloqueado" then -- el bloqueo no lleva la figura, solo ondas y chispas
+		steps = {}
+		for _, s in spec.Impact do if s[1] == "onda" or s[1] == "esquirla" or s[1] == "golpe" then table.insert(steps, s) end end
+	end
+	Energia.Play(steps, { Pos = point, Ground = strong and Energia.FloorBelow(point, { attacker, victim }) or nil, Scale = scale,
+		Dir = dir and dir.Magnitude > 0.1 and dir.Unit or attacker:GetPivot().LookVector })
+	if item.Rarity == "Mitico" and item.HitSound then Audio.Play(item.HitSound, point, strong and 1 or class == "Bloqueado" and 0.25 or 0.55) end
+end
+
 ---------------------------------------------------------------- 2D para la interfaz
 local function image(parent, texture, color, z)
 	local i = Instance.new("ImageLabel")
@@ -378,9 +667,9 @@ local function image(parent, texture, color, z)
 	return i
 end
 -- Dos capas: color fuerte y núcleo claro semitransparente (la interfaz no suma luz).
-local function pair(parent, texture, color, dark)
+local function pair(parent, texture, color)
 	local a = image(parent, texture, color, 1)
-	local b = image(parent, texture, color:Lerp(WHITE, dark and 0.12 or 0.72), 2)
+	local b = image(parent, texture, color:Lerp(WHITE, 0.72), 2)
 	b.ImageTransparency = 0.45
 	return { a, b }
 end
@@ -398,8 +687,8 @@ end
 local function fade(p, v)
 	p[1].ImageTransparency, p[2].ImageTransparency = v, 0.45 + 0.55 * v
 end
-local TALL = { llama = true, sombra = true, rayo = true }
-local SIZE = { esquirla = 0.07, pluma = 0.13, voluta = 0.4 }
+local TALL = { llama = true, zarza = true, rayo = true }
+local SIZE = { esquirla = 0.07, pluma = 0.13, voluta = 0.4, estrella = 0.13, cristal = 0.2 }
 
 function Energia.Flat(view, item, kind)
 	local aura = kind == "Aura"
@@ -420,28 +709,37 @@ function Energia.Flat(view, item, kind)
 	Instance.new("UIAspectRatioConstraint").Parent = stage -- el dibujo no se estira con el marco
 	stage.Parent = back
 	local parts, ribbons = {}, {}
+	if not (spec.Layers or spec.Halo or aura) then return function() end end -- Común: solo el guante
+	local strong = spec.Coil or spec.Stars or spec.Curtain -- Legendario y Mítico
+	-- Figura del tema detrás de todo (dragón, copo, galaxia…).
+	local sign = spec.Sign or spec.Coil and spec.Coil.Head and { "cabeza", 1.3, 62, 0 }
+	local signPair = sign and pair(stage, sign[1], spec.Color)
+	local curtain = spec.Curtain and pair(stage, "aurora", spec.Curtain.Colors[1])
+	if curtain then place(curtain, 0.5, 0.42, 0.85, 1.05, -90) end
 	for c, p in aura and { { 0.5, 0.5 } } or { { 0.3, 0.5 }, { 0.7, 0.5 } } do
 		local glow = image(stage, "halo", spec.RingColor or spec.Color, 0)
-		glow.ImageTransparency, glow.Position = 0.55, UDim2.fromScale(p[1], p[2])
+		glow.ImageTransparency, glow.Position = (strong or aura) and 0.55 or 0.75, UDim2.fromScale(p[1], p[2])
 		glow.Size = aura and UDim2.fromScale(1, 1.15) or UDim2.fromScale(0.72, 0.9)
-		for j, layer in spec.Layers do
+		for j, layer in spec.Layers or {} do
 			local sheet = layer[1]
 			local n = TALL[sheet] and (aura and 3 or 2) or sheet == "nebula" and 1 or aura and 6 or 3
 			for i = 1, n do
-				table.insert(parts, { pair = pair(stage, sheet, layer.Color or spec.Color, layer.Light == 0), sheet = sheet, layer = layer, i = i,
+				table.insert(parts, { pair = pair(stage, sheet, layer.Color or spec.Color), sheet = sheet, layer = layer, i = i,
 					side = n > 1 and (i - 1) / (n - 1) - 0.5 or 0, c = p, seed = (i * 0.618 + j * 0.37 + c * 0.21) % 1 })
 			end
 		end
-		if spec.Ribbon then
-			for i = 1, math.min(3, spec.Ribbon.Count) do
-				table.insert(ribbons, { pair = pair(stage, "voluta", spec.Ribbon.Color or spec.Color), i = i, c = p, flip = (i + c) % 2 == 0 })
+		local around = spec.Ribbon or spec.Coil
+		if around then
+			for i = 1, math.min(3, around.Count or 3) do
+				table.insert(ribbons, { pair = pair(stage, "voluta", around.Color or spec.Color), i = i, c = p, flip = (i + c) % 2 == 0 })
 			end
 		end
 	end
-	if aura then
+	if aura and spec.Ring then
 		place(pair(stage, spec.Ring[1], spec.RingColor or spec.Color), 0.5, 0.88, 0.9, 0.26)
 	end
 	return function(t)
+		if signPair then place(signPair, 0.5, 0.42, sign[2] * (1 + 0.03 * sin(t * 2)), sign[2] * (1 + 0.03 * sin(t * 2)), sign[3] + sign[4] * t) end
 		for _, x in parts do
 			local layer, sheet, seed = x.layer, x.sheet, x.seed
 			local u = (t / (layer.Life[2] * 1.6) + seed) % 1

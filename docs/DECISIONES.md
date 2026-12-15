@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-15 · Rarezas y luz de día · [claude]
+- Regla de efectos (pedida por Carlos): Común nada; Raro brillo; Épico chico; Legendario envuelve mano y antebrazo; Mítico aura completa, impacto, sonido y entrada propios. Las recetas están en `Config/Energia.lua`; al agregar un guante, respetar su nivel. No cambié precios, probabilidades ni catálogo.
+- Las auras Comunes sí llevan efecto (aro y arcos discretos): sin nada serían igual que no traer aura.
+- Guante Mítico con otra aura equipada: se ve el aura equipada y solo queda la figura del guante (dragón, anillos o estrellas).
+- Nada de humo ni manchas oscuras: todo efecto es energía que suma luz.
+- Luz fría por pedido de Carlos. Reemplaza el tono ámbar de la entrada siguiente y el «tinte cálido» de la skill `arte-roblox`.
+
 ## 2026-12-15 · Ambiente cálido y maquetas · [claude]
 - El mapa sigue `estilo-gym-objetivo.png`: luz ámbar, ladrillo naranja y hule oscuro. Reemplaza el tono frío y poco saturado de v4 (2026-12-14). Se apaga con `Config/Art.lua` → `Ambiente.Enabled = false`; la hora y el color general están en `Config/Lighting.lua`.
 - Tope de 120 luces: hay 118. Para agregar una, quitar otra.

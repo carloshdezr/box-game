@@ -17,6 +17,9 @@ local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local Feel = require(script.Parent.Config.Feel)
 local FlipFX = require(script.Parent.FlipFX)
+local Energia = require(script.Parent.Energia)
+local Cosmetics = require(script.Parent.Config.Cosmetics)
+local EnergiaCfg = require(script.Parent.Config.Energia)
 local A = Feel.Anime
 local F = A.Flipbook
 local AnimeFX = {}
@@ -44,7 +47,7 @@ local function distortion(point, size, life)
 	local ball = Instance.new("Part")
 	ball.Name, ball.Shape, ball.Material = "AnimeFXAire", Enum.PartType.Ball, Enum.Material.Glass
 	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.CastShadow = true, false, false, false, false
-	ball.Color, ball.Transparency, ball.Reflectance = Color3.fromRGB(235, 238, 245), 0.55, 0
+	ball.Color, ball.Transparency, ball.Reflectance = Color3.fromRGB(235, 238, 245), 0.88, 0
 	ball.Size, ball.CFrame = Vector3.one * size * 0.3, CFrame.new(point)
 	ball.Parent = workspace
 	TweenService:Create(ball, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -66,7 +69,8 @@ local function burst(cfg, point, k, color, ignore, noFloor)
 	at("chispas", function(size, life) FlipFX.Emit("chispas", point, { size = size, life = life, color = color, rot = spin + 20 }) end)
 	at("onda", function(size, life) FlipFX.Emit("onda", point, { size = size, life = life, color = color, rot = spin }) end)
 	at("onda2", function(size, life) FlipFX.Emit("onda", point, { size = size, life = life, color = color, rot = spin + 40 }) end)
-	at("distorsion", function(size, life) distortion(point, size, life) end)
+	-- Espera a que pase el cuadro de impacto: con ese contraste el vidrio se veía como una bola blanca sólida.
+	at("distorsion", function(size, life) task.delay(A.ImpactFrame.Seconds, distortion, point, size, life) end)
 	if (cfg.polvo or cfg.grietas) and not noFloor then
 		local floor = floorBelow(point, ignore)
 		if floor then
@@ -103,6 +107,7 @@ function AnimeFX.Hit(point, class, attacker, victim, bag)
 	local cfg = F.Hit[class]
 	if k <= 0 or not cfg then return end
 	burst(cfg, point, k, class == "Bloqueado" and F.Colors.Bloqueado or F.Colors.Golpe, { attacker, victim }, bag)
+	Energia.Impact(point, attacker, class, victim) -- el del guante (Épico o más), encima del golpe de siempre
 end
 
 -- Líneas de aire al lanzar: la punta llega al punto de impacto y la cola va hacia atrás, giradas según cómo se ve
@@ -182,6 +187,7 @@ local function ensure()
 	cc.Name, cc.Enabled, cc.Parent = "ImpactFrame", false, Lighting
 end
 
+local lineTint = Color3.new(1, 1, 1)
 local linesUntil, linesSeconds, center, spec, nextJitter = 0, 0.3, Vector2.zero, nil, 0
 local function shuffle()
 	-- Cada Jitter segundos las agujas cambian de ángulo y largo (parpadeo de las líneas de anime).
@@ -229,14 +235,17 @@ RunService:BindToRenderStep("AnimeFX", Enum.RenderPriority.Camera.Value + 4, fun
 			l.frame.Position = UDim2.fromOffset(center.X + math.cos(l.angle) * mid, center.Y + math.sin(l.angle) * mid)
 			l.frame.Size = UDim2.fromOffset(len, spec.Width * l.width * px)
 			l.frame.Rotation = math.deg(l.angle) + 180 -- la punta (derecha de la textura) apunta al impacto
-			l.frame.ImageColor3 = l.black and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
+			l.frame.ImageColor3 = l.black and Color3.new(0, 0, 0) or lineTint
 			l.frame.ImageTransparency = 0
 		end
 	end
 end)
 
-local function startLines(point, kind, k)
+local function startLines(point, kind, k, attacker)
 	ensure()
+	-- Míticos: las líneas de velocidad se tiñen del color del guante.
+	local item = attacker and Cosmetics.GloveById[attacker:GetAttribute("GuanteEstilo") or ""]
+	lineTint = item and item.Rarity == "Mitico" and EnergiaCfg.Gloves[item.Id].Color:Lerp(Color3.new(1, 1, 1), 0.35) or Color3.new(1, 1, 1)
 	local camera = workspace.CurrentCamera
 	local screen, visible = camera:WorldToViewportPoint(point)
 	local view = camera.ViewportSize
@@ -252,10 +261,10 @@ local function impactFrame(k)
 	frameStart, frameSeconds = os.clock(), A.ImpactFrame.Seconds * math.min(1, k + 0.2)
 end
 
-function AnimeFX.Screen(point, class)
+function AnimeFX.Screen(point, class, attacker)
 	local k = scale()
 	if k <= 0 or not A.Strong[class] then return end
-	startLines(point, class, k)
+	startLines(point, class, k, attacker)
 	impactFrame(k)
 end
 
@@ -265,7 +274,7 @@ function AnimeFX.KO(point, mine, attacker, victim)
 	-- El KO nace donde conectó el golpe (el guante), no donde lo dice el servidor más tarde.
 	point = AnimeFX.LastContact(victim) or point
 	if mine then
-		startLines(point, "KO", k)
+		startLines(point, "KO", k, attacker)
 		impactFrame(k)
 	end
 	burst(F.KO, point, k, F.Colors.Golpe, { attacker, victim })

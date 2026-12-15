@@ -19,6 +19,10 @@ Hojas 4x4 de 1024 (celda 256, con margen transparente) e imágenes sueltas:
   hebras    (suelta 512x1024, se repite en vertical) rayos finos verticales
   nebula    (suelta 1024) remolino de galaxia
   halo      (suelta 256) resplandor suave
+  Rareza alta (2026-12-15): lazo y escama (256x1024, se repiten a lo largo: energía que rodea el brazo y cuerpo del
+  dragón), cabeza (dragón de perfil, hocico hacia arriba, y su espejo), garra (tres zarpazos), copo (runa de hielo),
+  aurora (cortina 1024x512, se repite a lo ancho), estrella (destello de puntas), onda (aro filoso), fisura (grietas
+  de luz en el piso), ala (ala de plumas de luz), petalo (16 pétalos)
 
 Uso: python tools/vfx/energia.py [nombres...]  -> docs/referencias/arte/vfx5/<nombre>.png
 """
@@ -470,8 +474,327 @@ def nebula():
     save(rgba(small(np.clip(g, 0, 1) * ss(1, .85, r), (1024, 1024))), "nebula")
 
 
-SHEETS = dict(llama=llama, zarza=zarza, sombra=sombra, voluta=voluta, rayo=rayo, esquirla=esquirla, cristal=cristal, pluma=pluma, golpe=golpe)
-SINGLES = dict(trazo=trazo, anillo=anillo, hebras=hebras, nebula=nebula, halo=halo)
+# ---------------------------------------------------------------- rareza alta (2026-12-15)
+def along(g, name, size=(1024, 256)):
+    """Guarda una tira horizontal girada: en un Beam el largo corre por el eje vertical de la imagen."""
+    save(rgba(small(g, size)).transpose(Image.ROTATE_90), name)
+
+
+def tile3(fn, n, m, s1, s2, k1, k2):
+    """Dibuja con x periódica: repite tres veces, aplica el halo y recorta el centro."""
+    core, body = fn()
+    g = np.hstack([core] * 3)
+    b = np.hstack([body] * 3)
+    return np.clip(b + glowing(g, s1, s2, k1, k2), 0, 1)[:, n:2 * n] * ss(1, .72, np.abs(np.linspace(-1, 1, m))[:, None])
+
+
+def lazo():
+    """Cordón de energía: un filo fuerte y hebras que se cruzan. Se repite a lo largo."""
+    n, m = 2048, 512
+    u = (np.arange(n) + .5) / n
+    v = np.linspace(-1, 1, m)[:, None]
+
+    def draw():
+        r = np.random.default_rng(61)
+        core, body = np.zeros((m, n)), np.zeros((m, n))
+        for j in range(8):
+            c = sum(r.uniform(.3, 1) / k * np.sin(2 * math.pi * k * u + r.uniform(0, 6.28)) for k in (1, 2, 3))
+            c = c * (.10 if j == 0 else r.uniform(.14, .34))
+            live = 1 if j == 0 else ss(-.5, .5, np.sin(2 * math.pi * u * r.integers(1, 3) + r.uniform(0, 6.28)))
+            w = (.055 * (1 + .35 * np.sin(4 * math.pi * u)) if j == 0 else .014 + .012 * live)
+            core = np.maximum(core, (1 if j == 0 else .75) * live * ss(1, .4, np.abs(v - c) / w))
+            if j == 0:
+                body = .38 * np.exp(-((v - c) / .24) ** 2)
+        return core, body
+    along(tile3(draw, n, m, 5, 22, .5, .5), "lazo")
+
+
+def escama():
+    """Cuerpo de dragón visto desde arriba: lomo con aletas, escamas en V y orilla de luz. Se repite a lo largo."""
+    n, m = 2048, 512
+    u = (np.arange(n) + .5) / n
+    v = np.linspace(-1, 1, m)[:, None]
+
+    def draw():
+        R = .46
+        a = np.abs(v)
+        core = np.zeros((m, n))
+        edge = np.exp(-((a - R) / .022) ** 2)
+        # escamas: arcos en V que avanzan hacia la cabeza (derecha)
+        q = (u * 12 + a * 2.1) % 1
+        scale = np.exp(-((q - .5) / .075) ** 2) * (a < R) * (.45 + .5 * a / R)
+        # lomo: línea central con aletas triangulares
+        f = (u * 6) % 1
+        fin = .17 * np.clip(1 - f, 0, 1) ** 1.2
+        spine = ss(.03, .008, a) + .9 * (ss(fin + .012, fin, a) - .72 * ss(fin - .012, fin - .03, a))
+        # púas laterales
+        h = (u * 6 + .5) % 1
+        spike = R + .34 * np.clip(1 - np.abs(h - .25 - (a - R) * .9) / .25, 0, 1) ** 1.5
+        sp = np.exp(-((a - spike) / .02) ** 2) * (spike > R + .01)
+        core = np.clip(edge + scale + spine + sp * .9, 0, 1)
+        body = np.broadcast_to(.30 * (a < R), (m, n)) + .10 * np.exp(-(v / .5) ** 2)
+        return core, body * np.ones((m, n))
+    along(tile3(draw, n, m, 4, 20, .4, .4), "escama")
+
+
+def curve(ctl, k=40):
+    """Bézier de cualquier grado."""
+    ctl = np.array(ctl, float)
+    s, g = np.linspace(0, 1, k), len(ctl) - 1
+    return np.array([math.comb(g, q) * s ** q * (1 - s) ** (g - q) for q in range(g + 1)]).T @ ctl, s
+
+
+def smooth(pts, k=10):
+    """Catmull-Rom por los puntos."""
+    p = np.array(pts, float)
+    q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    out = []
+    for i in range(1, len(q) - 2):
+        for t in np.linspace(0, 1, k, endpoint=False):
+            out.append(.5 * (2 * q[i] + (q[i + 1] - q[i - 1]) * t + (2 * q[i - 1] - 5 * q[i] + 4 * q[i + 1] - q[i + 2]) * t ** 2
+                             + (3 * q[i] - q[i - 1] - 3 * q[i + 1] + q[i + 2]) * t ** 3))
+    return np.array(out + [p[-1]])
+
+
+def cabeza():
+    """Cabeza de dragón de perfil con el hocico abierto, hecha de líneas de luz con relleno tenue. Se guardan dos,
+    una en espejo: un Beam no se puede reflejar y sin eso quedaría de cabeza al mirar al otro lado."""
+    from PIL import ImageDraw
+    n = 1024
+    core = np.zeros((n, n))
+
+    def line(pts, w, ends=(.15, .15), k=1.0):
+        nonlocal core
+        q = smooth(pts)
+        s = np.linspace(0, 1, len(q))
+        prof = np.minimum(ends[0] + (1 - ends[0]) * ss(0, .35, s), ends[1] + (1 - ends[1]) * ss(1, .65, s))
+        core = np.maximum(core, stroke(q, w * prof + .0008, k * np.ones(len(q)), n))
+        return q
+
+    def fill(pts, v):
+        im = Image.new("L", (n, n), 0)
+        ImageDraw.Draw(im).polygon([((x + 1) * n / 2, (1 - y) * n / 2) for x, y in pts], fill=255)
+        return np.asarray(im) / 255. * v
+    top = line([(-.60, .16), (-.36, .34), (-.16, .42), (.04, .38), (.16, .25), (.36, .21), (.54, .27), (.68, .24), (.78, .10), (.77, -.02), (.71, -.07)], .016, (.2, .8))
+    lip = line([(.71, -.07), (.58, .02), (.36, .00), (.16, -.06), (-.04, -.16)], .012, (.8, .5))
+    jaw = line([(-.04, -.16), (.12, -.24), (.32, -.35), (.50, -.40), (.62, -.34), (.66, -.40), (.58, -.50), (.40, -.54), (.16, -.49), (-.06, -.42), (-.24, -.38)], .014, (.5, .3))
+    neck_t, neck_b = line([(-.60, .16), (-.78, .10), (-.98, .12)], .012, (.9, .2)), line([(-.24, -.38), (-.52, -.40), (-.98, -.34)], .012, (.9, .2))
+    body = np.maximum(fill(np.vstack([top, lip, [(-.04, -.16), (-.24, -.38), (-.52, -.40), (-.98, -.34), (-.98, .12), (-.78, .10)]]), .30), fill(jaw, .30))
+    # colmillos
+    for x, y, L, d in ((.66, -.03, .17, -1), (.54, .0, .10, -1), (.43, .0, .09, -1), (.32, -.02, .08, -1), (.20, -.05, .07, -1),
+                       (.58, -.36, .15, 1), (.47, -.38, .09, 1), (.36, -.35, .08, 1), (.25, -.31, .07, 1)):
+        t = [(x - .030, y), (x + .030, y), (x - .012, y + d * L)]
+        core = np.maximum(core, fill(t, 1))
+    # cuernos: gruesos en la base, en punta atrás
+    for ctl, w in (([(-.14, .40), (-.30, .66), (-.62, .66), (-.97, .90)], .058), ([(-.30, .34), (-.46, .50), (-.70, .44), (-.95, .56)], .036)):
+        q, u = curve(ctl)
+        wd = w * (1 - u) ** .8
+        d = np.gradient(q, axis=0)
+        nn = np.c_[-d[:, 1], d[:, 0]] / np.hypot(d[:, 0], d[:, 1])[:, None]
+        body = np.maximum(body, fill(np.vstack([q + nn * wd[:, None], (q - nn * wd[:, None])[::-1]]), .38))
+        for e in (1, -1):
+            core = np.maximum(core, stroke(q + nn * wd[:, None] * e, .008 * (1 - .5 * u), np.ones(40), n))
+        for f in range(5, 34, 5):  # anillos del cuerno
+            core = np.maximum(core, stroke([q[f] + nn[f] * wd[f], q[f + 1] - nn[f + 1] * wd[f + 1]], [.004, .004], [.7, .7], n))
+    # melena y púas de la quijada
+    for x, y, dx, dy in ((-.36, .18, -.42, .10), (-.34, .04, -.46, -.02), (-.30, -.10, -.44, -.14), (-.26, -.24, -.36, -.24), (-.12, -.40, -.20, -.26), (.10, -.50, -.10, -.18)):
+        core = np.maximum(core, stroke(curve([(x + .06, y + .04), (x + dx * .4, y + dy * .2), (x + dx, y + dy)], 16)[0], .016 * (1 - np.linspace(0, 1, 16)) + .001, np.ones(16) * .95, n))
+        core = np.maximum(core, stroke(curve([(x + .08, y - .06), (x + dx * .5, y - .05 + dy * .4), (x + dx, y + dy)], 16)[0], .006 * np.ones(16), np.ones(16) * .8, n))
+    # ceja, ojo, nariz, pómulo, bigotes y lengua
+    line([(-.14, .30), (.02, .27), (.16, .17)], .026, (.1, .3))
+    core = np.maximum(core, fill([(-.07, .20), (.04, .20), (.13, .12), (.02, .12)], 1))
+    line([(.60, .17), (.66, .18), (.69, .13), (.64, .11)], .011)
+    line([(-.10, .06), (.08, .02), (.24, .08), (.40, .10)], .008, k=.8)
+    line([(-.20, -.02), (-.14, -.16), (-.18, -.30)], .010, k=.9)
+    line([(.70, .20), (.92, .38), (.74, .62), (.40, .58), (.18, .78)], .011, (.9, .02))
+    line([(.64, -.06), (.88, -.14), (.94, -.44), (.70, -.66), (.80, -.86)], .010, (.9, .02))
+    line([(.04, -.22), (.22, -.22), (.38, -.18), (.50, -.24)], .012, (.8, .05), .8)
+    lim = ss(-1, -.72, grid(n)[0])  # el cuello se funde con el cuerpo
+    g = np.clip(body + glowing(core, 4, 20, .45, .45), 0, 1) * lim
+    im = rgba(small(g, (512, 512)))
+    along_im = im.transpose(Image.ROTATE_90)  # hocico hacia arriba: el largo del Beam
+    save(along_im, "cabeza")
+    save(im.transpose(Image.FLIP_TOP_BOTTOM).transpose(Image.ROTATE_90), "cabeza_espejo")
+
+
+def garra():
+    """Zarpazo: tres tajos curvos, gruesos a la mitad y en punta en los extremos, con chispas."""
+    n = 1024
+    r = np.random.default_rng(45)
+    core, body = np.zeros((n, n)), np.zeros((n, n))
+    for j, (dx, L) in enumerate(((-.36, .78), (0, .95), (.36, .80))):
+        p, s = curve([(dx + .34, L * .95), (dx + .10, L * .45), (dx - .06, -L * .2), (dx - .34, -L * .9)], 60)
+        prof = np.sin(math.pi * s ** 1.25) ** 1.15
+        core = np.maximum(core, stroke(p, .045 * prof + .001, np.clip(prof * 4, 0, 1), n))
+        body = np.maximum(body, stroke(p + [.03, 0], .10 * prof + .001, .4 * prof, n, soft=26))
+        for _ in range(7):
+            k = r.integers(12, 52)
+            d = r.uniform(.05, .16)
+            q = np.linspace(0, 1, 8)
+            core = np.maximum(core, stroke(np.c_[p[k, 0] + q * d * r.choice([-1, 1]), p[k, 1] - q * d * r.uniform(.6, 1.6)], .007 * (1 - q) + .0008, np.ones(8) * .8, n))
+    save(rgba(small(np.clip(body + glowing(core, 5, 24, .5, .5), 0, 1) * ss(1, .9, np.abs(grid(n)[0])), (512, 512))), "garra")
+
+
+def copo():
+    """Runa de hielo para el piso: copo de seis brazos con ramas y dos aros finos."""
+    n = 2048
+    core = np.zeros((n, n))
+    s = np.linspace(0, 1, 14)
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        d, q = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+        core = np.maximum(core, stroke(np.outer(.06 + .80 * s, d), .010 * (1 - .75 * s), np.ones(14), n))
+        for t, L in ((.22, .12), (.38, .19), (.54, .16), (.68, .10)):
+            for e in (1, -1):
+                core = np.maximum(core, stroke(d * t + np.outer(s * L, d * .62 + q * e * .78), .0075 * (1 - s) + .0008, np.ones(14), n))
+        for e in (1, -1):  # rombo del centro
+            core = np.maximum(core, stroke(d * .16 + np.outer(s * .13, d * -.5 + q * e * .6), .005 * np.ones(14), np.ones(14), n))
+    x, y = grid(n)
+    y = y * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    for R, w, k in ((.80, .0045, 12), (.46, .0030, 6)):
+        core = np.maximum(core, np.exp(-((r - R - .012 * np.abs(np.sin(a * k / 2))) / w) ** 2))
+    tick = (np.abs(np.sin(a * 36)) > .93) * np.exp(-((r - .87) / .016) ** 2)
+    core = np.maximum(core, tick * .8)
+    save(rgba(small(np.clip(glowing(core, 4, 22, .5, .5) + .06 * ss(.85, .3, r), 0, 1) * ss(1, .95, r), (1024, 1024))), "copo")
+
+
+def aurora():
+    """Cortina: orilla de abajo ondulada y brillante, rayos verticales que se desvanecen hacia arriba."""
+    n, m = 2048, 1024
+    u, v = (np.arange(n) + .5) / n, 1 - (np.arange(m) + .5)[:, None] / m
+    r = np.random.default_rng(88)
+
+    def wave(ks, amp):
+        return sum(amp / math.sqrt(k) * np.sin(2 * math.pi * k * u + r.uniform(0, 6.28)) for k in ks)
+    g = np.zeros((m, n))
+    for base, amp, top, k in ((.14, .05, .78, 1), (.30, .06, .60, .55)):
+        lo = base + wave((1, 2, 3, 5), amp)
+        ray = .5 + .5 * np.clip(wave((9, 14, 23, 31, 44, 57), .95), -1, 1)
+        ray2 = .5 + .5 * np.clip(wave((2, 3, 5, 7), .9), -1, 1)
+        h = np.clip((v - lo) / (top * (.45 + .55 * ray2)), 0, 2)
+        veil = (v > lo) * np.exp(-2.6 * h) * (.22 + .78 * ray ** 1.5)
+        rim = np.exp(-((v - lo) / .012) ** 2) * (.5 + .5 * ray)
+        g = np.maximum(g, k * np.clip(veil * .9 + rim * .9 + .4 * np.exp(-((v - lo) / .05) ** 2), 0, 1))
+    g = np.hstack([g] * 3)
+    g = np.clip(g + .3 * blur(g, 10), 0, 1)[:, n:2 * n] * ss(0, .04, v) * ss(1, .8, v)
+    along(g, "aurora", (1024, 512))
+
+
+def estrella():
+    """Destello de estrella: cuatro puntas largas, cuatro cortas y agujas finas."""
+    n = 1024
+    x, y = grid(n)
+    y = y * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+
+    def star(L, p, rot):
+        u, v = np.abs(x * math.cos(rot) + y * math.sin(rot)), np.abs(-x * math.sin(rot) + y * math.cos(rot))
+        return ss(1.05, .85, (u / L) ** p + (v / L) ** p)
+    core = np.maximum(star(.92, .40, 0), .9 * star(.46, .42, math.pi / 4))
+    rng = np.random.default_rng(6)
+    for _ in range(14):
+        th, L = rng.uniform(0, 6.28), rng.uniform(.3, .62)
+        s = np.linspace(.08, 1, 10)
+        core = np.maximum(core, stroke(np.outer(s * L, [math.cos(th), math.sin(th)]), .004 * (1 - s) + .0006, .8 * np.ones(10), n))
+    g = glowing(core, 4, 26, .5, .6) + np.exp(-(r / .12) ** 2)
+    save(rgba(small(np.clip(g, 0, 1) * ss(1, .93, r), (512, 512))), "estrella")
+
+
+def onda():
+    """Aro de choque: frente filoso con muescas y estelas cortas hacia adentro."""
+    n = 2048
+    x, y = grid(n)
+    y = y * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    q = np.random.default_rng(17)
+    jag = sum(.006 * np.sin(k * a + q.uniform(0, 6.28)) for k in (7, 13, 23, 37))
+    R = .88 + jag
+    front = np.where(r < R, np.exp(-((R - r) / .022) ** 1.3), np.exp(-((r - R) / .006) ** 2))
+    thin = .6 * np.exp(-((r - .72 - jag * 2) / .004) ** 2) * ss(-.3, .4, np.sin(3 * a + 1) + .4 * np.sin(5 * a))
+    streak = np.zeros((n, n))
+    for _ in range(90):
+        th, r0, L = q.uniform(0, 6.28), q.uniform(.50, .74), q.uniform(.08, .22)
+        s = np.linspace(0, 1, 6)
+        streak = np.maximum(streak, stroke(np.outer(r0 + L * s, [math.cos(th), math.sin(th)]), .0035 * s + .0004, .8 * s, n))
+    haze = .26 * np.exp(-np.clip(R - r, 0, 9) / .14) * (r < R)
+    save(rgba(small(np.clip(glowing(np.maximum(np.maximum(front, thin), streak), 4, 18, .35, .35) + haze, 0, 1) * ss(1, .95, r), (1024, 1024))), "onda")
+
+
+def fisura():
+    """Grietas de luz que salen del centro, con ramas, para el piso."""
+    n = 2048
+    q = np.random.default_rng(91)
+    core = np.zeros((n, n))
+
+    def crack(p, th, L, w, depth):
+        nonlocal core
+        k = 14
+        pts = [np.array(p)]
+        for _ in range(k):
+            th += q.normal(0, .17)
+            pts.append(pts[-1] + L / k * np.array([math.cos(th), math.sin(th)]))
+        pts = np.array(pts)
+        s = np.linspace(0, 1, k + 1)
+        core = np.maximum(core, stroke(pts, w * (1 - s) ** .8 + .0007, 1 - .35 * s, n, soft=2))
+        if depth:
+            for i in q.choice(np.arange(3, k), 3, replace=False):
+                crack(pts[i], th + q.choice([-1, 1]) * q.uniform(.5, 1), L * q.uniform(.25, .45), w * .5, depth - 1)
+    for j in range(11):
+        crack((0, 0), j / 11 * 6.283 + q.uniform(-.2, .2), q.uniform(.62, .92), .014, 2 if j % 2 else 1)
+    x, y = grid(n)
+    r = np.hypot(x, y * 2 - 1)
+    save(rgba(small(np.clip(glowing(core, 5, 26, .5, .6) + .5 * np.exp(-(r / .16) ** 2), 0, 1) * ss(1, .9, r), (1024, 1024))), "fisura")
+
+
+def ala():
+    """Ala de plumas de luz: nace abajo a la izquierda y se abre hacia arriba a la derecha."""
+    n = 1024
+    core, body = np.zeros((n, n)), np.zeros((n, n))
+    bone, _ = curve([(-.80, -.55), (-.62, .10), (-.35, .62), (.25, .80)], 60)
+    for row, (cnt, L0, w0) in enumerate(((11, 1.08, .060), (9, .62, .050), (8, .34, .042))):
+        for j in range(cnt):
+            t = j / (cnt - 1)
+            p0 = bone[int(8 + t * 51)]
+            th = math.radians(-58 + 84 * t ** 1.1)  # las de abajo cuelgan, las de la punta se abren
+            L = L0 * (.50 + .50 * math.sin(math.pi * (.25 + .6 * t)))
+            d = np.array([math.cos(th), math.sin(th)])
+            q = np.array([-d[1], d[0]])
+            s = np.linspace(0, 1, 26)
+            bend = -.16 * L * s ** 2
+            mid = p0 + np.outer(s * L, d) + np.outer(bend, q)
+            prof = np.sin(math.pi * (.12 + .88 * s) ** .9) ** .6
+            fade = .85 - .15 * row
+            body = np.maximum(body, stroke(mid, w0 * prof + .001, .26 * np.ones(26) * (1 - .5 * s), n, soft=3))
+            for e in (1, -1):
+                core = np.maximum(core, stroke(mid + np.outer(e * w0 * prof, q), .0045 * np.ones(26), fade * (1 - .35 * s), n))
+            core = np.maximum(core, stroke(mid, .0028 * (1 - s) + .0006, .7 * fade * np.ones(26), n))
+    s = np.linspace(0, 1, 60)
+    core = np.maximum(core, stroke(bone, .020 * (1 - .6 * s), np.ones(60), n))
+    x, y = grid(n)
+    lim = ss(1, .92, np.maximum(np.abs(x), np.abs(y * 2 - 1)))
+    save(rgba(small(np.clip(body + glowing(core, 3, 16, .4, .4), 0, 1) * lim, (512, 512))), "ala")
+    save(Image.open(os.path.join(OUT, "ala.png")).transpose(Image.FLIP_LEFT_RIGHT), "ala_espejo")
+
+
+def petalo(i):
+    r = np.random.default_rng(1200 + i)
+    a, sq = r.uniform(0, 6.28), r.uniform(.45, 1)
+    x, y = X * 1.25, (Y * 2 - 1) * 1.25
+    u, v = x * math.cos(a) + y * math.sin(a), (-x * math.sin(a) + y * math.cos(a)) / sq
+    v = v - .15 * r.uniform(-1, 1) * u * u
+    t = np.clip((u + .75) / 1.5, 0, 1)
+    prof = .46 * np.sin(math.pi * t ** 1.35) ** .75
+    cut = ss(0, .05, np.abs(v) * .9 - (u - .56))  # muesca de la punta
+    ins = ss(prof, prof - .03, np.abs(v)) * cut * (prof > .02)
+    edge = np.clip(ins - blur(ins, 5), 0, 1) * 1.6
+    vein = np.exp(-(np.sin((np.arctan2(v, u + .9)) * 14) / .25) ** 2) * ins * .16
+    return np.clip(ins * (.42 + .25 * t) + edge + vein + .25 * blur(ins, 14), 0, 1)
+
+
+SHEETS = dict(llama=llama, zarza=zarza, sombra=sombra, voluta=voluta, rayo=rayo, esquirla=esquirla, cristal=cristal, pluma=pluma, golpe=golpe, petalo=petalo)
+SINGLES = dict(trazo=trazo, anillo=anillo, hebras=hebras, nebula=nebula, halo=halo, lazo=lazo, escama=escama, cabeza=cabeza, garra=garra,
+               copo=copo, aurora=aurora, estrella=estrella, onda=onda, fisura=fisura, ala=ala)
 if __name__ == "__main__":
     for nm in sys.argv[1:] or [*SHEETS, *SINGLES]:
         if nm in SHEETS:

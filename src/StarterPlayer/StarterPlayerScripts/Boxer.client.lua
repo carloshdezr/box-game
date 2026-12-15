@@ -303,7 +303,7 @@ RunService.RenderStepped:Connect(function()
 				controller.anim.hitstop(Combat.Impact.Hitstop[class] or 0, workspace:GetServerTimeNow())
 				addShake(Shared.ShakeFor(Combat.PunchDamage[q.punch]) * Combat.Impact.ShakeAttacker)
 				if class == "Pesado" or class == "Contra" then FX.Screen("GolpeFuerte") end
-				AnimeFX.Screen(point, class)
+				AnimeFX.Screen(point, class, character)
 			end
 		end
 	end
@@ -347,7 +347,7 @@ local function received(controller, punch, kind)
 			impactSound(class, point)
 			AnimeFX.Hit(point, class, attackerOf(character, point), character)
 		end
-		if controller.isLocal and kind == "Limpio" then AnimeFX.Screen(point, class) end
+		if controller.isLocal and kind == "Limpio" then AnimeFX.Screen(point, class, attackerOf(character, point)) end
 		if kind == "Limpio" then
 			-- Reacción del cuerpo: grande si fue el contragolpe tras un esquive, ligera si fue normal.
 			controller.anim.react(character:GetAttribute("GolpeRecibidoFuerte") and "GolpeFuerte" or "GolpeLigero", Impact.Hitstop[class])
