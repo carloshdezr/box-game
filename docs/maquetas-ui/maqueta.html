@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Maquetas de interfaz</title>
+<style>
+@font-face{font-family:M;src:url(Montserrat-Black.ttf)}
+*{box-sizing:border-box;margin:0}body{background:#05070b;font-family:M,sans-serif;color:#fff;overflow:hidden}
+#s{position:relative;width:1600px;height:900px;overflow:hidden}.m #s{width:874px;height:402px}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dim .bg{filter:blur(7px) brightness(.42) saturate(.8);transform:scale(1.04)}
+.dim:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#1a274866,#020308e6)}
+#s>*:not(.bg){z-index:2}.a{position:absolute}.r{position:relative}.fr,.en{position:absolute;pointer-events:none;overflow:visible}.r>*:not(.fr):not(.en),.a>*:not(.fr):not(.en){z-index:2}.chip>.t{position:relative;z-index:2}
+.t{paint-order:stroke;-webkit-text-stroke:5px #05070b;line-height:1;white-space:nowrap}.m .t{-webkit-text-stroke:3px #05070b}
+.c{display:flex;align-items:center;justify-content:center}.row{display:flex}.col{display:flex;flex-direction:column}
+.comun{color:#e3e9f3}.raro{color:#5fb6ff}.epico{color:#d58bff}.legendario{color:#ffcb45}.mitico{color:#ff6a66}.oro{color:#ffd66b}.sub{color:#aab6cc}
+[data-i]{display:block}[data-i] svg{display:block;width:100%;height:100%;overflow:visible}.bar{position:absolute;left:-6px;top:-6px}
+.gl{filter:drop-shadow(0 6px 8px #000a)}img{display:block}.en{left:-11%;top:-13%;width:122%;height:126%;z-index:1;mix-blend-mode:screen;filter:brightness(1.22)}
+.chip{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+</style><body><div id="s"></div>
+<script src="kit.js"></script><script>
+const q=new URLSearchParams(location.search),S=q.get('s')||'tienda',M=q.get('m')==='1';if(M)document.body.className='m';
+const G=n=>`img/g_${n}.png`,RN={comun:'COMÚN',raro:'RARO',epico:'ÉPICO',legendario:'LEGENDARIO',mitico:'MÍTICO'};
+const box=(x,y,w,h,a='',c='')=>`class="a ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${a}"`;
+const ic=(n,s,a='')=>`<i data-i="${n}" style="width:${s}px;height:${s}px;${a}"></i>`;
+const T=(t,s,c='',a='')=>`<span class="t ${c}" style="font-size:${s}px;${a}">${t}</span>`;
+const money=(x,y,k=1)=>`<div ${box(x,y,190*k,52*k,`padding-left:${48*k}px`,'c')} data-f="glass,oro,${12*k},${3*k}">${T('561',25*k,'oro')}<div class="a" style="left:${-12*k}px;top:${-5*k}px">${ic('moneda',60*k)}</div></div>`;
+const close=(x,y,s)=>`<div ${box(x,y,s,s,'','c')} data-f="btn,rojo,${s*.24},3">${ic('x',s*.6)}</div>`;
+const title=(t,w,y,s)=>`<div ${box(0,y,w,s*1.3,`gap:${s*.6}px`,'c')}><i style="width:${s*3}px;height:3px;background:linear-gradient(90deg,#0000,#ffd66b)"></i>${T(t,s,'','text-shadow:0 0 22px #6fa2ff88')}<i style="width:${s*3}px;height:3px;background:linear-gradient(270deg,#0000,#ffd66b)"></i></div>`;
+const chip=(r,p,w,h,k)=>`<div class="chip" style="width:${w}px;height:${h}px" data-f="panel,${r},${h*.18},2,0,1">${T(RN[r],k*.62,r)}${T(p,k)}</div>`;
+const CR=[['basica','CAJA BÁSICA','acero','comun',[['comun','70%'],['raro','22%'],['epico','6.5%'],['legendario','1.3%'],['mitico','0.2%']],'600','moneda','naranja'],
+['campeon','CAJA CAMPEÓN','oro','legendario',[['raro','55%'],['epico','32%'],['legendario','10.5%'],['mitico','2.5%']],'99','robux','verde'],
+['leyenda','CAJA LEYENDA','mitico','mitico',[['epico','60%'],['legendario','32%'],['mitico','8%']],'249','robux','verde']];
+const PZ=[['comun','basicos','Guantes Básicos'],['raro','vortice','Guantes Vórtice'],['epico','plasma','Guantes de Plasma'],['legendario','celestiales','Guantes Celestiales'],['mitico','dragon','Guantes del Dragón']];
+const card=(x,y,w,h,[r,g,n],k,crown=1)=>`<div ${box(x,y,w,h)} data-f="panel,${r},${w*.07},${Math.max(2,w*.014)},${r==='comun'?.5:1},1">
+ ${crown&&r==='mitico'?`<div class="a" style="left:${w/2-w*.14}px;top:${-w*.14}px;filter:drop-shadow(0 0 8px #ff3b3b)">${ic('corona',w*.28,`height:${w*.19}px`)}</div>`:''}
+ <div ${box(0,h*.06,w,k*1.2,'','c')}>${T(RN[r],k,r,`text-shadow:0 0 14px currentColor`)}</div>
+ <div ${box(w*.06,h*.155,w*.88,w*.88)} data-e="${r}"><img class="gl a" style="inset:0;width:100%;height:100%;object-fit:contain" src="${G(g)}"></div>
+ <div ${box(0,h-h*.15,w,h*.13,'border-top:1px solid #fff3','c')}>${T(n,k*.54)}</div></div>`;
+
+const V={};
+V.tienda=()=>{ if(!M)return `<img class="bg" src="img/gym.jpg">${title('TIENDA DE CAJAS',1600,26,50)}${money(1290,32)}${close(1510,30,56)}
+ ${PZ.map((p,i)=>card(50+i*304,140,284,372,p,28)).join('')}
+ ${CR.map((c,i)=>`<div ${box(50+i*508,568,484,292)} data-f="panel,${c[2]},24,4,${i?1:.4},${i?1:0}">
+  <div ${box(8,24,176,150)}>${ic('caja:'+c[0],176,'height:150px')}</div><div ${box(192,30,280,34)}>${T(c[1],28,c[3])}</div>
+  <div ${box(192,158,280,20)}>${T('Probabilidades:',15,'sub')}</div>
+  <div ${box(192,78,276,66,'gap:10px','row')}><div ${box(0,0,118,58,'','c')} data-f="btn,acero,12,3">${T('VER',20)}</div><div ${box(128,0,148,58,'gap:8px','c')} data-f="btn,${c[7]},12,3,.6">${ic(c[6],32)}${T(c[5],25)}</div></div>
+  <div ${box(18,192,448,80,`gap:8px;justify-content:center`,'row')}>${c[4].map(o=>chip(o[0],o[1],Math.min(104,(448-8*(c[4].length-1))/c[4].length),76,20).replace('font-size:12.4px',c[4].length>4?'font-size:9.5px;-webkit-text-stroke:3px #05070b':'font-size:12px;-webkit-text-stroke:3px #05070b')).join('')}</div></div>`).join('')}`;
+ return `<img class="bg" src="img/gym.jpg">${title('TIENDA DE CAJAS',874,12,24)}${money(668,10,.66)}${close(812,9,38)}
+ ${CR.map((c,i)=>`<div ${box(34+i*272,64,262,318)} data-f="panel,${c[2]},18,3,${i?1:.4},${i?1:0}">
+  <div ${box(0,14,262,24,'','c')}>${T(c[1],20,c[3])}</div><div ${box(59,40,144,122)}>${ic('caja:'+c[0],144,'height:122px')}</div>
+  <div ${box(12,170,238,74,'gap:5px;flex-wrap:wrap;justify-content:center;align-content:center','row')}>${c[4].map(o=>`<div class="r c" style="width:${c[4].length>4?76:114}px;height:34px;flex-direction:column;gap:2px" data-f="panel,${o[0]},6,1.5,0,1">${T(RN[o[0]],8,o[0],'-webkit-text-stroke:2px #05070b')}${T(o[1],13)}</div>`).join('')}</div>
+  <div ${box(14,256,78,48,'','c')} data-f="btn,acero,10,2.5">${T('VER',15)}</div><div ${box(102,256,146,48,'gap:7px','c')} data-f="btn,${c[7]},10,2.5,.5">${ic(c[6],26)}${T(c[5],22)}</div></div>`).join('')}`};
+
+const INV=[['mitico','dragon','Dragón',1],['mitico','galaxia','Galaxia'],['legendario','celestiales','Celestiales'],['legendario','oro','Oro 24k'],['epico','plasma','Plasma'],['epico','lava','Lava'],['epico','neon_cian','Neón cian'],['raro','vortice','Vórtice'],['raro','morado','Morado'],['comun','verde','Verde'],['comun','azul','Azul'],['comun','basicos','Básicos']];
+const TB=['GUANTES','AURAS','REMATES','POSES','FESTEJOS','ENTRADAS'];
+V.inventario=()=>{const item=(x,y,w,h,[r,g,n,e],k)=>`<div ${box(x,y,w,h)} data-f="panel,${r},${w*.08},${e?4:2.5},${e?1.3:.25},1"><div ${box(w*.14,h*.07,w*.72,h*.66)} ${'legendario mitico epico'.includes(r)?`data-e="${r}" data-p=".7"`:''}><img class="gl a" style="inset:0;width:100%;height:100%;object-fit:contain" src="${G(g)}"></div><div ${box(0,h*.77,w,h*.18,'','c')}>${T(n,k)}</div>${e?`<div ${box(w/2-w*.32,-h*.06,w*.64,h*.13,'','c')} data-f="btn,verde,6,2">${T('EQUIPADO',k*.68)}</div>`:''}</div>`;
+ const left=(x,y,w,h,k)=>`<div ${box(x,y,w,h)} data-f="panel,mitico,${w*.06},${k*.11},1,1"><div ${box(0,h*.035,w,k,'','c')}>${T('GUANTES DEL DRAGÓN',k*.8)}</div><div ${box(0,h*.035+k*1.05,w,k*.7,'','c')}>${T('MÍTICO',k*.6,'mitico','text-shadow:0 0 12px #ff3b3b')}</div>
+  <div ${box(w*.1,h*.2,w*.8,h*.6)} data-e="mitico" data-p="1.5"><img class="gl a" style="left:0;top:0;width:100%;height:100%;object-fit:contain" src="img/boxeador.png"></div>
+  <div ${box(w*.12,h*.85,w*.76,h*.11,'','c')} data-f="btn,verde,${k*.45},3,.6">${T('EQUIPADO',k*.85)}</div></div>`;
+ if(!M)return `<img class="bg" src="img/gym.jpg">${title('EQUIPO',1600,26,50)}${money(1290,32)}${close(1510,30,56)}${left(50,140,440,720,34)}
+ ${TB.map((t,i)=>`<div ${box(520+i*174,140,164,54,'','c')} data-f="${i?'panel,acero':'btn,naranja'},12,3,${i?0:.6}">${T(t,17,i?'sub':'')}</div>`).join('')}
+ ${INV.map((v,i)=>item(520+i%4*261,222+(i/4|0)*216,247,202,v,19)).join('')}`;
+ return `<img class="bg" src="img/gym.jpg">${title('EQUIPO',874,12,24)}${money(668,10,.66)}${close(812,9,38)}${left(34,60,196,324,17)}
+ ${TB.map((t,i)=>`<div ${box(244+i*100,60,95,34,'','c')} data-f="${i?'panel,acero':'btn,naranja'},8,2,${i?0:.5}">${T(t,10.5,i?'sub':'')}</div>`).join('')}
+ ${INV.slice(0,8).map((v,i)=>item(244+i%4*150,108+(i/4|0)*142,140,132,v,12)).join('')}`};
+
+V.pelea=()=>{const k=M?.56:1,W=M?874:1600,cx=W/2;const side=(L)=>{const w=470*k,x=L?cx-70*k-w:cx+70*k,[n,p,h,c]=L?['zToT1x','98 %',.98,'azul']:['BETO «EL SPARRING»','64 %',.64,'rojo'];
+  return `<div ${box(x,20*k,w,106*k)} data-f="glass,${c},${20*k},${4*k},.7"><div ${box(22*k,13*k,w-44*k,26*k,`justify-content:space-between;align-items:center;flex-direction:${L?'row':'row-reverse'}`,'row')}>${T(n,(L?22:20)*k)}${T(p,24*k,L?'raro':'mitico')}</div>
+  <div ${box(22*k,45*k,w-44*k,24*k)} data-bar="${h},${c},${L?1:0}"></div><div ${box((L?90:22)*k,80*k,w-112*k,11*k)} data-bar="${L?.82:.5},verde,${L?1:0},6"></div></div>`};
+ const hud=`${side(1)}${side(0)}<div ${box(cx-78*k,8*k,156*k,130*k,`flex-direction:column;gap:${8*k}px`,'c')} data-f="panel,oro,${34*k},${4.5*k},.8">${T('ROUND 1/3',16*k,'oro')}${T('0:39',46*k)}<div class="row" style="gap:${6*k}px">${[1,0,0].map(v=>`<i style="width:${18*k}px;height:${7*k}px;background:${v?'#ffd66b':'#39414f'};border:1px solid #000;transform:skewX(-25deg)"></i>`).join('')}</div></div>`;
+ const en=(x,y,w,h,k)=>`<div ${box(x,y,w,h)} data-f="glass,oro,${h*.28},${3*k}"><div ${box(16*k,h/2-15*k,30*k,30*k)}><img src="img/stat_velocidad.png" style="width:100%;height:100%;object-fit:contain"></div><div ${box(54*k,h/2-11*k,w-78*k,22*k)} data-bar=".78,verde,0,12"></div><div ${box(54*k,0,w-78*k,h,'','c')}>${T('83 / 106',17*k)}</div></div><div ${box(x+w/2-110*k,y-24*k,220*k,15*k)} data-bar=".7,azul,0,6"></div>`;
+ if(!M)return `<img class="bg" src="img/ring.jpg">${hud}${en(530,812,540,60,1)}
+ ${[['Clic','GOLPE','stat'],['Clic der.','PESADO','pesado'],['F','BLOQUEO','esc'],['Espacio','ESQUIVA','esquiva']].map(([a,b,i],n)=>`<div ${box(1120+n*114,790,104,92,'flex-direction:column;gap:6px','c')} data-f="glass,acero,14,2.5">${i==='stat'||i==='esc'?`<img src="img/stat_${i==='stat'?'fuerza':'defensa'}.png" style="height:34px">`:ic(i,34)}${T(b,12.5)}${T(a,11,'oro')}</div>`).join('')}`;
+ const B=(x,y,s,c,i,t)=>`<div ${box(x,y,s,s,`flex-direction:column;gap:${s*.02}px`,'c')} data-o="${c}">${i.startsWith('stat')?`<img src="img/${i}.png" style="height:${s*.48}px;margin-top:${s*.04}px">`:ic(i,s*.44,`margin-top:${s*.06}px`)}${T(t,s*(t.length>6?.125:.145))}</div>`;
+ return `<img class="bg" src="img/ring.jpg">${hud}${en(282,346,310,38,.66)}${B(718,236,124,'rojo','stat_fuerza','GOLPE')}${B(636,176,84,'naranja','pesado','PESADO')}${B(740,136,84,'morado','stat_defensa','BLOQUEO')}${B(620,276,88,'azul','esquiva','ESQUIVA')}
+ <div ${box(52,252,112,112,'border-radius:50%;background:#0a0e1680;border:3px solid #cdd8ea66')}><i class="a" style="left:33px;top:31px;width:44px;height:44px;border-radius:50%;background:linear-gradient(#e9f1ff,#7d8ba3);box-shadow:0 4px 8px #000a"></i></div>`};
+
+const ST=[['fuerza','FUERZA',48,'rojo'],['velocidad','VELOCIDAD',36,'naranja'],['stamina','STAMINA',12,'verde'],['defensa','DEFENSA',5,'azul']];
+V.lobby=()=>{const k=M?.6:1,W=M?874:1600,H=M?402:900;
+ const stats=(x,y,k)=>`<div ${box(x,y,400*k,300*k)} data-f="glass,oro,${24*k},${4*k},.4"><div ${box(16*k,-12*k,250*k,56*k,`padding-left:${46*k}px`,'c')} data-f="btn,naranja,${16*k},${3*k},.5">${T('SEMI-PRO',26*k)}</div><div ${box(8*k,-20*k,66*k,66*k)}><img src="img/stat_fuerza.png" style="width:100%"></div>
+ <div ${box(276*k,6*k,110*k,34*k,`gap:${6*k}px`,'c')}>${ic('corona:legendario',26*k,`height:${18*k}px`)}${T('18',22*k,'oro')}</div>
+ ${ST.map(([i,n,v,c],j)=>`<div ${box(18*k,(58+j*58)*k,364*k,50*k)}><img src="img/stat_${i}.png" class="a" style="left:0;top:0;height:${46*k}px;width:${46*k}px;object-fit:contain"><div ${box(58*k,2*k,306*k,18*k,'justify-content:space-between','row')}>${T(n,15*k)}${T(v+' <span class="sub" style="font-size:.62em">/ 500</span>',19*k)}</div><div ${box(60*k,28*k,302*k,13*k)} data-bar="${Math.max(.03,v/500)},${c},0,10"></div></div>`).join('')}</div>`;
+ const b=(x,y,w,h,c,i,t,s)=>`<div ${box(x,y,w,h,`gap:${h*.12}px`,'c')} data-f="btn,${c},${h*.22},${M?2.5:3.5},.5">${i.endsWith('.png')?`<img src="img/${i}" style="height:${h*.72}px">`:ic(i,h*.72)}${T(t,s)}</div>`;
+ const inv=(x,y,w,h,k)=>`<div ${box(x,y,w,h)} data-f="glass,oro,${20*k},${4*k},.5"><div ${box(22*k,0,w*.5,h,`flex-direction:column;align-items:flex-start;justify-content:center;gap:${9*k}px`,'c')}>${T('RING 3',24*k,'oro')}${T('te esperan',17*k)}</div><div ${box(w-178*k,h/2-31*k,162*k,62*k,'','c')} data-f="btn,rojo,${15*k},${3.5*k},.8">${T('¡PELEAR!',25*k)}</div></div>`;
+ if(!M)return `<img class="bg" src="img/gym.jpg">${stats(40,50,1)}${money(1366,36)}${b(1336,112,220,68,'morado','g_plasma.png','EQUIPO',25)}${b(1336,194,220,68,'naranja','caja:basica','CAJAS',25)}${b(40,386,220,68,'azul','stat_fuerza.png','GYM',25)}
+ ${inv(1166,400,390,104,1)}<div ${box(530,812,540,60)} data-f="glass,oro,17,3"><div ${box(16,15,30,30)}><img src="img/stat_velocidad.png" style="width:100%;height:100%;object-fit:contain"></div><div ${box(54,19,462,22)} data-bar="1,verde,0,12"></div><div ${box(54,0,462,60,'','c')}>${T('106 / 106',17)}</div></div>`;
+ return `<img class="bg" src="img/gym.jpg">${stats(34,22,.56)}${money(724,14,.66)}${b(726,60,122,40,'morado','g_plasma.png','EQUIPO',14)}${b(726,108,122,40,'naranja','caja:basica','CAJAS',14)}${b(34,206,104,38,'azul','stat_fuerza.png','GYM',14)}
+ ${inv(606,166,242,66,.62)}<div ${box(282,352,310,36)} data-f="glass,oro,10,2"><div ${box(10,8,20,20)}><img src="img/stat_velocidad.png" style="width:100%;height:100%;object-fit:contain"></div><div ${box(36,11,258,14)} data-bar="1,verde,0,12"></div><div ${box(36,0,258,36,'','c')}>${T('106 / 106',11)}</div></div>`};
+
+if(S==='tienda'||S==='inventario')document.getElementById('s').className='dim';
+document.getElementById('s').innerHTML=V[S]();document.fonts.load('20px M').then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>{build();document.title='listo'});
+</script></body></html>
