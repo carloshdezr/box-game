@@ -69,42 +69,140 @@ local function label(parent, size, position, anchor, text, textSize, color, font
 	Kit.TextStroke(l, UI.Ink, math.clamp(math.floor((textSize or 16) / 12), 1, 4))
 	return l
 end
--- Marcador (maqueta «pelea»): dos paneles biselados azul y rojo con la vida por segmentos y el reloj dorado al centro.
-local top = Instance.new("Frame")
-top.Name, top.BackgroundTransparency, top.AnchorPoint = "Marcador", 1, Vector2.new(0.5, 0)
-top.Size, top.Parent = UDim2.fromOffset(1080, 140), gui
-Kit.Adapt(top, function(phone, unit) top.Position = UDim2.new(0.5, 0, 0, (phone and 2 or 4) * unit) end, 0.56)
-local function bar(parent, x, y, width, height, color, options)
-	local back, fill = Instance.new("Frame"), Instance.new("Frame")
-	back.Position, back.Size, back.Parent = UDim2.fromOffset(x, y), UDim2.fromOffset(width, height), parent
-	return back, Kit.Bar(back, fill, color, options)
+local Style=Config.Display
+local Figure=require(ReplicatedStorage.CosmeticFigure)
+local Ink,Paper,Mint,Red=Style.Ink,Style.Paper,Style.Mint,Style.Red
+local U,O=UDim2.fromScale,UDim2.fromOffset
+local function rect(parent,name,pos,size,color)
+ local f=Instance.new("Frame")
+ f.Name,f.Position,f.Size=name,pos,size
+ f.BackgroundColor3,f.BorderSizePixel,f.Parent=color,0,parent
+ return f
 end
-local function panel(left, skin, color)
-	local frame = Instance.new("Frame")
-	frame.Name, frame.Size = left and "Tu" or "Rival", UDim2.fromOffset(470, 106)
-	frame.Position, frame.Parent = UDim2.fromOffset(left and 0 or 610, 12), top
-	Kit.Skin(frame, skin, { Cut = 20, Glow = 0.7 })
-	local L, R = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
-	local name = Kit.Text(frame, "", 22, nil, { Name = "Nombre", Position = UDim2.fromOffset(left and 22 or 122, 12), Size = UDim2.fromOffset(326, 28),
-		TextXAlignment = left and L or R, TextTruncate = Enum.TextTruncate.AtEnd })
-	local percent = Kit.Text(frame, "100 %", 24, nil, { Name = "VidaPorcentaje", Position = UDim2.fromOffset(left and 348 or 22, 12), Size = UDim2.fromOffset(100, 28),
-		TextXAlignment = left and R or L })
-	local lifeBack, life = bar(frame, 22, 45, 426, 24, color, { Flip = left, Trail = true })
-	local _, energy = bar(frame, left and 90 or 22, 80, 358, 11, Kit.Tone.Verde, { Flip = left, Segments = 6 })
-	return { name = name, life = life, energy = energy, frame = frame, lifeBack = lifeBack, percent = percent, tone = left and Kit.Tone.Raro or Kit.Tone.Mitico }
+local function title(parent,name,pos,size,color,align)
+ local l=Instance.new("TextLabel")
+ l.Name,l.Text,l.Position,l.Size=name,"",pos,size
+ l.Font,l.TextColor3,l.BackgroundTransparency=Enum.Font.GothamBlack,color,1
+ l.TextScaled,l.TextXAlignment,l.Parent=true,align or Enum.TextXAlignment.Center,parent
+ return l
 end
-local mine = panel(true, "VidrioAzul", Kit.Tone.Azul)
-local rival = panel(false, "VidrioRojo", Kit.Tone.Rojo)
-local roundBox = Instance.new("Frame")
-roundBox.Name, roundBox.Size, roundBox.Position, roundBox.Parent = "Reloj", UDim2.fromOffset(156, 130), UDim2.fromOffset(462, 0), top
-Kit.Skin(roundBox, "MarcoOro", { Cut = 34, Glow = 0.8 })
-local roundText = Kit.Text(roundBox, "ROUND 1/3", 16, Kit.Tone.Oro, { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 20) })
-local clock = Kit.Text(roundBox, "1:00", 44, nil, { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 48) })
-local dots = {}
-for i = 1, Config.Rounds do
-	dots[i] = Kit.Sprite(roundBox, "BarraRelleno", UDim2.fromOffset(26, 8), { Name = "Round", ScaleType = Enum.ScaleType.Stretch, AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, (i - (Config.Rounds + 1) / 2) * 25, 0, 100) })
+-- Máscara diagonal para las alas y los retratos.
+local function slant(frame,angle,cut)
+ local mask=Instance.new("UIGradient")
+ mask.Rotation=angle
+ mask.Transparency=NumberSequence.new({
+  NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(cut,1),
+  NumberSequenceKeypoint.new(cut+.002,0),NumberSequenceKeypoint.new(1-cut-.002,0),
+  NumberSequenceKeypoint.new(1-cut,1),NumberSequenceKeypoint.new(1,1)})
+ mask.Parent=frame
 end
+local top=rect(gui,"Marcador",U(.5,.016),O(1200,104),Ink)
+top.BackgroundTransparency=1
+top.AnchorPoint=Vector2.new(.5,0)
+local scale=Instance.new("UIScale",top)
+local function resize()
+ local s=gui.AbsoluteSize
+ scale.Scale=math.min(s.X/1270,s.Y/632,1.55)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+resize()
+local function bar(parent,name,x,y,w,h,tone,left)
+ local bg=rect(parent,name,O(x,y),O(w,h),Color3.fromRGB(54,59,78))
+ local function layer(key,color)
+  local f=rect(bg,key,U(left and 0 or 1,0),U(1,1),color)
+  f.AnchorPoint=Vector2.new(left and 0 or 1,0)
+  return f
+ end
+ local trail=name=="Vida" and layer("Estela",Paper)
+ local front=layer("Valor",tone)
+ if trail then
+  rect(front,"Reflejo",U(0,0),U(1,.17),Paper).BackgroundTransparency=.64
+  rect(front,"Sombra",U(0,.83),U(1,.17),Ink).BackgroundTransparency=.8
+ end
+ return {front=front,trail=trail,tone=tone}
+end
+local function panel(left)
+ local tone=left and Mint or Red
+ local f=rect(top,left and "Tu" or "Rival",O(left and 0 or 645,4),O(555,90),Ink)
+ slant(f,left and 24 or -24,.055)
+ local portrait=rect(f,"Esquina",O(left and 7 or 467,0),O(81,90),tone)
+ slant(portrait,left and 12 or -12,.14)
+ local L,R=Enum.TextXAlignment.Left,Enum.TextXAlignment.Right
+ local name=title(f,"Nombre",O(left and 96 or 115,5),O(344,22),Paper,left and L or R)
+ local percent=title(f,"Porcentaje",O(left and 435 or 23,1),O(94,28),tone,left and R or L)
+ local life=bar(f,"Vida",left and 94 or 32,33,429,25,tone,left)
+ local x=left and 96 or 247
+ local z=left and 314 or 29
+ local energy=bar(f,"Energia",x+20,67,185,9,Style.Energy,left)
+ local guard=bar(f,"Guardia",z+20,67,185,9,Style.Guard,left)
+ Kit.Sprite(f,"StatVelocidad",17,{Position=O(x,63)})
+ Kit.Sprite(f,"StatDefensa",17,{Position=O(z,63)})
+ local warning=title(f,"Alerta",O(left and 250 or 115,6),O(183,20),Red)
+ warning.ZIndex=3
+ return {name=name,percent=percent,frame=f,life=life,energy=energy,guard=guard,
+  portrait=portrait,left=left,tone=tone,warning=warning}
+end
+local mine,rival=panel(true),panel(false)
+local roundBox=rect(top,"Reloj",O(540,0),O(120,96),Paper)
+local roundText=title(roundBox,"Round",O(6,4),O(108,19),Ink)
+local clock=title(roundBox,"Tiempo",O(5,21),O(110,41),Ink)
+local dots={}
+for i=1,4 do
+ local d=rect(roundBox,"Punto"..i,O(23+(i-1)*17+(i>2 and 12 or 0),72),O(11,11),Ink)
+ Instance.new("UICorner",d).CornerRadius=UDim.new(1,0)
+ dots[i]=d
+end
+local function meter(m,value,max,now)
+ if not value or not max or max<=0 then return end
+ local ratio=math.clamp(value/max,0,1)
+ if ratio~=m.value then
+  if m.trail then
+   if m.value and ratio<m.value then
+    m.trail.BackgroundColor3=Paper
+    m.start=now
+    m.from=math.max(m.value,m.trail.Size.X.Scale)
+   else
+    m.start=nil
+    m.trail.Size=U(ratio,1)
+   end
+  end
+  m.front.Size=U(ratio,1)
+  m.value=ratio
+ end
+ if m.start then
+  local u=math.clamp((now-m.start-Style.TrailHold)/Style.TrailFall,0,1)
+  m.trail.Size=U(ratio+(m.from-ratio)*(1-u)^2,1)
+  m.trail.BackgroundColor3=Paper:Lerp(Red,u)
+  if u>=1 then m.start=nil end
+ end
+ return ratio
+end
+local function updatePanel(entry,c,owner,now)
+ if not c then return end
+ if c~=entry.source then
+  if entry.view then entry.view:Destroy() end
+  entry.view=Figure.Portrait(entry.portrait,c,not entry.left,true)
+  if entry.view then entry.source=c end
+  entry.life.value=nil
+ end
+ local ratio=meter(entry.life,c:GetAttribute("Vida"),c:GetAttribute("VidaMax"),now)
+ if ratio then
+  local low=ratio>0 and ratio<=Style.LowLife
+  local color=low and Red:Lerp(Color3.fromRGB(163,12,40),.5+.5*math.cos(now*2*math.pi/Style.PulseSeconds)) or entry.tone
+  entry.life.front.BackgroundColor3=color
+  entry.percent.TextColor3=low and Paper or entry.tone
+  entry.percent.Text=math.ceil(ratio*100-1e-6).."%"
+ end
+ meter(entry.energy,owner:GetAttribute("Energia"),owner:GetAttribute("EnergiaMax"),now)
+ meter(entry.guard,owner:GetAttribute("Guardia"),owner:GetAttribute("GuardiaMax"),now)
+ local lock=owner:GetAttribute("GuardiaBloqueadaHasta") or 0
+ entry.warning.Text=c:GetAttribute("Agotado") and "SIN AIRE" or lock>now and string.format("ROTA %.1f",lock-now) or ""
+ entry.name.Size=O(entry.warning.Text=="" and 330 or 143,22)
+ if not entry.left then entry.name.Position=O(entry.warning.Text=="" and 129 or 316,5) end
+end
+
+local tips=rect(gui,"Atajos",U(.025,.91),O(300,31),Ink)
+title(tips,"Teclas",U(.04,.2),U(.92,.6),Paper).Text="F   Guardia      ESPACIO + WASD   Esquiva"
 
 -- Letrero grande al centro y aviso corto.
 local banner = label(gui, UDim2.fromOffset(900, 100), UDim2.fromScale(0.5, 0.32), Vector2.new(0.5, 0.5), "", 76, Theme.Accent)
@@ -197,16 +295,6 @@ end
 
 ---------------------------------------------------------------- ciclo
 local lastState, fightStart, lastCounter = nil, nil, nil
--- Porcentaje de vida: redondeado hacia arriba (1 % hasta caer a 0), y se pinta naranja y luego rojo al bajar.
-local function showPercent(entry, value, maximum)
-	local ratio = math.clamp((value or 0) / math.max(maximum or 1, 1), 0, 1)
-	local shown = math.max(0, math.ceil(ratio * 100 - 1e-6))
-	entry.percent.Text = shown .. " %"
-	entry.percent.TextColor3 = ratio > 0.5 and entry.tone or (ratio > 0.25 and UI.Orange or UI.Red:Lerp(Color3.new(1, 1, 1), 0.15))
-end
-local function fill(meter, value, maximum)
-	Kit.SetBar(meter, (value or 0) / math.max(maximum or 1, 1))
-end
 RunService.RenderStepped:Connect(function()
 	ring = myRing() or ring
 	local state = ring:GetAttribute("Estado")
@@ -216,7 +304,13 @@ RunService.RenderStepped:Connect(function()
 		local stats = player.PlayerGui:FindFirstChild("StatsHUD")
 		if stats then stats.Enabled = not fighting end
 		setSignsHidden(fighting)
-		if fighting then Kit.Pop(top, 0.85) end
+		if not fighting then
+   for _,entry in {mine,rival} do
+    if entry.view then entry.view:Destroy() end
+    entry.source,entry.view=nil,nil
+   end
+   result.Visible=false
+  end
 	end
 	gui.Enabled = fighting
 	top.Visible = not player:GetAttribute("IntroCamera")
@@ -224,27 +318,22 @@ RunService.RenderStepped:Connect(function()
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
 	local npc, rivalName, flipped = rivalView(ring)
-	-- Barras
-	mine.name.Text = Kit.Upper(player.DisplayName)
-	if character then
-		fill(mine.life, character:GetAttribute("Vida"), character:GetAttribute("VidaMax"))
-		showPercent(mine, character:GetAttribute("Vida"), character:GetAttribute("VidaMax"))
-		shakePanel(mine, "mine", character:GetAttribute("Vida") or 0)
-	end
-	fill(mine.energy, player:GetAttribute("Energia"), player:GetAttribute("EnergiaMax"))
-	rival.name.Text = Kit.Upper(rivalName)
-	if npc then
-		fill(rival.life, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
-		showPercent(rival, npc:GetAttribute("Vida"), npc:GetAttribute("VidaMax"))
-		shakePanel(rival, "rival", npc:GetAttribute("Vida") or 0)
-		-- La energía de un jugador está en el Player; la del NPC, en su modelo.
-		local owner = Players:GetPlayerFromCharacter(npc) or npc
-		fill(rival.energy, owner:GetAttribute("Energia"), owner:GetAttribute("EnergiaMax"))
-	end
-	-- Round y tiempo
-	local round, rounds = ring:GetAttribute("Round") or 1, ring:GetAttribute("Rounds") or Config.Rounds
-	roundText.Text = string.format("ROUND %d/%d", round, rounds)
-	for i, dot in ipairs(dots) do dot.ImageColor3 = i <= round and Kit.Tone.Oro or Color3.fromRGB(70, 78, 94) end
+ tips.Visible=state=="Round" and not game:GetService("UserInputService").TouchEnabled
+ mine.name.Text=Kit.Upper(player.DisplayName)
+ rival.name.Text=Kit.Upper(rivalName)
+ updatePanel(mine,character,player,now)
+ if character then shakePanel(mine,"mine",character:GetAttribute("Vida") or 0) end
+ if npc then
+  updatePanel(rival,npc,Players:GetPlayerFromCharacter(npc) or npc,now)
+  shakePanel(rival,"rival",npc:GetAttribute("Vida") or 0)
+ end
+ local round,rounds=ring:GetAttribute("Round") or 1,ring:GetAttribute("Rounds") or Config.Rounds
+ roundText.Text=string.format("R%d / %d",round,rounds)
+ for i,d in dots do
+  local left=i<=2
+  local points=ring:GetAttribute(left~= (flipped==true) and "PuntosJugador" or "PuntosRival") or 0
+  d.BackgroundColor3=(i-1)%2<points and (left and Mint or Red) or Ink
+ end
 	local ends = ring:GetAttribute("Fin")
 	local left = ends and math.max(0, math.ceil(ends - now)) or 0
 	clock.Text = state == "Round" and string.format("%d:%02d", math.floor(left / 60), left % 60) or "—"

@@ -728,6 +728,8 @@ function Fight.Begin(player, r, rivalPlayer)
 	r.model:SetAttribute("Rival", rivalPlayer and rivalPlayer.DisplayName or definition.Name)
 	r.model:SetAttribute("RivalRango", rivalPlayer and rivalPlayer:GetAttribute("Rango") or nil)
 	r.model:SetAttribute("Rounds", Config.Rounds)
+	r.model:SetAttribute("PuntosJugador", 0)
+	r.model:SetAttribute("PuntosRival", 0)
 	r.model:SetAttribute("Conteo", nil)
 	r.model:SetAttribute("Ganador", nil)
 	updateSign(r)
@@ -776,9 +778,16 @@ function Fight.Begin(player, r, rivalPlayer)
 			bell(r)
 			pause(f, false)
 			now = workspace:GetServerTimeNow()
+			local a0, b0 = f.damage[player], f.damage[rival]
 			setState(r, "Round", now + Config.RoundSeconds)
 			waitPhase()
 			if not alive() or f.ko then break end
+			-- Los puntos resumen asaltos completos. La decisión sigue siendo por daño total.
+			local a, b = f.damage[player] - a0, f.damage[rival] - b0
+			if a ~= b then
+				local key = a > b and "PuntosJugador" or "PuntosRival"
+				r.model:SetAttribute(key, r.model:GetAttribute(key) + 1)
+			end
 			bell(r)
 		end
 		-- Decisión: quien hizo más daño.

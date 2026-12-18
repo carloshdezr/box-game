@@ -720,6 +720,7 @@ local hitButton = touchButton("Golpear", "StatFuerza", "GOLPE", 124, 28, 34, "Ro
 local dodgeButton = touchButton("Esquivar", "Esquiva", "ESQUIVA", 88, 162, 30, "Azul")
 local blockButton = touchButton("Bloquear", "StatDefensa", "BLOQUEO", 84, 46, 168, "Morado")
 local heavyButton = touchButton("Pesado", "Pesado", "PESADO", 84, 150, 130, "Naranja")
+local function bindControls(hitButton,dodgeButton,blockButton,heavyButton)
 -- Mantener el botón carga el pesado; al soltar sale el golpe.
 heavyButton.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then startHeavyCharge() end
@@ -735,6 +736,31 @@ end)
 blockButton.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then setBlock(false) end
 end)
+
+end
+bindControls(hitButton,dodgeButton,blockButton,heavyButton)
+local pad=Instance.new("Frame")
+pad.Name,pad.BackgroundTransparency,pad.Visible="ControlesRing",1,false
+pad.AnchorPoint,pad.Position,pad.Size,pad.Parent=Vector2.one,UDim2.new(1,-20,1,-16),UDim2.fromOffset(155,133),gui
+do
+ local style=require(game.ReplicatedStorage.Config.Fight).Display
+ local scale=Instance.new("UIScale",pad)
+ local function fit()
+  scale.Scale=math.clamp(gui.AbsoluteSize.Y/415,.83,1.4)
+ end
+ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+ fit()
+ local function action(name,icon,x,y,hot)
+  local b=Instance.new("TextButton")
+  b.Name,b.Text,b.Position,b.Size=name,"",UDim2.fromOffset(x,y),UDim2.fromOffset(73,61)
+  b.BackgroundColor3,b.BorderSizePixel,b.Parent=hot and style.Red or style.Paper,0,pad
+  Kit.Sprite(b,icon,32,{Position=UDim2.fromOffset(20,5)})
+  Kit.Text(b,name,11,style.Ink,{Position=UDim2.fromScale(0,.65),Size=UDim2.fromScale(1,.28),ZIndex=3})
+  return b
+ end
+ bindControls(action("GOLPE","StatFuerza",82,72,true),action("ESQUIVA","Esquiva",0,72),
+  action("GUARDIA","StatDefensa",0,0),action("PESADO","Pesado",82,0,true))
+end
 
 ---------------------------------------------------------------- ciclo por cuadro
 local function chargeVisual(controller, character, root, progress)
@@ -1054,15 +1080,17 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	-- Presentación, conteo de KO y resultado: la pantalla queda libre (ahí no se puede golpear).
 	local intro = player:GetAttribute("IntroCamera") or fightPaused()
-	energyPanel.Visible = not minigameOpen() and not intro
+	local ringFight = player:GetAttribute("EnPelea")
+	pad.Visible = Input.TouchEnabled and ringFight == true and not intro and not minigameOpen()
+	energyPanel.Visible = not ringFight and not minigameOpen() and not intro
 	local boxing = inBox() and not intro
 	local station = player:GetAttribute("Aparato")
 	guardBar.Visible = boxing and not station
-	keys.Visible = boxing and not station and not Input.TouchEnabled
-	hitButton.Visible = Input.TouchEnabled and (boxing or player:GetAttribute("Aparato") ~= nil)
-	dodgeButton.Visible = Input.TouchEnabled and (boxing or station ~= nil)
-	blockButton.Visible = Input.TouchEnabled and boxing and not station
-	heavyButton.Visible = Input.TouchEnabled and boxing and not station
+	keys.Visible = not ringFight and boxing and not station and not Input.TouchEnabled
+	hitButton.Visible = not ringFight and Input.TouchEnabled and (boxing or player:GetAttribute("Aparato") ~= nil)
+	dodgeButton.Visible = not ringFight and Input.TouchEnabled and (boxing or station ~= nil)
+	blockButton.Visible = not ringFight and Input.TouchEnabled and boxing and not station
+	heavyButton.Visible = not ringFight and Input.TouchEnabled and boxing and not station
 	hitButton.Texto.Text = station and (station:find("Pera") and "IZQ" or "SALTAR") or "GOLPE"
 	dodgeButton.Texto.Text = station and "BAJAR" or "ESQUIVA"
 	-- Aviso corto al entrar a la zona de box.
