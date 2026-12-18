@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-17 · Alas y cierre de pelea B · [codex]
+Carlos eligió la variante 1. Retratos 3D del boxeador en juego, vida con porcentaje redondeado hacia arriba, energía y guardia secundarias. Config/Fight.Display controla la estela (0,20 s de espera y 0,36 s de caída) y el pulso rojo (ciclo de 1,1 s con vida positiva de hasta 25 %). Cada punto indica mayor daño durante un asalto terminado, sin punto en empate. Es información visual y se conserva la victoria por KO o daño acumulado.
+El resultado reutiliza el pago devuelto por Economy y las estadísticas de la misma pelea para evitar duplicados. Al vencer el tiempo se sale al lado del ring por defecto. Lobby usa el destino de viaje existente. Revancha respeta la fila en práctica y requiere ambas elecciones en PvP. Se conserva la interfaz previa fuera de pelea.
+
 ## 2026-12-17 · Estilo B limitado a combate · [codex]
 Carlos eligió el estilo B para pelea, VS y resultado. La variante de barras queda a elección antes de la integración. Las maquetas usan el mismo caso de daño y retratos ilustrativos para comparar. Los puntos de asaltos ganados son de muestra. El resultado vigente por KO o daño acumulado se mantiene. La tienda y las interfaces ajenas al combate conservan su diseño.
 
