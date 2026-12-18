@@ -137,18 +137,18 @@ function Gym.Build()
  sign(shell,"ZonaBox",Vector3.new(0,10.8,box.MaxZ+.6),Building.Signs.Box,Theme.UI.Red,13,2.6,"Both","StatFuerza")
  -- Colgado del techo sobre el pasillo, donde empieza el tramo de rings.
  local hangZ=Building.RingHallZ-2
- sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"RINGS 1–8 · SIGUE EL PASILLO",Theme.UI.Purple,26,3.2,"Both","StatFuerza")
+ sign(shell,"ZonaFondo",Vector3.new(0,18.4,hangZ),"◀ PRÁCTICA    ·    TAPETES ▶",Theme.UI.Purple,26,3.2,"Both","StatFuerza")
  for _,x in ipairs({-9,9}) do
   local cable=part(shell,"CableLetrero",Vector3.new(0.18,H-20,0.18),Vector3.new(x,20+(H-20)/2,hangZ),palette.Steel,Enum.Material.Metal)
   cable.CanCollide,cable.CanQuery=false,false
  end
  local decor=Instance.new("Folder")
  decor.Name,decor.Parent="Descanso",root
- for _,x in ipairs({-23,23}) do
+ for _,x in ipairs({-47,47}) do
   part(decor,"BancoDescanso",Vector3.new(10,.5,2),Vector3.new(x,1.9,48),palette.Wood,Enum.Material.WoodPlanks)
   for _,dx in ipairs({-4,4}) do part(decor,"PataBanco",Vector3.new(.4,1.3,1.5),Vector3.new(x+dx,1.05,48),palette.Metal) end
  end
- sign(decor,"Descanso",Vector3.new(-24,9,53.9),"ZONA DE DESCANSO",Theme.UI.Green,14,2.4,"Front","StatStamina")
+
 	---------------------------------------------------------------- zonas de color por stat
 	-- Piso teñido con orilla y letrero colgado (FUERZA rojo, VELOCIDAD amarillo, STAMINA verde, DEFENSA azul).
 	local zoneFolder = Instance.new("Folder")

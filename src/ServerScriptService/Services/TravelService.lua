@@ -1,6 +1,7 @@
 local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local C=require(RS.Config.Travel)
+local Building=require(RS.Config.Gym)
 local Sign=require(RS.SignKit)
 local Service={}
 local pending={}
@@ -39,7 +40,7 @@ function Service.Start()
   local prompt=Instance.new("ProximityPrompt") prompt.Name="ViajePortal" prompt.ActionText="Ir a "..name prompt.ObjectText=name prompt:SetAttribute("Destino",destination)
   prompt.KeyboardKeyCode=Enum.KeyCode.E prompt.MaxActivationDistance=12 prompt.RequiresLineOfSight=false prompt.Parent=door
  end
- portal("GYM",Vector3.new(35,20.5,78),"Gym")
+ portal("GYM",Building.Origin + Building.Lobby.Portal,"Gym")
  portal("LOBBY",C.Origin+Vector3.new(-8,.5,61),"Lobby")
  portal("RINGS",C.Origin+Vector3.new(8,.5,61),"Rings")
  Players.PlayerRemoving:Connect(function(p) pending[p]=nil end)

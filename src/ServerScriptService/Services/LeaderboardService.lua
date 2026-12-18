@@ -22,9 +22,9 @@ local Settings = {
 	Size = 50, -- top que se lee y se manda al cliente
 	BoardRows = 10, -- filas del tablero físico
 	BoardCycleSeconds = 9, -- cada cuánto cambia de tabla el tablero físico
-	BoardX = 60,
-	BoardY = 7.2,
-	BoardZ = 56, -- en el lobby, de cara a quien entra (frente a la tienda de cajas)
+	BoardX = Building.Lobby.Board.X,
+	BoardY = Building.Lobby.Board.Y,
+	BoardZ = Building.Lobby.Board.Z,
 	BoardWidth = 12,
 	BoardHeight = 9,
 }
@@ -180,6 +180,9 @@ local function buildBoard()
 	foot.Parent = model
 	board.Transparency, board.CastShadow = 1, false
 	board.Parent = model
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.Name, prompt.ActionText, prompt.ObjectText = "VerClasificacion", "Ver tablas", "Clasificación"
+    prompt.RequiresLineOfSight, prompt.MaxActivationDistance, prompt.Parent = false, 9, board
 	local PPS = 40
 	local W, H = Settings.BoardWidth * PPS, Settings.BoardHeight * PPS -- 480 × 360
 	local gui = SignKit.Surface(board, Enum.NormalId.Back, PPS)

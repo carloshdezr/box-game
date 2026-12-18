@@ -72,7 +72,7 @@ return {
 	JumpHeight = 7.2,
 	CheckSeconds = 0.1,
 	Signs = {
-		Box = "ZONA DE BOX",
+		Box = "RINGS  1 – 8",
 		Recepcion = "LOBBY",
 	},
 	-- Rings: 8, del tamaño de siempre (28), en dos columnas a los lados del pasillo, mirando al pasillo.
@@ -93,7 +93,12 @@ return {
 	},
 	RingHallZ = RingFirstZ + 14 + 10, -- donde empieza el tramo de rings (z = -6; ahí se angosta el edificio)
 	-- Tienda de cajas en el lobby (mostrador con ProximityPrompt «TiendaCajas»).
-	Shop = { X = -60, Z = 56 },
+	Shop = { X = -14, Z = 46 },
+    Lobby = {
+        Board = Vector3.new(14, 6.6, 46),
+        Portal = Vector3.new(-29, .5, 54),
+        Cup = Vector3.new(29, .5, 54),
+    },
 	StandRows = 5, -- filas de grada detrás de cada ring (lado de la pared)
 	StandWidth = 26, -- largo de cada grada
 	-- Zonas de entrenamiento por stat: piso de color y letrero colgado. X = centro, Width = ancho.
