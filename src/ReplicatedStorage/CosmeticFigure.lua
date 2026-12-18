@@ -85,8 +85,8 @@ local function source()
 	local ok, template = pcall(Rig.Template)
 	return ok and template or nil
 end
-local function build(silhouette, glove)
-	local original = source()
+local function build(silhouette, glove, character)
+	local original = character or source()
 	if not original then return nil end
 	local archivable = original.Archivable
 	original.Archivable = true
@@ -288,5 +288,32 @@ function Figure.Create(parent, kind, item, size, options)
 end
 
 function Figure.Silhouette(view, on) paintSilhouette(view, on) end
+
+-- Encuadre de pelea. El personaje real conserva guantes, pelo y tono de piel.
+function Figure.Portrait(parent, character, rival, compact)
+ if not character or not character:FindFirstChild("Head") then return end
+ local fig=build(false,nil,character)
+ if not fig then return end
+ local view=Instance.new("ViewportFrame")
+ view.Name="Retrato"
+ view.BackgroundTransparency=1
+ view.Size=UDim2.fromScale(1,1)
+ view.Ambient=Color3.fromRGB(192,190,199)
+ view.LightColor=Color3.fromRGB(255,239,223)
+ view.LightDirection=Vector3.new(-.4,-.65,1)
+ local world=Instance.new("WorldModel",view)
+ fig.model.Parent=world
+ local clip=clipData("Guardia")
+ pose(fig,clip and sample(clip,.15) or {},CFrame.new(0,3,0))
+ local head=fig.model.Head
+ local aim=head.Position-Vector3.yAxis*(compact and .12 or .92)
+ local camera=Instance.new("Camera",view)
+ camera.FieldOfView=30
+ local dir=Vector3.new(rival and -.4 or .4,.055,-1).Unit
+ camera.CFrame=CFrame.lookAt(aim+dir*(compact and 3.85 or 8.55),aim)
+ view.CurrentCamera=camera
+ view.Parent=parent
+ return view
+end
 
 return Figure
