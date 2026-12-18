@@ -1,5 +1,42 @@
 # Rendimiento · 18 de diciembre de 2026
 
+## 2026-12-18 · Segunda revisión del lobby y memoria
+
+Studio visible, lugar 111090309292395. Versión anterior 7d2390b y revisión con duela, señalética física y guantes 3D. PC 1734 × 872 y Galaxy A06 simulado horizontal 705 × 338 en calidad 02. Las capturas se tomaron desde el spawn y con la caja básica abierta. [Comparación](propuestas-codex/comparacion.html#club).
+
+| Perfil y escena | Cuadros antes/después | Media CPU ms antes/después | p95 CPU ms antes/después | MiB antes/después |
+|---|---:|---:|---:|---:|
+| PC lobby | 60 / 48 | 16.70 / 16.42 | 18.23 / 18.13 | 2107 / 2173 |
+| PC cajas | 60 / 60 | 16.67 / 16.66 | 17.73 / 17.61 | 2124 / 2158 |
+| Galaxy lobby | 59 / 56 | 16.50 / 16.56 | 18.23 / 19.15 | 2140 / 2116 |
+| Galaxy cajas | 60 / 60 | 16.67 / 16.67 | 18.01 / 17.66 | 2139 / 2113 |
+
+LibMP en cliente, contadores cpu_frame_time_microsec y frame_stats/basic/memory_used_bytes (id 7 en todas las muestras, dividido por 1 048 576). Hasta 60 cuadros recientes disponibles, p95 por rango más cercano y memoria de la última muestra. El contador homónimo del propio MicroProfiler (id 2, 34 MiB) se descartó. No se pudo quitar el límite de 60 FPS desde MCP. La lectura de FramerateCap falló por falta de la capacidad RobloxScript. La media incluye esperas y no equivale al coste de renderizado puro. No se modificaron ajustes externos de Studio.
+
+| Lobby | FPS en 3 s antes/después | Piezas antes/después | Luces habilitadas antes/después |
+|---|---:|---:|---:|
+| PC | 60.0 / 59.7 | 3298 / 3365 | 93 / 98 |
+| Galaxy | 60.0 / 60.0 | 3298 / 3365 | 83 / 88 |
+
+Las piezas adicionales son sobre todo franjas, flechas y detalles visuales. Se eliminaron los anuncios apilados y las juntas del piso gris. Se usan los materiales existentes DuelaMadera y LadrilloViejo, con precarga específica para el lobby. La iluminación cálida cuesta cinco luces locales sin sombras adicionales. En PC la lectura del contador asset pasó de 129 a 118 MiB en el lobby. El contador shadowmap se mantuvo en 281 MiB. En el último arranque PC los guantes tardaron 3.88 s frente a 1.12 s en la pasada previa. No se atribuye esa variación a una causa única.
+
+### Aislamiento de memoria en PC
+
+Los 2423 MB de la revisión anterior no se repitieron de forma estable. Sin tocar el código, dos sesiones midieron 2107 y 2195 MiB. En la tabla principal, el lobby subió 66 MiB y la tienda 34 MiB. No se puede concluir que haya bajado la memoria total de PC al aparecer, ni explicar el pico histórico solo por el juego. El simulador tampoco representa el consumo de un teléfono físico.
+
+Se repitió el recorrido Cajas → Probabilidades de Básica → Equipo (Guantes) → cerrar todo, dos veces por sesión. Mismo escenario nuevo, mismos datos en memoria. A usó Crates, StatsHUD y UIKit de 7d2390b y B los actuales, sincronizados desde el repo. Se restauró B en Studio.
+
+| Tras cerrar | A vuelta 1 | A vuelta 2 | B vuelta 1 | B vuelta 2 |
+|---|---:|---:|---:|---:|
+| ViewportFrames de las tres ventanas | 73 | 73 | 0 | 0 |
+| Descendientes de las tres ScreenGui | 6125 | 6125 | 233 | 233 |
+| MicroProfiler MiB totales | 2041 | 2041 | 2152 | 2168 |
+| Contador asset MiB | 143 | 143 | 141 | 141 |
+| CPU media ms | 16.67 | 16.66 | 16.67 | 16.68 |
+| CPU p95 ms | 18.04 | 17.99 | 17.97 | 18.25 |
+
+La UI anterior conservaba 5 vistas de tienda, 43 de contenido y 25 de equipo, incluida la figura animada. Ocultar la ventana no desmontaba los modelos. Además UIKit retenía lienzos destruidos en su registro de escalas. Ahora se elimina cada referencia al redibujar, se detiene la figura y se limpian listas y vistas al cerrar. Quedan 49, 50 y 134 objetos de estructura respectivamente. Se evita construir Cajas antes de abrirla. La mejora comprobable son 5892 descendientes menos en la interfaz cerrada. No son 5892 objetos de crecimiento por vuelta. El total de Studio incluye memoria ajena a esas ventanas y el motor puede conservar recursos en caché. La prueba no demuestra una reducción del total. Para aislar la parte del motor falta repetir en cliente independiente, con el mismo nivel de calidad y sesiones largas.
+
 ## Antes · 762855c
 | Perfil | Lugar | FPS | p95 ms | MB | Piezas | MeshParts | Sombras | Toque | Luces | Emisores/activos | LocalScripts |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

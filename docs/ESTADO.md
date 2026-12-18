@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Lobby y tienda · 2026-12-18 · [codex]
+- [x] [Capturas de PC y móvil](propuestas-codex/comparacion.html#club). Muestras de guantes con el modelo real, entradas con señal física, flechas y duela. Menú móvil en dos columnas, nombre y stats compactos. Festejo conserva su acción en un botón de texto.
+- [x] Los 73 visores que quedaban ocultos se liberan al cerrar. Ver [mediciones de CPU y memoria](OPTIMIZACION.md).
+- [ ] No se confirmó una reducción sostenida de la memoria global en PC. Siguiente paso en cliente independiente y teléfono físico. Pendientes de validación manual la navegación, los controles y la legibilidad en otras proporciones de pantalla.
+
 ## Rendimiento y revisión visual · 2026-12-18 · [codex]
 - [x] Mediciones en [OPTIMIZACION](OPTIMIZACION.md) y [comparativa de Studio](propuestas-codex/comparacion.html#rendimiento). En Play corto contra Beto, 60.3 FPS en PC y 60.2 FPS en el simulador Galaxy A06. Se mantienen los radios de streaming.
 - [x] Ruleta con vistas por objeto, pase con treinta premios en cada camino y navegación por páginas. Se conservan niveles completados, precios y reglas de pelea. Señales del lobby y portales sobre la distribución actual.

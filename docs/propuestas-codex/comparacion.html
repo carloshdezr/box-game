@@ -17,8 +17,30 @@ img{width:100%;display:block}figure a{cursor:zoom-in;display:grid;align-items:ce
 </style></head><body>
 <h1>Club de boxeo</h1>
 <p>Interfaz original · 18 de diciembre de 2026. Elige PC o celular para cambiar todas las capturas de Play. Pulsa una imagen para verla a tamaño completo.</p>
-<nav><button aria-pressed="true" data-mode="pc">PC</button><button aria-pressed="false" data-mode="celular">Celular</button><a href="#rendimiento">Antes y después</a><a href="#vs">Presentación VS</a><a href="#tienda">Tienda de cajas</a><a href="#lobby">Lobby</a><a href="#pelea">Marcador de pelea</a><a href="#ofertas">Ofertas</a><a href="#pases">Pases</a><a href="#temporada">Temporada</a><a href="#clasificacion">Clasificación</a><a href="#equipo">Equipo</a></nav>
-<h2 id="rendimiento">Revisión en Play · 18 dic</h2>
+<nav><button aria-pressed="true" data-mode="pc">PC</button><button aria-pressed="false" data-mode="celular">Celular</button><a href="#club">Lobby y guantes</a><a href="#rendimiento">Revisión previa</a><a href="#vs">Presentación VS</a><a href="#tienda">Tienda de cajas</a><a href="#lobby">Lobby</a><a href="#pelea">Marcador de pelea</a><a href="#ofertas">Ofertas</a><a href="#pases">Pases</a><a href="#temporada">Temporada</a><a href="#clasificacion">Clasificación</a><a href="#equipo">Equipo</a></nav>
+<h2 id="club">Lobby, rutas y guantes · revisión del 18 de diciembre</h2>
+<p>Elige PC o Celular arriba. La primera fila muestra la vista desde el mismo punto de aparición. La segunda compara los guantes en la caja básica. Las últimas filas muestran las entradas desde el pasillo, mirando hacia cada destino.</p>
+<div id="club-pares"></div>
+<p><a href="../referencias/estilo-gym-objetivo.png">Referencia de materiales y luz</a> · <a href="../OPTIMIZACION.md">Tiempos de cuadro y memoria</a></p>
+<script>
+function club(mode){
+ const pre=mode==='pc'?'old':'movOld'
+ const post=mode==='pc'?'pcfin':'movfin'
+ function shot(key,title){
+   const path='opt/'+key+'.jpg'
+   return '<figure><figcaption>'+title+'</figcaption><a href="'+path+'"><img loading="lazy" src="'+path+'" alt="'+title+'"></a></figure>'
+ }
+ const rows=[
+  [pre+'home','Antes · Lobby',post+'home','Después · Lobby'],
+  [pre+'shop','Antes · Tienda',post+'shop','Después · Modelos de catálogo'],
+  [post+'gym','Gym · azul',post+'vip','Sala VIP · oro'],
+  [post+'cajas','Tienda · naranja',post+'tabla','Clasificación · turquesa']
+ ]
+ document.getElementById('club-pares').innerHTML=rows.map(([a,l,b,r])=>'<section>'+shot(a,l)+shot(b,r)+'</section>').join('')
+}
+club('pc')
+</script>
+<h2 id="rendimiento">Archivo anterior en Play · 18 dic</h2>
 <p>Usa los botones PC y Celular para comparar. Las tomas de rendimiento son partidas independientes. La cámara, la descarga del mapa anterior y las acciones del rival pueden variar. Para las páginas 2 y 3 se simuló la XP visible en cliente, sin marcar premios como cobrados. La entrega se verificó aparte en servidor. Las tomas de apertura usan premios de prueba. Celular corresponde a Studio con Galaxy A06 en horizontal. <a href="../OPTIMIZACION.md">Ver mediciones</a>.</p>
 <div id="pares"></div>
 <script>
@@ -107,6 +129,7 @@ galeria('pc')
 <script>
 for(const button of document.querySelectorAll('button'))button.onclick=()=>{
  const mode=button.dataset.mode
+ club(mode)
  galeria(mode)
  for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button))
  for(const a of document.querySelectorAll('[data-shot]')){

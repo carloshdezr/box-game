@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-18 · Lobby y muestras de la tienda · [codex]
+Las cinco miniaturas de Cajas usan CosmeticPreview estático, los moldes equipables y sus mapas. Se desactiva la emisión solo en las miniaturas para conservar detalle en dorados y rojos. El VS, la ruleta y el pase se conservan. Las vistas 3D de cajas, probabilidades y equipo se desmontan al cerrar. Se conservan los identificadores para reconstruirlas al volver.
+
+La navegación pasa a franjas anchas con flechas y placas sobre puertas, tablero y mostrador. Se reutilizan las variantes DuelaMadera y LadrilloViejo. El menú táctil agrupa seis acciones en dos columnas y mantiene Festejo fuera de la zona de salto. Sin subidas de recursos ni cambios de precios o reglas.
+
 ## 2026-12-18 · Nivel en curso y recursos de presentación · [codex]
 El pase muestra el nivel que se está completando. El primero va de 0 a 200 XP y el último se completa a 6000. El servidor conserva los registros de cobro, rellena los huecos gratuitos y mantiene los exclusivos premium en 10, 20 y 30. Los premios nuevos son cosméticos o moneda. Para títulos se reutiliza el desbloqueo de título y color del perfil. Si ya se desbloqueó en el perfil se dan 300 monedas. Las cajas premium del pase requieren permiso afirmativo, con alternativa de 600 monedas. Ver ECONOMIA.md.
 

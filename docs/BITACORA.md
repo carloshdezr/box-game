@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-18 16:57 · [codex] · Diseño
+- Qué hice: muestras tridimensionales en Cajas con la malla y el diseño reales, franja con flechas a cada destino y letreros fijados a sus estructuras. Duela, ladrillo, lámparas, pendones y banderines. Interfaz compacta con Festejo en el menú móvil. Descarga de las vistas al cerrar y limpieza del registro de escalas.
+- Archivos tocados: Crates, UIKit, StatsHUD, Festejo, NameTags, Travel, TravelService, Lighting, GymService, GymDecor, AmbientePass, LeaderboardService, MonetizationService (solo dintel VIP), OPTIMIZACION, ESTADO, DECISIONES y comparacion.html con 16 capturas nuevas.
+- Cómo probarlo: Play en 111090309292395. Desde spawn revisar el arco y seguir las franjas, abrir Cajas y comparar los cinco pares con Equipo. Cerrar contenido y equipo dos veces. En Galaxy A06 horizontal comprobar espacio de salto, joystick y nombre. Se validó en PC y simulador con datos temporales, dos recorridos A/B y MicroProfiler. Cero visores ocultos frente a 73. Se detuvo Play y se retiró DatosPrueba.
+- Qué quedó mal o pendiente: el contador global de PC no bajó de forma consistente. CPU limitada a 60 FPS. Sigue el aviso previo del recurso 203785492. Se revisaron el spawn y cuatro vistas dirigidas, sin garantía de visibilidad desde cualquier ángulo. La primera captura dirigida volvió a la cámara normal del MCP y se repitió fijando la vista durante la toma.
+- Siguiente paso recomendado: revisión manual en teléfono y perfil largo fuera de Studio. Sin cambios en el VS, la lógica de la ruleta ni la del pase.
+
 ## 2026-12-18 16:40 · [codex] · Diseño
 - Qué hice: medí primero el commit 762855c en Studio visible. Optimicé el armado del boxeador, sombras del escenario, gradas a distancia, cámara, estelas, distorsión, temporizadores y ruleta. Añadí rutas de hule, señales e iluminación de portales. Conservé precios, probabilidades y reglas de pelea.
 - Archivos tocados: Main, BoxerService, BoxerRig, DetallePass, RingView, AnimeFX, BoxerFX, TravelService, Monetizacion, MonetizationService, UIKit, TiendaUI, Crates, Festejo, FightHUD, ECONOMIA, OPTIMIZACION, ESTADO, DECISIONES y propuestas-codex/comparacion.html con capturas.
