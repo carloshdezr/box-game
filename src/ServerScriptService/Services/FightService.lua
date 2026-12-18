@@ -374,16 +374,12 @@ local function exitSpot(r, character)
 	return spawn and spawn.CFrame * CFrame.new(0, 3, 0) or base
 end
 
-local function exitRing(r, player, character, extraDelay, lobby)
+local function exitRing(r, player, character, extraDelay)
 	player:SetAttribute("TransicionRing", workspace:GetServerTimeNow())
 	-- extraDelay: en PvP el segundo sale un poco después para que exitSpot vea ocupado el primer lugar.
 	task.delay((Config.ExitFadeSeconds or 0.35) + (extraDelay or 0), function()
 		if player.Parent ~= Players or player.Character ~= character or not character.Parent then return end
 		if character:GetAttribute("EnPelea") then return end -- ya empezó otra pelea
-		if lobby then
-			character:PivotTo(CFrame.new(require(ReplicatedStorage.Config.Travel).Destinations.Lobby))
-			return
-		end
 		local spot = exitSpot(r, character)
 		character:PivotTo(spot + Vector3.new(0, 1.5, 0))
 	end)
@@ -443,10 +439,6 @@ local function finish(f, winner, method)
 	model:SetAttribute("Metodo", method)
 	model:SetAttribute("DanoJugador", math.floor(f.damage[player] + 0.5))
 	model:SetAttribute("DanoRival", math.floor(f.damage[npc] + 0.5))
-	f.choices = {}
-	for _, side in { "Jugador", "Rival" } do
-		model:SetAttribute("Monedas" .. side, nil)
-	end
 	setState(r, "Resultado", workspace:GetServerTimeNow() + Config.ResultSeconds)
 	bell(r)
 	-- Victoria para el tablero (solo cuenta; no cambia la pelea). En PvP gana cualquiera de los dos jugadores.
@@ -454,14 +446,7 @@ local function finish(f, winner, method)
 	-- Monedas por jugar: terminar, ganar, golpes y esquives (EconomyService, con tope por hora), a cada jugador.
 	for _, p in ipairs({ player, npc }) do
 		if Fight.OnEnd and p:IsA("Player") and p.Parent == Players then
-			local side = p == player and "Jugador" or "Rival"
-			local stats = { seconds = os.clock() - f.startTime, won = winner == p, hits = f.hits[p] or 0, dodges = f.dodges[p] or 0 }
-			model:SetAttribute("Golpes" .. side, stats.hits)
-			model:SetAttribute("Esquives" .. side, stats.dodges)
-			task.spawn(function()
-				local paid = Fight.OnEnd(p, stats)
-				if r.fight == f then model:SetAttribute("Monedas" .. side, paid or 0) end
-			end)
+			task.spawn(Fight.OnEnd, p, { seconds = os.clock() - f.startTime, won = winner == p, hits = f.hits[p] or 0, dodges = f.dodges[p] or 0 })
 		end
 	end
 	for _, fighter in ipairs({ player, npc }) do
@@ -520,7 +505,7 @@ local function cleanup(f)
 			if humanoid then humanoid.Health = humanoid.MaxHealth end
 			if player.Parent == Players then
 				combat.ResetFighter(player)
-				exitRing(r, player, character, (index - 1) * 0.15, f.choices and f.choices[player] == "Lobby")
+				exitRing(r, player, character, (index - 1) * 0.15)
 			end
 		end
 		if player.Parent == Players then player:SetAttribute("EnPelea", nil) end
@@ -813,18 +798,7 @@ function Fight.Begin(player, r, rivalPlayer)
 		end
 		if r.fight == f then
 			task.wait(Config.ResultSeconds)
-			if r.fight ~= f then return end
-			local again = f.choices and f.choices[player] == "Revancha"
-				and (not rivalPlayer or f.choices[rivalPlayer] == "Revancha")
 			cleanup(f)
-			-- La salida con fundido debe terminar antes de volver a comprobar la fila.
-			if again then
-				task.delay(Config.ExitFadeSeconds + 0.3, function()
-					if ready(player) and (not rivalPlayer or ready(rivalPlayer)) then
-						Fight.Begin(player, r, rivalPlayer)
-					end
-				end)
-			end
 		end
 	end)
 	return true
@@ -922,14 +896,6 @@ end
 function Fight.Start(combatService)
 	combat = combatService
 	Fight.BuildRing()
-	local choice = Instance.new("RemoteEvent")
-	choice.Name, choice.Parent = "SalidaResultado", ReplicatedStorage.Remotes
-	choice.OnServerEvent:Connect(function(player, action)
-		if action ~= "Revancha" and action ~= "Lobby" then return end
-		local f = fightOf(player)
-		if not f or not f.over or not f.choices or f.ring.model:GetAttribute("Estado") ~= "Resultado" then return end
-		f.choices[player] = action
-	end)
  local skip=ReplicatedStorage.Remotes:FindFirstChild("SaltarIntro")
  if not skip then skip=Instance.new("RemoteEvent") skip.Name="SaltarIntro" skip.Parent=ReplicatedStorage.Remotes end
  skip.OnServerEvent:Connect(function(player)
