@@ -755,7 +755,10 @@ do
   b.Name,b.Text,b.Position,b.Size=name,"",UDim2.fromOffset(x,y),UDim2.fromOffset(73,61)
   b.BackgroundColor3,b.BorderSizePixel,b.Parent=hot and style.Red or style.Paper,0,pad
   Kit.Sprite(b,icon,32,{Position=UDim2.fromOffset(20,5)})
-  Kit.Text(b,name,11,style.Ink,{Position=UDim2.fromScale(0,.65),Size=UDim2.fromScale(1,.28),ZIndex=3})
+  local label=Instance.new("TextLabel")
+  label.BackgroundTransparency,label.Font,label.TextColor3=1,Enum.Font.GothamBlack,style.Ink
+  label.Text,label.TextSize,label.ZIndex=name,12,3
+  label.Position,label.Size,label.Parent=UDim2.fromScale(0,.65),UDim2.fromScale(1,.28),b
   return b
  end
  bindControls(action("GOLPE","StatFuerza",82,72,true),action("ESQUIVA","Esquiva",0,72),
