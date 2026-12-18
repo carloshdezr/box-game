@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Box • Alternativa B</title>
+<link rel="stylesheet" href="box.css">
+<main></main>
+<script>
+const names=['Lobby','Tienda','Equipo','Clasificación','Torneos','Pelea','VS','Resultado']
+const keys=['lobby','tienda','equipo','clasificacion','torneos','pelea','vs','resultado']
+const paths=[
+'M3 11 12 3 21 11 M6 10V21H18V10 M10 21V15H14V21',
+'M3 8 12 3 21 8V18L12 22 3 18Z M3 8 12 13 21 8 M12 13V22 M7 6 16 11',
+'M4 14V7Q4 2 12 2T20 7V12L17 17H7Z M7 17V22H17V17 M4 10 9 13H14',
+'M6 3H18V9Q18 15 12 16Q6 15 6 9Z M6 5H2Q2 12 7 12 M18 5H22Q22 12 17 12 M12 16V21 M7 21H17',
+'M2 3H8V9H2Z M2 15H8V21H2Z M8 6H12V18H8 M12 12H22 M18 8 22 12 18 16',
+'M2 9V15 M5 5V19 M5 12H19 M19 5V19 M22 9V15',
+'M20 12H4M12 4 4 12 12 20','M4 12H20 M12 4 20 12 12 20',
+'M12 2 21 6V12Q20 19 12 22Q4 19 3 12V6Z','M14 2 4 14H11L9 22 20 9H13Z'
+]
+function icon(i){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'}
+const pic=(name,cls='')=>'<img alt="" class="'+cls+'" src="../maquetas-ui/img/'+name+'.png">'
+const button=(label,page,ico,cls='')=>'<button class="'+cls+'" '+(page===null?'':'data-go="'+page+'"')+'>'+(ico===null?'':icon(ico))+label+'</button>'
+const cash='<strong class="cash"><i>¢</i> 1 162</strong>'
+const nav=active=>'<nav>'+names.slice(0,5).map((s,i)=>button(s,i,i,active===i?'active':'')).join('')+'</nav>'
+const header=i=>'<header>'+button('',0,6)+'<h1>'+names[i]+'</h1>'+cash+'</header>'
+const stats=[['Fuerza',48],['Velocidad',36],['Stamina',12],['Defensa',5]]
+const statBlock='<div class="stats">'+stats.map(([s,v])=>'<div>'+pic('stat_'+s.toLowerCase())+s+'<b>'+v+'</b><em>/ 500</em></div>').join('')+'</div>'
+const profile='<div class="profile">'+pic('boxeador')+'<div><small>SEMI-PRO &nbsp; / &nbsp; 24 VICTORIAS</small><h2>zToT1x</h2></div></div>'
+const tabs=arr=>'<div class="tabs">'+arr.map((x,i)=>'<span class="'+(!i?'active':'')+'">'+x+'</span>').join('')+'</div>'
+const fighter=()=>'<div class="fighter">'+pic('boxeador')+'</div>'
+function lobby(){return '<div class="scene"></div><aside>'+profile+statBlock+'</aside><div class="wallet">'+cash+'</div><div class="travel">'+button('Gym',null,5)+button('Práctica',6,7,'hot')+'</div><div class="energy">'+icon(9)+'<meter min="0" max="106" value="106"></meter>106</div>'+nav(0)}
+function shop(){return header(1)+'<div class="boxes">'+['Básica','Campeón','Leyenda'].map((x,i)=>'<article style="--tone:'+['#61e9d9','#ffbf53','#ff5951'][i]+'"><small>CAJA &nbsp; / &nbsp; 0'+(i+1)+'</small><h2>'+x+'</h2><div class="case"><i></i>'+icon([2,3,9][i])+'</div><p>'+['70% común · 22% raro','55% raro · 32% épico','60% épico · 32% legendario'][i]+'</p><small>'+['6,5% épico · 1,3% legendario · 0,2% mítico','10,5% legendario · 2,5% mítico','8% mítico'][i]+'</small><div class="prizes">'+[['azul','cromo','plasma'],['vortice','celestiales','dragon'],['galaxia','escarcha_2026','corona']][i].map(g=>pic('g_'+g)).join('')+'</div>'+button(['Abrir · 600 ¢','Ver · 99 R$','Ver · 249 R$'][i],null,null)+'</article>').join('')+'</div>'+nav(1)}
+function gear(){const items=['plasma','vortice','oro','lava','celestiales','diamante','neon_rosa','dragon'];return header(2)+'<section class="equip"><div>'+tabs(['Guantes','Auras','Poses','Más'])+'<div class="grid">'+items.map((g,i)=>'<button data-item="'+g+'" class="'+(!i?'selected':'')+'">'+pic('g_'+g)+'<small>'+g.replace('_',' ')+'</small></button>').join('')+'</div></div><article class="show">'+pic('g_plasma','hero')+'<small id="rarity">ÉPICO</small><h2 id="item">Plasma</h2>'+button('Equipar',null,2,'hot')+'</article></section>'+nav(2)}
+function board(){let rows=[['Kairo','Bestia',236],['Vega','Musculoso',195],['Mako','Marcado',184],['Mina','Atlético',157],['Rocco','Atlético',126],['zToT1x','Flaco',24]];return header(3)+'<section class="board"><div>'+tabs(['Victorias','Rango','Racha'])+rows.map(([s,f,v],i)=>'<div class="row"><b>#'+(i===5?38:i+1)+'</b>'+pic('boxeador')+'<h3>'+s+'</h3><span>'+f+'</span><b>'+v+'</b></div>').join('')+'</div><aside>'+icon(3)+'<small>TOP 50 &nbsp; / &nbsp; VICTORIAS</small><h1>#38</h1><h2>Tu posición</h2><p>24 victorias</p></aside></section>'+nav(3)}
+function cup(){return header(4)+'<section class="cup"><div><small>TORNEOS &nbsp; / &nbsp; PRÓXIMAMENTE</small><h1>Una sola<br>corona.</h1><p>Eliminación directa. Avanza ronda a ronda hasta la final.</p>'+button('Ir a práctica',6,7,'hot')+'</div><div class="trophy">'+icon(3)+'</div></section>'+nav(4)}
+function fight(){return '<div class="scene"></div><div class="fightbar">'+['zToT1x','Beto'].map((x,i)=>'<div class="hp"><h3>'+x+' <b>'+(i?64:96)+'%</b></h3><div><i style="width:'+(i?64:96)+'%"></i></div><div><i style="width:'+(i?54:78)+'%"></i></div></div>').join('')+'<div class="clock"><small>R1 / 3</small><h2>0:39</h2></div></div><div class="stick"><i></i></div><div class="keys"><kbd>F</kbd> Guardia <kbd>ESPACIO + WASD</kbd> Esquiva</div><div class="actions">'+button('Guardia',null,8)+button('Fuerte',null,9)+button('Esquiva',null,7)+button('Jab',null,2,'hot')+'</div><div class="energy">'+icon(9)+'<meter min="0" max="106" value="82"></meter>82 / 106</div>'}
+function vs(){return '<div class="versus">'+['zToT1x','Beto'].map((x,i)=>'<article>'+fighter()+'<div><small>'+(i?'RIVAL · SPARRING':'TÚ · SEMI-PRO')+'</small><h1>'+x+'</h1></div></article>').join('')+'<strong>VS</strong></div><footer>RING 01 &nbsp; / &nbsp; PRÁCTICA '+button('Saltar',5,7)+'</footer>'}
+function result(){return '<section class="win">'+fighter()+'<div><small>RING 01 &nbsp; / &nbsp; KO · RONDA 2</small><h1>Victoria</h1><h2>zToT1x</h2><div class="summary"><span>Golpes<b>18</b></span><span>Esquives<b>5</b></span><span>Monedas<b>+103</b></span></div>'+button('Revancha',6,7,'hot')+button('Lobby',0,0)+'</div></section>'}
+function render(){const i=Math.max(0,keys.indexOf(location.hash.slice(1)));document.body.className=keys[i];document.querySelector('main').innerHTML=[lobby,shop,gear,board,cup,fight,vs,result][i]()}
+onhashchange=render;render()
+onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.go)location.hash=keys[b.dataset.go];if(b.dataset.item){document.querySelector('.selected').classList.remove('selected');b.classList.add('selected');document.querySelector('.hero').src=b.querySelector('img').src;document.querySelector('#item').textContent=b.textContent;document.querySelector('#rarity').textContent=['ÉPICO','RARO','LEGENDARIO','ÉPICO','LEGENDARIO','LEGENDARIO','ÉPICO','MÍTICO'][[...b.parentNode.children].indexOf(b)]}}
+onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key))location.hash=keys[(keys.indexOf(document.body.className)+(e.key==='ArrowRight'?1:7))%8]}
+</script></html>

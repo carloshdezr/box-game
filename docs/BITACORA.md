@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-17 21:21 · [codex] · Diseño
+- Qué hice: recuperé el perfil de los 23 guantes, reorganicé los accesos del lobby y preparé la alternativa B de interfaz fuera del juego. Play en 111090309292395 con DatosPrueba en copia de memoria. Restauré el atributo al terminar.
+- Archivos tocados: GuanteDetalle, BoxerRig, Cosmetics, Energia, Gym, GymService, GymDecor, TravelService, LeaderboardService, Clasificacion, REVISION_GUANTES, REVISION_LOBBY, capturas/v8 y maquetas-ui-b.
+- Cómo probarlo: revisar las láminas en ESTADO. Desde la entrada acercarse a cada prompt y seguir la alfombra a práctica y tapetes. Abrir maquetas-ui-b/index.html y cambiar de pantalla con las flechas.
+- Qué quedó mal o pendiente: las primeras capturas sin 3D se descartaron y se repitieron con Studio al frente. La vista del jab usa fotogramas del clip real en la figura de Studio. El simulador táctil dio 60 FPS medios en 4 s de lobby, 17,84 ms p95, 3308 piezas y 81 luces activas. Falta prueba física y recorrido manual. Sigue el aviso previo del asset 203785492.
+- Siguiente paso recomendado: comprobar la lectura de los rótulos mientras se camina y comparar A y B en un teléfono.
+
 ## 2026-12-17 20:40 · [claude] · Diseño · Efectos más cerca de las referencias (etapa 2 de 5)
 - Guante de Plasma contra `guante-plasma-objetivo.png`: 3 grietas de energía más (nudillos y costados, el puño se ve agrietado alrededor), ribetes de energía en la muñequera y estrella encendida en el dorso, como el guante de la referencia; lenguas de energía del antebrazo más grandes y una más (3 en vez de 2). Sigue siendo Épico: menos que Legendario y Mítico, y todo entre el puño y el codo.
 - Auras: sin cambios de diseño en esta etapa (ya estaban según `aura-objetivo.png`); solo más ligeras en celular (etapa 3). Comprobado que el aura queda alrededor del cuerpo y el efecto del guante en mano y antebrazo ([foto](capturas/v7/plasma_vs_referencia.jpg)).

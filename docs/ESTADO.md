@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Recta final · 2026-12-17 · [codex]
+- [x] [Guantes antes y después](REVISION_GUANTES.html). Revisados 23 de frente, perfil y durante el jab. Comunes y raros sin piezas de adorno.
+- [x] [Lobby antes y después](REVISION_LOBBY.html). Tienda izquierda y tabla derecha al aparecer. Pasillo a práctica y tapetes, rutas laterales a gym y torneos. Prompts activos en Play táctil y traslado al gym confirmado. Torneos sigue en preparación.
+- [x] [UI B y 16 capturas Playwright](maquetas-ui-b/LEEME.md). Solo propuesta, sin integración.
+- [ ] Revisión manual pendiente. Verificar en móvil físico la lectura desde el spawn, las cuatro interacciones y los golpes en movimiento antes de elegir interfaz.
+
 ## Guantes, efectos, optimización, clasificación y torneos · 2026-12-17 · [claude]
 - [x] 1. Los 23 guantes distintos en forma y material ([antes/después](capturas/v7/guantes23_antes_despues.jpg), [personaje](capturas/v7/guantes_personaje.jpg)).
 - [x] 2. Guante de Plasma más cerca de la referencia ([antes/después](capturas/v7/plasma_antes_despues.jpg)); auras ya estaban.

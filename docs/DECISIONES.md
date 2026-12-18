@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-17 · Perfil de guantes, accesos y alternativa B · [codex]
+- Se sustituye el criterio de piezas volumétricas de la revisión anterior. Comunes y raros usan exclusivamente la malla y su acabado. Los trazos a partir de Épico siguen el dorso con radios de diseño de 0,125 o 0,195 unidades de malla. Se mantienen hitbox y datos.
+- El eje central une aparición y rings. Tienda y clasificación flanquean el paso. Las bancas se apartan del recorrido. Las flechas laterales llevan al portal y al podio informativo de torneos. Los prompts reutilizan las ventanas existentes.
+- B se compara en HTML independiente para probar la navegación inferior y la selección de equipo en dos paneles antes de considerar cambios al HUD.
+
 ## 2026-12-17 · Clasificación con tres tablas y racha de victorias · [claude]
 La racha se guarda en dos campos opcionales nuevos (`Racha`, `MejorRacha`) del registro del jugador; la tabla «Racha de victorias» ordena por la mejor racha. Cada tabla es un OrderedDataStore aparte, leído cada 3 min por el servidor; el cliente nunca lee el DataStore. Torneos queda solo como ventana informativa hasta diseñar las reglas.
 
