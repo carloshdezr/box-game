@@ -1,5 +1,14 @@
 # Bitácora
 
+## 2026-12-18 02:29 · [codex] · Diseño
+- Qué hice: arreglé la entrada visual, la traba del VS y el acceso al pase. Generé ocho imágenes con imagegen integrado, tres perspectivas con sus planos y dos láminas de UI. Esmeralda pasó a HTML con 12 capturas Playwright, PC 1440 × 810 y celular 844 × 390. Solo propuestas. [Índice con evidencias](propuestas-codex/index.html).
+- Archivos tocados: BoxerRig, StatsHUD, UIKit, BodyClearance, BoxerKeyframes, BoxerAnimations, FightIntro, Crates, docs/propuestas-codex, docs/maquetas-ui-codex, ESTADO, BITACORA y DECISIONES.
+- Cómo probarlo: Play visible en 111090309292395, usuario nuevo en memoria, confirmar personaje, abrir PASE T1 y entrar a práctica con Beto. En PC y simulador iPhone 17 Pro horizontal abrí el botón y comprobé 440 XP de StudioDebug, 2 niveles, 40/200 hacia el tercero, premio gratis de 100 monedas con IDs en cero. Se restauró el modo normal al detener Play.
+  - Entrada desde inicio del script local, medida con os.clock y RenderStepped. En la primera muestra PC comparable con datos nuevos el ring y ColorClub estaban en el primer cuadro (1,39 s antes y después). Primer personaje con guantes 9,63 → 2,32 s, máximo salto entre cuadros 3148 → 167 ms. En otra entrada PC el personaje llegó a 4,05 s. La red y la caché influyen. No se aisló el instante en que se terminó de dibujar cada mapa PBR. La revisión inicial con copia de datos se cortó por demora de red y se excluyó de la comparación.
+  - VS de 2,6 s. Antes en PC, Bind del NPC consumió 3023 ms, el cuadro duró 3045 ms y el cliente llegó a los 3074 ms del reloj del servidor. Cero cuadros VS. Después, pausa máxima de 41 ms en PC, primer VS a 75 ms y 151 cuadros. En móvil, máximo de 87 ms en la muestra incluyendo el pase, primer VS a 72 ms y 140 cuadros. También se midieron 46 ms en una entrada móvil directa. En un segundo de presentación se observaron unos 61 FPS, 3311 piezas y 91 luces. Instrumentación de prueba retirada.
+- Qué quedó mal o pendiente: algunas hojas de imagen de Roblox no se descargaron durante la revisión. Los fondos de respaldo mantienen el contraste aunque faltan iconos. El botón SONIDOS exclusivo de Studio roza las misiones móviles. Continúa el aviso antiguo del asset 203785492. Sin pruebas de compras, teléfono físico ni PvP. No se subieron imágenes ni se publicó el lugar.
+- Siguiente paso recomendado: elección de Carlos entre M1–M3 y U1–U2 y validación manual en frío.
+
 ## 2026-12-18 · [claude] · Fase 6 · Monetización: compras hormiga, pases, pase de temporada y tienda con pestañas
 - **Qué hice:**
   - Toda la monetización es cosmética o de comodidad: nada cambia daño, defensa, velocidad, energía ni el tope de stats.

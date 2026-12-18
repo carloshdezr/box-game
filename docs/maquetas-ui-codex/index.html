@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esmeralda · Club de boxeo</title>
+<link rel="stylesheet" href="club.css">
+<main></main><nav aria-label="Cambiar pantalla"></nav>
+<script>
+const names=['Lobby','Tienda','Pase','VS','Pelea','Clasificación']
+const ids=['lobby','tienda','pase','vs','pelea','clasificacion']
+const img=(name,cls='')=>'<img alt="" class="'+cls+'" src="../'+(name.startsWith('_')?'maquetas-ui/img/'+name.slice(1):'referencias/arte/ui/piezas/'+name)+'.png">'
+const link=(i,txt)=>'<a href="#'+ids[i]+'">'+txt+'</a>'
+const badge=img("Moneda")+' 1 440'
+const stats=['Fuerza','Velocidad','Stamina','Defensa'].map((s,i)=>'<div class="stat">'+img('_stat_'+s.toLowerCase())+'<div>'+s+'<b>'+[54,38,16,9][i]+'</b><meter min="0" max="100" value="'+[54,38,16,9][i]+'"></meter></div></div>').join('')
+function header(title){return '<header>'+link(0,'‹ &nbsp; CLUB')+'<h1>'+title+'</h1><span>'+badge+'</span></header>'}
+function lobby(){
+return '<aside><article><h3>'+img('Corona')+' SEMI-PRO</h3>'+stats+'</article>'+link(2,'<small>FURIA ESMERALDA</small>PASE T1 &nbsp; ›<meter max="200" value="140"></meter>')+'</aside><section class="wallet"><span>'+badge+'</span>'+link(5,img('Trofeo')+' RANKING')+'</section><div class="hero">'+img('_boxeador')+'</div><div class="dock">'+link(1,img('CajaLeyenda')+'TIENDA')+link(2,img('Corona')+'PASE')+'<span>'+img('_g_plasma')+'EQUIPO</span><span>'+img('_stat_fuerza')+'GYM</span>'+link(3,'<small>RING 1 · BETO</small>¡PELEAR!')+'</div>'}
+function store(){return header('Tienda')+'<div class="tabs"><b>Cajas</b> Ofertas &nbsp; Pases '+link(2,'Temporada ›')+'</div><section class="grid">'+['Básica','Campeón','Leyenda'].map((k,i)=>'<article><small>'+['ENTRENAMIENTO','COLECCIÓN','EXCLUSIVOS'][i]+'</small><h2>'+k+'</h2>'+img(['CajaBasica','CajaCampeon','CajaLeyenda'][i],'crate')+'<div class="loot">'+[['_g_azul','_g_verde','_g_rosa'],['_g_cromo','_g_plasma','_g_lava'],['_g_dragon','_g_celestiales','_g_galaxia']][i].map(x=>img(x)).join('')+'</div><strong>'+['ABRIR '+img('Moneda')+' 600','VER · 99 R$','VER · 249 R$'][i]+'</strong></article>').join('')+'</section>'}
+function pass(){return header('Pase T1')+'<article class="season">'+img('_g_verde','prize')+'<small>TEMPORADA 1 &nbsp; / &nbsp; 30 NIVELES</small><h2>Furia esmeralda</h2>NIVEL 2 &nbsp; · &nbsp; 140 / 200 XP <meter value="140" max="200"></meter></article><div class="road"><em></em>'+[2,3,4,5,6,7,8].map(i=>'<b>'+i+'</b>').join('')+'<span>GRATIS</span>'+[100,0,150,0,200,0,'CajaBasica'].map((x,i)=>'<div class="'+(!i?'won':'')+'">'+(x?img(typeof x=='number'?'Moneda':x)+(i==6?'':x):'—')+'</div>').join('')+'<span>PREMIUM</span>'+Array.from({length:7},()=>'<div>'+img('Moneda')+'120</div>').join('')+'</div><footer>PRÓXIMA MISIÓN &nbsp; / &nbsp; Esquiva 10 golpes &nbsp; · &nbsp; 6 / 10 <b>+60 XP</b></footer>'}
+function vs(){return '<section class="duel">'+['ZTO T1X','BETO'].map((v,i)=>'<article>'+img('_boxeador')+'<h2><small>'+['SEMI-PRO','SPARRING'][i]+'</small>'+v.replace(' ','')+'</h2></article>').join('')+'</section>'+link(4,'VS')+'<footer>RING 1 &nbsp; / &nbsp; PRÁCTICA</footer>'}
+function fight(){return '<section class="hud">'+['ZTOT1X','BETO'].map((x,i)=>'<article><div>'+img('_boxeador')+'</div>'+x+' <b>'+[86,42][i]+'%</b><meter max="100" value="'+[86,42][i]+'"></meter><i></i></article>').join('')+'</section><time><small>R2 / 3</small>0:39</time>'}
+function ranking(){return header('Clasificación')+'<div class="tabs"><b>Victorias</b> Rango &nbsp; Racha</div><article class="table">'+['NICO','KIRA','AXEL','MATEO','LUNA','ZTOT1X'].map((v,i)=>'<div><span>'+(i<3?img(['Corona','Trofeo','CoronaRoja'][i]):' '+[4,5,27][i-3])+'</span>'+v+'<small>'+['BESTIA','BESTIA','MUSCULOSO','MARCADO','MARCADO','ATLÉTICO'][i]+'</small><b>'+[328,312,299,251,225,27][i]+' V</b></div>').join('')+'</article>'}
+function render(){
+ const i=Math.max(0,ids.indexOf(location.hash.slice(1)))
+ const root=document.querySelector('main')
+ root.className=ids[i]
+ root.innerHTML=[lobby,store,pass,vs,fight,ranking][i]()
+ document.querySelector('nav').innerHTML=names.map((v,j)=>link(j,j==i?'<b>'+v+'</b>':v)).join('')
+}
+onhashchange=render
+render()
+</script></html>

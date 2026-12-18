@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Entrada, VS y pase · 2026-12-18 · [codex]
+- [x] Carga de mallas en paralelo, vista del club mientras llega el personaje, materiales en segundo plano y respaldo de paneles durante la descarga. Preparación de animaciones de Studio distribuida entre cuadros. VS con ambos retratos contra Beto. PASE T1 abre Temporada desde el lobby. Camino gratis comprobado con IDs en cero.
+- [x] [Comparativa y pruebas](propuestas-codex/index.html) en PC y simulador móvil, tres mapas y dos estilos sin aplicar, [maquetas navegables](maquetas-ui-codex/index.html).
+- [ ] Preguntas pendientes para Carlos. ¿Qué mapa (M1, M2 o M3) y qué interfaz (U1 o U2) eliges? Siguiente paso tras elegir, revisar el encuadre con HUD antes de construir.
+- [ ] Prueba manual con cuenta habitual y caché fría. Verificar aparición de las texturas e iconos, VS y pase en teléfono real. Algunas hojas no terminaron de cargar en Studio. Sigue el aviso previo de 203785492. No se garantiza el club completo a 1 s desde Play.
+
 ## Monetización · 2026-12-18 · [claude]
 - [x] Compras hormiga, pases VIP y x2, pase de temporada T1 (30 niveles, misiones diarias) y tienda con 4 pestañas. Probado en Play y en celular.
 - [x] Reglas de Roblox: recibos que se entregan una sola vez, caja básica oculta por PolicyService si las monedas se pueden comprar, probabilidades visibles.

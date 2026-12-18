@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-18 · Prioridad del primer cuadro y del VS · [codex]
+El perfil de luz y el ring ya estaban en el primer cuadro observado. La espera incluía la plantilla de mallas y la generación de clips locales. Se mantiene la luz aprobada. Se piden las partes R15 en paralelo y se enfoca el club con un indicador temporal mientras llega el personaje. Materiales e imágenes se precargan sin bloquear la vista. UIKit dibuja un respaldo con contorno hasta tener el atlas.
+En Studio se divide el trabajo de corregir cruces entre cuadros con un presupuesto orientativo de 6 ms por controlador. Se priorizan reposo, pose equipada y movimiento. En publicado sigue la carga de IDs. El VS precarga sus recursos y busca ambos retratos si la réplica llega tarde. Reserva al menos 1,25 s visibles mientras el servidor siga en presentación, a costa de la primera pose si hace falta. Respeta Saltar y el reloj del servidor. Ningún cambio a golpes, tiempos de pelea, XP, compras o guardado.
+El acceso verde abre la misma pestaña Temporada. Los IDs pendientes afectan a la compra premium. Los mapas y estilos del índice son propuestas independientes y no se autoriza su aplicación con esta entrega.
+
 ## 2026-12-18 · Monetización solo cosmética o de comodidad · [claude]
 - **Lo que se vende con Robux:** nunca cambia el daño, la defensa, la velocidad, la energía, las probabilidades de las cajas ni el tope de stats de cada rango. Todo está en `Config/Monetizacion.lua` con IDs vacíos, que se crean al publicar.
 - **x2 Entrenamiento** es la única compra que acerca a la ventaja: dobla lo que sube cada golpe durante 15 min, pero el tope del rango no cambia, así que solo llegas antes al mismo límite. Se hizo porque Carlos lo pidió. Si se quiere quitar, basta con dejar su ID en 0.
