@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-18 · Monetización solo cosmética o de comodidad · [claude]
+- **Lo que se vende con Robux:** nunca cambia el daño, la defensa, la velocidad, la energía, las probabilidades de las cajas ni el tope de stats de cada rango. Todo está en `Config/Monetizacion.lua` con IDs vacíos, que se crean al publicar.
+- **x2 Entrenamiento** es la única compra que acerca a la ventaja: dobla lo que sube cada golpe durante 15 min, pero el tope del rango no cambia, así que solo llegas antes al mismo límite. Se hizo porque Carlos lo pidió. Si se quiere quitar, basta con dejar su ID en 0.
+- **Monedas dobles:** el boost y el pase no se suman (x2 como máximo). El tope por hora se cuenta antes de multiplicar.
+- **Caja básica:** como ya hay monedas que salen de compras, en cuanto exista un ID que dé monedas la caja básica se trata como objeto aleatorio pagado y se oculta donde PolicyService lo prohíbe. En esos países, la caja del pase gratis se da en monedas.
+- **Temporada 1:** del 2026-12-18 al 2027-01-22 UTC. Los exclusivos llevan `Pase="T1"` y no entran en cajas. Las recompensas se entregan solas al subir de nivel, y el premium comprado tarde entrega todo lo que ya alcanzaste.
+
 ## 2026-12-18 · La interfaz v2 parte de la actual (A), no de B · [claude]
 Carlos quiere mejorar la interfaz que ya tiene el juego (maquetas de `docs/maquetas-ui/`), no cambiarla de estilo. La propuesta B de Codex (`docs/maquetas-ui-b/`) queda solo como ejemplo de lo que hay que evitar, y ya no vale la decisión del 17/12 «Estilo B limitado a combate». Las maquetas v2 usan el mismo kit y no se aplican al juego hasta que Carlos las apruebe. Sonidos de respuesta: solo los gratis que ya trae Roblox o el juego.
 

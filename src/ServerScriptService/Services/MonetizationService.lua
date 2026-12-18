@@ -1,0 +1,542 @@
+-- Monetización (2026-12-18): compras hormiga (Developer Products), pases (Game Passes), pase de temporada con
+-- misiones diarias, porras para espectadores, título y color del nombre, y la sala VIP.
+-- REGLA: todo es cosmético o de comodidad. Nada cambia daño, defensa, velocidad, energía ni el tope de stats del rango.
+-- Precios e IDs en Config/Monetizacion (IDs en 0 = «Próximamente», no se vende nada).
+-- Cada recibo se entrega UNA sola vez: se anota en Recibos y solo se confirma a Roblox cuando quedó guardado.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
+local M = require(ReplicatedStorage.Config.Monetizacion)
+local Cosmetics = require(ReplicatedStorage.Config.Cosmetics)
+local Stats = require(ReplicatedStorage.Config.Stats)
+local Sign = require(ReplicatedStorage.SignKit)
+
+local Service = {}
+local playerData, economy, fight
+local ShopFunction, PorraEvent, NoticeEvent, OpenShopEvent, CoinsEvent
+local lastTitle, lastPorra = {}, {}
+local Granted, NotYet = Enum.ProductPurchaseDecision.PurchaseGranted, Enum.ProductPurchaseDecision.NotProcessedYet
+
+local function remote(name, class)
+	local folder = ReplicatedStorage:WaitForChild("Remotes")
+	local r = folder:FindFirstChild(name)
+	if not r then
+		r = Instance.new(class)
+		r.Name, r.Parent = name, folder
+	end
+	return r
+end
+local function ready(player)
+	return player.Parent == Players and player:GetAttribute("EstadoDatos") == "Listo"
+end
+local function notice(player, text) NoticeEvent:FireClient(player, text) end
+local function today() return math.floor(os.time() / 86400) end
+
+---------------------------------------------------------------- vista (atributos que lee la interfaz)
+local function joinList(list)
+	local out = {}
+	for i, v in ipairs(list or {}) do out[i] = tostring(v) end
+	return table.concat(out, ",")
+end
+local function publish(player)
+	local boosts = playerData.GetField(player, "Boosts") or {}
+	player:SetAttribute("BoostMonedasHasta", boosts.Monedas)
+	player:SetAttribute("BoostEntrenoHasta", boosts.Entreno)
+	local perfil = playerData.GetField(player, "Perfil") or {}
+	player:SetAttribute("TituloDesbloqueado", perfil.Desbloqueado == true)
+	player:SetAttribute("Titulo", perfil.Titulo)
+	player:SetAttribute("ColorNombre", perfil.Color)
+	local t = playerData.GetField(player, "Temporada")
+	if t and t.Id == M.Season.Id then
+		player:SetAttribute("TemporadaXP", t.XP or 0)
+		player:SetAttribute("TemporadaPremium", t.Premium == true)
+		player:SetAttribute("TemporadaLibre", joinList(t.Libre))
+		player:SetAttribute("TemporadaPago", joinList(t.Pago))
+		player:SetAttribute("MisionesDia", t.Dia)
+		player:SetAttribute("MisionesIds", joinList(t.Ids))
+		player:SetAttribute("MisionesProgreso", joinList(t.Mis))
+		player:SetAttribute("MisionesHechas", joinList(t.Hechas))
+	else
+		player:SetAttribute("TemporadaXP", 0)
+		player:SetAttribute("TemporadaPremium", false)
+		player:SetAttribute("TemporadaLibre", "")
+		player:SetAttribute("TemporadaPago", "")
+	end
+end
+
+---------------------------------------------------------------- temporada
+local function allCapped(player)
+	local snapshot = playerData.GetSnapshot(player)
+	if not snapshot then return false end
+	local cap = Stats.RankCaps[snapshot.Rango]
+	for _, name in ipairs(Stats.Names) do
+		if (snapshot[name] or 0) < cap then return false end
+	end
+	return true
+end
+-- Misiones del día: las mismas para todos; quien ya tiene todos sus stats al tope cambia «entrenar» por otra.
+local function missionsFor(player, day)
+	local ids = M.MissionsOf(day)
+	if allCapped(player) then
+		for i, id in ipairs(ids) do
+			if M.Missions[id].Key == "Entreno" then
+				for other = 1, #M.Missions do
+					if M.Missions[other].Key ~= "Entreno" and not table.find(ids, other) then ids[i] = other break end
+				end
+			end
+		end
+	end
+	return ids
+end
+-- Registro de la temporada actual (se reinicia si es de otra temporada; las misiones, si cambió el día).
+local function seasonOf(player)
+	local t = playerData.GetField(player, "Temporada")
+	if type(t) ~= "table" or t.Id ~= M.Season.Id then
+		t = { Id = M.Season.Id, XP = 0, Premium = false, Libre = {}, Pago = {} }
+	end
+	t.Libre, t.Pago = t.Libre or {}, t.Pago or {}
+	local day = today()
+	if t.Dia ~= day or not t.Ids then
+		t.Dia, t.Ids, t.Mis, t.Hechas = day, missionsFor(player, day), { 0, 0, 0 }, { 0, 0, 0 }
+	end
+	return t
+end
+
+local function giveCoins(player, amount, reason)
+	if playerData.AddCoins(player, amount) then CoinsEvent:FireClient(player, amount, reason) end
+end
+-- Un objeto: si ya lo tenías, recibes las monedas de un repetido (como en las cajas).
+local function giveItem(player, kind, id, reason)
+	local item = Cosmetics.Item(kind, id)
+	if not item then return false end
+	local isNew = playerData.GrantItem(player, kind, id)
+	if isNew == nil then return false end
+	if isNew then
+		notice(player, "¡" .. item.Name .. "! Ya está en tu EQUIPO")
+	else
+		giveCoins(player, Cosmetics.DuplicateRefund[item.Rarity] or 0, "Repetido: " .. item.Name)
+	end
+	return true
+end
+local function giveReward(player, reward, reason)
+	if reward.Monedas then
+		giveCoins(player, reward.Monedas, reason)
+	elseif reward.Caja then
+		-- Caja del camino gratis: donde las cajas pagadas están prohibidas se da en monedas.
+		if economy.BasicAllowed(player) then economy.OpenFree(player, reward.Caja) else giveCoins(player, M.Season.CrateCoins, reason) end
+	elseif reward.Item then
+		giveItem(player, reward.Item[1], reward.Item[2], reason)
+	end
+end
+-- Entrega lo que ya alcanzaste y aún no recibiste (gratis siempre; premium si tienes el pase).
+local function claim(player, t)
+	local level = M.LevelOf(t.XP)
+	for lvl = 1, level do
+		local free = M.Season.Free[lvl]
+		if free and not table.find(t.Libre, lvl) then
+			table.insert(t.Libre, lvl)
+			giveReward(player, free, "Pase · nivel " .. lvl)
+		end
+		local paid = M.Season.Premium[lvl]
+		if t.Premium and paid and not table.find(t.Pago, lvl) then
+			table.insert(t.Pago, lvl)
+			giveReward(player, paid, "Pase premium · nivel " .. lvl)
+		end
+	end
+end
+local function store(player, t)
+	if playerData.SetField(player, "Temporada", t) then publish(player) end
+end
+local function addXP(t, amount)
+	t.XP = math.min((t.XP or 0) + math.floor(amount), M.Season.Levels * M.Season.XPPerLevel)
+end
+-- Progreso de temporada: XP y misiones (Key = Pelea, Victoria, Golpe, Esquive, Entreno).
+function Service.Progress(player, xp, counts)
+	if not ready(player) or not M.SeasonActive() then return end
+	local t = seasonOf(player)
+	local before = M.LevelOf(t.XP)
+	addXP(t, xp or 0)
+	for i, id in ipairs(t.Ids) do
+		local mission = M.Missions[id]
+		local n = mission and counts and counts[mission.Key]
+		if n and n > 0 and (t.Hechas[i] or 0) == 0 then
+			t.Mis[i] = math.min(mission.Goal, (t.Mis[i] or 0) + math.floor(n))
+			if t.Mis[i] >= mission.Goal then
+				t.Hechas[i] = 1
+				addXP(t, mission.XP)
+				notice(player, "¡Misión cumplida! +" .. mission.XP .. " XP")
+			end
+		end
+	end
+	if M.LevelOf(t.XP) > before then notice(player, "¡Subiste al nivel " .. M.LevelOf(t.XP) .. " del pase!") end
+	claim(player, t)
+	store(player, t)
+end
+
+function Service.FightEnded(player, stats)
+	if stats.abandoned or (stats.seconds or 0) < Cosmetics.Coins.MinFightSeconds then return end
+	Service.Progress(player, M.Season.XP.Pelea + (stats.won and M.Season.XP.Victoria or 0),
+		{ Pelea = 1, Victoria = stats.won and 1 or 0, Golpe = stats.hits or 0, Esquive = stats.dodges or 0 })
+end
+
+---------------------------------------------------------------- compras
+local function productOf(productId)
+	for key, product in pairs(M.Products) do
+		if (product.ProductId or 0) ~= 0 and product.ProductId == productId then return key, product end
+	end
+end
+local function hasVIP(player) return player:GetAttribute("PaseVIP") == true end
+local function titleUnlocked(player)
+	local perfil = playerData.GetField(player, "Perfil") or {}
+	return perfil.Desbloqueado == true or hasVIP(player)
+end
+
+local function playPorra(player, product)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local ring = fight.CheerRing(root and root.Position)
+	local position = ring and ring.Position or (root and root.Position + Vector3.new(0, 6, 0))
+	if position then PorraEvent:FireAllClients(product.Porra, position, player.DisplayName, ring and ring.Name) end
+end
+
+-- Entrega un Developer Product (sin el recibo; eso lo hace processReceipt). Devuelve true si quedó entregado.
+local function grantProduct(player, key, product)
+	if product.Kind == "Boost" then
+		local boosts = playerData.GetField(player, "Boosts") or {}
+		boosts[product.Boost] = math.max(os.time(), boosts[product.Boost] or 0) + product.Minutes * 60
+		if not playerData.SetField(player, "Boosts", boosts) then return false end
+		notice(player, "¡" .. product.Name .. " activo por " .. product.Minutes .. " minutos!")
+	elseif product.Kind == "Festejo" then
+		if not giveItem(player, "Festejo", product.Item) then return false end
+	elseif product.Kind == "Titulo" then
+		local perfil = playerData.GetField(player, "Perfil") or {}
+		perfil.Desbloqueado = true
+		if not playerData.SetField(player, "Perfil", perfil) then return false end
+		notice(player, "¡Ya puedes elegir título y color en TIENDA → OFERTAS!")
+	elseif product.Kind == "Pase" then
+		local t = seasonOf(player)
+		t.Premium = true
+		claim(player, t)
+		if not playerData.SetField(player, "Temporada", t) then return false end
+		notice(player, "¡Pase premium activo! Recibes todo lo que ya alcanzaste")
+	elseif product.Kind == "Porra" then
+		playPorra(player, product)
+	else
+		return false
+	end
+	publish(player)
+	return true
+end
+
+local function processReceipt(info)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	if not player or not ready(player) then return NotYet end
+	local receipt = tostring(info.PurchaseId)
+	if playerData.HasReceipt(player, receipt) then
+		return playerData.SaveNow(player) and Granted or NotYet
+	end
+	local crate = economy.CrateOfProduct(info.ProductId)
+	if crate then return economy.GrantCrateReceipt(player, crate, receipt) end
+	local key, product = productOf(info.ProductId)
+	if not product or not grantProduct(player, key, product) then return NotYet end
+	playerData.AddReceipt(player, receipt)
+	if not playerData.SaveNow(player) then return NotYet end
+	return Granted
+end
+
+-- ¿Se puede comprar ahora? Mismas reglas que muestra la tienda; el servidor las vuelve a revisar.
+local function canBuy(player, key, product)
+	if (product.ProductId or 0) == 0 then return false, "Próximamente" end
+	if product.Kind == "Boost" and product.Boost == "Monedas" and player:GetAttribute("PaseMonedasX2") then
+		return false, "Ya tienes x2 monedas para siempre"
+	elseif product.Kind == "Festejo" and playerData.Owns(player, "Festejo", product.Item) then
+		return false, "Ya tienes ese festejo"
+	elseif product.Kind == "Titulo" and titleUnlocked(player) then
+		return false, "Ya puedes elegir título y color"
+	elseif product.Kind == "Pase" then
+		if not M.SeasonActive() then return false, "La temporada no está activa" end
+		if seasonOf(player).Premium then return false, "Ya tienes el pase premium" end
+	elseif product.Kind == "Porra" then
+		if not fight.CheerRing(nil) then return false, "No hay peleas ahora: vuelve cuando alguien esté peleando" end
+		if os.clock() - (lastPorra[player] or -math.huge) < M.PorraCooldownSeconds then return false, "Espera un momento" end
+		lastPorra[player] = os.clock()
+	end
+	return true
+end
+
+---------------------------------------------------------------- pases (Game Passes)
+local function checkPasses(player)
+	for key, pass in pairs(M.Passes) do
+		local owns = false
+		if (pass.GamePassId or 0) ~= 0 then
+			local ok, result = pcall(function() return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.GamePassId) end)
+			owns = ok and result == true
+		end
+		if player.Parent then player:SetAttribute("Pase" .. key, owns) end
+	end
+end
+
+---------------------------------------------------------------- sala VIP
+local vipSpawn
+local function part(parent, name, size, cframe, color, material, props)
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.CFrame, p.Color, p.Material, p.Anchored = name, size, cframe, color, material or Enum.Material.SmoothPlastic, true
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	for k, v in pairs(props or {}) do p[k] = v end
+	p.Parent = parent
+	return p
+end
+local function sofa(parent, cf)
+	local leather, dark = Color3.fromRGB(96, 42, 36), Color3.fromRGB(46, 30, 24) -- cuero vino, base de nogal
+	part(parent, "Asiento", Vector3.new(9, 1.6, 3.4), cf * CFrame.new(0, 1.3, 0), leather, Enum.Material.Leather)
+	part(parent, "Base", Vector3.new(9.2, 0.6, 3.6), cf * CFrame.new(0, 0.3, 0), dark, Enum.Material.Wood)
+	part(parent, "Respaldo", Vector3.new(9, 3, 1), cf * CFrame.new(0, 3, 1.4) * CFrame.Angles(math.rad(-8), 0, 0), leather, Enum.Material.Leather)
+	for _, x in ipairs({ -4.6, 4.6 }) do
+		part(parent, "Brazo", Vector3.new(0.9, 2.2, 3.4), cf * CFrame.new(x, 1.9, 0), leather, Enum.Material.Leather)
+	end
+end
+local function buildVIPRoom()
+	local R = M.VIPRoom
+	local o, w, d, h = R.Origin, R.Width, R.Depth, R.Height
+	local model = Instance.new("Model")
+	model.Name = "SalaVIP"
+	local wood, brick, gold = Color3.fromRGB(78, 52, 36), Color3.fromRGB(66, 44, 40), Color3.fromRGB(196, 156, 74)
+	part(model, "Piso", Vector3.new(w, 1, d), CFrame.new(o + Vector3.new(0, -0.5, 0)), wood, Enum.Material.WoodPlanks)
+	part(model, "Techo", Vector3.new(w + 2, 1, d + 2), CFrame.new(o + Vector3.new(0, h + 0.5, 0)), Color3.fromRGB(34, 32, 38), Enum.Material.Concrete)
+	for _, side in ipairs({ { Vector3.new(0, h / 2, -d / 2 - 0.5), Vector3.new(w + 2, h, 1) }, { Vector3.new(0, h / 2, d / 2 + 0.5), Vector3.new(w + 2, h, 1) },
+		{ Vector3.new(-w / 2 - 0.5, h / 2, 0), Vector3.new(1, h, d) }, { Vector3.new(w / 2 + 0.5, h / 2, 0), Vector3.new(1, h, d) } }) do
+		part(model, "Muro", side[2], CFrame.new(o + side[1]), brick, Enum.Material.Brick)
+		-- zoclo y cornisa dorados
+		local trim = Vector3.new(side[2].X > 1 and side[2].X or 0.4, 0.5, side[2].Z > 1 and side[2].Z or 0.4)
+		local inward = -Vector3.new(side[1].X, 0, side[1].Z).Unit * 0.55
+		part(model, "Zoclo", trim + Vector3.new(0, 0.5, 0), CFrame.new(o + Vector3.new(side[1].X, 0.5, side[1].Z) + inward), Color3.fromRGB(40, 28, 22), Enum.Material.Wood)
+		part(model, "Cornisa", trim, CFrame.new(o + Vector3.new(side[1].X, h - 0.6, side[1].Z) + inward), gold, Enum.Material.Metal)
+	end
+	-- Alfombra roja con borde dorado
+	part(model, "AlfombraBorde", Vector3.new(30, 0.12, 22), CFrame.new(o + Vector3.new(0, 0.06, 2)), gold, Enum.Material.Fabric)
+	part(model, "Alfombra", Vector3.new(29, 0.16, 21), CFrame.new(o + Vector3.new(0, 0.08, 2)), Color3.fromRGB(104, 22, 30), Enum.Material.Fabric)
+	-- Sillones frente a frente
+	sofa(model, CFrame.new(o + Vector3.new(0, 0, 12)) * CFrame.Angles(0, 0, 0))
+	sofa(model, CFrame.new(o + Vector3.new(-11, 0, 2)) * CFrame.Angles(0, math.rad(-90), 0))
+	sofa(model, CFrame.new(o + Vector3.new(11, 0, 2)) * CFrame.Angles(0, math.rad(90), 0))
+	part(model, "Mesa", Vector3.new(7, 0.5, 4), CFrame.new(o + Vector3.new(0, 1.9, 2)), Color3.fromRGB(26, 26, 30), Enum.Material.Marble)
+	part(model, "PataMesa", Vector3.new(1.2, 1.7, 1.2), CFrame.new(o + Vector3.new(0, 0.85, 2)), gold, Enum.Material.Metal)
+	-- Barra al fondo
+	local bar = o + Vector3.new(0, 0, -d / 2 + 4)
+	part(model, "Barra", Vector3.new(24, 3.6, 3), CFrame.new(bar + Vector3.new(0, 1.8, 0)), Color3.fromRGB(58, 38, 26), Enum.Material.WoodPlanks)
+	part(model, "Cubierta", Vector3.new(24.6, 0.4, 3.6), CFrame.new(bar + Vector3.new(0, 3.8, 0)), Color3.fromRGB(30, 30, 34), Enum.Material.Marble)
+	part(model, "Tubo", Vector3.new(24, 0.3, 0.3), CFrame.new(bar + Vector3.new(0, 0.6, 1.7)), gold, Enum.Material.Metal)
+	-- Vitrina con cinturón de campeón (en el muro del fondo)
+	local belt = o + Vector3.new(0, 8.5, -d / 2 + 0.6)
+	part(model, "Vitrina", Vector3.new(10, 5, 0.6), CFrame.new(belt), Color3.fromRGB(20, 20, 26), Enum.Material.Wood)
+	part(model, "Cinturon", Vector3.new(7, 1.4, 0.3), CFrame.new(belt + Vector3.new(0, 0, 0.4)), Color3.fromRGB(40, 30, 24), Enum.Material.Leather)
+	part(model, "Placa", Vector3.new(2.6, 2.4, 0.4), CFrame.new(belt + Vector3.new(0, 0, 0.55)), gold, Enum.Material.Metal)
+	-- Trofeos sobre la barra
+	for i, x in ipairs({ -8, -4, 4, 8 }) do
+		local base = bar + Vector3.new(x, 4, 0)
+		part(model, "TrofeoBase", Vector3.new(1, 0.5, 1), CFrame.new(base + Vector3.new(0, 0.25, 0)), Color3.fromRGB(30, 30, 34), Enum.Material.Marble)
+		part(model, "Trofeo", Vector3.new(1.4 + i % 2 * 0.4, 0.7, 0.7), CFrame.new(base + Vector3.new(0, 1.2, 0)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder, CFrame = CFrame.new(base + Vector3.new(0, 1.2, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
+	end
+	-- Letrero
+	local signPart = part(model, "Letrero", Vector3.new(14, 3, 0.3), CFrame.new(o + Vector3.new(0, h - 3.5, -d / 2 + 0.3)), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
+	Sign.Board(signPart, { Title = "SALA VIP", Color = M.VIPColor }, "Back", 60)
+	-- Lámparas colgantes (pocas luces: 4)
+	for _, spot in ipairs({ Vector3.new(-12, 0, 2), Vector3.new(0, 0, 4), Vector3.new(12, 0, 2), Vector3.new(0, 0, -d / 2 + 6) }) do
+		local at = o + spot + Vector3.new(0, h - 6, 0)
+		part(model, "Cable", Vector3.new(0.12, 5.6, 0.12), CFrame.new(at + Vector3.new(0, 3.2, 0)), Color3.fromRGB(20, 20, 22), Enum.Material.Metal)
+		part(model, "Pantalla", Vector3.new(1, 2.6, 2.6), CFrame.new(at + Vector3.new(0, 0.5, 0)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder, CFrame = CFrame.new(at + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
+		local lamp = part(model, "Lampara", Vector3.new(1.6, 0.3, 1.6), CFrame.new(at), Color3.fromRGB(255, 226, 170), Enum.Material.Neon)
+		local light = Instance.new("PointLight")
+		light.Range, light.Brightness, light.Color, light.Shadows = 30, 2.2, Color3.fromRGB(255, 210, 150), false
+		light.Parent = lamp
+	end
+	-- Puerta de salida
+	local door = part(model, "Salida", Vector3.new(7, 9, 0.4), CFrame.new(o + Vector3.new(0, 4.5, d / 2 - 0.1)), Color3.fromRGB(36, 56, 67), Enum.Material.DiamondPlate)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name, prompt.ActionText, prompt.ObjectText = "SalirVIP", "Volver al lobby", "Sala VIP"
+	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 12, false
+	prompt.Parent = door
+	vipSpawn = o + Vector3.new(0, 4, d / 2 - 7)
+	model.Parent = workspace
+	return prompt
+end
+local function buildVIPPortal()
+	local position = M.VIPRoom.Portal
+	local model = Instance.new("Model")
+	model.Name = "PortalVIP"
+	local gold = Color3.fromRGB(196, 156, 74)
+	for _, x in ipairs({ -4, 4 }) do part(model, "Marco", Vector3.new(0.6, 10, 0.8), CFrame.new(position + Vector3.new(x, 5, 0)), gold, Enum.Material.Metal) end
+	local door = part(model, "Puerta", Vector3.new(7.4, 9, 0.4), CFrame.new(position + Vector3.new(0, 4.5, 0)), Color3.fromRGB(46, 24, 30), Enum.Material.DiamondPlate)
+	local signPart = part(model, "Rotulo", Vector3.new(9, 2, 0.2), CFrame.new(position + Vector3.new(0, 10.5, 0.2)), gold, Enum.Material.Metal)
+	Sign.Board(signPart, { Title = "SALA VIP", Color = M.VIPColor }, "Both", 35)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name, prompt.ActionText, prompt.ObjectText = "EntrarVIP", "Entrar", "Sala VIP"
+	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 12, false
+	prompt.Parent = door
+	model.Parent = workspace
+	return prompt
+end
+local function inRoom(position)
+	local R = M.VIPRoom
+	local rel = position - R.Origin
+	return math.abs(rel.X) < R.Width / 2 + 2 and math.abs(rel.Z) < R.Depth / 2 + 2 and rel.Y > -5 and rel.Y < R.Height + 5
+end
+local function teleport(player, target)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or player:GetAttribute("EnPelea") or player:GetAttribute("TrainingStation") or player:GetAttribute("Aparato") then
+		return false
+	end
+	pcall(function() player:RequestStreamAroundAsync(target, 3) end)
+	if player.Character ~= character then return false end
+	character:PivotTo(CFrame.lookAt(target, target + Vector3.new(0, 0, -1)))
+	root.AssemblyLinearVelocity = Vector3.zero
+	return true
+end
+local function enterVIP(player)
+	if not hasVIP(player) then
+		OpenShopEvent:FireClient(player, "Pases")
+		return false, "La sala VIP es del pase VIP"
+	end
+	return teleport(player, vipSpawn)
+end
+local LOBBY = M.VIPRoom.Portal + Vector3.new(0, 3.5, -8) -- frente al portal de la sala VIP
+
+---------------------------------------------------------------- pedidos del cliente
+local function onShop(player, action, key, extra)
+	if not ready(player) then return { Error = "Cargando tus datos…" } end
+	if action == "Producto" then
+		local product = type(key) == "string" and M.Products[key]
+		if not product then return { Error = "No válido" } end
+		local ok, why = canBuy(player, key, product)
+		if not ok then return { Error = why } end
+		MarketplaceService:PromptProductPurchase(player, product.ProductId)
+		return { Prompted = true }
+	elseif action == "Pase" then
+		local pass = type(key) == "string" and M.Passes[key]
+		if not pass then return { Error = "No válido" } end
+		if (pass.GamePassId or 0) == 0 then return { Error = "Próximamente" } end
+		if player:GetAttribute("Pase" .. key) then return { Error = "Ya tienes este pase" } end
+		MarketplaceService:PromptGamePassPurchase(player, pass.GamePassId)
+		return { Prompted = true }
+	elseif action == "Titulo" then
+		-- key = número de título (0 = sin título); extra = id de color. Texto fijo del juego: no necesita filtro.
+		if not titleUnlocked(player) then return { Error = "Primero desbloquea título y color" } end
+		if os.clock() - (lastTitle[player] or -math.huge) < M.TitleCooldownSeconds then return { Error = "Espera un momento" } end
+		local title = type(key) == "number" and M.Titles[key] or nil
+		if type(key) == "number" and key ~= 0 and not title then return { Error = "No válido" } end
+		local color
+		for _, c in ipairs(M.NameColors) do if c.Id == extra then color = c.Id end end
+		lastTitle[player] = os.clock()
+		local perfil = playerData.GetField(player, "Perfil") or {}
+		perfil.Titulo, perfil.Color = title, color
+		if not playerData.SetField(player, "Perfil", perfil) then return { Error = "No se pudo, intenta otra vez" } end
+		publish(player)
+		return { Ok = true }
+	elseif action == "SalaVIP" then
+		local ok, why = enterVIP(player)
+		return ok and { Ok = true } or { Error = why or "Termina lo que estás haciendo" }
+	end
+	return { Error = "No válido" }
+end
+
+function Service.Start(dataService, economyService, fightService)
+	playerData, economy, fight = dataService, economyService, fightService
+	ShopFunction = remote("Tienda", "RemoteFunction")
+	PorraEvent = remote("Porra", "RemoteEvent")
+	NoticeEvent = remote("AvisoCompra", "RemoteEvent")
+	OpenShopEvent = remote("AbrirTienda", "RemoteEvent")
+	CoinsEvent = remote("Monedas", "RemoteEvent")
+	ShopFunction.OnServerInvoke = onShop
+	MarketplaceService.ProcessReceipt = processReceipt
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+		if not purchased then return end
+		for key, pass in pairs(M.Passes) do
+			if pass.GamePassId == passId and passId ~= 0 then
+				player:SetAttribute("Pase" .. key, true)
+				notice(player, "¡Pase " .. pass.Name .. " activo!")
+			end
+		end
+	end)
+	local exitPrompt = buildVIPRoom()
+	buildVIPPortal().Triggered:Connect(function(player) enterVIP(player) end)
+	exitPrompt.Triggered:Connect(function(player) teleport(player, LOBBY) end)
+
+	local function track(player)
+		task.spawn(checkPasses, player)
+		-- Cuando cargan los datos: la temporada (misiones del día) y la vista.
+		local function loaded()
+			if not ready(player) then return end
+			if M.SeasonActive() then store(player, (function() local t = seasonOf(player) claim(player, t) return t end)()) end
+			publish(player)
+		end
+		player:GetAttributeChangedSignal("EstadoDatos"):Connect(loaded)
+		loaded()
+		-- XP por entrenar: cada punto entero de stat que sube.
+		for _, stat in ipairs(Stats.Names) do
+			local last = player:GetAttribute(stat)
+			player:GetAttributeChangedSignal(stat):Connect(function()
+				local value = player:GetAttribute(stat)
+				if type(value) == "number" and type(last) == "number" and value > last then
+					local points = value - last
+					Service.Progress(player, points * M.Season.XP.PuntoEntreno, { Entreno = points })
+				end
+				last = value
+			end)
+		end
+	end
+	Players.PlayerAdded:Connect(track)
+	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
+	Players.PlayerRemoving:Connect(function(player) lastTitle[player], lastPorra[player] = nil, nil end)
+
+	-- Guardia de la sala VIP, cambio de día de las misiones y fin de los boosts (cada 2 s).
+	task.spawn(function()
+		local day = today()
+		while true do
+			task.wait(2)
+			for _, player in ipairs(Players:GetPlayers()) do
+				local character = player.Character
+				local root = character and character:FindFirstChild("HumanoidRootPart")
+				if root and not hasVIP(player) and inRoom(root.Position) then teleport(player, LOBBY) end
+			end
+			if today() ~= day then
+				day = today()
+				for _, player in ipairs(Players:GetPlayers()) do
+					if ready(player) and M.SeasonActive() then store(player, seasonOf(player)) end
+				end
+			end
+		end
+	end)
+end
+
+-- Solo pruebas en Studio (StudioDebug → «Monetizacion»): entrega un producto como si se hubiera comprado,
+-- por el mismo camino que un recibo real (con un recibo de prueba), sin cobrar nada.
+function Service.DebugGrant(player, key)
+	local product = M.Products[key]
+	if not product then return "producto?" end
+	local receipt = "prueba-" .. key .. "-" .. os.clock()
+	if not grantProduct(player, key, product) then return "no se entregó" end
+	playerData.AddReceipt(player, receipt)
+	return playerData.SaveNow(player) and "entregado" or "entregado sin guardar"
+end
+function Service.DebugReceipt(player, key, purchaseId)
+	-- Simula el mismo recibo dos veces para comprobar que solo se entrega una vez.
+	local product = M.Products[key]
+	local before = product.ProductId
+	product.ProductId = 999000 + (#key)
+	local info = { PlayerId = player.UserId, ProductId = product.ProductId, PurchaseId = purchaseId or "prueba-repetido" }
+	local a = processReceipt(info)
+	local b = processReceipt(info)
+	product.ProductId = before
+	return tostring(a) .. " / " .. tostring(b)
+end
+function Service.DebugXP(player, amount, key, n)
+	Service.Progress(player, amount, key and { [key] = n or 1 } or nil)
+	return player:GetAttribute("TemporadaXP")
+end
+function Service.DebugPass(player, key, owns)
+	player:SetAttribute("Pase" .. key, owns)
+	return true
+end
+
+return Service

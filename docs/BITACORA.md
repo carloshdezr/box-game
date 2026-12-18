@@ -1,5 +1,65 @@
 # Bitácora
 
+## 2026-12-18 · [claude] · Fase 6 · Monetización: compras hormiga, pases, pase de temporada y tienda con pestañas
+- **Qué hice:**
+  - Toda la monetización es cosmética o de comodidad: nada cambia daño, defensa, velocidad, energía ni el tope de stats.
+  - Los precios, recompensas e IDs están en `Config/Monetizacion.lua`, con todos los IDs vacíos (0). Mientras estén así, la tienda muestra «PRÓXIMAMENTE» y el servidor no vende nada.
+  - **Compras hormiga:**
+    - Boosts x2 Monedas (25 R$) y x2 Entrenamiento (29 R$) de 15 min, con temporizador junto a las monedas.
+    - Porras de 5, 10 y 15 R$: confeti, fuegos y ovación sobre el ring con pelea, con aviso para todos.
+    - 4 festejos sueltos sin azar (25–49 R$).
+    - Título y color del nombre (29 R$): 8 títulos fijos y 8 colores.
+  - **Pases:**
+    - VIP (199 R$): nombre dorado con brillo, «VIP» sobre el nombre y Sala VIP con portal en el lobby; el servidor saca a quien entre sin el pase.
+    - x2 Monedas permanente (249 R$).
+  - **Pase de temporada** T1 «Furia esmeralda» (18 dic – 22 ene, 5 semanas):
+    - 30 niveles con XP de peleas, victorias, entrenamiento y 3 misiones diarias.
+    - Camino gratis: monedas, 3 cajas básicas y un festejo.
+    - Camino premium (399 R$): monedas, más la entrada, el aura y el guante exclusivos en verde jade (nunca salen en cajas).
+    - Pantalla propia con cuenta regresiva.
+  - **Tienda:** el botón CAJAS ahora es TIENDA, con las pestañas Cajas, Ofertas, Pases y Temporada en el mismo estilo.
+  - **Reglas de Roblox:**
+    - Un solo `ProcessReceipt` que no entrega dos veces el mismo recibo y confirma solo después de guardar.
+    - En cuanto algo que da monedas tenga ID, la caja básica también se oculta donde PolicyService prohíbe objetos aleatorios pagados, y el servidor la rechaza.
+    - Las probabilidades siguen visibles.
+  - `ECONOMIA.md` tiene los precios y las recompensas. El nuevo `PUBLICAR.md` explica cómo crear los productos y pases, dónde pegar cada ID, cómo activar los servidores privados y la prueba de países.
+- **Archivos tocados:**
+  - Nuevos:
+    - `Config/Monetizacion.lua`
+    - `TiendaUI.lua`
+    - `Services/MonetizationService.lua`
+    - `Ofertas.client.lua`
+    - `docs/PUBLICAR.md`
+  - Cambiados:
+    - Config: `Cosmetics`, `Energia` y `Presentation` (sonido de las porras: Crowd Cheering, ya registrado)
+    - `GuanteDetalle`, `UIKit`
+    - `EconomyService`, `PlayerDataService`, `PlayerDataSchema`
+    - `BagService`, `ApparatusService`, `BoxDrillsService`
+    - `FightService`, `Main.server`, `StudioDebug`
+    - `Crates.client`, `NameTags.client`
+    - `docs/ECONOMIA.md`
+- **Cómo probarlo:** todo en Play con datos en memoria (`copia`), sin errores en consola.
+  - **Recibos:** un recibo repetido se entrega una sola vez; dos compras de x2 suman 30 min.
+  - **Monedas:** con x2, `Award(10)` dio 20.
+  - **Entrenamiento:** con x2, el costal dio el doble (Jab de 0.03 a 0.06, Recto de 0.035 a 0.07).
+  - **Temporada:**
+    - 3 peleas cumplen la misión «Termina 3 peleas».
+    - Con 1 960 XP se cobran los niveles gratis 2–8.
+    - Al comprar el premium se entregan los niveles 1–9 de golpe.
+    - Con 6 000 XP llegan los 30 niveles, el guante, el aura, la entrada y el Shuffle.
+  - **VIP:** el nombre sale dorado con «VIP · REY DEL RING», se entra a la sala y la luz es cálida.
+  - **Porras:** se ven el confeti y la lluvia de oro durante una pelea con el NPC, con el aviso «¡zToT1x mandó CONFETI al Ring 1!» debajo de las barras.
+  - **Caja básica:** se oculta solo si hay un ID que da monedas y el país está restringido.
+  - **Pantallas:** las 4 pestañas se revisaron en PC y en el simulador de celular (iPhone 17 Pro). Ahí se corrigió que el texto de las ventajas del VIP chocaba con el botón.
+  - **Al final:** modo real y dispositivo por defecto restaurados, y datos reales comprobados sin cambios: Victorias 26, Monedas 1335, stats 48/36/12/5, sin boosts ni título.
+- **Qué quedó mal o pendiente:**
+  - No se pueden probar compras reales sin IDs. Hay que probar en Studio con los IDs creados; ahí no cobra.
+  - El Player Emulator de países lo tiene que probar Carlos (está en `PUBLICAR.md`).
+  - **x2 Entrenamiento** da una ventaja temporal: llegas antes al tope de tu rango, aunque el tope no cambia. Se hizo como se pidió; ver DECISIONES.
+  - Al entrar con datos reales se crea el campo nuevo `Temporada` (XP 0 y misiones del día). Es opcional y no cambia nada de lo que ya existía.
+  - El botón SONIDOS tapa un poco la primera misión en celular (ya estaba en REVISION_UX).
+- **Siguiente paso recomendado:** que Carlos cree los productos y pases al publicar (`PUBLICAR.md`), pegar los IDs y hacer una compra de prueba de cada tipo en Studio.
+
 ## 2026-12-18 · [claude] · Diseño · Revisión UX y maquetas de interfaz v2 (por aprobar)
 - Jugué como jugador nuevo (datos en memoria, modo nuevo) en PC y en el simulador de celular. Encontré 28 problemas: [REVISION_UX.md](maquetas-ui-v2/REVISION_UX.md). Los más graves: no hay tutorial después de crear el boxeador; en celular BLOQUEO y GOLPE tapan CAJAS, CLASIFICACIÓN y TORNEOS, y SONIDOS queda encima del joystick; la pista del costal es diminuta y la tapa tu propio nombre; el botón GYM se convierte en DESTINOS; a 0 monedas no se explica cómo ganarlas; la tienda muestra «600» como si se pudiera comprar; el resultado de la pelea es un cuadro chico sin recompensas ni botones.
 - Maquetas v2 sobre la interfaz ACTUAL (mismo kit, marcos, colores y letra de `docs/maquetas-ui/`; nada de `maquetas-ui-b`): lobby, tienda de cajas, equipo, clasificación, torneos, VS, HUD de pelea y resultado, en PC (1600×900) y celular (874×402), hechas con HTML/CSS y Playwright. Incluyen panel «Primeros pasos», pistas, accesos rápidos («¡PELEAR!», «IR A», «+» de monedas), controles de celular en arco y una página de respuesta al tocar y sonidos ([interacciones.html](maquetas-ui-v2/interacciones.html)), solo con sonidos gratis que ya trae Roblox.

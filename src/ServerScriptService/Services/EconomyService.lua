@@ -9,6 +9,7 @@ local PolicyService = game:GetService("PolicyService")
 local Cosmetics = require(ReplicatedStorage.Config.Cosmetics)
 local Stats = require(ReplicatedStorage.Config.Stats)
 local Rig = require(ReplicatedStorage.BoxerRig)
+local Monetizacion = require(ReplicatedStorage.Config.Monetizacion)
 
 local Economy = {}
 local playerData
@@ -28,7 +29,25 @@ end
 local CoinsEvent, CrateFunction, EquipEvent, CrateShown
 
 ---------------------------------------------------------------- monedas
--- Suma monedas respetando el tope por hora. Devuelve lo que de verdad sumó.
+-- x2 con el boost de 15 min o el pase x2 permanente (no se suman entre sí). Config/Monetizacion.
+function Economy.CoinMultiplier(player)
+	if player:GetAttribute("PaseMonedasX2") == true or playerData.BoostActive(player, "Monedas") then
+		return Monetizacion.CoinMultiplier
+	end
+	return 1
+end
+
+-- ¿Se pueden conseguir monedas con Robux? (boost x2, pase x2 o el pase de temporada, que da monedas). En cuanto
+-- uno de ellos tenga ID, la caja básica cuenta como «objeto aleatorio pagado» y se oculta donde PolicyService
+-- lo prohíbe.
+function Economy.CoinsBuyable()
+	local p = Monetizacion.Products
+	return (p.MonedasX2.ProductId or 0) ~= 0 or (p.PaseTemporada.ProductId or 0) ~= 0
+		or (Monetizacion.Passes.MonedasX2.GamePassId or 0) ~= 0
+end
+
+-- Suma monedas respetando el tope por hora (contado sobre las monedas normales; con x2 llega el doble).
+-- Devuelve lo que de verdad sumó.
 function Economy.Award(player, amount, reason)
 	if type(amount) ~= "number" or amount <= 0 then return 0 end
 	local now = os.clock()
@@ -41,10 +60,11 @@ function Economy.Award(player, amount, reason)
 	local room = Cosmetics.Coins.HourlyCap - total
 	amount = math.floor(math.min(amount, room))
 	if amount <= 0 then return 0 end
-	if not playerData.AddCoins(player, amount) then return 0 end
+	local multiplier = Economy.CoinMultiplier(player)
+	if not playerData.AddCoins(player, amount * multiplier) then return 0 end
 	table.insert(list, { now, amount })
-	CoinsEvent:FireClient(player, amount, reason)
-	return amount
+	CoinsEvent:FireClient(player, amount * multiplier, multiplier > 1 and ((reason or "") .. " · x2") or reason)
+	return amount * multiplier
 end
 
 -- Pelea terminada (la llama FightService). stats = { seconds, won, hits, dodges, abandoned }.
@@ -99,6 +119,10 @@ end
 local function allowedPaid(player)
 	return player:GetAttribute("CajasPagadasPermitidas") == true
 end
+-- La caja básica se oculta donde las cajas pagadas están prohibidas si las monedas se pueden comprar con Robux.
+function Economy.BasicAllowed(player)
+	return not Economy.CoinsBuyable() or allowedPaid(player)
+end
 
 local lastOpen = {}
 local function onCrateRequest(player, action, crateId)
@@ -115,6 +139,7 @@ local function onCrateRequest(player, action, crateId)
 	if lastOpen[player] and os.clock() - lastOpen[player] < 1 then return { Error = "Espera un momento" } end
 	lastOpen[player] = os.clock()
 	if not crate or crate.Currency ~= "Monedas" then return { Error = "Esa caja no se compra con monedas" } end
+	if not Economy.BasicAllowed(player) then return { Error = "Esta caja no está disponible en tu región" } end
 	if not playerData.SpendCoins(player, crate.Price) then return { Error = "No te alcanzan las monedas" } end
 	local result = open(player, crate)
 	if not result then
@@ -132,19 +157,25 @@ function Economy.DebugOpen(player, crateId)
 	return result and (result.Prize.Kind .. ":" .. result.Prize.Id .. ":" .. result.Prize.Rarity) or "error"
 end
 
--- Developer Products: se entrega solo una vez por recibo y solo cuando quedó guardado.
-local function processReceipt(info)
-	local player = Players:GetPlayerByUserId(info.PlayerId)
-	if not player then return Enum.ProductPurchaseDecision.NotProcessedYet end
-	local crate
+-- Abre una caja sin cobrarla (recompensa del pase de temporada) y gira la ruleta en la pantalla del jugador.
+function Economy.OpenFree(player, crateId)
+	local crate = Cosmetics.CrateById[crateId]
+	local result = crate and open(player, crate)
+	if result then CrateShown:FireClient(player, result) end
+	return result ~= nil
+end
+
+-- ¿Este Developer Product es una caja? (MonetizationService reparte los recibos de todos los productos).
+function Economy.CrateOfProduct(productId)
 	for _, c in ipairs(Cosmetics.Crates) do
-		if c.ProductId and c.ProductId ~= 0 and c.ProductId == info.ProductId then crate = c end
+		if c.ProductId and c.ProductId ~= 0 and c.ProductId == productId then return c end
 	end
-	if not crate then return Enum.ProductPurchaseDecision.NotProcessedYet end
-	local receipt = tostring(info.PurchaseId)
-	if playerData.HasReceipt(player, receipt) then
-		return playerData.SaveNow(player) and Enum.ProductPurchaseDecision.PurchaseGranted or Enum.ProductPurchaseDecision.NotProcessedYet
-	end
+end
+
+-- Recibo de una caja: se entrega solo una vez por recibo y solo cuando quedó guardado.
+-- (El chequeo de recibo repetido lo hace MonetizationService antes de llamar aquí.)
+function Economy.GrantCrateReceipt(player, crate, receipt)
+	if not allowedPaid(player) then return Enum.ProductPurchaseDecision.NotProcessedYet end
 	local result = open(player, crate)
 	if not result then return Enum.ProductPurchaseDecision.NotProcessedYet end
 	playerData.AddReceipt(player, receipt)
@@ -210,6 +241,7 @@ local function track(player)
 	task.spawn(function()
 		local ok, info = pcall(function() return PolicyService:GetPolicyInfoForPlayerAsync(player) end)
 		player:SetAttribute("CajasPagadasPermitidas", ok and info and info.ArePaidRandomItemsRestricted == false or false)
+		player:SetAttribute("CajaBasicaPermitida", Economy.BasicAllowed(player))
 	end)
 	player.CharacterAdded:Connect(function() task.defer(applyGloves, player) end)
 	player:GetAttributeChangedSignal("GuanteEquipado"):Connect(function() applyGloves(player) end)
@@ -238,7 +270,7 @@ function Economy.Start(dataService)
 	remote("Festejo", "RemoteEvent").OnServerEvent:Connect(onEmote)
 	CrateFunction.OnServerInvoke = onCrateRequest
 	EquipEvent.OnServerEvent:Connect(onEquip)
-	MarketplaceService.ProcessReceipt = processReceipt
+	-- MarketplaceService.ProcessReceipt lo pone MonetizationService (un solo receptor para todos los productos).
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
 	Players.PlayerRemoving:Connect(function(player) earned[player], lastOpen[player], lastEmote[player] = nil, nil, nil end)

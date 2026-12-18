@@ -370,4 +370,22 @@ E.Flat = {
 		{ "cristal", -0.3, 0.3, 0.3, 0.42, -14, C(150, 224, 255), 0, Frame = 2 }, { "cristal", 0.3, 0.3, 0.3, 0.42, 14, C(150, 224, 255), 0, Frame = 5 }, { "cristal", -0.17, 0.37, 0.2, 0.26, -6, C(190, 236, 255), 0, Frame = 8, Front = true },
 		{ "cristal", 0.19, 0.38, 0.2, 0.26, 8, C(190, 236, 255), 0, Frame = 11, Front = true }, { "esquirla", 0, 0, 0.08, 0.08, 0, WHITE, 0, N = 8, R = 0.42, Spin = 16, Front = true } },
 }
+-- Pase de temporada T1 «Furia esmeralda» (2026-12-18): exclusivos del camino premium. Son recetas existentes
+-- con el tono cambiado a verde jade (mismo brillo y saturación de cada capa, así respetan la escala de rarezas).
+local function retint(value, hue)
+	if typeof(value) == "Color3" then
+		local _, sat, val = value:ToHSV()
+		return Color3.fromHSV(hue, sat, val)
+	elseif type(value) == "table" then
+		local copy = {}
+		for k, v in pairs(value) do copy[k] = retint(v, hue) end
+		return copy
+	end
+	return value
+end
+local JADE = 0.39
+E.Gloves.jade_t1 = retint(E.Gloves.escarcha_2026, JADE)
+E.Auras.Jade = retint(E.Auras.Lightning, JADE)
+E.Entrances.trueno_jade = retint(E.Entrances.superestrella, JADE)
+E.Flat.trueno_jade = retint(E.Flat.superestrella, JADE)
 return E

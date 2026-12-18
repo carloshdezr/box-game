@@ -45,6 +45,7 @@ local function buildRing(info, index)
 	local height = 3 -- altura de la lona sobre el piso
 	local palette = Theme.Gym
 	local top = center.Y + height
+	ring.center, ring.name = Vector3.new(center.X, top, center.Z), "Ring " .. index -- (porras: Fight.CheerRing)
 	local platform = part(model, "Plataforma", Vector3.new(half * 2 + 2, height, half * 2 + 2), CFrame.new(center + Vector3.new(0, height / 2, 0)), palette.Navy)
 	local lona = part(model, "Lona", Vector3.new(half * 2, 0.2, half * 2), CFrame.new(center.X, top + 0.1, center.Z), palette.Canvas, Enum.Material.Fabric)
 	-- Logo del club en la lona y en el faldón de los cuatro lados (revisión visual).
@@ -793,6 +794,19 @@ function Fight.Begin(player, r, rivalPlayer)
 		end
 	end)
 	return true
+end
+
+-- Porras (2026-12-18, MonetizationService): el ring con pelea más cercano a una posición.
+-- Devuelve { Position, Name } o nil si no hay ninguna pelea en curso.
+function Fight.CheerRing(position)
+	local best, bestDistance
+	for _, r in pairs(rings) do
+		if r.fight and not r.fight.fake and r.center then
+			local d = position and (r.center - position).Magnitude or 0
+			if not best or d < bestDistance then best, bestDistance = r, d end
+		end
+	end
+	return best and { Position = best.center, Name = best.name } or nil
 end
 
 function Fight.Stop()

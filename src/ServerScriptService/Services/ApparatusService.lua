@@ -114,8 +114,8 @@ local function reward(player, stats, multiplier, tired)
 		if data[stat] >= cap then
 			capped += 1
 		else
-			local amount = perLevel * multiplier * (tired and Config.TiredRewardMultiplier or 1)
-			local room = Config.MaxPerMinute - (window.gained[stat] or 0)
+			local amount = perLevel * multiplier * (tired and Config.TiredRewardMultiplier or 1) * playerData.TrainingBoost(player)
+			local room = Config.MaxPerMinute * playerData.TrainingBoost(player) - (window.gained[stat] or 0)
 			if amount > room then amount, limited = math.max(room, 0), true end
 			window.gained[stat] = (window.gained[stat] or 0) + amount
 			local total = (window.fraction[stat] or 0) + amount

@@ -79,7 +79,8 @@ local function reward(player, punch, tired)
 			capped += 1
 		else
 			amount *= tired and Combat.TiredRewardMultiplier or 1
-			local room = Config.MaxPerMinute - (state.gained[stat] or 0)
+			amount *= playerData.TrainingBoost(player) -- boost x2 de entrenamiento (Config/Monetizacion)
+			local room = Config.MaxPerMinute * playerData.TrainingBoost(player) - (state.gained[stat] or 0)
 			if amount > room then amount, limited = math.max(room, 0), true end
 			state.gained[stat] = (state.gained[stat] or 0) + amount
 			local total = (state.fraction[stat] or 0) + amount

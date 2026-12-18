@@ -1,5 +1,130 @@
 # Economía: monedas, cajas y cosméticos
 
+## Monetización · 2026-12-18 · [claude]
+**Regla:** todo lo que se vende con Robux es **cosmético o de comodidad**. Nada cambia daño, defensa, velocidad, energía ni el tope de stats de cada rango. Precios e IDs en `src/ReplicatedStorage/Config/Monetizacion.lua`.
+
+Los IDs van **vacíos (0)**. Mientras estén así:
+- la tienda muestra «PRÓXIMAMENTE»;
+- el servidor no vende nada.
+
+El dueño los crea al publicar (ver `docs/PUBLICAR.md`).
+
+### Compras hormiga (Developer Products, se pueden repetir)
+| Producto | R$ | Qué da |
+|---|---|---|
+| x2 Monedas | 25 | 15 min de monedas dobles. Otra compra suma 15 min más. |
+| x2 Entrenamiento | 29 | 15 min: cada golpe de entrenamiento sube el doble, y también el tope por minuto. El tope del rango no cambia. |
+| Porra · Aplausos | 5 | Ovación del público sobre el ring con pelea más cercano. |
+| Porra · Confeti | 10 | Confeti de colores y ovación. |
+| Porra · Lluvia de oro | 15 | Confeti dorado, 3 fuegos y ovación. |
+| Festejo «Patada giratoria» (Épico) | 25 | Ese festejo, sin azar. |
+| Festejo «Mortal atrás» (Legendario) | 39 | Ese festejo, sin azar. |
+| Festejo «Breakdance» (Legendario) | 39 | Ese festejo, sin azar. |
+| Festejo «Giro de cabeza» (Mítico) | 49 | Ese festejo, sin azar. |
+| Título y color | 29 | Desbloquea para siempre elegir uno de 8 títulos fijos y uno de 8 colores para el nombre. |
+| Pase premium de temporada | 399 | Camino premium de la temporada actual. |
+
+Reglas de los productos:
+- **Boosts:**
+  - El temporizador se ve junto a las monedas y se pone rojo en el último minuto.
+  - El fin del boost se guarda como hora, así que sigue contando aunque salgas del juego.
+  - x2 Monedas no se vende a quien tiene el pase x2 permanente.
+- **Monedas dobles (boost o pase):** no se suman entre sí (x2 como máximo). El tope de 900/hora se cuenta sobre las monedas normales, así que con x2 llegan hasta 1 800/hora.
+- **Porras:**
+  - Solo se venden si hay alguna pelea en curso.
+  - Todos los jugadores ven el aviso «¡X mandó CONFETI al Ring 3!».
+- **Festejos sueltos:** no se venden si ya lo tienes.
+- **Título y color:**
+  - Los títulos son texto fijo del juego, así que no hace falta filtrarlos.
+  - Se puede cambiar como mucho una vez cada 3 s.
+
+### Pases (Game Passes, para siempre)
+| Pase | R$ | Qué da |
+|---|---|---|
+| VIP | 199 | Título «VIP» dorado, nombre dorado con brillo, entrada a la **Sala VIP** y título y color gratis. |
+| x2 Monedas permanente | 249 | Monedas dobles en peleas y entrenamiento, para siempre. |
+
+- **Sala VIP:**
+  - Es un cuarto aparte con sillones de cuero, barra, trofeos y vitrina del cinturón.
+  - Se entra por un portal dorado en el lobby, junto al del gym.
+  - Sin el pase, el portal abre la tienda en PASES.
+  - El servidor saca de la sala a quien entre sin el pase.
+
+### Pase de temporada
+- **Temporada 1 «Furia esmeralda»:** del 18 dic 2026 00:00 UTC al 22 ene 2027 00:00 UTC (5 semanas). Tiene cuenta regresiva y una pantalla propia en TIENDA → TEMPORADA.
+- **Niveles:** 30, de 200 XP cada uno (6 000 XP en total).
+- **XP:**
+
+  | Cómo se gana | XP |
+  |---|---|
+  | Pelea terminada (de al menos 25 s) | 20 |
+  | Victoria | +15 |
+  | Cada punto entero de stat entrenando | 4 |
+  | Cada misión diaria | 60–80 |
+
+- **Misiones diarias:**
+  - Hay 3 al día, las mismas para todos, y se renuevan a las 00:00 UTC.
+  - Salen de: terminar 3 peleas, ganar 2, conectar 50 golpes, subir 3 puntos de stat y esquivar 10 golpes.
+  - Quien ya tiene todos sus stats al tope de su rango recibe otra misión en lugar de la de entrenar.
+- **Ritmo estimado:** ~13 días jugando a diario (misiones más unas 10 peleas) y unas 3–4 semanas para quien juega 3 días por semana.
+- **Camino gratis** (para todos):
+
+  | Nivel | Recompensa |
+  |---|---|
+  | 2 | 100 monedas |
+  | 4 | 150 monedas |
+  | 6 | 200 monedas |
+  | 8 | Caja básica |
+  | 10 | 250 monedas |
+  | 12 | 150 monedas |
+  | 14 | 200 monedas |
+  | 16 | Caja básica |
+  | 18 | 250 monedas |
+  | 20 | 300 monedas |
+  | 22 | 200 monedas |
+  | 24 | Caja básica |
+  | 25 | Festejo «Shuffle» (Épico) |
+  | 26 | 250 monedas |
+  | 28 | 300 monedas |
+  | 30 | 500 monedas |
+
+  En total son 3 150 monedas, 3 cajas y 1 festejo.
+- **Camino premium** (399 R$): 120 monedas en cada nivel, salvo los 3 exclusivos de la temporada:
+
+  | Nivel | Exclusivo |
+  |---|---|
+  | 10 | Entrada «Trueno esmeralda» (Legendaria) |
+  | 20 | Aura «Furia esmeralda» (Mítica) |
+  | 30 | Guante «Puños de jade» (Mítico) |
+
+  En total son 3 240 monedas y los 3 exclusivos.
+- **Exclusivos:**
+  - Nunca salen en cajas (`Pase = "T1"` en Cosmetics).
+  - Son recetas visuales existentes recoloreadas en verde jade, con la misma escala de rareza.
+- **Entrega:**
+  - Las recompensas se entregan solas al subir de nivel; no hace falta un botón de reclamar.
+  - Si compras el premium tarde, recibes de golpe todo lo que ya alcanzaste.
+  - Un objeto repetido da las monedas de un repetido.
+- **Fin de la temporada:**
+  - Ya no se gana XP ni se vende el pase.
+  - La siguiente temporada usa otro `Id` y empieza de cero.
+  - Los objetos se quedan para siempre.
+
+### Reglas de Roblox
+- **Objetos aleatorios pagados:** las monedas ya se pueden comprar con Robux, porque x2 Monedas, el pase x2 y el pase premium dan monedas.
+  - En cuanto uno de esos productos tenga ID, la **caja básica también se oculta** donde PolicyService prohíbe los objetos aleatorios pagados (`ArePaidRandomItemsRestricted`). También se oculta si no se puede saber.
+  - El servidor la rechaza aunque alguien la pida a mano (`Economy.BasicAllowed`).
+  - La caja del camino gratis del pase se da en monedas (600) en esos países.
+  - La alternativa sin azar en esos países son los festejos sueltos y los exclusivos del pase.
+- **Probabilidades visibles:** se muestran por rareza en cada caja y por objeto en «VER», antes de comprar. Nada vendido cambia las probabilidades, porque no hay boosts de suerte.
+- **Cada compra se entrega una sola vez:**
+  - Hay un solo `ProcessReceipt` para cajas y productos.
+  - Si el recibo ya está en `Recibos`, solo se vuelve a guardar.
+  - Si no, se entrega, se anota el recibo y se confirma (`PurchaseGranted`) solo cuando quedó guardado. Si el guardado falla, Roblox reintenta y no se entrega dos veces.
+- **Sin intercambio:** no hay tradeo de objetos ni de monedas entre jugadores.
+- **Datos guardados:** los campos nuevos `Boosts`, `Perfil` y `Temporada` son opcionales; los registros viejos siguen siendo válidos. Cada valor se revisa con `PlayerDataSchema.ValidField` antes de guardarlo.
+
+
 ## Poses de entrada · 2026-12-13 01:01
 Nueva categoría Pose independiente del efecto Entrada, reunida en Entradas/Poses del inventario. Saludo gratis; Retador raro, Estrella épico y Campeón legendario salen en cajas elegibles. Se usan los clips Puño arriba, Músculo, Ovación y Provocación. Sin ventajas, precios directos nuevos ni migración de datos. Las probabilidades por rareza se mantienen; el detalle de cada caja calcula el porcentaje individual incluyendo poses. Premium continúa Próximamente hasta configurar ProductId.
 
@@ -23,7 +148,7 @@ Propuesta del 2026-12-09. Todos los números se ajustan en `src/ReplicatedStorag
   - Tope de **900 monedas por hora**, en ventana móvil de 60 minutos y por servidor.
   - Las peleas de menos de 25 s, como un abandono al instante, no dan nada.
   - Golpes y esquives tienen tope por pelea.
-- Las monedas **no se compran con Robux**. Así la caja básica no cuenta como "objeto aleatorio pagado".
+- ~~Las monedas no se compran con Robux.~~ Desde el 2026-12-18 sí (boost x2, pase x2, pase premium): ver «Reglas de Roblox» arriba; la caja básica se oculta donde PolicyService prohíbe objetos aleatorios pagados.
 - Se guardan en el campo nuevo `Monedas` del registro del jugador. Los registros viejos siguen siendo válidos.
 
 ## 2. Cajas
@@ -56,7 +181,7 @@ Las cajas premium incluyen objetos **exclusivos**: Corona del campeón, Galaxia 
   - El servidor consulta `GetPolicyInfoForPlayerAsync` al entrar el jugador.
   - Si `ArePaidRandomItemsRestricted` es verdadero, o no se puede saber, las cajas de Robux **no aparecen**.
   - El servidor también rechaza la compra aunque alguien la pida a mano.
-  - La caja básica, con monedas que no se compran, sigue disponible para todos.
+  - La caja básica sigue disponible para todos mientras ningún producto que da monedas tenga ID; después, se oculta igual (ver «Monetización · 2026-12-18»).
 - **Sin apuestas ni intercambio** entre jugadores: no hay tradeo ni forma de pasar objetos o monedas a otro jugador.
 - El **resultado lo decide el servidor antes de girar**. La ruleta solo lo muestra, y las casillas de relleno también las sortea el servidor con las mismas probabilidades.
 - **Compras con Robux:**

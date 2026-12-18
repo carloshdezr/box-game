@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Monetización · 2026-12-18 · [claude]
+- [x] Compras hormiga, pases VIP y x2, pase de temporada T1 (30 niveles, misiones diarias) y tienda con 4 pestañas. Probado en Play y en celular.
+- [x] Reglas de Roblox: recibos que se entregan una sola vez, caja básica oculta por PolicyService si las monedas se pueden comprar, probabilidades visibles.
+- [ ] Carlos: crear los Developer Products y Game Passes al publicar y pasar los IDs ([PUBLICAR.md](PUBLICAR.md)).
+- [ ] Probar países con Player Emulator y llenar el cuestionario de madurez.
+- [ ] Decidir si se queda x2 Entrenamiento (ver DECISIONES).
+
 ## Interfaz v2 (revisión UX y maquetas) · 2026-12-18 · [claude]
 - [x] [Revisión como jugador nuevo](maquetas-ui-v2/REVISION_UX.md): 28 problemas en PC y celular.
 - [x] [Maquetas v2 con antes/después](maquetas-ui-v2/index.html): 8 pantallas en PC y celular, más [respuesta al tocar](maquetas-ui-v2/interacciones.html).

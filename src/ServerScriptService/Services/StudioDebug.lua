@@ -88,6 +88,10 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			-- Llama una función de EconomyService (la misma copia que arrancó Main).
 			local economy = require(script.Parent.EconomyService)
 			return economy[name](player, table.unpack(value or {}))
+		elseif action == "Monetizacion" then
+			-- Llama una función de MonetizationService (DebugGrant, DebugReceipt, DebugXP, DebugPass). Sin cobrar nada.
+			local service = require(script.Parent.MonetizationService)
+			return service[name](player, table.unpack(value or {}))
 		elseif action == "SetCoins" and type(value) == "number" then
 			-- Deja las monedas en un valor exacto (para deshacer lo que sumaron las pruebas).
 			local current = playerData.GetCoins(player) or 0

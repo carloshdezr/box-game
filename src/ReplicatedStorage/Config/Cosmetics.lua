@@ -131,6 +131,8 @@ Cosmetics.Auras = {
  {Id="ascua",Name="Corazón de fuego",Rarity="Epico",Color=C(233,123,57),Effect="Fire"},
  {Id="constelacion",Name="Constelación",Rarity="Legendario",Color=C(176,145,235),Effect="Stars"},
  {Id="aurora_invierno",Name="Aurora de invierno",Rarity="Mitico",Color=C(132,230,235),Effect="Ice",OnlyCrate="leyenda",Season=true},
+ -- Pase de temporada T1 (2026-12-18): exclusivos del camino premium (Config/Monetizacion). Pase = nunca salen en cajas.
+ {Id="furia_jade",Name="Furia esmeralda",Rarity="Mitico",Color=C(70,220,130),Effect="Jade",Pase="T1"},
 }
 Cosmetics.Entrances = {
  {Id="sin_entrada",Name="Entrada clásica",Default=true,Rarity="Comun",Color=C(255,255,255)},
@@ -138,10 +140,12 @@ Cosmetics.Entrances = {
  {Id="llamarada",Name="Llamarada",Rarity="Epico",Color=C(231,120,64),Effect="Fire"},
  {Id="superestrella",Name="Superestrella",Rarity="Legendario",Color=C(214,184,113),Effect="Stars"},
  {Id="cometa_invierno",Name="Cometa invernal",Rarity="Legendario",Color=C(155,212,240),Effect="Ice",OnlyCrate="leyenda",Season=true},
+ {Id="trueno_jade",Name="Trueno esmeralda",Rarity="Legendario",Color=C(90,230,140),Effect="Lightning",Pase="T1"},
 }
+table.insert(Cosmetics.Gloves,{Id="jade_t1",Name="Puños de jade",Rarity="Mitico",Design="cristal",Color=C(46,150,96),Glow=C(140,255,190),GlowStrength=2,Effect="Ice",FxColor=C(80,230,140),Pase="T1"})
 table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rarity="Mitico",Design="cristal",Color=C(142,207,235),Glow=C(190,235,255),GlowStrength=2,Effect="Ice",OnlyCrate="leyenda",Season=true})
 -- Efecto por guante: el suyo, o el de su rareza (Cosmetics.GloveFx). Shape queda solo para el sonido especial.
-local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"}}
+local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"},jade_t1={"Crystal","Ice"}}
 for _,g in Cosmetics.Gloves do
  if g.Rarity=="Raro" and not g.Design then g.Design="base_neon" g.Glow=g.Glow or g.Color g.GlowStrength=g.GlowStrength or Cosmetics.RareGlow end
  local spec=special[g.Id] if spec then g.Shape=spec[1] g.Effect=g.Effect or spec[2] end
@@ -233,7 +237,7 @@ function Cosmetics.Pool(crate, rarity)
 	for _, info in ipairs(Cosmetics.Kinds) do
 		local kind = info.Kind
 		for _, item in ipairs(Cosmetics[info.Items]) do
-			if item.Rarity == rarity and not item.Default and not item.Free and (crate.Premium or not item.Exclusive)
+			if item.Rarity == rarity and not item.Default and not item.Free and not item.Pase and (crate.Premium or not item.Exclusive)
 				and (not item.OnlyCrate or item.OnlyCrate==crate.Id)
 				and (not item.Season or (os.time()>=Cosmetics.Season.Starts and os.time()<Cosmetics.Season.Ends)) then
 				table.insert(list, { Kind = kind, Id = item.Id })

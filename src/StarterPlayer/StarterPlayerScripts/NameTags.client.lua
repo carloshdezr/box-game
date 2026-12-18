@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
+local Monetizacion = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Monetizacion"))
 local player = Players.LocalPlayer
 local TagDistance = 90
 
@@ -20,20 +21,42 @@ local function build(other, character)
 	if tags[other] then tags[other].board:Destroy() end
 	local board = Instance.new("BillboardGui")
 	board.Name, board.Adornee, board.AlwaysOnTop = "EtiquetaJugador", head, false
-	board.Size, board.StudsOffsetWorldSpace = UDim2.fromOffset(220, 56), Vector3.new(0, 1.9, 0)
+	board.Size, board.StudsOffsetWorldSpace = UDim2.fromOffset(220, 78), Vector3.new(0, 2.3, 0)
 	board.MaxDistance, board.LightInfluence, board.ResetOnSpawn = TagDistance, 0, false
 	local name = Instance.new("TextLabel")
 	name.Name, name.BackgroundTransparency = "Nombre", 1
-	name.Size, name.Text = UDim2.new(1, 0, 0, 28), other.DisplayName
+	name.Size, name.Position, name.Text = UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, 22), other.DisplayName
 	name.TextColor3, name.TextScaled = Color3.new(1, 1, 1), true
 	name.Parent = board
 	Kit.Title(name, nil, Color3.new(1, 1, 1))
 	local badge = Instance.new("TextLabel")
-	badge.Name, badge.AnchorPoint, badge.Position = "Rango", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 31)
+	badge.Name, badge.AnchorPoint, badge.Position = "Rango", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 53)
 	badge.Parent = board
 	Kit.Title(badge, 13, Color3.new(1, 1, 1))
 	badge.Size = UDim2.fromOffset(96, 22)
 	Kit.Skin(badge, "BotonNaranja", { Cut = 6 })
+	-- Título y color del nombre (2026-12-18, compra «Título y color» o pase VIP). Texto fijo del juego.
+	local title = Instance.new("TextLabel")
+	title.Name, title.BackgroundTransparency, title.Size = "Titulo", 1, UDim2.new(1, 0, 0, 20)
+	title.Parent = board
+	Kit.Title(title, 15, Kit.Tone.Oro)
+	local shine = Instance.new("UIGradient")
+	shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 236, 160)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 190, 50)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 236, 160)) })
+	shine.Enabled, shine.Parent = false, name
+	local function look()
+		local vip = other:GetAttribute("PaseVIP") == true
+		local color = Color3.new(1, 1, 1)
+		for _, c in ipairs(Monetizacion.NameColors) do if c.Id == other:GetAttribute("ColorNombre") then color = c.Color end end
+		name.TextColor3 = vip and Monetizacion.VIPColor or color
+		shine.Enabled = vip
+		local t = other:GetAttribute("Titulo")
+		title.Text = vip and (t and ("VIP · " .. Kit.Upper(t)) or "VIP") or (t and Kit.Upper(t) or "")
+		title.TextColor3 = vip and Monetizacion.VIPColor or Color3.fromRGB(220, 226, 240)
+	end
+	look()
+	local looks = {}
+	for _, attr in ipairs({ "PaseVIP", "ColorNombre", "Titulo" }) do table.insert(looks, other:GetAttributeChangedSignal(attr):Connect(look)) end
+	board.Destroying:Connect(function() for _, c in ipairs(looks) do c:Disconnect() end end)
 	local function refresh()
 		local rank = other:GetAttribute("Rango")
 		badge.Text = rankText(rank)

@@ -321,11 +321,49 @@ function Service.AddReceipt(player, receiptId)
 	return true
 end
 
+-- Monetización (2026-12-18): Boosts, Perfil y Temporada. Devuelve una copia (nil si no hay sesión lista).
+local function deepCopy(value)
+	if type(value) ~= "table" then return value end
+	local copy = {}
+	for k, v in pairs(value) do copy[k] = deepCopy(v) end
+	return copy
+end
+local FIELDS = { Boosts = true, Perfil = true, Temporada = true }
+function Service.GetField(player, field)
+	local session = ready(player)
+	if not session or not FIELDS[field] then return nil, false end
+	return deepCopy(session.data[field]), true
+end
+-- Guarda el campo solo si es válido (si no, el registro no se podría volver a cargar).
+function Service.SetField(player, field, value)
+	local session = ready(player)
+	if not session or not FIELDS[field] then return false end
+	if value ~= nil and not Schema.ValidField(field, value) then
+		warn("[PlayerData] valor no válido para " .. field)
+		return false
+	end
+	session.data[field] = deepCopy(value)
+	return true
+end
+-- Boost activo (x2 monedas o x2 entrenamiento comprado por 15 min).
+function Service.BoostActive(player, name)
+	local session = sessions[player]
+	local boosts = session and session.loaded and session.data.Boosts
+	return boosts ~= nil and (boosts[name] or 0) > os.time()
+end
+
+-- Multiplicador de entrenamiento (boost x2 de 15 min). No cambia el tope de stats del rango.
+function Service.TrainingBoost(player)
+	if not Service.BoostActive(player, "Entreno") then return 1 end
+	return require(game:GetService("ReplicatedStorage").Config.Monetizacion).TrainingMultiplier
+end
+
 -- Solo pruebas en Studio: borra los campos de economía (el registro queda como antes de existir).
 function Service.ResetEconomy(player)
 	local session = ready(player)
 	if not session then return false end
 	session.data.Monedas, session.data.Cosmeticos, session.data.Recibos = nil, nil, nil
+	session.data.Boosts, session.data.Perfil, session.data.Temporada = nil, nil, nil
 	publish(player, session.data)
 	return true
 end

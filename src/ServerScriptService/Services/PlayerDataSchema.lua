@@ -62,7 +62,63 @@ function Schema.Validate(data)
 		end
 	end
 	if data.Recibos ~= nil and not stringList(data.Recibos, 200) then return false end
+	-- Monetización (2026-12-18): campos opcionales Boosts, Perfil y Temporada.
+	for _, field in ipairs({ "Boosts", "Perfil", "Temporada" }) do
+		if data[field] ~= nil and not Schema.ValidField(field, data[field]) then return false end
+	end
 	return true
+end
+
+local function int(value, min, max)
+	return validNumber(value) and value % 1 == 0 and value >= (min or 0) and value <= (max or 1e12)
+end
+local function intList(list, max, top)
+	if type(list) ~= "table" or #list > max then return false end
+	for key, value in pairs(list) do
+		if type(key) ~= "number" or not int(value, 0, top) then return false end
+	end
+	return true
+end
+-- Campos de monetización. Se revisan también ANTES de guardarlos en la sesión (PlayerDataService.SetField),
+-- para que un valor malo nunca deje el registro sin poder cargarse.
+function Schema.ValidField(field, value)
+	if type(value) ~= "table" then return false end
+	if field == "Boosts" then -- { Monedas = hasta (os.time), Entreno = hasta }
+		for key, v in pairs(value) do
+			if (key ~= "Monedas" and key ~= "Entreno") or not int(v, 0) then return false end
+		end
+		return true
+	elseif field == "Perfil" then -- { Titulo = "El Rayo", Color = "rojo", Desbloqueado = true }
+		for key, v in pairs(value) do
+			if key == "Desbloqueado" then
+				if type(v) ~= "boolean" then return false end
+			elseif key == "Titulo" or key == "Color" then
+				if type(v) ~= "string" or #v > 30 then return false end
+			else
+				return false
+			end
+		end
+		return true
+	elseif field == "Temporada" then
+		-- { Id, XP, Premium, Libre = {niveles reclamados}, Pago = {...}, Dia, Mis = {progreso x3}, Hechas = {0/1 x3} }
+		for key, v in pairs(value) do
+			if key == "Id" then
+				if type(v) ~= "string" or #v > 12 then return false end
+			elseif key == "XP" or key == "Dia" then
+				if not int(v, 0) then return false end
+			elseif key == "Premium" then
+				if type(v) ~= "boolean" then return false end
+			elseif key == "Libre" or key == "Pago" then
+				if not intList(v, 60, 100) then return false end
+			elseif key == "Mis" or key == "Hechas" or key == "Ids" then
+				if not intList(v, 5, 1e6) then return false end
+			else
+				return false
+			end
+		end
+		return true
+	end
+	return false
 end
 
 return Schema

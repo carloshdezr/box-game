@@ -474,7 +474,7 @@ function Kit.Money(parent, k)
 end
 
 -- Con una ventana abierta se esconden los botones y paneles del lobby, y el juego se ve borroso detrás.
-local HUD = { "StatsHUD", "MonedasHUD", "CajasHUD", "Viajes", "Emparejamiento", "NombreZona", "Festejo", "TrainingHUD", "BoxerControls" }
+local HUD = { "StatsHUD", "MonedasHUD", "OfertasHUD", "CajasHUD", "Viajes", "Emparejamiento", "NombreZona", "Festejo", "TrainingHUD", "BoxerControls" }
 local openWindows, hidden, blur = 0, {}, nil
 local function windowShown(open)
 	openWindows = math.max(0, openWindows + (open and 1 or -1))

@@ -31,8 +31,12 @@ if not detailOk then warn("[DetallePass] " .. tostring(detailError)) end
 require(Services.LeaderboardService).Start(PlayerData, Fight)
 local Economy = require(Services.EconomyService)
 Economy.Start(PlayerData)
+-- Monetización (2026-12-18): compras, pases, pase de temporada y sala VIP. Solo cosmético o comodidad.
+local Monetization = require(Services.MonetizationService)
+Monetization.Start(PlayerData, Economy, Fight)
 Fight.OnEnd = function(player, stats)
 	if not stats.won then PlayerData.EndStreak(player) end -- perder corta la racha (clasificación)
+	task.spawn(Monetization.FightEnded, player, stats) -- XP y misiones del pase de temporada
 	return Economy.FightEnded(player, stats)
 end
 require(Services.StudioDebug).Start(PlayerData, Combat, Apparatus, Fight)
