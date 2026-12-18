@@ -1,12 +1,5 @@
 # Bitácora
 
-## 2026-12-17 22:28 · [codex] · Diseño
-- Qué hice: integré VS, HUD Alas y resultado B. Play en 111090309292395 con Beto y datos en memoria, PC y simulador iPhone 17 Pro horizontal. Un pesado real llevó la vida de 26 a 20,5 sobre 100. Estela máxima de 5,5 puntos que volvió a cero y pulso rojo medido en ambos. Derrota por decisión, acción Lobby en PC y Revancha en móvil verificadas por evento.
-- Archivos tocados: Config/Fight, CosmeticFigure, Boxer, FightIntro, FightHUD, FightService, capturas/v8, REVISION_VISUAL y documentación de seguimiento.
-- Cómo probarlo: entrar a práctica, recibir daño hasta 25 % o menos y terminar. Abrir [comparación](capturas/v8/index.html). Para capturas se reencuadró la cámara, se repitió el instante VS y se adelantaron fases con StudioDebug.
-- Qué quedó mal o pendiente: corregido el conteo prematuro de asalto de la primera prueba. Continúa el aviso previo del asset 203785492. Falta revisión manual en dispositivo físico y PvP.
-- Siguiente paso recomendado: validar comodidad de los botones táctiles y legibilidad en pelea libre.
-
 ## 2026-12-17 22:11 · [codex] · Diseño
 - Qué hice: tres opciones de barras de pelea con retratos, porcentaje, estela de daño, alerta de vida baja, energía, guardia y puntos de ejemplo. Figma no estaba conectado. Playwright produjo seis vistas completas y dos comparativas.
 - Archivos tocados: docs/maquetas-ui-b/barras, BITACORA, ESTADO y DECISIONES.

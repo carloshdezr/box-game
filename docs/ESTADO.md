@@ -2,8 +2,7 @@
 
 ## Interfaz de pelea B · 2026-12-17 · [codex]
 - [x] Comparativas de barras en [PC](maquetas-ui-b/barras/pc.png) y [celular](maquetas-ui-b/barras/celular.png). [Maqueta animada](maquetas-ui-b/barras/index.html).
-- [x] Carlos eligió Alas. VS, HUD y resultado B integrados. [Maquetas y Play](capturas/v8/index.html) con Beto en PC y simulador iPhone 17 Pro horizontal. Estela, alerta, salida al lobby y revancha comprobadas con datos en memoria.
-- [ ] Siguiente paso de revisión manual. Carlos valida lectura y controles en teléfono real, después comprobar perspectiva del segundo jugador y revancha mutua en PvP. Sigue el aviso previo del asset 203785492.
+- [ ] Esperar la elección de Carlos. Después implementar HUD de pelea, VS y resultado, probar contra el NPC y comparar en ambos formatos. Mantener la tienda A y las demás pantallas actuales.
 
 ## Recta final · 2026-12-17 · [codex]
 - [x] [Guantes antes y después](REVISION_GUANTES.html). Revisados 23 de frente, perfil y durante el jab. Comunes y raros sin piezas de adorno.
