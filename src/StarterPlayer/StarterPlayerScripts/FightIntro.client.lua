@@ -10,8 +10,41 @@ local Settings=require(RS.Config.Presentation).VS
 local Intro=require(RS.Config.Fight).Intro
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui") gui.Name="FightIntro" gui.ResetOnSpawn=false gui.DisplayOrder=39 gui.Enabled=false gui.Parent=player:WaitForChild("PlayerGui")
-local Style=require(RS.Config.Fight).Display
-local Figure=require(RS.CosmeticFigure)
+local shade=Instance.new("Frame") shade.Size=UDim2.fromScale(1,1) shade.BackgroundColor3=Color3.fromRGB(7,10,19) shade.BackgroundTransparency=.08 shade.BorderSizePixel=0 shade.Parent=gui
+local function text(parent,value,pos,size,color)
+ local l=Instance.new("TextLabel") l.BackgroundTransparency=1 l.Text=value l.Position=pos l.Size=size l.TextScaled=true l.TextColor3=color or Color3.new(1,1,1) l.ZIndex=5 l.Parent=parent Kit.Title(l) return l
+end
+text(shade,"FIGHT NIGHT",UDim2.fromScale(.3,.06),UDim2.fromScale(.4,.08),Kit.Colors.Gold)
+local cards={}
+for i=1,2 do
+ local card=Instance.new("Frame") card.Name=i==1 and "Jugador" or "Rival" card.AnchorPoint=Vector2.new(.5,.5) card.Size=UDim2.fromScale(.38,.66) card.Position=UDim2.fromScale(i==1 and .26 or .74,.5) card.ZIndex=2 card.Parent=shade
+ Kit.Skin(card,i==1 and "MarcoRaro" or "MarcoMitico",{Cut=22,Glow=.9})
+ local image=Instance.new("ImageLabel") image.Name="Retrato" image.BackgroundTransparency=1 image.Position=UDim2.fromScale(.08,.03) image.Size=UDim2.fromScale(.84,.68) image.ScaleType=Enum.ScaleType.Fit image.ZIndex=3 image.Parent=card
+ local name=text(card,"",UDim2.fromScale(.04,.73),UDim2.fromScale(.92,.12))
+ local rank=text(card,"",UDim2.fromScale(.04,.87),UDim2.fromScale(.92,.08),Kit.Colors.Gold)
+ cards[i]={frame=card,image=image,name=name,rank=rank}
+end
+local vs=text(shade,"VS",UDim2.fromScale(.43,.39),UDim2.fromScale(.14,.23),Kit.Colors.Gold) vs.Rotation=-8
+text(shade,"EL COMBATE ESTÁ POR EMPEZAR",UDim2.fromScale(.2,.88),UDim2.fromScale(.6,.08))
+-- El retrato es el boxeador del juego (no la foto del avatar de Roblox, que tapaba al personaje).
+local viewport
+local playerViewport
+local function portrait(best, card)
+ if not best then return end
+ local old=best.Archivable best.Archivable=true local copy=best:Clone() best.Archivable=old
+ if not copy then return end
+ for _,o in copy:GetDescendants() do
+  if o:IsA("LuaSourceContainer") or o:IsA("BillboardGui") or o:IsA("Highlight") then o:Destroy()
+  elseif o:IsA("BasePart") then o.Anchored=true end
+ end
+ local viewport=Instance.new("ViewportFrame") viewport.Name="RetratoNPC" viewport.BackgroundTransparency=1 viewport.Size=card.image.Size viewport.Position=card.image.Position viewport.ZIndex=2 viewport.Parent=card.frame
+ viewport.Ambient=Color3.fromRGB(170,175,185) viewport.LightColor=Color3.new(1,1,1)
+ local world=Instance.new("WorldModel") world.Parent=viewport copy.Parent=world
+ local head=copy:FindFirstChild("Head") local root=copy:FindFirstChild("HumanoidRootPart")
+ if head and root then local cam=Instance.new("Camera") cam.FieldOfView=32 cam.CFrame=CFrame.lookAt(head.Position+root.CFrame.LookVector*7+Vector3.new(0,-.35,0),head.Position-Vector3.new(0,.55,0)) cam.Parent=viewport viewport.CurrentCamera=cam end
+ return viewport
+end
+-- PvP (2026-12-13): el rival es el otro jugador; el segundo jugador ve al primero como rival.
 local function rivalOf(ring)
  local second=ring:GetAttribute("Jugador2")
  if second then
@@ -24,106 +57,16 @@ local function rivalOf(ring)
  local best=fighters and fighters:FindFirstChild("Rival")
  return best,ring:GetAttribute("Rival") or "Rival",best and best:GetAttribute("Rango") or "SPARRING"
 end
-local Ink,Paper,Mint,Red=Style.Ink,Style.Paper,Style.Mint,Style.Red
-local U=UDim2.fromScale
-gui.ScreenInsets=Enum.ScreenInsets.None
-gui.ZIndexBehavior=Enum.ZIndexBehavior.Global
-local function block(parent,pos,size,color,z)
- local f=Instance.new("Frame")
- f.BorderSizePixel=0
- f.Position,f.Size,f.BackgroundColor3,f.ZIndex,f.Parent=pos,size,color,z,parent
- return f
+local function rivalPortrait(ring)
+ if viewport then viewport:Destroy() end
+ if playerViewport then playerViewport:Destroy() end
+ playerViewport=portrait(player.Character,cards[1])
+ local best,_,rank=rivalOf(ring)
+ viewport=portrait(best,cards[2])
+ cards[2].rank.Text=rank or "SPARRING"
 end
-local function text(parent,value,pos,size,color)
- local l=Instance.new("TextLabel")
- l.BackgroundTransparency=1
- l.Text,l.Position,l.Size,l.TextScaled=value,pos,size,true
- l.Font,l.TextColor3,l.ZIndex,l.Parent=Enum.Font.GothamBlack,color or Paper,6,parent
- return l
-end
-local shade=block(gui,U(0,0),U(1,1),Ink,1)
-local cards={}
-for i=1,2 do
- local left=i==1
- local tone=left and Mint or Red
- local card=block(shade,U(0,0),U(.5,.885),tone,2)
- card.AnchorPoint=Vector2.new(.5,.5)
- card.Name=left and "Jugador" or "Rival"
- local stripes=Instance.new("UIGradient")
- stripes.Color=ColorSequence.new(Color3.new(1,1,1),Color3.fromRGB(194,193,209))
- stripes.Rotation=left and 75 or 115
- stripes.Parent=card
- for j=0,18 do
-  local stripe=block(card,U(j/19,.48),U(.018,1.65),Ink,2)
-  stripe.AnchorPoint=Vector2.new(.5,.5)
-  stripe.Rotation=32
-  stripe.BackgroundTransparency=.945
- end
- local plate=block(card,U(left and .08 or .31,.71),U(.61,.22),Ink,5)
- plate.Rotation=-3
- local name=text(plate,"",U(.06,.31),U(.88,.58))
- local rank=text(plate,"",U(.06,.08),U(.88,.21),tone)
- cards[i]={frame=card,name=name,rank=rank}
-end
--- Separación oblicua con el mismo ángulo en las dos esquinas.
-for i=1,2 do
- local split=block(shade,U(.5,.442),U(.22,1.45),i==1 and Mint or Red,3)
- split.AnchorPoint=Vector2.new(i==1 and 1 or 0,.5)
- split.Rotation=14
- -- Girar sobre el centro de la pantalla.
- split.Size=U(.18,1.5)
- split.AnchorPoint=Vector2.new(.5,.5)
- local mask=Instance.new("UIGradient")
- mask.Transparency=NumberSequence.new({
-  NumberSequenceKeypoint.new(0,i-1),NumberSequenceKeypoint.new(.499,i-1),
-  NumberSequenceKeypoint.new(.501,2-i),NumberSequenceKeypoint.new(1,2-i)})
- mask.Parent=split
-end
-local divider=block(shade,U(.5,.442),U(.012,1.6),Ink,4)
-divider.AnchorPoint=Vector2.new(.5,.5)
-divider.Rotation=14
-local vs=text(shade,"VS",U(.5,.44),UDim2.fromOffset(176,105))
-vs.AnchorPoint=Vector2.new(.5,.5)
-local emphasis=Instance.new("UIScale",vs)
-local function fitVS()
- emphasis.Scale=math.min(gui.AbsoluteSize.X/910,gui.AbsoluteSize.Y/465)
-end
-gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitVS)
-fitVS()
-vs.Rotation=-10
-vs.ZIndex=8
-Kit.TextStroke(vs,Ink,6)
-local foot=block(shade,U(0,.885),U(1,.115),Ink,7)
-local ringText=text(foot,"",U(.04,.28),U(.52,.44))
-ringText.TextXAlignment=Enum.TextXAlignment.Left
-ringText.ZIndex=8
-local function portraits(ring)
- local other,_,rank=rivalOf(ring)
- for i,card in ipairs(cards) do
-  local fighter=if i==1 then player.Character else other
-  if fighter and card.source~=fighter then
-   if card.view then card.view:Destroy() end
-   card.view=Figure.Portrait(card.frame,fighter,i==2,false)
-   if card.view then
-    card.view.ZIndex=4
-    card.view.Position=U(i==1 and -.05 or .05,.05)
-    card.view.Size=U(1,.95)
-    card.source=fighter
-   end
-  end
- end
- cards[2].rank.Text="RIVAL   /   "..Kit.Upper(rank or "SPARRING")
-end
-local banner=text(gui,"",U(.12,.79),U(.76,.09),Paper)
-Kit.TextStroke(banner,Ink,3)
-local skip=Instance.new("TextButton")
-skip.Name,skip.Text="SaltarIntro","SALTAR   ›"
-skip.AnchorPoint,skip.Position=Vector2.new(1,1),U(.955,.99)
-skip.Size=U(.18,.096)
-skip.Font,skip.TextColor3,skip.BackgroundColor3=Enum.Font.GothamBlack,Ink,Paper
-skip.BorderSizePixel,skip.TextScaled,skip.ZIndex,skip.Parent=0,true,10,gui
-local limit=Instance.new("UITextSizeConstraint",skip)
-limit.MaxTextSize=22
+local banner=text(gui,"",UDim2.fromScale(.1,.84),UDim2.fromScale(.8,.1),Kit.Colors.Gold)
+local skip=Instance.new("TextButton") skip.Name="SaltarIntro" skip.Text="SALTAR INTRO" skip.AnchorPoint=Vector2.new(1,1) skip.Position=UDim2.new(1,-18,1,-16) skip.Size=UDim2.fromOffset(158,44) skip.TextSize=16 skip.Parent=gui Kit.Button(skip,"Azul") Kit.AutoScale(skip,1.1)
 skip.Activated:Connect(function() RS.Remotes.SaltarIntro:FireServer() end)
 local current
 local oldType
@@ -134,24 +77,18 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
   current=ring gui.Enabled=ring~=nil
   if ring then player:SetAttribute("IntroCamera",true) oldType=workspace.CurrentCamera.CameraType else player:SetAttribute("IntroCamera",nil) if oldType then workspace.CurrentCamera.CameraType=oldType oldType=nil end end
   if ring then
-   cards[1].name.Text=player.DisplayName cards[1].rank.Text="TÚ   /   "..Kit.Upper(player:GetAttribute("Rango") or "Novato")
-   cards[2].name.Text=select(2,rivalOf(ring)) portraits(ring)
-   ringText.Text="RING "..(ring.Name:match("%d+") or "1").."   /   "..(ring:GetAttribute("Jugador2") and "VERSUS" or "PRÁCTICA")
-   for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .25 or .75,.4425)}):Play() end
-   vs.Rotation=-24
-   Tween:Create(vs,TweenInfo.new(.28,Enum.EasingStyle.Back),{Rotation=-10}):Play()
-   Audio.Play("Intro")
+   cards[1].name.Text=player.DisplayName cards[1].rank.Text=player:GetAttribute("Rango") or "Novato"
+   cards[2].name.Text=select(2,rivalOf(ring)) rivalPortrait(ring)
+   for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .26 or .74,.5)}):Play() end
+   Kit.Pop(vs,.4) Audio.Play("Intro")
   else
-   for _,card in ipairs(cards) do
-    if card.view then card.view:Destroy() end
-    card.view,card.source=nil,nil
-   end
+   if viewport then viewport:Destroy() viewport=nil end
+   if playerViewport then playerViewport:Destroy() playerViewport=nil end
   end
  end
  if ring then
   local elapsed=workspace:GetServerTimeNow()-(ring:GetAttribute("IntroInicio") or workspace:GetServerTimeNow())
   shade.Visible=elapsed<Intro.VSSeconds
-  if shade.Visible and not cards[2].view then portraits(ring) end
   skip.Visible=player:GetAttribute("IntroVista")==true
   banner.Text=""
   local index=math.floor((elapsed-Intro.VSSeconds)/Intro.PoseSeconds)+1

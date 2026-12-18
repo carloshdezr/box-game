@@ -1,12 +1,6 @@
 -- Fase 4: pelea en el ring contra un NPC. Valores provisionales para probar y ajustar.
 return {
-    Display = {
-        Ink=Color3.fromRGB(11,16,28), Paper=Color3.fromRGB(255,244,217),
-        Mint=Color3.fromRGB(80,242,214), Red=Color3.fromRGB(255,83,73),
-        Energy=Color3.fromRGB(255,206,88), Guard=Color3.fromRGB(144,186,255),
-        LowLife=.25, PulseSeconds=1.1, TrailHold=.2, TrailFall=.36,
-    },
-    -- Rounds
+	-- Rounds
 	Rounds = 3,
 	RoundSeconds = 60,
 	RestSeconds = 8, -- descanso entre rounds, cada uno en su esquina
