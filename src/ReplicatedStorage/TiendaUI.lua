@@ -100,7 +100,7 @@ local function card(ctx, frame, w, h, skin, icon, name, desc, phone)
 	if type(icon) == "function" then icon(holder, s) else Kit.Sprite(holder, icon, s, { ZIndex = 3 }) end
 	local tx = w * 0.05 + s + w * 0.04
 	ctx.text(frame, name, phone and 14 or 24, White, tx, h * 0.08, w - tx - w * 0.04, h * 0.18, { TextXAlignment = Enum.TextXAlignment.Left })
-	local d = ctx.text(frame, desc or "", phone and 11 or 16, UI.Muted, tx, h * 0.27, w - tx - w * 0.04, h * 0.22,
+	local d = ctx.text(frame, desc or "", phone and 12 or 18, UI.Muted, tx, h * 0.27, w - tx - w * 0.04, h * 0.22,
 		{ TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true })
 	return d
 end
@@ -342,7 +342,7 @@ function T.Temporada(ctx, canvas, phone)
 		local y = trackTop + (phone and 22 or 38) + (row - 1) * (cellH + (phone and 6 or 10))
 		local tag = ctx.box(canvas, phone and 20 or 40, y, labelW, cellH)
 		Kit.Skin(tag, "Marco" .. label[2], { Cut = phone and 8 or 14 })
-		ctx.text(tag, label[1], phone and 11 or 19, label[2] == "Oro" and Tone.Oro or White, 2, cellH * 0.38, labelW - 4, cellH * 0.24)
+		ctx.text(tag, label[1], phone and 12 or 21, label[2] == "Oro" and Tone.Oro or White, 2, cellH * 0.38, labelW - 4, cellH * 0.24)
 	end
 	local sx = (phone and 20 or 40) + labelW + (phone and 6 or 12)
 	local track = ctx.new("ScrollingFrame", { Name = "Camino", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = phone and 4 or 8, ScrollBarImageColor3 = Tone.Oro,
@@ -370,7 +370,7 @@ function T.Temporada(ctx, canvas, phone)
 					Kit.Sprite(cell, "Candado", cellH * 0.28, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 2), ZIndex = 6 })
 				end
 				if not reached then
-					ctx.new("Frame", { BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.45, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 5 }, cell)
+					ctx.new("Frame", { BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.66, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 5 }, cell)
 				end
 			end
 		end
@@ -391,7 +391,7 @@ function T.Temporada(ctx, canvas, phone)
 		Kit.Skin(frame, done[i] == 1 and "MarcoOro" or "MarcoAcero", { Cut = phone and 8 or 14, Glow = done[i] == 1 and 0.6 or 0.2 })
 		if mission then
 			local p = math.min(progress[i] or 0, mission.Goal)
-			ctx.text(frame, string.format(mission.Text, mission.Goal), phone and 11 or 19, White, mw * 0.05, mh * 0.08, mw * 0.68, mh * 0.36,
+			ctx.text(frame, string.format(mission.Text, mission.Goal), phone and 13 or 21, White, mw * 0.05, mh * 0.08, mw * 0.68, mh * 0.36,
 				{ TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true })
 			ctx.text(frame, "+" .. mission.XP .. " XP", phone and 12 or 20, Tone.Verde, mw * 0.72, mh * 0.08, mw * 0.24, mh * 0.3, { TextXAlignment = Enum.TextXAlignment.Right })
 			local bback = ctx.box(frame, mw * 0.05, mh * 0.56, mw * 0.62, phone and 12 or 22)

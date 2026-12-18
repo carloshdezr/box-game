@@ -65,7 +65,7 @@ panel.Name, panel.Size, panel.Active, panel.Parent = "Stats", UDim2.fromOffset(4
 Kit.Skin(panel, "VidrioOro", { Cut = 24, Glow = 0.4 })
 Kit.Adapt(panel, function(phone, unit)
 	panel.Position = phone and UDim2.fromOffset(22 * unit, 16 * unit) or UDim2.fromOffset(40 * unit, 28 * unit)
-end, 0.56)
+end, 0.61)
 
 -- Placa del rango (cambia de metal con el rango) y victorias.
 local RankSkin = { Novato = "BotonVerde", Amateur = "BotonAzul", ["Semi-pro"] = "BotonNaranja" }
@@ -85,7 +85,7 @@ for index, name in ipairs(Stats.Names) do
 	row.Position, row.Size, row.Parent = UDim2.fromOffset(18, index * 58), UDim2.fromOffset(364, 50), panel
 	Kit.Sprite(row, "Stat" .. name, 46)
 	local left, right = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
-	Kit.Text(row, string.upper(name), 15, nil, { Name = "Titulo", Position = UDim2.fromOffset(58, 2), Size = UDim2.fromOffset(180, 20), TextXAlignment = left })
+	Kit.Text(row, string.upper(name), 18, nil, { Name = "Titulo", Position = UDim2.fromOffset(58, 2), Size = UDim2.fromOffset(180, 20), TextXAlignment = left })
 	local value = Kit.Text(row, "—", 19, nil, { Name = "Valor", Position = UDim2.fromOffset(184, 1), Size = UDim2.fromOffset(180, 22), TextXAlignment = right, RichText = true })
 	local back, fill = Instance.new("Frame"), Instance.new("Frame")
 	back.Name, back.Position, back.Size, back.Parent = "Barra", UDim2.fromOffset(60, 29), UDim2.fromOffset(302, 13), row

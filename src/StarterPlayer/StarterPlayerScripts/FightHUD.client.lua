@@ -73,7 +73,7 @@ end
 local top = Instance.new("Frame")
 top.Name, top.BackgroundTransparency, top.AnchorPoint = "Marcador", 1, Vector2.new(0.5, 0)
 top.Size, top.Parent = UDim2.fromOffset(1080, 140), gui
-Kit.Adapt(top, function(phone, unit) top.Position = UDim2.new(0.5, 0, 0, (phone and 2 or 4) * unit) end, 0.56)
+Kit.Adapt(top, function(phone, unit) top.Position = UDim2.new(0.5, 0, 0, (phone and 2 or 4) * unit) end, 0.635)
 local function bar(parent, x, y, width, height, color, options)
 	local back, fill = Instance.new("Frame"), Instance.new("Frame")
 	back.Position, back.Size, back.Parent = UDim2.fromOffset(x, y), UDim2.fromOffset(width, height), parent
@@ -85,7 +85,7 @@ local function panel(left, skin, color)
 	frame.Position, frame.Parent = UDim2.fromOffset(left and 0 or 610, 12), top
 	Kit.Skin(frame, skin, { Cut = 20, Glow = 0.7 })
 	local L, R = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
-	local name = Kit.Text(frame, "", 22, nil, { Name = "Nombre", Position = UDim2.fromOffset(left and 22 or 122, 12), Size = UDim2.fromOffset(326, 28),
+	local name = Kit.Text(frame, "", 24, nil, { Name = "Nombre", Position = UDim2.fromOffset(left and 22 or 122, 12), Size = UDim2.fromOffset(326, 28),
 		TextXAlignment = left and L or R, TextTruncate = Enum.TextTruncate.AtEnd })
 	local percent = Kit.Text(frame, "100 %", 24, nil, { Name = "VidaPorcentaje", Position = UDim2.fromOffset(left and 348 or 22, 12), Size = UDim2.fromOffset(100, 28),
 		TextXAlignment = left and R or L })
@@ -98,7 +98,7 @@ local rival = panel(false, "VidrioRojo", Kit.Tone.Rojo)
 local roundBox = Instance.new("Frame")
 roundBox.Name, roundBox.Size, roundBox.Position, roundBox.Parent = "Reloj", UDim2.fromOffset(156, 130), UDim2.fromOffset(462, 0), top
 Kit.Skin(roundBox, "MarcoOro", { Cut = 34, Glow = 0.8 })
-local roundText = Kit.Text(roundBox, "ROUND 1/3", 16, Kit.Tone.Oro, { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 20) })
+local roundText = Kit.Text(roundBox, "ROUND 1/3", 18, Kit.Tone.Oro, { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 20) })
 local clock = Kit.Text(roundBox, "1:00", 44, nil, { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 48) })
 local dots = {}
 for i = 1, Config.Rounds do

@@ -77,7 +77,7 @@ local board = Kit.Window(screen("Clasificacion", 36), "Clasificacion", "CLASIFIC
 	local tabs = {}
 	for i, info in ipairs(TABS) do
 		local b = Instance.new("TextButton")
-		b.Name, b.Text, b.TextSize = info.Id, "", phone and 12 or 19
+		b.Name, b.Text, b.TextSize = info.Id, "", phone and 13 or 21
 		b.Position, b.Size = UDim2.fromOffset(left + (i - 1) * (tabW + gap), tabY), UDim2.fromOffset(tabW, tabH)
 		b.Parent = canvas
 		Kit.Button(b, "Naranja", { Cut = phone and 8 or 12, Glow = 0.5, NoHover = true })

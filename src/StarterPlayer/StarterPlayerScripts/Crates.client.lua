@@ -115,7 +115,9 @@ local function itemIcon(parent, kind, item, x, y, w, h, options)
 	else
 		local view = Preview.Create(holder, item, kind, math.min(w, h))
 		view.AnchorPoint, view.Position, view.ZIndex = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0), 3
-		if dark then view.ImageColor3, view.Ambient, view.LightColor = Color3.fromRGB(14, 16, 24), Color3.new(), Color3.new() end
+		if dark then
+			view.ImageColor3, view.Ambient, view.LightColor = Color3.fromRGB(131, 143, 168), Color3.fromRGB(114, 126, 164), Color3.fromRGB(120, 125, 142)
+		end
 	end
 	return holder
 end
@@ -142,7 +144,7 @@ Kit.Adapt(buttons, function(phone, unit)
 	local w, h, gap = phone and 122 or 220, phone and 40 or 68, phone and 8 or 14
 	buttons.Size = UDim2.fromOffset(w, h * 5 + gap * 4)
 	buttons.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 46 or 78) * unit)
-	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "TIENDA" }, { seasonButton, "Verde", "PASE " .. require(ReplicatedStorage.Config.Monetizacion).Season.Id, "Corona" }, { rankButton, "Azul", "CLASIFICACIÓN", "Trofeo" }, { cupButton, "Rojo", "TORNEOS", "Corona" } }) do
+	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "TIENDA" }, { seasonButton, "Verde", "PASE " .. require(ReplicatedStorage.Config.Monetizacion).Season.Id, "Corona" }, { rankButton, "Azul", phone and "RANKING" or "CLASIFICACIÓN", "Trofeo" }, { cupButton, "Rojo", "TORNEOS", "Corona" } }) do
 		local b = spec[1]
 		clear(b)
 		b.Size, b.Position = UDim2.fromOffset(w, h), UDim2.fromOffset(0, (i - 1) * (h + gap))
@@ -179,22 +181,6 @@ local function open(crate)
 	if result.Prompted then return end
 	return result
 end
--- Cápsulas con la probabilidad de cada rareza; la última fila queda centrada.
-local function odds(parent, crate, x, y, w, h, gap, perRow)
-	local list = {}
-	for _, rarity in ipairs(Cosmetics.RarityOrder) do if (crate.Odds[rarity] or 0) > 0 then table.insert(list, rarity) end end
-	local columns = math.min(#list, perRow)
-	local cw = math.min(perRow == 5 and 104 or w, (w - gap * (columns - 1)) / columns)
-	local rows = math.ceil(#list / columns)
-	for i, rarity in ipairs(list) do
-		local row, column = math.floor((i - 1) / columns), (i - 1) % columns
-		local inRow = row == rows - 1 and #list - row * columns or columns
-		local chip = box(parent, x + (w - inRow * cw - (inRow - 1) * gap) / 2 + column * (cw + gap), y + row * (h + gap), cw, h)
-		Kit.Skin(chip, "Marco" .. rarity, { Cut = h * 0.2 })
-		text(chip, rarityName(rarity), math.min(h * 0.26, 14), Tone[rarity], 4, h * 0.13, cw - 8, h * 0.27)
-		text(chip, pct(crate.Odds[rarity]), h * 0.37, White, 4, h * 0.45, cw - 8, h * 0.39)
-	end
-end
 local shop
 -- Pestañas de la tienda (2026-12-18). CAJAS es la de siempre; las otras las dibuja ReplicatedStorage.TiendaUI.
 local SHOP_TABS = { { "Cajas", "CAJAS", "Naranja" }, { "Ofertas", "OFERTAS", "Rojo" }, { "Pases", "PASES", "Oro" }, { "Temporada", "TEMPORADA", "Verde" } }
@@ -203,11 +189,11 @@ local shopContext = { new = new, box = box, text = text, clear = clear, itemIcon
 	close = function() shop.Close() end }
 local function drawShopTabs(canvas, phone)
 	local W = phone and 874 or 1600
-	local bw, bh, gap = phone and 150 or 250, phone and 32 or 50, phone and 8 or 16
+	local bw, bh, gap = phone and 150 or 250, phone and 30 or 50, phone and 8 or 16
 	local left = (W - #SHOP_TABS * bw - (#SHOP_TABS - 1) * gap) / 2
 	for i, info in ipairs(SHOP_TABS) do
 		local on = info[1] == shopTab
-		local b = new("TextButton", { Name = "Pestana" .. info[1], Text = info[2], TextSize = phone and 13 or 21, Position = UDim2.fromOffset(left + (i - 1) * (bw + gap), phone and 46 or 94),
+		local b = new("TextButton", { Name = "Pestana" .. info[1], Text = info[2], TextSize = phone and 15 or 22, Position = UDim2.fromOffset(left + (i - 1) * (bw + gap), phone and 44 or 94),
 			Size = UDim2.fromOffset(bw, bh) }, canvas)
 		Kit.Button(b, info[3], { Cut = bh * 0.24, Glow = on and 0.6 or 0, NoHover = true })
 		if not on then
@@ -222,32 +208,192 @@ local function drawShopTabs(canvas, phone)
 		end)
 	end
 end
+local selectedCrate="basica"
+local Season=require(Config.Monetizacion).Season
+local function shortDate(timestamp)
+ local d=os.date("!*t",timestamp)
+ return d.day.." "..({"ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"})[d.month]
+end
+-- En conexiones lentas la hoja de cajas tarda en llegar. El cofre de metal local
+-- ocupa su mismo sitio hasta que el cliente puede dibujar el icono aprobado.
+local function crateArt(parent,crate,x,y,w,h)
+ local skin=CrateSkin[crate.Id]
+ local icon=Kit.Sprite(parent,skin[3],UDim2.fromOffset(w,h),{Position=UDim2.fromOffset(x,y),ZIndex=4})
+ if icon.IsLoaded then return end
+ local view=new("ViewportFrame",{BackgroundTransparency=1,Position=icon.Position,Size=icon.Size,ZIndex=3,
+  Ambient=Color3.fromRGB(155,158,177),LightDirection=Vector3.new(-.4,-1,-.5)},parent)
+ local camera3D=new("Camera",{FieldOfView=30,CFrame=CFrame.lookAt(Vector3.new(2.6,1.65,7.6),Vector3.new(0,.15,0))},view)
+ view.CurrentCamera=camera3D
+ local trim=Tone[skin[2]]
+ local dark=({basica=Color3.fromRGB(27,34,46),campeon=Color3.fromRGB(83,24,43),leyenda=Color3.fromRGB(41,16,52)})[crate.Id]
+ local function piece(x,y,z,w,h,d,c,tilt)
+  new("Part",{Anchored=true,Material=Enum.Material.Metal,Color=c,Size=Vector3.new(w,h,d),
+   CFrame=CFrame.new(x,y,z)*CFrame.Angles(0,0,math.rad(tilt or 0))},view)
+ end
+ piece(0,0,0,3.25,2.28,2.15,dark)
+ for _,i in {-1,1} do
+  for _,j in {-1,1} do piece(i*1.59,0,j*1.06,.135,2.34,.135,trim) end
+  piece(i*.62,1.39,0,.16,.58,.27,trim)
+ end
+ piece(0,1.65,0,1.39,.16,.27,trim)
+ for _,row in {-1.1,.51,1.12} do piece(0,row,0,3.34,.11,2.26,trim) end
+ piece(0,.5,1.16,.57,.55,.18,trim)
+ piece(0,.5,1.27,.14,.2,.04,dark)
+ piece(0,-.35,1.1,.57,.57,.1,trim,45)
+ Kit.UntilLoaded(icon,view)
+end
+local function samples(crate)
+ local chosen,others={},{}
+ for i,r in ipairs(Cosmetics.RarityOrder) do
+  if (crate.Odds[r] or 0)>0 then
+   local first
+   for _,ref in ipairs(Cosmetics.Pool(crate,r)) do
+    if ref.Kind=="Guante" then
+     local g=Cosmetics.GloveById[ref.Id]
+     if not first or ref.Id==Cosmetics.Showcase[i] then
+      if first then table.insert(others,first) end
+      first=g
+     else table.insert(others,g) end
+    end
+   end
+   if first then table.insert(chosen,first) end
+  end
+ end
+ for _,item in ipairs(others) do
+  if #chosen>=5 then break end
+  table.insert(chosen,item)
+ end
+ return chosen
+end
+local function drawCrates(canvas,phone,list)
+ local W,H=phone and 874 or 1600,phone and 402 or 900
+ local C=Color3.fromRGB
+ local left,right=Enum.TextXAlignment.Left,Enum.TextXAlignment.Right
+ local blue,muted=C(55,136,255),C(197,207,221)
+ local function label(p,v,x,y,w,h,c,align,slant)
+  local l=text(p,v,h*H*.86,c or White,x*W,y*H,w*W,h*H,{TextXAlignment=align or left})
+  if slant then l.FontFace=Font.new(Font.fromEnum(Enum.Font.GothamBlack).Family,Enum.FontWeight.Heavy,Enum.FontStyle.Italic) end
+  Kit.TextStroke(l,UI.Ink,phone and 1 or 1.7)
+  return l
+ end
+ local function rect(p,x,y,w,h,c,t)
+  return box(p,x*W,y*H,w*W,h*H,{BorderSizePixel=0,BackgroundColor3=c,BackgroundTransparency=t or 0})
+ end
+ local function slashes(x,y,c)
+  for j=0,1 do rect(canvas,x+j*.014,y,.008,.041,c).Rotation=25 end
+ end
+ local function button(name,x,y,w,h)
+  local b=new("TextButton",{Name=name,Text="",Position=UDim2.fromOffset(x*W,y*H),Size=UDim2.fromOffset(w*W,h*H),BackgroundColor3=C(25,32,44),BorderSizePixel=0},canvas)
+  Kit.Corner(b,UDim.new(0,H*.016))
+  Kit.Stroke(b,C(118,129,145),phone and 1 or 2,.4)
+  local press=new("UIScale",{Scale=1},b)
+  local function bounce(active)
+   TweenService:Create(press,TweenInfo.new(active and .055 or .16,Enum.EasingStyle.Quad),{Scale=active and .96 or 1}):Play()
+  end
+  b.MouseButton1Down:Connect(function() bounce(true) end)
+  b.MouseButton1Up:Connect(function() bounce(false) end)
+  b.MouseLeave:Connect(function() bounce(false) end)
+  return b
+ end
+ local current=list[1]
+ for _,v in list do if v.Id==selectedCrate then current=v end end
+ if not current then
+  label(canvas,"Cajas no disponibles en tu región. Consulta Ofertas.",.12,.43,.76,.07,White,Enum.TextXAlignment.Center)
+  return
+ end
+ selectedCrate=current.Id
+ rect(canvas,.312,.20,.001,.75,muted,.55)
+ for i,v in list do
+  local b=button(v.Id,.031,.209+.188*(i-1),.264,.161)
+  local on=v==current
+  Kit.Gradient(b,on and C(28,58,103) or C(35,42,54),on and C(12,36,71) or C(16,21,31),100)
+  if on then Kit.Stroke(b,blue,phone and 2 or 4) end
+  crateArt(b,v,.005*W,.015*H,.087*W,.128*H)
+  rect(b,.091,.027,.001,.108,muted,.42)
+  label(b,Kit.Upper((v.Name:gsub("^Caja ",""))),.102,.021,.155,.054,White,left,true)
+  local price=v.Premium and (v.RobuxPrice.." R$") or (v.Price.." monedas")
+  label(b,price,.102,.081,.151,.041,v.Premium and White or Tone.Oro)
+  if v.Premium and (v.ProductId or 0)==0 then label(b,"Próximamente",.102,.12,.16,.035,muted) end
+  b.Activated:Connect(function()
+   if not on then selectedCrate=v.Id shop.Redraw() end
+  end)
+ end
+ if table.find(list,Cosmetics.CrateById.leyenda) then
+  rect(canvas,.033,.809,.256,.002,muted,.55)
+  slashes(.043,.844,Tone.Oro)
+  label(canvas,"EXCLUSIVOS LEYENDA",.077,.84,.217,.046,White,left,true)
+  label(canvas,shortDate(Season.Starts).." – "..shortDate(Season.Ends).."  ·  "..Season.Id,.039,.897,.252,.039,muted)
+ end
+ slashes(.346,.212,blue)
+ label(canvas,Kit.Upper(current.Name),.384,.192,.34,.074,White,left,true)
+ local see=button("Ver",.756,.202,.201,.061)
+ label(see,"VER CONTENIDO  ›",0,.005,.2,.05,muted,Enum.TextXAlignment.Center)
+ see.Activated:Connect(function() showDetail(current) end)
+ Kit.Sprite(canvas,"Radial",UDim2.fromOffset(W*.35,H*.38),{Position=UDim2.fromOffset(W*.313,H*.255),ImageColor3=blue,ImageTransparency=.28})
+ crateArt(canvas,current,.335*W,.268*H,.303*W,.327*H)
+ slashes(.657,.285,Tone.Oro)
+ label(canvas,"PROBABILIDADES",.695,.275,.26,.055,White,left,true)
+ for i,r in Cosmetics.RarityOrder do
+  local y=.34+(i-1)*.052
+  rect(canvas,.651,y,.305,.002,muted,.55)
+  Kit.Corner(rect(canvas,.655,y+.012,.017,.03,Tone[r]),UDim.new(.2,0))
+  label(canvas,Cosmetics.Rarities[r].Name,.686,y+.003,.17,.046)
+  label(canvas,pct(current.Odds[r] or 0),.85,y+.003,.103,.046,White,right)
+ end
+ rect(canvas,.338,.611,.621,.002,muted,.55)
+ for i,g in ipairs(samples(current)) do
+  local b=button(g.Id,.337+(i-1)*.127,.635,.115,.184)
+  Kit.Gradient(b,C(41,48,61),C(14,22,34),90)
+  local icon=new("ImageLabel",{Image=GloveIcons[g.Id] or "",BackgroundTransparency=1,Position=UDim2.fromScale(.03,.01),Size=UDim2.fromScale(.94,.67),ScaleType=Enum.ScaleType.Fit,ZIndex=3},b)
+  task.defer(function()
+   if not b.Parent or icon.IsLoaded then return end
+   local view=Preview.Create(b,g,"Guante",H*.153)
+   view.AnchorPoint,view.Position,view.ZIndex=Center,UDim2.fromScale(.5,.36),3
+   local function check() if icon.IsLoaded then view:Destroy() end end
+   icon:GetPropertyChangedSignal("IsLoaded"):Connect(check)
+   check()
+  end)
+  label(b,g.Name:gsub("^Guantes de[l]? ",""):gsub("^Guantes ",""),.004,.125,.107,.045,White,Enum.TextXAlignment.Center)
+  rect(b,.002,.174,.111,.01,Tone[g.Rarity])
+  b.Activated:Connect(function() showItem("Guante",g,"tienda") end)
+ end
+ local premium=current.Premium
+ local soon=premium and (current.ProductId or 0)==0
+ local coins=player:GetAttribute("Monedas") or 0
+ local ratio=premium and 0 or math.clamp(coins/current.Price,0,1)
+ if not premium then
+  label(canvas,Kit.Number(coins).." / "..Kit.Number(current.Price).." monedas",.337,.852,.36,.045)
+  local meter=rect(canvas,.337,.909,.362,.033,C(36,44,58))
+  Kit.Corner(meter,UDim.new(.22,0))
+  Kit.Stroke(meter,muted,phone and 1 or 2)
+  if ratio>0 then
+   local fill=rect(meter,0,0,.362*ratio,.033,Tone.Oro)
+   Kit.Corner(fill,UDim.new(.22,0))
+   Kit.Gradient(fill,C(255,230,125),C(204,132,26),90)
+  end
+ else
+  label(canvas,current.RobuxPrice.." Robux",.338,.865,.365,.064,Tone.Oro)
+ end
+ local buy=button("Comprar",.722,.86,.236,.087)
+ local off=soon or (not premium and ratio<1)
+ Kit.Gradient(buy,off and C(104,111,127) or C(48,205,115),off and C(58,65,80) or C(14,105,65),90)
+ label(buy,soon and "PRÓXIMAMENTE" or premium and "COMPRAR" or "ABRIR  ·  "..current.Price,.007,.012,premium and .222 or .19,.063,off and muted or White,Enum.TextXAlignment.Center,true)
+ if not premium then Kit.Sprite(buy,"Moneda",.055*H,{AnchorPoint=Center,Position=UDim2.fromScale(.91,.5),ZIndex=6}) end
+ if not off then
+  buy.Activated:Connect(function()
+   local result=open(current)
+   if result then shop.Back.Visible=false spin(result) end
+  end)
+ end
+end
 shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA", function(canvas, phone)
 	local W = phone and 874 or 1600
 	drawShopTabs(canvas, phone)
-	noticeLabel = text(canvas, "", phone and 14 or 20, Tone.Oro, 0, phone and 386 or 872, W, phone and 16 or 24, { ZIndex = 30 })
+ canvas.Titulo.Text=shopTab=="Cajas" and "TIENDA DE CAJAS" or "TIENDA  /  "..Kit.Upper(shopTab)
+ noticeLabel = text(canvas, "", phone and 14 or 20, Tone.Oro, 0, phone and 386 or 872, W, phone and 16 or 24, { ZIndex = 30 })
 	if shopTab ~= "Cajas" then
 		TiendaUI[shopTab](shopContext, canvas, phone)
 		return
-	end
-	if not phone then
-		for i, id in ipairs(Cosmetics.Showcase or {}) do
-			local item = Cosmetics.GloveById[id]
-			if item then
-				local rarity = item.Rarity
-				local card = new("TextButton", { Name = id, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(50 + (i - 1) * 304, 160), Size = UDim2.fromOffset(284, 372) }, canvas)
-				Kit.Skin(card, "Marco" .. rarity, { Cut = 20, Glow = rarity == "Comun" and 0.35 or 0.85 })
-				energy(card, rarity, UDim2.fromOffset(320, 320), UDim2.fromOffset(142, 186))
-				local view = Preview.Create(card, item, "Guante", 290)
-				view.AnchorPoint, view.Position, view.ZIndex = Center, UDim2.fromOffset(142, 186), 3
-				text(card, rarityName(rarity), 28, Tone[rarity], 0, 20, 284, 36)
-				new("Frame", { BorderSizePixel = 0, BackgroundColor3 = White, BackgroundTransparency = 0.8, Position = UDim2.fromOffset(12, 317), Size = UDim2.fromOffset(260, 1), ZIndex = 3 }, card)
-				text(card, item.Name, 16, White, 12, 322, 260, 34)
-				if rarity == "Mitico" then Kit.Sprite(card, "CoronaRoja", UDim2.fromOffset(66, 44), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(142, -14), ZIndex = 6 }) end
-				card.Activated:Connect(function() showItem("Guante", item, "tienda") end)
-			end
-		end
-		text(canvas, "Temporada Invierno 2026 · objetos exclusivos en la Caja Leyenda · 12 dic – 31 ene", 16, UI.Muted, 300, 540, 1000, 22)
 	end
 	local list = {}
 	for _, crate in ipairs(Cosmetics.Crates) do
@@ -257,55 +403,17 @@ shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA", function(canvas,
 			or not crate.Premium and player:GetAttribute("CajaBasicaPermitida") ~= false
 		if allowed then table.insert(list, crate) end
 	end
-	if #list == 0 then
-		text(canvas, "Las cajas no están disponibles en tu región. Mira OFERTAS: festejos sin azar.", phone and 16 or 26, White, 0, phone and 200 or 420, W, phone and 24 or 40)
-	end
-	local step, cw, ch, top = phone and 272 or 508, phone and 262 or 484, phone and 308 or 292, phone and 86 or 574
-	local left = (W - (#list - 1) * step - cw) / 2
-	for i, crate in ipairs(list) do
-		local skin = CrateSkin[crate.Id] or CrateSkin.basica
-		local card = box(canvas, left + (i - 1) * step, top, cw, ch, { Name = "Caja_" .. crate.Id })
-		Kit.Skin(card, "Marco" .. skin[1], { Cut = phone and 18 or 24, Glow = crate.Premium and 0.85 or 0.35 })
-		local x, y, name = 192, 78, Kit.Upper(crate.Name)
-		if phone then
-			text(card, name, 20, Tone[skin[2]], 10, 14, cw - 20, 26)
-			Kit.Sprite(card, skin[3], UDim2.fromOffset(150, 127), { Position = UDim2.fromOffset(56, 40), ZIndex = 3 })
-			odds(card, crate, 12, 172, 238, 34, 5, (crate.Odds.Comun or 0) > 0 and 3 or 2)
-			x, y = 14, 256
-		else
-			Kit.Sprite(card, skin[3], UDim2.fromOffset(184, 156), { Position = UDim2.fromOffset(6, 22), ZIndex = 3 })
-			text(card, name, 28, Tone[skin[2]], 192, 28, 276, 36)
-			text(card, "Probabilidades:", 15, UI.Muted, 192, 156, 276, 20)
-			odds(card, crate, 18, 192, 448, 76, 8, 5)
-		end
-		local vw, bw, bh, gap = phone and 78 or 118, phone and 146 or 148, phone and 48 or 58, 10
-		local see = new("TextButton", { Name = "Ver", Text = "VER", TextSize = phone and 15 or 20, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(vw, bh) }, card)
-		Kit.Button(see, "Acero", { Cut = phone and 10 or 12 })
-		see.Activated:Connect(function() showDetail(crate) end)
-		local soon = crate.Premium and (crate.ProductId or 0) == 0
-		local buy = new("TextButton", { Name = "Comprar", Text = "", TextSize = 25, Position = UDim2.fromOffset(x + vw + gap, y), Size = UDim2.fromOffset(bw, bh) }, card)
-		Kit.Button(buy, crate.Premium and "Verde" or "Naranja", { Cut = phone and 10 or 12, Glow = soon and 0 or 0.55 })
-		local icon, lift = phone and 26 or 32, soon and -6 or 0
-		Kit.Sprite(buy, crate.Premium and "Robux" or "Moneda", icon, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, bw * 0.17, 0.5, lift), ZIndex = 4 })
-		text(buy, tostring(crate.Premium and (crate.RobuxPrice or "?") or crate.Price), phone and 22 or 25, White, bw * 0.17 + icon + 4, lift, bw * 0.75 - icon, bh)
-		if soon then
-			Kit.Disable(buy, true)
-			text(buy, "PRÓXIMAMENTE", phone and 9 or 11, Tone.Oro, 0, bh * 0.68, bw, bh * 0.22)
-		end
-		buy.Activated:Connect(function()
-			local result = open(crate)
-			if result then
-				shop.Back.Visible = false
-				spin(result)
-			end
-		end)
-	end
+	drawCrates(canvas,phone,list)
+end)
+player:GetAttributeChangedSignal("Monedas"):Connect(function()
+ if shop.Back.Visible and shopTab=="Cajas" then shop.Redraw() end
 end)
 player:GetAttributeChangedSignal("CajasPagadasPermitidas"):Connect(shop.Redraw)
 player:GetAttributeChangedSignal("CajaBasicaPermitida"):Connect(shop.Redraw)
 -- Abre la tienda en una pestaña (también lo pide el servidor: p. ej. la puerta de la sala VIP sin pase).
 local function openShop(tabName)
-	if tabName and tabName ~= shopTab then
+	if not tabName then tabName="Cajas" end
+	if tabName ~= shopTab or tabName=="Cajas" then
 		shopTab = tabName
 		shop.Redraw()
 	end
@@ -557,7 +665,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	local tabButtons = {}
 	local gw, gh = phone and 140 or 247, phone and 132 or 202
 	for i, info in ipairs(TABS) do
-		local b = new("TextButton", { Name = info[1], Text = info[2], TextSize = phone and 11 or 17, Size = phone and UDim2.fromOffset(95, 34) or UDim2.fromOffset(164, 54),
+		local b = new("TextButton", { Name = info[1], Text = info[2], TextSize = phone and 12 or 19, Size = phone and UDim2.fromOffset(95, 34) or UDim2.fromOffset(164, 54),
 			Position = phone and UDim2.fromOffset(244 + (i - 1) * 100, 60) or UDim2.fromOffset(520 + (i - 1) * 174, 140) }, canvas)
 		Kit.Button(b, "Naranja", { Cut = phone and 8 or 12, Glow = 0.5, NoHover = true })
 		tabButtons[info[1]] = b
@@ -678,7 +786,7 @@ end
 
 -- El mostrador de la tienda en el lobby abre esta misma ventana (ProximityPrompt «TiendaCajas»).
 game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
-	if prompt.Name == "TiendaCajas" then shop.Open() end
+	if prompt.Name == "TiendaCajas" then openShop("Cajas") end
 end)
 
 -- EQUIPO y CAJAS se esconden al pelear y, en celular, al usar un aparato (ahí van sus botones).

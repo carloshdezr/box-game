@@ -58,6 +58,66 @@ local function useSprite(image, name)
 	end
 end
 Kit.SetSprite = useSprite
+-- Mantener identificables los controles mientras se resuelven las hojas de iconos.
+local function backupIcon(image,name)
+ if image.IsLoaded then return end
+ if not ({StatFuerza=true,Pesado=true,Moneda=true,Corona=true,CoronaRoja=true,Trofeo=true,Palomita=true,Esquiva=true,Candado=true,StatVelocidad=true,StatStamina=true})[name] and not name:find("^Medalla") then return end
+ local gold=Kit.Tone.Oro
+ local panel=Instance.new("Frame")
+ panel.Name,panel.Size,panel.BackgroundTransparency="IconoLocal",UDim2.fromScale(1,1),1
+ panel.ZIndex=image.ZIndex
+ local function part(x,y,w,h,color,angle,radius)
+  local f=Instance.new("Frame")
+  f.AnchorPoint,f.Position,f.Size=Vector2.new(.5,.5),UDim2.fromScale(x,y),UDim2.fromScale(w,h)
+  f.Rotation,f.BackgroundColor3,f.BorderSizePixel,f.ZIndex,f.Parent=angle or 0,color,0,panel.ZIndex,panel
+  Kit.Corner(f,UDim.new(radius or .14,0))
+  return f
+ end
+ if name=="StatFuerza" or name=="Pesado" then
+  local pair=Instance.new("ImageLabel")
+  pair.Image=require(Config.GloveIcons).clasico
+  pair.BackgroundTransparency,pair.Size,pair.ScaleType,pair.ZIndex,pair.Parent=1,UDim2.fromScale(1,1),Enum.ScaleType.Fit,panel.ZIndex,panel
+ elseif name=="Moneda" or name:find("^Medalla") then
+  local coin=part(.5,.5,.77,.77,gold,0,.5)
+  Kit.Stroke(coin,rgb(255,228,131),1.3)
+  Kit.Gradient(coin,rgb(255,221,97),rgb(197,108,4),65)
+  part(.5,.5,.35,.35,rgb(255,237,146),45)
+  part(.5,.5,.19,.19,rgb(187,96,12),45)
+ elseif name=="Corona" or name=="CoronaRoja" then
+  for n=-1,1 do
+   part(.5+n*.29,.49,.18,.52,gold,n*25)
+   part(.5+n*.39,.22,.115,.15,White,0,.5)
+  end
+  part(.5,.7,.77,.26,gold)
+  part(.5,.75,.7,.09,rgb(174,84,15))
+ elseif name=="Trofeo" then
+  for _,n in {-1,1} do
+   local rim=part(.5+n*.25,.36,.31,.32,gold,0,.5)
+   rim.BackgroundTransparency=1
+   Kit.Stroke(rim,gold,2)
+  end
+  part(.5,.38,.54,.52,gold,0,.42)
+  part(.5,.14,.64,.12,White)
+  part(.5,.67,.11,.26,gold)
+  part(.5,.84,.52,.12,gold)
+ elseif name=="Palomita" or name=="Esquiva" then
+  part(.32,.6,.41,.15,White,42)
+  part(.62,.48,.7,.15,White,-50)
+ elseif name=="Candado" then
+  local arch=part(.5,.39,.42,.48,gold,0,.5)
+  arch.BackgroundTransparency=1
+  Kit.Stroke(arch,gold,1.5)
+  part(.5,.65,.67,.45,gold)
+  part(.5,.65,.08,.17,UI.Ink)
+ elseif name=="StatVelocidad" or name=="StatStamina" then
+  local hue=name=="StatVelocidad" and gold or Kit.Tone.Verde
+  part(.47,.32,.22,.56,hue,32)
+  part(.52,.49,.46,.14,hue)
+  part(.54,.69,.19,.51,hue,32)
+ else return end
+ panel.Parent=image
+ Kit.UntilLoaded(image,panel)
+end
 function Kit.Sprite(parent, name, size, props)
 	local image = Instance.new("ImageLabel")
 	image.Name, image.BackgroundTransparency, image.ScaleType = name, 1, Enum.ScaleType.Fit
@@ -65,6 +125,7 @@ function Kit.Sprite(parent, name, size, props)
 	useSprite(image, name)
 	for key, value in pairs(props or {}) do image[key] = value end
 	image.Parent = parent
+	backupIcon(image,name)
 	return image
 end
 Kit.Image = Kit.Sprite
@@ -91,6 +152,42 @@ local function slice(folder, name, z, cut, margin, center)
 	return image
 end
 -- options: Cut (bisel en px), Glow (0–1), GlowColor, Transparency
+-- Roblox puede resolver un atlas durante el montaje de una ventana.
+-- La comprobación diferida cubre ese caso además de la señal de carga.
+function Kit.UntilLoaded(image, fallback)
+ local function check()
+  if image.IsLoaded and fallback.Parent then fallback:Destroy() end
+ end
+ image:GetPropertyChangedSignal("IsLoaded"):Connect(check)
+ task.defer(check)
+ task.delay(.4,check)
+end
+local function baseSkin(folder,image,name,cut,z,alpha)
+ local round=name:find("^Circulo")
+ local bright=round or name:find("^Boton")
+ local edge=round and UDim.new(.5,0) or UDim.new(0,cut)
+ local tone=toneOf(name)
+ local shadow=Instance.new("Frame")
+ shadow.Name,shadow.Size,shadow.Position="SombraExterior",UDim2.new(1,2,1,2),UDim2.fromOffset(-1,3)
+ shadow.ZIndex,shadow.BorderSizePixel,shadow.BackgroundColor3,shadow.BackgroundTransparency=z,0,rgb(3,6,14),.42
+ shadow.Parent=folder
+ shadow.ZIndex=math.max(0,z-1)
+ Kit.Corner(shadow,edge)
+ if image.IsLoaded then return end
+ local base=Instance.new("Frame")
+ base.Name,base.Size,base.ZIndex="Respaldo",UDim2.fromScale(1,1),z
+ base.BackgroundTransparency=alpha or .035
+ base.BorderSizePixel,base.Parent=0,folder
+ Kit.Corner(base,edge)
+ Kit.Stroke(base,bright and tone:Lerp(White,.38) or tone,1.4,.13)
+ local color=bright and tone or rgb(26,34,52)
+ Kit.Gradient(base,color:Lerp(White,bright and .22 or .015),color:Lerp(rgb(6,8,18),bright and .48 or .7),90)
+ local gloss=Instance.new("Frame")
+ gloss.Size,gloss.Position=UDim2.fromScale(.84,.024),UDim2.fromScale(.08,.045)
+ gloss.BackgroundColor3,gloss.BackgroundTransparency,gloss.BorderSizePixel,gloss.ZIndex=White,bright and .45 or .87,0,z
+ gloss.Parent=base
+ Kit.UntilLoaded(image,base)
+end
 function Kit.Skin(object, name, options)
 	options = options or {}
 	local folder = skinFolder(object)
@@ -100,6 +197,7 @@ function Kit.Skin(object, name, options)
 	if name:find("^Circulo") then
 		local image = Kit.Sprite(folder, name, UDim2.fromScale(1.287, 1.287), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = z })
 		image.Name = "Marco"
+		baseSkin(folder,image,name,0,z)
 		return folder
 	end
 	local height = object.Size.Y.Offset
@@ -110,20 +208,7 @@ function Kit.Skin(object, name, options)
 	end
 	local image = slice(folder, name, z, cut, 20, Rect.new(79, 79, 85, 161))
 	image.Name, image.ImageTransparency = "Marco", options.Transparency or 0
-	-- Mantener la silueta y el contraste hasta que llegue la hoja de imágenes.
-	if not image.IsLoaded then
-		local base = Instance.new("Frame")
-		base.Name, base.Size, base.ZIndex = "Respaldo", UDim2.fromScale(1, 1), z
-		local color = name:find("^Boton") and toneOf(name) or rgb(31, 39, 59)
-		base.BackgroundTransparency = options.Transparency or 0.08
-		base.BorderSizePixel, base.Parent = 0, folder
-		Kit.Corner(base, UDim.new(0, cut))
-		Kit.Stroke(base, UI.Gold, 1, 0.2)
-		Kit.Gradient(base, color, color:Lerp(rgb(6, 8, 18), 0.55), 90)
-		image:GetPropertyChangedSignal("IsLoaded"):Connect(function()
-			if image.IsLoaded then base:Destroy() end
-		end)
-	end
+	baseSkin(folder,image,name,cut,z,options.Transparency)
 	if name:find("^Marco") then -- las tarjetas se apagan hacia abajo, para que el nombre se lea
 		local shade = Instance.new("Frame")
 		shade.Name, shade.BackgroundColor3, shade.BorderSizePixel, shade.ZIndex = "Sombra", Color3.fromRGB(5, 7, 11), 0, z
@@ -145,6 +230,12 @@ function Kit.SetSkin(object, name, glow)
 	if object:GetAttribute("PielNombre") ~= name then
 		object:SetAttribute("PielNombre", name)
 		useSprite(object.Piel.Marco, name)
+		local base=object.Piel:FindFirstChild("Respaldo")
+		if base then
+			local color=name:find("^Boton") and toneOf(name) or rgb(27,38,55)
+			Kit.Stroke(base,toneOf(name),1.4,.12)
+			Kit.Gradient(base,color:Lerp(White,.13),color:Lerp(rgb(6,8,18),.48),90)
+		end
 	end
 	local halo = object.Piel:FindFirstChild("Halo")
 	if halo then halo.ImageColor3, halo.ImageTransparency = toneOf(name), 1 - 0.8 * (glow or 0) end
@@ -285,12 +376,14 @@ function Kit.Button(button, color, options)
 	Kit.TextStroke(button, UI.Ink, options.TextStroke or math.clamp(button.TextSize / 10, 1.2, 3))
 	local scale = scaleOf(button)
 	local function to(value, seconds)
-		TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value }):Play()
+		local ease=value<restingScale(button) and Enum.EasingStyle.Quad or Enum.EasingStyle.Back
+		TweenService:Create(scale, TweenInfo.new(seconds, ease, Enum.EasingDirection.Out), { Scale = value }):Play()
 	end
 	local function press(down)
+		if down and button:GetAttribute("Apagado") then return end
 		local skin = button.Piel:FindFirstChild("Marco")
 		if skin then skin.ImageColor3 = down and rgb(185, 185, 185) or button:GetAttribute("Apagado") and rgb(120, 124, 135) or White end
-		to(restingScale(button) * (down and 0.94 or 1), down and 0.07 or 0.16)
+		to(restingScale(button) * (down and 0.925 or 1), down and 0.055 or 0.19)
 	end
 	button.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(true) end
@@ -324,7 +417,17 @@ function Kit.Bar(back, fill, color, options)
 		return Kit.Sprite(parent, name .. side, UDim2.new(1, 12 * 2 * s, 1, 12 * 2 * s), { Position = UDim2.fromOffset(-12 * s, -12 * s),
 			ScaleType = Enum.ScaleType.Slice, SliceCenter = BarCenter, SliceScale = s, ZIndex = z + layer })
 	end
-	piece(back, "BarraFondo", 0)
+	local track=piece(back, "BarraFondo", 0)
+	local function fallback(parent,image,color)
+		if image.IsLoaded then return end
+		local f=Instance.new("Frame")
+		f.Size,f.BackgroundColor3,f.BorderSizePixel,f.ZIndex,f.Parent=UDim2.fromScale(1,1),color,0,parent.ZIndex,parent
+		Kit.Corner(f,UDim.new(.22,0))
+		Kit.UntilLoaded(image,f)
+		return f
+	end
+	local rail=fallback(back,track,rgb(6,10,20))
+	if rail then Kit.Stroke(rail,rgb(183,193,215),1,.27) end
 	local function lane(frame, layer)
 		frame.BorderSizePixel, frame.BackgroundTransparency, frame.ZIndex = 0, 1, z + layer
 		frame.AnchorPoint = Vector2.new(options.Flip and 1 or 0, 0)
@@ -336,15 +439,24 @@ function Kit.Bar(back, fill, color, options)
 		bar.trail = Instance.new("Frame")
 		bar.trail.Name = "Estela"
 		lane(bar.trail, 1)
-		piece(bar.trail, "BarraRelleno", 1).ImageColor3 = UI.Trail
+		local trace=piece(bar.trail, "BarraRelleno", 1)
+		trace.ImageColor3 = UI.Trail
+		fallback(bar.trail,trace,UI.Trail)
 	end
 	lane(fill, 2)
 	bar.paint = piece(fill, "BarraRelleno", 2)
+	bar.base=fallback(fill,bar.paint,color)
 	piece(fill, "BarraBrillo", 2)
 	local n = options.Segments or 10
 	for i = 1, n - 1 do
-		Kit.Sprite(back, "BarraRaya" .. side, UDim2.fromOffset(cap + h / 6, h), { Name = "Raya", AnchorPoint = Vector2.new(0.5, 0), ScaleType = Enum.ScaleType.Stretch,
+		local stripe=Kit.Sprite(back, "BarraRaya" .. side, UDim2.fromOffset(cap + h / 6, h), { Name = "Raya", AnchorPoint = Vector2.new(0.5, 0), ScaleType = Enum.ScaleType.Stretch,
 			Position = UDim2.new(i / n, cap * (0.5 - i / n), 0, 0), ZIndex = z + 3 })
+		if rail then
+			local slash=Instance.new("Frame")
+			slash.Size,slash.Position,slash.Rotation=UDim2.new(0,1,1,0),stripe.Position,options.Flip and 18 or -18
+			slash.Parent,slash.BackgroundColor3,slash.BorderSizePixel,slash.ZIndex=back,UI.Ink,0,z+3
+			Kit.UntilLoaded(stripe,slash)
+		end
 	end
 	piece(back, "BarraMarco", 3)
 	Kit.SetBarColor(bar, color)
@@ -353,6 +465,7 @@ end
 function Kit.SetBarColor(bar, color)
 	if bar.color == color then return end
 	bar.color = color
+	if bar.base and bar.base.Parent then Kit.Gradient(bar.base,color:Lerp(White,.38),color:Lerp(UI.Ink,.32),90) end
 	-- La pieza es gris: arriba queda el color aclarado y abajo se oscurece sola.
 	bar.paint.ImageColor3 = color:Lerp(White, 0.06)
 end
@@ -533,6 +646,17 @@ function Kit.Window(gui, name, title, build)
 	local function header(canvas, phone)
 		local w, s, y = phone and 874 or 1600, phone and 24 or 50, phone and 12 or 26
 		local text = Kit.Text(canvas, title, s, White, { Name = "Titulo", Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(w, s * 1.3), ZIndex = 3 })
+		if name=="TiendaCajas" then
+			text.TextXAlignment=Enum.TextXAlignment.Left
+			text.Position=UDim2.fromOffset(w*.077,phone and 6 or 19)
+			text.FontFace=Font.new(Font.fromEnum(Enum.Font.GothamBlack).Family,Enum.FontWeight.Heavy,Enum.FontStyle.Italic)
+			text.Size=UDim2.fromOffset(w*.62,s*1.3)
+			for i=0,1 do
+				local slash=Instance.new("Frame")
+				slash.Position,slash.Size=UDim2.fromOffset(w*(.043+i*.014),phone and 12 or 30),UDim2.fromOffset(w*.008,s*.8)
+				slash.Rotation,slash.BackgroundColor3,slash.BorderSizePixel,slash.Parent=25,Kit.Tone.Oro,0,canvas
+			end
+		end
 		local width = TextService:GetTextSize(title, s, UI.TitleFont, Vector2.new(2000, 200)).X
 		window.Title = text
 		for _, side in ipairs({ -1, 1 }) do
@@ -542,6 +666,7 @@ function Kit.Window(gui, name, title, build)
 			local fade = Instance.new("UIGradient")
 			fade.Transparency = NumberSequence.new(side < 0 and 1 or 0, side < 0 and 0 or 1)
 			fade.Parent, line.Parent = line, canvas
+			line.Visible = name ~= "TiendaCajas"
 		end
 		local money, amount = Kit.Money(canvas, phone and 0.66 or 1)
 		money.Position = phone and UDim2.fromOffset(668, 10) or UDim2.fromOffset(1290, 32)
@@ -551,7 +676,13 @@ function Kit.Window(gui, name, title, build)
 		x.Position = phone and UDim2.fromOffset(812, 9) or UDim2.fromOffset(1510, 30)
 		x.Parent = canvas
 		Kit.Button(x, "Rojo", { Cut = phone and 9 or 13 })
-		Kit.Sprite(x, "Equis", UDim2.fromScale(0.6, 0.6), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+		local closeIcon = Kit.Sprite(x, "Equis", UDim2.fromScale(0.6, 0.6), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+		local function refreshClose()
+			x.Text = closeIcon.IsLoaded and "" or "×"
+		end
+		x.TextSize=phone and 29 or 42
+		closeIcon:GetPropertyChangedSignal("IsLoaded"):Connect(refreshClose)
+		refreshClose()
 		x.Activated:Connect(close)
 	end
 	local canvas, built
@@ -563,6 +694,12 @@ function Kit.Window(gui, name, title, build)
 			canvas = Instance.new("Frame")
 			canvas.Name, canvas.BackgroundTransparency, canvas.AnchorPoint = "Lienzo", 1, Vector2.new(0.5, 0.5)
 			canvas.Position, canvas.Size = UDim2.fromScale(0.5, 0.5), phone and UDim2.fromOffset(874, 402) or UDim2.fromOffset(1600, 900)
+			if name=="TiendaCajas" then
+				canvas.BackgroundTransparency=.035
+				Kit.Gradient(canvas,rgb(17,25,38),rgb(9,14,23),90)
+				Kit.Corner(canvas,phone and 14 or 25)
+				Kit.Stroke(canvas,rgb(103,120,141),phone and 1 or 2)
+			end
 			canvas.Parent = back
 			scaleOf(canvas)
 			window.Canvas, window.Phone = canvas, phone
@@ -570,6 +707,7 @@ function Kit.Window(gui, name, title, build)
 			build(canvas, phone, window)
 		end
 		local value = phone and math.min(v.X / 874, v.Y / 402) or math.min(v.X / 1600, v.Y / 900)
+		if name=="TiendaCajas" then value*=phone and .955 or .92 end
 		scaled[canvas] = function() return value end
 		scaleOf(canvas).Scale = value
 	end

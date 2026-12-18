@@ -147,7 +147,18 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
  if ring~=current then
   current=ring gui.Enabled=ring~=nil
   shownAt=workspace:GetServerTimeNow()
-  if ring then player:SetAttribute("IntroCamera",true) oldType=workspace.CurrentCamera.CameraType else player:SetAttribute("IntroCamera",nil) if oldType then workspace.CurrentCamera.CameraType=oldType oldType=nil end end
+  if ring then player:SetAttribute("IntroCamera",true) oldType=workspace.CurrentCamera.CameraType else player:SetAttribute("IntroCamera",nil) if oldType then
+    local cam=workspace.CurrentCamera
+    local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if root and game:GetService("UserInputService").TouchEnabled then
+     -- En móvil no se ejecuta FightCamera. Al salir del VS devolver la vista detrás del jugador.
+     cam.CameraSubject=player.Character:FindFirstChildOfClass("Humanoid")
+     cam.CFrame=CFrame.lookAt(root.Position-root.CFrame.LookVector*8+Vector3.yAxis*3,root.Position+root.CFrame.LookVector*4)
+     cam.Focus=CFrame.new(root.Position)
+    end
+    cam.CameraType=oldType
+    oldType=nil
+   end end
   if ring then
    cards[1].name.Text=player.DisplayName cards[1].rank.Text=Kit.Upper(player:GetAttribute("Rango") or "Novato")
    heading.Text=string.format("RING %d   /   %d ROUNDS",ring:GetAttribute("Numero") or 1,ring:GetAttribute("Rounds") or require(RS.Config.Fight).Rounds)
