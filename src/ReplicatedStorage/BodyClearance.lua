@@ -330,7 +330,7 @@ local function fixKeyframe(rig,keyframe,hints,partner)
 end
 
 -- partner (opcional): pose de Parado del mismo personaje; el cuadro se revisa también mezclado con ella.
-function Clearance.Fix(sequence,character,partner)
+function Clearance.Fix(sequence,character,partner,checkpoint)
  if not character or not character:FindFirstChild("UpperTorso") then return sequence end
  local rig=rigFor(character)
  -- En orden de tiempo, y cada cuadro prefiere el giro que usó el anterior.
@@ -338,7 +338,11 @@ function Clearance.Fix(sequence,character,partner)
  local chosen={} -- giro elegido en cada cuadro (los intermedios parten del de su cuadro anterior)
  local ordered=sequence:GetKeyframes()
  table.sort(ordered,function(a,b) return a.Time<b.Time end)
- for _,keyframe in ipairs(ordered) do fixKeyframe(rig,keyframe,hints,partner) chosen[keyframe]=table.clone(hints) end
+ for _,keyframe in ipairs(ordered) do
+  if checkpoint then checkpoint() end
+  fixKeyframe(rig,keyframe,hints,partner)
+  chosen[keyframe]=table.clone(hints)
+ end
  -- Entre dos cuadros corregidos el brazo puede pasar por dentro (p. ej. al correr, el guante cruza el muslo):
  -- ahí se agrega un cuadro intermedio corregido (hasta Config.BodyPasses pasadas).
  for _=1,Config.BodyPasses do
@@ -346,6 +350,7 @@ function Clearance.Fix(sequence,character,partner)
   table.sort(keys,function(a,b) return a.Time<b.Time end)
   local added=false
   for i=1,#keys-1 do
+   if checkpoint then checkpoint() end
    local mid=between(keys[i],keys[i+1])
    if keyframeGap(rig,mid,partner)<0 then
     local hint=table.clone(chosen[keys[i]] or {})

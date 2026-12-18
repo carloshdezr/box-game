@@ -473,12 +473,12 @@ local function plantJogging(sequence,character)
  end
  return sequence
 end
-function Sequences.Build(name,character)
+function Sequences.Build(name,character,checkpoint)
  local sequence=buildRaw(name,character)
  if not character then return sequence end
  sequence=plantJogging(sequence,character)
  local partner=BodyClearance.BlendsWithIdle(name) and Sequences.IdlePose(character) or nil
- sequence=BodyClearance.Fix(BoxingMotion.ClearFace(sequence,character),character,partner)
+ sequence=BodyClearance.Fix(BoxingMotion.ClearFace(sequence,character),character,partner,checkpoint)
  if Settings.FloorClips and Settings.FloorClips[name] then sequence=liftAboveFloor(sequence,character) end
  return sequence
 end

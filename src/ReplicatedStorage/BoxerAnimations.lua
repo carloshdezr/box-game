@@ -11,17 +11,18 @@ local adaptiveNames=table.clone(Motion.Names)
 if Config.Jogging then adaptiveNames[Config.Jogging.Clip]=true end
 local assets={}
 local warned=false
-local function asset(name,character)
+local function asset(name,character,checkpoint)
  local adaptive=adaptiveNames[name]
  -- Las demás se guardan por tamaño de cuerpo: cada físico tiene su corrección de guantes fuera de la cara.
- local cacheKey=name..(character and Motion.Key(character) or "")
+ local shape=Motion.Key(character)
+ local cacheKey=name..shape
  if not adaptive and assets[cacheKey] then return assets[cacheKey] end
  local id=Config.AnimationIds[name]
  local animation=Instance.new("Animation")
  if id and id>0 then
   animation.AnimationId="rbxassetid://"..id
  elseif RunService:IsStudio() then
-  local sequence=Sequences.Build(name,character)
+  local sequence=Sequences.Build(name,character,checkpoint)
   animation.AnimationId=Provider:RegisterKeyframeSequence(sequence)
   sequence:Destroy()
  else
@@ -30,7 +31,7 @@ local function asset(name,character)
   return nil
  end
  animation.Name=name
- if not adaptive then assets[cacheKey]=animation end
+ if not adaptive and Motion.Key(character)==shape then assets[cacheKey]=animation end
  return animation
 end
 -- Devuelve un controlador:
@@ -45,19 +46,63 @@ function Animations.Bind(character)
  local tracks={}
  local adaptiveAssets={}
  local shapeKey=Motion.Key(character)
- for _,name in ipairs(Sequences.Names) do
-  local animation=asset(name,character)
-  if adaptiveNames[name] then adaptiveAssets[name]=animation end
-  if animation then
-   local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
-   if ok then
-    track.Looped=not Config.OneShot[name] and not (Config.HoldLast and Config.HoldLast[name])
-    track.Priority=Sequences.Priority(name)
-    tracks[name]=track
-   else warn("BoxerAnimations",name,track) end
+ local mode,lastPunch,activePunch,activeSpeed,frozenUntil,chargeHold,charged,chargedStart
+ local closed=false
+ -- Studio sintetiza los clips sin publicar. Acotar el trabajo por cuadro, incluida
+ -- la corrección de cruces, para que la cámara y las tarjetas VS puedan dibujarse.
+ local function prepare()
+  local deadline=os.clock()+.006
+  local function checkpoint()
+   if RunService:IsStudio() and os.clock()>=deadline then
+    RunService.Heartbeat:Wait()
+    deadline=os.clock()+.006
+   end
+  end
+  local order,seen={},{}
+  local function enqueue(name)
+   if not seen[name] and table.find(Sequences.Names,name) then
+    seen[name]=true
+    table.insert(order,name)
+   end
+  end
+  local cosmetics=require(script.Parent.Config.Cosmetics)
+  local player=game.Players:GetPlayerFromCharacter(character)
+  local pose=cosmetics.Item("Pose",player and player:GetAttribute("PoseEquipada")) or cosmetics.Item("Pose","saludo")
+  for _,name in {"Parado","Celebrar",cosmetics.EmoteOf(pose.Emote).Clip,"Caminar","Guardia","Jab","Recto","Pesado"} do enqueue(name) end
+  for _,name in Sequences.Names do enqueue(name) end
+  for _,name in order do
+   if closed or not character.Parent then return end
+   if not tracks[name] then
+    local key=shapeKey
+    local animation=asset(name,character,checkpoint)
+    if closed or not character.Parent then
+     if animation and adaptiveNames[name] then animation:Destroy() end
+     return
+    end
+    if adaptiveNames[name] and key~=shapeKey then
+     if animation then animation:Destroy() end
+    elseif animation then
+     if adaptiveNames[name] then adaptiveAssets[name]=animation end
+     local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
+     if ok then
+      track.Looped=not Config.OneShot[name] and not (Config.HoldLast and Config.HoldLast[name])
+      track.Priority=Sequences.Priority(name)
+      tracks[name]=track
+      if mode==name then mode=nil end
+     else warn("BoxerAnimations",name,track) end
+    end
+   end
+   checkpoint()
   end
  end
- local mode,lastPunch,activePunch,activeSpeed,frozenUntil,chargeHold,charged,chargedStart
+ if RunService:IsStudio() then
+  local worker=task.defer(prepare)
+  character.Destroying:Once(function()
+   if coroutine.status(worker)=="suspended" then task.cancel(worker) end
+  end)
+ else
+  prepare()
+ end
  local controller={}
  -- ¿Hay animación con ese nombre? (los clips de Mixamo opcionales: caminado y festejos)
  function controller.has(name) return name~=nil and tracks[name]~=nil end
@@ -251,6 +296,7 @@ function Animations.Bind(character)
   end
  end
  function controller.destroy()
+  closed=true
   for _,track in pairs(tracks) do track:Stop(0) track:Destroy() end
   for _,animation in pairs(adaptiveAssets) do animation:Destroy() end
   animator:Destroy()

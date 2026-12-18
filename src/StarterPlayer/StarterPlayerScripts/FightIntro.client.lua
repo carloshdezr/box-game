@@ -30,7 +30,7 @@ text(shade,"EL COMBATE ESTÁ POR EMPEZAR",UDim2.fromScale(.2,.88),UDim2.fromScal
 local viewport
 local playerViewport
 local function portrait(best, card)
- if not best then return end
+ if not best or not best:FindFirstChild("Head") or not best:FindFirstChild("HumanoidRootPart") then return end
  local old=best.Archivable best.Archivable=true local copy=best:Clone() best.Archivable=old
  if not copy then return end
  for _,o in copy:GetDescendants() do
@@ -58,23 +58,39 @@ local function rivalOf(ring)
  return best,ring:GetAttribute("Rival") or "Rival",best and best:GetAttribute("Rango") or "SPARRING"
 end
 local function rivalPortrait(ring)
- if viewport then viewport:Destroy() end
- if playerViewport then playerViewport:Destroy() end
- playerViewport=portrait(player.Character,cards[1])
+ playerViewport=playerViewport or portrait(player.Character,cards[1])
  local best,_,rank=rivalOf(ring)
- viewport=portrait(best,cards[2])
+ viewport=viewport or portrait(best,cards[2])
  cards[2].rank.Text=rank or "SPARRING"
 end
 local banner=text(gui,"",UDim2.fromScale(.1,.84),UDim2.fromScale(.8,.1),Kit.Colors.Gold)
 local skip=Instance.new("TextButton") skip.Name="SaltarIntro" skip.Text="SALTAR INTRO" skip.AnchorPoint=Vector2.new(1,1) skip.Position=UDim2.new(1,-18,1,-16) skip.Size=UDim2.fromOffset(158,44) skip.TextSize=16 skip.Parent=gui Kit.Button(skip,"Azul") Kit.AutoScale(skip,1.1)
 skip.Activated:Connect(function() RS.Remotes.SaltarIntro:FireServer() end)
+-- Calentar las imágenes y el sonido del VS fuera del primer cuadro de pelea.
+task.spawn(function()
+ local provider=game:GetService("ContentProvider")
+ local introSound=Instance.new("Sound")
+ introSound.SoundId="rbxassetid://"..require(RS.Config.Presentation).Audio.Intro[1]
+ local list={gui,introSound}
+ for _,id in require(RS.Config.Boxer).AnimationIds do
+  if type(id)=="number" and id>0 then
+   local clip=Instance.new("Animation")
+   clip.AnimationId="rbxassetid://"..id
+   table.insert(list,clip)
+  end
+ end
+ pcall(provider.PreloadAsync,provider,list)
+ for i=2,#list do list[i]:Destroy() end
+end)
 local current
+local shownAt
 local oldType
 Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
  local ring
  for _,r in Tags:GetTagged("Ring") do if (r:GetAttribute("Jugador")==player.UserId or r:GetAttribute("Jugador2")==player.UserId) and r:GetAttribute("Estado")=="Presentacion" then ring=r break end end
  if ring~=current then
   current=ring gui.Enabled=ring~=nil
+  shownAt=workspace:GetServerTimeNow()
   if ring then player:SetAttribute("IntroCamera",true) oldType=workspace.CurrentCamera.CameraType else player:SetAttribute("IntroCamera",nil) if oldType then workspace.CurrentCamera.CameraType=oldType oldType=nil end end
   if ring then
    cards[1].name.Text=player.DisplayName cards[1].rank.Text=player:GetAttribute("Rango") or "Novato"
@@ -88,7 +104,12 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
  end
  if ring then
   local elapsed=workspace:GetServerTimeNow()-(ring:GetAttribute("IntroInicio") or workspace:GetServerTimeNow())
-  shade.Visible=elapsed<Intro.VSSeconds
+  -- Si la réplica llegó tarde, recortar solo la primera pose y nunca extender el round.
+  shade.Visible=elapsed<Intro.VSSeconds or workspace:GetServerTimeNow()-shownAt<1.25
+  if shade.Visible and (not viewport or not playerViewport) then
+   local other=rivalOf(ring)
+   if other and other:FindFirstChild("Head") and player.Character then rivalPortrait(ring) end
+  end
   skip.Visible=player:GetAttribute("IntroVista")==true
   banner.Text=""
   local index=math.floor((elapsed-Intro.VSSeconds)/Intro.PoseSeconds)+1
@@ -96,6 +117,7 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
   local mineFirst=ring:GetAttribute("Jugador2")~=player.UserId
   local showMe=(index==1)==mineFirst
   local c=(index==1 or index==2) and (showMe and player.Character or rivalOf(ring)) or nil
+  if shade.Visible then return end
   if index==1 or index==2 then
    local root=c and c:FindFirstChild("HumanoidRootPart")
    if root then
