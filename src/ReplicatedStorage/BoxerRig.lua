@@ -97,8 +97,26 @@ local function build(Character)
  local looksName=Character.Looks or "AparienciaBoxeador"
  local looks=ReplicatedStorage:FindFirstChild(looksName)
  if not looks and not Character.Flat then warn("BoxerRig: falta ReplicatedStorage."..looksName.."; se usa la textura simple") end
+ -- Se solapan las peticiones de las piezas R15. Se ensamblan juntas solo si llegaron todas.
+ local meshes,pending,failure={},0,nil
  for name,spec in pairs(Character.Parts) do
-  local part=AssetService:CreateMeshPartAsync(asset(spec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box,RenderFidelity=Enum.RenderFidelity.Precise})
+  pending+=1
+  task.spawn(function()
+   local ok,part=pcall(function()
+    return AssetService:CreateMeshPartAsync(asset(spec.Mesh),{CollisionFidelity=Enum.CollisionFidelity.Box,RenderFidelity=Enum.RenderFidelity.Precise})
+   end)
+   if ok then meshes[name]=part else failure=part end
+   pending-=1
+  end)
+ end
+ while pending>0 do task.wait() end
+ if failure then
+  for _,mesh in meshes do mesh:Destroy() end
+  model:Destroy()
+  error(failure)
+ end
+ for name,spec in pairs(Character.Parts) do
+  local part=meshes[name]
   part.Name,part.Size=name,vec(spec.Size)
   part.CFrame=root.CFrame*CFrame.new(vec(spec.Position))
   -- Solo la raíz choca (la cabeza es grande y se atoraría con las cuerdas); el Humanoid sostiene el cuerpo.

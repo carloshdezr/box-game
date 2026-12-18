@@ -12,6 +12,54 @@ local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn = "StatsHUD", false
 gui.Parent = player:WaitForChild("PlayerGui")
 
+-- El club se replica antes que el personaje. Encuadrarlo mientras llega la plantilla R15
+-- evita mirar al vacío con streaming, sin retener al jugador por descargas de texturas.
+task.spawn(function()
+ local camera = workspace.CurrentCamera
+ if not camera or player.Character then return end
+ local gym = require(Config.Gym)
+ local point = gym.Origin + gym.SpawnOffset
+ local look = CFrame.lookAt(point + Vector3.new(0, 5, 5),point + Vector3.new(0, 2, -26))
+ local old = camera.CameraType
+ camera.CameraType = Enum.CameraType.Scriptable
+ camera.CFrame, camera.Focus = look, CFrame.new(point)
+ local loading = Instance.new("ScreenGui")
+ loading.Name, loading.DisplayOrder, loading.ResetOnSpawn = "EntradaClub", 45, false
+ loading.ScreenInsets = Enum.ScreenInsets.None
+ loading.Parent = player.PlayerGui
+ local shade = Instance.new("Frame")
+ shade.Size, shade.BorderSizePixel = UDim2.fromScale(1,1), 0
+ shade.BackgroundColor3, shade.Parent = Color3.fromRGB(15,19,29), loading
+ local panel=Instance.new("Frame")
+ panel.Size,panel.AnchorPoint,panel.Position=UDim2.fromOffset(316,76),Vector2.new(.5,.5),UDim2.fromScale(.5,.75)
+ panel.BackgroundColor3,panel.Parent=Color3.fromRGB(23,31,45),shade
+ Instance.new("UICorner",panel)
+ Instance.new("UIStroke",panel).Color=Kit.Colors.Gold
+ Kit.Sprite(panel,"StatFuerza",53,{Position=UDim2.fromOffset(12,9)})
+ Kit.Text(panel,"ABRIENDO EL CLUB",19,Kit.Colors.Gold,{Position=UDim2.fromOffset(70,10),Size=UDim2.fromOffset(231,48)})
+ local line=Instance.new("Frame")
+ line.BorderSizePixel,line.BackgroundColor3,line.Position,line.Parent=0,Kit.Colors.Gold,UDim2.fromOffset(75,56),panel
+ local start=os.clock()
+ repeat
+  game:GetService("RunService").Heartbeat:Wait()
+  local elapsed=os.clock()-start
+  line.Size=UDim2.fromOffset(128+84*math.sin(elapsed*5),3)
+  if workspace:FindFirstChild("Ring") and game.Lighting:FindFirstChild("ColorClub") then
+   shade.BackgroundTransparency=math.min(.8,elapsed*3)
+  end
+ until player.Character or player:GetAttribute("EstadoDatos")=="Error" or os.clock()-start>6
+ loading:Destroy()
+ if camera.CameraType==Enum.CameraType.Scriptable and not player:GetAttribute("IntroCamera") and (camera.CFrame.Position-look.Position).Magnitude<.01 then
+  camera.CameraType=old
+ end
+end)
+
+task.spawn(function()
+ local variants=game:GetService("MaterialService"):GetChildren()
+ local provider=game:GetService("ContentProvider")
+ pcall(provider.PreloadAsync,provider,variants)
+end)
+
 local panel = Instance.new("Frame")
 panel.Name, panel.Size, panel.Active, panel.Parent = "Stats", UDim2.fromOffset(400, 300), true, gui
 Kit.Skin(panel, "VidrioOro", { Cut = 24, Glow = 0.4 })

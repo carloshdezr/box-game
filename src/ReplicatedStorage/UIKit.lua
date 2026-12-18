@@ -110,6 +110,20 @@ function Kit.Skin(object, name, options)
 	end
 	local image = slice(folder, name, z, cut, 20, Rect.new(79, 79, 85, 161))
 	image.Name, image.ImageTransparency = "Marco", options.Transparency or 0
+	-- Mantener la silueta y el contraste hasta que llegue la hoja de imágenes.
+	if not image.IsLoaded then
+		local base = Instance.new("Frame")
+		base.Name, base.Size, base.ZIndex = "Respaldo", UDim2.fromScale(1, 1), z
+		local color = name:find("^Boton") and toneOf(name) or rgb(31, 39, 59)
+		base.BackgroundTransparency = options.Transparency or 0.08
+		base.BorderSizePixel, base.Parent = 0, folder
+		Kit.Corner(base, UDim.new(0, cut))
+		Kit.Stroke(base, UI.Gold, 1, 0.2)
+		Kit.Gradient(base, color, color:Lerp(rgb(6, 8, 18), 0.55), 90)
+		image:GetPropertyChangedSignal("IsLoaded"):Connect(function()
+			if image.IsLoaded then base:Destroy() end
+		end)
+	end
 	if name:find("^Marco") then -- las tarjetas se apagan hacia abajo, para que el nombre se lea
 		local shade = Instance.new("Frame")
 		shade.Name, shade.BackgroundColor3, shade.BorderSizePixel, shade.ZIndex = "Sombra", Color3.fromRGB(5, 7, 11), 0, z
