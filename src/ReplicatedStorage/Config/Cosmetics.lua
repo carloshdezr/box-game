@@ -21,11 +21,11 @@ Cosmetics.Gloves = {
 	-- ReplicatedStorage.AparienciaGuantes ("base" se tiñe con Color; "base_metal" metálico; "base_neon" brilla
 	-- con Glow). Glow = color del brillo (EmissiveTint). Effect = partículas del guante (si falta, va por rareza:
 	-- Cosmetics.GloveFx). Los cinco de la referencia (docs/referencias/guantes-objetivo.png): basicos, vortice,
-	-- plasma, celestiales y dragon.
+	-- plasma, celestiales y dragon. Cada guante además lleva piezas propias (ReplicatedStorage.GuanteDetalle).
 	{ Id = "clasico", Name = "Clásico", Rarity = "Comun", Default = true }, -- color del jugador
 	{ Id = "basicos", Name = "Guantes Básicos", Rarity = "Comun", Color = C(34, 34, 38) },
 	{ Id = "azul", Name = "Azul eléctrico", Rarity = "Comun", Color = C(40, 90, 230) },
-	{ Id = "negro", Name = "Negro mate", Rarity = "Comun", Color = C(32, 32, 38) },
+	{ Id = "negro", Name = "Negro mate", Rarity = "Comun", Color = C(22, 22, 26) },
 	{ Id = "blanco", Name = "Blanco", Rarity = "Comun", Color = C(240, 240, 244) },
 	{ Id = "verde", Name = "Verde", Rarity = "Comun", Color = C(40, 170, 80) },
 	{ Id = "vortice", Name = "Guantes Vórtice", Rarity = "Raro", Color = C(34, 98, 226), Glow = C(90, 170, 255) },
@@ -35,12 +35,12 @@ Cosmetics.Gloves = {
 	{ Id = "turquesa", Name = "Turquesa", Rarity = "Raro", Color = C(30, 200, 190) },
 	{ Id = "plasma", Name = "Guantes de Plasma", Rarity = "Epico", Design = "plasma", Color = C(110, 50, 170), Glow = C(200, 110, 255), GlowStrength = 3 },
 	{ Id = "cromo", Name = "Cromo", Rarity = "Epico", Design = "base_metal", Color = C(200, 205, 215) },
-	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Design = "base_neon", Color = C(40, 240, 255), Glow = C(40, 240, 255), GlowStrength = 1.2 },
-	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Design = "base_neon", Color = C(255, 60, 200), Glow = C(255, 60, 200), GlowStrength = 1.2 },
+	{ Id = "neon_cian", Name = "Neón cian", Rarity = "Epico", Design = "base", Color = C(22, 42, 52), Glow = C(40, 240, 255), GlowStrength = 1.2 },
+	{ Id = "neon_rosa", Name = "Neón rosa", Rarity = "Epico", Design = "base", Color = C(44, 20, 44), Glow = C(255, 60, 200), GlowStrength = 1.2 },
 	{ Id = "lava", Name = "Lava", Rarity = "Epico", Design = "lava", Color = C(66, 31, 27), Glow = C(255, 120, 40), GlowStrength = 3, Effect = "Fire" },
 	{ Id = "celestiales", Name = "Guantes Celestiales", Rarity = "Legendario", Design = "celestiales", Color = C(240, 220, 170), Glow = C(255, 210, 120), GlowStrength = 2 },
 	{ Id = "oro", Name = "Oro 24k", Rarity = "Legendario", Design = "oro", Color = C(222, 176, 70) },
-	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Design = "cristal", Color = C(140, 200, 230), Glow = C(200, 240, 255), GlowStrength = 1.5 },
+	{ Id = "diamante", Name = "Diamante", Rarity = "Legendario", Design = "base_metal", Color = C(226, 232, 246), Glow = C(200, 240, 255), GlowStrength = 1.5 },
 	{ Id = "corona", Name = "Corona del campeón", Rarity = "Legendario", Design = "corona", Color = C(34, 48, 82), Glow = C(255, 210, 120), GlowStrength = 1.5, Exclusive = true },
 	{ Id = "dragon", Name = "Guantes del Dragón", Rarity = "Mitico", Design = "dragon", Color = C(180, 30, 30), Glow = C(255, 110, 40), GlowStrength = 3 },
 	{ Id = "galaxia", Name = "Galaxia", Rarity = "Mitico", Design = "galaxia", Color = C(110, 80, 190), Glow = C(220, 200, 255), GlowStrength = 2.5, Exclusive = true },
@@ -158,7 +158,7 @@ Cosmetics.Look = {
 	White = C(222, 224, 229), Mix = 0.3, Sat = 0.7, Val = 0.9,
 }
 
-Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, RiseDelay=.9, MaxCharacters=8, MobileCharacters=4 }
+Cosmetics.Visual = { MaxDistance=65, MobileDistance=40, AuraRate=22, GloveRate=5, MobileRate=10, MobileScale=.5, TrailLife=.16, EntranceSeconds=2.4, RiseDelay=.9, MaxCharacters=8, MobileCharacters=3 } -- 2026-12-17: celular 3 (antes 4)
 
 -- Tipos de cosmético: nombre de la lista en Config, lista guardada, campo equipado, atributo y por defecto.
 Cosmetics.Kinds = {

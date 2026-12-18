@@ -413,6 +413,7 @@ function Rig.GloveLook(p,style,base)
  if design:sub(1,4)=="base" then sa.Color=color end
  sa.EmissiveTint=style and style.Glow or Color3.new(1,1,1)
  sa.EmissiveStrength=style and style.Glow and (style.GlowStrength or 2) or 0
+ require(ReplicatedStorage.GuanteDetalle).Apply(p,style) -- piezas propias de cada guante (gemas, alas, cuernos…)
 end
 
 -- Cinturón del color del jugador sobre la cintura blanca de los shorts.

@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-17 · Guantes distintos con piezas 3D nativas · [claude]
+Cada guante se distingue por forma y material con piezas nativas (Glass, Ice, Metal, Neon, ForceField, CrackedLava) pegadas a la malla del guante (`GuanteDetalle.lua`). Sin texturas nuevas ni IA de imágenes (siguen en pausa). Las piezas no chocan ni pesan y no cambian la hitbox. La tienda y el inventario muestran el guante en 3D porque las fotos fijas ya no reflejan el guante real.
+
 ## 2026-12-15 · Detalle de rings, público y recepción · [claude]
 - Decidido por mí: el público usa el cuerpo del boxeador en vez de modelos de la tienda; no agrega descargas ni estilos ajenos. Los trofeos pasan de dorado a plata por la regla de cero amarillos.
 - Se ajusta en `Config/Art.lua` → `Detalle`; con `Enabled = false` se apaga, pero las gradas quedan sin público.

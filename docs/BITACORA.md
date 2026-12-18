@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-17 20:32 · [claude] · Diseño · Guantes distintos (etapa 1 de 5)
+- Nuevo `GuanteDetalle.lua`: cada guante lleva piezas 3D propias pegadas a la malla, sin choque ni peso, en el personaje, la tienda, el inventario y las figuras. Diamante: facetas de cristal transparente, gema engastada y destello. Escarcha: picos de hielo, carámbanos y vaho. Oro 24k: bandas grabadas, laurel y rubí. Corona: corona en relieve con gemas. Galaxia: capa de energía con estrellas que se mueven dentro. Dragón: cuernos curvos, garras y cresta de escamas. Celestiales: alas de plumas y halo. Plasma: grietas de energía que recorren el puño (como la referencia). Lava: rocas de lava agrietada. Comunes y Raros: cordones, franjas de carreras, costura roja, nudillos acolchados, espiral neón, picos punk, llamas, moño con perlas y aleta de tiburón. Épicos: placas de armadura, circuitos y rayas de tigre neón.
+- Diamante ya no usa la misma textura que Escarcha (ahora metal plateado con facetas). Neón cian y rosa pasan a guante oscuro con detalle encendido. Negro mate más negro.
+- La tienda (vitrina de 5) y el inventario muestran el guante en 3D en lugar de la foto fija, para que se vean las piezas nuevas.
+- Arreglos encontrados al probar: la figura del Equipo desaparecía porque una pieza invisible del guante no seguía al cuerpo; y las monedas de la tienda salían en 0 si la ventana se armó antes de cargar los datos.
+- Lámina de los 23: [antes/después](capturas/v7/guantes23_antes_despues.jpg), [después](capturas/v7/guantes23_lamina.jpg), [en el personaje](capturas/v7/guantes_personaje.jpg), [tienda e inventario](capturas/v7/guantes_tienda_inventario.jpg).
+- Datos: pruebas en modo `copia` (memoria). Aviso: los datos reales cambiaron entre el 15/12 22:25 y el 17/12 sin acciones mías (Guante Escarcha, Aura Aurora y Entrada Cometa equipados, +1 victoria, +98 monedas): parece que alguien jugó en Studio. No los toqué.
+
 ## 2026-12-15 15:25 · [claude] · Diseño · Recta final 6: revisión como jugador nuevo
 - Qué hice:
   - Jugué en PC y en iPhone 17 Pro simulado, con datos de prueba en memoria: entrar, crear boxeador, recorrer, viajar al gym, cuerda, pera, costal y esquives, pelear, ganar y perder por KO.

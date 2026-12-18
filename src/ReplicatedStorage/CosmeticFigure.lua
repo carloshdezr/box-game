@@ -85,7 +85,7 @@ local function source()
 	local ok, template = pcall(Rig.Template)
 	return ok and template or nil
 end
-local function build(silhouette)
+local function build(silhouette, glove)
 	local original = source()
 	if not original then return nil end
 	local archivable = original.Archivable
@@ -93,6 +93,16 @@ local function build(silhouette)
 	local copy = original:Clone()
 	original.Archivable = archivable
 	if not copy then return nil end
+	-- Guante elegido (Equipo): se pone antes de leer las uniones para que sus piezas propias (GuanteDetalle) sigan
+	-- a la mano en cada pose.
+	if glove then
+		local Rig = require(ReplicatedStorage.BoxerRig)
+		for _, p in ipairs(copy:GetDescendants()) do
+			if p:IsA("BasePart") and (p.Name == "LeftGlove" or p.Name == "RightGlove") then
+				Rig.GloveLook(p, glove, glove.Color or Color3.fromRGB(215, 35, 45))
+			end
+		end
+	end
 	-- Uniones del cuerpo (C0/C1) y piezas pegadas (guantes, cabello, banda, cinturón) con su desfase.
 	local motors = {}
 	for _, link in ipairs(CHAIN) do
@@ -135,9 +145,10 @@ local function build(silhouette)
 	for _, d in ipairs(copy:GetDescendants()) do
 		if d:IsA("BasePart") then
 			d.Anchored, d.CanCollide, d.CastShadow = true, false, false
-			if d.Name == "HumanoidRootPart" or d.Transparency >= 0.99 then
+			if d.Transparency >= 0.99 then d.Transparency = 1 end
+			if d.Name == "HumanoidRootPart" then
 				d.Transparency = 1
-			elseif not BODY[d.Name] then
+			elseif not BODY[d.Name] then -- también las invisibles (p. ej. el vaho del guante): si no, se quedan atrás
 				local base = host[d]
 				if base and base ~= d then table.insert(attached, { part = d, base = base, offset = base.CFrame:ToObjectSpace(d.CFrame) })
 				elseif not base then d:Destroy() end
@@ -223,18 +234,10 @@ function Figure.Create(parent, kind, item, size, options)
 	paintSilhouette(view, options.Silhouette)
 	local world = Instance.new("WorldModel")
 	world.Parent = view
-	local fig = build(options.Silhouette)
+	-- Guante elegido (Equipo): la copia se lo pone sin equiparlo de verdad.
+	local fig = build(options.Silhouette, options.Glove)
 	if not fig then return view, function() end end
 	fig.model.Parent = world
-	-- Guante elegido (Equipo): la copia se lo pone sin equiparlo de verdad.
-	if options.Glove then
-		local Rig = require(ReplicatedStorage.BoxerRig)
-		for _, p in ipairs(fig.model:GetDescendants()) do
-			if p:IsA("BasePart") and (p.Name == "LeftGlove" or p.Name == "RightGlove") then
-				Rig.GloveLook(p, options.Glove, options.Glove.Color or Color3.fromRGB(215, 35, 45))
-			end
-		end
-	end
 	local clipName, at = clipFor(kind, item)
 	local data = clipData(clipName) or clipData("Guardia")
 	local rootCF = CFrame.new(0, 3, 0)

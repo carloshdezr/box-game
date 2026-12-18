@@ -49,7 +49,7 @@ try:
         for c in call("execute_luau", {"studio_id": studio(), "datamodel_type": sys.argv[2], "code": code}):
             print(c.get("text", c))
     elif cmd == "shot":
-        args = {"studio_id": studio(), "capture_id": "Doc"}
+        args = {"studio_id": studio(), "capture_id": "Doc", "datamodel_type": os.environ.get("SHOT_DM", "Client")}
         if len(sys.argv) >= 9:
             v = [float(x) for x in sys.argv[3:9]]
             args["camera_position"], args["look_at_position"] = v[:3], v[3:]

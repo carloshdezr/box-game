@@ -567,6 +567,8 @@ function Kit.Window(gui, name, title, build)
 	end)
 	function window.Open()
 		fit()
+		-- La ventana pudo armarse antes de que cargaran los datos: las monedas se leen al abrir.
+		if window.Amount then window.Amount.Text = Kit.Number(Players.LocalPlayer:GetAttribute("Monedas") or 0) end
 		back.Visible = true
 		Kit.Pop(canvas, 0.96)
 	end
