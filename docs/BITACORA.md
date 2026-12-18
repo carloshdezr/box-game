@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-18 03:01 · [codex] · Diseño
+- Qué hice: mantuve la interfaz original. VS diagonal sobre el ring desenfocado con clones en guardia, esquina azul y roja, datos y contador. Cajas con selector, vista grande, tabla, cinco ejemplos según disponibilidad, progreso y botón de apertura. Mejoras de contorno, presión, lectura, iconos y estados bloqueados. Corregí los guantes delante de los ojos, la caja dibujada dos veces, los candados duplicados y la cámara al salir de las poses en móvil.
+- Archivos tocados: CosmeticFigure, FightIntro, Crates, UIKit, TiendaUI, StatsHUD, FightHUD, Clasificacion, cuatro referencias entregadas por Carlos, docs/propuestas-codex/revision, comparacion.html, ESTADO, DECISIONES y BITACORA.
+- Cómo probarlo: [comparar nueve pantallas](propuestas-codex/comparacion.html) y entrar a práctica con Beto. En Studio visible, PC y simulador iPhone 17 Pro horizontal, datos nuevos en memoria. Durante una muestra de un segundo de pelea móvil se observaron 60 FPS, 3312 piezas y 91 luces. Probé los tres selectores, Próximamente, Ver contenido y el ocultamiento con atributos locales restringidos. Playwright comprobó ambas vistas del comparador a 390 y 1440 px. Play detenido y modo normal restaurado.
+- Qué quedó mal o pendiente: las tarjetas usan los rasgos reales del rig, Beto comparte modelo y carece de historial. No se verificó una coincidencia del 90 % ni se hicieron compras. Algunos atlas necesitan respaldo en Studio y persiste el aviso previo del asset 203785492. Faltan PvP, móvil físico y prueba regional completa. El calendario interno de invierno sigue siendo independiente del aviso del pase.
+- Siguiente paso recomendado: validar a mano la lectura en celular y el VS contra otro jugador antes de aprobar el diseño.
+
 ## 2026-12-18 02:29 · [codex] · Diseño
 - Qué hice: arreglé la entrada visual, la traba del VS y el acceso al pase. Generé ocho imágenes con imagegen integrado, tres perspectivas con sus planos y dos láminas de UI. Esmeralda pasó a HTML con 12 capturas Playwright, PC 1440 × 810 y celular 844 × 390. Solo propuestas. [Índice con evidencias](propuestas-codex/index.html).
 - Archivos tocados: BoxerRig, StatsHUD, UIKit, BodyClearance, BoxerKeyframes, BoxerAnimations, FightIntro, Crates, docs/propuestas-codex, docs/maquetas-ui-codex, ESTADO, BITACORA y DECISIONES.

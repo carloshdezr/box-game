@@ -1,9 +1,15 @@
 # Estado actual del proyecto
 
+## Interfaz original · 2026-12-18 · [codex]
+- [x] VS y tienda según objetivos de Carlos. Pulido del lobby, pelea, clasificación, equipo y pestañas de la tienda con UIKit. [Comparativa de nueve pantallas en PC y celular](propuestas-codex/comparacion.html).
+- [x] Play en 111090309292395 con datos temporales, VS contra Beto, regreso de cámara, selector de cajas y contenido por premio. Las restricciones regionales se comprobaron simulando los atributos de presentación del cliente. El emulador de países y las compras reales siguen pendientes.
+- [ ] Revisión manual de Carlos. Criterio de aceptación visual pendiente de comparar encuadre, guardia, legibilidad y tamaño de botones en teléfono real. Las imágenes de algunas hojas de Roblox aún tardan o faltan en Studio. Se mantienen respaldos locales. No hay medición objetiva de similitud porcentual.
+- Siguiente paso: probar con dos personas las tarjetas de victorias y racha, la opción Saltar y la vuelta a la cámara habitual. Mapa y mecánicas sin cambios.
+
 ## Entrada, VS y pase · 2026-12-18 · [codex]
 - [x] Carga de mallas en paralelo, vista del club mientras llega el personaje, materiales en segundo plano y respaldo de paneles durante la descarga. Preparación de animaciones de Studio distribuida entre cuadros. VS con ambos retratos contra Beto. PASE T1 abre Temporada desde el lobby. Camino gratis comprobado con IDs en cero.
 - [x] [Comparativa y pruebas](propuestas-codex/index.html) en PC y simulador móvil, tres mapas y dos estilos sin aplicar, [maquetas navegables](maquetas-ui-codex/index.html).
-- [ ] Preguntas pendientes para Carlos. ¿Qué mapa (M1, M2 o M3) y qué interfaz (U1 o U2) eliges? Siguiente paso tras elegir, revisar el encuadre con HUD antes de construir.
+- [x] Carlos descartó U1, U2 y la mezcla. Mapa aplazado, queda la distribución actual.
 - [ ] Prueba manual con cuenta habitual y caché fría. Verificar aparición de las texturas e iconos, VS y pase en teléfono real. Algunas hojas no terminaron de cargar en Studio. Sigue el aviso previo de 203785492. No se garantiza el club completo a 1 s desde Play.
 
 ## Monetización · 2026-12-18 · [claude]

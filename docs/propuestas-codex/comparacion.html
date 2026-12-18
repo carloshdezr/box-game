@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Club de boxeo · Interfaz original</title><style>
+@font-face{font-family:Club;src:url(../maquetas-ui/Montserrat-Black.ttf)}
+*{box-sizing:border-box}html{scroll-padding-top:75px}
+body{margin:auto;padding:0 3.6vw 10vh;max-width:1950px;background:#090e19;color:#f4f7fc;font:16px/1.56 system-ui}
+h1,h2,button,figcaption,nav a{font-family:Club,system-ui;text-transform:uppercase}
+h1,h2{font-style:italic;line-height:1.05;letter-spacing:-.035em}h1{font-size:clamp(33px,5.6vw,85px);margin:56px 0 14px}h2{margin-top:48px;font-size:clamp(25px,3vw,42px)}
+h1:before,h2:before{content:'// ';color:#ffcc46}a{color:#ffd274}p{max-width:91ch;color:#ced9ec}
+nav{position:sticky;top:0;background:#090e19f7;border-bottom:1px solid #806942;display:flex;align-items:center;gap:12px;overflow:auto;padding:12px 0;z-index:2}
+button,nav a{white-space:nowrap;cursor:pointer;font-size:12px;color:white;background:#192538;padding:9px 13px;border-radius:9px;text-decoration:none;border:1px solid #394968}button[aria-pressed=true]{background:#194d9d;border-color:#8dccff}nav a:hover{color:#ffd274}
+section{display:grid;grid-template-columns:1fr 1fr;gap:1.3vw}
+figure{margin:0;border:1px solid #615743;border-radius:13px;overflow:hidden;background:#121c2e;box-shadow:0 6px 22px #0006}
+figcaption{font-size:13px;padding:12px 18px;color:#ffdb8e}figure+figure figcaption{color:#92c8ff}
+img{width:100%;display:block}figure a{cursor:zoom-in;display:grid;align-items:center;aspect-ratio:1.79;background:#060b14}
+@media(max-width:740px){section{grid-template-columns:1fr;gap:12px}p{font-size:14px}nav{gap:6px}button,nav a{padding:9px}}
+</style></head><body>
+<h1>Club de boxeo</h1>
+<p>Interfaz original · 18 de diciembre de 2026. Elige PC o celular para cambiar todas las capturas de Play. Pulsa una imagen para verla a tamaño completo.</p>
+<nav><button aria-pressed="true" data-mode="pc">PC</button><button aria-pressed="false" data-mode="celular">Celular</button><a href="#vs">Presentación VS</a><a href="#tienda">Tienda de cajas</a><a href="#lobby">Lobby</a><a href="#pelea">Marcador de pelea</a><a href="#ofertas">Ofertas</a><a href="#pases">Pases</a><a href="#temporada">Temporada</a><a href="#clasificacion">Clasificación</a><a href="#equipo">Equipo</a></nav>
+<h2 id="vs">Presentación VS</h2>
+<p>Los dos retratos salen de los personajes de la sesión. Beto utiliza el mismo modelo base. Su tarjeta indica práctica porque no tiene un historial de victorias. El encuadre y la tipografía se adaptan a la pantalla. La cuenta 3, 2, 1 cubre el VS y después siguen las poses de entrada.</p>
+<section>
+<figure><figcaption>Objetivo de Carlos</figcaption><a href="../referencias/objetivo-vs.png"><img alt="Referencia de Presentación VS" src="../referencias/objetivo-vs.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="vs" href="revision/vs_pc.jpg"><img alt="Presentación VS en Play" src="revision/vs_pc.jpg"></a></figure>
+</section>
+<h2 id="tienda">Tienda de cajas</h2>
+<p>El selector cambia la caja, las probabilidades y las muestras disponibles. Se conservan las cuatro pestañas y Ver contenido para consultar la probabilidad individual. El aviso toma las fechas del pase. Una caja puede ocultarse según los permisos de la región.</p>
+<section>
+<figure><figcaption>Objetivo de Carlos</figcaption><a href="../referencias/objetivo-tienda-cajas.png"><img alt="Referencia de Tienda de cajas" src="../referencias/objetivo-tienda-cajas.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="tienda" href="revision/tienda_pc.jpg"><img alt="Tienda de cajas en Play" src="revision/tienda_pc.jpg"></a></figure>
+</section>
+<h2 id="lobby">Lobby</h2>
+<p>Se mantienen la posición del panel, las monedas, los accesos de colores y el mapa. La captura de referencia incluye elementos de una propuesta de tutorial. Este pulido conserva las funciones existentes del lobby.</p>
+<section>
+<figure><figcaption>Objetivo de Carlos</figcaption><a href="../referencias/ui-anterior-lobby.png"><img alt="Referencia de Lobby" src="../referencias/ui-anterior-lobby.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="lobby" href="revision/lobby_pc.jpg"><img alt="Lobby en Play" src="revision/lobby_pc.jpg"></a></figure>
+</section>
+<h2 id="pelea">Marcador de pelea</h2>
+<p>La referencia ilustra el estilo de las barras y los controles. La cámara del juego sigue al personaje. La pista y los indicadores de golpe dependen del momento de la pelea.</p>
+<section>
+<figure><figcaption>Objetivo de Carlos</figcaption><a href="../referencias/ui-anterior-pelea.png"><img alt="Referencia de Marcador de pelea" src="../referencias/ui-anterior-pelea.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="pelea" href="revision/pelea_pc.jpg"><img alt="Marcador de pelea en Play" src="revision/pelea_pc.jpg"></a></figure>
+</section>
+<h2 id="ofertas">Ofertas</h2>
+<p>Guía visual de la tienda. Ofertas conserva sus secciones y el desplazamiento vertical.</p>
+<section>
+<figure><figcaption>Guía de estilo</figcaption><a href="../referencias/objetivo-tienda-cajas.png"><img alt="Referencia de Ofertas" src="../referencias/objetivo-tienda-cajas.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="ofertas" href="revision/ofertas_pc.jpg"><img alt="Ofertas en Play" src="revision/ofertas_pc.jpg"></a></figure>
+</section>
+<h2 id="pases">Pases</h2>
+<p>Guía visual de la tienda aplicada a las dos tarjetas existentes. Los productos sin ID muestran Próximamente.</p>
+<section>
+<figure><figcaption>Guía de estilo</figcaption><a href="../referencias/objetivo-tienda-cajas.png"><img alt="Referencia de Pases" src="../referencias/objetivo-tienda-cajas.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="pases" href="revision/pases_pc.jpg"><img alt="Pases en Play" src="revision/pases_pc.jpg"></a></figure>
+</section>
+<h2 id="temporada">Temporada</h2>
+<p>La columna izquierda es la captura anterior del pase de la sesión del 18 de diciembre, con progreso de prueba. La revisión muestra un jugador nuevo, con el camino gratis y el premium separados.</p>
+<section>
+<figure><figcaption>Versión anterior</figcaption><a href="../propuestas-codex/pasePC.jpg"><img alt="Referencia de Temporada" src="../propuestas-codex/pasePC.jpg"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="temporada" href="revision/temporada_pc.jpg"><img alt="Temporada en Play" src="revision/temporada_pc.jpg"></a></figure>
+</section>
+<h2 id="clasificacion">Clasificación</h2>
+<p>Se utiliza la maqueta previa de clasificación como guía. El listado global puede reflejar las victorias guardadas y la fila personal muestra el perfil nuevo de prueba en memoria.</p>
+<section>
+<figure><figcaption>Maqueta de referencia</figcaption><a href="../maquetas-ui-v2/clasificacion_pc.png"><img alt="Referencia de Clasificación" src="../maquetas-ui-v2/clasificacion_pc.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="clasificacion" href="revision/clasificacion_pc.jpg"><img alt="Clasificación en Play" src="revision/clasificacion_pc.jpg"></a></figure>
+</section>
+<h2 id="equipo">Equipo</h2>
+<p>El visor mantiene el boxeador real. Se distinguen los artículos bloqueados por el candado y el tono atenuado.</p>
+<section>
+<figure><figcaption>Maqueta de referencia</figcaption><a href="../maquetas-ui/inventario_pc.png"><img alt="Referencia de Equipo" src="../maquetas-ui/inventario_pc.png"></a></figure>
+<figure><figcaption>Studio · PC</figcaption><a data-shot="equipo" href="revision/equipo_pc.jpg"><img alt="Equipo en Play" src="revision/equipo_pc.jpg"></a></figure>
+</section>
+<p>Capturas del lugar 111090309292395 en Studio con datos nuevos en memoria. Celular corresponde al simulador iPhone 17 Pro horizontal. Se ocultó el botón de diagnóstico SONIDOS para comparar la interfaz del juego. Las pantallas de Ofertas y Pases comparten la guía de Tienda porque no hay objetivos independientes. Las pruebas de permisos usan los atributos de la sesión de prueba.</p>
+<script>
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ const mode=button.dataset.mode
+ for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button))
+ for(const a of document.querySelectorAll('[data-shot]')){
+  a.href='revision/'+a.dataset.shot+'_'+mode+'.jpg'
+  a.querySelector('img').src=a.href
+  a.previousElementSibling.textContent='Studio · '+(mode==='pc'?'PC':'Celular')
+ }
+}
+</script></body></html>

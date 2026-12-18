@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-18 · Se conserva la identidad de la interfaz anterior · [codex]
+Carlos descartó U1, U2 y la mezcla. La base es docs/maquetas-ui, con azul oscuro, oro e iconos de colores en su posición actual. Las nuevas referencias solo sustituyen la composición de VS y Cajas. El mapa espera otra decisión.
+- VS usa dos clones locales del rig y una muestra de Guardia con ajuste de hombros y codos para retrato. La camiseta negra, los guantes y el cinturón de esquina solo se aplican en el visor. Beto muestra que es sparring porque no dispone de victorias ni racha. En PvP los atributos provienen de cada Player. El contador reparte 3, 2 y 1 dentro del VS existente. Se conservan las poses posteriores, el botón de saltar y los tiempos del servidor.
+- Cajas conserva las pestañas y el acceso a contenido detallado. Las muestras se filtran por Cosmetics.Pool y probabilidades positivas. La interfaz usa las fechas de Monetizacion.Season para el aviso. Cosmetics.Season sigue gobernando los premios de invierno y tiene otro intervalo. Solo cambió la fecha que aparece en el aviso, sin alterar qué puede salir.
+- Cuando un atlas no termina de cargar, UIKit muestra formas e iconos de respaldo con relieve y contraste. Se reutilizan imágenes del proyecto. Ninguna subida a Roblox.
+
 ## 2026-12-18 · Prioridad del primer cuadro y del VS · [codex]
 El perfil de luz y el ring ya estaban en el primer cuadro observado. La espera incluía la plantilla de mallas y la generación de clips locales. Se mantiene la luz aprobada. Se piden las partes R15 en paralelo y se enfoca el club con un indicador temporal mientras llega el personaje. Materiales e imágenes se precargan sin bloquear la vista. UIKit dibuja un respaldo con contorno hasta tener el atlas.
 En Studio se divide el trabajo de corregir cruces entre cuadros con un presupuesto orientativo de 6 ms por controlador. Se priorizan reposo, pose equipada y movimiento. En publicado sigue la carga de IDs. El VS precarga sus recursos y busca ambos retratos si la réplica llega tarde. Reserva al menos 1,25 s visibles mientras el servidor siga en presentación, a costa de la primera pose si hace falta. Respeta Saltar y el reloj del servidor. Ningún cambio a golpes, tiempos de pelea, XP, compras o guardado.
