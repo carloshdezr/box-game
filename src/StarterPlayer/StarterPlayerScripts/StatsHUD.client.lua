@@ -55,7 +55,13 @@ task.spawn(function()
 end)
 
 task.spawn(function()
- local variants=game:GetService("MaterialService"):GetChildren()
+ local variants = {}
+ local materials = game:GetService("MaterialService")
+ -- En el spawn solo se precalientan las dos superficies de la entrada.
+ for _, name in {"DuelaMadera", "LadrilloViejo"} do
+  local variant = materials:FindFirstChild(name)
+  if variant then table.insert(variants,variant) end
+ end
  local provider=game:GetService("ContentProvider")
  pcall(provider.PreloadAsync,provider,variants)
 end)
@@ -65,7 +71,7 @@ panel.Name, panel.Size, panel.Active, panel.Parent = "Stats", UDim2.fromOffset(4
 Kit.Skin(panel, "VidrioOro", { Cut = 24, Glow = 0.4 })
 Kit.Adapt(panel, function(phone, unit)
 	panel.Position = phone and UDim2.fromOffset(22 * unit, 16 * unit) or UDim2.fromOffset(40 * unit, 28 * unit)
-end, 0.61)
+end, 0.45)
 
 -- Placa del rango (cambia de metal con el rango) y victorias.
 local RankSkin = { Novato = "BotonVerde", Amateur = "BotonAzul", ["Semi-pro"] = "BotonNaranja" }

@@ -690,7 +690,7 @@ function Kit.Window(gui, name, title, build)
 		local phone, v = Kit.IsPhone(), viewport()
 		if built ~= phone then
 			built = phone
-			if canvas then canvas:Destroy() end
+			if canvas then scaled[canvas] = nil canvas:Destroy() end
 			canvas = Instance.new("Frame")
 			canvas.Name, canvas.BackgroundTransparency, canvas.AnchorPoint = "Lienzo", 1, Vector2.new(0.5, 0.5)
 			canvas.Position, canvas.Size = UDim2.fromScale(0.5, 0.5), phone and UDim2.fromOffset(874, 402) or UDim2.fromOffset(1600, 900)
@@ -718,6 +718,10 @@ function Kit.Window(gui, name, title, build)
 		scaleOf(canvas).Scale = value
 	end
 	adapts[back] = fit
+	back.Destroying:Connect(function()
+		adapts[back] = nil
+		if canvas then scaled[canvas] = nil end
+	end)
 	fit()
 	function window.Redraw() built = nil fit() end
 	Players.LocalPlayer:GetAttributeChangedSignal("Monedas"):Connect(function()

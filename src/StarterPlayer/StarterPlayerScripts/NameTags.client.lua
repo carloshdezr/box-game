@@ -68,8 +68,23 @@ local function build(other, character)
 		Kit.Pop(badge, 0.6)
 	end)
 	board.Destroying:Connect(function() connection:Disconnect() end)
+	-- Al entrar, Camera.ViewportSize todavía puede ser el tamaño de escritorio.
+	local compact
+	local function resize(phone)
+		if compact == phone then return end
+		compact = phone
+		board.Size = phone and UDim2.fromOffset(120,40) or UDim2.fromOffset(220,78)
+		board.StudsOffsetWorldSpace = Vector3.new(0,phone and 1.7 or 2.3,0)
+		title.Size, title.TextSize = UDim2.new(1,0,0,phone and 10 or 20), phone and 9 or 15
+		name.Position = UDim2.fromOffset(0,phone and 10 or 22)
+		name.Size = UDim2.new(1,0,0,phone and 14 or 28)
+		badge.Position = UDim2.new(.5,0,0,phone and 25 or 53)
+		badge.Size = phone and UDim2.fromOffset(62,14) or UDim2.fromOffset(96,22)
+		badge.TextSize = phone and 9 or 13
+	end
+	resize(Kit.IsPhone())
 	board.Parent = player:WaitForChild("PlayerGui")
-	tags[other] = { board = board, character = character }
+	tags[other] = { board = board, character = character, resize = resize }
 end
 
 local function watch(other)
@@ -89,7 +104,9 @@ RunService.Heartbeat:Connect(function(dt)
 	if tagWait > 0 then return end
 	tagWait = 0.25
 	local fighting = player:GetAttribute("EnPelea") == true
+	local phone = Kit.IsPhone()
 	for _, tag in pairs(tags) do
+		tag.resize(phone)
 		tag.board.Enabled = tag.character.Parent ~= nil and not fighting
 	end
 end)

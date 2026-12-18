@@ -29,27 +29,25 @@ Input.InputBegan:Connect(function(input, processed)
 	request()
 end)
 
--- Botón en celular (a la izquierda del de saltar), solo donde se puede festejar.
+-- En celular el festejo ocupa el sexto hueco del menú, fuera de la zona de salto.
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "Festejo", false, 5
 gui.Parent = player:WaitForChild("PlayerGui")
 local button = Instance.new("TextButton")
-button.Name, button.Text, button.AnchorPoint = "BotonFestejo", "", Vector2.new(1, 1)
--- Reservar la columna derecha para Tienda / Torneos en pantallas cortas.
-Kit.Adapt(button, function(phone, unit)
-	local size = phone and 72 or 68
-	button.Size = UDim2.fromOffset(size, size)
-	button.Position = UDim2.new(1, -math.max(112, (phone and 158 or 270) * unit), 1, -32)
-end)
+button.Name, button.Text, button.AnchorPoint = "BotonFestejo", "FESTEJO", Vector2.new(1, 0)
 button.Visible, button.Parent = false, gui
-Kit.Button(button, "Oro", { Round = true, NoHover = true })
-Kit.Sprite(button, "Trofeo", UDim2.fromScale(0.58, 0.58), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+Kit.Button(button, "Azul")
+Kit.Adapt(button, function(phone, unit)
+	button.Size = UDim2.fromOffset(119,52)
+	button.Position = UDim2.new(1,-147*unit,0,167*unit)
+	button.TextSize = 16
+end)
 button.Activated:Connect(request)
 
 -- Moverte corta el festejo del lobby (el servidor no lo corta solo: no sabe si quieres seguir).
 local wasActive = false
 RunService.Heartbeat:Connect(function()
-	button.Visible = Input.TouchEnabled and canEmote()
+	button.Visible = Kit.IsPhone() and Input.TouchEnabled and canEmote() and not player:GetAttribute("Aparato")
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then return end

@@ -49,7 +49,7 @@ end
 local group = Instance.new("Frame")
 group.Name, group.BackgroundTransparency, group.Size, group.Parent = "Viajar", 1, UDim2.fromOffset(220, 68), gui
 Kit.Adapt(group, function(phone, unit)
-	group.Position = phone and UDim2.fromOffset(22 * unit, 196 * unit) or UDim2.fromOffset(40 * unit, 352 * unit)
+	group.Position = phone and UDim2.fromOffset(22 * unit, 166 * unit) or UDim2.fromOffset(40 * unit, 352 * unit)
 end, 0.56)
 local toggle, toggleIcon, toggleText = iconButton(group, "MenuViaje", "Azul", "StatFuerza", "GYM")
 local list = Instance.new("Frame")
