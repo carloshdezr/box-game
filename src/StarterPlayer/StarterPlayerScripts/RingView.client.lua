@@ -13,6 +13,27 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local faded = {}
 
+-- A distancia los bancos ocultan los zapatos y las manos ocupan pocos píxeles.
+-- Conservamos la silueta, ropa y cabeza. El streaming trae el modelo completo.
+local distant = setmetatable({}, { __mode = "k" })
+local small = { LeftFoot=true, RightFoot=true, LeftHand=true, RightHand=true }
+task.spawn(function()
+	while script.Parent do
+		local limit = UserInputService.TouchEnabled and 54 or 85
+		for _, model in CollectionService:GetTagged("GradaEstatica") do
+			local torso = model:FindFirstChild("UpperTorso")
+			if not torso then continue end
+			local far = (torso.Position - camera.CFrame.Position).Magnitude > limit
+			if far == distant[model] then continue end
+			distant[model] = far
+			for _, p in model:GetChildren() do
+				if small[p.Name] then p.LocalTransparencyModifier = far and 1 or 0 end
+			end
+		end
+		task.wait(.5)
+	end
+end)
+
 local function myRing()
 	for _, ring in ipairs(CollectionService:GetTagged("Ring")) do
 		if ring:GetAttribute("Jugador") == player.UserId or ring:GetAttribute("Jugador2") == player.UserId then return ring end
@@ -33,12 +54,12 @@ local function subject(ring)
 	return own
 end
 
+local params = OverlapParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
 local function obstacles(character)
 	local seen = {}
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then return seen end
-	local params = OverlapParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { character }
 	local from, to = camera.CFrame.Position, root.Position + Vector3.new(0, 1, 0)
 	local length = (to - from).Magnitude - 1.2
@@ -74,11 +95,15 @@ local function faceRival(root)
 end
 
 -- Después de la cámara normal, la de pelea (Camera - 1) y la del festejo (Camera + 20).
+local seen, elapsed = {}, 0
 RunService:BindToRenderStep("VistaRing", Enum.RenderPriority.Camera.Value + 25, function(dt)
 	local fighting = player:GetAttribute("EnPelea")
 	local ring = fighting and myRing()
-	local seen = {}
-	if not player:GetAttribute("IntroCamera") then
+	elapsed += dt
+	if player:GetAttribute("IntroCamera") then
+		table.clear(seen)
+	elseif elapsed >= (fighting and 1/30 or 1/20) then
+		elapsed = 0
 		seen = obstacles(subject(ring))
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 		if ring and root and camera.CameraType == Enum.CameraType.Custom then faceRival(root) end

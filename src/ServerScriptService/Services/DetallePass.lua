@@ -49,6 +49,8 @@ local function spectator(template, joints, folder, seat, seed)
 	end
 	local model = Instance.new("Model")
 	model.Name = "Espectador"
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	CollectionService:AddTag(model, "GradaEstatica")
 	for name, cframe in pairs(placed) do
 		local p = template[name]:Clone()
 		for _, child in ipairs(p:GetChildren()) do

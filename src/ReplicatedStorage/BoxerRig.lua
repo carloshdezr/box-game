@@ -109,6 +109,14 @@ local function build(Character)
    pending-=1
   end)
  end
+ for _, info in ipairs(Character.Pieces or {}) do
+  pending += 1
+  task.spawn(function()
+   local ok, piece = pcall(flatPart, info.Mesh, vec(info.Size), info.Role)
+   if ok then meshes[info] = piece else failure = piece end
+   pending -= 1
+  end)
+ end
  while pending>0 do task.wait() end
  if failure then
   for _,mesh in meshes do mesh:Destroy() end
@@ -155,7 +163,7 @@ local function build(Character)
   folder.Name,folder.Parent="Piezas",model
   for _,info in ipairs(Character.Pieces) do
    local parent=model[info.Part]
-   local piece=flatPart(info.Mesh,vec(info.Size),info.Role)
+   local piece=meshes[info]
    piece.Name=info.Name
    -- Color fijo (personajes con textura: p. ej. la banda de la frente); en el low-poly lo pone Rig.Paint.
    if info.Color then piece.Color=rgb(info.Color) end
@@ -266,16 +274,29 @@ end
 
 -- Moldes del guante de malla (Config/BoxerCatalog.GloveMesh): el servidor (o Studio en Edit) los crea una vez en
 -- ReplicatedStorage.GuantesMalla; el cliente los espera.
+local loadingMolds = false
 function Rig.GloveMolds()
+ while loadingMolds do task.wait() end
  local folder=ReplicatedStorage:FindFirstChild("GuantesMalla")
  local editing=RunService:IsStudio() and not RunService:IsRunning()
  if not folder and not RunService:IsServer() and not editing then folder=ReplicatedStorage:WaitForChild("GuantesMalla",30) end
  if not folder then
+  loadingMolds = true
   folder=Instance.new("Folder") folder.Name="GuantesMalla"
+  local pending, failure = 2, nil
   for _,side in ipairs({"Left","Right"}) do
-   local p=flatPart(Catalog.GloveMesh[side].Mesh,vec(Catalog.GloveMesh.Size),"Guantes")
-   p.Name=side p.Material=Enum.Material.Leather p.Parent=folder
+   task.spawn(function()
+    local ok, err = pcall(function()
+     local p=flatPart(Catalog.GloveMesh[side].Mesh,vec(Catalog.GloveMesh.Size),"Guantes")
+     p.Name=side p.Material=Enum.Material.Leather p.Parent=folder
+    end)
+    if not ok then failure = err end
+    pending -= 1
+   end)
   end
+  while pending > 0 do task.wait() end
+  loadingMolds = false
+  if failure then folder:Destroy() error(failure) end
   folder.Parent=ReplicatedStorage
  end
  return {Left=folder:WaitForChild("Left"),Right=folder:WaitForChild("Right")}

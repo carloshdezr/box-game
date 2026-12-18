@@ -24,9 +24,20 @@ local A = Feel.Anime
 local F = A.Flipbook
 local AnimeFX = {}
 
+-- Ventanas largas y umbrales separados para evitar cambios por un cuadro lento.
+local seconds, frames, reduced = 0, 0, false
+RunService.Heartbeat:Connect(function(dt)
+	seconds += dt
+	frames += 1
+	if seconds < 2 then return end
+	local fps = frames / seconds
+	if fps < 34 then reduced = true elseif fps > 44 then reduced = false end
+	seconds, frames = 0, 0
+end)
+
 local function scale()
 	local mobile = Input.PreferredInput == Enum.PreferredInput.Touch -- celular/tableta (también en el simulador)
-	return (A.Intensity or 1) * (mobile and A.MobileScale or 1)
+	return (A.Intensity or 1) * (mobile and A.MobileScale * (reduced and 0.55 or 1) or 1)
 end
 
 local function later(delay, fn, ...)
@@ -43,8 +54,10 @@ local function floorBelow(point, ignore)
 end
 
 -- Distorsión breve del aire: esfera de vidrio que se abre y desaparece (Glass refracta lo de atrás).
+local airPool = {}
 local function distortion(point, size, life)
-	local ball = Instance.new("Part")
+	if reduced and Input.PreferredInput == Enum.PreferredInput.Touch then return end
+	local ball = table.remove(airPool) or Instance.new("Part")
 	ball.Name, ball.Shape, ball.Material = "AnimeFXAire", Enum.PartType.Ball, Enum.Material.Glass
 	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.CastShadow = true, false, false, false, false
 	ball.Color, ball.Transparency, ball.Reflectance = Color3.fromRGB(235, 238, 245), 0.88, 0
@@ -52,7 +65,11 @@ local function distortion(point, size, life)
 	ball.Parent = workspace
 	TweenService:Create(ball, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{ Size = Vector3.one * size, Transparency = 1 }):Play()
-	task.delay(life + 0.05, ball.Destroy, ball)
+	task.delay(life + 0.05, function()
+		if #airPool >= 4 then ball:Destroy() return end
+		ball.Parent = nil
+		table.insert(airPool, ball)
+	end)
 end
 
 -- Grupo de efectos de un golpe (Flipbook.Hit[clase] o Flipbook.KO).

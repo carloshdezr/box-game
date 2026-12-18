@@ -8,17 +8,24 @@ local Boxer = {}
 local dataService
 local sessions = {}
 
+function Boxer.Preload()
+	task.spawn(function()
+		local ok, err = pcall(Rig.GloveMolds)
+		if not ok then warn("BoxerService: moldes", err) end
+	end)
+	-- Arma la plantilla del personaje (mallas y texturas) antes de que llegue el primer jugador.
+	task.spawn(function()
+		local ok, err = pcall(Rig.Template)
+		if not ok then warn("BoxerService: plantilla del personaje", err) end
+	end)
+end
+
 function Boxer.Start(service, spawnCFrame)
 	dataService = service
 	Players.CharacterAutoLoads = false
 	-- Muñeco del editor de animaciones guardado en el lugar (cabeza genérica, sin pelo): no debe verse en el juego.
 	local dummy = workspace:FindFirstChild("BoxeadorAnimacion")
 	if dummy then dummy:Destroy() end
-	-- Arma la plantilla del personaje (mallas y texturas) antes de que llegue el primer jugador.
-	task.spawn(function()
-		local ok, err = pcall(Rig.Template)
-		if not ok then warn("BoxerService: plantilla del personaje", err) end
-	end)
 	local function track(player)
 		if sessions[player] then return end
 		local state = { nextPunch = 0, connections = {} }

@@ -49,8 +49,10 @@ end
 
 local function dropSmear(body)
 	if body.smear then
-		body.smear.a:Destroy()
-		body.smear.b:Destroy()
+		local s = body.smear
+		for _, layer in s.beams do layer.beam.Enabled = false end
+		table.clear(s.points)
+		body.reserve = s
 		body.smear = nil
 	end
 end
@@ -140,6 +142,11 @@ function FX.Body(character)
 	bodies[character] = body
 	character.Destroying:Once(function()
 		dropSmear(body)
+		if body.reserve then
+			body.reserve.a:Destroy()
+			body.reserve.b:Destroy()
+			body.reserve = nil
+		end
 		bodies[character] = nil
 	end)
 	return body
@@ -221,7 +228,16 @@ RunService.RenderStepped:Connect(function()
 		if body.smear and body.smear.punch ~= p.impactAt then dropSmear(body) end
 		local s = body.smear
 		if not s then
-			s = newSmear(character)
+			s = body.reserve
+			body.reserve = nil
+			local style = character:GetAttribute("GuanteEstilo")
+			if s and s.style ~= style then
+				s.a:Destroy()
+				s.b:Destroy()
+				s = nil
+			end
+			s = s or newSmear(character)
+			s.style = style
 			s.punch = p.impactAt
 			body.smear = s
 		end

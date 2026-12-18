@@ -3,12 +3,13 @@ local Services = script.Parent.Services
 game:GetService("Players").CharacterAutoLoads = false
 local PlayerData = require(Services.PlayerDataService)
 PlayerData.Start()
+local Boxer = require(Services.BoxerService)
+Boxer.Preload() -- solicitar mallas en paralelo al armado del escenario
 require(Services.LightingService).Start()
 require(Services.MaterialPass).Apply() -- texturas PBR (Config/Art.Variants)
 local stations, spawnCFrame = require(Services.GymService).Build()
 local Training = require(Services.TrainingService)
 Training.Start(PlayerData, stations, spawnCFrame)
-local Boxer = require(Services.BoxerService)
 Boxer.Start(PlayerData, spawnCFrame)
 local Combat = require(Services.CombatService)
 Combat.Start()
@@ -28,6 +29,25 @@ local warmOk, warmError = pcall(require(Services.AmbientePass).Apply) -- luz cá
 if not warmOk then warn("[AmbientePass] " .. tostring(warmError)) end
 local detailOk, detailError = pcall(require(Services.DetallePass).Apply) -- público y esquinas del ring (Config/Art.Detalle)
 if not detailOk then warn("[DetallePass] " .. tostring(detailError)) end
+-- Solo escenario fijo. Las cuerdas y postes del ring se consultan desde RingView.
+local building = workspace:FindFirstChild("GymFromRepo")
+if building then
+	for _, p in building:GetDescendants() do
+		if not p:IsA("BasePart") or not p.Anchored then continue end
+		local size = p.Size
+		if p.Transparency == 1 or math.min(size.X, size.Y, size.Z) <= 0.25 or size.Magnitude < 2 then
+			p.CastShadow = false
+		end
+		if p.Name == "PataLetrero" or p.Name == "Marca" or p.Name == "Letrero" then
+			p.CanCollide = false
+		end
+		if not p.CanCollide and not p:FindFirstChildWhichIsA("ProximityPrompt", true)
+			and not p:FindFirstChildWhichIsA("ClickDetector", true) then
+			p.CanTouch = false
+			if size.Magnitude < 3 or p.Name == "Letrero" then p.CanQuery = false end
+		end
+	end
+end
 require(Services.LeaderboardService).Start(PlayerData, Fight)
 local Economy = require(Services.EconomyService)
 Economy.Start(PlayerData)
