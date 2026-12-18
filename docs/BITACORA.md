@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-17 23:50 · [claude] · Diseño · Vuelta a la interfaz y al mapa anteriores (git revert)
+- A pedido de Carlos, revertidos con `git revert` (sin reset ni force push; queda en el historial) los commits de Codex: fcad5e0 (tienda y clasificación junto al spawn), 7b14725 (VS B), 9775b7f (HUD Alas), 5004331 (resultado B) y f5e84b1 (su documentación).
+- Se queda 19468fb (silueta de los 23 guantes). También se quedan las maquetas de `docs/maquetas-ui-b/` (0346ca4 y adabe43 solo tocan docs).
+- Comprobado: `src/` es idéntico a 7a86a75 más 19468fb (git diff). Los 16 scripts afectados están sincronizados en Studio y coinciden byte a byte con el repo.
+- En Play (modo copia): lobby, tienda, Clasificación (pestañas y tu posición), Torneos «próximamente» y una pelea completa contra Beto (VS, HUD, KO, «¡GANASTE!» y vuelta al lobby) como antes. Consola: 0 errores del juego; solo el aviso viejo del asset 203785492.
+- Datos reales: no los toqué (pruebas en memoria, modo real restaurado). Aviso: cambiaron desde el 17/12 sin acciones mías (Victorias 22 → 26, Monedas 953 → 1335, racha de 4); parecen las pruebas de otra sesión.
+- [Lobby, tienda, clasificación y torneos](capturas/v7/revert_lobby_tienda_clasificacion.jpg), [pelea](capturas/v7/revert_pelea.jpg).
+
 ## 2026-12-17 22:11 · [codex] · Diseño
 - Qué hice: tres opciones de barras de pelea con retratos, porcentaje, estela de daño, alerta de vida baja, energía, guardia y puntos de ejemplo. Figma no estaba conectado. Playwright produjo seis vistas completas y dos comparativas.
 - Archivos tocados: docs/maquetas-ui-b/barras, BITACORA, ESTADO y DECISIONES.

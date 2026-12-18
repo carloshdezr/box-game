@@ -1,5 +1,8 @@
 # Estado actual del proyecto
 
+## Vuelta a la UI y mapa anteriores · 2026-12-17 · [claude]
+- [x] Revertidos con git revert el mapa (fcad5e0) y la UI de pelea B (7b14725, 9775b7f, 5004331, f5e84b1); se queda la silueta de guantes (19468fb). Probado en Play sin errores ([capturas](capturas/v7/revert_pelea.jpg)).
+
 ## Interfaz de pelea B · 2026-12-17 · [codex]
 - [x] Comparativas de barras en [PC](maquetas-ui-b/barras/pc.png) y [celular](maquetas-ui-b/barras/celular.png). [Maqueta animada](maquetas-ui-b/barras/index.html).
 - [ ] Esperar la elección de Carlos. Después implementar HUD de pelea, VS y resultado, probar contra el NPC y comparar en ambos formatos. Mantener la tienda A y las demás pantallas actuales.
