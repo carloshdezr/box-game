@@ -1,5 +1,9 @@
 # Estado actual del proyecto
 
+## Interfaz de pelea B · 2026-12-17 · [codex]
+- [x] Comparativas de barras en [PC](maquetas-ui-b/barras/pc.png) y [celular](maquetas-ui-b/barras/celular.png). [Maqueta animada](maquetas-ui-b/barras/index.html).
+- [ ] Esperar la elección de Carlos. Después implementar HUD de pelea, VS y resultado, probar contra el NPC y comparar en ambos formatos. Mantener la tienda A y las demás pantallas actuales.
+
 ## Recta final · 2026-12-17 · [codex]
 - [x] [Guantes antes y después](REVISION_GUANTES.html). Revisados 23 de frente, perfil y durante el jab. Comunes y raros sin piezas de adorno.
 - [x] [Lobby antes y después](REVISION_LOBBY.html). Tienda izquierda y tabla derecha al aparecer. Pasillo a práctica y tapetes, rutas laterales a gym y torneos. Prompts activos en Play táctil y traslado al gym confirmado. Torneos sigue en preparación.

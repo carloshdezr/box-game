@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-17 22:11 · [codex] · Diseño
+- Qué hice: tres opciones de barras de pelea con retratos, porcentaje, estela de daño, alerta de vida baja, energía, guardia y puntos de ejemplo. Figma no estaba conectado. Playwright produjo seis vistas completas y dos comparativas.
+- Archivos tocados: docs/maquetas-ui-b/barras, BITACORA, ESTADO y DECISIONES.
+- Cómo probarlo: abrir [las barras](maquetas-ui-b/barras/index.html) y pulsar 1, 2 o 3. Comparar los recortes en PC y celular.
+- Qué quedó mal o pendiente: falta elegir antes de aplicar el HUD, VS y resultado. Sin cambios al juego ni a datos. No se probó esta propuesta en Studio.
+- Siguiente paso recomendado: integrar la opción elegida, probar contra Beto en Play con DatosPrueba en copia y comparar las capturas en escritorio y simulador móvil.
+
 ## 2026-12-17 21:21 · [codex] · Diseño
 - Qué hice: recuperé el perfil de los 23 guantes, reorganicé los accesos del lobby y preparé la alternativa B de interfaz fuera del juego. Play en 111090309292395 con DatosPrueba en copia de memoria. Restauré el atributo al terminar.
 - Archivos tocados: GuanteDetalle, BoxerRig, Cosmetics, Energia, Gym, GymService, GymDecor, TravelService, LeaderboardService, Clasificacion, REVISION_GUANTES, REVISION_LOBBY, capturas/v8 y maquetas-ui-b.

@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-17 · Estilo B limitado a combate · [codex]
+Carlos eligió el estilo B para pelea, VS y resultado. La variante de barras queda a elección antes de la integración. Las maquetas usan el mismo caso de daño y retratos ilustrativos para comparar. Los puntos de asaltos ganados son de muestra. El resultado vigente por KO o daño acumulado se mantiene. La tienda y las interfaces ajenas al combate conservan su diseño.
+
 ## 2026-12-17 · Perfil de guantes, accesos y alternativa B · [codex]
 - Se sustituye el criterio de piezas volumétricas de la revisión anterior. Comunes y raros usan exclusivamente la malla y su acabado. Los trazos a partir de Épico siguen el dorso con radios de diseño de 0,125 o 0,195 unidades de malla. Se mantienen hitbox y datos.
 - El eje central une aparición y rings. Tienda y clasificación flanquean el paso. Las bancas se apartan del recorrido. Las flechas laterales llevan al portal y al podio informativo de torneos. Los prompts reutilizan las ventanas existentes.

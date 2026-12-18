@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Box · Tres opciones de barras</title>
+<link rel="stylesheet" href="../box.css">
+<style>
+:root{--red:#ff5349;--mint:#50f2d6;--ink:#0b101c;--yellow:#ffce58;--guard:#90baff}
+body{background:#101523}
+main{background:linear-gradient(#070916a6,transparent 29%),url(../../maquetas-ui/img/ring.jpg) center/cover}
+#hud{position:absolute;inset:3.5vh 3.4vw auto;display:flex;justify-content:space-between;filter:drop-shadow(0 .45vh .1vh #08091275);font:clamp(10px,2.1vh,26px) Box}
+.team{--tone:var(--mint);width:46%;position:relative;background:var(--ink);padding:1.2vh 2.1vw 1.5vh 7vw;clip-path:polygon(0 0,100% 0,95% 100%,3% 100%)}
+.rival{--tone:var(--red);transform:scaleX(-1)}
+.rival .info>*{transform:scaleX(-1) skew(-8deg)}
+.portrait{position:absolute;inset:0 auto 0 0;width:6.8vw;overflow:hidden;clip-path:polygon(0 0,100% 0,78% 100%,0 100%);background:repeating-linear-gradient(120deg,transparent 0 5px,#ffffff33 5px 7px),var(--tone)}
+.portrait img{width:115%;margin:3% 0 0 -9%;filter:drop-shadow(.3vw .1vw 0 #141021)}
+.rival img{filter:grayscale(1) contrast(1.22) drop-shadow(.2vw 0 0 #141021)}
+.info{display:flex;justify-content:space-between;align-items:center;height:3.2vh;margin-bottom:.55vh}
+.info>*{transform:skew(-8deg)}
+.info b{color:var(--tone);font-size:1.4em}
+.track{position:relative;background:#333847;transform:skew(-14deg);height:3.1vh;overflow:hidden}
+.track span,.trail{position:absolute;inset:0 auto 0 0;background:var(--tone);width:var(--hp)}
+.track span{box-shadow:inset 0 .5vh #ffffff46,inset 0 -.48vh #0002}
+.trail{background:white;width:var(--old)}
+.sub{display:flex;gap:.85vw;margin-top:.8vh;margin-right:1vw}
+.sub div{height:1.1vh;flex:1;background:#373c51;transform:skew(-15deg);position:relative}
+.sub div:after{content:'';display:block;background:var(--accent);width:var(--value);height:100%}
+.sub div:first-child{--accent:var(--yellow);--value:var(--energy)}
+.sub div:last-child{--accent:var(--guard);--value:var(--block)}
+.sub svg{color:var(--accent);height:1.45vh;width:1.45vh;position:absolute;top:-.16vh;left:0;background:var(--ink);stroke-width:3px}
+.timer{position:absolute;left:50%;top:-.5vh;transform:translateX(-50%);width:9.6vw;text-align:center;background:var(--paper);color:var(--ink);padding:.5vh 0 .9vh;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+.timer small{font-size:.75em}.timer strong{display:block;font-size:3.6vh;letter-spacing:-.07em;line-height:1.16}
+.points{display:flex;gap:.42vw;justify-content:center;margin-top:.7vh}
+.points i{width:1.1vh;aspect-ratio:1;border-radius:50%;background:#303546}
+.points i:first-child{background:#06a993}.points i:nth-child(2){margin-right:.5vw}.points i:last-child{background:#ea372e}
+.two #hud{inset:3vh 2.2vw auto}
+.two .portrait{clip-path:none;border-radius:50%;border:.48vh solid var(--tone);width:10.4vh;height:10.4vh;left:-1vh;top:-.55vh;z-index:1}
+.two .team{clip-path:none;border-radius:9vh 1vh 1vh 9vh;padding:.9vh 5.5vw 1vh 10.2vh;width:45%;background:#10121cf5}
+.two .track{height:2.75vh;transform:none}
+.two .track:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(10% - .38vh),var(--ink) calc(10% - .38vh) 10%)}
+.two .info{height:2.25vh;font-size:.9em}
+.two .info b{position:absolute;right:.5vw;top:3.15vh;font-size:1.4em}
+.two .sub,.three .sub{margin-right:0}.two .sub div{height:.82vh;transform:none}
+.two .timer{clip-path:none;background:var(--ink);color:white;border-radius:1vh;width:8.4vw;top:0}
+.two .timer small{color:var(--yellow)}.two .points i{background:#525768}.two .points i:first-child{background:var(--mint)}.two .points i:last-child{background:var(--red)}
+.three .team{background:transparent;clip-path:none;width:44%;padding:0}
+.three .portrait{width:5.9vw;height:11.3vh;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);z-index:2;top:.3vh}
+.three .info{background:var(--ink);padding:0 1.3vw 0 6vw;width:calc(100% - 1vw);height:4vh;background:linear-gradient(115deg,var(--ink) 61%,transparent 61%);margin:0 0 0 1vw;font-size:.96em}
+.three .info b{position:absolute;left:86%;top:-.4vh;font-size:1.9em;color:white;text-shadow:2px 2px 0 var(--ink)}
+.three .track{height:3.8vh;border:.47vh solid var(--ink);margin-left:2.8vw;transform:skew(24deg)}
+.three .sub{margin:0 0 0 4vw;display:grid;background:var(--ink);width:62%;gap:.44vh;padding:.5vh 1vw .6vh 1.45vw;transform:skew(-17deg)}
+.three .sub div{height:.92vh;transform:none}
+.three .timer{width:9vw;top:0;clip-path:polygon(0 0,100% 0,100% 83%,50% 100%,0 83%);padding-bottom:1.7vh;background:var(--ink);color:var(--paper);border-top:.44vh solid #ffce58}
+.three .points i{border-radius:0;transform:rotate(45deg);background:#6b7082}.three .points i:first-child{background:var(--mint)}.three .points i:last-child{background:var(--red)}
+.controls{position:absolute;bottom:2vh;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.controls button{padding:0 1em;font-size:12px;height:42px}
+.actions,.stick{display:none}
+@media(max-height:540px){.controls button{font-size:10px;padding:0 .6em}.actions{display:grid}.stick{display:grid}.info{font-size:10px}.two .info b{font-size:12px;right:.5vw}.three .info b{font-size:16px}.sub div{height:1.3vh}.timer strong{font-size:4vh}.points i{width:1.38vh}}
+body.static .controls{display:none}
+body:not(.static) .rival .trail{animation:hit 2.7s infinite}
+body:not(.static) .rival .track span{animation:danger 1.1s infinite alternate}
+@keyframes hit{0%,16%{width:var(--old);background:white}35%,100%{width:var(--hp);background:#ff7364}}
+@keyframes danger{0%,30%{background:#dd2b39}100%{background:#ff7662;filter:brightness(1.2)}}
+@media(prefers-reduced-motion:reduce){.rival .track *{animation:none!important}}
+</style>
+<body class="pelea"><main>
+<div id="hud"></div>
+<div class="stick"><i></i></div>
+<div class="actions"><button>Guardia</button><button>Fuerte</button><button>Esquiva</button><button class="hot">Jab</button></div>
+<div class="keys"><kbd>F</kbd> Guardia <kbd>ESPACIO + WASD</kbd> Esquiva</div>
+<div class="controls"><button>1 · Alas</button><button>2 · Segmentos</button><button>3 · Doble línea</button></div>
+</main>
+<script>
+let current=0
+function team(name,hp,old,energy,block,rival){
+return `<div class="team ${rival?'rival':''}" style="--hp:${hp}%;--old:${old}%;--energy:${energy}%;--block:${block}%">
+<div class="portrait"><img src="../../maquetas-ui/img/boxeador.png" alt=""></div>
+<div class="info"><span>${name}</span><b>${hp}%</b></div>
+<div class="track"><div class="trail"></div><span></span></div>
+<div class="sub"><div><svg viewBox="0 0 24 24"><path d="M14 2 4 14H11L9 22 20 9H13Z"/></svg></div><div><svg viewBox="0 0 24 24"><path d="M12 2 21 6V12Q20 19 12 22Q4 19 3 12V6Z"/></svg></div></div></div>`
+}
+function show(i){
+ current=(i+3)%3
+ document.body.className='pelea '+['one','two','three'][current]+(location.search?' static':'')
+ document.querySelector('#hud').innerHTML=team('zToT1x',86,86,74,53,false)+team('Beto',19,38,51,82,true)+'<div class="timer"><small>R3 / 3</small><strong>0:39</strong><div class="points"><i></i><i></i><i></i><i></i></div></div>'
+ document.querySelectorAll('.controls button').forEach((b,j)=>{b.className=current===j?'active':'';b.onclick=()=>show(j)})
+}
+onkeydown=e=>{if(['1','2','3'].includes(e.key))show(+e.key-1)}
+show(Number(location.hash.slice(1)||1)-1)
+</script></body></html>
