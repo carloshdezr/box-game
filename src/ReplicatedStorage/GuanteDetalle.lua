@@ -137,6 +137,18 @@ Designs.plasma = function(add)
 	crack(add, { V(0.4, 0.3, 0.9), V(0.3, 0.55, 0.75), V(0.4, 0.8, 0.45) }, color, 0.018)
 	crack(add, { V(-0.45, 0.2, 0.9), V(-0.3, 0.45, 0.85), V(-0.05, 0.7, 0.7) }, color, 0.018)
 	crack(add, { V(0.05, 1, 0), V(-0.25, 0.95, -0.15), V(-0.45, 0.85, -0.35) }, color, 0.016)
+	-- 2026-12-17: más grietas en los nudillos y el costado, como el puño agrietado de la referencia.
+	crack(add, { V(0.4, 0.3, 0.9), V(0.15, 0.05, 1), V(-0.2, -0.2, 0.95), V(-0.45, 0.2, 0.9) }, color, 0.02)
+	crack(add, { V(0.75, 0.5, 0.5), V(0.85, 0.1, 0.4), V(0.7, -0.35, 0.5) }, color, 0.018)
+	crack(add, { V(-0.6, 0.7, 0.2), V(-0.85, 0.3, 0.2), V(-0.8, -0.2, 0.4) }, color, 0.018)
+	-- Muñequera: dos ribetes de energía y una estrella de cuatro puntas encendida en el dorso.
+	for _, z in ipairs({ -0.17, -0.47 }) do
+		add("Ribete", "Cylinder", V(0.035, 0.76, 0.8), CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0), M.Neon, C3(140, 60, 220))
+	end
+	local star = CFrame.new(0, 0.385, -0.32)
+	add("Estrella", "Block", V(0.035, 0.02, 0.2), star, M.Neon, C3(240, 214, 255))
+	add("Estrella", "Block", V(0.2, 0.02, 0.035), star, M.Neon, C3(240, 214, 255))
+	add("Estrella", "Block", V(0.09, 0.02, 0.09), star * CFrame.Angles(0, math.pi / 4, 0), M.Neon, C3(240, 214, 255))
 end
 -- Cromo: placas de armadura sobre el dorso con tornillos.
 Designs.cromo = function(add)

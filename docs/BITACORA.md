@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-17 20:40 · [claude] · Diseño · Efectos más cerca de las referencias (etapa 2 de 5)
+- Guante de Plasma contra `guante-plasma-objetivo.png`: 3 grietas de energía más (nudillos y costados, el puño se ve agrietado alrededor), ribetes de energía en la muñequera y estrella encendida en el dorso, como el guante de la referencia; lenguas de energía del antebrazo más grandes y una más (3 en vez de 2). Sigue siendo Épico: menos que Legendario y Mítico, y todo entre el puño y el codo.
+- Auras: sin cambios de diseño en esta etapa (ya estaban según `aura-objetivo.png`); solo más ligeras en celular (etapa 3). Comprobado que el aura queda alrededor del cuerpo y el efecto del guante en mano y antebrazo ([foto](capturas/v7/plasma_vs_referencia.jpg)).
+- Los 23 guantes ganaron piezas propias (etapa 1), que también acercan Diamante, Escarcha, Dragón, Galaxia y Celestiales a lo que se pidió.
+- [Plasma antes/después](capturas/v7/plasma_antes_despues.jpg), [contra la referencia](capturas/v7/plasma_vs_referencia.jpg).
+- Pendiente honesto: la referencia tiene humo violeta denso alrededor del antebrazo; en Roblox eso cuesta muchas partículas, así que se dejó en lenguas y arcos para no pasar el presupuesto de celular.
+
 ## 2026-12-17 20:36 · [claude] · Diseño · Clasificación y Torneos «próximamente» (etapas 4 y 5 de 5)
 - Botones nuevos en el HUD, debajo de EQUIPO y CAJAS: CLASIFICACIÓN (azul, trofeo) y TORNEOS (rojo, corona), con las piezas de la interfaz nueva; caben en celular.
 - Panel CLASIFICACIÓN con pestañas Victorias / Rango / Racha de victorias: top 50 global, medallas para los 3 primeros, tu fila resaltada y barra «TU POSICIÓN» (puesto o «Fuera del top 50»). Rango ordena por rango y desempata por la suma de stats («SEMI-PRO · 101 de poder»).

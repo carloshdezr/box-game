@@ -98,8 +98,9 @@ E.Gloves = {
 	turquesa = { Color = C(30, 214, 200), Halo = { 1.05, 0.82 } },
 
 	-- ÉPICO: efectos pequeños pegados al guante e impacto un poco especial.
-	plasma = { Color = VIOLET, Rim = "guante", Halo = { 1.1, 0.74 }, Curl = { Count = 2, Size = 0.8, Width = 0.42, Life = 1.7, Color = C(170, 70, 255) }, Layers = {
-			{ "llama", At = "brazo", Rate = 4, Size = { 0.36, 0.46 }, Life = { 0.4, 0.65 }, Z = -0.45, Up = true, Alpha = 0.1, Color = C(150, 50, 255) }, -- lenguas finas en la muñeca
+	-- 2026-12-17: más lenguas de energía envolviendo el antebrazo (referencia guante-plasma-objetivo), aún de Épico.
+	plasma = { Color = VIOLET, Rim = "guante", Halo = { 1.12, 0.7 }, Curl = { Count = 3, Size = 0.9, Width = 0.48, Life = 1.7, Color = C(170, 70, 255) }, Layers = {
+			{ "llama", At = "brazo", Rate = 6, Size = { 0.4, 0.56 }, Life = { 0.4, 0.7 }, Z = -0.45, Up = true, Alpha = 0.1, Color = C(150, 50, 255) }, -- lenguas en la muñeca y el antebrazo
 			{ "rayo", At = "puno", Rate = 3.5, Size = { 0.42, 0.46 }, Life = { 0.06, 0.12 }, Z = 0.12, Tilt = { 0, 360 }, Color = C(190, 90, 255) },
 			{ "esquirla", At = "puno", Rate = 4, Size = { 0.14, 0.02 }, Life = { 0.4, 0.7 }, Speed = 0.8, Spread = 180, Rise = 1, Color = C(200, 120, 255) },
 		}, Burst = { "rayo", 2, 0.5, 1, 0.12 }, Impact = smallhit(VIOLET) },
