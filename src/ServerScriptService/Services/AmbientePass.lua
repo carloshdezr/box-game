@@ -44,7 +44,8 @@ local function pendant(folder, position, ceilingY)
 	end
 	local bulb = deco(folder, "FocoColgante", Vector3.new(L.Bulb, 0.5, L.Bulb), CFrame.new(position + Vector3.new(0, -0.1, 0)), A.BulbColor, Enum.Material.Neon)
 	mesh(bulb, Enum.MeshType.Sphere)
-	spot(bulb, Enum.NormalId.Bottom, L.Angle, L.Range, L.Brightness)
+	local light=spot(bulb, Enum.NormalId.Bottom, L.Angle, L.Range, L.Brightness)
+	if position.X < 80 then light.Color,bulb.Color=Color3.fromRGB(255,196,133),Color3.fromRGB(255,210,138) end
 end
 
 -- Planta: hojas largas en abanico en lugar de una bola.
@@ -72,6 +73,43 @@ local function outline(folder, center, width, depth, color)
 end
 
 -- Juntas de loseta sobre un rectángulo de piso (center = cara de arriba).
+local function dressLobby(folder, floor)
+	local V, cf, rgb = Vector3.new, CFrame.new, Color3.fromRGB
+	local wood, brass, iron = rgb(128,76,46), rgb(219,158,74), rgb(43,35,33)
+	floor.Material, floor.MaterialVariant, floor.Color = Enum.Material.WoodPlanks, "DuelaMadera", rgb(139,102,83)
+	local function place(name, size, x,y,z, color, material)
+		return deco(folder,name,size,cf(x,y,z),color,material)
+	end
+	-- Portada del ring, con postes de acero y zócalo de ladrillo.
+	for _, side in {-1,1} do
+		local x = 10.55 * side
+		place("Pilar",V(1,13,1.35),x,27,35.5,iron,Enum.Material.DiamondPlate)
+		place("Perfil",V(.12,10,.12),x,25.6,36.23,brass,Enum.Material.Neon)
+		place("Zócalo",V(65,.55,.55),43.5*side,21,35.65,wood,Enum.Material.Wood)
+		place("Pasamanos",V(65,.28,.6),43.5*side,25.1,35.65,brass,Enum.Material.Metal)
+		local wall = place("Mural",V(8,11,.65),side*16,27.6,35.9,rgb(125,60,41),Enum.Material.Brick)
+		wall.MaterialVariant="LadrilloViejo"
+		local poster = place("Pendón",V(5.5,8,.16),side*16,28.35,36.33,side==-1 and rgb(96,36,32) or rgb(28,55,70),Enum.Material.Fabric)
+		local sign = require(ReplicatedStorage.SignKit)
+		local face = sign.Surface(poster,Enum.NormalId.Back,38)
+		sign.Sprite(face,side==-1 and "StatFuerza" or "Trofeo",UDim2.fromScale(.76,.51),UDim2.fromScale(.5,.4),2)
+		local label=sign.Text(face,"Lema",side==-1 and "DISCIPLINA" or "CORAZÓN",rgb(255,215,144),2)
+		label.Size,label.Position=UDim2.fromScale(.9,.15),UDim2.fromScale(.05,.74)
+		place("Soporte",V(6,.3,.4),side*16,32.4,36.35,brass,Enum.Material.Metal)
+		local bulb=place("Aplique",V(4,.22,.75),side*16,33.25,36.8,rgb(255,198,109),Enum.Material.Neon)
+		spot(bulb,Enum.NormalId.Bottom,115,17,2).Color=rgb(255,185,116)
+		local hook=V(side*12,34.95,47)
+		pendant(folder,hook,44.8)
+	end
+	place("Viga",V(22,3,.8),0,31.96,35.36,iron,Enum.Material.Metal)
+	place("LuzPortal",V(20,.16,.32),0,30.42,35.9,rgb(255,138,65),Enum.Material.Neon)
+	place("Cordel",V(46,.1,.1),0,35.6,40,iron,Enum.Material.Fabric)
+	for i=-7,7 do
+		local hue = ({rgb(143,47,36),rgb(238,199,125),rgb(36,115,111)})[i%3+1]
+		place("Banderín",V(2,2.35,.08),i*3,34.42,40,hue,Enum.Material.Fabric)
+	end
+end
+
 local function tiles(folder, center, width, depth)
 	local T = A.Tile
 	for x = -width / 2 + T.Size, width / 2 - 1, T.Size do
@@ -119,9 +157,14 @@ function Ambiente.Apply()
 			else
 				cool(d)
 			end
+			if d.Position.Z >= 34 and math.abs(d.Position.X) < 80 then
+				if d.Name == "ParedBox" or isWall(d.Name) and d.Material == Enum.Material.Brick then
+					d.Color, d.MaterialVariant = Color3.fromRGB(154,86,62), "LadrilloViejo"
+				elseif d.Name == "Foco" then d.Color = Color3.fromRGB(255,211,158) end
+			end
 			if d.Name == "Planta" then table.insert(plants, d) end
 		elseif d:IsA("Light") then
-			d.Color = A.LampColor
+			d.Color = d.Parent:IsA("BasePart") and d.Parent.Position.Z > 35 and math.abs(d.Parent.Position.X)<80 and Color3.fromRGB(255,206,157) or A.LampColor
 			d.Brightness *= A.LightBoost
 			if d:IsA("SpotLight") then d.Range, d.Angle = math.max(d.Range, A.LightRange), math.max(d.Angle, A.LightAngle) end
 		end
@@ -141,11 +184,9 @@ function Ambiente.Apply()
 
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "Ambiente", gym
-	local lobby, floor = Building.Zones.Recepcion, gym:FindFirstChild("Piso", true)
+	local floor = gym:FindFirstChild("Piso", true)
 	if floor then
-		local z0, z1, half = lobby.MinZ + 1, lobby.MaxZ - 1, Building.HalfWidth - 1
-		local top = floor.Position.Y + floor.Size.Y / 2 + 0.005
-		tiles(folder, Vector3.new(Building.Origin.X, top, Building.Origin.Z + (z0 + z1) / 2), half * 2, z1 - z0)
+		dressLobby(folder, floor)
 	end
 	if annex then
 		local O = Travel.Origin

@@ -444,13 +444,6 @@ local function lobby(root)
 	end
 	-- Tapete de bienvenida y alfombra con el logo.
 	part(folder, "TapeteEntrada", Vector3.new(14, 0.08, 3), at(0, FLOOR + 0.04, S - 2.5), C.Rubber, Enum.Material.Fabric)
-	local rug = part(folder, "Alfombra", Vector3.new(10, 0.06, 16), at(0, FLOOR + 0.03, 56) * CFrame.Angles(0, -math.pi / 2, 0), C.AccentRed, Enum.Material.Fabric)
-	surface(rug, Enum.NormalId.Top, 20, function(gui)
-		local bg = frame(gui, C.AccentRed)
-		local inner = frame(bg, C.Navy, { Size = UDim2.fromScale(0.92, 0.88), Position = UDim2.fromScale(0.04, 0.06) })
-		local logo = text(inner, "CLUB DE BOXEO", { Size = UDim2.fromScale(0.86, 0.4), Position = UDim2.fromScale(0.07, 0.3), TextColor3 = C.Gold })
-		stroke(logo, Color3.new(0, 0, 0), 2)
-	end)
 	-- Mostrador de recepción (este).
 	part(folder, "Mostrador", Vector3.new(10, 3.6, 2.4), at(38, FLOOR + 1.8, 40), C.Wood, Enum.Material.WoodPlanks, true)
 	part(folder, "MostradorLado", Vector3.new(2.4, 3.6, 6), at(44.2, FLOOR + 1.8, 43), C.Wood, Enum.Material.WoodPlanks, true)
@@ -838,12 +831,13 @@ local function crateShop(root)
 		local glow = Instance.new("PointLight")
 		glow.Color, glow.Range, glow.Brightness, glow.Parent = crate.Color, 8, 1.2, box
 	end
-	-- Letrero grande colgado arriba.
+	-- Marquesina fijada a los dos montantes del mostrador.
 	local board = part(folder, "LetreroTienda", Vector3.new(16, 3.6, 0.3), at(x, FLOOR + 11, z - 0.5), C.Gold)
 	board.Transparency = 1
 	SignKit.Board(board, { Color = Color3.fromRGB(255, 150, 40), Icon = "CajaBasica", Title = "TIENDA DE CAJAS" }, "Both", 40)
-	for _, dx in ipairs({ -6, 6 }) do
-		part(folder, "CableLetrero", Vector3.new(0.18, H - 13, 0.18), at(x + dx, 13 + (H - 13) / 2 + FLOOR, z - 0.5), C.Steel, Enum.Material.Metal)
+	part(folder, "Marquesina", Vector3.new(16.5, 3.85, .25),board.CFrame - O, C.Steel, Enum.Material.Metal)
+	for _, dx in ipairs({ -7.8, 7.8 }) do
+		part(folder, "Montante", Vector3.new(.36, 10, .5), at(x + dx, FLOOR + 5, z - .5), C.Steel, Enum.Material.Metal)
 	end
 	local host = part(folder, "PuntoTienda", Vector3.new(2, 2, 2), at(x, FLOOR + 3, z + 2.5), C.Gold)
 	host.Transparency, host.CanCollide = 1, false

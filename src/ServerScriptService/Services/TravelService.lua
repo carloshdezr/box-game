@@ -37,6 +37,9 @@ function Service.Start()
   local sign=part("Rotulo",Vector3.new(9,2,.2),position+Vector3.new(0,10.5,.2),Color3.fromRGB(180,149,88),Enum.Material.Metal)
   sign.Size = Vector3.new(11, 2.6, .2)
   local tint = destination == "Rings" and Color3.fromRGB(228,58,65) or Color3.fromRGB(45,123,255)
+  local back = part("Dintel",Vector3.new(11.3,2.75,.5),position+Vector3.new(0,10.5,0),Color3.fromRGB(51,41,36),Enum.Material.Metal)
+  back.CanCollide,back.CanTouch,back.CanQuery = false,false,false
+  sign.Position,sign.Size = back.Position,Vector3.new(11,2.6,.56)
   Sign.Board(sign,{Title=name, Icon=destination=="Gym" and "StatFuerza" or destination=="Lobby" and "Corona" or "Pesado",Color=tint},"Both",45)
   local lamp = Instance.new("PointLight")
   lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = tint, 10, 1.2, false, sign
@@ -50,26 +53,29 @@ function Service.Start()
  -- Señales desde el spawn. Las cintas de hule no intervienen en la física.
  local routes = Instance.new("Model")
  routes.Name, routes.Parent = "RutasLobby", workspace
- local function guide(title, icon, color, x, z, goalX, goalZ, height)
-  local a, b = Vector3.new(x,20.57,z), Vector3.new(goalX,20.57,goalZ)
-  local function trim(size, cf, material)
+ local function guide(color, x, z, goalX, goalZ, width)
+  local a, b = Vector3.new(x,20.565,z), Vector3.new(goalX,20.565,goalZ)
+  local function trim(size, cf, tint)
    local p = Instance.new("Part")
-   p.Name,p.Size,p.CFrame,p.Anchored,p.Material,p.Color = "Ruta",size,cf,true,material,color
+   p.Name,p.Size,p.CFrame,p.Anchored,p.Material,p.Color = "Ruta",size,cf,true,Enum.Material.Rubber,tint
    p.CanCollide,p.CanTouch,p.CanQuery,p.CastShadow = false,false,false,false
    p.Parent = routes
    return p
   end
-  trim(Vector3.new(.65,.04,(a-b).Magnitude),CFrame.lookAt((a+b)/2,b),Enum.Material.Rubber)
-  if title then
-   local board = trim(Vector3.new(11,2.25,.15),CFrame.new(x*1.25,height,z-4),Enum.Material.Metal)
-   Sign.Board(board,{Title=title,Icon=icon,Color=color},"Back",50)
+  local length = (a-b).Magnitude
+  local axis = CFrame.lookAt(a,b)
+  trim(Vector3.new(width,.045,length),axis*CFrame.new(0,0,-length/2),color)
+  for dist=3,length-1,8 do
+   for _,side in {-1,1} do
+    trim(Vector3.new(.32,.025,width*.52),axis*CFrame.new(side*width*.16,.036,-dist)*CFrame.Angles(0,side*.8,0),Color3.fromRGB(246,226,178))
+   end
   end
  end
- guide("‹ TIENDA","CajaBasica",Color3.fromRGB(239,126,27),-8,56,-60,59,30)
- guide("RANKING ›","Trofeo",Color3.fromRGB(34,181,171),8,56,60,59,30)
- guide("‹ SALA VIP","Corona",Color3.fromRGB(231,185,67),-8,58,-35,76,27.5)
- guide("GYM ›","StatFuerza",Color3.fromRGB(37,128,244),8,58,35,76,27.5)
- for _,x in {-5,5} do guide(nil,nil,Color3.fromRGB(219,53,59),x,60,x,35) end
+ guide(Color3.fromRGB(215,111,36),-3.2,56,-60,60,3.4)
+ guide(Color3.fromRGB(32,145,139),3.2,56,60,60,3.4)
+ guide(Color3.fromRGB(184,137,55),-3.75,61,-35,75,3)
+ guide(Color3.fromRGB(41,122,218),3.75,61,35,75,3)
+ guide(Color3.fromRGB(181,49,50),0,65,0,35,6)
  portal("GYM",Vector3.new(35,20.5,78),"Gym")
  portal("LOBBY",C.Origin+Vector3.new(-8,.5,61),"Lobby")
  portal("RINGS",C.Origin+Vector3.new(8,.5,61),"Rings")

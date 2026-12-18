@@ -381,6 +381,8 @@ local function buildVIPPortal()
 	local door = part(model, "Puerta", Vector3.new(7.4, 9, 0.4), CFrame.new(position + Vector3.new(0, 4.5, 0)), Color3.fromRGB(46, 24, 30), Enum.Material.DiamondPlate)
 	local signPart = part(model, "Rotulo", Vector3.new(9, 2, 0.2), CFrame.new(position + Vector3.new(0, 10.5, 0.2)), gold, Enum.Material.Metal)
 	Sign.Board(signPart, { Title = "SALA VIP", Icon = "Corona", Color = M.VIPColor }, "Both", 35)
+	part(model, "Dintel", Vector3.new(9.4,2.3,.55), CFrame.new(position + Vector3.new(0,10.5,0)), gold, Enum.Material.Metal)
+	signPart.Position, signPart.Size = position + Vector3.new(0,10.5,0), Vector3.new(9,2,.6)
 	local lamp = Instance.new("PointLight")
 	lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = gold, 10, 1.2, false, signPart
 	local prompt = Instance.new("ProximityPrompt")

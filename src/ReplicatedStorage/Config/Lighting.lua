@@ -1,5 +1,5 @@
 -- Iluminación del club (revisión visual 2026-12-08). La aplica LightingService al arrancar el servidor
--- (se replica a todos). Sol frío de mañana (Carlos, 2026-12-15; opción F de docs/capturas/v7/luz_opciones.jpg):
+-- (se replica a todos). Sol cálido de mañana (Carlos, 2026-12-15; opción F de docs/capturas/v7/luz_opciones.jpg):
 -- entra bajo por las ventanas y deja manchas de luz en el piso; las lámparas solo rellenan. El ring tiene su propia estructura de focos.
 -- Ambient alto a propósito: en gráficos bajos y en celular Roblox apaga muchas luces y el club
 -- debe seguir viéndose claro solo con la luz ambiente.
@@ -12,7 +12,7 @@ return {
 		Brightness = 5, -- manchas de sol en el piso; el interior en sombra lo lleva Ambient
 		Ambient = Color3.fromRGB(158, 165, 178), -- alto: en celular con gráficos bajos es casi la única luz
 		OutdoorAmbient = Color3.fromRGB(146, 156, 172),
-		ColorShift_Top = Color3.fromRGB(222, 234, 255),
+		ColorShift_Top = Color3.fromRGB(255, 227, 193),
 		ColorShift_Bottom = Color3.fromRGB(43, 53, 69),
 		EnvironmentDiffuseScale = 0.55, -- (2026-12-13: antes 0.45) luz de cielo más pareja en las caras en sombra
 		EnvironmentSpecularScale = 0, -- (v4 mate: antes 0.2) sin reflejos del entorno en personajes ni piso
@@ -29,7 +29,7 @@ return {
 	-- Skill arte-roblox: contraste +0.1, saturación negativa y tinte cálido (antes saturación +0.14, se veía de juguete).
 	-- v4 (2026-12-14, Carlos: «serio, de anime de pelea, no caricatura brillante»): saturación baja, tinte frío leve.
 	-- Se probaron 3 ajustes (docs/capturas/vfx/v4_look_ajustes.jpg); este queda entre el A y el B.
-	Color = { Brightness = 0, Contrast = 0.14, Saturation = 0, TintColor = Color3.fromRGB(246, 250, 255) },
+	Color = { Brightness = 0, Contrast = 0.14, Saturation = 0, TintColor = Color3.fromRGB(255, 251, 244) },
 	SunRays = { Intensity = 0, Spread = 0.5 },
 	Atmosphere = { Density = 0.04, Offset = 0, Color = Color3.fromRGB(211, 225, 239), Decay = Color3.fromRGB(113, 135, 157), Glare = 0, Haze = 0 },
 	-- Estructura de focos del ring (FightService.BuildRing).

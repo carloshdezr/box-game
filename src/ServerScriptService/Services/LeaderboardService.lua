@@ -178,7 +178,14 @@ local function buildBoard()
 	foot.Size, foot.Color, foot.Material = Vector3.new(Settings.BoardWidth, 0.5, 2.4), Theme.Gym.Steel, Enum.Material.Metal
 	foot.CFrame = CFrame.new(origin + Vector3.new(Settings.BoardX, 0.75, Settings.BoardZ - 0.3))
 	foot.Parent = model
-	board.Transparency, board.CastShadow = 1, false
+	board.Transparency, board.CastShadow = 0, false
+	board.Color, board.Material = Color3.fromRGB(28,42,50), Enum.Material.Metal
+	local rim = Instance.new("Part")
+	rim.Size, rim.CFrame, rim.Color = Vector3.new(Settings.BoardWidth,.16,.5), board.CFrame*CFrame.new(0,Settings.BoardHeight/2,0), Color3.fromRGB(33,172,163)
+	rim.Anchored,rim.CanCollide,rim.CanTouch,rim.CanQuery,rim.CastShadow = true,false,false,false,false
+	rim.Material,rim.Parent = Enum.Material.Neon,model
+	local lamp = Instance.new("PointLight")
+	lamp.Color,lamp.Brightness,lamp.Range,lamp.Parent = rim.Color,.7,9,rim
 	board.Parent = model
 	local PPS = 40
 	local W, H = Settings.BoardWidth * PPS, Settings.BoardHeight * PPS -- 480 × 360
@@ -203,7 +210,7 @@ local function buildBoard()
 	-- Marco dorado de ventana, título con líneas y tres pestañas como en la clasificación del HUD.
 	local panel = frame(gui, 6, 34, W - 12, H - 40, "MarcoOro", 26)
 	local plate = frame(gui, W * 0.16, 0, W * 0.68, 58)
-	SignKit.Plate(plate, { Color = Color3.fromRGB(255, 203, 69), Icon = "Trofeo", Title = "CLASIFICACIÓN", Height = 58 })
+	SignKit.Plate(plate, { Color = Color3.fromRGB(33, 172, 163), Icon = "Trofeo", Title = "CLASIFICACIÓN", Height = 58 })
 	local tabs = {}
 	local tw = (W - 60) / 3
 	for i, info in ipairs(Boards) do
