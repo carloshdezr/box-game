@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-18 · [claude] · Diseño · Revisión UX y maquetas de interfaz v2 (por aprobar)
+- Jugué como jugador nuevo (datos en memoria, modo nuevo) en PC y en el simulador de celular. Encontré 28 problemas: [REVISION_UX.md](maquetas-ui-v2/REVISION_UX.md). Los más graves: no hay tutorial después de crear el boxeador; en celular BLOQUEO y GOLPE tapan CAJAS, CLASIFICACIÓN y TORNEOS, y SONIDOS queda encima del joystick; la pista del costal es diminuta y la tapa tu propio nombre; el botón GYM se convierte en DESTINOS; a 0 monedas no se explica cómo ganarlas; la tienda muestra «600» como si se pudiera comprar; el resultado de la pelea es un cuadro chico sin recompensas ni botones.
+- Maquetas v2 sobre la interfaz ACTUAL (mismo kit, marcos, colores y letra de `docs/maquetas-ui/`; nada de `maquetas-ui-b`): lobby, tienda de cajas, equipo, clasificación, torneos, VS, HUD de pelea y resultado, en PC (1600×900) y celular (874×402), hechas con HTML/CSS y Playwright. Incluyen panel «Primeros pasos», pistas, accesos rápidos («¡PELEAR!», «IR A», «+» de monedas), controles de celular en arco y una página de respuesta al tocar y sonidos ([interacciones.html](maquetas-ui-v2/interacciones.html)), solo con sonidos gratis que ya trae Roblox.
+- Antes/después lado a lado: [maquetas-ui-v2/index.html](maquetas-ui-v2/index.html). Las capturas «antes» son del juego real en Play.
+- No se tocó el juego ni `src/`. Datos reales sin cambios (comprobados contra la copia: Victorias 26, Monedas 1335). Modo real y dispositivo por defecto restaurados.
+- Siguiente paso: que Carlos apruebe o pida cambios; después aplicarlo al juego pantalla por pantalla.
+
 ## 2026-12-17 23:50 · [claude] · Diseño · Vuelta a la interfaz y al mapa anteriores (git revert)
 - A pedido de Carlos, revertidos con `git revert` (sin reset ni force push; queda en el historial) los commits de Codex: fcad5e0 (tienda y clasificación junto al spawn), 7b14725 (VS B), 9775b7f (HUD Alas), 5004331 (resultado B) y f5e84b1 (su documentación).
 - Se queda 19468fb (silueta de los 23 guantes). También se quedan las maquetas de `docs/maquetas-ui-b/` (0346ca4 y adabe43 solo tocan docs).

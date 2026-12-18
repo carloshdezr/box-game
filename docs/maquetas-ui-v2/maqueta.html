@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Maquetas v2</title>
+<!-- Usa las mismas piezas (kit.js), letra e imágenes de la interfaz aprobada en docs/maquetas-ui/. -->
+<base href="../maquetas-ui/">
+<style>
+@font-face{font-family:M;src:url(Montserrat-Black.ttf)}
+*{box-sizing:border-box;margin:0}body{background:#05070b;font-family:M,sans-serif;color:#fff;overflow:hidden}
+#s{position:relative;width:1600px;height:900px;overflow:hidden}.m #s{width:874px;height:402px}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dim .bg{filter:blur(7px) brightness(.42) saturate(.8);transform:scale(1.04)}
+.dim:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#1a274866,#020308e6)}
+#s>*:not(.bg){z-index:2}.a{position:absolute}.r{position:relative}.fr,.en{position:absolute;pointer-events:none;overflow:visible}.r>*:not(.fr):not(.en),.a>*:not(.fr):not(.en){z-index:2}
+.t{paint-order:stroke;-webkit-text-stroke:5px #05070b;line-height:1;white-space:nowrap}.m .t{-webkit-text-stroke:3px #05070b}.tn{-webkit-text-stroke:3px #05070b!important}.m .tn{-webkit-text-stroke:2px #05070b!important}
+.c{display:flex;align-items:center;justify-content:center}.row{display:flex}.col{display:flex;flex-direction:column}
+.comun{color:#e3e9f3}.raro{color:#5fb6ff}.epico{color:#d58bff}.legendario{color:#ffcb45}.mitico{color:#ff6a66}.oro{color:#ffd66b}.sub{color:#aab6cc}.verde{color:#7dff7a}.rojo{color:#ff7b70}.cian{color:#7fe3ff}
+[data-i]{display:block}[data-i] svg{display:block;width:100%;height:100%;overflow:visible}.bar{position:absolute;left:-6px;top:-6px}
+.gl{filter:drop-shadow(0 6px 8px #000a)}img{display:block}.en{left:-11%;top:-13%;width:122%;height:126%;z-index:1;mix-blend-mode:screen;filter:brightness(1.22)}
+.lock{filter:brightness(.13) saturate(0) drop-shadow(0 0 1px #8894aa)}
+.dot{border-radius:50%;background:#ff3b3b;border:2px solid #05070b;box-shadow:0 0 10px #ff3b3b}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,#0008,#0000 30%,#0000 70%,#000a)}
+</style><body><div id="s"></div>
+<script src="kit.js"></script><script>
+// Íconos nuevos en el mismo trazo que los del kit.
+Object.assign(ICON,{
+ engrane:()=>`<svg viewBox="0 0 64 64"><path d="M27 3h10l2 8 6 3 7-5 7 7-5 7 3 6 8 2v10l-8 2-3 6 5 7-7 7-7-5-6 3-2 8H27l-2-8-6-3-7 5-7-7 5-7-3-6-8-2V27l8-2 3-6-5-7 7-7 7 5 6-3z" fill="#aeb9cc" stroke="#12161f" stroke-width="3"/><circle cx="32" cy="32" r="10" fill="#12161f"/></svg>`,
+ check:()=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#2fc04a" stroke="#06381a" stroke-width="4"/><path d="M18 33l9 9 19-20" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ flecha:(c='#ffd66b')=>`<svg viewBox="0 0 64 64"><path d="M32 60L6 26h16V4h20v22h16z" fill="${c}" stroke="#05070b" stroke-width="4" stroke-linejoin="round"/></svg>`,
+ fuego:()=>`<svg viewBox="0 0 64 64"><path d="M32 2C36 16 52 22 52 40a20 20 0 0 1-40 0c0-9 5-14 9-18 0 8 3 12 7 13-2-12 4-23 4-33z" fill="#ff8a1f" stroke="#4e2203" stroke-width="3"/><path d="M32 30c3 7 10 9 10 17a10 10 0 0 1-20 0c0-5 4-7 5-10 1 4 3 5 5 5-1-4 0-8 0-12z" fill="#ffe0a0"/></svg>`,
+ pin:()=>`<svg viewBox="0 0 64 64"><path d="M32 62S10 38 10 24a22 22 0 0 1 44 0c0 14-22 38-22 38z" fill="#2d7bff" stroke="#0a2352" stroke-width="4"/><circle cx="32" cy="24" r="9" fill="#fff"/></svg>`,
+ mano:()=>`<svg viewBox="0 0 64 64"><path d="M24 30V10a5 5 0 0 1 10 0v16l2-2a5 5 0 0 1 9 3l4-1a5 5 0 0 1 6 5v12c0 11-8 19-19 19h-3c-8 0-13-4-17-11l-7-12a5 5 0 0 1 8-6z" fill="#fff" stroke="#05070b" stroke-width="4" stroke-linejoin="round"/></svg>`,
+ bloqueo:()=>`<svg viewBox="0 0 64 64"><path d="M32 3L56 12V30C56 46 45 56 32 61C19 56 8 46 8 30V12Z" fill="#2d7bff" stroke="#0a2352" stroke-width="4"/><path d="M32 10L49 17V30C49 42 41 50 32 54Z" fill="#9fd0ff" opacity=".7"/></svg>`,
+ puno:()=>`<img src="img/stat_fuerza.png" style="width:100%;height:100%;object-fit:contain">`,
+ reloj:()=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="#12161f" stroke="#ffd66b" stroke-width="5"/><path d="M32 18v17l11 7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M24 4h16" stroke="#ffd66b" stroke-width="6" stroke-linecap="round"/></svg>`,
+});
+const q=new URLSearchParams(location.search),S=q.get('s')||'lobby',M=q.get('m')==='1';if(M)document.body.className='m';
+const G=n=>`img/g_${n}.png`,RN={comun:'COMÚN',raro:'RARO',epico:'ÉPICO',legendario:'LEGENDARIO',mitico:'MÍTICO'};
+const box=(x,y,w,h,a='',c='')=>`class="a ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${a}"`;
+const ic=(n,s,a='')=>`<i data-i="${n}" style="width:${s}px;height:${s}px;${a}"></i>`;
+const T=(t,s,c='',a='')=>`<span class="t ${c}" style="font-size:${s}px;${a}">${t}</span>`;
+const W=M?874:1600,H=M?402:900;
+// Monedas: botón «+» que lleva a cómo ganarlas.
+const money=(x,y,k=1,v='0')=>`<div ${box(x,y,190*k,52*k,`padding-left:${40*k}px;padding-right:${40*k}px`,'c')} data-f="glass,oro,${12*k},${3*k}">${T(v,25*k,'oro')}<div class="a" style="left:${-12*k}px;top:${-5*k}px">${ic('moneda',60*k)}</div><div ${box(150*k,8*k,36*k,36*k,'','c')} data-f="btn,verde,${9*k},${2*k},.4">${T('+',28*k)}</div></div>`;
+const close=(x,y,s)=>`<div ${box(x,y,s,s,'','c')} data-f="btn,rojo,${s*.24},3">${ic('x',s*.6)}</div>`;
+const gear=(x,y,s)=>`<div ${box(x,y,s,s,'','c')} data-f="btn,acero,${s*.24},${M?2:3}">${ic('engrane',s*.6)}</div>`;
+const title=(t,y,s)=>`<div ${box(0,y,W,s*1.3,`gap:${s*.6}px`,'c')}><i style="width:${s*3}px;height:3px;background:linear-gradient(90deg,#0000,#ffd66b)"></i>${T(t,s,'','text-shadow:0 0 22px #6fa2ff88')}<i style="width:${s*3}px;height:3px;background:linear-gradient(270deg,#0000,#ffd66b)"></i></div>`;
+// Pista del entrenador: globo dorado con flecha y «PISTA».
+const tip=(x,y,w,h,txt,k,arrow='')=>`<div ${box(x,y,w,h,`padding:${10*k}px ${16*k}px;gap:${12*k}px;justify-content:flex-start`,'c')} data-f="glass,oro,${14*k},${3*k},1">${ic('mano',34*k,'flex:none')}<div class="col" style="gap:${5*k}px">${T('PISTA',13*k,'oro')}<div style="font-size:${17*k}px;line-height:1.2;color:#fff;font-family:system-ui,sans-serif;font-weight:800;text-shadow:0 2px 3px #000">${txt}</div></div>${arrow}</div>`;
+const tag=(x,y,w,h,t,c,k=1,s=12)=>`<div ${box(x,y,w,h,'','c')} data-f="btn,${c},${h*.3},${Math.max(1.5,2*k)}">${T(t,s*k,'','-webkit-text-stroke:2px #05070b')}</div>`;
+
+// ---------------------------------------------------------------- LOBBY
+const ST=[['fuerza','FUERZA',1,'rojo'],['velocidad','VELOCIDAD',1,'naranja'],['stamina','STAMINA',1,'verde'],['defensa','DEFENSA',1,'azul']];
+const PASOS=[['Crea tu boxeador',1],['Pega 10 veces al costal','+ Fuerza',0,'4/10'],['Pelea contra Beto en el Ring 1',0],['Abre tu primera caja',0]];
+const V={};
+V.lobby=()=>{
+ const hb=(x,y,w,h,c,i,t,s,extra='')=>`<div ${box(x,y,w,h,`gap:${h*.12}px`,'c')} data-f="btn,${c},${h*.22},${M?2.5:3.5},.5">${i.endsWith('.png')?`<img src="img/${i}" style="height:${h*.72}px">`:ic(i,h*.72)}${T(t,s)}${extra}</div>`;
+ const stats=(x,y,k)=>`<div ${box(x,y,400*k,330*k)} data-f="glass,oro,${24*k},${4*k},.4"><div ${box(16*k,-12*k,250*k,56*k,`padding-left:${46*k}px`,'c')} data-f="btn,verde,${16*k},${3*k},.5">${T('NOVATO',26*k)}</div><div ${box(8*k,-20*k,66*k,66*k)}><img src="img/stat_fuerza.png" style="width:100%"></div>
+  <div ${box(276*k,6*k,110*k,34*k,`gap:${6*k}px`,'c')}>${ic('corona:legendario',26*k,`height:${18*k}px`)}${T('0',22*k,'oro')}</div>
+  ${ST.map(([i,n,v,c],j)=>`<div ${box(18*k,(58+j*56)*k,364*k,50*k)}><img src="img/stat_${i}.png" class="a" style="left:0;top:0;height:${46*k}px;width:${46*k}px;object-fit:contain"><div ${box(58*k,2*k,306*k,20*k,'justify-content:space-between','row')}>${T(n,17*k)}${T(v+' <span class="sub" style="font-size:.62em">/ 100</span>',21*k)}</div><div ${box(60*k,30*k,302*k,13*k)} data-bar="${Math.max(.03,v/100)},${c},0,10"></div></div>`).join('')}
+  <div ${box(18*k,284*k,364*k,32*k,`justify-content:space-between;align-items:center;border-top:1px solid #ffd66b44;padding-top:${8*k}px`,'row')}>${T('SIGUIENTE: AMATEUR',14*k,'sub')}${T('Fuerza 10 · 2 victorias',14*k,'oro')}</div></div>`;
+ const pasos=(x,y,w,k)=>`<div ${box(x,y,w,236*k)} data-f="glass,oro,${18*k},${3*k},.8"><div ${box(18*k,14*k,w-36*k,24*k,'justify-content:space-between;align-items:center','row')}>${T('PRIMEROS PASOS',19*k,'oro')}${T('1 / 4',19*k)}</div>
+  <div ${box(18*k,44*k,w-36*k,10*k)} data-bar=".25,oro,0,4"></div>
+  ${PASOS.map(([t,s,_,p],i)=>`<div ${box(14*k,(66+i*40)*k,w-28*k,36*k,`gap:${10*k}px;justify-content:flex-start;padding:0 ${10*k}px;${i==1?'background:linear-gradient(90deg,#ffd66b33,#ffd66b08);border:2px solid #ffd66b;border-radius:8px':''}`,'c')}>${i==0?ic('check',24*k):`<i style="flex:none;width:${24*k}px;height:${24*k}px;border-radius:50%;border:${3*k}px solid ${i==1?'#ffd66b':'#55617a'}"></i>`}${T(t,15*k,i==0?'sub':i==1?'':'sub',i==0?'text-decoration:line-through':'')}${p?`<span style="flex:1"></span>${T(p,15*k,'oro')}`:''}</div>`).join('')}
+  </div>`;
+ const pelear=(x,y,w,h,k)=>`<div ${box(x,y,w,h)} data-f="glass,rojo,${20*k},${4*k},.9"><div ${box(20*k,0,w*.55,h,`flex-direction:column;align-items:flex-start;justify-content:center;gap:${8*k}px`,'c')}>${T('RING 1 · PRÁCTICA',17*k,'oro')}${T('Beto te espera',15*k)}</div><div ${box(w-176*k,h/2-31*k,160*k,62*k,'','c')} data-f="btn,rojo,${15*k},${3.5*k},.9">${T('¡PELEAR!',25*k)}</div></div>`;
+ const viaje=(x,y,k)=>`<div ${box(x,y,M?250:430,58*k,`gap:${8*k}px;padding:0 ${12*k}px;justify-content:flex-start`,'c')} data-f="glass,azul,${14*k},${3*k}">${ic('pin',30*k)}${T('IR A',15*k,'sub')}${['GYM','RINGS','TIENDA'].map((t,i)=>`<div class="r c" style="width:${M?56:100}px;height:${40*k}px" data-f="${i?'panel,acero':'btn,azul'},${10*k},${2.5*k},${i?0:.6}">${T(t,(M?11:16)*k,i?'sub':'')}</div>`).join('')}</div>`;
+ const marcador=(x,y,k)=>`<div ${box(x,y,200*k,80*k,'flex-direction:column;gap:4px','c')}><div ${box(0,0,200*k,46*k,'','c')} data-f="glass,oro,${12*k},${3*k},1">${T('COSTAL · 18 m',19*k,'oro')}</div><div style="margin-top:${50*k}px">${ic('flecha',34*k)}</div></div>`;
+ if(!M) return `<img class="bg" src="../maquetas-ui-v2/img/fondo_gym.jpg"><div class="shade"></div>${stats(40,50,1)}${pasos(40,410,400,1)}
+  ${money(1236,36,1)}${gear(1452,36,52)}${close(-999,0,1)}
+  ${hb(1336,112,220,68,'morado','g_plasma.png','EQUIPO',25)}
+  ${hb(1336,194,220,68,'naranja','caja:basica','CAJAS',25)}<div ${box(1336+190,188,62,24,'','c')} data-f="btn,rojo,6,2">${T('600',13)}</div>
+  ${hb(1336,276,220,68,'azul','corona:legendario','RANKING',23)}
+  ${hb(1336,358,220,68,'rojo','corona:mitico','TORNEOS',23)}<div ${box(1336+150,352,82,22,'','c')} data-f="panel,acero,6,2">${T('PRONTO',11,'sub')}</div>
+  ${pelear(1136,456,420,104,1)}
+  ${viaje(40,668,1)}
+  ${marcador(540,250,1)}
+  ${tip(560,700,480,86,'Camina hasta el <span style="color:#ffd66b">costal</span> y haz clic para golpear: cada golpe sube tu <span style="color:#ff7b70">Fuerza</span>.',1)}
+  <div ${box(530,812,540,60)} data-f="glass,oro,17,3"><div ${box(16,15,30,30)}><img src="img/stat_velocidad.png" style="width:100%;height:100%;object-fit:contain"></div><div ${box(54,19,462,22)} data-bar="1,verde,0,12"></div><div ${box(54,0,462,60,'','c')}>${T('ENERGÍA 100 / 100',17)}</div></div>`;
+ // Celular: stats compactas (se abren al tocar), pasos en una línea, botones a la derecha sin controles encima.
+ return `<img class="bg" src="../maquetas-ui-v2/img/fondo_gym.jpg"><div class="shade"></div>
+  <div ${box(14,12,262,76)} data-f="glass,oro,14,2.5,.4"><div ${box(10,-6,130,30,`padding-left:24px`,'c')} data-f="btn,verde,9,2,.5">${T('NOVATO',14)}</div><div ${box(4,-10,34,34)}><img src="img/stat_fuerza.png" style="width:100%"></div><div ${box(196,2,60,20,'gap:4px','c')}>${ic('corona:legendario',16,'height:11px')}${T('0',13,'oro')}</div>
+   <div ${box(10,32,244,38,'justify-content:space-between','row')}>${ST.map(([i,n,v,c])=>`<div class="col" style="width:56px;gap:3px;align-items:center"><div class="row" style="gap:3px;align-items:center"><img src="img/stat_${i}.png" style="height:18px">${T(v,15)}</div><div class="r" style="width:54px;height:6px" data-bar=".05,${c},0,4"></div></div>`).join('')}</div></div>
+  <div ${box(14,98,262,40,'gap:8px;padding:0 8px;justify-content:flex-start','c')} data-f="glass,oro,10,2,.9">${T('PASO 2/4',11,'oro')}${T('Pega al costal',12)}<span style="flex:1"></span>${T('4/10',12,'oro')}<div class="r c" style="width:42px;height:26px" data-f="btn,azul,7,2">${T('IR',13)}</div></div>
+  ${money(560,10,.62)}${gear(692,10,34)}
+  <div ${box(744,10,116,36,'gap:5px','c')} data-f="btn,morado,9,2.5,.5"><img src="img/g_plasma.png" style="height:26px">${T('EQUIPO',13)}</div>
+  <div ${box(744,54,116,36,'gap:5px','c')} data-f="btn,naranja,9,2.5,.5">${ic('caja:basica',26)}${T('CAJAS',13)}</div>
+  <div ${box(744,98,116,36,'gap:5px','c')} data-f="btn,azul,9,2.5,.5">${ic('corona:legendario',22,'height:15px')}${T('RANKING',12)}</div>
+  <div ${box(744,142,116,36,'gap:5px','c')} data-f="btn,rojo,9,2.5,.5">${ic('corona:mitico',22,'height:15px')}${T('TORNEOS',12)}</div>
+  <div ${box(560,196,300,58)} data-f="glass,rojo,12,2.5,.9"><div ${box(12,0,150,58,'flex-direction:column;align-items:flex-start;justify-content:center;gap:5px','c')}>${T('RING 1 · PRÁCTICA',11,'oro')}${T('Beto te espera',10)}</div><div ${box(186,10,104,38,'','c')} data-f="btn,rojo,9,2.5,.9">${T('¡PELEAR!',15)}</div></div>
+  ${marcador(286,96,.62)}
+  <div ${box(706,300,62,62,'flex-direction:column','c')} data-o="oro">${ic('corona:legendario',24,'height:17px')}${T('FESTEJO',8.5,'','margin-top:2px')}</div>
+  <div ${box(786,296,70,70,'border-radius:50%;background:#0a0e1680;border:3px solid #cdd8ea66','c')}>${T('SALTO',11,'sub')}</div>
+  <div ${box(40,262,112,112,'border-radius:50%;background:#0a0e1680;border:3px solid #cdd8ea66')}><i class="a" style="left:33px;top:31px;width:44px;height:44px;border-radius:50%;background:linear-gradient(#e9f1ff,#7d8ba3);box-shadow:0 4px 8px #000a"></i></div>
+  <div ${box(282,356,310,34)} data-f="glass,oro,10,2"><div ${box(10,7,20,20)}><img src="img/stat_velocidad.png" style="width:100%;height:100%;object-fit:contain"></div><div ${box(36,10,258,14)} data-bar="1,verde,0,12"></div><div ${box(36,0,258,34,'','c')}>${T('ENERGÍA 100/100',11)}</div></div>`;
+};
+
+// ---------------------------------------------------------------- TIENDA
+const CR=[['basica','CAJA BÁSICA','acero','comun',[['comun','70%'],['raro','22%'],['epico','6.5%'],['legendario','1.3%'],['mitico','0.2%']],'600','moneda','naranja'],
+['campeon','CAJA CAMPEÓN','oro','legendario',[['raro','55%'],['epico','32%'],['legendario','10.5%'],['mitico','2.5%']],'99','robux','verde'],
+['leyenda','CAJA LEYENDA','mitico','mitico',[['epico','60%'],['legendario','32%'],['mitico','8%']],'249','robux','verde']];
+const PZ=[['comun','basicos','Básicos'],['raro','vortice','Vórtice'],['epico','plasma','Plasma'],['legendario','celestiales','Celestiales'],['mitico','dragon','Dragón']];
+V.tienda=()=>{
+ const crate=(x,y,w,h,c,i,k)=>{const robux=c[6]==='robux';return `<div ${box(x,y,w,h)} data-f="panel,${c[2]},${24*k},${4*k},${i?1:.5},${i?1:0}">
+  <div ${box(0,18*k,w,34*k,'','c')}>${T(c[1],28*k,c[3])}</div>
+  <div ${box(w/2-95*k,58*k,190*k,160*k)}>${ic('caja:'+c[0],190*k,`height:${160*k}px`)}</div>
+  <div ${box(16*k,228*k,w-32*k,20*k,'','c')}>${T('PROBABILIDADES',13*k,'sub')}</div>
+  <div ${box(14*k,252*k,w-28*k,64*k,`gap:${6*k}px;justify-content:center`,'row')}>${c[4].map(o=>`<div class="r c" style="flex:1;max-width:${92*k}px;height:${58*k}px;flex-direction:column;gap:${4*k}px" data-f="panel,${o[0]},${8*k},${2*k},0,1">${T(RN[o[0]],(c[4].length>4?9:11)*k,o[0],'-webkit-text-stroke:2px #05070b')}${T(o[1],19*k)}</div>`).join('')}</div>
+  ${robux?`<div ${box(16*k,h-92*k,w-32*k,72*k,'flex-direction:column;gap:'+6*k+'px','c')} data-f="off,acero,${14*k},${3*k}" style="opacity:.75">${T('PRÓXIMAMENTE',22*k,'sub')}${T(`${c[5]} Robux`,15*k,'sub')}</div>`
+  :`<div ${box(16*k,h-118*k,w-32*k,26*k,`justify-content:space-between;align-items:center`,'row')}>${T('Tienes 0 de 600',14*k,'sub')}${T('Te faltan 600',14*k,'rojo')}</div><div ${box(16*k,h-90*k,w-32*k,10*k)} data-bar=".02,oro,0,6"></div>
+   <div ${box(16*k,h-70*k,(w-32*k)*.36,54*k,'','c')} data-f="btn,acero,${12*k},${3*k}">${T('VER',20*k)}</div><div ${box(16*k+(w-32*k)*.39,h-70*k,(w-32*k)*.61,54*k,`gap:${8*k}px;opacity:.55`,'c')} data-f="btn,naranja,${12*k},${3*k}">${ic('moneda',30*k)}${T('600',24*k)}</div>`}</div>`};
+ if(!M) return `<img class="bg" src="img/gym.jpg">${title('TIENDA DE CAJAS',26,50)}${money(1236,32,1)}${close(1510,30,56)}
+  <div ${box(0,96,1600,24,'','c')}>${T('Temporada de invierno 2026 · objetos de temporada solo en la Caja Leyenda · hasta el 31 de enero',16,'sub')}</div>
+  ${CR.map((c,i)=>crate(50+i*508,140,484,500,c,i,1)).join('')}
+  <div ${box(50,668,1500,200)} data-f="glass,acero,20,3"><div ${box(24,16,400,28)}>${T('LO QUE PUEDE SALIR',20,'oro')}</div>
+   ${PZ.map(([r,g,n],i)=>`<div ${box(24+i*150,54,138,132)} data-f="panel,${r},12,2.5,.3,1"><div ${box(19,8,100,90)}><img class="gl a" style="inset:0;width:100%;height:100%;object-fit:contain" src="${G(g)}"></div><div ${box(0,100,138,24,'','c')}>${T(n,14,r)}</div></div>`).join('')}
+   <div ${box(800,50,676,136,'flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding-left:20px','c')}>
+    ${T('¿Cómo consigo monedas?',22)}
+    <div class="row" style="gap:14px">${[['¡PELEAR!','rojo','Gana 40–80 por pelea'],['ENTRENAR','azul','Sube stats para ganar más']].map(([b,c,t])=>`<div class="row" style="gap:10px;align-items:center"><div class="r c" style="width:136px;height:48px" data-f="btn,${c},11,3,.5">${T(b,18)}</div>${T(t,14,'sub')}</div>`).join('')}</div></div></div>`;
+ return `<img class="bg" src="img/gym.jpg">${title('TIENDA DE CAJAS',12,24)}${money(610,10,.62)}${close(812,9,38)}
+  ${CR.map((c,i)=>crate(34+i*272,62,262,330,c,i,.64)).join('')}`;
+};
+
+// ---------------------------------------------------------------- EQUIPO
+const INV=[['comun','clasico','Clásico',2],['comun','negro','Negro mate',1,'nuevo'],['raro','vortice','Vórtice',0,'Caja Básica'],['epico','plasma','Plasma',0,'Caja Básica'],['legendario','celestiales','Celestiales',0,'Caja Campeón'],['legendario','oro','Oro 24k',0,'Caja Campeón'],['mitico','dragon','Dragón',0,'Caja Leyenda'],['mitico','galaxia','Galaxia',0,'Caja Leyenda'],['mitico','escarcha_2026','Escarcha',0,'Temporada'],['raro','morado','Morado',0,'Caja Básica'],['epico','lava','Lava',0,'Caja Básica'],['comun','azul','Azul',0,'Caja Básica']];
+const TB=[['GUANTES','2/23'],['AURAS','0/9'],['REMATES','1/8'],['POSES','1/6'],['FESTEJOS','2/12'],['ENTRADAS','1/5']];
+V.inventario=()=>{
+ const item=(x,y,w,h,[r,g,n,own,src],k)=>`<div ${box(x,y,w,h)} data-f="panel,${own?r:'acero'},${w*.08},${own==2?(M?3:4):(M?2:2.5)},${own==2?1.3:own?.3:0},${own?1:0}">
+  <div ${box(w*.14,h*.06,w*.72,h*.6)}><img class="gl a ${own?'':'lock'}" style="inset:0;width:100%;height:100%;object-fit:contain" src="${G(g)}"></div>
+  ${own?'':`<div ${box(w-w*.17,w*.04,w*.12,w*.12)}>${ic('candado',w*.12)}</div>`}
+  <div ${box(0,h*.68,w,h*.14,'','c')}>${T(n,k,own?'':'sub')}</div>
+  ${own?'':`<div ${box(w*.1,h*.83,w*.8,h*.12,'','c')} data-f="panel,${src==='Caja Leyenda'||src==='Temporada'?'mitico':src==='Caja Campeón'?'oro':'acero'},${h*.04},1.5,0,1">${T(src,k*.66,'','-webkit-text-stroke:2px #05070b')}</div>`}
+  ${own==2?`<div ${box(w/2-w*.32,-h*.06,w*.64,h*.13,'','c')} data-f="btn,verde,6,2">${T('EQUIPADO',k*.68)}</div>`:''}
+  ${src==='nuevo'?`<div ${box(w-w*.42,-h*.05,w*.4,h*.12,'','c')} data-f="btn,rojo,6,2,.8">${T('¡NUEVO!',k*.66)}</div>`:''}</div>`;
+ const left=(x,y,w,h,k)=>`<div ${box(x,y,w,h)} data-f="panel,comun,${w*.06},${k*.11},.5,1"><div ${box(0,h*.035,w,k,'','c')}>${T('NEGRO MATE',k*.8)}</div><div ${box(0,h*.035+k*1.05,w,k*.7,'','c')}>${T('COMÚN · ¡NUEVO!',k*.6,'verde')}</div>
+  <div ${box(w*.1,h*.17,w*.8,h*.56)}><img class="gl a" style="left:0;top:0;width:100%;height:100%;object-fit:contain" src="img/boxeador.png"></div>
+  <div ${box(w*.1,h*.75,w*.8,h*.06,'justify-content:center;gap:'+8*k/34*14+'px','row')}>${T('Solo aspecto: no cambia tus stats',k*.42,'sub')}</div>
+  <div ${box(w*.08,h*.84,w*.84,h*.12,'','c')} data-f="btn,naranja,${k*.45},3,.7">${T('EQUIPAR',k*.85)}</div></div>`;
+ const filtro=(x,y,k)=>`<div ${box(x,y,330*k,44*k,`gap:${6*k}px`,'row')}>${['TODO','LO QUE TENGO'].map((t,i)=>`<div class="r c" style="width:${(i?180:140)*k}px;height:${44*k}px" data-f="${i?'panel,acero':'btn,azul'},${10*k},${2.5*k},${i?0:.5}">${T(t,15*k,i?'sub':'')}</div>`).join('')}</div>`;
+ if(!M) return `<img class="bg" src="img/gym.jpg">${title('EQUIPO',26,50)}${money(1236,32,1)}${close(1510,30,56)}${left(50,140,440,720,34)}
+  ${TB.map(([t,n],i)=>`<div ${box(520+i*174,130,164,62,'flex-direction:column;gap:5px','c')} data-f="${i?'panel,acero':'btn,naranja'},12,3,${i?0:.6}">${T(t,16,i?'sub':'')}${T(n,13,i?'sub':'oro')}</div>`).join('')}
+  ${filtro(520,206,1)}<div ${box(1200,212,346,34,'justify-content:flex-end;align-items:center','row')}>${T('Toca un guante para verlo puesto',14,'sub')}</div>
+  ${INV.map((v,i)=>item(520+i%4*261,270+(i/4|0)*200,247,188,v,18)).join('')}`;
+ return `<img class="bg" src="img/gym.jpg">${title('EQUIPO',12,24)}${money(610,10,.62)}${close(812,9,38)}${left(34,58,196,332,17)}
+  ${TB.map(([t,n],i)=>`<div ${box(244+i*100,56,95,38,'flex-direction:column;gap:2px','c')} data-f="${i?'panel,acero':'btn,naranja'},8,2,${i?0:.5}">${T(t,10,i?'sub':'')}${T(n,9,i?'sub':'oro')}</div>`).join('')}
+  ${filtro(244,102,.62)}
+  ${INV.slice(0,8).map((v,i)=>item(244+i%4*150,138+(i/4|0)*130,140,122,v,11)).join('')}`;
+};
+
+// ---------------------------------------------------------------- CLASIFICACIÓN
+const TOP=[['KidNoqueo','212'],['LaRoca_mx','187'],['Pegaso77','160'],['SombraRoja','131'],['Tornado_Ruiz','118'],['ElJab','97'],['Marquesa','92'],['ToñoPuños','80']];
+V.clasificacion=()=>{
+ const k=M?.54:1;
+ const tabs=(x,y)=>`<div ${box(x,y,(M?490:900),48*k,`gap:${10*k}px`,'row')}>${[['VICTORIAS','corona:legendario'],['RANGO','corona:oro'],[M?'RACHA':'RACHA DE VICTORIAS','fuego']].map(([t,i],j)=>`<div class="r c" style="width:${(M?156:290)}px;height:${48*k}px;gap:${8*k}px" data-f="${j?'panel,acero':'btn,naranja'},${10*k},${2.5*k},${j?0:.6}">${ic(i,26*k,i.startsWith('corona')?`height:${18*k}px`:'')}${T(t,18*k,j?'sub':'')}</div>`).join('')}</div>`;
+ const pod=(x,y,w,h,[n,v],p,c)=>`<div ${box(x,y,w,h)} data-f="panel,${c},${16*k},${3*k},1,1"><div ${box(w/2-30*k,-26*k,60*k,60*k,'','c')} data-o="${c}">${T(p,28*k)}</div><div ${box(0,46*k,w,30*k,'','c')}>${T(n,20*k)}</div><div ${box(0,84*k,w,30*k,'','c')}>${T(v,26*k,'oro')}</div><div ${box(0,118*k,w,20*k,'','c')}>${T('victorias',13*k,'sub')}</div></div>`;
+ const fila=(x,y,w,i,[n,v])=>`<div ${box(x,y,w,40*k,`justify-content:space-between;align-items:center;padding:0 ${16*k}px;background:#ffffff${i%2?'08':'0f'};border-radius:6px`,'row')}><div class="row" style="gap:${16*k}px;align-items:center">${T('#'+(i+4),18*k,'sub')}${T(n,18*k)}</div>${T(v,18*k,'oro')}</div>`;
+ const yo=(x,y,w,h)=>`<div ${box(x,y,w,h,`justify-content:space-between;align-items:center;padding:0 ${18*k}px`,'row')} data-f="glass,azul,${14*k},${3*k},.9"><div class="col" style="gap:${6*k}px">${T('TU POSICIÓN',14*k,'oro')}${T('Todavía sin puesto',20*k)}</div>${T('Gana 1 pelea para entrar a la tabla',15*k,'sub')}<div class="r c" style="width:${170*k}px;height:${50*k}px" data-f="btn,rojo,${12*k},${3*k},.8">${T('¡PELEAR!',20*k)}</div></div>`;
+ if(!M) return `<img class="bg" src="img/gym.jpg">${title('CLASIFICACIÓN',26,50)}${money(1236,32,1)}${close(1510,30,56)}${tabs(350,116)}
+  <div ${box(160,188,1280,560)} data-f="panel,acero,22,3,0,0">
+   ${pod(470,60,300,150,TOP[0],'1','legendario')}${pod(130,90,300,150,TOP[1],'2','comun')}${pod(810,90,300,150,TOP[2],'3','naranja')}
+   <div ${box(40,270,1200,16,'justify-content:space-between','row')}>${T('PUESTO · BOXEADOR',13,'sub')}${T('VICTORIAS',13,'sub')}</div>
+   ${TOP.slice(3,8).map((r,i)=>fila(40,296+i*48,1200,i,r)).join('')}</div>
+  ${yo(160,764,1280,84)}
+  <div ${box(0,860,1600,24,'gap:10px','c')}>${ic('reloj',20)}${T('Top 50 global · se actualiza en 2:14',15,'sub')}</div>`;
+ return `<img class="bg" src="img/gym.jpg">${title('CLASIFICACIÓN',12,24)}${money(610,10,.62)}${close(812,9,38)}${tabs(190,56)}
+  <div ${box(34,96,806,232)} data-f="panel,acero,14,2.5,0,0">
+   ${pod(300,26,200,90,TOP[0],'1','legendario')}${pod(80,40,200,90,TOP[1],'2','comun')}${pod(520,40,200,90,TOP[2],'3','naranja')}
+   ${TOP.slice(3,6).map((r,i)=>fila(20,142+i*28,766,i,r)).join('')}</div>
+  ${yo(34,338,806,56)}`;
+};
+
+// ---------------------------------------------------------------- TORNEOS
+V.torneos=()=>{
+ const k=M?.5:1,w=1100*k,x=(W-w)/2,y=M?60:150;
+ const paso=(n,t,s)=>`<div class="col" style="align-items:center;gap:${8*k}px;width:${230*k}px"><div class="r c" style="width:${58*k}px;height:${58*k}px" data-o="oro">${T(n,26*k)}</div>${T(t,17*k)}${T(s,13*k,'sub')}</div>`;
+ return `<img class="bg" src="img/gym.jpg">${title('TORNEOS',M?12:26,M?24:50)}${money(M?610:1236,M?10:32,M?.62:1)}${close(M?812:1510,M?9:30,M?38:56)}
+  <div ${box(x,y,w,560*k)} data-f="panel,legendario,${30*k},${5*k},1.2,1">
+   <div ${box(w/2-330*k,34*k,660*k,110*k)}><div ${box(0,26*k,660*k,58*k,`border-radius:${30*k}px;background:linear-gradient(#2a1d08,#0c0904);border:${4*k}px solid #d9a032`)}></div>
+    <div ${box(330*k-64*k,0,128*k,110*k,'','c')} data-o="oro">${ic('corona:legendario',70*k,`height:${48*k}px`)}</div>${[150,510].map(cx=>`<div ${box(cx*k-30*k,25*k,60*k,60*k)} data-o="oro"></div>`).join('')}</div>
+   <div ${box(0,160*k,w,70*k,'','c')}>${T('PRÓXIMAMENTE',66*k,'oro','text-shadow:0 0 30px #ffb31f99')}</div>
+   <div ${box(0,236*k,w,26*k,'','c')}>${T('Torneos de eliminación con premios y el cinturón de campeón',20*k)}</div>
+   <div ${box(60*k,290*k,w-120*k,140*k,'justify-content:space-around','row')}>${paso('1','INSCRÍBETE','Cupo de 8 boxeadores')}${paso('2','GANA 3 RONDAS','Eliminación directa')}${paso('3','CINTURÓN','Premios y título')}</div>
+   <div ${box(60*k,452*k,w-120*k,84*k,`justify-content:space-between;align-items:center;padding:0 ${22*k}px`,'row')} data-f="glass,acero,${16*k},${3*k}">${T('MIENTRAS TANTO:',18*k,'oro')}${T('sube tu racha y tu rango para llegar fuerte',16*k)}<div class="r c" style="width:${200*k}px;height:${54*k}px" data-f="btn,azul,${12*k},${3*k},.5">${T('VER RANKING',18*k)}</div></div></div>`;
+};
+
+// ---------------------------------------------------------------- PELEA
+V.pelea=()=>{const k=M?.56:1,cx=W/2;
+ const side=(L)=>{const w=470*k,x=L?cx-70*k-w:cx+70*k,[n,p,h,c]=L?['zToT1x','92 %',.92,'azul']:['BETO «EL SPARRING»','64 %',.64,'rojo'];
+  return `<div ${box(x,20*k,w,106*k)} data-f="glass,${c},${20*k},${4*k},.7"><div ${box(22*k,13*k,w-44*k,26*k,`justify-content:space-between;align-items:center;flex-direction:${L?'row':'row-reverse'}`,'row')}>${T(n,(L?22:20)*k)}${T(p,24*k,L?'raro':'mitico')}</div>
+  <div ${box(22*k,45*k,w-44*k,24*k)} data-bar="${h},${c},${L?1:0}"></div><div ${box(22*k,78*k,w-44*k,18*k,`gap:${8*k}px;flex-direction:${L?'row':'row-reverse'};align-items:center`,'row')}>${T('ENERGÍA',11*k,'sub')}<div class="r" style="flex:1;height:${11*k}px" data-bar="${L?.78:.5},verde,${L?1:0},6"></div></div></div>`};
+ const hud=`${side(1)}${side(0)}<div ${box(cx-78*k,8*k,156*k,130*k,`flex-direction:column;gap:${8*k}px`,'c')} data-f="panel,oro,${34*k},${4.5*k},.8">${T('ROUND 1/3',16*k,'oro')}${T('0:39',46*k)}<div class="row" style="gap:${6*k}px">${[1,0,0].map(v=>`<i style="width:${18*k}px;height:${7*k}px;background:${v?'#ffd66b':'#39414f'};border:1px solid #000;transform:skewX(-25deg)"></i>`).join('')}</div></div>`;
+ const fx=(x,y)=>`<div ${box(x,y,200*k,120*k,'flex-direction:column;gap:'+6*k+'px','c')}>${T('-12',54*k,'oro','text-shadow:0 0 18px #ffb31f')}${T('¡COMBO x3!',24*k,'cian')}</div>`;
+ if(!M) return `<img class="bg" src="img/ring.jpg">${hud}${fx(880,300)}
+  ${tip(470,690,660,90,'Haz <span style="color:#ffd66b">clic</span> para golpear. Mantén <span style="color:#ffd66b">clic derecho</span> para el pesado y <span style="color:#7fe3ff">F</span> para cubrirte cuando Beto cargue.',1)}
+  <div ${box(530,812,540,60)} data-f="glass,oro,17,3"><div ${box(16,15,30,30)}><img src="img/stat_velocidad.png" style="width:100%;height:100%;object-fit:contain"></div><div ${box(54,19,462,22)} data-bar=".78,verde,0,12"></div><div ${box(54,0,462,60,'','c')}>${T('ENERGÍA 83 / 106',17)}</div></div>
+  ${[['Clic','GOLPE','stat_fuerza'],['Clic der.','PESADO','pesado'],['F','BLOQUEO','bloqueo'],['Espacio','ESQUIVA','esquiva']].map(([a,b,i],n)=>`<div ${box(1120+n*114,790,104,92,'flex-direction:column;gap:6px','c')} data-f="${n?'glass,acero':'btn,rojo'},14,2.5,${n?0:.8}">${i.startsWith('stat')?`<img src="img/${i}.png" style="height:34px">`:ic(i,34)}${T(b,12.5)}${T(a,11,'oro')}</div>`).join('')}`;
+ // Celular: arco de botones al alcance del pulgar derecho; arriba a la derecha queda libre.
+ const B=(x,y,s,c,i,t,glow)=>`<div ${box(x,y,s,s,`flex-direction:column;gap:${s*.02}px`,'c')} data-o="${c}">${i.startsWith('stat')?`<img src="img/${i}.png" style="height:${s*.48}px;margin-top:${s*.04}px">`:ic(i,s*.44,`margin-top:${s*.06}px`)}${T(t,s*(t.length>6?.125:.145))}</div>${glow?`<div ${box(x-8,y-8,s+16,s+16)} style="border-radius:50%;border:3px solid #ffd66b;box-shadow:0 0 18px #ffd66b"></div>`:''}`;
+ return `<img class="bg" src="img/ring.jpg">${hud}${fx(430,140)}
+  ${B(744,262,112,'rojo','stat_fuerza','GOLPE',1)}${B(668,206,78,'naranja','pesado','PESADO')}${B(764,176,78,'morado','bloqueo','BLOQUEO')}${B(650,298,78,'azul','esquiva','ESQUIVA')}
+  ${tip(330,200,250,60,'Toca <span style="color:#ffd66b">GOLPE</span> (el botón que brilla) para pegar',.62)}
+  <div ${box(40,262,112,112,'border-radius:50%;background:#0a0e1680;border:3px solid #cdd8ea66')}><i class="a" style="left:33px;top:31px;width:44px;height:44px;border-radius:50%;background:linear-gradient(#e9f1ff,#7d8ba3);box-shadow:0 4px 8px #000a"></i></div>
+  <div ${box(200,356,300,34)} data-f="glass,oro,10,2"><div ${box(36,10,248,14)} data-bar=".78,verde,0,12"></div><div ${box(36,0,248,34,'','c')}>${T('83/106',11)}</div><div ${box(8,7,20,20)}><img src="img/stat_velocidad.png" style="width:100%"></div></div>`;
+};
+
+// ---------------------------------------------------------------- VS
+V.vs=()=>{const k=M?.5:1;
+ const card=(x,L)=>{const w=470*k,h=640*k,c=L?'azul':'rojo',st=L?[1,1,1,1]:[3,2,2,1];return `<div ${box(x,120*k,w,h)} data-f="panel,${c},${30*k},${5*k},1.2,1">
+  <div ${box(0,22*k,w,40*k,'','c')}>${T(L?'zToT1x':'BETO',38*k)}</div><div ${box(0,68*k,w,26*k,'','c')}>${T(L?'NOVATO':'«EL SPARRING» · PRÁCTICA',18*k,L?'verde':'sub')}</div>
+  <div ${box(w*.18,104*k,w*.64,300*k)}><img class="gl a" style="inset:0;width:100%;height:100%;object-fit:contain;${L?'':'transform:scaleX(-1);filter:brightness(.8) drop-shadow(0 6px 8px #000a)'}" src="img/boxeador.png"></div>
+  ${ST.map(([i,n,_,cc],j)=>`<div ${box(30*k,(420+j*52)*k,w-60*k,44*k,`gap:${12*k}px;align-items:center`,'row')}><img src="img/stat_${i}.png" style="height:${34*k}px">${T(n,15*k,'','width:'+120*k+'px')}<div class="r" style="flex:1;height:${14*k}px" data-bar="${st[j]/10},${cc},0,10"></div>${T(st[j],18*k)}</div>`).join('')}</div>`};
+ return `<img class="bg" src="img/ring.jpg"><div class="a" style="inset:0;background:linear-gradient(90deg,#0a2a6acc,#000a 45%,#000a 55%,#6a0a14cc)"></div>
+  <div ${box(0,30*k,W,50*k,'','c')}>${T('RING 1 · PRÁCTICA',34*k,'oro')}</div>
+  ${card(90*k,1)}${card(W-90*k-470*k,0)}
+  <div ${box(W/2-110*k,330*k,220*k,200*k,'','c')}>${T('VS',150*k,'','font-style:italic;color:#ffd66b;text-shadow:0 0 40px #ff8a1f;-webkit-text-stroke:'+8*k+'px #05070b')}</div>
+  <div ${box(W/2-110*k,560*k,220*k,60*k,'','c')}>${T('Beto es más fuerte: ¡usa el bloqueo!',16*k,'','white-space:normal;text-align:center;line-height:1.2')}</div>
+  <div ${box(W/2-80*k,(M?620:700)*k,160*k,120*k,'flex-direction:column;gap:'+6*k+'px','c')} data-f="panel,oro,${30*k},${4*k},1">${T('EMPIEZA',16*k,'oro')}${T('3',64*k)}</div>`;
+};
+
+// ---------------------------------------------------------------- RESULTADO
+V.resultado=()=>{const k=M?.46:1,w=980*k,h=720*k,x=(W-w)/2,y=M?14:90;
+ const premio=(i,t,v,c)=>`<div class="r c" style="width:${280*k}px;height:${110*k}px;flex-direction:column;gap:${8*k}px" data-f="panel,${c},${16*k},${3*k},.6,1">${i}${T(v,30*k,'oro')}${T(t,14*k,'sub')}</div>`;
+ return `<img class="bg" src="img/ring.jpg"><div class="a" style="inset:0;background:radial-gradient(ellipse at 50% 40%,#3a2a0866,#000c)"></div>
+  <div ${box(x,y,w,h)} data-f="panel,legendario,${32*k},${5*k},1.4,1">
+   <div ${box(0,-40*k,w,120*k,'','c')}>${T('¡GANASTE!',104*k,'oro','text-shadow:0 0 40px #ffb31f;font-style:italic')}</div>
+   <div ${box(0,96*k,w,30*k,'','c')}>${T('por KO en el round 2 · contra Beto «El Sparring»',20*k)}</div>
+   <div ${box(40*k,150*k,w-80*k,120*k,'justify-content:space-between','row')}>${premio(ic('moneda',44*k),'MONEDAS · 60 / 600 para tu caja','+60','oro')}${premio(ic('corona:legendario',44*k,`height:${30*k}px`),'VICTORIAS','+1','legendario')}${premio(ic('fuego',44*k),'RACHA','3 seguidas','naranja')}</div>
+   <div ${box(40*k,300*k,w-80*k,70*k,'flex-direction:column;gap:'+10*k+'px;align-items:stretch','c')}><div class="row" style="justify-content:space-between">${T('PROGRESO A AMATEUR',16*k,'sub')}${T('2 / 2 victorias · ¡listo!',16*k,'verde')}</div><div class="r" style="height:${16*k}px" data-bar="1,verde,0,8"></div></div>
+   <div ${box(40*k,392*k,w-80*k,140*k,'justify-content:space-between','row')} >${[['GOLPES','34'],['DAÑO HECHO','100'],['DAÑO RECIBIDO','41'],['BLOQUEOS','6']].map(([t,v])=>`<div class="r c" style="width:${206*k}px;height:${120*k}px;flex-direction:column;gap:${10*k}px" data-f="glass,acero,${14*k},${2.5*k}">${T(v,38*k)}${T(t,13*k,'sub')}</div>`).join('')}</div>
+   <div ${box(40*k,566*k,w-80*k,110*k,'justify-content:space-between;align-items:center','row')}>
+    <div class="r c" style="width:${270*k}px;height:${84*k}px" data-f="btn,acero,${16*k},${3*k}">${T('LOBBY',28*k)}</div>
+    <div class="r c" style="width:${270*k}px;height:${84*k}px" data-f="btn,naranja,${16*k},${3*k},.6">${T('REVANCHA',28*k)}</div>
+    <div class="r c" style="width:${270*k}px;height:${84*k}px;flex-direction:column;gap:${6*k}px" data-f="btn,verde,${16*k},${3*k},.9">${T('SIGUIENTE',24*k)}${T('Ring 2 · rival nuevo',13*k)}</div></div></div>`;
+};
+
+document.getElementById('s').className=['tienda','inventario','clasificacion','torneos'].includes(S)?'dim':'';
+document.getElementById('s').innerHTML=V[S]();document.fonts.load('20px M').then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>{build();document.title='listo'});
+</script></body></html>

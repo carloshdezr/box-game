@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Respuesta al tocar · v2</title>
+<base href="../maquetas-ui/">
+<!-- Demo en vivo: abre este archivo y toca los botones. La captura interacciones.png muestra los cuadros clave. -->
+<style>
+@font-face{font-family:M;src:url(Montserrat-Black.ttf)}
+*{box-sizing:border-box;margin:0}body{background:#070a10;font-family:M,sans-serif;color:#fff;width:1600px;padding:34px 40px}
+h1{font-size:34px;margin-bottom:6px}p.s{color:#aab6cc;font-family:system-ui;font-weight:600;margin-bottom:22px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.card{background:#0d121b;border:1px solid #2a3344;border-radius:14px;padding:18px;min-height:250px;position:relative;overflow:hidden}
+.card h2{font-size:17px;color:#ffd66b;margin-bottom:6px}.card p{font:600 13px/1.35 system-ui;color:#aab6cc;margin-bottom:14px}
+.t{paint-order:stroke;-webkit-text-stroke:4px #05070b;line-height:1;white-space:nowrap}
+.r{position:relative}.c{display:flex;align-items:center;justify-content:center}.fr{position:absolute;pointer-events:none;overflow:visible}.r>*:not(.fr){z-index:2;position:relative}
+.frames{display:flex;gap:12px;align-items:flex-end}.fl{font:700 11px system-ui;color:#7f8aa0;text-align:center;margin-top:8px}
+/* Botón: se hunde 4 px y se aclara al tocar, rebota al soltar. */
+.btn{width:150px;height:56px;cursor:pointer;transition:transform .08s ease-out,filter .08s}
+.btn:active,.btn.press{transform:translateY(4px) scale(.96);filter:brightness(1.25)}
+.btn.rel{animation:rebote .22s ease-out}
+@keyframes rebote{0%{transform:scale(.96)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+/* Ventana: entra desde 92 % con fundido (180 ms) y el fondo se oscurece. */
+.win{width:104px;height:80px;transition:all .18s cubic-bezier(.2,.9,.3,1.2)}
+.w0{opacity:.15;transform:scale(.92)}.w1{opacity:.7;transform:scale(1.03)}.w2{opacity:1;transform:scale(1)}
+/* No alcanza: tiembla y muestra «te faltan». */
+.shake{animation:tiembla .3s}@keyframes tiembla{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+/* Aviso flotante (+60 monedas) */
+.toast{padding:10px 16px;gap:8px}
+.pulse{animation:pulso 1.2s ease-in-out infinite}@keyframes pulso{50%{box-shadow:0 0 0 6px #ffd66b55,0 0 24px #ffd66b}}
+table{width:100%;border-collapse:collapse;margin-top:26px;font:600 15px system-ui}td,th{padding:9px 12px;border-bottom:1px solid #222b3a;text-align:left}th{color:#ffd66b;font-family:M;font-size:14px}td:first-child{color:#fff}td{color:#c3cbda}
+code{color:#7fe3ff}
+</style><body>
+<h1>Respuesta visual y sonora al tocar</h1>
+<p class="s">Abre este archivo en el navegador y toca los botones para sentirlo. Se usan las mismas piezas de la interfaz actual; solo cambia cómo reaccionan.</p>
+<div class="g">
+ <div class="card"><h2>1 · BOTÓN</h2><p>Al tocar se hunde 4 px y brilla; al soltar rebota y suena el clic. Igual en todo el juego.</p>
+  <div class="frames"><div><div class="r c btn" data-f="btn,naranja,13,3,.5"><span class="t" style="font-size:22px">CAJAS</span></div><div class="fl">normal</div></div>
+  <div><div class="r c btn press" data-f="btn,naranja,13,3,.5"><span class="t" style="font-size:22px">CAJAS</span></div><div class="fl">tocando</div></div></div>
+  <div style="margin-top:14px" class="r c btn" id="demo" data-f="btn,azul,13,3,.5"><span class="t" style="font-size:20px">¡TÓCAME!</span></div></div>
+ <div class="card"><h2>2 · VENTANAS</h2><p>Entran creciendo de 92 % a 100 % con fundido en 0.18 s y un «whoosh» suave. Cierran al revés en 0.12 s.</p>
+  <div class="frames"><div><div class="r c win w0" data-f="panel,oro,14,3,.6,1"><span class="t" style="font-size:16px">EQUIPO</span></div><div class="fl">0 ms</div></div><div><div class="r c win w1" data-f="panel,oro,14,3,.6,1"><span class="t" style="font-size:16px">EQUIPO</span></div><div class="fl">90 ms</div></div><div><div class="r c win w2" data-f="panel,oro,14,3,.6,1"><span class="t" style="font-size:16px">EQUIPO</span></div><div class="fl">180 ms</div></div></div></div>
+ <div class="card"><h2>3 · NO ALCANZA</h2><p>Si no tienes monedas, el botón tiembla, suena un «tun» grave y aparece «Te faltan 540 · ¡pelea para ganar!».</p>
+  <div class="r c btn shake" style="width:200px;opacity:.6" data-f="btn,naranja,13,3"><span class="t" style="font-size:22px">600</span></div>
+  <div class="r c toast" style="margin-top:16px;width:300px;height:46px" data-f="glass,rojo,10,2.5,.8"><span class="t" style="font-size:14px">Te faltan 540 · ¡pelea para ganar!</span></div></div>
+ <div class="card"><h2>4 · RECOMPENSA</h2><p>Al ganar monedas sube un aviso con el número contando (+60) y el contador del HUD late una vez. Suena «moneda».</p>
+  <div class="r c toast" style="width:200px;height:52px;margin-bottom:18px" data-f="glass,oro,12,3,1"><span class="t" style="font-size:24px;color:#ffd66b">+60 🪙</span></div>
+  <div class="r c pulse" style="width:200px;height:52px;border-radius:12px" data-f="glass,oro,12,3"><span class="t" style="font-size:22px;color:#ffd66b">60</span></div></div>
+ <div class="card"><h2>5 · LO NUEVO BRILLA</h2><p>Lo que te sale de una caja lleva «¡NUEVO!» y un pulso dorado en EQUIPO hasta que lo ves.</p>
+  <div class="r c pulse" style="width:200px;height:60px;border-radius:12px" data-f="btn,morado,13,3,.5"><span class="t" style="font-size:22px">EQUIPO</span></div>
+  <div class="r c" style="width:84px;height:24px;margin:-72px 0 0 150px" data-f="btn,rojo,6,2,.8"><span class="t" style="font-size:11px">¡NUEVO!</span></div></div>
+ <div class="card"><h2>6 · PISTAS</h2><p>Una pista a la vez, con la mano señalando. Se van solas al cumplir el paso, y se pueden quitar en Ajustes.</p>
+  <div class="r c" style="width:320px;height:70px;gap:10px;justify-content:flex-start;padding:0 14px" data-f="glass,oro,12,3,1"><span style="font-size:28px">👆</span><span style="font:800 14px/1.25 system-ui">Toca <b style="color:#ffd66b">GOLPE</b> para pegar</span></div></div>
+ <div class="card"><h2>7 · GOLPE QUE ENTRA</h2><p>El número de daño salta sobre el rival y se suman los combos (x2, x3…). En celular, vibración corta.</p>
+  <span class="t" style="font-size:54px;color:#ffd66b;text-shadow:0 0 18px #ffb31f">-12</span><br><span class="t" style="font-size:22px;color:#7fe3ff">¡COMBO x3!</span></div>
+ <div class="card"><h2>8 · BOTÓN BLOQUEADO</h2><p>Lo que aún no está (Robux, Torneos) se ve apagado con «PRÓXIMAMENTE», y al tocarlo solo da un aviso, sin abrir nada.</p>
+  <div class="r c" style="width:240px;height:60px;opacity:.75;flex-direction:column;gap:4px" data-f="off,acero,13,3"><span class="t" style="font-size:18px;color:#aab6cc">PRÓXIMAMENTE</span><span class="t" style="font-size:12px;color:#aab6cc">99 Robux</span></div></div>
+</div>
+<table><tr><th>MOMENTO</th><th>SONIDO (gratis, ya incluido en Roblox o en el juego)</th><th>VOLUMEN</th></tr>
+<tr><td>Tocar cualquier botón</td><td><code>rbxasset://sounds/clickfast.wav</code> (el clic que ya usa la tienda)</td><td>0.35</td></tr>
+<tr><td>Abrir / cerrar ventana</td><td><code>rbxasset://sounds/swoosh.wav</code> agudo al abrir, grave al cerrar</td><td>0.25</td></tr>
+<tr><td>No alcanza</td><td><code>clickfast.wav</code> a 0.5 de velocidad (tono grave)</td><td>0.4</td></tr>
+<tr><td>Ganar monedas</td><td><code>rbxasset://sounds/electronicpingshort.wav</code> repetido mientras cuenta</td><td>0.3</td></tr>
+<tr><td>Paso del tutorial cumplido</td><td><code>electronicpingshort.wav</code> agudo + destello dorado</td><td>0.45</td></tr>
+<tr><td>Golpe en pelea</td><td>Los impactos que ya tiene el juego (sin cambios)</td><td>—</td></tr></table>
+<script src="kit.js"></script><script>
+build();
+const d=document.getElementById('demo');d.onpointerdown=()=>{d.classList.remove('rel');d.classList.add('press')};
+d.onpointerup=()=>{d.classList.remove('press');void d.offsetWidth;d.classList.add('rel');new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=').play().catch(()=>0)};
+document.fonts.load('20px M').then(()=>document.title='listo');
+</script></body></html>

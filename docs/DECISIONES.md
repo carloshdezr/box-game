@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-18 · La interfaz v2 parte de la actual (A), no de B · [claude]
+Carlos quiere mejorar la interfaz que ya tiene el juego (maquetas de `docs/maquetas-ui/`), no cambiarla de estilo. La propuesta B de Codex (`docs/maquetas-ui-b/`) queda solo como ejemplo de lo que hay que evitar, y ya no vale la decisión del 17/12 «Estilo B limitado a combate». Las maquetas v2 usan el mismo kit y no se aplican al juego hasta que Carlos las apruebe. Sonidos de respuesta: solo los gratis que ya trae Roblox o el juego.
+
 ## 2026-12-17 · Estilo B limitado a combate · [codex]
 Carlos eligió el estilo B para pelea, VS y resultado. La variante de barras queda a elección antes de la integración. Las maquetas usan el mismo caso de daño y retratos ilustrativos para comparar. Los puntos de asaltos ganados son de muestra. El resultado vigente por KO o daño acumulado se mantiene. La tienda y las interfaces ajenas al combate conservan su diseño.
 

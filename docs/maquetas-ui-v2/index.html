@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Interfaz v2 · por aprobar</title>
+<style>
+body{background:#0b0e15;color:#e8edf7;font-family:system-ui;max-width:1700px;margin:30px auto;padding:0 24px}
+h1{margin-bottom:4px}h2{margin:42px 0 8px;color:#ffd66b}h3{margin:16px 0 6px;color:#aab6cc;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+p,li{color:#c3cbda;line-height:1.45}ul{margin:6px 0 12px}img{width:100%;border-radius:8px;display:block}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.g div>b{display:block;margin-bottom:6px;color:#8fa0bb;font-size:13px}
+.n{display:inline-block;background:#2a3344;border-radius:6px;padding:1px 7px;font-size:12px;color:#ffd66b;margin-left:4px}
+.box{background:#111723;border:1px solid #26324a;border-radius:10px;padding:14px 18px}
+a{color:#7fe3ff}
+</style>
+<h1>Interfaz v2 · por aprobar</h1>
+<p>Es la misma interfaz que ya tiene el juego (mismas piezas, marcos, colores y letra), <b>mejorada</b> según la <a href="REVISION_UX.md">revisión como jugador nuevo</a> (28 problemas). Nada de esto está en el juego todavía. Las maquetas de <code>maquetas-ui-b</code> no se usaron.</p>
+<div class="box"><b>Lo principal</b><ul>
+<li><b>Primeros pasos:</b> 4 pasos con barra de progreso, una pista a la vez y una marca en el mundo («COSTAL · 18 m») que te lleva al siguiente paso. <span class="n">#1 #2 #25</span></li>
+<li><b>Accesos rápidos:</b> tarjeta «¡PELEAR!» hacia el ring libre, barra «IR A: GYM · RINGS · TIENDA» (reemplaza GYM/DESTINOS) y un «+» junto a las monedas. <span class="n">#3 #4 #5</span></li>
+<li><b>Celular sin encimarse:</b> los botones del HUD quedan en su columna, los de pelea en un arco al alcance del pulgar, SONIDOS pasa a Ajustes (engrane) y las stats se compactan. <span class="n">#7 #8 #10 #13</span></li>
+<li><b>Botones que responden:</b> se hunden y brillan al tocar, las ventanas entran con transición y cada momento tiene su sonido (<a href="interacciones.html">demo en vivo</a>). <span class="n">#27 #28</span></li>
+</ul></div>
+<p style="font-size:13px;color:#8fa0bb">Izquierda: el juego hoy (capturas de Play con una cuenta nueva). Derecha: la maqueta. Los nombres de la clasificación son de ejemplo.</p>
+
+<h2>Lobby con stats y botones</h2>
+<ul><li>Stats con la meta del siguiente rango («Siguiente: Amateur · Fuerza 10 · 2 victorias»). En celular se ven en una línea y se abren al tocar. <span class="n">#10</span></li>
+<li>Panel «Primeros pasos», marca en el mundo y pista abajo, sin tapar al boxeador. <span class="n">#1 #2</span></li>
+<li>«600» rojo en CAJAS (lo que cuesta la primera caja), «PRONTO» en TORNEOS y la tarjeta «¡PELEAR!». <span class="n">#4 #5</span></li>
+<li>Sin los controles de pelea fuera del ring, sin tu nombre encima de tu cabeza y con texto en el botón de festejo. <span class="n">#9 #11 #12</span></li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/lobby_pc.jpg"></div><div><b>Después</b><img src="lobby_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes (en el gym: BLOQUEO encima de CAJAS/RANKING/TORNEOS)</b><img src="antes/gym_celular.jpg"></div><div><b>Después</b><img src="lobby_celular.png"></div></div>
+
+<h2>Tienda de cajas</h2>
+<ul><li>Las cajas, que son la acción, van arriba y grandes. La vitrina «Lo que puede salir» baja y se achica. <span class="n">#15</span></li>
+<li>Sin monedas: «Tienes 0 de 600 · Te faltan 600», el botón se apaga y la tienda dice cómo ganarlas (¡PELEAR! / ENTRENAR). <span class="n">#14</span></li>
+<li>Las cajas de Robux quedan apagadas con «PRÓXIMAMENTE», sin verse como botón verde activo. <span class="n">#16</span></li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/tienda_pc.jpg"></div><div><b>Después</b><img src="tienda_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes</b><img src="antes/tienda_celular.jpg"></div><div><b>Después</b><img src="tienda_celular.png"></div></div>
+
+<h2>Inventario (Equipo)</h2>
+<ul><li>Cada pestaña dice cuántos tienes (GUANTES 2/23), con filtro «TODO / LO QUE TENGO». <span class="n">#18</span></li>
+<li>Lo bloqueado dice de dónde sale (Caja Básica, Caja Campeón, Caja Leyenda, Temporada). <span class="n">#17</span></li>
+<li>Lo recién obtenido lleva «¡NUEVO!», y el panel aclara que es solo aspecto. <span class="n">#19</span></li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/inventario_pc.jpg"></div><div><b>Después</b><img src="inventario_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes</b><img src="antes/inventario_celular.jpg"></div><div><b>Después</b><img src="inventario_celular.png"></div></div>
+
+<h2>Clasificación</h2>
+<ul><li>Podio para los 3 primeros y lista para el resto. <span class="n">#21</span></li>
+<li>Sin puesto: «Todavía sin puesto · Gana 1 pelea para entrar a la tabla» y botón ¡PELEAR!. <span class="n">#20</span></li>
+<li>Cuenta atrás de la próxima actualización.</li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/clasificacion_pc.jpg"></div><div><b>Después</b><img src="clasificacion_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes</b><img src="antes/clasificacion_celular.jpg"></div><div><b>Después</b><img src="clasificacion_celular.png"></div></div>
+
+<h2>Torneos (próximamente)</h2>
+<ul><li>Se queda «PRÓXIMAMENTE» y el cinturón; se agregan los 3 pasos de cómo funcionará y «Mientras tanto: sube tu racha y tu rango», con un botón al ranking. Sigue sin funcionalidad. <span class="n">#22</span></li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/torneos_pc.jpg"></div><div><b>Después</b><img src="torneos_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes</b><img src="antes/torneos_celular.jpg"></div><div><b>Después</b><img src="torneos_celular.png"></div></div>
+
+<h2>Pantalla VS</h2>
+<ul><li>Tarjetas de los dos boxeadores con sus 4 stats lado a lado, un consejo («Beto es más fuerte: ¡usa el bloqueo!») y la cuenta atrás 3-2-1. <span class="n">#23</span></li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/vs_pc.jpg"></div><div><b>Después</b><img src="vs_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes</b><img src="antes/vs_celular.jpg"></div><div><b>Después</b><img src="vs_celular.png"></div></div>
+
+<h2>HUD de pelea</h2>
+<ul><li>Las mismas barras, con la energía de cada uno marcada. <span class="n">#26</span></li>
+<li>El daño salta sobre el rival y se cuentan los combos. <span class="n">#27</span></li>
+<li>En la primera pelea, una pista. En celular, GOLPE brilla y los 4 botones quedan en arco, con la esquina superior libre. <span class="n">#25 #26</span></li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/pelea_pc.jpg"></div><div><b>Después</b><img src="pelea_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes</b><img src="antes/pelea_celular.jpg"></div><div><b>Después</b><img src="pelea_celular.png"></div></div>
+
+<h2>Resultado</h2>
+<ul><li>«¡GANASTE!» grande con lo que ganaste: monedas, con cuánto falta para tu caja; victorias y racha. <span class="n">#24</span></li>
+<li>Progreso al siguiente rango, resumen de la pelea y botones LOBBY / REVANCHA / SIGUIENTE (el próximo ring). Se queda hasta que eliges.</li></ul>
+<h3>PC</h3><div class="g"><div><b>Antes</b><img src="antes/resultado_pc.jpg"></div><div><b>Después</b><img src="resultado_pc.png"></div></div>
+<h3>Celular</h3><div class="g"><div><b>Antes (no hay captura de celular: es el mismo cuadro chico)</b><img src="antes/resultado_pc.jpg"></div><div><b>Después</b><img src="resultado_celular.png"></div></div>
+
+<h2>Respuesta al tocar</h2>
+<p>Abre <a href="interacciones.html">interacciones.html</a> para probar el botón. Sonidos: solo los que ya vienen con Roblox o el juego (gratis).</p>
+<img src="interacciones.png">
+
+<h2>Primera vez (creación del boxeador)</h2>
+<p>Hoy «Cómo subir de rango» no se ve en celular y la vista previa tarda unos 6 s. Propuesta: mantener la ventana, mostrar un «cargando» en la vista previa y pasar «Cómo subir de rango» al panel «Primeros pasos» del lobby. <span class="n">#1 #6</span></p>
+<div class="g"><div><b>Antes · PC</b><img src="antes/inicio_pc.jpg"></div><div><b>Antes · Celular</b><img src="antes/inicio_celular.jpg"></div></div>
+</html>

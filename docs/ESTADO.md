@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Interfaz v2 (revisión UX y maquetas) · 2026-12-18 · [claude]
+- [x] [Revisión como jugador nuevo](maquetas-ui-v2/REVISION_UX.md): 28 problemas en PC y celular.
+- [x] [Maquetas v2 con antes/después](maquetas-ui-v2/index.html): 8 pantallas en PC y celular, más [respuesta al tocar](maquetas-ui-v2/interacciones.html).
+- [ ] Esperar la aprobación de Carlos. No aplicar nada al juego antes.
+
 ## Vuelta a la UI y mapa anteriores · 2026-12-17 · [claude]
 - [x] Revertidos con git revert el mapa (fcad5e0) y la UI de pelea B (7b14725, 9775b7f, 5004331, f5e84b1); se queda la silueta de guantes (19468fb). Probado en Play sin errores ([capturas](capturas/v7/revert_pelea.jpg)).
 
