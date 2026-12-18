@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Rendimiento y revisión visual · 2026-12-18 · [codex]
+- [x] Mediciones en [OPTIMIZACION](OPTIMIZACION.md) y [comparativa de Studio](propuestas-codex/comparacion.html#rendimiento). En Play corto contra Beto, 60.3 FPS en PC y 60.2 FPS en el simulador Galaxy A06. Se mantienen los radios de streaming.
+- [x] Ruleta con vistas por objeto, pase con treinta premios en cada camino y navegación por páginas. Se conservan niveles completados, precios y reglas de pelea. Señales del lobby y portales sobre la distribución actual.
+- [ ] Sigue abierta la validación manual. Siguiente paso en teléfono físico de gama baja con el pase, varias cajas, trayecto al gym y pelea completa. Perfilar memoria en PC y eventos de una sala llena. No hay garantía de 60 FPS constantes ni prueba de hardware móvil. Sigue el aviso 203785492.
+
 ## Interfaz original · 2026-12-18 · [codex]
 - [x] VS y tienda según objetivos de Carlos. Pulido del lobby, pelea, clasificación, equipo y pestañas de la tienda con UIKit. [Comparativa de nueve pantallas en PC y celular](propuestas-codex/comparacion.html).
 - [x] Play en 111090309292395 con datos temporales, VS contra Beto, regreso de cámara, selector de cajas y contenido por premio. Las restricciones regionales se comprobaron simulando los atributos de presentación del cliente. El emulador de países y las compras reales siguen pendientes.

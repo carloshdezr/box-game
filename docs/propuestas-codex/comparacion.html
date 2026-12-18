@@ -17,8 +17,39 @@ img{width:100%;display:block}figure a{cursor:zoom-in;display:grid;align-items:ce
 </style></head><body>
 <h1>Club de boxeo</h1>
 <p>Interfaz original · 18 de diciembre de 2026. Elige PC o celular para cambiar todas las capturas de Play. Pulsa una imagen para verla a tamaño completo.</p>
-<nav><button aria-pressed="true" data-mode="pc">PC</button><button aria-pressed="false" data-mode="celular">Celular</button><a href="#vs">Presentación VS</a><a href="#tienda">Tienda de cajas</a><a href="#lobby">Lobby</a><a href="#pelea">Marcador de pelea</a><a href="#ofertas">Ofertas</a><a href="#pases">Pases</a><a href="#temporada">Temporada</a><a href="#clasificacion">Clasificación</a><a href="#equipo">Equipo</a></nav>
-<h2 id="vs">Presentación VS</h2>
+<nav><button aria-pressed="true" data-mode="pc">PC</button><button aria-pressed="false" data-mode="celular">Celular</button><a href="#rendimiento">Antes y después</a><a href="#vs">Presentación VS</a><a href="#tienda">Tienda de cajas</a><a href="#lobby">Lobby</a><a href="#pelea">Marcador de pelea</a><a href="#ofertas">Ofertas</a><a href="#pases">Pases</a><a href="#temporada">Temporada</a><a href="#clasificacion">Clasificación</a><a href="#equipo">Equipo</a></nav>
+<h2 id="rendimiento">Revisión en Play · 18 dic</h2>
+<p>Usa los botones PC y Celular para comparar. Las tomas de rendimiento son partidas independientes. La cámara, la descarga del mapa anterior y las acciones del rival pueden variar. Para las páginas 2 y 3 se simuló la XP visible en cliente, sin marcar premios como cobrados. La entrega se verificó aparte en servidor. Las tomas de apertura usan premios de prueba. Celular corresponde a Studio con Galaxy A06 en horizontal. <a href="../OPTIMIZACION.md">Ver mediciones</a>.</p>
+<div id="pares"></div>
+<script>
+const pares=[
+ ["Lobby y rutas","0lobbyimg","3lobbyimg"],
+ ["Gym","0gymimg","3gymimg"],
+ ["Pelea de práctica","0peleaimg","3peleaimg"],
+ ["Ruleta · iconos y botón","../referencias/bug-ruleta-cajas.png","strip"],
+ ["Pase · niveles 1 a 10","../referencias/bug-pase-temporada.png","pass"],
+ ["Página 2 y página 3 · prueba en memoria","page2","page3","11 a 20","21 a 30"],
+ ["Tienda","tienda","Cajas"],["Ofertas","ofertas","Ofertas"],["Pases","pases","Pases"],
+ ["Equipo","equipo","Equipo"],["Clasificación","clasificacion","Clasificacion"],["Versus","vs","vs"],
+ ["Contenido y resultado de caja","Contenido","winner","Probabilidades","Premio de prueba"],
+ ["Creador y torneos","creator","Torneos","Creador","Torneos"],
+ ["Vista del jugador y fin de práctica","finalLobby","stop","Señales desde el spawn","Resultado"]
+]
+function galeria(mode){
+ const prefix=mode==='pc'?'pc':'mov'
+ const ruta=key=>'opt/'+prefix+key+'.jpg'
+ function foto(path,title){
+  return '<figure><figcaption>'+title+'</figcaption><a href="'+path+'"><img loading="lazy" src="'+path+'" alt="'+title+'"></a></figure>'
+ }
+ document.getElementById('pares').innerHTML=pares.map(([name,a,b,left,right])=>{
+  const ref=a.startsWith('../')
+  const previo=ref?a:left||a.startsWith('0')?ruta(a):'revision/'+a+'_'+mode+'.jpg'
+  return '<h3>'+name+'</h3><section>'+foto(previo,left||(ref?'Reporte original':'Antes'))+foto(ruta(b),right||'Después')+'</section>'
+ }).join('')
+}
+galeria('pc')
+</script>
+<h2 id="vs">Archivo de la revisión anterior · Presentación VS</h2>
 <p>Los dos retratos salen de los personajes de la sesión. Beto utiliza el mismo modelo base. Su tarjeta indica práctica porque no tiene un historial de victorias. El encuadre y la tipografía se adaptan a la pantalla. La cuenta 3, 2, 1 cubre el VS y después siguen las poses de entrada.</p>
 <section>
 <figure><figcaption>Objetivo de Carlos</figcaption><a href="../referencias/objetivo-vs.png"><img alt="Referencia de Presentación VS" src="../referencias/objetivo-vs.png"></a></figure>
@@ -76,6 +107,7 @@ img{width:100%;display:block}figure a{cursor:zoom-in;display:grid;align-items:ce
 <script>
 for(const button of document.querySelectorAll('button'))button.onclick=()=>{
  const mode=button.dataset.mode
+ galeria(mode)
  for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button))
  for(const a of document.querySelectorAll('[data-shot]')){
   a.href='revision/'+a.dataset.shot+'_'+mode+'.jpg'

@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-18 · Nivel en curso y recursos de presentación · [codex]
+El pase muestra el nivel que se está completando. El primero va de 0 a 200 XP y el último se completa a 6000. El servidor conserva los registros de cobro, rellena los huecos gratuitos y mantiene los exclusivos premium en 10, 20 y 30. Los premios nuevos son cosméticos o moneda. Para títulos se reutiliza el desbloqueo de título y color del perfil. Si ya se desbloqueó en el perfil se dan 300 monedas. Las cajas premium del pase requieren permiso afirmativo, con alternativa de 600 monedas. Ver ECONOMIA.md.
+
+La ruleta dibuja solo la franja visible y sus vecinas. Las flechas del pase usan el tamaño real del área desplazable después de la escala. Las rutas son visuales y los umbrales de calidad afectan únicamente a efectos del cliente. Se conserva el escenario actual, los atlas compartidos y los radios de streaming. Las mediciones breves en Studio no sustituyen la prueba manual.
+
 ## 2026-12-18 · Se conserva la identidad de la interfaz anterior · [codex]
 Carlos descartó U1, U2 y la mezcla. La base es docs/maquetas-ui, con azul oscuro, oro e iconos de colores en su posición actual. Las nuevas referencias solo sustituyen la composición de VS y Cajas. El mapa espera otra decisión.
 - VS usa dos clones locales del rig y una muestra de Guardia con ajuste de hombros y codos para retrato. La camiseta negra, los guantes y el cinturón de esquina solo se aplican en el visor. Beto muestra que es sparring porque no dispone de victorias ni racha. En PvP los atributos provienen de cada Player. El contador reparte 3, 2 y 1 dentro del VS existente. Se conservan las poses posteriores, el botón de saltar y los tiempos del servidor.

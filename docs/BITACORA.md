@@ -1,5 +1,17 @@
 # Bitácora
 
+## 2026-12-18 16:40 · [codex] · Diseño
+- Qué hice: medí primero el commit 762855c en Studio visible. Optimicé el armado del boxeador, sombras del escenario, gradas a distancia, cámara, estelas, distorsión, temporizadores y ruleta. Añadí rutas de hule, señales e iluminación de portales. Conservé precios, probabilidades y reglas de pelea.
+- Archivos tocados: Main, BoxerService, BoxerRig, DetallePass, RingView, AnimeFX, BoxerFX, TravelService, Monetizacion, MonetizationService, UIKit, TiendaUI, Crates, Festejo, FightHUD, ECONOMIA, OPTIMIZACION, ESTADO, DECISIONES y propuestas-codex/comparacion.html con capturas.
+- Cómo probarlo: en 111090309292395, Play en escritorio y simulador horizontal. Abrir Pase y pasar 1–10 → 11–20 → 21–30. Volver a abrir tras ganar XP. En Ruleta usar PreviewCaja en Studio y probar SALTAR. Viajar al gym, regresar y pelear contra Beto. Cada revisión fue breve y con datos nuevos en memoria.
+- Errores corregidos y revisión visual:
+  - Ruleta. Iconos repetidos, guantes sin cargar al primer giro, nombres bajo el marcador y botón junto a la flecha. Ahora se usan renders del objeto con respaldo 3D, poses reales, dos flechas sin línea central y zona propia para SALTAR. Las entregas simultáneas esperan turno.
+  - Pase. Título bajo controles de Roblox, nivel 0, celdas sin premio, falta de indicación de desplazamiento, décima celda parcial, salto de página desalineado por UIScale y XP obsoleta al reabrir. Se verificaron 440 XP → 1 y 2, 175 monedas y las 60 entregas con premium simulado a 6000 XP. Otro evento de XP no cambió el saldo.
+  - Lobby y resultado. Separación de festejo y Torneos en celular. Se oculta la barra superior al presentar el resultado en teléfono. Las ventanas compartidas reservan el espacio superior.
+  - Otras vistas revisadas en PC y simulador: creador, cajas, probabilidades, premio, ofertas, pases, equipo, clasificación, torneos, VS, HUD, gym. Sin otro recorte confirmado en las vistas revisadas. Se adelantaron rounds con StudioDebug para revisar el resultado.
+- Qué quedó mal o pendiente: aviso previo del asset 203785492. En las pruebas iniciales una llamada de inspección pasó una categoría inexistente a Equipo y otra usó el módulo de monetización fuera del contexto de Main. Repetido con Guante y el puente StudioDebug. No se leyó directamente Script Performance, se usaron etiquetas del MicroProfiler. No hay prueba de 60 FPS sostenidos, teléfono físico, todos los estados de compra, todos los entrenamientos ni sala VIP. La memoria de Studio subió en PC. Ver OPTIMIZACION.md.
+- Siguiente paso recomendado: validar en un teléfono real con caché fría, probar el gesto y las flechas del pase, completar varias cajas seguidas y perfilar una sesión larga con otros jugadores.
+
 ## 2026-12-18 03:01 · [codex] · Diseño
 - Qué hice: mantuve la interfaz original. VS diagonal sobre el ring desenfocado con clones en guardia, esquina azul y roja, datos y contador. Cajas con selector, vista grande, tabla, cinco ejemplos según disponibilidad, progreso y botón de apertura. Mejoras de contorno, presión, lectura, iconos y estados bloqueados. Corregí los guantes delante de los ojos, la caja dibujada dos veces, los candados duplicados y la cámara al salir de las poses en móvil.
 - Archivos tocados: CosmeticFigure, FightIntro, Crates, UIKit, TiendaUI, StatsHUD, FightHUD, Clasificacion, cuatro referencias entregadas por Carlos, docs/propuestas-codex/revision, comparacion.html, ESTADO, DECISIONES y BITACORA.
