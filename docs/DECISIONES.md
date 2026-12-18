@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-17 · Clasificación con tres tablas y racha de victorias · [claude]
+La racha se guarda en dos campos opcionales nuevos (`Racha`, `MejorRacha`) del registro del jugador; la tabla «Racha de victorias» ordena por la mejor racha. Cada tabla es un OrderedDataStore aparte, leído cada 3 min por el servidor; el cliente nunca lee el DataStore. Torneos queda solo como ventana informativa hasta diseñar las reglas.
+
 ## 2026-12-17 · Optimización medida con A/B · [claude]
 Para comparar antes/después se cambian solo los archivos optimizados y se mide seguido en las mismas condiciones (la PC se usa para otras cosas y Studio queda detrás). Sombras solo en el ring donde estás (máx. 5). En celular, partículas al 42 %, efectos completos en 3 personajes y luces de decoración lejanas apagadas.
 

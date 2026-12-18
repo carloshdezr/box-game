@@ -1,5 +1,14 @@
 # Bitácora
 
+## 2026-12-17 20:36 · [claude] · Diseño · Clasificación y Torneos «próximamente» (etapas 4 y 5 de 5)
+- Botones nuevos en el HUD, debajo de EQUIPO y CAJAS: CLASIFICACIÓN (azul, trofeo) y TORNEOS (rojo, corona), con las piezas de la interfaz nueva; caben en celular.
+- Panel CLASIFICACIÓN con pestañas Victorias / Rango / Racha de victorias: top 50 global, medallas para los 3 primeros, tu fila resaltada y barra «TU POSICIÓN» (puesto o «Fuera del top 50»). Rango ordena por rango y desempata por la suma de stats («SEMI-PRO · 101 de poder»).
+- Racha de victorias: campos opcionales nuevos `Racha` y `MejorRacha` (ganar suma, perder corta la racha; la mejor se queda). No cambia ningún dato existente; los registros sin estos campos siguen siendo válidos. Probado en modo copia: ganar → racha 1, perder → racha 0, mejor 1.
+- Tablero físico del lobby rehecho con el mismo estilo (marco dorado, placa con trofeo, tres pestañas que rotan cada 9 s, top 10).
+- Límites del DataStore: 3 OrderedDataStores (`BoxVictorias_v1` existente, `BoxRango_v1`, `BoxRacha_v1`). Lecturas: 3 GetSortedAsync cada 3 min (1 por minuto). Escrituras: solo si el valor cambió y máx. 1 por tabla y jugador cada 30 s (la victoria se escribe al momento). El cliente recibe las tablas desde la memoria del servidor (no toca el DataStore) y como mucho 1 pedido cada 2 s. En modo de prueba no se escribe nada.
+- TORNEOS: ventana «PRÓXIMAMENTE» con cinturón de campeón dibujado, descripción (eliminación directa, premios y cinturón) y tres etiquetas; sin funcionalidad.
+- [PC](capturas/v7/clasificacion_torneos_pc.jpg), [HUD en celular](capturas/v7/hud_celular.jpg), [ventanas en celular](capturas/v7/clasificacion_torneos_celular.jpg). Solo hay un jugador en las tablas porque es el lugar de pruebas.
+
 ## 2026-12-17 20:32 · [claude] · Diseño · Gráficos y optimización (etapa 3 de 5)
 - Sombras: el script que deja sombra solo en el ring donde estás no funcionaba con streaming (las lámparas llegaban después y el centro del ring se leía antes de acomodarse): había 30–35 luces con sombra a la vez. Ahora 0 en el lobby y 5 en tu ring.
 - Celular: luces de decoración (focos del techo, colgantes, murales) a más de 140 studs se apagan (`Rendimiento.client.lua`); partículas de guante y aura al 42 % (antes 55 %) y efectos completos en 3 personajes (antes 4).

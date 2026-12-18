@@ -99,7 +99,8 @@ local KindIcon = { Aura = "StatVelocidad", Remate = "Pesado", Festejo = "Trofeo"
 local function itemIcon(parent, kind, item, x, y, w, h, options)
 	local holder = box(parent, x, y, w, h)
 	local dark = options.Silhouette
-	local image = kind == "Guante" and GloveIcons[item.Id]
+	-- 2026-12-17: los guantes ya no usan la foto fija: la vista 3D muestra sus piezas propias (GuanteDetalle).
+	local image = nil
 	if image then
 		if not dark then energy(holder, item.Rarity, UDim2.fromScale(1.34, 1.34), UDim2.fromScale(0.5, 0.5)) end
 		new("ImageLabel", { Name = "Icono", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.22, 1.22), BackgroundTransparency = 1,
@@ -132,22 +133,27 @@ local hud = new("ScreenGui", { Name = "CajasHUD", ResetOnSpawn = false, DisplayO
 local buttons = new("Frame", { Name = "Botones", AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1 }, hud)
 local shopButton = new("TextButton", { Name = "Tienda", Text = "" }, buttons)
 local invButton = new("TextButton", { Name = "Inventario", Text = "" }, buttons)
+-- Clasificación y Torneos (2026-12-17): los abre Clasificacion.client.lua.
+local rankButton = new("TextButton", { Name = "Clasificacion", Text = "" }, buttons)
+local cupButton = new("TextButton", { Name = "Torneos", Text = "" }, buttons)
 Kit.Adapt(buttons, function(phone, unit)
 	local w, h, gap = phone and 122 or 220, phone and 40 or 68, phone and 8 or 14
-	buttons.Size = UDim2.fromOffset(w, h * 2 + gap)
+	buttons.Size = UDim2.fromOffset(w, h * 4 + gap * 3)
 	buttons.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 46 or 78) * unit)
-	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "CAJAS" } }) do
+	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "CAJAS" }, { rankButton, "Azul", "CLASIFICACIÓN", "Trofeo" }, { cupButton, "Rojo", "TORNEOS", "Corona" } }) do
 		local b = spec[1]
 		clear(b)
 		b.Size, b.Position = UDim2.fromOffset(w, h), UDim2.fromOffset(0, (i - 1) * (h + gap))
 		if not b:GetAttribute("AudioKit") then Kit.Button(b, spec[2]) end
 		Kit.Skin(b, "Boton" .. spec[2], { Cut = h * 0.22, Glow = 0.5 })
-		if i == 1 then
+		if spec[4] then
+			Kit.Sprite(b, spec[4], h * 0.8, { Position = UDim2.fromOffset(h * 0.2, h * 0.1), ZIndex = 3 })
+		elseif i == 1 then
 			new("ImageLabel", { BackgroundTransparency = 1, Image = GloveIcons.plasma or "", ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(h * 1.05, h * 1.05), Position = UDim2.fromOffset(h * 0.08, -h * 0.03), ZIndex = 3 }, b)
 		else
 			Kit.Sprite(b, "CajaBasica", h * 0.9, { Position = UDim2.fromOffset(h * 0.16, h * 0.02), ZIndex = 3 })
 		end
-		Kit.Text(b, spec[3], h * 0.36, White, { Position = UDim2.fromOffset(h * 1.08, 0), Size = UDim2.new(1, -h * 1.25, 1, 0), ZIndex = 4 })
+		text(b, spec[3], h * 0.36, White, h * 1.08, h * 0.2, w - h * 1.25, h * 0.6, { ZIndex = 4 }) -- se achica si no cabe
 	end
 end)
 
@@ -198,7 +204,8 @@ shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA DE CAJAS", functio
 				local card = new("TextButton", { Name = id, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(50 + (i - 1) * 304, 140), Size = UDim2.fromOffset(284, 372) }, canvas)
 				Kit.Skin(card, "Marco" .. rarity, { Cut = 20, Glow = rarity == "Comun" and 0.35 or 0.85 })
 				energy(card, rarity, UDim2.fromOffset(320, 320), UDim2.fromOffset(142, 186))
-				new("ImageLabel", { BackgroundTransparency = 1, Image = GloveIcons[id] or "", AnchorPoint = Center, Position = UDim2.fromOffset(142, 186), Size = UDim2.fromOffset(290, 290), ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, card)
+				local view = Preview.Create(card, item, "Guante", 290)
+				view.AnchorPoint, view.Position, view.ZIndex = Center, UDim2.fromOffset(142, 186), 3
 				text(card, rarityName(rarity), 28, Tone[rarity], 0, 20, 284, 36)
 				new("Frame", { BorderSizePixel = 0, BackgroundColor3 = White, BackgroundTransparency = 0.8, Position = UDim2.fromOffset(12, 317), Size = UDim2.fromOffset(260, 1), ZIndex = 3 }, card)
 				text(card, item.Name, 16, White, 12, 322, 260, 34)

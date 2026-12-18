@@ -31,5 +31,8 @@ if not detailOk then warn("[DetallePass] " .. tostring(detailError)) end
 require(Services.LeaderboardService).Start(PlayerData, Fight)
 local Economy = require(Services.EconomyService)
 Economy.Start(PlayerData)
-Fight.OnEnd = Economy.FightEnded
+Fight.OnEnd = function(player, stats)
+	if not stats.won then PlayerData.EndStreak(player) end -- perder corta la racha (clasificación)
+	return Economy.FightEnded(player, stats)
+end
 require(Services.StudioDebug).Start(PlayerData, Combat, Apparatus, Fight)

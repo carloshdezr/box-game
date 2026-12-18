@@ -35,6 +35,11 @@ function Schema.Validate(data)
 	if data.Victorias ~= nil and (not validNumber(data.Victorias) or data.Victorias < 0 or data.Victorias % 1 ~= 0) then
 		return false
 	end
+	-- Racha y MejorRacha (2026-12-17): opcionales, enteros >= 0.
+	for _, field in ipairs({ "Racha", "MejorRacha" }) do
+		local value = data[field]
+		if value ~= nil and (not validNumber(value) or value < 0 or value % 1 ~= 0) then return false end
+	end
 	-- Economía (2026-12-09): campos opcionales nuevos. Los registros sin ellos siguen siendo válidos.
 	if data.Monedas ~= nil and (not validNumber(data.Monedas) or data.Monedas < 0 or data.Monedas % 1 ~= 0) then
 		return false

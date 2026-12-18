@@ -4,6 +4,8 @@
 ## Guantes, efectos, optimización, clasificación y torneos · 2026-12-17 · [claude]
 - [x] 1. Los 23 guantes distintos en forma y material ([antes/después](capturas/v7/guantes23_antes_despues.jpg), [personaje](capturas/v7/guantes_personaje.jpg)).
 - [x] 3. Optimización medida A/B: en PC con 5 Míticos el peor 5 % pasa de 47 a 56 fps; sombras 35 → 5; texturas 154 → 129 MB; partículas en celular −32 % (tabla en la bitácora).
+- [x] 4. Clasificación con pestañas Victorias / Rango / Racha, top 50 y tu posición; tablero del lobby con el mismo estilo ([capturas](capturas/v7/clasificacion_torneos_pc.jpg)).
+- [x] 5. Botón y ventana Torneos «PRÓXIMAMENTE» ([celular](capturas/v7/clasificacion_torneos_celular.jpg)).
 
 ## Recta final antes de publicar · 2026-12-15 · [claude]
 - [x] 1. Efectos de guante solo entre puño y codo ([23 guantes](capturas/v7/guantes_23.jpg), [de cerca](capturas/v7/guantes_cerca.jpg)).

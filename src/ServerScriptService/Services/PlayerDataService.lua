@@ -27,6 +27,8 @@ local function publish(player, data)
 	end
 	player:SetAttribute("AparienciaElegida", data.Appearance ~= nil)
 	player:SetAttribute("Victorias", data.Victorias or 0)
+	player:SetAttribute("RachaVictorias", data.Racha or 0) -- (la del personaje «Racha» es la del saco)
+	player:SetAttribute("MejorRacha", data.MejorRacha or 0)
 	player:SetAttribute("Monedas", data.Monedas or 0)
 	local c = data.Cosmeticos
 	player:SetAttribute("GuanteEquipado", c and c.Guante or nil)
@@ -214,8 +216,22 @@ function Service.AddWin(player)
 		return nil
 	end
 	session.data.Victorias = (session.data.Victorias or 0) + 1
+	-- Racha de victorias seguidas (2026-12-17, clasificación): campos opcionales Racha y MejorRacha.
+	session.data.Racha = (session.data.Racha or 0) + 1
+	session.data.MejorRacha = math.max(session.data.MejorRacha or 0, session.data.Racha)
 	publish(player, session.data)
 	return session.data.Victorias
+end
+
+-- Una pelea perdida corta la racha de victorias (la mejor racha se queda).
+function Service.EndStreak(player)
+	local session = sessions[player]
+	if not session or not session.loaded or session.finishing or closing or (session.data.Racha or 0) == 0
+		or player:GetAttribute("EstadoDatos") ~= "Listo" then
+		return
+	end
+	session.data.Racha = 0
+	publish(player, session.data)
 end
 
 -- Solo pruebas (StudioDebug): deja Victorias en un número (para deshacer victorias de prueba).
