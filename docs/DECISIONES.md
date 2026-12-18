@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-17 · Optimización medida con A/B · [claude]
+Para comparar antes/después se cambian solo los archivos optimizados y se mide seguido en las mismas condiciones (la PC se usa para otras cosas y Studio queda detrás). Sombras solo en el ring donde estás (máx. 5). En celular, partículas al 42 %, efectos completos en 3 personajes y luces de decoración lejanas apagadas.
+
 ## 2026-12-17 · Guantes distintos con piezas 3D nativas · [claude]
 Cada guante se distingue por forma y material con piezas nativas (Glass, Ice, Metal, Neon, ForceField, CrackedLava) pegadas a la malla del guante (`GuanteDetalle.lua`). Sin texturas nuevas ni IA de imágenes (siguen en pausa). Las piezas no chocan ni pesan y no cambian la hitbox. La tienda y el inventario muestran el guante en 3D porque las fotos fijas ya no reflejan el guante real.
 

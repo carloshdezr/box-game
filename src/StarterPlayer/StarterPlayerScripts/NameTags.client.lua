@@ -60,7 +60,11 @@ Players.PlayerRemoving:Connect(function(other)
 end)
 
 -- En la pelea propia (atributo EnPelea del jugador, lo pone el servidor) se esconden todas las etiquetas.
-RunService.Heartbeat:Connect(function()
+local tagWait = 0
+RunService.Heartbeat:Connect(function(dt)
+	tagWait -= dt -- 4 veces por segundo basta (antes, cada cuadro)
+	if tagWait > 0 then return end
+	tagWait = 0.25
 	local fighting = player:GetAttribute("EnPelea") == true
 	for _, tag in pairs(tags) do
 		tag.board.Enabled = tag.character.Parent ~= nil and not fighting

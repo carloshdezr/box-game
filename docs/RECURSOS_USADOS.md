@@ -161,3 +161,5 @@ Hechos con `tools/vfx/energia.py` y `tools/guantes/pintar_guantes.py`; PNG en `d
 ## 2026-12-15 · Efectos por rareza
 - Texturas propias hechas con `tools/vfx/energia.py` (sin IA), PNG en `docs/referencias/arte/vfx5/`: lazo 77175505057056, escama 92521267242863, cabeza 121392336563446, cabeza_espejo 123395227487655, garra 106805915788504, copo 87235103709112, aurora 100807605096889, estrella 109141832795641, onda 91800267743691, fisura 86332503865177, ala 114380508059286, ala_espejo 110832438455782, petalo 87061806599811.
 - Sonidos de impacto Mítico, Pro Sound Effects, biblioteca gratis de Roblox: dragón 9126100173, galaxia 9125646721, escarcha 9125610574.
+
+- **2026-12-17 · Texturas de efecto a 512 px** (optimización; mismas imágenes de `docs/referencias/arte/vfx5/` reducidas con Pillow, sin IA): `nebula` rbxassetid://91523567460450, `copo` rbxassetid://71325534724946, `fisura` rbxassetid://123099531003504. Reemplazan las de 1024 px (en pantalla nunca se ven más grandes).

@@ -89,8 +89,10 @@ RunService.RenderStepped:Connect(function(dt)
 	local fighting = character and character:GetAttribute("EnPelea")
 	show(root and not fighting and zoneAt(root.Position) or nil)
 	local t = os.clock()
+	local eye = workspace.CurrentCamera.CFrame.Position
 	for part, info in pairs(icons) do
 		if not part.Parent then icons[part] = nil continue end
+		if (part.Position - eye).Magnitude > 90 then continue end -- de lejos no se nota el vaivén
 		info.board.StudsOffset = Vector3.new(0, math.sin(t * 2 + info.phase) * 0.25, 0)
 	end
 	occupiedCheck -= dt

@@ -42,20 +42,20 @@ E.Textures = {
 	llama = "rbxassetid://92842233576761", voluta = "rbxassetid://108266257501857",
 	rayo = "rbxassetid://71727130611115", esquirla = "rbxassetid://129160430984223", cristal = "rbxassetid://114666956139290",
 	pluma = "rbxassetid://92692597976891", golpe = "rbxassetid://93594885631737", trazo = "rbxassetid://136448838381298",
-	anillo = "rbxassetid://94327749275543", hebras = "rbxassetid://123092500433043", nebula = "rbxassetid://70501730271643",
+	anillo = "rbxassetid://94327749275543", hebras = "rbxassetid://123092500433043", nebula = "rbxassetid://91523567460450",
 	halo = "rbxassetid://133344717740725", zarza = "rbxassetid://73567658063245",
 	-- Rareza alta (2026-12-15)
 	lazo = "rbxassetid://77175505057056", escama = "rbxassetid://92521267242863", cabeza = "rbxassetid://121392336563446",
-	cabeza_espejo = "rbxassetid://123395227487655", garra = "rbxassetid://106805915788504", copo = "rbxassetid://87235103709112",
+	cabeza_espejo = "rbxassetid://123395227487655", garra = "rbxassetid://106805915788504", copo = "rbxassetid://71325534724946",
 	aurora = "rbxassetid://100807605096889", estrella = "rbxassetid://109141832795641", onda = "rbxassetid://91800267743691",
 	latigo = "rbxassetid://84965787415231", latigo_b = "rbxassetid://106380356766134",
-	fisura = "rbxassetid://86332503865177", ala = "rbxassetid://114380508059286", ala_espejo = "rbxassetid://110832438455782", petalo = "rbxassetid://87061806599811",
+	fisura = "rbxassetid://123099531003504", ala = "rbxassetid://114380508059286", ala_espejo = "rbxassetid://110832438455782", petalo = "rbxassetid://87061806599811",
 }
 -- Cómo se reproduce cada hoja: número = bucle a esos cuadros por segundo; Once = una vez; Pick = un cuadro al azar.
 E.Play = { llama = 16, zarza = 14, voluta = "Once", golpe = "Once", rayo = "Pick", esquirla = "Pick", cristal = "Pick", pluma = "Pick", petalo = "Pick" }
 
 E.Bright = 1.5 -- cuánto se quema el centro
-E.MobileRate = 0.55 -- partículas en celular
+E.MobileRate = 0.42 -- partículas en celular (2026-12-17: antes 0.55)
 E.Rim = { Scale = 1.16, Thin = 1.14, Arm = 1.2, Back = 0.45, White = 0.2 } -- borde de luz: tamaño en guante, en guante Épico y en antebrazo; cuánto se aleja de la cámara; blanco
 -- Estela del golpe por rareza: ancho (0 = sin estela) y cuánto tarda en apagarse (× Config/Feel → Smear).
 E.Trail = { Comun = { 0, 1 }, Raro = { 0.5, 1 }, Epico = { 0.75, 1.1 }, Legendario = { 1.15, 1.9 }, Mitico = { 1.45, 2.4 } }

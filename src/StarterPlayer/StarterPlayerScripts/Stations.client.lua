@@ -108,7 +108,11 @@ RunService.RenderStepped:Connect(function()
 			local hit, back = bag.ball:GetAttribute("GolpeInicio"), bag.ball:GetAttribute("VueltaEn")
 			local direction = bag.ball:GetAttribute("Direccion")
 			local position = bag.rest.Position
-			if hit and back and typeof(direction) == "Vector3" then
+			-- Optimización (2026-12-17): quieto y ya en reposo = no se mueve nada este cuadro.
+			local moving = hit and back and typeof(direction) == "Vector3" and now - hit < back - hit + 1
+			if not moving and bag.still then continue end
+			bag.still = not moving
+			if moving then
 				position += direction * swing(now - hit, back - hit)
 			end
 			bag.ball.CFrame = CFrame.new(position)
@@ -126,6 +130,8 @@ RunService.RenderStepped:Connect(function()
 		else
 			local hitAt = rope.rope:GetAttribute("GolpeInicio")
 			local t = hitAt and now - hitAt or math.huge
+			if t >= 0.9 and rope.still then continue end
+			rope.still = t >= 0.9
 			local shake = t < 0.9 and math.sin(t * 22) * 0.35 * math.exp(-t * 4) or 0
 			rope.rope.CFrame = rope.rest + rope.rest.RightVector * shake + Vector3.new(0, math.abs(shake) * 0.4, 0)
 		end

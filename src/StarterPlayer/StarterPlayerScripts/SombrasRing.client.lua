@@ -8,24 +8,29 @@ local Players = game:GetService("Players")
 local NEAR = 22 -- studs del centro del ring (14 de medio ring + orilla y escalones)
 local CHECK = 0.4 -- segundos entre revisiones
 
-local rings = {} -- [ring] = { center = Vector3, lights = { Light } }
+local rings = {} -- [ring] = { lona = Part, lights = { Light } }
 
+local active
 local function register(ring)
 	if rings[ring] then return end
-	local lona = ring:WaitForChild("Lona", 10)
-	local entry = { center = lona and lona.Position or ring:GetPivot().Position, lights = {} }
-	for _, d in ipairs(ring:GetDescendants()) do
-		if d:IsA("Light") and d.Shadows then table.insert(entry.lights, d) end
-	end
+	local entry = { lights = {} }
 	rings[ring] = entry
-	for _, light in ipairs(entry.lights) do light.Shadows = false end
+	-- 2026-12-17: con streaming las lámparas llegan después que el ring; antes se quedaban con sombra (40 a la vez).
+	local function add(d)
+		if d:IsA("Light") and d.Shadows and not table.find(entry.lights, d) then
+			table.insert(entry.lights, d)
+			d.Shadows = ring == active
+		end
+	end
+	for _, d in ipairs(ring:GetDescendants()) do add(d) end
+	ring.DescendantAdded:Connect(add)
+	entry.lona = ring:WaitForChild("Lona", 10)
 end
 
 for _, ring in ipairs(CollectionService:GetTagged("Ring")) do task.spawn(register, ring) end
 CollectionService:GetInstanceAddedSignal("Ring"):Connect(function(ring) task.spawn(register, ring) end)
 CollectionService:GetInstanceRemovedSignal("Ring"):Connect(function(ring) rings[ring] = nil end)
 
-local active
 while true do
 	task.wait(CHECK)
 	local character = Players.LocalPlayer.Character
@@ -33,7 +38,9 @@ while true do
 	local best, bestDistance = nil, NEAR
 	if root then
 		for ring, entry in pairs(rings) do
-			local offset = (root.Position - entry.center) * Vector3.new(1, 0, 1)
+			-- El centro se lee cada vez: el ring puede acomodarse después de llegar (antes no se detectaba ninguno).
+			local center = entry.lona and entry.lona.Parent and entry.lona.Position or ring:GetPivot().Position
+			local offset = (root.Position - center) * Vector3.new(1, 0, 1)
 			if offset.Magnitude < bestDistance then best, bestDistance = ring, offset.Magnitude end
 		end
 	end

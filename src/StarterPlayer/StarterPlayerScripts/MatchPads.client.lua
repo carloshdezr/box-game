@@ -89,7 +89,11 @@ local function makeCard(ring)
 end
 
 
-RunService.Heartbeat:Connect(function()
+local padWait = 0
+RunService.Heartbeat:Connect(function(dt)
+	padWait -= dt -- 10 veces por segundo (la cuenta se ve en segundos enteros)
+	if padWait > 0 then return end
+	padWait = 0.1
 	local now = workspace:GetServerTimeNow()
 	local busy = player:GetAttribute("EnPelea") or player:GetAttribute("IntroCamera")
 	local mineCount, mineWaiting

@@ -1,5 +1,21 @@
 # Bitácora
 
+## 2026-12-17 20:32 · [claude] · Diseño · Gráficos y optimización (etapa 3 de 5)
+- Sombras: el script que deja sombra solo en el ring donde estás no funcionaba con streaming (las lámparas llegaban después y el centro del ring se leía antes de acomodarse): había 30–35 luces con sombra a la vez. Ahora 0 en el lobby y 5 en tu ring.
+- Celular: luces de decoración (focos del techo, colgantes, murales) a más de 140 studs se apagan (`Rendimiento.client.lua`); partículas de guante y aura al 42 % (antes 55 %) y efectos completos en 3 personajes (antes 4).
+- Scripts por cuadro: sacos dobles y cuerdas de esquive ya no se recalculan quietos; etiquetas de nombre 4 veces por segundo; tapetes de pelea 10 veces por segundo; íconos de zona sin vaivén a más de 90 studs.
+- Texturas al tamaño justo: nebulosa, copo y fisura de 1024 a 512 px (subidas como texturas de efecto hechas por script, en RECURSOS_USADOS).
+- Medición A/B (los archivos de antes y los de después, seguidos, mismas condiciones; 4 boxeadores extra con guantes y aura Míticos alrededor):
+
+| Escena (A = antes, B = después, medidas seguidas) | fps media | peor 5 % | CPU de dibujo | heartbeat | luces con sombra | partículas (emisores / ritmo) | haces | memoria de texturas |
+|---|---|---|---|---|---|---|---|---|
+| PC · lobby | 60 → 60 | 55.5 → 55.6 | 8.13 → 7.52 ms | 0.32 → 0.07 ms | 30 → 0 | 37 / 102 → igual | 72 → 72 | 110 → 108 MB |
+| PC · pelea con 5 Míticos | 58.7 → 60 | 47.2 → 55.6 | 13.89 → 12.04 ms | 0.29 → 0.20 ms | 35 → 5 | 222 / 598 → 216 / 598 | 387 → 373 | 154 → 129 MB |
+| Celular simulado · lobby | 60 → 60 | 55.5 → 55.4 | 7.22 → 7.00 ms | 0.16 → 0.09 ms | 30 → 0 | 34 / 61 → 34 / 52 | 48 → 48 | 104 → 104 MB |
+| Celular simulado · pelea con 5 Míticos | 60 → 60 | 56.3 → 54.8 | 9.92 → 10.35 ms | 0.31 → 0.25 ms | 35 → 5 | 134 / 247 → 102 / 167 | 183 → 138 | 109 → 108 MB |
+
+- Notas honestas: Studio estaba detrás de otro programa y el simulador de celular usa la tarjeta de la PC, así que los fps del celular simulado no cambian (ya estaban topados en 60); lo que baja en celular es la carga (partículas −32 %, haces −25 %, luces). La memoria total de Studio no sirve para comparar (incluye el editor y crece entre pruebas); por eso se reporta la de texturas. Niveles de detalle a distancia: el juego ya usa streaming y cupos por distancia para efectos; SLIM necesita Team Create (solo lo puede activar Carlos).
+
 ## 2026-12-17 20:32 · [claude] · Diseño · Guantes distintos (etapa 1 de 5)
 - Nuevo `GuanteDetalle.lua`: cada guante lleva piezas 3D propias pegadas a la malla, sin choque ni peso, en el personaje, la tienda, el inventario y las figuras. Diamante: facetas de cristal transparente, gema engastada y destello. Escarcha: picos de hielo, carámbanos y vaho. Oro 24k: bandas grabadas, laurel y rubí. Corona: corona en relieve con gemas. Galaxia: capa de energía con estrellas que se mueven dentro. Dragón: cuernos curvos, garras y cresta de escamas. Celestiales: alas de plumas y halo. Plasma: grietas de energía que recorren el puño (como la referencia). Lava: rocas de lava agrietada. Comunes y Raros: cordones, franjas de carreras, costura roja, nudillos acolchados, espiral neón, picos punk, llamas, moño con perlas y aleta de tiburón. Épicos: placas de armadura, circuitos y rayas de tigre neón.
 - Diamante ya no usa la misma textura que Escarcha (ahora metal plateado con facetas). Neón cian y rosa pasan a guante oscuro con detalle encendido. Negro mate más negro.
