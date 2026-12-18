@@ -136,12 +136,13 @@ local shopButton = new("TextButton", { Name = "Tienda", Text = "" }, buttons)
 local invButton = new("TextButton", { Name = "Inventario", Text = "" }, buttons)
 -- Clasificación y Torneos (2026-12-17): los abre Clasificacion.client.lua.
 local rankButton = new("TextButton", { Name = "Clasificacion", Text = "" }, buttons)
+local seasonButton = new("TextButton", { Name = "PaseTemporada", Text = "" }, buttons)
 local cupButton = new("TextButton", { Name = "Torneos", Text = "" }, buttons)
 Kit.Adapt(buttons, function(phone, unit)
 	local w, h, gap = phone and 122 or 220, phone and 40 or 68, phone and 8 or 14
-	buttons.Size = UDim2.fromOffset(w, h * 4 + gap * 3)
+	buttons.Size = UDim2.fromOffset(w, h * 5 + gap * 4)
 	buttons.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 46 or 78) * unit)
-	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "TIENDA" }, { rankButton, "Azul", "CLASIFICACIÓN", "Trofeo" }, { cupButton, "Rojo", "TORNEOS", "Corona" } }) do
+	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "TIENDA" }, { seasonButton, "Verde", "PASE " .. require(ReplicatedStorage.Config.Monetizacion).Season.Id, "Corona" }, { rankButton, "Azul", "CLASIFICACIÓN", "Trofeo" }, { cupButton, "Rojo", "TORNEOS", "Corona" } }) do
 		local b = spec[1]
 		clear(b)
 		b.Size, b.Position = UDim2.fromOffset(w, h), UDim2.fromOffset(0, (i - 1) * (h + gap))
@@ -311,6 +312,7 @@ local function openShop(tabName)
 	shop.Open()
 end
 shopButton.Activated:Connect(function() openShop() end)
+seasonButton.Activated:Connect(function() openShop("Temporada") end)
 Remotes:WaitForChild("AbrirTienda").OnClientEvent:Connect(function(tabName) openShop(tabName) end)
 -- Lo que cambia en las pestañas nuevas se vuelve a dibujar si están abiertas.
 for _, attr in ipairs({ "TemporadaXP", "TemporadaPremium", "TemporadaLibre", "TemporadaPago", "MisionesProgreso", "MisionesHechas", "MisionesIds",
