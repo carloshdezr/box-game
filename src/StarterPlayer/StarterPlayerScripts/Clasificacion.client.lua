@@ -183,7 +183,3 @@ board.Back:GetPropertyChangedSignal("Visible"):Connect(function()
 	if board.Back.Visible and fill then task.spawn(fill) end
 end)
 buttons:WaitForChild("Torneos").Activated:Connect(function() cup.Open() end)
-game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
-    if prompt.Name == "VerTorneos" then cup.Open()
-    elseif prompt.Name == "VerClasificacion" then board.Open() end
-end)

@@ -444,7 +444,7 @@ local function lobby(root)
 	end
 	-- Tapete de bienvenida y alfombra con el logo.
 	part(folder, "TapeteEntrada", Vector3.new(14, 0.08, 3), at(0, FLOOR + 0.04, S - 2.5), C.Rubber, Enum.Material.Fabric)
-	local rug = part(folder, "Alfombra", Vector3.new(10, 0.06, 12), at(0, FLOOR + 0.08, 56) * CFrame.Angles(0, -math.pi / 2, 0), C.AccentRed, Enum.Material.Fabric)
+	local rug = part(folder, "Alfombra", Vector3.new(10, 0.06, 16), at(0, FLOOR + 0.03, 56) * CFrame.Angles(0, -math.pi / 2, 0), C.AccentRed, Enum.Material.Fabric)
 	surface(rug, Enum.NormalId.Top, 20, function(gui)
 		local bg = frame(gui, C.AccentRed)
 		local inner = frame(bg, C.Navy, { Size = UDim2.fromScale(0.92, 0.88), Position = UDim2.fromScale(0.04, 0.06) })
@@ -502,7 +502,7 @@ local function lobby(root)
 		end
 	end
 	-- Sala de espera: sillón, mesa de centro con revistas y letrero de inscripciones.
-	local sofaX, sofaZ = -34, 38.6
+	local sofaX, sofaZ = -24, 38.6
 	part(folder, "Sillon", Vector3.new(9, 1.4, 2.6), at(sofaX, FLOOR + 0.7, sofaZ), C.AccentBlue, Enum.Material.Fabric, true)
 	part(folder, "Respaldo", Vector3.new(9, 2.2, 0.8), at(sofaX, FLOOR + 1.9, sofaZ - 1.1), C.AccentBlue, Enum.Material.Fabric, true)
 	for _, side in ipairs({ -1, 1 }) do
@@ -820,7 +820,7 @@ local function crateShop(root)
 	local folder = Instance.new("Folder")
 	folder.Name, folder.Parent = "TiendaCajas", root
 	local x, z = shop.X, shop.Z
-	part(folder, "Mostrador", Vector3.new(14, 3.6, 3), at(x, FLOOR + 1.8, z), C.Navy, Enum.Material.DiamondPlate, true)
+	part(folder, "Mostrador", Vector3.new(14, 3.6, 3), at(x, FLOOR + 1.8, z), C.Navy, Enum.Material.SmoothPlastic, true)
 	part(folder, "Cubierta", Vector3.new(14.4, 0.3, 3.4), at(x, FLOOR + 3.75, z), C.Gold, Enum.Material.Metal, true)
 	local front = part(folder, "FrenteTienda", Vector3.new(13.4, 1.6, 0.1), at(x, FLOOR + 2.1, z + 1.55), C.Navy)
 	front.Transparency = 1
@@ -833,17 +833,17 @@ local function crateShop(root)
 	local crates = require(ReplicatedStorage.Config.Cosmetics).Crates
 	for i, crate in ipairs(crates) do
 		local cx = x + (i - 2) * 4.2
-		local box = part(folder, "CajaExhibicion", Vector3.new(2.4, 2.4, 2.4), at(cx, FLOOR + 5.1, z) * CFrame.Angles(0, math.rad(20 * (i - 2)), 0), crate.Color, Enum.Material.Metal)
+		local box = part(folder, "CajaExhibicion", Vector3.new(2.4, 2.4, 2.4), at(cx, FLOOR + 5.1, z) * CFrame.Angles(0, math.rad(20 * (i - 2)), 0), crate.Color, Enum.Material.SmoothPlastic)
 		part(folder, "ListonCaja", Vector3.new(2.5, 2.5, 0.4), box.CFrame - O, C.Gold, Enum.Material.Metal)
 		local glow = Instance.new("PointLight")
 		glow.Color, glow.Range, glow.Brightness, glow.Parent = crate.Color, 8, 1.2, box
 	end
 	-- Letrero grande colgado arriba.
-	local board = part(folder, "LetreroTienda", Vector3.new(14, 3.3, 0.3), at(x, FLOOR + 9.8, z - 0.5), C.Gold)
+	local board = part(folder, "LetreroTienda", Vector3.new(16, 3.6, 0.3), at(x, FLOOR + 11, z - 0.5), C.Gold)
 	board.Transparency = 1
 	SignKit.Board(board, { Color = Color3.fromRGB(255, 150, 40), Icon = "CajaBasica", Title = "TIENDA DE CAJAS" }, "Both", 40)
 	for _, dx in ipairs({ -6, 6 }) do
-		part(folder, "CableLetrero", Vector3.new(0.18, H - 11.6, 0.18), at(x + dx, 11.6 + (H - 11.6) / 2 + FLOOR, z - 0.5), C.Steel, Enum.Material.Metal)
+		part(folder, "CableLetrero", Vector3.new(0.18, H - 13, 0.18), at(x + dx, 13 + (H - 13) / 2 + FLOOR, z - 0.5), C.Steel, Enum.Material.Metal)
 	end
 	local host = part(folder, "PuntoTienda", Vector3.new(2, 2, 2), at(x, FLOOR + 3, z + 2.5), C.Gold)
 	host.Transparency, host.CanCollide = 1, false
@@ -853,57 +853,6 @@ local function crateShop(root)
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Custom
 	prompt.Parent = host
-end
-
--- Tres rutas desde el mismo cruce. Las franjas de suelo no tienen colisión.
-local function lobbyRoutes(root)
-    local folder = Instance.new("Folder")
-    folder.Name, folder.Parent = "Rutas", root
-    local V = Vector3.new
-    local cup = Building.Lobby.Cup
-    local x, z = cup.X, cup.Z
-    local base = part(folder, "Podio", V(9, 2, 3), at(x, FLOOR+1, z), C.Navy, Enum.Material.Marble, true)
-    part(folder, "Borde", V(9.2,.16,3.1), at(x,FLOOR+2,z), C.Gold, Enum.Material.Metal)
-    for i = 0, 2 do
-        local h = i == 1 and 2.8 or 1.4
-        part(folder, "Pedestal", V(2,h,2), at(x+(i-1)*2.4,FLOOR+2.1+h/2,z), C.Steel, Enum.Material.Metal)
-    end
-    local medal = part(folder,"Copa",V(2.8,2,2.8),at(x,FLOOR+5.9,z),C.Gold,Enum.Material.Metal)
-    medal.Shape = Enum.PartType.Ball
-    for _,side in {-1,1} do
-        for i=0,5 do
-            local angle = math.rad(-75+30*i)
-            part(folder,"Asa",V(.14,.51,.16),at(x+side*(1.15+.85*math.cos(angle)),FLOOR+5.85+.73*math.sin(angle),z)*CFrame.Angles(0,0,side*angle),C.Gold,Enum.Material.Metal)
-        end
-    end
-    part(folder,"Labio",V(3,.28,3),at(x,FLOOR+6.45,z),C.Gold,Enum.Material.Metal)
-    local sign = part(folder,"Torneos",V(13,2.8,.2),at(x,FLOOR+9,z),C.Navy,Enum.Material.Metal)
-    SignKit.Board(sign,{Title="TORNEOS", Icon="Trofeo", Color=C.Gold},"Both",40)
-    surface(base,Enum.NormalId.Back,36,function(gui)
-        text(gui,"PRÓXIMAMENTE",{Size=UDim2.fromScale(1,1),TextColor3=C.Gold})
-    end)
-    local prompt=Instance.new("ProximityPrompt")
-    prompt.Name, prompt.ObjectText, prompt.ActionText = "VerTorneos", "Torneos", "Próximamente"
-    prompt.RequiresLineOfSight, prompt.MaxActivationDistance, prompt.Parent = false, 9, base
-
-    part(folder,"RutaRing",V(10,.05,34),at(0,FLOOR+.026,52),C.AccentRed,Enum.Material.Fabric)
-    for _,side in {-1,1} do
-        local target = side < 0 and Building.Lobby.Portal or cup
-        local color = side < 0 and C.AccentBlue or C.Gold
-        for _,dz in {-2,2} do
-            part(folder,"Guía",V(math.abs(target.X)-6,.04,.2),at((target.X+side*6)/2,FLOOR+.042,63+dz),color,Enum.Material.Metal)
-        end
-        for _,offset in {0,13,16} do
-            for _,d in {-1,1} do
-                part(folder,"Flecha",V(1.7,.04,.38),at(side*(10+offset),FLOOR+.06,63+d*.55)*CFrame.Angles(0,side*d*.72,0),color,Enum.Material.Metal)
-            end
-        end
-        local plate=part(folder,"Destino",V(3,.03,8),at(side*16.5,FLOOR+.06,63)*CFrame.Angles(0,-math.pi/2,0),color,Enum.Material.Metal)
-        plate.Transparency=1
-        surface(plate,Enum.NormalId.Top,32,function(gui)
-            text(gui,side<0 and "GYM" or "TORNEOS",{Size=UDim2.fromScale(1,1),TextColor3=color})
-        end)
-    end
 end
 
 function Decor.Build(root)
@@ -918,7 +867,6 @@ function Decor.Build(root)
 	equipment(root)
 	lobby(root)
 	crateShop(root)
-    lobbyRoutes(root)
 end
 
 function Decor.AnnexMural(parent,zone,cf)
