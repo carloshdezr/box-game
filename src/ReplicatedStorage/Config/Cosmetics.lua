@@ -21,7 +21,7 @@ Cosmetics.Gloves = {
 	-- ReplicatedStorage.AparienciaGuantes ("base" se tiñe con Color; "base_metal" metálico; "base_neon" brilla
 	-- con Glow). Glow = color del brillo (EmissiveTint). Effect = partículas del guante (si falta, va por rareza:
 	-- Cosmetics.GloveFx). Los cinco de la referencia (docs/referencias/guantes-objetivo.png): basicos, vortice,
-	-- plasma, celestiales y dragon. Cada guante además lleva piezas propias (ReplicatedStorage.GuanteDetalle).
+	-- plasma, celestiales y dragon. Desde Épico llevan incrustaciones (ReplicatedStorage.GuanteDetalle).
 	{ Id = "clasico", Name = "Clásico", Rarity = "Comun", Default = true }, -- color del jugador
 	{ Id = "basicos", Name = "Guantes Básicos", Rarity = "Comun", Color = C(34, 34, 38) },
 	{ Id = "azul", Name = "Azul eléctrico", Rarity = "Comun", Color = C(40, 90, 230) },

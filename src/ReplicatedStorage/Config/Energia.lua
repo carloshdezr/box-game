@@ -92,10 +92,10 @@ E.Gloves = {
 	clasico = { Color = C(230, 234, 244) }, basicos = { Color = C(200, 206, 220) }, azul = { Color = C(50, 120, 255) },
 	negro = { Color = C(150, 154, 170) }, blanco = { Color = C(224, 230, 246) }, verde = { Color = C(60, 220, 110) },
 
-	-- RARO: brillo sutil, nada más.
-	vortice = { Color = C(38, 128, 255), Halo = { 1.05, 0.8 } }, morado = { Color = C(140, 60, 235), Halo = { 1.05, 0.8 } },
-	naranja = { Color = C(255, 120, 20), Halo = { 1.05, 0.82 } }, rosa = { Color = C(255, 120, 190), Halo = { 1.05, 0.82 } },
-	turquesa = { Color = C(30, 214, 200), Halo = { 1.05, 0.82 } },
+	-- RARO: solo material y color en la malla.
+	vortice = { Color = C(38, 128, 255) }, morado = { Color = C(140, 60, 235) },
+	naranja = { Color = C(255, 120, 20) }, rosa = { Color = C(255, 120, 190) },
+	turquesa = { Color = C(30, 214, 200) },
 
 	-- ÉPICO: efectos pequeños pegados al guante e impacto un poco especial.
 	-- 2026-12-17: más lenguas de energía envolviendo el antebrazo (referencia guante-plasma-objetivo), aún de Épico.
