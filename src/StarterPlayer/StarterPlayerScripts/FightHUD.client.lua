@@ -219,7 +219,7 @@ RunService.RenderStepped:Connect(function()
 		if fighting then Kit.Pop(top, 0.85) end
 	end
 	gui.Enabled = fighting
-	top.Visible = not player:GetAttribute("IntroCamera")
+	top.Visible = not player:GetAttribute("IntroCamera") and not (state == "Resultado" and Kit.IsPhone())
 	if not fighting then lastState, lastLife = nil, {} return end
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character

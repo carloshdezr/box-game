@@ -240,9 +240,13 @@ function T.Ofertas(ctx, canvas, phone)
 		{ Title = "PORRAS PARA EL RING", Note = "Se ven sobre la pelea más cercana", Cards = porras, Height = 150, PhoneHeight = 116 },
 		{ Title = "FESTEJOS SIN AZAR", Note = "El festejo exacto que quieres", Cards = festejos, Height = 222, PhoneHeight = 156 },
 	})
-	local connection
+	local connection, last
 	connection = RunService.Heartbeat:Connect(function()
 		if not canvas.Parent then connection:Disconnect() return end
+		if not canvas.Parent.Visible then return end
+		local second = math.floor(now())
+		if second == last then return end
+		last = second
 		for _, f in ipairs(timers) do f() end
 	end)
 end
@@ -290,6 +294,9 @@ local function rewardView(ctx, parent, reward, w, h, phone)
 	if reward.Monedas then
 		Kit.Sprite(parent, "Moneda", h * 0.46, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, h * 0.1), ZIndex = 4 })
 		ctx.text(parent, tostring(reward.Monedas), phone and 13 or 22, Tone.Oro, 0, h * 0.6, w, h * 0.22, { ZIndex = 4 })
+	elseif reward.Titulo then
+		Kit.Sprite(parent, "Corona", h * 0.46, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.1), ZIndex = 4 })
+		ctx.text(parent, "TÍTULO", phone and 12 or 19, Tone.Oro, 0, h * 0.62, w, h * 0.2, { ZIndex = 4 })
 	elseif reward.Caja then
 		Kit.Sprite(parent, "CajaBasica", h * 0.56, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, h * 0.06), ZIndex = 4 })
 		ctx.text(parent, "CAJA", phone and 12 or 19, White, 0, h * 0.62, w, h * 0.2, { ZIndex = 4 })
@@ -316,11 +323,11 @@ function T.Temporada(ctx, canvas, phone)
 	Kit.Skin(head, "VidrioOro", { Cut = phone and 10 or 16, Glow = 0.4 })
 	local hw = W - (phone and 40 or 80)
 	ctx.text(head, S.Name .. " · " .. S.Theme, phone and 15 or 30, Tone.Oro, 16 * k, 8 * k, 640 * k, 40 * k, { TextXAlignment = Enum.TextXAlignment.Left })
-	local countdown = ctx.text(head, "", phone and 11 or 18, UI.Muted, 16 * k, 52 * k, 640 * k, 26 * k, { TextXAlignment = Enum.TextXAlignment.Left })
+	local countdown = ctx.text(head, "", phone and 13 or 18, UI.Muted, 16 * k, 52 * k, 640 * k, 26 * k, { TextXAlignment = Enum.TextXAlignment.Left })
 	local badge = ctx.box(head, 690 * k, 10 * k, 120 * k, 84 * k)
 	Kit.Skin(badge, "MarcoLegendario", { Cut = 12 * k, Glow = 0.6 })
 	ctx.text(badge, "NIVEL", 16 * k + 3, UI.Muted, 0, 6 * k, 120 * k, 20 * k)
-	ctx.text(badge, tostring(level), 44 * k + 4, White, 0, 26 * k, 120 * k, 50 * k)
+	ctx.text(badge, tostring(math.min(S.Levels, level + 1)), 44 * k + 4, White, 0, 26 * k, 120 * k, 50 * k)
 	local into = level >= S.Levels and S.XPPerLevel or xp - level * S.XPPerLevel
 	local back = ctx.box(head, 840 * k, 26 * k, 300 * k, 28 * k)
 	local fill = Instance.new("Frame")
@@ -345,9 +352,14 @@ function T.Temporada(ctx, canvas, phone)
 		ctx.text(tag, label[1], phone and 12 or 21, label[2] == "Oro" and Tone.Oro or White, 2, cellH * 0.38, labelW - 4, cellH * 0.24)
 	end
 	local sx = (phone and 20 or 40) + labelW + (phone and 6 or 12)
+	local gap = phone and 6 or 10
+	local arrow = phone and 30 or 48
+	local page = W - sx - (phone and 20 or 40) - arrow * 2
+	cellW = (page + gap) / 10 - gap
+	local stride = cellW + gap
 	local track = ctx.new("ScrollingFrame", { Name = "Camino", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = phone and 4 or 8, ScrollBarImageColor3 = Tone.Oro,
-		ScrollingDirection = Enum.ScrollingDirection.X, Position = UDim2.fromOffset(sx, trackTop), Size = UDim2.fromOffset(W - sx - (phone and 20 or 40), trackH + (phone and 8 or 14)),
-		CanvasSize = UDim2.fromOffset(S.Levels * (cellW + (phone and 6 or 10)) + 10, 0) }, canvas)
+		ScrollingDirection = Enum.ScrollingDirection.X, Position = UDim2.fromOffset(sx + arrow, trackTop), Size = UDim2.fromOffset(page, trackH + (phone and 8 or 14)),
+		CanvasSize = UDim2.fromOffset(S.Levels * stride - gap, 0) }, canvas)
 	local freeDone, paidDone = {}, {}
 	for _, v in ipairs(list("TemporadaLibre")) do freeDone[v] = true end
 	for _, v in ipairs(list("TemporadaPago")) do paidDone[v] = true end
@@ -359,6 +371,10 @@ function T.Temporada(ctx, canvas, phone)
 			local y = (phone and 22 or 38) + (row - 1) * (cellH + (phone and 6 or 10))
 			local cell = ctx.box(track, x, y, cellW, cellH)
 			local reward = spec[1]
+			if reward and reward.Caja and (player:GetAttribute("CajaBasicaPermitida") == false
+				or (row == 2 and player:GetAttribute("CajasPagadasPermitidas") ~= true)) then
+				reward = { Monedas = S.CrateCoins }
+			end
 			local rarity = reward and reward.Item and Cosmetics.Item(reward.Item[1], reward.Item[2])
 			Kit.Skin(cell, reward and (rarity and "Marco" .. rarity.Rarity or (row == 2 and "MarcoOro" or "MarcoAcero")) or "VidrioAcero",
 				{ Cut = phone and 8 or 12, Glow = reached and reward and 0.6 or 0 })
@@ -376,7 +392,31 @@ function T.Temporada(ctx, canvas, phone)
 		end
 	end
 	-- Muestra el nivel actual al abrir.
-	track.CanvasPosition = Vector2.new(math.max(0, (level - 2) * (cellW + (phone and 6 or 10))), 0)
+	-- CanvasPosition usa píxeles de pantalla, no las unidades del lienzo con UIScale.
+	local function pixels()
+		return math.max(1, (track.AbsoluteCanvasSize.X - track.AbsoluteWindowSize.X) / (S.Levels - 10))
+	end
+	local function jump(index)
+		track.CanvasPosition = Vector2.new(math.round(math.clamp(index, 0, S.Levels - 10) * pixels()), 0)
+	end
+	local initial = math.floor(level / 10) * 10
+	if initial > 0 then
+		task.defer(function() if track.Parent then jump(initial) end end)
+		task.delay(.32, function()
+			if track.Parent then jump(initial) end
+		end)
+	end
+	for _, direction in { -1, 1 } do
+		local button = ctx.new("TextButton", {
+			Text = direction == 1 and "▶" or "◀", TextSize = phone and 18 or 28,
+			BackgroundTransparency = 1, TextColor3 = Tone.Oro,
+			Position = UDim2.fromOffset(direction == 1 and sx + arrow + page or sx, trackTop),
+			Size = UDim2.fromOffset(arrow, trackH),
+		}, canvas)
+		button.Activated:Connect(function()
+			jump(math.round(track.CanvasPosition.X / (pixels() * 10)) * 10 + direction * 10)
+		end)
+	end
 
 	-- Misiones de hoy.
 	local mTop = trackTop + trackH + (phone and 10 or 24)
@@ -401,11 +441,15 @@ function T.Temporada(ctx, canvas, phone)
 				{ TextXAlignment = Enum.TextXAlignment.Right })
 		end
 	end
-	local connection
+	local connection, last
 	connection = RunService.Heartbeat:Connect(function()
 		if not canvas.Parent then connection:Disconnect() return end
+		if not canvas.Parent.Visible then return end
+		local second = math.floor(now())
+		if second == last then return end
+		last = second
 		local t = now()
-		countdown.Text = active and ("Termina en " .. clock(S.Ends - t) .. " · sube de nivel peleando, ganando, entrenando y con misiones")
+		countdown.Text = active and ("Termina en " .. clock(S.Ends - t) .. (phone and " · Gana XP en misiones" or " · sube de nivel peleando, ganando, entrenando y con misiones"))
 			or (t < S.Starts and ("Empieza en " .. clock(S.Starts - t)) or "La temporada terminó · pronto llega la siguiente")
 		reset.Text = "Nuevas misiones en " .. clock(86400 - t % 86400)
 	end)

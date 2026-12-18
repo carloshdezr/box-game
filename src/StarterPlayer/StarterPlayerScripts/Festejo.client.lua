@@ -35,7 +35,12 @@ gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "Festejo", false, 5
 gui.Parent = player:WaitForChild("PlayerGui")
 local button = Instance.new("TextButton")
 button.Name, button.Text, button.AnchorPoint = "BotonFestejo", "", Vector2.new(1, 1)
-button.Size, button.Position = UDim2.fromOffset(68, 68), UDim2.new(1, -112, 1, -28) -- a la izquierda del botón de saltar
+-- Reservar la columna derecha para Tienda / Torneos en pantallas cortas.
+Kit.Adapt(button, function(phone, unit)
+	local size = phone and 72 or 68
+	button.Size = UDim2.fromOffset(size, size)
+	button.Position = UDim2.new(1, -math.max(112, (phone and 158 or 270) * unit), 1, -32)
+end)
 button.Visible, button.Parent = false, gui
 Kit.Button(button, "Oro", { Round = true, NoHover = true })
 Kit.Sprite(button, "Trofeo", UDim2.fromScale(0.58, 0.58), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })

@@ -95,20 +95,23 @@ local function energy(parent, rarity, size, position)
 	if rarity == "Comun" then return end
 	return Kit.Sprite(parent, "Energia" .. rarity, size, { Name = "Energia", AnchorPoint = Center, Position = position, ZIndex = 2 })
 end
-local KindIcon = { Aura = "StatVelocidad", Remate = "Pesado", Festejo = "Trofeo", Entrada = "Corona", Pose = "StatFuerza", Guante = "StatFuerza" }
--- options: Silhouette (aún no lo tienes), Figure = false (sin figura, para la ruleta), Glow
 local function itemIcon(parent, kind, item, x, y, w, h, options)
 	local holder = box(parent, x, y, w, h)
 	local dark = options.Silhouette
-	-- 2026-12-17: los guantes ya no usan la foto fija: la vista 3D muestra sus piezas propias (GuanteDetalle).
-	local image = nil
+	local image = options.Roll and kind == "Guante" and GloveIcons[item.Id]
 	if image then
 		if not dark then energy(holder, item.Rarity, UDim2.fromScale(1.34, 1.34), UDim2.fromScale(0.5, 0.5)) end
-		new("ImageLabel", { Name = "Icono", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.22, 1.22), BackgroundTransparency = 1,
+		local sprite = new("ImageLabel", { Name = "Icono", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
 			Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, ImageColor3 = dark and Color3.fromRGB(14, 16, 24) or White }, holder)
-	elseif options.Figure == false then -- ruleta: ícono del tipo de premio (una figura por casilla pesaría mucho en celular)
-		energy(holder, item.Rarity, UDim2.fromScale(1.34, 1.34), UDim2.fromScale(0.5, 0.5))
-		Kit.Sprite(holder, KindIcon[kind], UDim2.fromScale(0.62, 0.62), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+		if not sprite.IsLoaded then
+			local fallback = Preview.Create(holder, item, kind, math.min(w, h))
+			fallback.AnchorPoint, fallback.Position, fallback.ZIndex = Vector2.new(.5, 0), UDim2.fromScale(.5, 0), 3
+			local function loaded()
+				if sprite.IsLoaded then fallback:Destroy() end
+			end
+			sprite:GetPropertyChangedSignal("IsLoaded"):Once(loaded)
+			loaded()
+		end
 	elseif kind ~= "Guante" then
 		local view = Figure.Create(holder, kind, item, UDim2.fromScale(1, 1), { Silhouette = dark })
 		view.ZIndex = 3
@@ -125,9 +128,16 @@ local function itemCard(parent, kind, item, w, h, options)
 	options = options or {}
 	local card = new("Frame", { Name = item.Id, Size = UDim2.fromOffset(w, h) }, parent)
 	Kit.Skin(card, "Marco" .. item.Rarity, { Cut = math.clamp(w * 0.08, 10, 22), Glow = options.Glow })
-	local square = math.min(w * 0.86, h * 0.7)
-	itemIcon(card, kind, item, (w - square) / 2, h * 0.06, square, square, options)
-	text(card, item.Name, math.max(h * 0.094, 12), White, w * 0.06, h * 0.79, w * 0.88, h * 0.13, { Name = "Nombre" })
+	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or 0.7))
+	local function draw()
+		return itemIcon(card, kind, item, (w - square) / 2, h * 0.06, square, square, options)
+	end
+	if options.Roll then
+		options.Draw = draw
+	else
+		draw()
+	end
+	text(card, item.Name, math.max(h * 0.094, 12), White, w * 0.06, h * (options.Roll and 0.71 or 0.79), w * 0.88, h * (options.Roll and 0.21 or 0.13), { Name = "Nombre", TextScaled = true, TextWrapped = true })
 	return card
 end
 
@@ -413,7 +423,7 @@ player:GetAttributeChangedSignal("CajaBasicaPermitida"):Connect(shop.Redraw)
 -- Abre la tienda en una pestaña (también lo pide el servidor: p. ej. la puerta de la sala VIP sin pase).
 local function openShop(tabName)
 	if not tabName then tabName="Cajas" end
-	if tabName ~= shopTab or tabName=="Cajas" then
+	if tabName ~= shopTab or tabName=="Cajas" or not shop.Back.Visible then
 		shopTab = tabName
 		shop.Redraw()
 	end
@@ -422,11 +432,17 @@ end
 shopButton.Activated:Connect(function() openShop() end)
 seasonButton.Activated:Connect(function() openShop("Temporada") end)
 Remotes:WaitForChild("AbrirTienda").OnClientEvent:Connect(function(tabName) openShop(tabName) end)
+local redrawPending = false
 -- Lo que cambia en las pestañas nuevas se vuelve a dibujar si están abiertas.
 for _, attr in ipairs({ "TemporadaXP", "TemporadaPremium", "TemporadaLibre", "TemporadaPago", "MisionesProgreso", "MisionesHechas", "MisionesIds",
 	"TituloDesbloqueado", "Titulo", "ColorNombre", "PaseVIP", "PaseMonedasX2", "Inventario" }) do
 	player:GetAttributeChangedSignal(attr):Connect(function()
-		if shop.Back.Visible and shopTab ~= "Cajas" then shop.Redraw() end
+		if not shop.Back.Visible or shopTab == "Cajas" or redrawPending then return end
+		redrawPending = true
+		task.defer(function()
+			redrawPending = false
+			if shop.Back.Visible and shopTab ~= "Cajas" then shop.Redraw() end
+		end)
 	end)
 end
 
@@ -489,7 +505,7 @@ for _, side in ipairs({ 0, 1 }) do -- las casillas entran y salen en sombra
 end
 local marker = new("Frame", { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(4, 210), BackgroundColor3 = Tone.Oro, BorderSizePixel = 0, ZIndex = 9 }, rollBack)
 for _, y in ipairs({ 0, 1 }) do
-	Kit.Sprite(marker, "Flecha", 40, { AnchorPoint = Center, Position = UDim2.new(0.5, 0, y, y == 0 and -8 or 8), Rotation = y == 0 and 90 or -90, ImageColor3 = Tone.Oro, ZIndex = 9 })
+	Kit.Sprite(marker, "Flecha", Kit.IsPhone() and 26 or 40, { AnchorPoint = Center, Position = UDim2.new(0.5, 0, y, y == 0 and -8 or 8), Rotation = y == 0 and 90 or -90, ImageColor3 = Tone.Oro, ZIndex = 9 })
 end
 local skip = new("TextButton", { Name = "Saltar", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(190, 52), Text = "SALTAR", TextSize = 20 }, rollBack)
 Kit.Button(skip, "Azul")
@@ -519,8 +535,10 @@ local function layoutRoll()
 	window.Size = UDim2.new(0.92 / s, 0, 0, 196)
 	rollTitle.AnchorPoint, rollTitle.Position = Vector2.new(0, 1), UDim2.new(0, 0, 0.45, -128 * s)
 	rollTitle.TextSize = math.floor(40 * math.max(s, 0.7))
-	marker.Size = UDim2.fromOffset(4, 210 * s)
-	skip.Position = UDim2.new(0.5, 0, 0.45, 130 * s)
+	marker.BackgroundTransparency = 1
+	marker.Size = UDim2.fromOffset(4, 200 * s)
+	skip.AnchorPoint = Center
+	skip.Position = UDim2.new(0.5, 0, 0, math.min(camera.ViewportSize.Y * .45 + 176 * s, camera.ViewportSize.Y - 38))
 	return s
 end
 
@@ -560,11 +578,25 @@ spin = function(data)
 	result.Visible, rollBack.Visible, rollTitle.Visible = false, true, true
 	skipping, current = false, data
 	if equipConnection then equipConnection:Disconnect() equipConnection = nil end
+	task.spawn(function()
+		local ids, seen = {}, {}
+		for _, entry in data.Strip do
+			local id = entry.Kind == "Guante" and GloveIcons[entry.Id]
+			if id and not seen[id] then
+				seen[id] = true
+				table.insert(ids, id)
+			end
+		end
+		pcall(function() game:GetService("ContentProvider"):PreloadAsync(ids) end)
+	end)
 	opening(crate)
+	local visibleCards = {}
 	for i, entry in ipairs(data.Strip) do
 		local item = Cosmetics.Item(entry.Kind, entry.Id)
 		if item then
-			local card = itemCard(strip, entry.Kind, item, CELL, 170, { Figure = math.abs(i - Cosmetics.Roulette.WinnerIndex) <= 5 })
+			local opt = { Roll = true }
+			visibleCards[i] = opt
+			local card = itemCard(strip, entry.Kind, item, CELL, 170, opt)
 			card.Position, card.Name = UDim2.fromOffset((i - 1) * (CELL + GAP), 7), "Casilla" .. i
 		end
 	end
@@ -583,6 +615,16 @@ spin = function(data)
 		local x = startX + (landX - startX) * e
 		strip.Position = UDim2.fromOffset(x, 0)
 		local cell = math.floor((width / 2 - x) / (CELL + GAP))
+		if cell ~= lastCell then
+			for i, opt in visibleCards do
+				if math.abs(i - cell - 1) <= math.ceil(width / (2 * (CELL + GAP))) + 1 then
+					if not opt.icon then opt.icon = opt.Draw() end
+				elseif opt.icon then
+					opt.icon:Destroy()
+					opt.icon = nil
+				end
+			end
+		end
 		if cell ~= lastCell and not skipping then
 			lastCell = cell
 			play(TICK, 0.35, 1.1 + 0.3 * (1 - e))
@@ -637,7 +679,22 @@ spin = function(data)
 		equipNow.Text = "¡EQUIPADO!"
 	end)
 end
-CrateShown.OnClientEvent:Connect(function(data) task.spawn(spin, data) end)
+-- Un pase retroactivo puede entregar varias cajas en el mismo cuadro.
+local pendingRolls = {}
+local function nextRoll()
+	if rollBack.Visible or #pendingRolls == 0 then return end
+	spin(table.remove(pendingRolls, 1))
+end
+CrateShown.OnClientEvent:Connect(function(data)
+	table.insert(pendingRolls, data)
+	nextRoll()
+end)
+rollBack:GetPropertyChangedSignal("Visible"):Connect(function()
+	if rollBack.Visible then return end
+	clear(strip)
+	if equipConnection then equipConnection:Disconnect() equipConnection = nil end
+	task.defer(nextRoll)
+end)
 -- Solo Studio: muestra un resultado ficticio, sin compra ni concesión ni persistencia.
 if RunService:IsStudio() then
 	local preview = new("BindableEvent", { Name = "PreviewCaja" }, rollGui)

@@ -94,8 +94,17 @@ M.Season = {
 		[18] = { Monedas = 250 }, [20] = { Monedas = 300 }, [22] = { Monedas = 200 }, [24] = { Caja = "basica" },
 		[25] = { Item = { "Festejo", "shuffle" } }, [26] = { Monedas = 250 }, [28] = { Monedas = 300 }, [30] = { Monedas = 500 },
 	},
-	Premium = {}, -- se llena abajo: monedas en cada nivel y los 3 exclusivos
+	Premium = {},
+	FreeBonus = { [5] = { Item = { "Festejo", "puno_arriba" } }, [15] = { Item = { "Remate", "rayo" } } },
+	FreeCoins = 75,
+	TitleRefund = 300,
 	PremiumItems = {
+		[2] = { Caja = "basica" }, [4] = { Item = { "Festejo", "musculo" } },
+		[6] = { Item = { "Aura", "chispa" } }, [8] = { Titulo = true },
+		[12] = { Caja = "basica" }, [14] = { Item = { "Remate", "sakura" } },
+		[16] = { Item = { "Festejo", "patada" } }, [18] = { Caja = "basica" },
+		[22] = { Item = { "Remate", "tormenta" } }, [24] = { Item = { "Festejo", "baile" } },
+		[26] = { Caja = "basica" }, [28] = { Item = { "Remate", "sol_rojo" } },
 		[10] = { Item = { "Entrada", "trueno_jade" } },
 		[20] = { Item = { "Aura", "furia_jade" } },
 		[30] = { Item = { "Guante", "jade_t1" } },
@@ -105,6 +114,7 @@ M.Season = {
 	CrateCoins = 600,
 }
 for level = 1, M.Season.Levels do
+	M.Season.Free[level] = M.Season.Free[level] or M.Season.FreeBonus[level] or { Monedas = M.Season.FreeCoins }
 	M.Season.Premium[level] = M.Season.PremiumItems[level] or { Monedas = M.Season.PremiumCoins }
 end
 

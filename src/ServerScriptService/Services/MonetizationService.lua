@@ -118,12 +118,24 @@ local function giveItem(player, kind, id, reason)
 	end
 	return true
 end
-local function giveReward(player, reward, reason)
+local function giveReward(player, reward, reason, premium)
 	if reward.Monedas then
 		giveCoins(player, reward.Monedas, reason)
+	elseif reward.Titulo then
+		local perfil = playerData.GetField(player, "Perfil") or {}
+		if perfil.Desbloqueado then
+			giveCoins(player, M.Season.TitleRefund, reason)
+		else
+			perfil.Desbloqueado = true
+			playerData.SetField(player, "Perfil", perfil)
+			notice(player, "Título y color desbloqueados en Tienda → Ofertas")
+		end
 	elseif reward.Caja then
 		-- Caja del camino gratis: donde las cajas pagadas están prohibidas se da en monedas.
-		if economy.BasicAllowed(player) then economy.OpenFree(player, reward.Caja) else giveCoins(player, M.Season.CrateCoins, reason) end
+		if not economy.BasicAllowed(player) or (premium and player:GetAttribute("CajasPagadasPermitidas") ~= true)
+			or not economy.OpenFree(player, reward.Caja) then
+			giveCoins(player, M.Season.CrateCoins, reason)
+		end
 	elseif reward.Item then
 		giveItem(player, reward.Item[1], reward.Item[2], reason)
 	end
@@ -140,7 +152,7 @@ local function claim(player, t)
 		local paid = M.Season.Premium[lvl]
 		if t.Premium and paid and not table.find(t.Pago, lvl) then
 			table.insert(t.Pago, lvl)
-			giveReward(player, paid, "Pase premium · nivel " .. lvl)
+			giveReward(player, paid, "Pase premium · nivel " .. lvl, true)
 		end
 	end
 end
@@ -168,7 +180,7 @@ function Service.Progress(player, xp, counts)
 			end
 		end
 	end
-	if M.LevelOf(t.XP) > before then notice(player, "¡Subiste al nivel " .. M.LevelOf(t.XP) .. " del pase!") end
+	if M.LevelOf(t.XP) > before then notice(player, "¡Completaste el nivel " .. M.LevelOf(t.XP) .. " del pase!") end
 	claim(player, t)
 	store(player, t)
 end
@@ -339,7 +351,7 @@ local function buildVIPRoom()
 	end
 	-- Letrero
 	local signPart = part(model, "Letrero", Vector3.new(14, 3, 0.3), CFrame.new(o + Vector3.new(0, h - 3.5, -d / 2 + 0.3)), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
-	Sign.Board(signPart, { Title = "SALA VIP", Color = M.VIPColor }, "Back", 60)
+	Sign.Board(signPart, { Title = "SALA VIP", Icon = "Corona", Color = M.VIPColor }, "Back", 60)
 	-- Lámparas colgantes (pocas luces: 4)
 	for _, spot in ipairs({ Vector3.new(-12, 0, 2), Vector3.new(0, 0, 4), Vector3.new(12, 0, 2), Vector3.new(0, 0, -d / 2 + 6) }) do
 		local at = o + spot + Vector3.new(0, h - 6, 0)
@@ -368,7 +380,9 @@ local function buildVIPPortal()
 	for _, x in ipairs({ -4, 4 }) do part(model, "Marco", Vector3.new(0.6, 10, 0.8), CFrame.new(position + Vector3.new(x, 5, 0)), gold, Enum.Material.Metal) end
 	local door = part(model, "Puerta", Vector3.new(7.4, 9, 0.4), CFrame.new(position + Vector3.new(0, 4.5, 0)), Color3.fromRGB(46, 24, 30), Enum.Material.DiamondPlate)
 	local signPart = part(model, "Rotulo", Vector3.new(9, 2, 0.2), CFrame.new(position + Vector3.new(0, 10.5, 0.2)), gold, Enum.Material.Metal)
-	Sign.Board(signPart, { Title = "SALA VIP", Color = M.VIPColor }, "Both", 35)
+	Sign.Board(signPart, { Title = "SALA VIP", Icon = "Corona", Color = M.VIPColor }, "Both", 35)
+	local lamp = Instance.new("PointLight")
+	lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = gold, 10, 1.2, false, signPart
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "EntrarVIP", "Entrar", "Sala VIP"
 	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 12, false

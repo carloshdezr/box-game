@@ -707,7 +707,13 @@ function Kit.Window(gui, name, title, build)
 			build(canvas, phone, window)
 		end
 		local value = phone and math.min(v.X / 874, v.Y / 402) or math.min(v.X / 1600, v.Y / 900)
-		if name=="TiendaCajas" then value*=phone and .955 or .92 end
+		-- El fondo sigue a pantalla completa. El lienzo respeta la barra superior de Roblox.
+		local inset = game:GetService("GuiService"):GetGuiInset()
+		local top = math.max(inset.Y, game:GetService("GuiService").TopbarInset.Max.Y, 0)
+		local height = phone and 402 or 900
+		value = math.min(value, math.max(1, v.Y - top - 4) / height)
+		canvas.Position = UDim2.new(0.5, 0, 0.5, top / 2)
+		if name=="TiendaCajas" then value*=phone and .985 or .97 end
 		scaled[canvas] = function() return value end
 		scaleOf(canvas).Scale = value
 	end

@@ -88,8 +88,8 @@ Reglas de los productos:
   | 28 | 300 monedas |
   | 30 | 500 monedas |
 
-  En total son 3 150 monedas, 3 cajas y 1 festejo.
-- **Camino premium** (399 R$): 120 monedas en cada nivel, salvo los 3 exclusivos de la temporada:
+  Los niveles 5 y 15 dan Puño arriba y Rayo. Los otros doce niveles sin fila dan 75 monedas cada uno. El contador muestra el nivel en curso desde el 1 y cada recompensa se entrega al completar sus 200 XP.
+- **Camino premium** (399 R$): 120 monedas por nivel salvo las siguientes sustituciones. Caja básica en 2, 12, 18 y 26. Músculo, Patada giratoria y Baile hip hop en 4, 16 y 24. Espíritu eléctrico, Sakura, Tormenta y Sol rojo en 6, 14, 22 y 28. Título y color en 8 (300 monedas si ya estaba desbloqueado en el perfil). Se conservan estos exclusivos.
 
   | Nivel | Exclusivo |
   |---|---|
@@ -97,7 +97,7 @@ Reglas de los productos:
   | 20 | Aura «Furia esmeralda» (Mítica) |
   | 30 | Guante «Puños de jade» (Mítico) |
 
-  En total son 3 240 monedas y los 3 exclusivos.
+  Las entregas anteriores marcadas como cobradas se respetan. La caja premium del pase se sustituye por 600 monedas si no hay permiso para objetos aleatorios pagados.
 - **Exclusivos:**
   - Nunca salen en cajas (`Pase = "T1"` en Cosmetics).
   - Son recetas visuales existentes recoloreadas en verde jade, con la misma escala de rareza.
