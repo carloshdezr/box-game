@@ -10,39 +10,94 @@ local Settings=require(RS.Config.Presentation).VS
 local Intro=require(RS.Config.Fight).Intro
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui") gui.Name="FightIntro" gui.ResetOnSpawn=false gui.DisplayOrder=39 gui.Enabled=false gui.Parent=player:WaitForChild("PlayerGui")
-local shade=Instance.new("Frame") shade.Size=UDim2.fromScale(1,1) shade.BackgroundColor3=Color3.fromRGB(7,10,19) shade.BackgroundTransparency=.08 shade.BorderSizePixel=0 shade.Parent=gui
-local function text(parent,value,pos,size,color)
- local l=Instance.new("TextLabel") l.BackgroundTransparency=1 l.Text=value l.Position=pos l.Size=size l.TextScaled=true l.TextColor3=color or Color3.new(1,1,1) l.ZIndex=5 l.Parent=parent Kit.Title(l) return l
+local Figure=require(RS.CosmeticFigure)
+local U=UDim2.fromScale
+local C=Color3.fromRGB
+local gold,white,ink=C(255,213,34),C(254,253,255),C(13,16,29)
+gui.ScreenInsets=Enum.ScreenInsets.None
+local blur=Instance.new("BlurEffect")
+blur.Name,blur.Size,blur.Enabled,blur.Parent="FondoVS",17,false,script
+local function box(parent,x,y,w,h,color,alpha)
+ local o=Instance.new("Frame")
+ o.Position,o.Size,o.BackgroundColor3,o.BackgroundTransparency=U(x,y),U(w,h),color,alpha or 0
+ o.BorderSizePixel,o.Parent=0,parent
+ return o
 end
-text(shade,"FIGHT NIGHT",UDim2.fromScale(.3,.06),UDim2.fromScale(.4,.08),Kit.Colors.Gold)
+local function edge(f)
+ Kit.Corner(f,UDim.new(.085,0))
+ Kit.Stroke(f,C(180,195,220),1.4,.12)
+end
+local function text(parent,value,pos,size,color)
+ local l=Instance.new("TextLabel")
+ l.BackgroundTransparency=1
+ l.Text,l.Position,l.Size,l.TextScaled=value,pos,size,true
+ l.FontFace=Font.new(Font.fromEnum(Enum.Font.GothamBlack).Family,Enum.FontWeight.Heavy,Enum.FontStyle.Italic)
+ l.TextColor3,l.ZIndex,l.Parent=color or white,5,parent
+ Kit.TextStroke(l,ink,1.7)
+ return l
+end
+local function stripes(parent,x,y,w,h)
+ for i=0,1 do box(parent,x+w*(.12+i*.5),y,w*.29,h,gold).Rotation=26 end
+end
+local shade=box(gui,0,0,1,1,ink,.47)
 local cards={}
 for i=1,2 do
- local card=Instance.new("Frame") card.Name=i==1 and "Jugador" or "Rival" card.AnchorPoint=Vector2.new(.5,.5) card.Size=UDim2.fromScale(.38,.66) card.Position=UDim2.fromScale(i==1 and .26 or .74,.5) card.ZIndex=2 card.Parent=shade
- Kit.Skin(card,i==1 and "MarcoRaro" or "MarcoMitico",{Cut=22,Glow=.9})
- local image=Instance.new("ImageLabel") image.Name="Retrato" image.BackgroundTransparency=1 image.Position=UDim2.fromScale(.08,.03) image.Size=UDim2.fromScale(.84,.68) image.ScaleType=Enum.ScaleType.Fit image.ZIndex=3 image.Parent=card
- local name=text(card,"",UDim2.fromScale(.04,.73),UDim2.fromScale(.92,.12))
- local rank=text(card,"",UDim2.fromScale(.04,.87),UDim2.fromScale(.92,.08),Kit.Colors.Gold)
- cards[i]={frame=card,image=image,name=name,rank=rank}
+ local left=i==1
+ local tone=left and C(32,96,255) or C(251,41,68)
+ local tint=box(shade,left and 0 or .5,0,.5,1,tone)
+ local fade=Instance.new("UIGradient",tint)
+ fade.Rotation=left and 0 or 180
+ fade.Transparency=NumberSequence.new(.34,1)
 end
-local vs=text(shade,"VS",UDim2.fromScale(.43,.39),UDim2.fromScale(.14,.23),Kit.Colors.Gold) vs.Rotation=-8
-text(shade,"EL COMBATE ESTÁ POR EMPEZAR",UDim2.fromScale(.2,.88),UDim2.fromScale(.6,.08))
--- El retrato es el boxeador del juego (no la foto del avatar de Roblox, que tapaba al personaje).
-local viewport
-local playerViewport
-local function portrait(best, card)
- if not best or not best:FindFirstChild("Head") or not best:FindFirstChild("HumanoidRootPart") then return end
- local old=best.Archivable best.Archivable=true local copy=best:Clone() best.Archivable=old
- if not copy then return end
- for _,o in copy:GetDescendants() do
-  if o:IsA("LuaSourceContainer") or o:IsA("BillboardGui") or o:IsA("Highlight") then o:Destroy()
-  elseif o:IsA("BasePart") then o.Anchored=true end
- end
- local viewport=Instance.new("ViewportFrame") viewport.Name="RetratoNPC" viewport.BackgroundTransparency=1 viewport.Size=card.image.Size viewport.Position=card.image.Position viewport.ZIndex=2 viewport.Parent=card.frame
- viewport.Ambient=Color3.fromRGB(170,175,185) viewport.LightColor=Color3.new(1,1,1)
- local world=Instance.new("WorldModel") world.Parent=viewport copy.Parent=world
- local head=copy:FindFirstChild("Head") local root=copy:FindFirstChild("HumanoidRootPart")
- if head and root then local cam=Instance.new("Camera") cam.FieldOfView=32 cam.CFrame=CFrame.lookAt(head.Position+root.CFrame.LookVector*7+Vector3.new(0,-.35,0),head.Position-Vector3.new(0,.55,0)) cam.Parent=viewport viewport.CurrentCamera=cam end
- return viewport
+local split=box(shade,.45,-.3,.1,1.6,ink,.07)
+split.Rotation=20
+local ringTitle=box(shade,.344,.012,.312,.075,ink,.16)
+edge(ringTitle)
+stripes(ringTitle,.065,.235,.079,.53)
+local heading=text(ringTitle,"",U(.18,.12),U(.78,.76))
+for i=1,2 do
+ local left=i==1
+ local tone=left and C(32,96,255) or C(251,41,68)
+ box(shade,left and .16 or .68,.048,.16,.0025,white,.38)
+ local frame=box(shade,0,0,.47,1,ink,1)
+ frame.AnchorPoint=Vector2.new(.5,.5)
+ local image=box(frame,0,.015,1,.854,ink,1)
+ local card=box(frame,.088,.777,.824,.205,ink,.02)
+ edge(card)
+ local bar=box(card,.012,0,.976,.08,tone)
+ Kit.Gradient(bar,tone:Lerp(white,.5),tone,90)
+ stripes(card,.065,.207,.071,.195)
+ box(card,.04,.59,.92,.012,white,.35)
+ box(card,.64,.19,.003,.29,white,.45)
+ local name=text(card,"",U(.165,.128),U(.453,.37))
+ name.TextXAlignment=Enum.TextXAlignment.Left
+ local rank=text(card,"",U(.66,.205),U(.315,.245))
+ local stats=text(card,"",U(.03,.665),U(.94,.25))
+ stats.Font=Enum.Font.GothamBold
+ cards[i]={frame=frame,image=image,name=name,rank=rank,stats=stats}
+end
+local vs=box(shade,.5,.455,.16,.28,ink,1)
+vs.AnchorPoint=Vector2.new(.5,.5)
+local word=text(vs,"VS",U(.5,.5),UDim2.fromOffset(136,110))
+word.AnchorPoint=Vector2.new(.5,.5)
+word.TextScaled,word.TextSize=false,100
+word.FontFace=Font.new(Font.fromEnum(Enum.Font.Oswald).Family,Enum.FontWeight.Bold,Enum.FontStyle.Italic)
+local zoom=Instance.new("UIScale",word)
+local function sizeVS()
+ zoom.Scale=math.min(gui.AbsoluteSize.X/665,gui.AbsoluteSize.Y/345)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeVS)
+sizeVS()
+stripes(vs,.39,.995,.224,.21)
+text(shade,"EMPIEZA EN",U(.426,.797),U(.148,.046))
+local count=text(shade,"3",U(.455,.85),U(.09,.13))
+stripes(shade,.442,.89,.022,.03)
+stripes(shade,.536,.89,.022,.03)
+local viewport,playerViewport
+local function stats(p)
+ if not p then return "Rival de práctica" end
+ local wins=p:GetAttribute("Victorias") or 0
+ return string.format("%d %s   •   Racha %d",wins,wins==1 and "victoria" or "victorias",p:GetAttribute("RachaVictorias") or 0)
 end
 -- PvP (2026-12-13): el rival es el otro jugador; el segundo jugador ve al primero como rival.
 local function rivalOf(ring)
@@ -58,10 +113,11 @@ local function rivalOf(ring)
  return best,ring:GetAttribute("Rival") or "Rival",best and best:GetAttribute("Rango") or "SPARRING"
 end
 local function rivalPortrait(ring)
- playerViewport=playerViewport or portrait(player.Character,cards[1])
+ playerViewport=playerViewport or Figure.Corner(cards[1].image,player.Character,false)
  local best,_,rank=rivalOf(ring)
- viewport=viewport or portrait(best,cards[2])
- cards[2].rank.Text=rank or "SPARRING"
+ viewport=viewport or Figure.Corner(cards[2].image,best,true)
+ cards[2].rank.Text=Kit.Upper(rank or "SPARRING")
+ cards[2].stats.Text=stats(best and Players:GetPlayerFromCharacter(best))
 end
 local banner=text(gui,"",UDim2.fromScale(.1,.84),UDim2.fromScale(.8,.1),Kit.Colors.Gold)
 local skip=Instance.new("TextButton") skip.Name="SaltarIntro" skip.Text="SALTAR INTRO" skip.AnchorPoint=Vector2.new(1,1) skip.Position=UDim2.new(1,-18,1,-16) skip.Size=UDim2.fromOffset(158,44) skip.TextSize=16 skip.Parent=gui Kit.Button(skip,"Azul") Kit.AutoScale(skip,1.1)
@@ -93,11 +149,14 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
   shownAt=workspace:GetServerTimeNow()
   if ring then player:SetAttribute("IntroCamera",true) oldType=workspace.CurrentCamera.CameraType else player:SetAttribute("IntroCamera",nil) if oldType then workspace.CurrentCamera.CameraType=oldType oldType=nil end end
   if ring then
-   cards[1].name.Text=player.DisplayName cards[1].rank.Text=player:GetAttribute("Rango") or "Novato"
-   cards[2].name.Text=select(2,rivalOf(ring)) rivalPortrait(ring)
-   for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .26 or .74,.5)}):Play() end
-   Kit.Pop(vs,.4) Audio.Play("Intro")
+   cards[1].name.Text=player.DisplayName cards[1].rank.Text=Kit.Upper(player:GetAttribute("Rango") or "Novato")
+   heading.Text=string.format("RING %d   /   %d ROUNDS",ring:GetAttribute("Numero") or 1,ring:GetAttribute("Rounds") or require(RS.Config.Fight).Rounds)
+   cards[1].stats.Text=stats(player)
+   cards[2].name.Text=(select(2,rivalOf(ring))):gsub(" «.*»","") rivalPortrait(ring)
+   for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .212 or .788,.5)}):Play() end
+   Kit.Pop(vs,2.2) Audio.Play("Intro")
   else
+   blur.Enabled=false
    if viewport then viewport:Destroy() viewport=nil end
    if playerViewport then playerViewport:Destroy() playerViewport=nil end
   end
@@ -117,7 +176,21 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
   local mineFirst=ring:GetAttribute("Jugador2")~=player.UserId
   local showMe=(index==1)==mineFirst
   local c=(index==1 or index==2) and (showMe and player.Character or rivalOf(ring)) or nil
-  if shade.Visible then return end
+  blur.Enabled=shade.Visible
+  if shade.Visible then
+   skip.Position=UDim2.new(1,-16,0,58)
+   count.Text=tostring(math.clamp(math.ceil(3*(1-elapsed/Intro.VSSeconds)),1,3))
+   local center=player.Character and player.Character:GetAttribute("RingCentro")
+   if center then
+    local cam=workspace.CurrentCamera
+    blur.Parent=cam
+    cam.CameraType=Enum.CameraType.Scriptable
+    cam.CFrame=CFrame.lookAt(center+Vector3.new(0,2,-7),center+Vector3.new(0,2,-14))
+    cam.Focus=CFrame.new(center)
+   end
+   return
+  end
+  skip.Position=UDim2.new(1,-18,1,-16)
   if index==1 or index==2 then
    local root=c and c:FindFirstChild("HumanoidRootPart")
    if root then

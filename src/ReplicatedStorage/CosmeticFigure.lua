@@ -85,8 +85,8 @@ local function source()
 	local ok, template = pcall(Rig.Template)
 	return ok and template or nil
 end
-local function build(silhouette, glove)
-	local original = source()
+local function build(silhouette, glove, character)
+	local original = character or source()
 	if not original then return nil end
 	local archivable = original.Archivable
 	original.Archivable = true
@@ -285,6 +285,78 @@ function Figure.Create(parent, kind, item, size, options)
 		end
 	end)
 	return view, function() if connection then connection:Disconnect() end end
+end
+
+-- Retocar solo la pose congelada. Girar el brazo completo sobre el hombro y el
+-- antebrazo alrededor del codo conserva las longitudes de cada físico.
+local function guardPortrait(fig,red)
+ local m=fig.model
+ local head=m.Head
+ local torso=m.UpperTorso
+ local weight=torso.Size.X
+ local function aim(origin,from,to)
+  local a,b=(from-origin).Unit,(to-origin).Unit
+  local axis=a:Cross(b)
+  if axis.Magnitude<.001 then return CFrame.identity end
+  return CFrame.new(origin)*CFrame.fromAxisAngle(axis.Unit,math.acos(math.clamp(a:Dot(b),-1,1)))*CFrame.new(-origin)
+ end
+ local face=Vector3.new(red and -.09 or .09,-.055,-1)
+ head.CFrame=CFrame.lookAt(head.Position,head.Position+face)
+ for _,side in {"Left","Right"} do
+  local sign=side=="Left" and -1 or 1
+  local upper,lower,hand=m[side.."UpperArm"],m[side.."LowerArm"],m[side.."Hand"]
+  local shoulder=fig.motors[side.."Shoulder"]
+  local elbow=fig.motors[side.."Elbow"]
+  if not shoulder or not elbow then continue end
+  local pivot=(torso.CFrame*shoulder.C0).Position
+  local joint=(upper.CFrame*elbow.C0).Position
+  local point=torso.Position+Vector3.new(weight*.63*sign,-.7,-.42)
+  local turn=aim(pivot,joint,point)
+  upper.CFrame,lower.CFrame,hand.CFrame=turn*upper.CFrame,turn*lower.CFrame,turn*hand.CFrame
+  joint=turn*joint
+  local target=head.Position+Vector3.new(.42*sign,-.86,-1.19)
+  local bend=aim(joint,hand.Position,target)
+  lower.CFrame,hand.CFrame=bend*lower.CFrame,bend*hand.CFrame
+ end
+ for _,a in fig.attached do
+  if a.part.Parent then a.part.CFrame=a.base.CFrame*a.offset end
+ end
+end
+-- Solo el clon del VS usa la equipación de esquina. El modelo vivo conserva su inventario.
+function Figure.Corner(parent, character, red)
+ if not character or not character:FindFirstChild("Head") or not character:FindFirstChild("BoxingGloves") then return end
+ local color=red and Color3.fromRGB(232,34,55) or Color3.fromRGB(34,95,249)
+ local fig=build(false,{Color=color},character)
+ if not fig then return end
+ local view=Instance.new("ViewportFrame")
+ view.Name="Retrato"
+ view.BackgroundTransparency=1
+ view.Size=UDim2.fromScale(1,1)
+ view.Ambient=Color3.fromRGB(162,160,177)
+ view.LightColor=Color3.fromRGB(255,239,222)
+ view.LightDirection=Vector3.new(red and .6 or -.6,-.7,1)
+ local world=Instance.new("WorldModel",view)
+ fig.model.Parent=world
+ local shirt=fig.model:FindFirstChild("UpperTorso")
+ if shirt and red then
+  local surface=shirt:FindFirstChildOfClass("SurfaceAppearance")
+  if surface then surface.Color=Color3.fromRGB(32,29,38) end
+  shirt.Color=Color3.fromRGB(32,29,38)
+ end
+ local belt=fig.model:FindFirstChild("Cinturon",true)
+ if belt then belt.Color=color end
+ local guard=clipData("Guardia")
+ pose(fig,guard and sample(guard,.12) or {},CFrame.new(0,3,0))
+ guardPortrait(fig,red)
+ local camera=Instance.new("Camera",view)
+ local head=fig.model.Head
+ local aim=head.Position-Vector3.yAxis*.77+Vector3.new(0,0,-.4)
+ camera.FieldOfView=28
+ local dir=Vector3.new(red and -1 or 1,.07,-1).Unit
+ camera.CFrame=CFrame.lookAt(aim+dir*6.58,aim)
+ view.CurrentCamera=camera
+ view.Parent=parent
+ return view
 end
 
 function Figure.Silhouette(view, on) paintSilhouette(view, on) end
