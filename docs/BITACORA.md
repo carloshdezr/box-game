@@ -1,5 +1,45 @@
 # Bitácora
 
+## 2026-12-18 17:54 · [claude] · Diseño
+- Qué hice:
+  - Hice el plano [plano-final.png](propuestas-codex/plano-final.png) y rehíce el lobby con él. Reemplaza la plaza M2.
+  - Colores: `Config/Lighting.lua` vuelve a la versión 8a5d19f. Ladrillo, duela y lámparas cálidas quedan como estaban en el lobby de esa versión, y la zona de rings usa los mismos. Quité los arcos de colores: el color fuerte va solo en letreros y luces.
+  - Distribución:
+    - El spawn mira de frente al arco grande de los rings, con marco de madera e hierro y letrero rojo.
+    - Pared izquierda: 3 tableros altos (Victorias, Rango y Fuerza) con el top 3 en oro, plata y bronce.
+    - Derecha: puesto abierto de la tienda con toldo, mostrador, las 3 cajas a la vista (básica, Campeón y Leyenda), repisas con guantes, letrero grande y tendero. Se abre al acercarte y con E en el mostrador.
+    - Gym (marco de hierro) y sala VIP (marco dorado): puertas a los lados, más atrás.
+    - Pared sur: lockers, bebidas, vitrina de trofeos, banca y carteles.
+  - Quité todas las flechas y caminos de color; solo queda una alfombra del spawn al arco.
+  - Nueva tabla de clasificación «Fuerza» (`BoxFuerza_v1`), solo para el tablero de la pared.
+- Archivos tocados:
+  - Config: `Lighting` (a 8a5d19f), `Plaza`, `Gym` (spawn en z 61) y `Travel` (regreso del gym frente a su puerta).
+  - Services: `LobbyPlaza` (reescrito) y `LeaderboardService` (3 tableros fijos y tabla Fuerza).
+  - `Crates.client` (abre la tienda al acercarte).
+  - Docs: `GUIA_ESTILO_MAPA`, `plano-final.png` y `comparacion.html#final` con 12 capturas.
+- Cómo probarlo:
+  - Play: apareces mirando el arco de los rings, con los tableros a la izquierda y la tienda a la derecha.
+  - Camina al mostrador: se abre la tienda.
+  - Puerta del gym: viajas al gym, y con su portal LOBBY regresas frente a la puerta del gym.
+  - Sala VIP con pase: entras, y con la puerta de salida regresas frente a la puerta VIP. Sin pase, se abre la tienda de pases.
+- Prueba hecha (datos en memoria): gym ida y vuelta, sala VIP entrada y salida (le puse el pase VIP solo en esa sesión) y los avisos de la tienda.
+- Medidas (Play en PC; antes = plaza M2):
+
+  | Medida | Antes | Después |
+  |---|---|---|
+  | Piezas | 4402 | 4136 |
+  | Con sombra | 1291 | 1282 |
+  | Luces | 125 | 121 |
+  | Lobby: piezas | 662 | 396 |
+  | Lobby: luces | 16 | 12 |
+  | FPS en PC | 59.8 | 59.8 |
+
+- Qué quedó mal o pendiente:
+  - La tabla Fuerza empieza vacía. Se llena cuando cada jugador entra con datos reales; en las pruebas con datos en memoria no se escribe.
+  - El aviso para salir de la sala VIP solo aparece si miras hacia la puerta: al entrar quedas de espaldas a ella. Ya pasaba antes y no lo cambié.
+  - El marco dorado de VIP se ve bastante amarillo.
+- Siguiente paso recomendado: que Carlos camine el lobby en Studio y diga si la tienda y los tableros quedan a buena distancia.
+
 ## 2026-12-18 17:22 · [claude] · Diseño
 - Qué hice:
   - Escribí la guía de estilo única ([GUIA_ESTILO_MAPA](GUIA_ESTILO_MAPA.md)) y la apliqué a todo el edificio: ladrillo viejo, duela, hierro, latón y luz ámbar. La zona de rings y el gym dejan el gris y la luz fría, y el ring pasa a blanco crema.

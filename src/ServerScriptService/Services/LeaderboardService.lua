@@ -4,14 +4,13 @@
 --    Victorias, Rango (rango y, para desempatar, la suma de stats) y Racha (mejor racha de victorias seguidas).
 --    Los datos de verdad viven en PlayerDataService; estas tablas son copias para ordenar.
 -- 3) Remote «Clasificacion»: el cliente pide el top 50 de las tres (servido desde la memoria del servidor).
--- 4) Tablero físico del lobby con el estilo de la interfaz nueva; rota entre las tres tablas.
+-- 4) Tres tableros altos en la pared del lobby (2026-12-18, Config/Plaza.lua → Boards): Victorias, Rango y Fuerza,
+--    cada uno fijo en su tabla, con el top 3 en oro, plata y bronce. Fuerza solo se ve en el tablero, no en el HUD.
 -- Límites del DataStore: lecturas = 3 GetSortedAsync cada RefreshSeconds (1 por minuto con 180 s);
 -- escrituras = máximo 1 por tabla y jugador cada WriteSeconds, y solo si el valor cambió.
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Building = require(ReplicatedStorage.Config.Gym)
-local Theme = require(ReplicatedStorage.Config.Theme)
 local Stats = require(ReplicatedStorage.Config.Stats)
 local SignKit = require(ReplicatedStorage:WaitForChild("SignKit"))
 local Service = {}
@@ -21,12 +20,7 @@ local Settings = {
 	WriteSeconds = 30,
 	Size = 50, -- top que se lee y se manda al cliente
 	BoardRows = 10, -- filas del tablero físico
-	BoardCycleSeconds = 9, -- cada cuánto cambia de tabla el tablero físico
-	BoardX = 60,
-	BoardY = 7.2,
-	BoardZ = 56, -- en el lobby, de cara a quien entra (frente a la tienda de cajas)
-	BoardWidth = 12,
-	BoardHeight = 9,
+	BoardCycleSeconds = 9, -- cada cuánto se repintan los tableros con los valores en vivo
 }
 Service.Settings = Settings
 
@@ -44,6 +38,11 @@ local Boards = {
 		end },
 	{ Id = "Racha", Store = "BoxRacha_v1", Title = "RACHA DE VICTORIAS",
 		Value = function(player) return player:GetAttribute("MejorRacha") end },
+	{ Id = "Fuerza", Store = "BoxFuerza_v1", Title = "FUERZA",
+		Value = function(player)
+			local value = player:GetAttribute("Fuerza")
+			return type(value) == "number" and math.floor(value) or nil
+		end },
 }
 local BoardById = {}
 for _, board in ipairs(Boards) do BoardById[board.Id] = board end
@@ -156,109 +155,112 @@ local function rebuild()
 	end
 end
 
----------------------------------------------------------------- tablero físico (estilo de la interfaz nueva)
-local function buildBoard()
-	local origin = Building.Origin
-	local model = Instance.new("Model")
-	model.Name = "TableroVictorias"
-	local board = Instance.new("Part")
-	board.Name, board.Anchored, board.CanCollide, board.CanQuery = "Tablero", true, false, false
-	board.Size = Vector3.new(Settings.BoardWidth, Settings.BoardHeight, 0.3)
-	board.CFrame = CFrame.new(origin + Vector3.new(Settings.BoardX, Settings.BoardY, Settings.BoardZ))
-	for _, dx in ipairs({ -Settings.BoardWidth / 2 + 1, Settings.BoardWidth / 2 - 1 }) do
-		local legHeight = Settings.BoardY - Settings.BoardHeight / 2 + 1
-		local leg = Instance.new("Part")
-		leg.Name, leg.Anchored, leg.CanCollide = "Pata", true, true
-		leg.Size, leg.Color, leg.Material = Vector3.new(0.5, legHeight + 0.6, 0.5), Theme.Gym.Steel, Enum.Material.Metal
-		leg.CFrame = board.CFrame * CFrame.new(dx, -Settings.BoardHeight / 2 - legHeight / 2 + 0.6, -0.3)
-		leg.Parent = model
-	end
-	local foot = Instance.new("Part")
-	foot.Name, foot.Anchored, foot.CanCollide = "Base", true, true
-	foot.Size, foot.Color, foot.Material = Vector3.new(Settings.BoardWidth, 0.5, 2.4), Theme.Gym.Steel, Enum.Material.Metal
-	foot.CFrame = CFrame.new(origin + Vector3.new(Settings.BoardX, 0.75, Settings.BoardZ - 0.3))
-	foot.Parent = model
-	board.Transparency, board.CastShadow = 0, false
-	board.Color, board.Material = Color3.fromRGB(28,42,50), Enum.Material.Metal
-	local rim = Instance.new("Part")
-	rim.Size, rim.CFrame, rim.Color = Vector3.new(Settings.BoardWidth,.16,.5), board.CFrame*CFrame.new(0,Settings.BoardHeight/2,0), Color3.fromRGB(33,172,163)
-	rim.Anchored,rim.CanCollide,rim.CanTouch,rim.CanQuery,rim.CastShadow = true,false,false,false,false
-	rim.Material,rim.Parent = Enum.Material.Neon,model
-	local lamp = Instance.new("PointLight")
-	lamp.Color,lamp.Brightness,lamp.Range,lamp.Parent = rim.Color,.7,9,rim
-	board.Parent = model
+---------------------------------------------------------------- tableros de la pared del lobby
+local Plaza = require(ReplicatedStorage.Config.Plaza)
+local Podium = { Color3.fromRGB(222, 176, 72), Color3.fromRGB(176, 182, 192), Color3.fromRGB(176, 110, 62) } -- oro, plata, bronce
+
+local function part(model, name, size, cframe, color, material)
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.CFrame, p.Color, p.Material = name, size, cframe, color, material
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Parent = model
+	return p
+end
+
+-- Un tablero alto: panel oscuro con marco de madera y latón, foco cálido encima y la tabla en una SurfaceGui.
+local function buildWallBoard(model, info)
+	local W, H = Plaza.BoardSize.X, Plaza.BoardSize.Y
+	local base = CFrame.lookAt(info.Position, info.Position + info.Facing) -- -Z local = hacia la plaza
+	local center = base * CFrame.new(0, Plaza.BoardLift + H / 2, 0)
+	local wood, brass = Color3.fromRGB(92, 62, 44), Color3.fromRGB(196, 150, 82)
+	part(model, "MarcoTablero", Vector3.new(W + 0.8, H + 0.8, 0.5), center * CFrame.new(0, 0, 0.35), wood, Enum.Material.Wood)
+	part(model, "OrillaTablero", Vector3.new(W + 0.3, H + 0.3, 0.3), center * CFrame.new(0, 0, 0.12), brass, Enum.Material.Metal)
+	local board = part(model, "Tablero", Vector3.new(W, H, 0.3), center, Color3.fromRGB(28, 34, 40), Enum.Material.Metal)
+	part(model, "RepisaTablero", Vector3.new(W + 1.2, 0.4, 0.9), center * CFrame.new(0, -H / 2 - 0.6, -0.2), wood, Enum.Material.Wood)
+	-- Foco de galería: lo único que da luz al tablero.
+	local arm = part(model, "BrazoFoco", Vector3.new(0.2, 0.2, 1.6), center * CFrame.new(0, H / 2 + 0.7, -0.8), Color3.fromRGB(43, 38, 36), Enum.Material.Metal)
+	local lamp = part(model, "FocoTablero", Vector3.new(W * 0.7, 0.3, 0.5), arm.CFrame * CFrame.new(0, -0.1, -0.8), Color3.fromRGB(255, 214, 160), Enum.Material.Neon)
+	local spot = Instance.new("SpotLight")
+	spot.Face, spot.Angle, spot.Range, spot.Brightness, spot.Color = Enum.NormalId.Bottom, 80, 18, 1.2, Color3.fromRGB(255, 214, 170)
+	spot.Shadows, spot.Parent = false, lamp
+
 	local PPS = 40
-	local W, H = Settings.BoardWidth * PPS, Settings.BoardHeight * PPS -- 480 × 360
-	local gui = SignKit.Surface(board, Enum.NormalId.Back, PPS)
+	local PW, PH = W * PPS, H * PPS
+	local gui = SignKit.Surface(board, Enum.NormalId.Front, PPS)
 	gui.Name = "Pantalla"
-	local White = Color3.new(1, 1, 1)
-	local Gold, Muted = Color3.fromRGB(255, 214, 107), Color3.fromRGB(170, 182, 204)
-	local function frame(parent, x, y, w, h, skin, cut)
-		local f = Instance.new("Frame")
-		f.BorderSizePixel, f.BackgroundTransparency = 0, 1
-		f.Position, f.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
-		f.Parent = parent
-		if skin then SignKit.Skin(f, skin, cut) end
-		return f
-	end
+	local White, Muted = Color3.new(1, 1, 1), Color3.fromRGB(190, 196, 206)
 	local function text(parent, value, x, y, w, h, color, align, outline)
 		local l = SignKit.Text(parent, "Texto", value, color, outline or 2)
 		l.Position, l.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
 		l.TextXAlignment = align or Enum.TextXAlignment.Center
 		return l
 	end
-	-- Marco dorado de ventana, título con líneas y tres pestañas como en la clasificación del HUD.
-	local panel = frame(gui, 6, 34, W - 12, H - 40, "MarcoOro", 26)
-	local plate = frame(gui, W * 0.16, 0, W * 0.68, 58)
-	SignKit.Plate(plate, { Color = Color3.fromRGB(33, 172, 163), Icon = "Trofeo", Title = "CLASIFICACIÓN", Height = 58 })
-	local tabs = {}
-	local tw = (W - 60) / 3
-	for i, info in ipairs(Boards) do
-		local t = frame(panel, 18 + (i - 1) * (tw + 6), 34, tw, 30, "VidrioAcero", 9)
-		tabs[i] = { Frame = t, Label = text(t, info.Id == "Racha" and "RACHA" or info.Title, 6, 3, tw - 12, 24, Muted) }
-	end
-	local list = {}
-	local medals = { "CirculoOro", "CirculoAcero", "CirculoNaranja" }
-	local rowH = 20
+	local plate = Instance.new("Frame")
+	plate.BackgroundTransparency, plate.Position, plate.Size = 1, UDim2.fromOffset(8, 10), UDim2.fromOffset(PW - 16, 74)
+	plate.Parent = gui
+	SignKit.Plate(plate, { Color = info.Color, Icon = info.Icon, Title = info.Title, Height = 74 })
+	local rows = {}
+	local top, gap = 104, 6
+	local bigH = 58
+	local smallH = math.floor((PH - top - 40 - 3 * (bigH + gap)) / 7) - gap
+	local y = top
 	for i = 1, Settings.BoardRows do
-		local y = 72 + (i - 1) * (rowH + 1.6)
-		local row = frame(panel, 16, y, W - 44, rowH, i <= 3 and "VidrioOro" or "VidrioAcero", 7)
-		if medals[i] then SignKit.Sprite(row, medals[i], UDim2.fromOffset(25, 25), UDim2.fromOffset(18, rowH / 2), 3) end
-		local place = text(row, tostring(i), 4, 2, 28, rowH - 4, White)
-		place.ZIndex = 4
-		list[i] = {
-			Name = text(row, "—", 40, 2, W * 0.5, rowH - 4, White, Enum.TextXAlignment.Left),
-			Value = text(row, "", W * 0.5, 2, W - 44 - W * 0.5 - 10, rowH - 4, Gold, Enum.TextXAlignment.Right),
-		}
+		local h = i <= 3 and bigH or smallH
+		local row = Instance.new("Frame")
+		row.BorderSizePixel, row.Position, row.Size = 0, UDim2.fromOffset(10, y), UDim2.fromOffset(PW - 20, h)
+		row.BackgroundColor3 = Podium[i] or Color3.fromRGB(44, 50, 58)
+		row.BackgroundTransparency = Podium[i] and 0.05 or 0.25
+		row.Parent = gui
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius, corner.Parent = UDim.new(0, 10), row
+		if Podium[i] then
+			local stroke = Instance.new("UIStroke")
+			stroke.Color, stroke.Thickness, stroke.Parent = Podium[i]:Lerp(Color3.new(1, 1, 1), 0.45), 2, row
+		end
+		local ink = Podium[i] and Color3.fromRGB(30, 22, 14) or White
+		local place = text(row, tostring(i), 4, 4, 36, h - 8, ink, nil, Podium[i] and 0 or 2)
+		place.TextStrokeTransparency = Podium[i] and 1 or place.TextStrokeTransparency
+		-- Nombre y valor en cajas separadas con aire entre ellas (TextScaled no debe juntarlos).
+		local valueW = 66
+		local name = text(row, "—", 42, h * 0.18, PW - 20 - 42 - valueW - 10, h * 0.64, ink, Enum.TextXAlignment.Left, Podium[i] and 0 or 2)
+		local value = text(row, "", PW - 20 - valueW - 6, h * 0.18, valueW, h * 0.64, Podium[i] and ink or Color3.fromRGB(255, 214, 107), Enum.TextXAlignment.Right, Podium[i] and 0 or 2)
+		if Podium[i] then name.TextStrokeTransparency, value.TextStrokeTransparency = 1, 1 end
+		rows[i] = { Name = name, Value = value }
+		y += h + gap
 	end
-	local footer = text(panel, "", 16, H - 40 - 22, W - 44, 13, Muted, nil, 1)
-	model.Parent = workspace:FindFirstChild("GymFromRepo") or workspace
-	return { Tabs = tabs, Rows = list, Footer = footer }
+	local footer = text(gui, "", 10, PH - 34, PW - 20, 24, Muted, nil, 1)
+	return { Id = info.Id, Rows = rows, Footer = footer }
 end
 
-local function showBoard(screen, index)
-	local board = Boards[index]
-	for i, tab in ipairs(screen.Tabs) do
-		SignKit.Skin(tab.Frame, i == index and "BotonNaranja" or "VidrioAcero", 9)
-		tab.Label.TextColor3 = i == index and Color3.new(1, 1, 1) or Color3.fromRGB(170, 182, 204)
+local function buildBoards()
+	local model = Instance.new("Model")
+	model.Name = "TablerosClasificacion"
+	local screens = {}
+	for _, info in ipairs(Plaza.Boards) do
+		if BoardById[info.Id] then table.insert(screens, buildWallBoard(model, info)) end
 	end
-	local list = rows[board.Id] or {}
+	model.Parent = workspace:FindFirstChild("GymFromRepo") or workspace
+	return screens
+end
+
+local function showBoard(screen)
+	local id = screen.Id
+	local list = rows[id] or {}
 	for i, line in ipairs(screen.Rows) do
 		local row = list[i]
 		line.Name.Text = row and row.Name or "—"
 		if not row then
 			line.Value.Text = ""
-		elseif board.Id == "Rango" then
-			local rank, power = Service.Format("Rango", row.Value)
-			line.Value.Text = string.upper(rank) .. " · " .. power
-		elseif board.Id == "Racha" then
+		elseif id == "Rango" then
+			local rank = Service.Format("Rango", row.Value)
+			line.Value.Text = string.upper(rank)
+		elseif id == "Racha" then
 			line.Value.Text = row.Value .. (row.Value == 1 and " seguida" or " seguidas")
 		else
 			line.Value.Text = tostring(row.Value)
 		end
 	end
-	screen.Footer.Text = updated and ("Top " .. Settings.Size .. " en el botón CLASIFICACIÓN · se actualiza cada "
-		.. math.floor(Settings.RefreshSeconds / 60) .. " min") or "Sin conexión a la clasificación"
+	screen.Footer.Text = updated and ("se actualiza cada " .. math.floor(Settings.RefreshSeconds / 60) .. " min") or "sin conexión a la clasificación"
 end
 
 ---------------------------------------------------------------- tabla de la sesión
@@ -311,9 +313,9 @@ function Service.Start(playerData, fight)
 		return { Rows = rows, Updated = updated, Refresh = Settings.RefreshSeconds, Size = Settings.Size }
 	end
 	Players.PlayerRemoving:Connect(function(player) lastAsk[player] = nil end)
-	local screen = buildBoard()
+	local screens = buildBoards()
 	task.spawn(function()
-		local nextRefresh, nextRebuild, index = 0, 0, 0
+		local nextRefresh, nextRebuild = 0, 0
 		while true do
 			if os.clock() >= nextRefresh then
 				nextRefresh = os.clock() + Settings.RefreshSeconds
@@ -323,8 +325,7 @@ function Service.Start(playerData, fight)
 				nextRebuild = os.clock() + 15 -- valores en vivo de quienes están en el servidor
 				rebuild()
 			end
-			index = index % #Boards + 1
-			showBoard(screen, index)
+			for _, screen in ipairs(screens) do showBoard(screen) end
 			task.wait(Settings.BoardCycleSeconds)
 		end
 	end)

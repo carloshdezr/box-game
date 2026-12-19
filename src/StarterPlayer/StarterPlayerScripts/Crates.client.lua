@@ -879,6 +879,33 @@ game:GetService("ProximityPromptService").PromptTriggered:Connect(function(promp
 	if prompt.Name == "TiendaCajas" then openShop("Cajas") end
 end)
 
+-- El puesto del lobby (LobbyPlaza → «ZonaTienda») abre la tienda al acercarte: una vez por visita; se vuelve a
+-- armar al alejarte unos pasos. Con E en el mostrador se puede volver a abrir sin salir.
+task.spawn(function()
+	local zone, inside, nextLook = nil, false, 0
+	while true do
+		task.wait(0.25)
+		if not (zone and zone.Parent) and os.clock() >= nextLook then
+			nextLook = os.clock() + 3
+			local gym = workspace:FindFirstChild("GymFromRepo")
+			local plaza = gym and gym:FindFirstChild("PlazaLobby")
+			zone = plaza and plaza:FindFirstChild("ZonaTienda", true)
+		end
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if zone and zone.Parent and root then
+			local offset = root.Position - zone.Position
+			local distance = Vector3.new(offset.X, 0, offset.Z).Magnitude
+			local radius = zone:GetAttribute("RadioTienda") or 6
+			if not inside and distance < radius and math.abs(offset.Y) < 8 then
+				inside = true
+				openShop("Cajas")
+			elseif inside and distance > radius + 3 then
+				inside = false
+			end
+		end
+	end
+end)
+
 -- EQUIPO y CAJAS se esconden al pelear y, en celular, al usar un aparato (ahí van sus botones).
 local function showButtons()
 	local character = player.Character

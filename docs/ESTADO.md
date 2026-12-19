@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Lobby final · 2026-12-18 · [claude]
+- [x] Lobby con el [plano final](propuestas-codex/plano-final.png): spawn de frente al arco de los rings, 3 tableros de clasificación a la izquierda, puesto de la tienda con tendero a la derecha (se abre al acercarte), gym y sala VIP como puertas a los lados. Sin flechas ni caminos de color. Colores del lobby de 8a5d19f. [Capturas](propuestas-codex/comparacion.html#final).
+- [x] Probado en Play con datos en memoria: gym ida y vuelta, sala VIP entrar y salir. 4136 piezas y 121 luces (antes 4402 y 125), 59.8 FPS en PC.
+- [ ] La tabla Fuerza se llena conforme entren jugadores con datos reales. Falta que Carlos lo camine en Studio.
+
 ## Plaza M2 y estilo único · 2026-12-18 · [claude]
 - [x] [Guía de estilo única](GUIA_ESTILO_MAPA.md) aplicada a lobby, rings y gym: duela, ladrillo viejo y luz ámbar. Ya no hay luz fría.
 - [x] Lobby con el plano M2: plaza compacta, medallón, 5 arcos en abanico visibles desde el spawn, caminos rectos sin cruces y cuartos con interior detrás de cada arco. Decoración pegada a los muros. [Capturas de PC y celular](propuestas-codex/comparacion.html#plaza).

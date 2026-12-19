@@ -10,8 +10,8 @@ return {
 		ClockTime = 10, -- con GeographicLatitude decide por dónde entra el sol
 		GeographicLatitude = -30,
 		Brightness = 5, -- manchas de sol en el piso; el interior en sombra lo lleva Ambient
-		Ambient = Color3.fromRGB(166, 158, 150), -- (2026-12-19 cálido: antes 158,165,178) -- alto: en celular con gráficos bajos es casi la única luz
-		OutdoorAmbient = Color3.fromRGB(158, 150, 142),
+		Ambient = Color3.fromRGB(158, 165, 178), -- alto: en celular con gráficos bajos es casi la única luz
+		OutdoorAmbient = Color3.fromRGB(146, 156, 172),
 		ColorShift_Top = Color3.fromRGB(255, 227, 193),
 		ColorShift_Bottom = Color3.fromRGB(43, 53, 69),
 		EnvironmentDiffuseScale = 0.55, -- (2026-12-13: antes 0.45) luz de cielo más pareja en las caras en sombra
@@ -29,14 +29,14 @@ return {
 	-- Skill arte-roblox: contraste +0.1, saturación negativa y tinte cálido (antes saturación +0.14, se veía de juguete).
 	-- v4 (2026-12-14, Carlos: «serio, de anime de pelea, no caricatura brillante»): saturación baja, tinte frío leve.
 	-- Se probaron 3 ajustes (docs/capturas/vfx/v4_look_ajustes.jpg); este queda entre el A y el B.
-	Color = { Brightness = 0, Contrast = 0.14, Saturation = 0, TintColor = Color3.fromRGB(255, 246, 234) },
+	Color = { Brightness = 0, Contrast = 0.14, Saturation = 0, TintColor = Color3.fromRGB(255, 251, 244) },
 	SunRays = { Intensity = 0, Spread = 0.5 },
-	Atmosphere = { Density = 0.04, Offset = 0, Color = Color3.fromRGB(228, 214, 196), Decay = Color3.fromRGB(150, 120, 95), Glare = 0, Haze = 0 },
+	Atmosphere = { Density = 0.04, Offset = 0, Color = Color3.fromRGB(211, 225, 239), Decay = Color3.fromRGB(113, 135, 157), Glare = 0, Haze = 0 },
 	-- Estructura de focos del ring (FightService.BuildRing).
 	RingSpots = {
 		Height = 13, -- sobre la lona
 		Angle = 42, Range = 34, Brightness = 2.6, Shadows = true,
 		OverheadAngle = 70, OverheadBrightness = 2.2,
-		Color = Color3.fromRGB(255, 244, 226),
+		Color = Color3.fromRGB(247, 250, 255),
 	},
 }

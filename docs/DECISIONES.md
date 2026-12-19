@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-18 · Lobby final al estilo de los simuladores populares · [claude]
+- Por pedido de Carlos reemplaza la plaza M2 y la paleta cálida de «Un solo estilo para todo el edificio». La luz global vuelve a la de 8a5d19f.
+- Tienda y clasificación no son cuartos: la tienda es un puesto abierto junto al spawn que se abre al acercarte, y la clasificación son 3 tableros en la pared. El spawn mira a los rings, la actividad principal.
+- Color fuerte solo en letreros y luces. Nada de flechas ni caminos de color en el piso.
+- Tabla nueva de Fuerza en OrderedDataStore (`BoxFuerza_v1`), solo para el tablero del lobby. No toca los datos guardados del jugador.
+
 ## 2026-12-18 · Un solo estilo para todo el edificio · [claude]
 - Luz ámbar, ladrillo viejo y duela en todas las zonas, por pedido de Carlos. Reemplaza «Luz de mañana fría (opción F)» y la luz fría de «Rarezas y luz de día». `Ambiente.Cool` queda apagado.
 - La paleta, los materiales, los colores de cada entrada y la lista de objetos están en [GUIA_ESTILO_MAPA](GUIA_ESTILO_MAPA.md); cualquier zona nueva debe seguirla.

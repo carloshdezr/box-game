@@ -26,7 +26,7 @@ return {
 	South = 84, -- pared de la entrada (lobby de z 35 a 84)
 	WallHeight = 25, -- techo
 	DoorWidth = 24,
-	SpawnOffset = Vector3.new(0, 4, 77), -- abajo de la plaza M2 (Config/Plaza.lua), de frente a las 5 entradas
+	SpawnOffset = Vector3.new(0, 4, 61), -- en la plaza del lobby (Config/Plaza.lua), de frente al arco de los rings
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
   Box={MinX=-76,MaxX=76,MinZ=North,MaxZ=35}, -- gym + rings
