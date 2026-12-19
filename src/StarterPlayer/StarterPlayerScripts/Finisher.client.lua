@@ -114,7 +114,7 @@ local function play(ring)
 	if player.Character == loser then
 		task.delay(F.SlowSeconds, function()
 			if loserRoot.Parent then
-				Rig.Launch(loser, dir * F.LaunchSpeed + Vector3.new(0, F.LaunchUp, 0), F.LaunchSeconds)
+				Rig.Launch(loser, dir * F.LaunchSpeed + Vector3.new(0, F.LaunchUp, 0), F.LaunchSeconds, F.KOClearance)
 			end
 		end)
 	end

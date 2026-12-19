@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Detalles del lobby, stats por pelear y resultado · 2026-12-18 · [claude]
+- [x] Detalles del lobby: cajas como las de la interfaz, guantes reales, tendero visible, puerta VIP oscura y elegante, máquinas de bebidas con botellas y tableros libres del panel de stats. [Capturas](propuestas-codex/comparacion.html#detalles).
+- [x] Stats por pelear calculados en el servidor, con topes por día y por rango ([ECONOMIA](ECONOMIA.md)).
+- [x] Pantalla de resultado nueva al estilo VS con REVANCHA y SALIR, probada en PC y celular.
+- [x] Arreglado el final de la pelea: cámara limpia, reloj congelado y KO dentro del ring.
+- [ ] Falta probar PvP con dos jugadores (revancha de los dos y abandono) y que Carlos revise los números de stats.
+
 ## Lobby final · 2026-12-18 · [claude]
 - [x] Lobby con el [plano final](propuestas-codex/plano-final.png): spawn de frente al arco de los rings, 3 tableros de clasificación a la izquierda, puesto de la tienda con tendero a la derecha (se abre al acercarte), gym y sala VIP como puertas a los lados. Sin flechas ni caminos de color. Colores del lobby de 8a5d19f. [Capturas](propuestas-codex/comparacion.html#final).
 - [x] Probado en Play con datos en memoria: gym ida y vuelta, sala VIP entrar y salir. 4136 piezas y 121 luces (antes 4402 y 125), 59.8 FPS en PC.

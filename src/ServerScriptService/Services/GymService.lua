@@ -356,7 +356,8 @@ function Gym.Build()
 	require(script.Parent.GymAnnex).Build(root,stations)
 	require(script.Parent.BuildingPolish).Apply(root) -- acabado fino de los dos edificios (sombras de contacto, biseles)
 	root.Parent = workspace
-	return stations, CFrame.new(origin + Building.SpawnOffset)
+	-- SpawnYaw (grados, + = a la izquierda): el spawn mira al arco de los rings, girado apenas hacia los tableros.
+	return stations, CFrame.new(origin + Building.SpawnOffset) * CFrame.Angles(0, math.rad(Building.SpawnYaw or 0), 0)
 end
 
 return Gym

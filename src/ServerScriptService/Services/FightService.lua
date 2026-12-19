@@ -428,6 +428,58 @@ local function fightOf(fighter)
 	return nil
 end
 
+---------------------------------------------------------------- resultado y revancha (2026-12-18)
+-- La pantalla de resultado (ResultadoPelea.client) recibe todo por este aviso. La revancha se pide con el botón:
+-- contra Beto empieza otra pelea en el mismo ring; en PvP, cuando los dos la piden.
+local resultEvent, rematchEvent
+local lastFight = {} -- [player] = { ring, rival (jugador o nil), untilTime, wants = {} }
+function Fight.Report(player, payload)
+	local r = rings[payload.Ring]
+	local rival = nil
+	if payload.Modo == "PvP" then
+		for _, other in ipairs(Players:GetPlayers()) do
+			if other ~= player and other.DisplayName == payload.Rival then rival = other end
+		end
+	end
+	local entry = { ring = r, rival = rival, untilTime = os.clock() + Config.ResultSeconds + Config.RematchSeconds, wants = {} }
+	-- En PvP los dos comparten el mismo registro para juntar las dos peticiones.
+	local shared = rival and lastFight[rival]
+	if shared and shared.rival == player and shared.ring == r then entry = shared end
+	lastFight[player] = entry
+	if resultEvent then resultEvent:FireClient(player, payload) end
+end
+
+local function say(player, text)
+	ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", text)
+end
+local function onRematch(player)
+	local entry = lastFight[player]
+	if not entry or os.clock() > entry.untilTime or not entry.ring then return end
+	entry.wants[player] = true
+	if entry.rival then
+		if entry.rival.Parent ~= Players then
+			say(player, "Tu rival ya se fue")
+			return
+		end
+		if not entry.wants[entry.rival] then
+			resultEvent:FireClient(entry.rival, { RevanchaPedida = player.DisplayName })
+			say(player, "Esperando a que " .. entry.rival.DisplayName .. " acepte la revancha")
+			return
+		end
+	end
+	lastFight[player] = nil
+	if entry.rival then lastFight[entry.rival] = nil end
+	-- Espera a que termine de salir del ring (la pelea anterior se limpia ResultSeconds después del final).
+	task.spawn(function()
+		local deadline = os.clock() + Config.ResultSeconds + 3
+		while os.clock() < deadline and (entry.ring.fight or player:GetAttribute("EnPelea") or (entry.rival and entry.rival:GetAttribute("EnPelea"))) do
+			task.wait(0.2)
+		end
+		task.wait(Config.ExitFadeSeconds + 0.2)
+		if entry.rival then Fight.Begin(player, entry.ring, entry.rival) else Fight.Begin(player, entry.ring) end
+	end)
+end
+
 local function finish(f, winner, method)
 	if f.over then return end
 	f.over = true
@@ -444,10 +496,30 @@ local function finish(f, winner, method)
 	bell(r)
 	-- Victoria para el tablero (solo cuenta; no cambia la pelea). En PvP gana cualquiera de los dos jugadores.
 	if winner and winner:IsA("Player") and Fight.OnWin then task.spawn(Fight.OnWin, winner) end
-	-- Monedas por jugar: terminar, ganar, golpes y esquives (EconomyService, con tope por hora), a cada jugador.
+	-- Monedas, XP del pase y stats por pelear (Main → Fight.OnEnd) y la pantalla de resultado de cada jugador.
+	local ring = r
+	local fought = f.fought + (f.roundStart and os.clock() - f.roundStart or 0)
+	f.roundStart = nil
 	for _, p in ipairs({ player, npc }) do
-		if Fight.OnEnd and p:IsA("Player") and p.Parent == Players then
-			task.spawn(Fight.OnEnd, p, { seconds = os.clock() - f.startTime, won = winner == p, hits = f.hits[p] or 0, dodges = f.dodges[p] or 0 })
+		if p:IsA("Player") and p.Parent == Players then
+			local other = p == player and npc or player
+			local outcome = winner == p and "Victoria" or winner == nil and "Empate" or "Derrota"
+			local summary = { seconds = os.clock() - f.startTime, fought = fought, won = winner == p, hits = f.hits[p] or 0,
+				dodges = f.dodges[p] or 0, blocks = f.blocks[p] or 0, rounds = f.round, outcome = outcome, pvp = f.pvp }
+			task.spawn(function()
+				local reward = Fight.OnEnd and Fight.OnEnd(p, summary) or {}
+				local otherCharacter = combat.CharacterOf(other)
+				Fight.Report(p, {
+					Resultado = outcome, Metodo = method, Modo = f.pvp and "PvP" or "Sparring", Ring = ring.index,
+					Rival = other:IsA("Player") and other.DisplayName or ring.model:GetAttribute("Rival") or "Rival",
+					Ganador = winner and (winner:IsA("Player") and winner.DisplayName or ring.model:GetAttribute("Rival")) or nil,
+					GanadorModelo = winner and combat.CharacterOf(winner) or nil,
+					DanoHecho = math.floor(f.damage[p] + 0.5), DanoRecibido = math.floor(f.damage[other] + 0.5),
+					Golpes = summary.hits, Esquives = summary.dodges, Bloqueos = summary.blocks, Rounds = f.round,
+					Stats = reward.Stats or {}, Monedas = reward.Monedas or 0, XP = reward.XP or 0, Nota = reward.Nota,
+					Revancha = otherCharacter ~= nil,
+				})
+			end)
 		end
 	end
 	for _, fighter in ipairs({ player, npc }) do
@@ -550,7 +622,20 @@ local function knockout(f, loser, attackerCharacter)
 			local finisher = Config.Finisher
 			task.delay(finisher.SlowSeconds, function()
 				if not b.Parent then return end
-				Rig.Launch(character, dir * finisher.LaunchSpeed + Vector3.new(0, finisher.LaunchUp, 0), finisher.LaunchSeconds)
+				Rig.Launch(character, dir * finisher.LaunchSpeed + Vector3.new(0, finisher.LaunchUp, 0), finisher.LaunchSeconds, finisher.KOClearance)
+				-- Al caer: si quedó pegado a las cuerdas, se acomoda hacia el centro para que el cuerpo tendido quede
+				-- dentro del ring (cae de espaldas, en la dirección del golpe) y mirando al ganador.
+				task.delay(finisher.LaunchSeconds + 0.1, function()
+					if not b.Parent or r.fight ~= f then return end
+					local room = Shared.RingRoom(character, b.Position, dir)
+					local shift = math.max(0, (finisher.KOClearance or 5) - room)
+					-- A la altura de la lona (si no, se queda a la altura del vuelo).
+					local humanoid = character:FindFirstChildOfClass("Humanoid")
+					local y = r.top + 0.2 + (humanoid and humanoid.HipHeight or 2) + b.Size.Y / 2
+					local at = Vector3.new(b.Position.X, y, b.Position.Z) - dir * shift
+					character:PivotTo(CFrame.lookAt(at, at - dir))
+					b.AssemblyLinearVelocity = Vector3.zero
+				end)
 			end)
 		end
 	end
@@ -607,6 +692,7 @@ local function onImpact(attacker, character, punch)
 	end
 	if not result then return end
 	if attacker:IsA("Player") and result == "Limpio" then f.hits[attacker] = (f.hits[attacker] or 0) + 1 end
+	if defender:IsA("Player") and result == "Bloqueado" then f.blocks[defender] = (f.blocks[defender] or 0) + 1 end
 	if dealt and dealt > 0 then
 		f.damage[attacker] += dealt
 		local left = math.max(0, vida(defender) - dealt)
@@ -693,7 +779,7 @@ function Fight.Begin(player, r, rivalPlayer)
 		rival = npc
 	end
 	local f = { ring = r, player = player, character = character, npc = rival, rivalCharacter = rivalCharacter, pvp = rivalPlayer ~= nil,
-		round = 0, damage = { [player] = 0, [rival] = 0 }, hits = {}, dodges = {}, startTime = os.clock() } -- golpes y esquives por jugador (monedas)
+		round = 0, damage = { [player] = 0, [rival] = 0 }, hits = {}, dodges = {}, blocks = {}, fought = 0, startTime = os.clock() } -- golpes y esquives por jugador (monedas)
 	r.fight = f
 	if npc then
 		npc.Parent = r.fighters
@@ -778,7 +864,10 @@ function Fight.Begin(player, r, rivalPlayer)
 			pause(f, false)
 			now = workspace:GetServerTimeNow()
 			setState(r, "Round", now + Config.RoundSeconds)
+			f.roundStart = os.clock()
 			waitPhase()
+			f.fought += os.clock() - f.roundStart
+			f.roundStart = nil
 			if not alive() or f.ko then break end
 			bell(r)
 		end
@@ -901,6 +990,12 @@ end
 function Fight.Start(combatService)
 	combat = combatService
 	Fight.BuildRing()
+ resultEvent = ReplicatedStorage.Remotes:FindFirstChild("ResultadoPelea") or Instance.new("RemoteEvent")
+ resultEvent.Name, resultEvent.Parent = "ResultadoPelea", ReplicatedStorage.Remotes
+ rematchEvent = ReplicatedStorage.Remotes:FindFirstChild("Revancha") or Instance.new("RemoteEvent")
+ rematchEvent.Name, rematchEvent.Parent = "Revancha", ReplicatedStorage.Remotes
+ rematchEvent.OnServerEvent:Connect(onRematch)
+ Players.PlayerRemoving:Connect(function(player) lastFight[player] = nil end)
  local skip=ReplicatedStorage.Remotes:FindFirstChild("SaltarIntro")
  if not skip then skip=Instance.new("RemoteEvent") skip.Name="SaltarIntro" skip.Parent=ReplicatedStorage.Remotes end
  skip.OnServerEvent:Connect(function(player)
@@ -1033,7 +1128,29 @@ function Fight.Start(combatService)
 				end
 				if gone then
 					-- En PvP, si uno se va a media pelea, la pelea se cancela para los dos (sin ganador ni monedas,
-					-- para que salirse no regale victorias).
+					-- para que salirse no regale victorias). Al que se queda se le muestra «ganaste por abandono» con
+					-- los stats de lo que hizo (multiplicador de abandono), sin victoria, monedas ni XP.
+					if f.pvp and not f.over then
+						f.over = true
+						for _, entry in ipairs({ { f.player, f.character, f.npc }, { f.npc, f.rivalCharacter, f.player } }) do
+							local stayer, character, leaver = entry[1], entry[2], entry[3]
+							local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+							if stayer.Parent == Players and stayer.Character == character and humanoid and humanoid.Health > 0 then
+								local fought = f.fought + (f.roundStart and os.clock() - f.roundStart or 0)
+								local summary = { seconds = os.clock() - f.startTime, fought = fought, won = true, abandoned = true,
+									hits = f.hits[stayer] or 0, dodges = f.dodges[stayer] or 0, blocks = f.blocks[stayer] or 0,
+									rounds = f.round, outcome = "Abandono", pvp = true }
+								task.spawn(function()
+									local reward = Fight.OnEnd and Fight.OnEnd(stayer, summary) or {}
+									Fight.Report(stayer, { Resultado = "Victoria", Metodo = "Abandono", Modo = "PvP", Ring = r.index,
+										Rival = leaver.DisplayName, Ganador = stayer.DisplayName, GanadorModelo = character,
+										DanoHecho = math.floor(f.damage[stayer] + 0.5), DanoRecibido = math.floor(f.damage[leaver] + 0.5),
+										Golpes = summary.hits, Esquives = summary.dodges, Bloqueos = summary.blocks, Rounds = f.round,
+										Stats = reward.Stats or {}, Monedas = 0, XP = 0, Nota = reward.Nota, Revancha = false })
+								end)
+							end
+						end
+					end
 					cleanup(f)
 				else
 					-- Vigilancia: nadie sale del ring durante la pelea; si algo falla, se regresa adentro.

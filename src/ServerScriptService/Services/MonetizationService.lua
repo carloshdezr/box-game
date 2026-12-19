@@ -186,9 +186,10 @@ function Service.Progress(player, xp, counts)
 end
 
 function Service.FightEnded(player, stats)
-	if stats.abandoned or (stats.seconds or 0) < Cosmetics.Coins.MinFightSeconds then return end
-	Service.Progress(player, M.Season.XP.Pelea + (stats.won and M.Season.XP.Victoria or 0),
-		{ Pelea = 1, Victoria = stats.won and 1 or 0, Golpe = stats.hits or 0, Esquive = stats.dodges or 0 })
+	if stats.abandoned or (stats.seconds or 0) < Cosmetics.Coins.MinFightSeconds then return 0 end
+	local xp = M.Season.XP.Pelea + (stats.won and M.Season.XP.Victoria or 0)
+	Service.Progress(player, xp, { Pelea = 1, Victoria = stats.won and 1 or 0, Golpe = stats.hits or 0, Esquive = stats.dodges or 0 })
+	return M.SeasonActive() and xp or 0
 end
 
 ---------------------------------------------------------------- compras

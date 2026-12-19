@@ -61,10 +61,26 @@ local function plant(model, cframe, scale)
 	end
 end
 
-local function glovePair(model, cframe, color)
-	for _, s in ipairs({ -0.55, 0.55 }) do
-		ball(model, "GuanteMuestra", V3(0.95, 1.05, 1.1), cframe * CF(s, 0.55, 0), color, Enum.Material.Leather)
-		cylinder(model, "PunoMuestra", 0.38, 0.5, cframe * CF(s, 0.05, 0.1), rgb(214, 208, 196), Enum.Material.Fabric)
+-- Guantes de verdad: el mismo guante de malla de los boxeadores (BoxerRig.GloveMolds) con los diseños de la tienda.
+local gloveMolds
+local function glovePair(model, cframe, style)
+	if gloveMolds == nil then
+		local ok, molds = pcall(function() return require(ReplicatedStorage.BoxerRig).GloveMolds() end)
+		gloveMolds = ok and molds or false
+	end
+	for i, side in ipairs({ "Left", "Right" }) do
+		local s = i == 1 and -0.5 or 0.5
+		if gloveMolds then
+			local g = gloveMolds[side]:Clone()
+			g.Name, g.Size = "GuanteMuestra", g.Size * 1.35
+			-- Acostado en la repisa, los nudillos hacia la plaza y un poco abierto.
+			g.CFrame = cframe * CF(s, 0.5, 0) * CFrame.Angles(math.rad(-90), math.rad(s * 30), 0)
+			g.Anchored, g.CanCollide, g.CanTouch, g.CanQuery, g.CastShadow = true, false, false, false, false
+			pcall(require(ReplicatedStorage.BoxerRig).GloveLook, g, style, style.Color or rgb(164, 52, 44))
+			g.Parent = model
+		else
+			ball(model, "GuanteMuestra", V3(0.95, 1.05, 1.1), cframe * CF(s, 0.55, 0), style.Color or rgb(164, 52, 44), Enum.Material.Leather)
+		end
 	end
 end
 
@@ -84,16 +100,57 @@ local function lockers(model, cframe, count)
 	part(model, "BancaLockers", V3(count * 1.7, 0.4, 1.2), cframe * CF(0, 1.3, -2), C.Wood, Enum.Material.WoodPlanks, true)
 end
 
-local function vending(model, cframe, tint)
-	part(model, "Expendedora", V3(3, 7.2, 2.4), cframe * CF(0, 3.6, 0), rgb(150, 40, 36):Lerp(tint, 0.4), Enum.Material.Metal, true)
-	local glass = part(model, "VidrioExpendedora", V3(1.9, 4.6, 0.1), cframe * CF(-0.35, 4.2, -1.22), rgb(255, 236, 200), Enum.Material.Neon)
-	glass.Transparency = 0.35
-	for row = 0, 3 do
-		for col = 0, 2 do
-			cylinder(model, "Lata", 0.2, 0.7, cframe * CF(-0.95 + col * 0.6, 2.6 + row * 1.1, -1.05), ({ rgb(200, 60, 50), rgb(60, 140, 200), rgb(230, 190, 70) })[(row + col) % 3 + 1], Enum.Material.Metal)
+-- Máquina de bebidas con frente decorado: marca inventada, vitrina iluminada con botellas, botones y bandeja.
+local function vending(model, cframe, tint, brand)
+	local body = tint:Lerp(rgb(30, 26, 26), 0.25)
+	-- Cuerpo: parte de atrás sólida y un marco al frente; la vitrina queda hundida para que se vean las botellas.
+	part(model, "Expendedora", V3(3.4, 7.4, 1.5), cframe * CF(0, 3.7, 0.45), body, Enum.Material.Metal, true)
+	part(model, "Expendedora", V3(0.18, 7.4, 0.9), cframe * CF(-1.61, 3.7, -0.75), body, Enum.Material.Metal, true)
+	part(model, "Expendedora", V3(1.02, 7.4, 0.9), cframe * CF(1.19, 3.7, -0.75), body, Enum.Material.Metal, true)
+	part(model, "Expendedora", V3(2.2, 1.45, 0.9), cframe * CF(-0.42, 6.675, -0.75), body, Enum.Material.Metal, true)
+	part(model, "Expendedora", V3(2.2, 1.55, 0.9), cframe * CF(-0.42, 0.775, -0.75), body, Enum.Material.Metal, true)
+	part(model, "TechoExpendedora", V3(3.6, 0.3, 2.6), cframe * CF(0, 7.45, 0), C.Iron, Enum.Material.Metal)
+	part(model, "ZocloExpendedora", V3(3.5, 0.5, 2.5), cframe * CF(0, 0.25, 0), C.Iron, Enum.Material.Metal)
+	-- Letrero de la marca arriba, iluminado.
+	local logo = part(model, "LogoExpendedora", V3(3.1, 1.2, 0.1), cframe * CF(0, 6.55, -1.23), tint:Lerp(Color3.new(1, 1, 1), 0.15), Enum.Material.SmoothPlastic)
+	local gui = Sign.Surface(logo, "Front", 60)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency, label.Size, label.Text = 1, UDim2.fromScale(1, 1), brand
+	label.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy, Enum.FontStyle.Italic)
+	label.TextScaled, label.TextColor3 = true, Color3.new(1, 1, 1)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color, stroke.Thickness, stroke.Parent = tint:Lerp(Color3.new(0, 0, 0), 0.6), 3, label
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0.06, 0), UDim.new(0.06, 0), UDim.new(0.12, 0), UDim.new(0.12, 0)
+	pad.Parent, label.Parent = label, gui
+	-- Vitrina: fondo claro iluminado, tres repisas de botellas y el vidrio encima.
+	part(model, "FondoVitrina", V3(2.1, 4.3, 0.1), cframe * CF(-0.42, 3.75, -0.45), rgb(255, 238, 210), Enum.Material.Neon)
+	-- Opaco: Roblox no dibuja piezas semitransparentes detrás de un vidrio (Glass).
+	local caps = { tint, rgb(232, 196, 80), rgb(80, 160, 210), rgb(230, 230, 230) }
+	for row = 0, 2 do
+		part(model, "RepisaVitrina", V3(2.1, 0.08, 0.5), cframe * CF(-0.42, 2.05 + row * 1.4, -0.8), rgb(180, 184, 190), Enum.Material.Metal)
+		for col = 0, 3 do
+			local at = cframe * CF(-1.2 + col * 0.52, 2.1 + row * 1.4, -0.8)
+			local tone = caps[(row + col) % 4 + 1]
+			cylinder(model, "Botella", 0.17, 0.72, at * CF(0, 0.36, 0), tone:Lerp(rgb(40, 30, 30), 0.25), Enum.Material.Glass)
+			cylinder(model, "Cuello", 0.08, 0.28, at * CF(0, 0.86, 0), tone:Lerp(rgb(40, 30, 30), 0.25), Enum.Material.Glass)
+			cylinder(model, "Tapa", 0.09, 0.08, at * CF(0, 1.03, 0), tone, Enum.Material.Metal)
 		end
 	end
-	part(model, "RanuraExpendedora", V3(0.6, 1, 0.12), cframe * CF(1.05, 4, -1.22), C.Iron, Enum.Material.Metal)
+	local glass = part(model, "VidrioExpendedora", V3(2.2, 4.4, 0.06), cframe * CF(-0.42, 3.75, -1.24), rgb(220, 235, 245), Enum.Material.Glass)
+	glass.Transparency = 0.7
+	part(model, "MarcoVitrina", V3(2.4, 0.2, 0.12), cframe * CF(-0.42, 6.0, -1.24), C.Iron, Enum.Material.Metal)
+	part(model, "MarcoVitrina", V3(2.4, 0.2, 0.12), cframe * CF(-0.42, 1.5, -1.24), C.Iron, Enum.Material.Metal)
+	-- Columna de botones, ranura de monedas y bandeja.
+	part(model, "PanelBotones", V3(0.7, 3.2, 0.08), cframe * CF(1.18, 4.2, -1.23), rgb(36, 34, 38), Enum.Material.Metal)
+	for i = 0, 4 do
+		local b = part(model, "Boton", V3(0.4, 0.3, 0.08), cframe * CF(1.18, 5.4 - i * 0.45, -1.28), i == 0 and rgb(120, 220, 120) or rgb(230, 225, 210), Enum.Material.Neon)
+		b.Transparency = 0.1
+	end
+	part(model, "RanuraExpendedora", V3(0.3, 0.5, 0.1), cframe * CF(1.18, 2.9, -1.28), C.Brass, Enum.Material.Metal)
+	part(model, "Bandeja", V3(2.2, 0.8, 0.12), cframe * CF(-0.2, 0.95, -1.24), rgb(24, 22, 24), Enum.Material.Metal)
+	part(model, "OrillaBandeja", V3(2.3, 0.1, 0.14), cframe * CF(-0.2, 1.38, -1.25), C.Brass, Enum.Material.Metal)
+	-- La vitrina brilla sola (neón): sin luz extra, para no pasar del límite de luces.
 end
 
 local function trophyCase(model, cframe)
@@ -219,6 +276,82 @@ local function doorFrame(model, frame, width, height, paint, glow, material)
 	light(lamp, "PointLight", glow, 14, 1)
 end
 
+-- Puerta de la sala VIP: dorado oscuro metálico con detalles negros, alfombra roja con orilla dorada y cordón
+-- de terciopelo entre postes de latón. Nada de amarillo plano.
+local DARK_GOLD, BLACK, VELVET = rgb(92, 66, 28), rgb(22, 20, 22), rgb(120, 18, 30) -- el metal de Roblox aclara el color: va oscuro
+local function vipDoor(model, frame, width, height, glow)
+	for _, s in ipairs({ -1, 1 }) do
+		local x = s * (width / 2 + 0.8)
+		local pillar = part(model, "PilarVIP", V3(1.6, height, 1.4), frame * CF(x, height / 2, -0.4), DARK_GOLD, Enum.Material.Metal, true)
+		pillar.Reflectance = 0.2
+		part(model, "BaseVIP", V3(2.1, 1.2, 1.9), frame * CF(x, 0.6, -0.4), BLACK, Enum.Material.Marble, true)
+		part(model, "CapitelVIP", V3(2.1, 0.6, 1.9), frame * CF(x, height - 0.3, -0.4), BLACK, Enum.Material.Marble)
+		for _, y in ipairs({ height * 0.35, height * 0.7 }) do
+			part(model, "FajaVIP", V3(1.7, 0.3, 1.5), frame * CF(x, y, -0.4), BLACK, Enum.Material.Metal)
+		end
+		part(model, "AcanaladoVIP", V3(0.25, height - 2.4, 0.08), frame * CF(x, height / 2, -1.13), DARK_GOLD:Lerp(BLACK, 0.45), Enum.Material.Metal)
+	end
+	local lintel = part(model, "DintelVIP", V3(width + 3.4, 1.4, 1.5), frame * CF(0, height + 0.7, -0.4), DARK_GOLD, Enum.Material.Metal, true)
+	lintel.Reflectance = 0.2
+	part(model, "FajaDintelVIP", V3(width + 3.5, 0.3, 1.6), frame * CF(0, height + 0.15, -0.4), BLACK, Enum.Material.Metal)
+	part(model, "CornisaVIP", V3(width + 4, 0.4, 1.9), frame * CF(0, height + 1.6, -0.4), BLACK, Enum.Material.Marble)
+	-- Alfombra roja con orilla dorada hacia la plaza.
+	local depth = 6
+	part(model, "OrillaAlfombraVIP", V3(width - 1, 0.06, depth + 0.4), frame * CF(0, 0.03, -depth / 2 - 0.6), DARK_GOLD, Enum.Material.Metal)
+	part(model, "AlfombraVIP", V3(width - 1.6, 0.08, depth), frame * CF(0, 0.05, -depth / 2 - 0.6), VELVET, Enum.Material.Fabric)
+	-- Postes de latón con cordón de terciopelo a los dos lados de la alfombra.
+	for _, s in ipairs({ -1, 1 }) do
+		local posts = {}
+		for i, z in ipairs({ -1.8, -depth - 0.4 }) do
+			local at = frame * CF(s * (width / 2 + 0.2), 0, z)
+			cylinder(model, "BaseCordon", 0.45, 0.15, at * CF(0, 0.08, 0), BLACK, Enum.Material.Metal)
+			cylinder(model, "PosteCordon", 0.12, 3, at * CF(0, 1.6, 0), DARK_GOLD, Enum.Material.Metal)
+			ball(model, "RemateCordon", V3(0.36, 0.36, 0.36), at * CF(0, 3.15, 0), DARK_GOLD, Enum.Material.Metal)
+			posts[i] = (at * CF(0, 2.8, 0)).Position
+		end
+		-- Cordón que cuelga en curva (cuatro tramos).
+		local a, b = posts[1], posts[2]
+		local points = {}
+		for k = 0, 4 do
+			local t = k / 4
+			points[k] = a:Lerp(b, t) - V3(0, math.sin(t * math.pi) * 0.7, 0)
+		end
+		for k = 1, 4 do
+			local p0, p1 = points[k - 1], points[k]
+			local seg = part(model, "Cordon", V3(0.16, 0.16, (p1 - p0).Magnitude + 0.08), CFrame.lookAt((p0 + p1) / 2, p1), VELVET, Enum.Material.Fabric)
+			seg.Shape = Enum.PartType.Cylinder
+			seg.Size = V3((p1 - p0).Magnitude + 0.08, 0.16, 0.16)
+			seg.CFrame = CFrame.lookAt((p0 + p1) / 2, p1) * CFrame.Angles(0, math.rad(90), 0)
+		end
+	end
+	-- Dos apliques de luz cálida a los lados y la luz dorada de la puerta.
+	for _, s in ipairs({ -1, 1 }) do
+		local at = frame * CF(s * (width / 2 + 0.8), height * 0.78, -1.3)
+		part(model, "ApliqueVIP", V3(0.5, 0.9, 0.4), at, BLACK, Enum.Material.Metal)
+		local bulb = ball(model, "FocoVIP", V3(0.45, 0.45, 0.45), at * CF(0, 0.6, -0.1), rgb(255, 214, 160), Enum.Material.Neon)
+		bulb.Transparency = 0.1
+	end
+	local lamp = part(model, "LuzPuerta", V3(1, 1, 1), frame * CF(0, height + 2, -3), glow, Enum.Material.Metal)
+	lamp.Transparency = 1
+	light(lamp, "PointLight", glow, 14, 0.8)
+end
+
+-- El portal VIP (MonetizationService) trae su marco dorado claro: se pinta igual que la puerta.
+local function paintVIPPortal(portal)
+	if not portal then return end
+	for _, d in ipairs(portal:GetDescendants()) do
+		if d:IsA("BasePart") then
+			if d.Name == "Marco" or d.Name == "Dintel" then
+				d.Color, d.Material, d.Reflectance = DARK_GOLD, Enum.Material.Metal, 0.2
+			elseif d.Name == "Rotulo" then
+				d.Color, d.Material = BLACK, Enum.Material.Metal
+			elseif d.Name == "Puerta" then
+				d.Color, d.Material = rgb(40, 14, 20), Enum.Material.Fabric
+			end
+		end
+	end
+end
+
 ---------------------------------------------------------------- 3. arco de los rings
 local function ringsArch(model)
 	local R = P.Rings
@@ -245,15 +378,46 @@ local function ringsArch(model)
 end
 
 ---------------------------------------------------------------- 4. puesto de la tienda
-local function crate(model, cframe, color)
-	local body = color:Lerp(rgb(40, 30, 24), 0.3)
-	part(model, "CajaCuerpo", V3(2.6, 1.4, 1.8), cframe * CF(0, 0.7, 0), body, Enum.Material.Wood)
-	local lid = part(model, "CajaTapa", V3(2.6, 1.8, 1.8), cframe * CF(0, 1.4, 0), body:Lerp(Color3.new(1, 1, 1), 0.08), Enum.Material.Wood)
-	lid.Shape = Enum.PartType.Cylinder
-	for _, x in ipairs({ -0.85, 0.85 }) do
-		part(model, "CajaFleje", V3(0.25, 1.45, 1.86), cframe * CF(x, 0.72, 0), C.Brass, Enum.Material.Metal)
+-- Caja como la de la interfaz: cuerpo oscuro, marco de metal en cada arista, asa arriba, broche y su emblema
+-- (estrella en la básica, corona en Campeón y Leyenda) con un brillo suave de su color.
+local function crate(model, cframe, info)
+	local W, H, D = 2.3, 1.7, 1.8
+	local trim, body = info.Trim, info.Body
+	part(model, "CajaCuerpo", V3(W, H, D), cframe * CF(0, H / 2, 0), body, Enum.Material.Metal)
+	part(model, "CajaTapaTono", V3(W + 0.02, 0.45, D + 0.02), cframe * CF(0, H - 0.22, 0), body:Lerp(Color3.new(1, 1, 1), 0.1), Enum.Material.Metal)
+	local e = 0.16
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			part(model, "CajaArista", V3(e, H + e, e), cframe * CF(sx * W / 2, H / 2, sz * D / 2), trim, Enum.Material.Metal)
+		end
+		for _, y in ipairs({ 0, H }) do
+			part(model, "CajaArista", V3(e, e, D + e), cframe * CF(sx * W / 2, y, 0), trim, Enum.Material.Metal)
+		end
 	end
-	part(model, "CajaChapa", V3(0.5, 0.6, 0.15), cframe * CF(0, 1.1, -0.95), C.Brass, Enum.Material.Metal)
+	for _, sz in ipairs({ -1, 1 }) do
+		for _, y in ipairs({ 0, H, H - 0.45 }) do
+			part(model, "CajaArista", V3(W + e, e * (y == H - 0.45 and 0.6 or 1), e), cframe * CF(0, y, sz * D / 2), trim, Enum.Material.Metal)
+		end
+	end
+	-- Asa: dos postes y la barra.
+	for _, sx in ipairs({ -0.55, 0.55 }) do part(model, "CajaAsa", V3(0.18, 0.5, 0.18), cframe * CF(sx, H + 0.25, 0), trim, Enum.Material.Metal) end
+	part(model, "CajaAsa", V3(1.28, 0.18, 0.2), cframe * CF(0, H + 0.5, 0), trim, Enum.Material.Metal)
+	part(model, "CajaBroche", V3(0.4, 0.38, 0.08), cframe * CF(0, H - 0.42, -D / 2 - 0.05), trim, Enum.Material.Metal)
+	-- Emblema al frente (sprite de la interfaz o estrella de texto).
+	local face = part(model, "CajaEmblema", V3(1.5, 1.0, 0.05), cframe * CF(0, 0.62, -D / 2 - 0.03), body, Enum.Material.Metal)
+	face.Transparency = 1
+	local gui = Sign.Surface(face, "Front", 80)
+	gui.LightInfluence = 0.2
+	if info.Emblem == "Estrella" then
+		local star = Instance.new("TextLabel")
+		star.BackgroundTransparency, star.Size, star.Text, star.TextScaled = 1, UDim2.fromScale(1, 1), "✦", true
+		star.Font, star.TextColor3, star.Parent = Enum.Font.GothamBlack, rgb(246, 248, 255), gui
+	else
+		Sign.Sprite(gui, info.Emblem, UDim2.fromScale(0.8, 0.8), UDim2.fromScale(0.5, 0.5))
+	end
+	-- Brillo suave: una franja de neón tenue bajo la tapa (sin luz real; la del puesto ilumina las tres).
+	local glowStrip = part(model, "CajaBrillo", V3(W - 0.2, 0.06, 0.04), cframe * CF(0, H - 0.5, -D / 2 - 0.03), trim, Enum.Material.Neon)
+	glowStrip.Transparency = 0.35
 end
 
 local function shop(model)
@@ -274,16 +438,19 @@ local function shop(model)
 	for _, info in ipairs(Cosmetics.Crates) do colors[info.Id] = info.Color end
 	for _, info in ipairs(S.Crates) do
 		local at = CFrame.lookAt(V3(x0, FLOOR + 3.7, info.Z), V3(x0 - 1, FLOOR + 3.7, info.Z))
-		crate(model, at, colors[info.Id] or C.Wood)
-		local plate = part(model, "LetreroCaja", V3(3.4, 1.2, 0.15), at * CF(0, 3.1, 0), colors[info.Id] or C.Wood, Enum.Material.Metal)
+		crate(model, at * CF(0, 0, 0.1), info)
+		local plate = part(model, "LetreroCaja", V3(3, 1.1, 0.15), at * CF(0, 3.2, 0.3), colors[info.Id] or C.Wood, Enum.Material.Metal)
 		Sign.Board(plate, { Title = info.Title, Icon = info.Icon, Color = colors[info.Id] or S.Glow }, "Front", 40)
 	end
 	-- Repisas con guantes en la pared del fondo.
 	local back = CFrame.lookAt(V3(HALF - 0.9, FLOOR, zc), V3(HALF - 1.9, FLOOR, zc))
-	local tones = { rgb(164, 52, 44), rgb(52, 84, 150), rgb(36, 34, 36), rgb(196, 150, 82) }
+	local styles = {}
+	for _, g in ipairs(Cosmetics.Gloves) do
+		if #styles < 10 then table.insert(styles, g) end
+	end
 	for i, y in ipairs({ 5.6, 8 }) do
 		part(model, "Repisa", V3(len - 1, 0.3, 1.6), back * CF(0, y, 0), C.Wood, Enum.Material.Wood)
-		for j = 0, 4 do glovePair(model, back * CF(-len / 2 + 2 + j * (len - 4) / 4, y + 0.15, 0), tones[(i + j) % 4 + 1]) end
+		for j = 0, 4 do glovePair(model, back * CF(-len / 2 + 2 + j * (len - 4) / 4, y + 0.15, 0), styles[((i - 1) * 5 + j) % math.max(#styles, 1) + 1] or {}) end
 	end
 	-- Toldo de lona a rayas sobre postes de hierro.
 	local depth = HALF - x0 + 1.5
@@ -309,9 +476,10 @@ local function shop(model)
 	local under = part(model, "LuzToldo", V3(1, 1, 1), CF(x0 + 2.5, FLOOR + 9.5, zc), C.Lamp, Enum.Material.Metal)
 	under.Transparency = 1
 	light(under, "PointLight", C.Lamp, 16, 1.2)
-	local glow = part(model, "LuzTienda", V3(1, 1, 1), signFrame * CF(0, -2.6, -2), S.Glow, Enum.Material.Metal)
+	-- Una sola luz cálida sobre las cajas (antes una por caja y otra naranja del letrero).
+	local glow = part(model, "LuzCajas", V3(1, 1, 1), CF(x0 - 1.5, FLOOR + 7.5, (S.Crates[1].Z + S.Crates[#S.Crates].Z) / 2), S.Glow, Enum.Material.Metal)
 	glow.Transparency = 1
-	light(glow, "PointLight", S.Glow, 12, 0.9)
+	light(glow, "PointLight", rgb(255, 196, 140), 9, 0.8)
 	-- Tendero: el mismo cuerpo de los boxeadores del juego, quieto detrás del mostrador.
 	local ok, keeper = pcall(function() return require(ReplicatedStorage.BoxerRig).Create({}) end)
 	if ok and keeper then
@@ -324,10 +492,12 @@ local function shop(model)
 		for _, d in ipairs(keeper:GetDescendants()) do
 			if d:IsA("BasePart") then d.Anchored, d.CanCollide, d.CastShadow = d.Name == "HumanoidRootPart", false, false end
 		end
-		local spot = V3(S.Keeper.X, FLOOR, S.Keeper.Y)
+		-- Tarima detrás del mostrador para que se vea de la cintura para arriba.
+		part(model, "Tarima", V3(3.2, 1, 3.2), CF(S.Keeper.X, FLOOR + 0.5, S.Keeper.Y), C.Wood, Enum.Material.WoodPlanks, true)
+		local spot = V3(S.Keeper.X, FLOOR + 1, S.Keeper.Y)
 		keeper:PivotTo(CFrame.lookAt(spot, spot + V3(-1, 0, 0)))
 		local box, size = keeper:GetBoundingBox()
-		keeper:PivotTo(keeper:GetPivot() + V3(0, FLOOR - (box.Position.Y - size.Y / 2), 0))
+		keeper:PivotTo(keeper:GetPivot() + V3(0, FLOOR + 1 - (box.Position.Y - size.Y / 2), 0))
 		keeper.Parent = model
 	else
 		warn("[LobbyPlaza] tendero: " .. tostring(keeper))
@@ -365,6 +535,24 @@ function Plaza.Apply()
 		end
 	end
 
+	-- Muro de madera para los tableros (LeaderboardService los cuelga encima): sale apenas del ladrillo hacia el spawn.
+	local B = P.BoardWall
+	if B then
+		local boardsWall = folder("MuroTableros")
+		local a3, b3 = V3(B.From.X, FLOOR, B.From.Y), V3(B.To.X, FLOOR, B.To.Y)
+		local length = (b3 - a3).Magnitude
+		local along = CFrame.lookAt((a3 + b3) / 2, b3)
+		local normal = -along.RightVector -- hacia la plaza (+x)
+		local base = along * CF(0, B.Height / 2, 0)
+		part(boardsWall, "PanelTableros", V3(0.5, B.Height, length + 0.6), base - normal * 0.5, C.Wood:Lerp(C.Iron, 0.25), Enum.Material.WoodPlanks, true).CastShadow = true
+		part(boardsWall, "CorniPanelTableros", V3(1, 0.6, length + 1), base * CF(0, B.Height / 2 + 0.3, 0) - normal * 0.3, C.Iron, Enum.Material.Metal)
+		part(boardsWall, "ZocloTableros", V3(0.8, 1.2, length + 0.8), along * CF(0, 0.6, 0) - normal * 0.3, C.Iron, Enum.Material.Metal, true)
+		-- Costado del lado del spawn: tapa el hueco entre el panel y el ladrillo.
+		local gapDepth = math.abs(B.To.X - (-HALF + 0.6))
+		local side = V3(B.To.X - gapDepth / 2, FLOOR + B.Height / 2, B.To.Y + 0.25)
+		part(boardsWall, "CostadoTableros", V3(gapDepth + 0.4, B.Height, 0.5), CF(side), C.Wood:Lerp(C.Iron, 0.25), Enum.Material.WoodPlanks, true)
+	end
+
 	ringsArch(folder("EntradaRings"))
 	shop(folder("Tienda"))
 
@@ -380,19 +568,20 @@ function Plaza.Apply()
 	local gymFrame = facingFrame(P.Gym.Position, P.Gym.Facing)
 	doorFrame(gymDoor, gymFrame, P.Gym.Width, 12.6, C.Iron, P.Gym.Glow, Enum.Material.Metal)
 	relocate(Workspace:FindFirstChild("PortalGYM"), V3(35, 20.5, 78), gymFrame)
-	local vipDoor = folder("PuertaVIP")
+	local vipModel = folder("PuertaVIP")
 	local vipFrame = facingFrame(P.VIP.Position, P.VIP.Facing)
-	doorFrame(vipDoor, vipFrame, P.VIP.Width, 12.6, C.Gold, P.VIP.Glow, Enum.Material.Metal)
+	vipDoor(vipModel, vipFrame, P.VIP.Width, 12.6, P.VIP.Glow)
 	local M = require(ReplicatedStorage.Config.Monetizacion)
 	relocate(Workspace:FindFirstChild("PortalVIP"), M.VIPRoom.Portal, vipFrame)
+	paintVIPPortal(Workspace:FindFirstChild("PortalVIP"))
 	M.VIPRoom.Return = (vipFrame * CF(0, 3.5, -5)).Position -- al salir de la sala VIP apareces frente a su puerta
 
 	-- Pared sur: lockers, máquinas de bebidas, vitrina de trofeos, banca y carteles (todo pegado al muro).
 	local south = function(x, depth) return CFrame.lookAt(V3(x, FLOOR, S - depth), V3(x, FLOOR, S - depth - 1)) end
 	lockers(decor, south(-13, 0.85), 4)
-	vending(decor, south(-6.5, 1.25), rgb(150, 40, 36))
+	vending(decor, south(-6.5, 1.25), rgb(168, 40, 36), "PUÑO COLA")
 	trophyCase(decor, south(0, 1.05))
-	vending(decor, south(6.5, 1.25), rgb(40, 90, 150))
+	vending(decor, south(6.5, 1.25), rgb(36, 96, 160), "RING FRESH")
 	bench(decor, south(12, 1.4))
 	poster(decor, south(-9.8, 0.1) * CF(0, 12.8, 0), P.Posters[1])
 	poster(decor, south(9.8, 0.1) * CF(0, 12.8, 0), P.Posters[2])
@@ -401,7 +590,7 @@ function Plaza.Apply()
 		local x = s * (HALF - 2.4)
 		local north = CFrame.lookAt(V3(x, FLOOR, N + 1.35), V3(x, FLOOR, N + 2.35))
 		poster(decor, north * CF(0, 15.6, 0), P.Posters[2 + i], 0.66)
-		plant(decor, CF(V3(s * 14.6, FLOOR, N + 2.6)), 1.05) -- junto al arco, sin tapar los tableros
+		if s > 0 then plant(decor, CF(V3(s * 14.6, FLOOR, N + 2.6)), 1.05) end -- del lado izquierdo están los tableros
 	end
 	-- Lámparas colgantes altas, fuera de la línea entre el spawn y los letreros.
 	for _, s in ipairs({ -1, 1 }) do

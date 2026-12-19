@@ -235,7 +235,8 @@ function Figure.Create(parent, kind, item, size, options)
 	local world = Instance.new("WorldModel")
 	world.Parent = view
 	-- Guante elegido (Equipo): la copia se lo pone sin equiparlo de verdad.
-	local fig = build(options.Silhouette, options.Glove)
+	-- options.Character: copia de un personaje concreto (p. ej. el ganador en la pantalla de resultado).
+	local fig = build(options.Silhouette, options.Glove, options.Character)
 	if not fig then return view, function() end end
 	fig.model.Parent = world
 	local clipName, at = clipFor(kind, item)

@@ -197,6 +197,7 @@ end
 
 ---------------------------------------------------------------- ciclo
 local lastState, fightStart, lastCounter = nil, nil, nil
+local lastClock = string.format("%d:%02d", math.floor(Config.RoundSeconds / 60), Config.RoundSeconds % 60)
 -- Porcentaje de vida: redondeado hacia arriba (1 % hasta caer a 0), y se pinta naranja y luego rojo al bajar.
 local function showPercent(entry, value, maximum)
 	local ratio = math.clamp((value or 0) / math.max(maximum or 1, 1), 0, 1)
@@ -247,7 +248,19 @@ RunService.RenderStepped:Connect(function()
 	for i, dot in ipairs(dots) do dot.ImageColor3 = i <= round and Kit.Tone.Oro or Color3.fromRGB(70, 78, 94) end
 	local ends = ring:GetAttribute("Fin")
 	local left = ends and math.max(0, math.ceil(ends - now)) or 0
-	clock.Text = state == "Round" and string.format("%d:%02d", math.floor(left / 60), left % 60) or "—"
+	-- El reloj nunca queda en «—»: en el round cuenta hacia atrás, en el descanso muestra el descanso y al terminar
+	-- (KO o resultado) se queda congelado en el tiempo en que acabó la pelea.
+	if state == "Round" then
+		lastClock = string.format("%d:%02d", math.floor(left / 60), left % 60)
+		clock.Text = lastClock
+	elseif state == "Descanso" then
+		clock.Text = string.format("0:%02d", left)
+	elseif state == "Presentacion" then
+		lastClock = string.format("%d:%02d", math.floor(Config.RoundSeconds / 60), Config.RoundSeconds % 60)
+		clock.Text = lastClock
+	else
+		clock.Text = lastClock
+	end
 	-- Letrero central según el momento de la pelea
 	if state ~= lastState then
 		if state == "Round" then fightStart = now end
@@ -255,7 +268,8 @@ RunService.RenderStepped:Connect(function()
 	end
 	-- Mientras el ganador festeja (cámara encima de él), solo el letrero de arriba; luego el panel.
 	local celebrating = state == "Resultado" and now < (ring:GetAttribute("FestejoHasta") or 0)
-	local showResult = state == "Resultado" and not celebrating
+	-- El panel de resultado ahora es la pantalla completa de ResultadoPelea.client (2026-12-18).
+	local showResult = false
 	if showResult and not result.Visible then Kit.Pop(result, 0.5) end
 	result.Visible = showResult
 	-- En el festejo el letrero va abajo, para no tapar al que gana.

@@ -1,5 +1,53 @@
 # Economía: monedas, cajas y cosméticos
 
+## Stats por pelear · 2026-12-18 · [claude]
+Al terminar cada pelea, en sparring contra Beto o en PvP, el servidor da stats según lo que hiciste. Código en `Services/FightRewards.lua`; números en `Config/Fight.lua` → `StatRewards`.
+
+**Qué da cada cosa** (antes de multiplicar; máximo 3 por stat en una pelea):
+
+| Lo que hiciste | Stat | Por cada uno |
+|---|---|---|
+| Golpe limpio conectado | Fuerza | 0.08 |
+| Esquive | Velocidad | 0.25 |
+| Golpe bloqueado | Defensa | 0.15 |
+| Minuto peleando (solo rounds) | Stamina | 0.8 |
+| Round aguantado | Stamina | 0.4 |
+
+**Multiplicadores:**
+- Resultado: ganar ×1.25, empate ×0.9, perder ×0.6. Si el rival se va, ganas por abandono y recibes los stats, pero sin monedas, XP ni victoria.
+- Modo: PvP ×1 y sparring ×0.45.
+- Sparring cada vez vale menos: cada pelea contra Beto del mismo día vale ×0.8 de la anterior (la 1.ª ×1, la 4.ª ×0.51, la 8.ª ×0.21).
+
+**Topes:**
+- Por día (UTC): 12 puntos contra Beto y 60 en PvP. El de PvP evita que dos cuentas se regalen stats.
+- Nunca pasa del tope del rango (Novato 100, Amateur 250 y Semi-pro 500), igual que el gym.
+- Peleas de menos de 25 s no dan nada.
+- Una pelea terminada siempre da al menos 1 punto mientras quede espacio en el día y en el rango.
+- Los decimales se acumulan para la siguiente pelea de la misma sesión.
+
+**Ejemplos** (puntos totales):
+
+| Pelea | Puntos |
+|---|---|
+| PvP de 3 rounds, ganada (40 golpes, 8 esquives, 10 bloqueos) | ≈ 12 |
+| La misma pelea, perdida | ≈ 4–5 |
+| Contra Beto, ganada, 1.ª del día | ≈ 5 |
+| Contra Beto, ganada, 4.ª del día | ≈ 3 |
+| KO rápido a Beto (≈ 1 min) | 1–2 |
+
+**Por qué el gym sigue siendo lo principal:**
+- El gym da hasta 4 puntos por minuto en un stat (`Training.MaxPerMinute`), unos 12 en 3 minutos.
+- Una pelea de PvP de 3 minutos da unos 12 repartidos en 4 stats.
+- Contra Beto, como mucho 12 al día.
+
+Pelear complementa el entrenamiento y premia jugar bien, pero no lo reemplaza.
+
+**Monedas y XP:**
+- Cada punto de stat ganado peleando da lo mismo que en el gym: 6 monedas (`Cosmetics.TrainingPerPoint`, con el multiplicador de monedas) y 4 XP del pase (`PuntoEntreno`, solo si la pelea dio XP).
+- Se suman a las monedas y XP normales de la pelea, y la pantalla de resultado muestra el total.
+
+**Dato guardado nuevo:** el campo opcional `Peleas = { Dia, Sparring, PvP, N }` lleva los puntos ganados hoy en cada modo y cuántas peleas contra Beto llevas. Se reinicia solo al cambiar el día. Los datos que ya existen no cambian.
+
 ## Monetización · 2026-12-18 · [claude]
 **Regla:** todo lo que se vende con Robux es **cosmético o de comodidad**. Nada cambia daño, defensa, velocidad, energía ni el tope de stats de cada rango. Precios e IDs en `src/ReplicatedStorage/Config/Monetizacion.lua`.
 

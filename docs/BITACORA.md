@@ -1,5 +1,61 @@
 # Bitácora
 
+## 2026-12-18 19:00 · [claude] · Diseño
+- Qué hice:
+  - **Detalles del lobby** (la distribución aprobada no se movió):
+    - Tienda: las 3 cajas con la forma de la interfaz (cuerpo oscuro, cantos de metal, asa, cerrojo y emblema: estrella plateada, corona dorada y corona roja) y una franja de brillo.
+    - Repisas con guantes reales del juego (los moldes de `BoxerRig` con 10 estilos de la tienda), no esferas.
+    - Tendero detrás del mostrador sobre una tarima.
+    - Puerta VIP en dorado oscuro metálico con bases, capiteles y bandas negras, puerta de terciopelo, alfombra roja con orilla dorada, postes con cordón y apliques de luz.
+    - Máquinas de bebidas «PUÑO COLA» y «RING FRESH»: logo, vitrina hundida e iluminada con 12 botellas, botones, ranura y bandeja.
+    - Tableros: muro inclinado y spawn girado 3°, para que el panel de stats en PC ya no los tape.
+  - **Stats por pelear**:
+    - Golpes conectados dan Fuerza, esquives Velocidad, bloqueos Defensa, y tiempo y rounds Stamina.
+    - Ganar da bono y perder da menos. Sparring rinde ×0.45 con rendimientos decrecientes y tope diario.
+    - Respeta el tope del rango. Todo en el servidor (`FightRewards`), con los números en `Config/Fight.StatRewards` y la explicación en ECONOMIA.md.
+  - **Pantalla de resultado nueva** al estilo VS:
+    - Fondo partido azul/rojo, título inclinado, barritas // y el ganador en pose de festejo.
+    - Muestra la forma (KO, puntos o abandono), 5 cifras (daño hecho y recibido, golpes, esquives y bloqueos), los stats uno por uno con su barra subiendo, y las monedas y XP del pase.
+    - Botones REVANCHA y SALIR, sonido de entrada y ovación. Se cierra sola a los 25 s.
+  - **Errores del final de la pelea**:
+    - Cámara: toma limpia de frente al ganador que nunca se ladea. Si de frente saldría del ring, usa el lado con más espacio.
+    - Reloj: se congela en el último segundo y ya no muestra «—».
+    - El KO cae dentro del ring, a 5.5 studs de las cuerdas y sobre la lona.
+- Archivos tocados:
+  - Config: `Plaza`, `Gym` (SpawnYaw) y `Fight` (StatRewards, KOClearance, ResultScreenSeconds y RematchSeconds).
+  - Services: `LobbyPlaza`, `GymService`, `FightService` (resumen, revancha, KO y bloqueos), `FightRewards` (nuevo), `MonetizationService`, `PlayerDataSchema` y `PlayerDataService` (campo `Peleas`).
+  - `Main.server`, `BoxerRig` y `CosmeticFigure`.
+  - Clientes: `ResultadoPelea.client` (nuevo), `FightHUD`, `Festejo` y `Finisher`.
+  - Docs: `ECONOMIA`, `comparacion.html#detalles` y 18 capturas en `propuestas-codex/detalles-pelea/`.
+- Cómo probarlo:
+  - Play y mira el lobby desde el spawn: los tableros quedan a la derecha del panel de stats.
+  - Pelea contra Beto más de 25 s y gánale por KO.
+    - Beto cae en la lona, dentro del ring.
+    - La cámara toma al ganador de frente y el reloj queda congelado.
+    - Luego sale la pantalla de resultado con los stats subiendo.
+  - Pulsa REVANCHA: empieza otra pelea contra Beto. SALIR la cierra.
+- Prueba hecha (datos en memoria, nunca los reales):
+  - Varias peleas por KO contra Beto en PC y en el simulador de iPhone.
+  - REVANCHA probada (empieza otra pelea en el mismo ring).
+  - Rendimientos decrecientes vistos: tras muchas peleas el mismo día, una pelea larga dio solo +1.
+  - Jugador nuevo, primera pelea de 45 s: +1 Fuerza, +105 monedas y +39 XP.
+  - Sin errores en la consola, salvo el aviso de siempre del sonido 203785492.
+- Medidas (Play en PC):
+
+  | Medida | Antes | Después |
+  |---|---|---|
+  | Piezas | 4136 | 4279 |
+  | Luces | 121 | 121 |
+  | Lobby: piezas | 396 | 473 |
+  | Lobby: luces | 12 | 12 |
+  | FPS en iPhone simulado | — | 60 (peor 5 %: 56) |
+
+- Qué quedó mal o pendiente:
+  - PvP solo está probado por código, no con dos jugadores. Falta probar que la revancha pida a los dos y el abandono.
+  - Una pelea corta contra Beto da 1 punto. Es a propósito, pero hay que ver si a Carlos le parece poco.
+  - En la pantalla de resultado del celular, el botón SONIDOS (solo existe en Studio) queda encima de la tarjeta del ganador.
+- Siguiente paso recomendado: Carlos juega una pelea completa contra Beto y una PvP con dos cuentas en Studio («Iniciar» con 2 jugadores) y ajusta los números de `StatRewards` si quiere más o menos.
+
 ## 2026-12-18 17:54 · [claude] · Diseño
 - Qué hice:
   - Hice el plano [plano-final.png](propuestas-codex/plano-final.png) y rehíce el lobby con él. Reemplaza la plaza M2.

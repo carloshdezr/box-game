@@ -21,23 +21,27 @@ return {
 	Carpet = { Width = 6, From = 36, To = 58.5, Color = rgb(128, 56, 48) },
 
 	-- Tableros de clasificación en la pared oeste (LeaderboardService los arma y los llena).
-	BoardSize = Vector2.new(5.8, 14),
+	BoardSize = Vector2.new(4, 14),
 	BoardLift = 1.4,
+	-- 2026-12-18: los tableros van sobre un muro de madera apenas inclinado (MuroTableros): pegado al ladrillo junto al
+	-- arco y separado 3.5 studs del lado del spawn. Así se ven completos desde el spawn y en PC el panel de stats
+	-- (arriba a la izquierda) no los tapa. Girarlos hacia el spawn no sirve: se tapan entre ellos.
+	BoardWall = { From = V2(-17.1, 37.7), To = V2(-13.9, 52.4), Height = 17.5 },
 	Boards = {
-		{ Id = "Victorias", Title = "VICTORIAS", Icon = "Trofeo", Color = rgb(52, 102, 172), Position = Vector3.new(-17.45, 20.5, 39.4), Facing = Vector3.new(1, 0, 0) },
-		{ Id = "Rango", Title = "RANGO", Icon = "Corona", Color = rgb(196, 112, 50), Position = Vector3.new(-17.45, 20.5, 46.2), Facing = Vector3.new(1, 0, 0) },
-		{ Id = "Fuerza", Title = "FUERZA", Icon = "StatFuerza", Color = rgb(168, 52, 44), Position = Vector3.new(-17.45, 20.5, 53), Facing = Vector3.new(1, 0, 0) },
+		{ Id = "Victorias", Title = "VICTORIAS", Icon = "Trofeo", Color = rgb(52, 102, 172), Position = Vector3.new(-16.13, 20.5, 40.26), Facing = Vector3.new(0.977, 0, -0.213) },
+		{ Id = "Rango", Title = "RANGO", Icon = "Corona", Color = rgb(196, 112, 50), Position = Vector3.new(-15.11, 20.5, 44.96), Facing = Vector3.new(0.977, 0, -0.213) },
+		{ Id = "Fuerza", Title = "FUERZA", Icon = "StatFuerza", Color = rgb(168, 52, 44), Position = Vector3.new(-14.09, 20.5, 49.67), Facing = Vector3.new(0.977, 0, -0.213) },
 	},
 
 	-- Puesto de la tienda (lado este): mostrador mirando a la plaza, cajas a la vista y tendero.
 	Shop = {
 		CounterX = 11, From = 45, To = 57.4, -- mostrador a lo largo de z
-		Keeper = V2(15, 51.2),
+		Keeper = V2(14.2, 55.6), -- al final del mostrador, sin cajas enfrente: se ve desde el spawn
 		Trigger = V2(8, 51.2), Radius = 6.5, -- al entrar a este radio se abre la tienda
 		Crates = { -- Config/Cosmetics → Crates; el color sale de ahí
-			{ Id = "basica", Title = "BÁSICA", Icon = "CajaBasica", Z = 47.4 },
-			{ Id = "campeon", Title = "CAMPEÓN", Icon = "CajaCampeon", Z = 51.2 },
-			{ Id = "leyenda", Title = "LEYENDA", Icon = "CajaLeyenda", Z = 55 },
+			{ Id = "basica", Title = "BÁSICA", Icon = "CajaBasica", Z = 46.5, Emblem = "Estrella", Trim = rgb(206, 212, 222), Body = rgb(30, 33, 42) },
+			{ Id = "campeon", Title = "CAMPEÓN", Icon = "CajaCampeon", Z = 49.7, Emblem = "Corona", Trim = rgb(214, 168, 70), Body = rgb(70, 22, 30) },
+			{ Id = "leyenda", Title = "LEYENDA", Icon = "CajaLeyenda", Z = 52.9, Emblem = "CoronaRoja", Trim = rgb(232, 92, 112), Body = rgb(46, 24, 58) },
 		},
 		Glow = rgb(255, 160, 70),
 	},

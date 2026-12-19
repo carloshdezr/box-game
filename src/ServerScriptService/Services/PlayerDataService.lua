@@ -328,7 +328,7 @@ local function deepCopy(value)
 	for k, v in pairs(value) do copy[k] = deepCopy(v) end
 	return copy
 end
-local FIELDS = { Boosts = true, Perfil = true, Temporada = true }
+local FIELDS = { Boosts = true, Perfil = true, Temporada = true, Peleas = true }
 function Service.GetField(player, field)
 	local session = ready(player)
 	if not session or not FIELDS[field] then return nil, false end

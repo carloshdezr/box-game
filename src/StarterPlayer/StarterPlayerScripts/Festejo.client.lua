@@ -61,57 +61,84 @@ RunService.Heartbeat:Connect(function()
 	wasActive = active
 end)
 
----------------------------------------------------------------- cámara del festejo de victoria
-local watching = nil
-local function focus(character)
-	local root = character:FindFirstChild("HumanoidRootPart")
-	local started, untilTime = character:GetAttribute("FestejoInicio"), character:GetAttribute("FestejoHasta")
-	if not root or not started or not untilTime then return end
-	-- Solo quien estaba en esa pelea (el ganador o su rival).
-	local mine = player.Character
-	if character ~= mine and not (mine and (mine:GetAttribute("EnPelea") or player:GetAttribute("EnPelea"))) then return end
-	local C = Cosmetics.EmoteCamera
-	local emote = Cosmetics.EmoteOf(character:GetAttribute("Festejo"))
-	local distance = (emote and emote.CameraDistance) or C.Distance
-	-- Sigue a la cadera (los festejos épicos saltan, giran y se mueven), suavizada para que no tiemble.
-	local hips = character:FindFirstChild("LowerTorso") or root
-	local followed = hips.Position
-	local token = {}
-	watching = token
-	RunService:UnbindFromRenderStep("Festejo")
-	RunService:BindToRenderStep("Festejo", Enum.RenderPriority.Camera.Value + 20, function()
-		local now = workspace:GetServerTimeNow()
-		if watching ~= token or not root.Parent or now >= untilTime + C.BlendSeconds then
-			RunService:UnbindFromRenderStep("Festejo")
-			if watching == token then watching = nil end
-			return
+---------------------------------------------------------------- toma final de la pelea (2026-12-18)
+-- Desde que termina el remate del KO (o suena la campana final) hasta que abre la pantalla de resultado, la cámara de
+-- los dos peleadores hace una toma limpia del ganador: de frente, a la altura del pecho, sin inclinarse (antes quedaba
+-- vista desde arriba y chueca). Se mezclan posiciones, no rotaciones, así nunca rueda. Gira despacio durante el festejo.
+local CollectionService = game:GetService("CollectionService")
+local Finisher = require(ReplicatedStorage.Config:WaitForChild("Fight")).Finisher
+local function myRing()
+	for _, ring in ipairs(CollectionService:GetTagged("Ring")) do
+		if ring:GetAttribute("Jugador") == player.UserId or ring:GetAttribute("Jugador2") == player.UserId then return ring end
+	end
+end
+local function fighters(ring)
+	local list = {}
+	local folder = ring:FindFirstChild("Peleadores")
+	for _, model in ipairs(folder and folder:GetChildren() or {}) do table.insert(list, model) end
+	for _, id in ipairs({ ring:GetAttribute("Jugador"), ring:GetAttribute("Jugador2") }) do
+		local other = Players:GetPlayerByUserId(id or 0)
+		if other and other.Character then table.insert(list, other.Character) end
+	end
+	return list
+end
+-- Ganador: en el KO, el que sigue de pie; en el resultado, el que festeja.
+local function winnerOf(ring, state)
+	for _, model in ipairs(fighters(ring)) do
+		if model:FindFirstChild("HumanoidRootPart") then
+			if state == "KO" and not model:GetAttribute("KO") then return model end
+			if state == "Resultado" and model:GetAttribute("FestejoVictoria") then return model end
 		end
-		-- Entra y sale mezclándose con la cámara normal; gira despacio alrededor del ganador, de frente.
-		local t = now - started
-		local w = math.clamp(math.min(t, untilTime + C.BlendSeconds - now) / C.BlendSeconds, 0, 1)
-		w = w * w * (3 - 2 * w)
-		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
-		look = look.Magnitude > 0.01 and look.Unit or Vector3.zAxis
-		local angle = math.rad(C.Orbit) * math.clamp(t / math.max(untilTime - started, 0.1), 0, 1) - math.rad(C.Orbit / 2)
-		local dir = CFrame.Angles(0, angle, 0):VectorToWorldSpace(look)
-		followed = followed:Lerp(hips.Position, 0.15)
-		local lift = (followed - root.Position) * Vector3.new(1, 0.5, 1) -- la mitad del salto en vertical
-		local target = root.Position + lift + Vector3.new(0, C.Height * 0.5, 0)
-		local eye = root.Position + lift + dir * distance + Vector3.new(0, C.Height, 0)
-		camera.CFrame = camera.CFrame:Lerp(CFrame.lookAt(eye, target), w)
-	end)
+	end
 end
-
-local function track(character)
-	if not character:IsA("Model") then return end
-	character:GetAttributeChangedSignal("FestejoInicio"):Connect(function()
-		if character:GetAttribute("FestejoVictoria") then focus(character) end
-	end)
-end
--- Ganadores posibles: jugadores y NPC del ring (los NPC no son personajes de Players).
-for _, model in ipairs(workspace:GetDescendants()) do
-	if model:IsA("Model") and model:FindFirstChildOfClass("Humanoid") then track(model) end
-end
-workspace.DescendantAdded:Connect(function(object)
-	if object:IsA("Humanoid") and object.Parent then track(object.Parent) end
+local shot -- { eye, target, started }
+RunService:BindToRenderStep("TomaFinal", Enum.RenderPriority.Camera.Value + 20, function(dt)
+	local ring = myRing()
+	local state = ring and ring:GetAttribute("Estado")
+	local now = workspace:GetServerTimeNow()
+	local active = ring and (state == "KO" or state == "Resultado")
+		and now >= (ring:GetAttribute("RemateInicio") or 0) + Finisher.Seconds -- el remate tiene su propia cámara
+		and not (player.PlayerGui:FindFirstChild("ResultadoPelea") and player.PlayerGui.ResultadoPelea.Enabled)
+	local winner = active and winnerOf(ring, state)
+	local root = winner and winner:FindFirstChild("HumanoidRootPart")
+	if not root then shot = nil return end
+	local C = Cosmetics.EmoteCamera
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	look = look.Magnitude > 0.01 and look.Unit or Vector3.zAxis
+	-- Festejo: gira despacio alrededor del ganador; antes (conteo del KO) queda fija de frente.
+	local started, untilTime = winner:GetAttribute("FestejoInicio"), winner:GetAttribute("FestejoHasta")
+	local angle = 0
+	if state == "Resultado" and started and untilTime then
+		angle = math.rad(C.Orbit) * (math.clamp((now - started) / math.max(untilTime - started, 0.1), 0, 1) - 0.5)
+	end
+	-- Si de frente la cámara saldría del ring (el ganador mira a las cuerdas), usa el lado con más espacio.
+	local center, limit = winner:GetAttribute("RingCentro"), winner:GetAttribute("RingLimite")
+	if typeof(center) == "Vector3" and type(limit) == "number" then
+		local function room(v)
+			local p = (root.Position + v * (C.Distance + 4)) - center
+			return limit + 3 - math.max(math.abs(p.X), math.abs(p.Z))
+		end
+		if room(look) < 0 then
+			local best, bestRoom = look, room(look)
+			for _, turn in ipairs({ 45, -45, 90, -90, 135, -135, 180 }) do
+				local v = CFrame.Angles(0, math.rad(turn), 0):VectorToWorldSpace(look)
+				if room(v) > bestRoom then best, bestRoom = v, room(v) end
+			end
+			look = best
+		end
+	end
+	local dir = CFrame.Angles(0, angle, 0):VectorToWorldSpace(look)
+	-- Encuadre abierto y fijo en el ganador (no sigue la cadera): saltos y mortales caben completos.
+	local base = root.Position
+	local goalTarget = base + Vector3.new(0, 0.8, 0)
+	local goalEye = base + dir * (C.Distance + 4) + Vector3.new(0, C.Height + 1.2, 0)
+	if not shot then
+		-- Arranca desde donde estaba la cámara y llega en BlendSeconds.
+		shot = { eye = camera.CFrame.Position, target = camera.CFrame.Position + camera.CFrame.LookVector * 10 }
+	end
+	local k = 1 - math.exp(-dt / math.max(C.BlendSeconds * 0.35, 0.05))
+	shot.eye = shot.eye:Lerp(goalEye, k)
+	shot.target = shot.target:Lerp(goalTarget, k)
+	camera.CFrame = CFrame.lookAt(shot.eye, shot.target)
+	camera.Focus = CFrame.new(shot.target)
 end)

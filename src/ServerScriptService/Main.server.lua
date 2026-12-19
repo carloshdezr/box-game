@@ -57,9 +57,19 @@ Monetization.Start(PlayerData, Economy, Fight)
 -- Lobby con el plano M2 (Config/Plaza.lua): va al final porque mueve la tienda, el tablero y las puertas.
 local plazaOk, plazaError = pcall(require(Services.LobbyPlaza).Apply)
 if not plazaOk then warn("[LobbyPlaza] " .. tostring(plazaError)) end
+-- Fin de pelea: monedas, XP del pase y stats por pelear (FightRewards). Devuelve lo que ve la pantalla de resultado.
+local FightRewards = require(Services.FightRewards)
 Fight.OnEnd = function(player, stats)
 	if not stats.won then PlayerData.EndStreak(player) end -- perder corta la racha (clasificación)
-	task.spawn(Monetization.FightEnded, player, stats) -- XP y misiones del pase de temporada
-	return Economy.FightEnded(player, stats)
+	local xp = Monetization.FightEnded(player, stats) or 0 -- XP y misiones del pase de temporada
+	local coins = Economy.FightEnded(player, stats) or 0
+	local list, points, note = FightRewards.Grant(PlayerData, player, stats, stats.outcome, stats.pvp)
+	-- Cada punto de stat también da monedas y XP de entrenamiento (EconomyService y MonetizationService lo cuentan solos).
+	local Cosmetics = require(game:GetService("ReplicatedStorage").Config.Cosmetics)
+	local Season = require(game:GetService("ReplicatedStorage").Config.Monetizacion).Season
+	coins += points * Cosmetics.Coins.TrainingPerPoint * Economy.CoinMultiplier(player)
+	if xp > 0 then xp += points * Season.XP.PuntoEntreno end -- solo con temporada activa
+	return { Monedas = coins, XP = xp, Stats = list, Nota = note }
 end
+game:GetService("Players").PlayerRemoving:Connect(FightRewards.Forget)
 require(Services.StudioDebug).Start(PlayerData, Combat, Apparatus, Fight)

@@ -27,6 +27,7 @@ return {
 	WallHeight = 25, -- techo
 	DoorWidth = 24,
 	SpawnOffset = Vector3.new(0, 4, 61), -- en la plaza del lobby (Config/Plaza.lua), de frente al arco de los rings
+	SpawnYaw = 3, -- grados a la izquierda: así en PC el panel de stats no tapa los tableros de clasificación
 	-- Zonas: rectángulos en x/z. Fuera de ellas (pasillos, recepción) rigen las reglas del gym.
  Zones = {
   Box={MinX=-76,MaxX=76,MinZ=North,MaxZ=35}, -- gym + rings

@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-12-18 · Stats por pelear · [claude]
+- Cada pelea terminada da stats según lo hecho: golpes a Fuerza, esquives a Velocidad, bloqueos a Defensa, y tiempo y rounds a Stamina. Pedido por Carlos.
+- Sparring contra Beto rinde ×0.45, cada pelea del día vale ×0.8 de la anterior y hay tope de 12 al día. PvP tiene tope de 60 al día para que no se regalen stats entre cuentas.
+- El gym sigue siendo lo principal: hasta 4 por minuto en un stat, contra unos 12 repartidos en una pelea PvP de 3 minutos.
+- Campo guardado nuevo y opcional `Peleas`. No cambia los datos que ya existen.
+- Números en `Config/Fight.StatRewards`; explicación en [ECONOMIA](ECONOMIA.md).
+
+## 2026-12-18 · Tableros en muro inclinado · [claude]
+- Los 3 tableros del lobby van en un muro inclinado hacia el spawn y el spawn gira 3° (`Gym.SpawnYaw`), para que el panel de stats en PC no los tape. Inclinar cada tablero por separado hacía que se taparan entre ellos.
+
 ## 2026-12-18 · Lobby final al estilo de los simuladores populares · [claude]
 - Por pedido de Carlos reemplaza la plaza M2 y la paleta cálida de «Un solo estilo para todo el edificio». La luz global vuelve a la de 8a5d19f.
 - Tienda y clasificación no son cuartos: la tienda es un puesto abierto junto al spawn que se abre al acercarte, y la clasificación son 3 tableros en la pared. El spawn mira a los rings, la actividad principal.

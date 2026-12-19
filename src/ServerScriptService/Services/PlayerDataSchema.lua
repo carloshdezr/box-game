@@ -63,7 +63,7 @@ function Schema.Validate(data)
 	end
 	if data.Recibos ~= nil and not stringList(data.Recibos, 200) then return false end
 	-- Monetización (2026-12-18): campos opcionales Boosts, Perfil y Temporada.
-	for _, field in ipairs({ "Boosts", "Perfil", "Temporada" }) do
+	for _, field in ipairs({ "Boosts", "Perfil", "Temporada", "Peleas" }) do
 		if data[field] ~= nil and not Schema.ValidField(field, data[field]) then return false end
 	end
 	return true
@@ -97,6 +97,12 @@ function Schema.ValidField(field, value)
 			else
 				return false
 			end
+		end
+		return true
+	elseif field == "Peleas" then
+		-- Stats por pelear (2026-12-18): { Dia = día UTC, Sparring = puntos de hoy, PvP = puntos de hoy, N = peleas de sparring hoy }
+		for key, v in pairs(value) do
+			if (key ~= "Dia" and key ~= "Sparring" and key ~= "PvP" and key ~= "N") or not int(v, 0) then return false end
 		end
 		return true
 	elseif field == "Temporada" then

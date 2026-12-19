@@ -618,13 +618,14 @@ end
 -- Lanza al rival hacia atrás un instante (el Humanoid frena la velocidad suelta, por eso va con LinearVelocity).
 -- 2026-12-13: en el ring el vuelo se acorta para terminar antes de las cuerdas (BoxerCombat.RingRoom) y la fuerza ya
 -- no es infinita: así no atraviesa ni salta las paredes del ring.
-function Rig.Launch(model,velocity,seconds)
+-- clearance: espacio que debe quedar entre el cuerpo y las cuerdas (el KO cae de espaldas en esa dirección).
+function Rig.Launch(model,velocity,seconds,clearance)
  local root=model:FindFirstChild("HumanoidRootPart")
  local hum=model:FindFirstChildOfClass("Humanoid")
  if not root or not hum then return end
  local flat=velocity*Vector3.new(1,0,1)
  if flat.Magnitude>0.01 then
-  local room=require(script.Parent.BoxerCombat).RingRoom(model,root.Position,flat.Unit)-1
+  local room=require(script.Parent.BoxerCombat).RingRoom(model,root.Position,flat.Unit)-(clearance or 1)
   local travel=flat.Magnitude*seconds
   if travel>room then velocity=flat*math.max(room,0)/travel+Vector3.new(0,velocity.Y,0) end
  end

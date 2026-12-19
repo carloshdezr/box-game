@@ -10,7 +10,8 @@ return {
 	CountSeconds = 0.5, -- cada número del conteo de KO (1 a 10)
 	ResultSeconds = 8, -- festejo del ganador (hasta 4 s) y luego el panel de resultado, antes de salir del ring
 	-- Remate anime del KO (solo visual, máx. 2 s). El NPC sale volando a esta velocidad.
-	Finisher = { Seconds = 1.8, SlowSpeed = 0.15, SlowSeconds = 0.9, LaunchSpeed = 30, LaunchUp = 12, LaunchSeconds = 0.35, CameraDistance = 7 },
+	Finisher = { Seconds = 1.8, SlowSpeed = 0.15, SlowSeconds = 0.9, LaunchSpeed = 30, LaunchUp = 12, LaunchSeconds = 0.35, CameraDistance = 7,
+		KOClearance = 5.5 }, -- espacio libre detrás del noqueado: cae de espaldas y debe quedar dentro del ring
 	ExitFadeSeconds = 0.35, -- fundido a negro antes de aparecer junto al ring (y otro tanto al volver)
 	MaxHealth = 100,
 
@@ -94,4 +95,26 @@ return {
 		NotReady = "Espera a que cargue tu progreso",
 		Training = "Bájate del aparato primero",
 	},
+
+	-- Stats por pelear (2026-12-18, docs/ECONOMIA.md → «Stats por pelear»). Lo calcula FightRewards en el servidor.
+	-- Cada stat sale de lo que hiciste en la pelea, se multiplica por el resultado y el modo, y nunca pasa del tope
+	-- del rango. El gym sigue siendo la forma principal: una pelea completa da menos que el mismo tiempo en el gym.
+	StatRewards = {
+		PerHit = 0.08, -- Fuerza por golpe limpio conectado
+		PerDodge = 0.25, -- Velocidad por esquive
+		PerBlock = 0.15, -- Defensa por golpe bloqueado
+		PerMinute = 0.8, -- Stamina por minuto peleando (rounds, sin contar la presentación)
+		PerRound = 0.4, -- Stamina por round aguantado
+		MaxPerStat = 3, -- máximo por stat en una pelea (antes de multiplicar)
+		Result = { Victoria = 1.25, Derrota = 0.6, Empate = 0.9, Abandono = 0.6 }, -- ganar da bono; perder da menos, pero algo
+		Mode = { PvP = 1, Sparring = 0.45 }, -- contra Beto se gana bastante menos
+		-- Sparring: cada pelea del día vale menos (×0.8 por cada una anterior) y hay tope diario de puntos.
+		SparringDecay = 0.8,
+		SparringDailyCap = 12,
+		PvPDailyCap = 60, -- también tope en PvP, para que dos cuentas no se regalen stats
+		MinTotal = 1, -- una pelea terminada siempre da al menos 1 punto (si queda espacio bajo el tope)
+		MinSeconds = 25, -- peleas más cortas no dan nada (igual que las monedas)
+	},
+	ResultScreenSeconds = 25, -- la pantalla de resultado se cierra sola si no pulsas nada
+	RematchSeconds = 15, -- tiempo para pedir la revancha después de salir del ring
 }
