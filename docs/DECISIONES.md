@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-18 · Un solo estilo para todo el edificio · [claude]
+- Luz ámbar, ladrillo viejo y duela en todas las zonas, por pedido de Carlos. Reemplaza «Luz de mañana fría (opción F)» y la luz fría de «Rarezas y luz de día». `Ambiente.Cool` queda apagado.
+- La paleta, los materiales, los colores de cada entrada y la lista de objetos están en [GUIA_ESTILO_MAPA](GUIA_ESTILO_MAPA.md); cualquier zona nueva debe seguirla.
+- El lobby se arma en `LobbyPlaza` con medidas de `Config/Plaza.lua`. Borra al arrancar lo viejo que queda tapado y reubica el portal del gym, la puerta VIP y el tablero; esos sistemas no cambian.
+
 ## 2026-12-18 · Lobby y muestras de la tienda · [codex]
 Las cinco miniaturas de Cajas usan CosmeticPreview estático, los moldes equipables y sus mapas. Se desactiva la emisión solo en las miniaturas para conservar detalle en dorados y rojos. El VS, la ruleta y el pase se conservan. Las vistas 3D de cajas, probabilidades y equipo se desmontan al cerrar. Se conservan los identificadores para reconstruirlas al volver.
 

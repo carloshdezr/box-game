@@ -1,5 +1,37 @@
 # Bitácora
 
+## 2026-12-18 17:22 · [claude] · Diseño
+- Qué hice:
+  - Escribí la guía de estilo única ([GUIA_ESTILO_MAPA](GUIA_ESTILO_MAPA.md)) y la apliqué a todo el edificio: ladrillo viejo, duela, hierro, latón y luz ámbar. La zona de rings y el gym dejan el gris y la luz fría, y el ring pasa a blanco crema.
+  - Rehice el lobby con el plano M2 (`LobbyPlaza`): plaza compacta con el spawn abajo, un medallón al centro y 5 arcos en abanico (Gym, Tienda, Rings, Clasificación y Sala VIP), todos visibles desde el spawn. Cada arco lleva marco grueso de hierro, letrero con ícono, neón y luz de su color, y tiene detrás un cuarto amueblado. El de rings enmarca el hueco que ya existía hacia el pasillo.
+  - Los caminos de color van rectos del medallón a cada arco, sin cruzarse.
+  - Moví el portal del gym, la puerta VIP y el tablero de clasificación al fondo de sus cuartos; la tienda se abre en el mostrador. El regreso de la sala VIP cae frente a su arco.
+  - Llené la plaza pegado a los muros: lockers, máquinas de bebidas, bancas, gradas chicas, vitrina de trofeos, rack de pesas, plantas, lámparas colgantes y 4 carteles de peleas inventados.
+- Archivos tocados:
+  - Config: `Art`, `Lighting`, `Plaza` (nuevo), `Gym` (spawn) y `Travel` (llegada al lobby).
+  - Services: `AmbientePass`, `LobbyPlaza` (nuevo) y `MonetizationService` (regreso VIP).
+  - `Main.server.lua`.
+  - Docs: `GUIA_ESTILO_MAPA` (nuevo) y `comparacion.html#plaza` con 22 capturas.
+- Cómo probarlo: en Play aparece en la plaza y se ven las 5 entradas. Cada arco lleva a su destino: el gym por la puerta del fondo, la tienda con E en el mostrador, los rings por el pasillo, el tablero de clasificación y la sala VIP por su puerta. Capturas en `docs/propuestas-codex/comparacion.html#plaza`.
+- Medidas (Play en PC, mismo punto):
+
+  | Medida | Antes | Después |
+  |---|---|---|
+  | Piezas | 4513 | 4402 |
+  | Con sombra | 1356 | 1291 |
+  | Luces | 131 | 125 |
+  | Lobby: piezas | 775 | 662 |
+  | Lobby: luces | 22 | 16 |
+  | FPS en PC | 59.8 | 59.8 |
+
+  Lo viejo que quedaba tapado se borra al arrancar y las piezas chicas no dan sombra.
+- Qué quedó mal o pendiente:
+  - LOD automático (SLIM) no aplica porque el mapa se arma por código; queda anotado en la guía.
+  - No hay captura «antes» desde arriba.
+  - La lámpara del techo de la Tienda y de Clasificación se ve como una franja clara en ángulo.
+  - Los portales en sí (viajar al gym, entrar a VIP) no los atravesé; solo comprobé que sus avisos siguen activos y que el paso está libre.
+- Siguiente paso recomendado: que Carlos camine la plaza en Studio, entre a cada arco y diga si la escala y los colores de los marcos le convencen.
+
 ## 2026-12-18 16:57 · [codex] · Diseño
 - Qué hice: muestras tridimensionales en Cajas con la malla y el diseño reales, franja con flechas a cada destino y letreros fijados a sus estructuras. Duela, ladrillo, lámparas, pendones y banderines. Interfaz compacta con Festejo en el menú móvil. Descarga de las vistas al cerrar y limpieza del registro de escalas.
 - Archivos tocados: Crates, UIKit, StatsHUD, Festejo, NameTags, Travel, TravelService, Lighting, GymService, GymDecor, AmbientePass, LeaderboardService, MonetizationService (solo dintel VIP), OPTIMIZACION, ESTADO, DECISIONES y comparacion.html con 16 capturas nuevas.

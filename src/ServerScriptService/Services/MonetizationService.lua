@@ -416,7 +416,8 @@ local function enterVIP(player)
 	end
 	return teleport(player, vipSpawn)
 end
-local LOBBY = M.VIPRoom.Portal + Vector3.new(0, 3.5, -8) -- frente al portal de la sala VIP
+-- Punto de regreso al lobby: frente a la puerta VIP. LobbyPlaza lo pone en M.VIPRoom.Return al mover la puerta.
+local function lobbyPoint() return M.VIPRoom.Return or (M.VIPRoom.Portal + Vector3.new(0, 3.5, -8)) end
 
 ---------------------------------------------------------------- pedidos del cliente
 local function onShop(player, action, key, extra)
@@ -476,7 +477,7 @@ function Service.Start(dataService, economyService, fightService)
 	end)
 	local exitPrompt = buildVIPRoom()
 	buildVIPPortal().Triggered:Connect(function(player) enterVIP(player) end)
-	exitPrompt.Triggered:Connect(function(player) teleport(player, LOBBY) end)
+	exitPrompt.Triggered:Connect(function(player) teleport(player, lobbyPoint()) end)
 
 	local function track(player)
 		task.spawn(checkPasses, player)
@@ -513,7 +514,7 @@ function Service.Start(dataService, economyService, fightService)
 			for _, player in ipairs(Players:GetPlayers()) do
 				local character = player.Character
 				local root = character and character:FindFirstChild("HumanoidRootPart")
-				if root and not hasVIP(player) and inRoom(root.Position) then teleport(player, LOBBY) end
+				if root and not hasVIP(player) and inRoom(root.Position) then teleport(player, lobbyPoint()) end
 			end
 			if today() ~= day then
 				day = today()

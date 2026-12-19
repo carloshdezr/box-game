@@ -45,7 +45,7 @@ local function pendant(folder, position, ceilingY)
 	local bulb = deco(folder, "FocoColgante", Vector3.new(L.Bulb, 0.5, L.Bulb), CFrame.new(position + Vector3.new(0, -0.1, 0)), A.BulbColor, Enum.Material.Neon)
 	mesh(bulb, Enum.MeshType.Sphere)
 	local light=spot(bulb, Enum.NormalId.Bottom, L.Angle, L.Range, L.Brightness)
-	if position.X < 80 then light.Color,bulb.Color=Color3.fromRGB(255,196,133),Color3.fromRGB(255,210,138) end
+	light.Color = A.LampColor
 end
 
 -- Planta: hojas largas en abanico en lugar de una bola.
@@ -130,6 +130,7 @@ end
 -- Café, naranja y dorado → gris azulado (Config/Art → Ambiente.Cool).
 local function cool(d)
 	local C = A.Cool
+	if not C.Enabled then return end
 	if d.Material == Enum.Material.Neon or d:FindFirstAncestorWhichIsA("Accessory") then return end
 	for _, word in ipairs(C.Except) do
 		if string.find(d.Name, word, 1, true) then return end
@@ -152,19 +153,16 @@ function Ambiente.Apply()
 			if paint then
 				d.Color = paint.Color
 				if paint.Material then d.Material = paint.Material end
-			elseif d.Material == Enum.Material.Brick and isWall(d.Name) then
-				d.Color = A.Brick
+				if paint.Variant then d.MaterialVariant = paint.Variant end
+			elseif d.Material == Enum.Material.Brick and (isWall(d.Name) or d.Name == "ParedBox") then
+				-- Una sola paleta en todo el edificio (docs/GUIA_ESTILO_MAPA.md).
+				d.Color, d.MaterialVariant = A.Brick, A.BrickVariant or ""
 			else
 				cool(d)
 			end
-			if d.Position.Z >= 34 and math.abs(d.Position.X) < 80 then
-				if d.Name == "ParedBox" or isWall(d.Name) and d.Material == Enum.Material.Brick then
-					d.Color, d.MaterialVariant = Color3.fromRGB(154,86,62), "LadrilloViejo"
-				elseif d.Name == "Foco" then d.Color = Color3.fromRGB(255,211,158) end
-			end
 			if d.Name == "Planta" then table.insert(plants, d) end
 		elseif d:IsA("Light") then
-			d.Color = d.Parent:IsA("BasePart") and d.Parent.Position.Z > 35 and math.abs(d.Parent.Position.X)<80 and Color3.fromRGB(255,206,157) or A.LampColor
+			d.Color = A.LampColor
 			d.Brightness *= A.LightBoost
 			if d:IsA("SpotLight") then d.Range, d.Angle = math.max(d.Range, A.LightRange), math.max(d.Angle, A.LightAngle) end
 		end

@@ -54,6 +54,9 @@ Economy.Start(PlayerData)
 -- Monetización (2026-12-18): compras, pases, pase de temporada y sala VIP. Solo cosmético o comodidad.
 local Monetization = require(Services.MonetizationService)
 Monetization.Start(PlayerData, Economy, Fight)
+-- Lobby con el plano M2 (Config/Plaza.lua): va al final porque mueve la tienda, el tablero y las puertas.
+local plazaOk, plazaError = pcall(require(Services.LobbyPlaza).Apply)
+if not plazaOk then warn("[LobbyPlaza] " .. tostring(plazaError)) end
 Fight.OnEnd = function(player, stats)
 	if not stats.won then PlayerData.EndStreak(player) end -- perder corta la racha (clasificación)
 	task.spawn(Monetization.FightEnded, player, stats) -- XP y misiones del pase de temporada

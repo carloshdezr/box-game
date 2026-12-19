@@ -13,6 +13,6 @@ return {
   CuerdaSaltar_1={-52.5,22.5},CuerdaSaltar_2={-28.75,22.5},CuerdaSaltar_3={-41.25,48.75},
   SacoDoble_1={28.75,22.5},SacoDoble_2={52.5,22.5},CuerdaEsquive_1={28.75,48.75},CuerdaEsquive_2={52.5,48.75},
  },
- Destinations={Gym=O+Vector3.new(0,4,54),Lobby=Vector3.new(0,24,68),Rings=Vector3.new(0,24,26),
+ Destinations={Gym=O+Vector3.new(0,4,54),Lobby=Vector3.new(0,24,72),Rings=Vector3.new(0,24,26),
   Fuerza=O+Vector3.new(-17,4,-25),Velocidad=O+Vector3.new(17,4,-25),Stamina=O+Vector3.new(-17,4,25),Defensa=O+Vector3.new(17,4,25)},
 }

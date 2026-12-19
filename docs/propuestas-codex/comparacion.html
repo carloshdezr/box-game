@@ -17,7 +17,28 @@ img{width:100%;display:block}figure a{cursor:zoom-in;display:grid;align-items:ce
 </style></head><body>
 <h1>Club de boxeo</h1>
 <p>Interfaz original · 18 de diciembre de 2026. Elige PC o celular para cambiar todas las capturas de Play. Pulsa una imagen para verla a tamaño completo.</p>
-<nav><button aria-pressed="true" data-mode="pc">PC</button><button aria-pressed="false" data-mode="celular">Celular</button><a href="#club">Lobby y guantes</a><a href="#rendimiento">Revisión previa</a><a href="#vs">Presentación VS</a><a href="#tienda">Tienda de cajas</a><a href="#lobby">Lobby</a><a href="#pelea">Marcador de pelea</a><a href="#ofertas">Ofertas</a><a href="#pases">Pases</a><a href="#temporada">Temporada</a><a href="#clasificacion">Clasificación</a><a href="#equipo">Equipo</a></nav>
+<nav><button aria-pressed="true" data-mode="pc">PC</button><button aria-pressed="false" data-mode="celular">Celular</button><a href="#plaza">Plaza M2</a><a href="#club">Lobby y guantes</a><a href="#rendimiento">Revisión previa</a><a href="#vs">Presentación VS</a><a href="#tienda">Tienda de cajas</a><a href="#lobby">Lobby</a><a href="#pelea">Marcador de pelea</a><a href="#ofertas">Ofertas</a><a href="#pases">Pases</a><a href="#temporada">Temporada</a><a href="#clasificacion">Clasificación</a><a href="#equipo">Equipo</a></nav>
+<h2 id="plaza">Plaza M2 y estilo único · 19 de diciembre</h2>
+<p>Lobby rehecho con el <a href="plano2.png">plano M2</a> y la <a href="../GUIA_ESTILO_MAPA.md">guía de estilo única</a>: una plaza compacta con el spawn abajo, un medallón al centro y 5 entradas en abanico (Gym, Tienda, Rings, Clasificación y Sala VIP), todas visibles desde el spawn. Toda la zona de rings pasa a duela, ladrillo y luz cálida. Elige PC o Celular arriba. La primera fila pone las referencias <a href="plano2.png">plano2</a> y <a href="mapa2.png">mapa2</a> junto al resultado.</p>
+<div id="plaza-pares"></div>
+<script>
+function plaza(mode){
+ const m=mode==='pc'?'pc':'cel'
+ const f=(path,title)=>'<figure><figcaption>'+title+'</figcaption><a href="'+path+'"><img loading="lazy" src="'+path+'" alt="'+title+'"></a></figure>'
+ const p=k=>'plaza/'+m+'_'+k+'.jpg'
+ const rows=[
+  ['plano2.png','Referencia · plano M2',p('arriba'),'Después · desde arriba'],
+  ['mapa2.png','Referencia · mapa M2',p('spawn'),'Después · desde el spawn'],
+  [p('antes_spawn'),'Antes · desde el spawn',p('spawn'),'Después · desde el spawn'],
+  [p('antes_rings'),'Antes · zona de rings',p('rings'),'Después · zona de rings'],
+  [p('gym'),'Entrada · Gym',p('tienda'),'Entrada · Tienda'],
+  [p('clasificacion'),'Entrada · Clasificación',p('vip'),'Entrada · Sala VIP'],
+  [p('arco_rings'),'Entrada · Rings',p('hacia_spawn'),'Plaza vista hacia el spawn']
+ ]
+ document.getElementById('plaza-pares').innerHTML=rows.map(([a,l,b,r])=>'<section>'+f(a,l)+f(b,r)+'</section>').join('')
+}
+plaza('pc')
+</script>
 <h2 id="club">Lobby, rutas y guantes · revisión del 18 de diciembre</h2>
 <p>Elige PC o Celular arriba. La primera fila muestra la vista desde el mismo punto de aparición. La segunda compara los guantes en la caja básica. Las últimas filas muestran las entradas desde el pasillo, mirando hacia cada destino.</p>
 <div id="club-pares"></div>
@@ -131,6 +152,7 @@ for(const button of document.querySelectorAll('button'))button.onclick=()=>{
  const mode=button.dataset.mode
  club(mode)
  galeria(mode)
+ plaza(mode)
  for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button))
  for(const a of document.querySelectorAll('[data-shot]')){
   a.href='revision/'+a.dataset.shot+'_'+mode+'.jpg'

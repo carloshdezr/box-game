@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Plaza M2 y estilo único · 2026-12-18 · [claude]
+- [x] [Guía de estilo única](GUIA_ESTILO_MAPA.md) aplicada a lobby, rings y gym: duela, ladrillo viejo y luz ámbar. Ya no hay luz fría.
+- [x] Lobby con el plano M2: plaza compacta, medallón, 5 arcos en abanico visibles desde el spawn, caminos rectos sin cruces y cuartos con interior detrás de cada arco. Decoración pegada a los muros. [Capturas de PC y celular](propuestas-codex/comparacion.html#plaza).
+- [x] Menos piezas, sombras y luces que antes (4513→4402, 1356→1291, 131→125); 59.8 FPS en PC antes y después.
+- [ ] Falta que Carlos lo camine en Studio: atravesar el portal del gym y la puerta VIP, volver de VIP y revisar los colores de los marcos.
+
 ## Lobby y tienda · 2026-12-18 · [codex]
 - [x] [Capturas de PC y móvil](propuestas-codex/comparacion.html#club). Muestras de guantes con el modelo real, entradas con señal física, flechas y duela. Menú móvil en dos columnas, nombre y stats compactos. Festejo conserva su acción en un botón de texto.
 - [x] Los 73 visores que quedaban ocultos se liberan al cerrar. Ver [mediciones de CPU y memoria](OPTIMIZACION.md).
