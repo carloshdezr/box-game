@@ -41,9 +41,7 @@ local function text(parent,value,pos,size,color)
  Kit.TextStroke(l,ink,1.7)
  return l
 end
-local function stripes(parent,x,y,w,h)
- for i=0,1 do box(parent,x+w*(.12+i*.5),y,w*.29,h,gold).Rotation=26 end
-end
+-- 2026-12-20: sin barritas // (Carlos): los textos ocupan su lugar.
 local shade=box(gui,0,0,1,1,ink,1)
 local cover=box(shade,0,0,1,1,ink,.47)
 cover.Name,cover.ZIndex,cover.Position,cover.Size="Fondo",0,UDim2.new(0,-300,0,-300),UDim2.new(1,600,1,600)
@@ -60,8 +58,7 @@ local split=box(shade,.45,-.3,.1,1.6,ink,.07)
 split.Rotation=20
 local ringTitle=box(shade,.344,.012,.312,.075,ink,.16)
 edge(ringTitle)
-stripes(ringTitle,.065,.235,.079,.53)
-local heading=text(ringTitle,"",U(.18,.12),U(.78,.76))
+local heading=text(ringTitle,"",U(.05,.12),U(.9,.76))
 for i=1,2 do
  local left=i==1
  local tone=left and C(32,96,255) or C(251,41,68)
@@ -74,10 +71,9 @@ for i=1,2 do
  edge(card)
  local bar=box(card,.012,0,.976,.08,tone)
  Kit.Gradient(bar,tone:Lerp(white,.5),tone,90)
- stripes(card,.065,.207,.071,.195)
  box(card,.04,.59,.92,.012,white,.35)
  box(card,.64,.19,.003,.29,white,.45)
- local name=text(card,"",U(.165,.128),U(.453,.37))
+ local name=text(card,"",U(.045,.128),U(.573,.37))
  name.TextXAlignment=Enum.TextXAlignment.Left
  local rank=text(card,"",U(.66,.205),U(.315,.245))
  local stats=text(card,"",U(.03,.665),U(.94,.25))
@@ -100,11 +96,8 @@ local function sizeVS()
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeVS)
 sizeVS()
-stripes(vs,.39,.995,.224,.21)
 text(shade,"EMPIEZA EN",U(.426,.797),U(.148,.046))
 local count=text(shade,"3",U(.455,.85),U(.09,.13))
-stripes(shade,.442,.89,.022,.03)
-stripes(shade,.536,.89,.022,.03)
 local viewport,playerViewport
 local function stats(p)
  if not p then return "Rival de práctica" end
@@ -192,7 +185,7 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
    end end
   if ring then
    cards[1].name.Text=player.DisplayName cards[1].rank.Text=Kit.Upper(player:GetAttribute("Rango") or "Novato")
-   heading.Text=string.format("RING %d   /   %d ROUNDS",ring:GetAttribute("Numero") or 1,ring:GetAttribute("Rounds") or require(RS.Config.Fight).Rounds)
+   heading.Text=string.format("RING %d  ·  %d ROUNDS",ring:GetAttribute("Numero") or 1,ring:GetAttribute("Rounds") or require(RS.Config.Fight).Rounds)
    cards[1].stats.Text=stats(player)
    cards[2].name.Text=(select(2,rivalOf(ring))):gsub(" «.*»","") rivalPortrait(ring)
    for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .212 or .788,.5)}):Play() end

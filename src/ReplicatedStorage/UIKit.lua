@@ -656,14 +656,10 @@ function Kit.Window(gui, name, title, build)
 		local text = Kit.Text(canvas, title, s, White, { Name = "Titulo", Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(w, s * 1.3), ZIndex = 3 })
 		if name=="TiendaCajas" then
 			text.TextXAlignment=Enum.TextXAlignment.Left
-			text.Position=UDim2.fromOffset(w*.077,phone and 6 or 19)
+			-- 2026-12-20: sin barritas // delante; el título empieza donde estaban.
+			text.Position=UDim2.fromOffset(w*.045,phone and 6 or 19)
 			text.FontFace=Font.new(Font.fromEnum(Enum.Font.GothamBlack).Family,Enum.FontWeight.Heavy,Enum.FontStyle.Italic)
 			text.Size=UDim2.fromOffset(w*.62,s*1.3)
-			for i=0,1 do
-				local slash=Instance.new("Frame")
-				slash.Position,slash.Size=UDim2.fromOffset(w*(.043+i*.014),phone and 12 or 30),UDim2.fromOffset(w*.008,s*.8)
-				slash.Rotation,slash.BackgroundColor3,slash.BorderSizePixel,slash.Parent=25,Kit.Tone.Oro,0,canvas
-			end
 		end
 		local width = TextService:GetTextSize(title, s, UI.TitleFont, Vector2.new(2000, 200)).X
 		window.Title = text

@@ -1,5 +1,31 @@
 # Bitácora
 
+## 2026-12-20 02:30 · [claude] · Diseño
+- Qué hice:
+  - **Sin barritas // en todo el juego** (la fuente y los recuadros se quedan como estaban):
+    - Tienda: título «TIENDA» (empieza donde estaban), nombre de cada caja (ahora centrado), «CONTENIDO DE LA CAJA…» y el panel de la derecha.
+    - VS: encabezado «RING 1 · 3 ROUNDS», nombre en las tarjetas, debajo de «VS» y junto a la cuenta regresiva.
+    - Resultado: encabezado, tarjeta del ganador y «POR KO».
+    - La diagonal del texto de los encabezados («RING 1 / SPARRING») ahora es «·».
+    - Los textos se recorrieron al lugar de las barritas, sin huecos. Se dejaron la franja diagonal del VS (es el corte entre los dos lados) y las fracciones tipo «111 / 200 XP».
+  - **«Zona de box» ya no tapa «ROUND 1»** al entrar al ring por una pelea; lo encontró la revisión.
+  - **Subidas con OK de Carlos:** ícono de jade_t1, su textura (SurfaceAppearance «jade») y el banner v3 del pase. Ya están en el juego.
+  - **Muebles: no se subieron.** Studio solo deja subir desde `tools/lowpoly/exportar`; la carpeta `docs/referencias/arte/muebles/modelos` no aparece compartida. No copié los archivos a otra carpeta para saltarme el permiso.
+  - `tools/ui/revision/capturas.sh`: capturas de tienda, pase, VS y resultado en PC y celular.
+- Archivos tocados:
+  - `UIKit.lua`, `TiendaUI.lua`
+  - `Crates`, `FightIntro`, `ResultadoPelea`, `Boxer` (`.client.lua`)
+  - `Config/GloveIcons.lua`, `Config/TiendaArte.lua`, `AparienciaGuantes.model.json`
+  - `tools/ui/revision/capturas.sh`, `docs/propuestas-codex/capturas-1220/`
+  - docs
+- Cómo probarlo:
+  - `bash tools/revisar_ui.sh pelea` en modo copia: **0 hallazgos** en PC, tablet y celular.
+  - Capturas en `docs/propuestas-codex/capturas-1220/` (pc_* y cel_*: tienda, pase, VS, resultado).
+- Qué quedó mal o pendiente:
+  - Los 8 muebles. Hace falta que Carlos agregue la carpeta `docs\referencias\arte\muebles\modelos` en Studio: Configuración del Assistant → MCP Permissions → Local file access. Hoy solo aparece `tools\lowpoly\exportar`. Después: subir, colocar, revisar giro y flotado, y medir el rendimiento.
+  - El rendimiento no se midió esta vez porque no entró nada nuevo al mapa (solo cambió la UI).
+- Siguiente paso recomendado: compartir la carpeta de muebles y subirlos.
+
 ## 2026-12-20 00:30 · [claude] · Diseño
 - Qué hice:
   - **Panel de stats de `bug-panel-stats.png` arreglado:**

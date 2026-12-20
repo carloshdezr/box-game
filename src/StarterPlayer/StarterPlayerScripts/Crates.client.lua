@@ -349,9 +349,6 @@ local function drawCrates(canvas,phone,list)
  local function piece(p,x,y,w,h,c,t,z)
   return new("Frame",{BorderSizePixel=0,BackgroundColor3=c,BackgroundTransparency=t or 0,Position=UDim2.fromScale(x,y),Size=UDim2.fromScale(w,h),ZIndex=z or 2},p)
  end
- local function slashes(p,x,y,h,c)
-  for j=0,1 do rect(p,x+j*h*.34*H/W,y,h*.2*H/W,h,c).Rotation=25 end
- end
  local function panel(x,y,w,h,top,bottom,stroke)
   local f=rect(canvas,x,y,w,h,C(255,255,255))
   Kit.Corner(f,UDim.new(0,H*.018))
@@ -415,8 +412,8 @@ local function drawCrates(canvas,phone,list)
   -- Nombre y precio.
   local name=Kit.Upper((v.Name:gsub("^Caja ","")))
   local nameW=math.min(cw*.7,(#name+1)*.019)
-  slashes(b,(cw-nameW)/2-.018,.4*.665,.4*.11,col)
-  local n=label(b,name,(cw-nameW)/2+.012,.4*.645,nameW,.4*.15,White,left,true)
+  -- 2026-12-20: sin barritas //; el nombre queda centrado en la tarjeta.
+  local n=label(b,name,(cw-nameW)/2,.4*.645,nameW,.4*.15,White,middle,true)
   n.ZIndex=6
   if v.Premium then
    local pill=new("Frame",{BackgroundColor3=C(10,13,20),BackgroundTransparency=.1,AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,.81),Size=UDim2.fromScale(.74,.12),ZIndex=5},b)
@@ -459,8 +456,7 @@ local function drawCrates(canvas,phone,list)
  ---------------------------------------------------------------- contenido de la caja
  local cx,cy,cwid,ch=gap,.535,.672,.355
  panel(cx,cy,cwid,ch)
- slashes(canvas,cx+.014,cy+.024,.042,tone)
- label(canvas,"CONTENIDO DE LA "..Kit.Upper(current.Name),cx+.05,cy+.02,.46,.05,White,left,true)
+ label(canvas,"CONTENIDO DE LA "..Kit.Upper(current.Name),cx+.016,cy+.02,.5,.05,White,left,true)
  local see=button(canvas,"Ver",cx+cwid-.12,cy+.018,.108,.054)
  see.BackgroundTransparency=1
  label(see,"Ver todo  ›",0,.004,.104,.045,White,right)
@@ -515,8 +511,7 @@ local function drawCrates(canvas,phone,list)
  ---------------------------------------------------------------- progreso y ABRIR
  local rx,rw=cx+cwid+.01,1-gap-(cx+cwid+.01)
  panel(rx,cy,rw,ch)
- slashes(canvas,rx+.016,cy+.024,.042,tone)
- label(canvas,Kit.Upper(current.Name),rx+.052,cy+.018,rw-.07,.054,White,left,true)
+ label(canvas,Kit.Upper(current.Name),rx+.016,cy+.018,rw-.032,.054,White,left,true)
  rect(canvas,rx+.016,cy+.09,rw-.032,.002,muted,.6)
  local premium=current.Premium
  local soon=premium and (current.ProductId or 0)==0

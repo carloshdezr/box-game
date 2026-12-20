@@ -15,8 +15,8 @@ return {
 	-- Pase de temporada «Furia Esmeralda» (2026-12-19, tools/ui/pase_blender.py, originales en docs/referencias/arte/temporada/).
 	-- Vacío = todavía sin subir (se ven los íconos de siempre). Se suben solo con OK de Carlos.
 	Temporada = {
-		-- Subidas con OK de Carlos el 2026-12-19 (13). El banner y la corona se rehacen antes de subirlos.
-		Banner = "", Corona = "rbxassetid://108919539090576", Escudo = "rbxassetid://119363018652954",
+		-- Subidas con OK de Carlos el 2026-12-19 (13), la corona después y el banner v3 el 2026-12-20.
+		Banner = "rbxassetid://109379605072352", Corona = "rbxassetid://108919539090576", Escudo = "rbxassetid://119363018652954",
 		Monedas = { "rbxassetid://90240328656362", "rbxassetid://117621271571976", "rbxassetid://90762952919209" }, -- ≤100, ≤200 y más
 		Misiones = { pelea = "rbxassetid://111683593549313", gana = "rbxassetid://97519449985345", golpes = "rbxassetid://81990575276945",
 			entreno = "rbxassetid://105387569593750", esquiva = "rbxassetid://80165974787843" },

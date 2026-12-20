@@ -398,7 +398,7 @@ function T.Temporada(ctx, canvas, phone)
 		-- En celular la banda es más ancha que 6:1: se ajusta a la altura (sin cortar la cabeza) con el personaje al
 		-- 64 % del ancho; lo que sobra a la izquierda es el mismo fondo oscuro.
 		local wide = bw / bh > 6
-		ctx.new("ImageLabel", { Name = "Personaje", BackgroundTransparency = 1, Image = SArt.Banner, ScaleType = wide and Enum.ScaleType.Stretch or Enum.ScaleType.Crop,
+		ctx.new("ImageLabel", { Name = "FondoBanner", BackgroundTransparency = 1, Image = SArt.Banner, ScaleType = wide and Enum.ScaleType.Stretch or Enum.ScaleType.Crop,
 			Size = wide and UDim2.fromOffset(bh * 6, bh) or UDim2.fromScale(1, 1), Position = wide and UDim2.fromOffset(0.62 * (bw - bh * 6), 0) or UDim2.new(), ZIndex = 1 }, banner)
 	end
 	-- Sombra a los lados para leer el título y el cuadro premium.

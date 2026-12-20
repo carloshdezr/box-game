@@ -54,13 +54,7 @@ local function text(parent, value, x, y, w, h, color, align, z)
 	Kit.TextStroke(l, INK, 2)
 	return l
 end
--- Barritas amarillas inclinadas «//».
-local function stripes(parent, x, y, w, h, z)
-	for i = 0, 1 do
-		local s = box(parent, x + w * (0.12 + i * 0.5), y, w * 0.29, h, GOLD, 0, z or 6)
-		s.Rotation = 26
-	end
-end
+-- 2026-12-20: sin barritas // (Carlos); los textos ocupan su lugar.
 local function edge(f, color)
 	Kit.Corner(f, UDim.new(0, 12))
 	Kit.Stroke(f, color or C(180, 195, 220), 1.6, 0.12)
@@ -94,8 +88,7 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 -- Encabezado «// RING 1 / SPARRING».
 local header = box(canvas, W / 2 - 230, 8, 460, 50, INK, 0.12, 3)
 edge(header)
-stripes(header, 26, 12, 34, 26)
-local headerText = text(header, "", 72, 8, 370, 34)
+local headerText = text(header, "", 20, 8, 420, 34)
 box(canvas, 60, 32, 300, 2, WHITE, 0.4, 3)
 box(canvas, W - 360, 32, 300, 2, WHITE, 0.4, 3)
 
@@ -105,8 +98,7 @@ local figureHolder = box(winnerSide, 0, 0, 520, 470, INK, 1, 3)
 local nameCard = box(winnerSide, 40, 470, 440, 110, INK, 0.04, 4)
 edge(nameCard)
 local nameBar = box(nameCard, 6, 0, 428, 7, GOLD, 0, 5)
-stripes(nameCard, 22, 24, 40, 32, 6)
-local winnerName = text(nameCard, "", 74, 18, 350, 44, WHITE, Enum.TextXAlignment.Left, 6)
+local winnerName = text(nameCard, "", 22, 18, 396, 44, WHITE, Enum.TextXAlignment.Left, 6)
 local winnerTag = text(nameCard, "GANADOR", 22, 70, 396, 28, GOLD, Enum.TextXAlignment.Left, 6)
 
 -- Lado del resultado.
@@ -114,8 +106,7 @@ local panel = box(canvas, 540, 66, 620, 590, INK, 1, 3)
 local title = text(panel, "", 0, 0, 620, 108, GOLD, Enum.TextXAlignment.Left, 6)
 local method = box(panel, 4, 110, 260, 40, INK, 0.1, 5)
 edge(method)
-stripes(method, 12, 9, 28, 22, 6)
-local methodText = text(method, "", 50, 6, 200, 28, WHITE, Enum.TextXAlignment.Left, 6)
+local methodText = text(method, "", 14, 6, 232, 28, WHITE, Enum.TextXAlignment.Left, 6)
 
 -- Números de la pelea.
 local chips = {}
@@ -253,7 +244,7 @@ local function show(data)
 	halves[1].BackgroundColor3 = BLUE
 	halves[2].BackgroundColor3 = RED
 	nameBar.BackgroundColor3 = winnerLeft and BLUE:Lerp(WHITE, 0.25) or RED:Lerp(WHITE, 0.25)
-	headerText.Text = string.format("RING %d   /   %s", data.Ring or 1, data.Modo == "PvP" and "PVP" or "SPARRING")
+	headerText.Text = string.format("RING %d  ·  %s", data.Ring or 1, data.Modo == "PvP" and "PVP" or "SPARRING")
 	title.Text = won and "¡GANASTE!" or tie and "EMPATE" or "PERDISTE"
 	title.TextColor3 = won and GOLD or tie and WHITE or C(255, 96, 104)
 	local how = data.Metodo == "KO" and "KO" or data.Metodo == "Abandono" and "ABANDONO" or "PUNTOS"

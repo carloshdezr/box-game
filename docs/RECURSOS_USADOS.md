@@ -1,11 +1,16 @@
 # Recursos usados de la Creator Store
 
+- **2026-12-20 · Tercera tanda con OK de Carlos (3 imágenes, propias, sin IA):**
+  - Ícono de jade_t1 «Puños de jade»: rbxassetid://113698433865196 (`Config/GloveIcons.lua`).
+  - Textura de color del guante jade: rbxassetid://77969086903399 (SurfaceAppearance "jade" en `AparienciaGuantes.model.json`).
+  - Banner v3 del pase «Furia Esmeralda»: rbxassetid://109379605072352 (`Config/TiendaArte.lua`).
+  - Los 8 muebles (FBX) **siguen sin subir**: Studio solo deja subir desde `tools/lowpoly/exportar`, no desde `docs/referencias/arte/muebles/modelos`.
 - **2026-12-19 (noche) · Segunda tanda de subidas con OK de Carlos (31 imágenes, renders propios de Blender, sin IA):**
   - Corona del pase: rbxassetid://108919539090576.
   - Cajas abiertas (ruleta): básica rbxassetid://125927666272823, campeón rbxassetid://116168538708517, leyenda rbxassetid://75452639362129.
   - Íconos del HUD: trofeo rbxassetid://87922447791239, cinturón rbxassetid://111510364091045, pesa rbxassetid://87496571437701, pin rbxassetid://121058806818053.
   - 23 guantes de 512 px (todos menos jade_t1), ids en `Config/GloveIcons.lua`: azul 101944641086691, basicos 94447133403208, blanco 93308010443694, celestiales 73303644998450, clasico 115159298974958, corona 88038399551179, cromo 86448277133348, diamante 95088393411963, dragon 74262091156348, escarcha_2026 88490581515185, galaxia 129580076600386, lava 77207841623208, morado 114587752701241, naranja 105987023923283, negro 71224243637643, neon_cian 111247456710939, neon_rosa 116943914436599, oro 124794653124415, plasma 136930039245059, rosa 110214984147552, turquesa 111240376975887, verde 116056183616531, vortice 104164363039197.
-  - Sin subir todavía (esperan OK): jade_t1 (ícono y textura), banner del pase v3 y los 8 muebles (FBX).
+  - jade_t1 y el banner v3 se subieron el 2026-12-20 (ver arriba).
 - **2026-12-19 · Marcos de 9 partes para la hoja de estilos** (`tools/ui/marcos/marcos_9slice.py`, PIL, propios, sin IA): PNG en `docs/referencias/arte/marcos/`. Solo vista previa local en Studio; nada subido.
 - **2026-12-19 · Fuentes de la hoja de estilos:** Bangers, Luckiest Guy, Oswald, Montserrat, Sarpanch y Titillium Web, de la biblioteca de fuentes que trae Roblox (no se descargó nada).
 

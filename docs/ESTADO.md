@@ -1,12 +1,18 @@
 # Estado actual del proyecto
 
+## Sin barritas //, jade y banner subidos · 2026-12-20 · [claude]
+- [x] Ninguna barrita // en tienda, pase, VS ni resultado; los textos ocupan su lugar. Fuente y recuadros sin cambios (decisión de Carlos).
+- [x] jade_t1 (ícono y textura) y banner v3 del pase subidos y en uso.
+- [x] `revisar_ui.sh pelea`: 0 hallazgos.
+- [ ] Muebles (8 FBX): falta compartir `docs\referencias\arte\muebles\modelos` en Studio (hoy solo está `tools\lowpoly\exportar`). Después: subir, colocar y revisar giro, flotado y rendimiento.
+
 ## Revisión automática de UI, tienda precargada y hoja de estilos · 2026-12-20 · [claude]
 - [x] Panel de stats, corona y botón GYM sin nada encimado ni fuera del panel.
 - [x] `bash tools/revisar_ui.sh [pelea]`: 23 pantallas × PC, tablet y celular. Resultado: 0 hallazgos en 69 pantallas. Se corre antes de cada commit de UI.
 - [x] Arreglados: moneda fuera de su píldora, VS y resultado bajo la muesca del celular, menú visible detrás del VS, panel de stats que no volvía tras pelear y «ROUND 1» que se quedaba en el lobby tras revancha.
 - [x] Tienda precargada al entrar y armada una sola vez. Primera apertura: Cajas 385 → 104 ms, Temporada 341 → 49 ms. Indicador de carga si se abre antes.
-- [ ] Carlos elige fuentes (A, B o C) y recuadro (1 o 2) en `docs/propuestas-codex/hoja-estilos.html`; después, aplicarlo a todo el juego.
-- [ ] OK pendientes: jade_t1, banner v3, carpeta de los 8 muebles.
+- [x] Fuentes y recuadros: se quedan los actuales (Carlos, 2026-12-20).
+- [x] OK dados: jade_t1, banner v3 y muebles (ver arriba).
 
 ## Ruleta, muebles e íconos de Blender · 2026-12-19 · [claude]
 - [x] 13 imágenes del pase subidas y en uso (monedas, escudo, misiones y festejos).

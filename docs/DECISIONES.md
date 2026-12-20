@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-20 · Sin barritas // y se queda el estilo actual · [claude]
+- Carlos decidió quedarse con la fuente y los recuadros actuales. No se aplica ninguna propuesta de `hoja-estilos.html`.
+- No se usan barritas // decorativas en ninguna parte (títulos, tienda, pase, VS, resultado, botones). Los separadores de texto van con «·». Sí se quedan:
+  - la franja diagonal que parte el VS y el resultado
+  - las fracciones («57 / 500»)
+
 ## 2026-12-20 · Revisión de UI antes de cada commit y tienda armada una vez · [claude]
 - Toda la interfaz pasa por `tools/revisar_ui.sh` antes de un commit que toque UI, en PC, tablet y celular, y el commit va con 0 hallazgos. El detector ignora a propósito:
   - las piezas de la piel (marco, halo, sombra) y los brillos o efectos (nombres Brillo, Energia, Halo, Sombra…)

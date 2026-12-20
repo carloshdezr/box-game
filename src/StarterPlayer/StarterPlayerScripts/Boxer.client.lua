@@ -700,6 +700,9 @@ zoneNotice.TextTransparency = 1
 zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
 Kit.TextStroke(zoneNotice, UI.Ink, 3)
 Kit.AutoScale(zoneNotice)
+player:GetAttributeChangedSignal("EnPelea"):Connect(function()
+	if player:GetAttribute("EnPelea") then zoneNotice.Visible = false end
+end)
 local wasBoxing, zoneVersion = false, 0
 local menuButtons
 local hintVersion, hintTouch = 0, nil
@@ -1081,7 +1084,8 @@ RunService.PreSimulation:Connect(function(dt)
 		zoneVersion += 1
 		local version = zoneVersion
 		local fade = TweenInfo.new(Gym.MessageFadeSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		if boxing then
+		-- 2026-12-20: al entrar por una pelea no sale «Zona de box»: ahí va «ROUND 1».
+		if boxing and not player:GetAttribute("EnPelea") then
 			zoneNotice.Text, zoneNotice.Visible = Gym.EnterMessage, true
 			TweenService:Create(zoneNotice, fade, { TextTransparency = 0 }):Play()
 			Kit.Pop(zoneNotice, 0.7)

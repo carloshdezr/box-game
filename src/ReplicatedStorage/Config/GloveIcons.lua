@@ -4,6 +4,7 @@
 -- Si un guante no tiene ícono aquí, se muestra la vista 3D en vivo (CosmeticPreview).
 return {
 	verde = "rbxassetid://116056183616531",
+	jade_t1 = "rbxassetid://113698433865196", -- 2026-12-20: Furia Esmeralda, con rayos (OK de Carlos)
 	neon_cian = "rbxassetid://111247456710939",
 	oro = "rbxassetid://124794653124415",
 	neon_rosa = "rbxassetid://116943914436599",
