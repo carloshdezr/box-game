@@ -28,7 +28,9 @@ local GRAY = C(128, 136, 152)
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "ResultadoPelea", false, 45, false
-gui.IgnoreGuiInset, gui.ScreenInsets = true, Enum.ScreenInsets.None
+-- 2026-12-19: el contenido va en la zona segura del dispositivo (en celular el encabezado quedaba bajo la muesca);
+-- el fondo se estira más allá para seguir cubriendo toda la pantalla.
+gui.IgnoreGuiInset, gui.ScreenInsets = true, Enum.ScreenInsets.DeviceSafeInsets
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Global -- la piel de los botones (UIKit) va debajo de su texto
 gui.Parent = player:WaitForChild("PlayerGui")
 local blur = Instance.new("BlurEffect")
@@ -65,8 +67,8 @@ local function edge(f, color)
 end
 
 ---------------------------------------------------------------- fondo partido
-local back = box(gui, 0, 0, 0, 0, INK, 0.2, 1)
-back.Size = U(1, 1)
+local back = box(gui, -300, -300, 0, 0, INK, 0.2, 1)
+back.Size = UDim2.new(1, 600, 1, 600)
 local halves = {}
 for i = 1, 2 do
 	local left = i == 1
@@ -211,6 +213,12 @@ local function close()
 	for _, child in ipairs(figureHolder:GetChildren()) do child:Destroy() end
 end
 leave.Activated:Connect(close)
+-- Solo en Studio: la revisión automática de interfaz (tools/revisar_ui.sh) cierra la pantalla como el botón SALIR.
+if RunService:IsStudio() then
+	local test = Instance.new("BindableEvent")
+	test.Name, test.Parent = "CerrarPrueba", gui
+	test.Event:Connect(function() if gui.Enabled then close() end end)
+end
 rematch.Activated:Connect(function()
 	if rematch:GetAttribute("Apagado") then return end
 	Remotes:WaitForChild("Revancha"):FireServer()

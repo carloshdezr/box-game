@@ -204,7 +204,9 @@ def bolt(sc, start, end, segments, jitter, thick, material, seed, branches=2):
 # centro-derecha del banner y sus bordes se funden con el fondo verde oscuro (UIGradient), así sirve en PC y celular.
 BANNER_BG = rgb(6, 22, 16)
 def make_banner(posefile, name, yaw):
-    sc = reset(1000, 400, transparent=False)
+    # 2026-12-19 v3: banner ancho 6:1 como el de objetivo-pase.png; el personaje queda a la derecha (≈65 % del ancho)
+    # y la mitad izquierda oscura y libre para el título (sin rayos ni focos de ese lado).
+    sc = reset(1800, 300, transparent=False)
     sc.world.node_tree.nodes["Background"].inputs[0].default_value = BANNER_BG
     sc.world.node_tree.nodes["Background"].inputs[1].default_value = 1
     deep = rgb(0, 150, 84)  # jade más oscuro: con luz encima no se deslava
@@ -236,17 +238,25 @@ def make_banner(posefile, name, yaw):
         bpy.ops.mesh.primitive_cube_add(size=1, location=(mid.x, mid.y + 13 + row * 1.5, lo.z + 0.8 + row * 1.0)); o = bpy.context.active_object
         o.scale = (60, 1.3, 1.0); o.data.materials.append(stands)
     lamp = mat("foco", (1, 1, 1, 1), 0, .3, rgb(150, 255, 190), 25)
-    for i, x in enumerate((-9, -6.5, -4, 4, 6.5, 9)):
+    for i, x in enumerate((4, 6.5, 9, 11.5)):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.28, location=(mid.x + x, mid.y + 16, top + 2.4 + (i % 2) * 0.4)); bpy.context.active_object.data.materials.append(lamp)
     # Halo verde detrás (radial) para separar la silueta.
-    haze = mat("neblina", (0, 0, 0, 1), 0, 1, rgb(20, 170, 90), 1)
+    # Neblina aditiva (emisión + transparente): no tapa las cuerdas ni deja orillas en el banner ancho.
+    haze = bpy.data.materials.new("neblina"); haze.use_nodes = True
+    nt = haze.node_tree; nt.nodes.clear()
+    outn = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission"); tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    add = nt.nodes.new("ShaderNodeAddShader"); em.inputs["Color"].default_value = rgb(20, 170, 90)
+    nt.links.new(em.outputs[0], add.inputs[0]); nt.links.new(tr.outputs[0], add.inputs[1]); nt.links.new(add.outputs[0], outn.inputs["Surface"])
+    try: haze.surface_render_method = "BLENDED"
+    except Exception: pass
+    k = 4
     bpy.ops.mesh.primitive_plane_add(size=1, location=(mid.x, mid.y + 6, (top + bottom) / 2), rotation=(math.pi / 2, 0, 0)); o = bpy.context.active_object
-    o.scale = (H * 2.6, H * 2.0, 1); o.data.materials.append(haze)
-    nt = haze.node_tree; tc = nt.nodes.new("ShaderNodeTexCoord"); gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
-    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (2.0, 2.0, 1)
+    o.scale = (H * 2.6 * k, H * 3.0, 1); o.data.materials.append(haze)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
+    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (2.0 * k, 3.0, 1)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
     mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "POWER"; mm.inputs[1].default_value = 2.4
-    nt.links.new(gr.outputs["Fac"], mm.inputs[0]); nt.links.new(mm.outputs[0], nt.nodes["Principled BSDF"].inputs["Emission Strength"])
+    nt.links.new(gr.outputs["Fac"], mm.inputs[0]); nt.links.new(mm.outputs[0], em.inputs["Strength"])
     # Rayos gruesos alrededor de los guantes y detrás.
     zap = mat("rayo", (0, 0, 0, 1), 0, 1, rgb(80, 255, 150), 9)
     core = mat("nucleo", (0, 0, 0, 1), 0, 1, rgb(210, 255, 225), 12)
@@ -255,13 +265,14 @@ def make_banner(posefile, name, yaw):
         gl, gh = bounds([g]); c = (gl + gh) / 2
         for j in range(5):
             a = random.uniform(0, math.tau)
+            if math.cos(a) < -0.2: a = math.pi - a  # hacia la derecha, arriba o abajo: nunca encima del título
             start = c + Vector((math.cos(a) * 0.35, 0.4, math.sin(a) * 0.35))
             end = c + Vector((math.cos(a) * 1.9, 0.9, math.sin(a) * 1.5))
             bolt(sc, start, end, 6, 0.24, 0.06, zap, gi * 20 + j, 1)
             bolt(sc, start + Vector((0, -0.02, 0)), end, 6, 0.24, 0.022, core, gi * 20 + j, 0)
     far = mat("rayo_lejos", (0, 0, 0, 1), 0, 1, rgb(60, 230, 130), 5)
     for j in range(4):
-        x = mid.x + (-1 if j % 2 else 1) * random.uniform(2.8, 5.0)
+        x = mid.x + (random.uniform(-1.6, -1.2) if j % 2 else random.uniform(2.8, 5.5))
         bolt(sc, Vector((x, mid.y + 7, top + 1.5)), Vector((x + random.uniform(-1.2, 1.2), mid.y + 7, bottom - 0.5)), 8, 0.45, 0.06, far, 200 + j, 2)
     # Luz: clave blanca de frente (la cara se lee), contraluces verdes fuertes, relleno verde bajo.
     face = mid + Vector((0, 0, (top - mid.z) * 0.6))
@@ -271,9 +282,35 @@ def make_banner(posefile, name, yaw):
     area(sc, "contra2", (mid.x - 3.5, mid.y + 4, top + 0.5), 1400, 2.5, (0.25, 1, 0.5), mid)
     area(sc, "abajo", (mid.x, mid.y - 3, bottom - 1), 200, 4, (0.3, 1, 0.55), mid)
     # Perspectiva cercana: los guantes, más adelante que el cuerpo, se ven más grandes.
-    d = 1.25 * H / (18 / 28)
-    cz = (top + bottom) / 2
-    cam = camera(sc, Vector((mid.x, mid.y - d, cz + 0.2)), Vector((mid.x, mid.y, cz)), lens=28)
+    zoom = 0.78  # banner ancho: más cerca, de la cintura para arriba (la cabeza arriba, el cinturón queda abajo)
+    d = 1.25 * H / (18 / 28) * zoom
+    cz = top - 0.5 - H * zoom / 2
+    # Mismo encuadre vertical que el de 1000×400 (sensor de 14.4 mm de alto); la cámara se corre a la izquierda para
+    # que el personaje quede al 65 % del ancho.
+    half_w = d * (14.4 * 6 / 2) / 28
+    off = 0.31 * half_w  # personaje al 65.5 % del ancho: el título de PC llega al 55 %
+    cam = camera(sc, Vector((mid.x - off, mid.y - d, cz + 0.2)), Vector((mid.x - off, mid.y, cz)), lens=28)
+    cam.data.sensor_fit, cam.data.sensor_height = "VERTICAL", 14.4
+    # Sombra a la izquierda: plano negro que se funde hacia el personaje (el título va encima).
+    shade = mat("sombra", (0, 0, 0, 1), 0, 1)
+    try: shade.surface_render_method = "BLENDED"
+    except Exception: pass
+    nt = shade.node_tree; bs = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.0, (0.92, 0.92, 0.92, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 1.0, (0, 0, 0, 1)
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"]); nt.links.new(sep.outputs["X"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bs.inputs["Alpha"])
+    bpy.ops.mesh.primitive_plane_add(size=1, rotation=(math.pi / 2, 0, 0))
+    plane = bpy.context.active_object; plane.data.materials.append(shade)
+    # Entre la cámara y el fondo, detrás del personaje: cubre del borde izquierdo hasta cerca del personaje.
+    py = mid.y + 2.5
+    half_h = (d + 2.5) * (14.4 / 2) / 28
+    left_edge = mid.x - off - (d + 2.5) * (14.4 * 6 / 2) / 28 - 1
+    right = mid.x - 1.4
+    plane.location = ((left_edge + right) / 2, py, cz)
+    plane.scale = (right - left_edge, half_h * 2.4, 1)
     glow(sc, 0.75, 7)
     render(sc, name)
 

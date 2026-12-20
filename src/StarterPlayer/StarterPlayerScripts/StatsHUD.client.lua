@@ -73,15 +73,16 @@ Kit.Adapt(panel, function(phone, unit)
 	panel.Position = phone and UDim2.fromOffset(22 * unit, 16 * unit) or UDim2.fromOffset(40 * unit, 28 * unit)
 end, 0.45)
 
--- Placa del rango (cambia de metal con el rango) y victorias.
+-- Placa del rango (cambia de metal con el rango) y victorias. 2026-12-19: todo dentro del panel (antes la placa y su
+-- guante subían 20 px sobre el borde y tocaban la barra de Roblox; la corona quedaba sobre el brillo del vidrio).
 local RankSkin = { Novato = "BotonVerde", Amateur = "BotonAzul", ["Semi-pro"] = "BotonNaranja" }
 local badge = Instance.new("Frame")
-badge.Name, badge.Position, badge.Size, badge.Parent = "Rango", UDim2.fromOffset(16, -12), UDim2.fromOffset(250, 56), panel
-Kit.Skin(badge, "BotonNaranja", { Cut = 16, Glow = 0.5 })
-Kit.Sprite(panel, "StatFuerza", 66, { Position = UDim2.fromOffset(8, -20), ZIndex = 3 })
-local rank = Kit.Text(badge, "—", 26, nil, { Name = "Nombre", Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -62, 1, 0), ZIndex = 3 })
-Kit.Sprite(panel, "Corona", UDim2.fromOffset(32, 22), { Position = UDim2.fromOffset(292, 13), ZIndex = 3 })
-local wins = Kit.Text(panel, "0", 22, Kit.Tone.Oro, { Name = "Victorias", Position = UDim2.fromOffset(330, 8), Size = UDim2.fromOffset(56, 34), TextXAlignment = Enum.TextXAlignment.Left })
+badge.Name, badge.Position, badge.Size, badge.Parent = "Rango", UDim2.fromOffset(14, 10), UDim2.fromOffset(246, 44), panel
+Kit.Skin(badge, "BotonNaranja", { Cut = 14, Glow = 0.35 })
+Kit.Sprite(badge, "StatFuerza", 38, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), ZIndex = 3 })
+local rank = Kit.Text(badge, "—", 24, nil, { Name = "Nombre", Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -58, 1, 0), ZIndex = 3 })
+Kit.Sprite(panel, "Corona", UDim2.fromOffset(30, 21), { Position = UDim2.fromOffset(282, 22), ZIndex = 3 })
+local wins = Kit.Text(panel, "0", 22, Kit.Tone.Oro, { Name = "Victorias", Position = UDim2.fromOffset(318, 14), Size = UDim2.fromOffset(66, 36), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 })
 
 local BarTone = { Fuerza = Kit.Tone.Rojo, Velocidad = Kit.Tone.Naranja, Stamina = Kit.Tone.Verde, Defensa = Kit.Tone.Azul }
 local rows = {}
@@ -111,7 +112,7 @@ panel.InputBegan:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
 	open = not open
 	for _, row in pairs(rows) do row.frame.Visible = open end
-	panel.Size = UDim2.fromOffset(400, open and 300 or 56)
+	panel.Size = UDim2.fromOffset(400, open and 300 or 64)
 end)
 
 local function refresh()

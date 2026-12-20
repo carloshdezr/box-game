@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Revisión automática de la interfaz (2026-12-19). Úsala antes de cada commit que toque UI.
+# Requiere Studio con el lugar de pruebas en Play. Recorre lobby, gym, tienda (4 pestañas, la de Temporada es el pase),
+# contenido de las cajas, equipo, clasificación, torneos y ruleta en PC, tablet y celular, y avisa lo que se sale de
+# su contenedor, se encima, cae en la barra de Roblox o fuera de la zona segura (tools/ui/revision/detector.lua).
+# Con «pelea», además revisa que el HUD del lobby vuelva al cerrar el resultado.
+#   bash tools/revisar_ui.sh            → pantallas en los 3 tamaños
+#   bash tools/revisar_ui.sh pelea      → además VS, HUD de pelea y resultado (solo si Studio está en modo copia:
+#                                         ServerStorage.DatosPrueba; con datos reales se salta, nunca pelea en real)
+# Sale con código 1 si hay hallazgos.
+cd "$(dirname "$0")/.."
+R=tools/ui/revision
+TMP=$(mktemp -d)
+L(){ PYTHONIOENCODING=utf-8 python tools/studio_mcp.py luau "$@"; }
+cat $R/detector.lua $R/pantallas.lua > "$TMP/pantallas.lua"
+device(){ echo "game:GetService('StudioDeviceSimulatorService'):SetDeviceAsync('$1') return 1" > "$TMP/d.lua"; L Edit "$(cygpath -m "$TMP/d.lua" 2>/dev/null || echo "$TMP/d.lua")" >/dev/null; sleep 3; }
+scanonly(){ { cat $R/detector.lua; echo "return revisar('$1')"; } > "$TMP/s.lua"; L Client "$TMP/s.lua"; }
+REPORT="$TMP/reporte.txt"
+for dev in default ipad_air_5th_generation iphone_17_pro; do
+	name=$([ $dev = default ] && echo PC || ([ $dev = iphone_17_pro ] && echo Celular || echo Tablet))
+	echo "######## $name ($dev)" | tee -a "$REPORT"
+	device $dev
+	L Client "$TMP/pantallas.lua" | tee -a "$REPORT"
+	if [ "$1" = pelea ]; then
+		echo "return tostring(game.ServerStorage:GetAttribute('DatosPrueba'))" > "$TMP/m.lua"
+		mode=$(L Edit "$TMP/m.lua" | head -1)
+		if [ "$mode" = nil ]; then
+			echo "== Pelea: se salta (datos reales; pon modo copia con Play detenido)" | tee -a "$REPORT"
+		else
+			L Server $R/pelea_inicio.lua >/dev/null; sleep 0.8
+			scanonly "VS ($name)" | tee -a "$REPORT"
+			L Server $R/pelea_ko.lua >/dev/null &
+			sleep 6; scanonly "Pelea HUD ($name)" | tee -a "$REPORT"
+			wait; sleep 9; scanonly "Resultado ($name)" | tee -a "$REPORT"
+			echo "local g=game.Players.LocalPlayer.PlayerGui.ResultadoPelea local e=g:FindFirstChild('CerrarPrueba') if e then e:Fire() end task.wait(1.5) return tostring(g.Enabled)..' intro='..tostring(game.Players.LocalPlayer.PlayerGui.FightIntro.Enabled)" > "$TMP/c.lua"
+			echo "   (resultado cerrado: $(L Client "$TMP/c.lua"))"
+			# Después de la pelea el HUD del lobby tiene que volver (panel de stats, monedas, botones).
+			echo "local pg=game.Players.LocalPlayer.PlayerGui task.wait(1) local t={} for _,n in ipairs({'StatsHUD','MonedasHUD','CajasHUD','Viajes'}) do local g=pg:FindFirstChild(n) if g and not g.Enabled then table.insert(t,'FALTA  '..n..' sigue apagado después de la pelea') end end return table.concat(t,'\\n')" > "$TMP/h.lua"
+			L Client "$TMP/h.lua" | tee -a "$REPORT"
+		fi
+	fi
+done
+device default
+total=$(grep -c "^\(SALE\|ENCIMA\|BARRA\|SEGURA\|CORTADO\|TRASLUCE\|FALTA\) " "$REPORT")
+echo "TOTAL: $total hallazgos  (reporte: $REPORT)"
+[ "$total" = 0 ]

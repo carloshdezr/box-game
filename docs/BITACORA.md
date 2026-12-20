@@ -1,5 +1,82 @@
 # Bitácora
 
+## 2026-12-20 00:30 · [claude] · Diseño
+- Qué hice:
+  - **Panel de stats de `bug-panel-stats.png` arreglado:**
+    - La placa SEMI-PRO y su guante ya van dentro del panel; antes subían 20 px y tocaban la barra de Roblox.
+    - La raya gris detrás de la corona era el brillo del vidrio (UIKit). Ahora va pegado al borde de arriba.
+    - La pesa del botón GYM se salía porque el dibujo local del guante seguía debajo del render y el render medía 115 %. Ahora mide igual que el ícono y el dibujo se esconde.
+  - **Revisión automática de interfaz:** `bash tools/revisar_ui.sh pelea`, para correrla antes de cada commit que toque UI.
+    - Recorre 23 pantallas en PC, tablet (iPad Air) y celular (iPhone 17 Pro):
+      - lobby y gym
+      - tienda con sus 4 pestañas (Temporada es el pase) y contenido de las 3 cajas
+      - las 6 pestañas de equipo, clasificación y torneos
+      - ruleta (apertura, tira y premio)
+      - VS, HUD de pelea y resultado
+    - Avisa de 7 cosas:
+      - lo que se sale de su contenedor
+      - lo que se encima
+      - lo que cae en los botones de Roblox
+      - lo que queda fuera de la zona segura
+      - textos que no caben
+      - botones que se ven a través de un fondo semitransparente
+      - el HUD que no vuelve después de pelear
+    - La pelea solo corre si Studio está en modo copia: con datos reales se la salta.
+  - **Lo que encontró y se corrigió:**
+    1. La moneda se salía de su píldora en el HUD y en las 6 ventanas. Ahora va dentro.
+    2. Dentro de los 3 arreglos del panel de stats, la raya del brillo pasaba detrás de SEMI-PRO, la corona y el 31.
+    3. Celular, VS: el encabezado, «SPARRING» y SALTAR INTRO quedaban bajo la muesca. Ahora el VS va en la zona segura y el fondo oscuro sigue cubriendo toda la pantalla.
+    4. Celular, resultado: el encabezado quedaba bajo la muesca. Se corrigió igual que el VS.
+    5. Celular, VS: EQUIPO, TIENDA, RANKING y TORNEOS se veían a través del fondo. Ahora el menú se esconde durante toda la pelea.
+    6. **Bug real:** el panel de stats no volvía después de una pelea si el resultado seguía abierto al terminar. FightHUD comparaba con su propia pantalla y no con el estado anterior de la pelea.
+    7. **Bug real:** con REVANCHA, el «ROUND 1 · ¡PELEA!» y SALTAR INTRO se quedaban en el lobby, porque el resultado volvía a prender todo al cerrarse. FightIntro ahora se apaga solo si no hay presentación.
+    - Resultado final: **0 hallazgos en 69 pantallas** (23 × 3 tamaños, con pelea).
+  - **La tienda carga completa al abrirla:**
+    - `PrecargaUI` junta al entrar las 59 imágenes de tienda, pase, ruleta, cajas, monedas, hojas de piezas e íconos. Crea un ImageLabel por cada una, de 2 px y casi transparente, y las pide con `ContentProvider:PreloadAsync`.
+    - Cada imagen se dibuja una vez: PreloadAsync solo descarga, y sin dibujarla la textura no está lista.
+    - La tienda se arma una vez al entrar, con una página por pestaña, y luego solo se muestra u oculta.
+    - Cuando cambian los datos de una página, se redibuja solo esa (si está oculta, al mostrarla).
+    - Si se abre antes de que termine la precarga, sale «CARGANDO TIENDA…» con una moneda girando.
+    - **Medición** con `tools/ui/revision/medir_tienda.lua`, en una sesión nueva, abriendo la tienda a ~13 s de entrar y contando hasta que todas las imágenes visibles cargaron:
+
+      | Pestaña | Antes | Después |
+      |---|---|---|
+      | Cajas | 385 ms | 104 ms |
+      | Ofertas | 61 ms | 79 ms |
+      | Pases | 32 ms | 48 ms |
+      | Temporada | 341 ms | 49 ms |
+
+      Ofertas y Pases ya estaban por debajo de 100 ms y siguen así; la diferencia está dentro de la variación de una medición a otra.
+  - **Hoja de tipografía y recuadros (espera que Carlos elija):** `docs/propuestas-codex/hoja-estilos.html`.
+    - Capturas reales del juego con los cambios puestos solo en pantalla, en 5 elementos: panel de stats, botones de la derecha, tienda, pase y resultado.
+    - Fuentes:
+      - A: Bangers + Luckiest Guy
+      - B: Oswald Bold + Montserrat Black itálica
+      - C: Sarpanch Black + Titillium Web Black. Russo One no viene en Roblox; Sarpanch es la más parecida.
+    - Recuadros de 9 partes:
+      - 1 «Placa dorada»: 2 esquinas cortadas en diagonal y borde dorado doble.
+      - 2 «Corte de color»: 4 esquinas cortadas y borde del color del elemento.
+      - Los dos llevan degradado y barritas //.
+    - Los recuadros solo se vieron en Studio; no se subió nada.
+- Archivos tocados:
+  - Código:
+    - `StatsHUD.client.lua`, `Travel.client.lua`, `UIKit.lua`
+    - `Crates.client.lua`, `TiendaUI.lua`, `PrecargaUI.lua` (nuevo)
+    - `FightIntro.client.lua`, `ResultadoPelea.client.lua`, `FightHUD.client.lua`, `Boxer.client.lua`
+  - De la tanda anterior, sin commit hasta hoy: `Config/GloveIcons.lua`, `Config/TiendaArte.lua`, `Config/Cosmetics.lua` (jade_t1), `TiendaUI.lua` (banner), `tools/ui/pase_blender.py`, `tools/guantes/jade_*.py`.
+  - Herramientas:
+    - `tools/revisar_ui.sh` y `tools/ui/revision/`: detector, pantallas, pelea, medir_tienda, vista_fuentes, vista_marcos y hoja_estilos.
+    - `tools/ui/marcos/marcos_9slice.py`
+  - Docs: `docs/propuestas-codex/hoja-estilos.html` y `estilos-1219/`, `docs/referencias/arte/marcos/`, RECURSOS_USADOS (31 ids nuevos).
+- Cómo probarlo:
+  - Con Studio en Play: `bash tools/revisar_ui.sh` (pantallas) o `bash tools/revisar_ui.sh pelea` (con Studio en modo copia). Debe terminar en «TOTAL: 0 hallazgos».
+  - Tienda: en una sesión nueva, `python tools/studio_mcp.py luau Client tools/ui/revision/medir_tienda.lua`.
+- Qué quedó mal o pendiente:
+  - Espera la elección de Carlos en la hoja de estilos; no se aplicó nada.
+  - Siguen esperando OK: jade_t1 (ícono y textura), banner v3 y compartir la carpeta de los 8 muebles para subirlos.
+  - La tablet usa el iPad Air del simulador. No se probó un teléfono vertical porque el juego es horizontal.
+- Siguiente paso recomendado: aplicar a todo el juego la combinación y el recuadro que elija Carlos, y volver a correr `revisar_ui.sh pelea`.
+
 ## 2026-12-19 22:45 · [claude] · Diseño
 - Qué hice:
   - **13 imágenes del pase subidas** con OK de Carlos y puestas en la pestaña Temporada: monedas 1–3, escudo, 4 misiones (pelea, gana, entreno, esquiva; «golpes» usa el guante básico ya subido) y 5 festejos.

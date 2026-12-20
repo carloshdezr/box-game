@@ -91,13 +91,16 @@ local function update()
 	local over = toggleIcon:FindFirstChild("Render")
 	if render and render ~= "" then
 		over = over or Instance.new("ImageLabel")
-		over.Name, over.BackgroundTransparency, over.Size, over.ScaleType, over.ZIndex = "Render", 1, UDim2.fromScale(1.15, 1.15), Enum.ScaleType.Fit, 4
+		-- 2026-12-19: del tamaño del ícono (antes 1.15) y sin el dibujo local debajo: la pesa se salía del botón.
+		over.Name, over.BackgroundTransparency, over.Size, over.ScaleType, over.ZIndex = "Render", 1, UDim2.fromScale(1, 1), Enum.ScaleType.Fit, 4
 		over.AnchorPoint, over.Position, over.Image, over.Parent = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), render, toggleIcon
 		toggleIcon.ImageTransparency = 1
 	elseif over then
 		over:Destroy()
 		toggleIcon.ImageTransparency = 0
 	end
+	local drawn = toggleIcon:FindFirstChild("IconoLocal")
+	if drawn then drawn.Visible = not (render and render ~= "") end
 	list.Visible = list.Visible and gym and group.Visible
 end
 for _, name in { "Area", "EnPelea", "TrainingStation" } do player:GetAttributeChangedSignal(name):Connect(update) end

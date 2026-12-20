@@ -142,10 +142,11 @@ Cosmetics.Entrances = {
  {Id="cometa_invierno",Name="Cometa invernal",Rarity="Legendario",Color=C(155,212,240),Effect="Ice",OnlyCrate="leyenda",Season=true},
  {Id="trueno_jade",Name="Trueno esmeralda",Rarity="Legendario",Color=C(90,230,140),Effect="Lightning",Pase="T1"},
 }
-table.insert(Cosmetics.Gloves,{Id="jade_t1",Name="Puños de jade",Rarity="Mitico",Design="cristal",Color=C(46,150,96),Glow=C(140,255,190),GlowStrength=2,Effect="Ice",FxColor=C(80,230,140),Pase="T1"})
+-- 2026-12-19: diseño propio «jade» (verde esmeralda con vetas que brillan) y rayo verde; antes usaba «cristal» y salía casi blanco, como escarcha.
+table.insert(Cosmetics.Gloves,{Id="jade_t1",Name="Puños de jade",Rarity="Mitico",Design="jade",Color=C(20,170,90),Glow=C(90,255,150),GlowStrength=3,Effect="Lightning",FxColor=C(60,255,130),Pase="T1"})
 table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rarity="Mitico",Design="cristal",Color=C(142,207,235),Glow=C(190,235,255),GlowStrength=2,Effect="Ice",OnlyCrate="leyenda",Season=true})
 -- Efecto por guante: el suyo, o el de su rareza (Cosmetics.GloveFx). Shape queda solo para el sonido especial.
-local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"},jade_t1={"Crystal","Ice"}}
+local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"},jade_t1={"Crystal","Lightning"}}
 for _,g in Cosmetics.Gloves do
  if g.Rarity=="Raro" and not g.Design then g.Design="base_neon" g.Glow=g.Glow or g.Color g.GlowStrength=g.GlowStrength or Cosmetics.RareGlow end
  local spec=special[g.Id] if spec then g.Shape=spec[1] g.Effect=g.Effect or spec[2] end

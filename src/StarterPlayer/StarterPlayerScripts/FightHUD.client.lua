@@ -236,11 +236,15 @@ end
 local function fill(meter, value, maximum)
 	Kit.SetBar(meter, (value or 0) / math.max(maximum or 1, 1))
 end
+-- 2026-12-19: el cambio se mide contra el estado anterior de la pelea, no contra gui.Enabled. Si la pelea terminaba
+-- con la pantalla de resultado abierta, gui ya estaba apagado y el panel de stats nunca volvía.
+local wasFighting = false
 RunService.RenderStepped:Connect(function()
 	ring = myRing() or ring
 	local state = ring:GetAttribute("Estado")
 	local fighting = (ring:GetAttribute("Jugador") == player.UserId or ring:GetAttribute("Jugador2") == player.UserId) and state ~= "Libre"
-	if gui.Enabled ~= fighting then
+	if wasFighting ~= fighting then
+		wasFighting = fighting
 		-- Durante la pelea se esconde el panel de stats para que no tape las barras.
 		local stats = player.PlayerGui:FindFirstChild("StatsHUD")
 		if stats then stats.Enabled = not fighting end

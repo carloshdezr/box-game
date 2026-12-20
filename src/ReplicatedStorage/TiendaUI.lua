@@ -17,6 +17,15 @@ local T = {}
 
 ---------------------------------------------------------------- piezas
 local function now() return workspace:GetServerTimeNow() end
+-- La tienda se arma una vez y cada pestaña es una página que se muestra u oculta (2026-12-19): los relojes solo
+-- trabajan si su página y la ventana se ven.
+local function onScreen(o)
+	while o and not o:IsA("LayerCollector") do
+		if o:IsA("GuiObject") and not o.Visible then return false end
+		o = o.Parent
+	end
+	return o ~= nil and o.Enabled
+end
 local function clock(seconds)
 	seconds = math.max(0, math.floor(seconds))
 	local d, h, m = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
@@ -280,7 +289,7 @@ function T.Ofertas(ctx, canvas, phone)
 	local connection, last
 	connection = RunService.Heartbeat:Connect(function()
 		if not canvas.Parent then connection:Disconnect() return end
-		if not canvas.Parent.Visible then return end
+		if not onScreen(canvas) then return end
 		local second = math.floor(now())
 		if second == last then return end
 		last = second
@@ -334,26 +343,10 @@ end
 -- Rápida: las 10 celdas se crean una vez y se reúsan al cambiar de página; T.Refresh actualiza sin rehacer nada.
 local Arte = require(ReplicatedStorage.Config:WaitForChild("TiendaArte"))
 local SArt = Arte.Temporada or {}
-local ContentProvider = game:GetService("ContentProvider")
 local Italic = Font.new(Font.fromEnum(Enum.Font.GothamBlack).Family, Enum.FontWeight.Heavy, Enum.FontStyle.Italic)
 local Jade = Color3.fromRGB(52, 230, 120)
 local function has(id) return type(id) == "string" and id ~= "" end
--- Precarga al entrar al juego: con la instancia (no con el texto del id) y antes de abrir la tienda.
-task.spawn(function()
-	local ids = { SArt.Banner, SArt.Escudo, SArt.Corona, Arte.Cajas and Arte.Cajas.basica }
-	for _, group in ipairs({ SArt.Monedas or {}, SArt.Misiones or {}, SArt.Festejos or {} }) do
-		for _, id in pairs(group) do table.insert(ids, id) end
-	end
-	local list = {}
-	for _, id in ipairs(ids) do
-		if has(id) then
-			local image = Instance.new("ImageLabel")
-			image.Image = id
-			table.insert(list, image)
-		end
-	end
-	if #list > 0 then pcall(ContentProvider.PreloadAsync, ContentProvider, list) end
-end)
+-- La precarga de estas imágenes la hace ReplicatedStorage.PrecargaUI al entrar (2026-12-19).
 
 local MissionArt = { pelea = "Pesado", gana = "Trofeo", golpes = "Pesado", entreno = "Pesado", esquiva = "Esquiva" }
 local function coinArt(amount) return SArt.Monedas and SArt.Monedas[amount <= 100 and 1 or amount <= 200 and 2 or 3] end
@@ -400,11 +393,13 @@ function T.Temporada(ctx, canvas, phone)
 	ctx.new("UIStroke", { Color = Color3.fromRGB(60, 150, 100), Thickness = phone and 1 or 2, Transparency = 0.3 }, banner)
 	ring(ctx, banner, Jade, 1)
 	if has(SArt.Banner) then
-		-- Render de Blender 2.5:1 (personaje de la cintura para arriba) al centro-derecha, con los bordes fundidos al fondo.
-		local art = ctx.new("ImageLabel", { Name = "Personaje", BackgroundTransparency = 1, Image = SArt.Banner, ScaleType = Enum.ScaleType.Fit,
-			AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(phone and 0.6 or 0.58, 0, 0, 0), Size = UDim2.fromOffset(bh * 2.5, bh), ZIndex = 2 }, banner)
-		ctx.new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0),
-			NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1) }) }, art)
+		-- Render de Blender 6:1 (v3, 2026-12-19) que cubre todo el banner: personaje al 65 % del ancho y la mitad
+		-- izquierda oscura para el título. Crop: en bandas más anchas o más angostas recorta parejo sin deformar.
+		-- En celular la banda es más ancha que 6:1: se ajusta a la altura (sin cortar la cabeza) con el personaje al
+		-- 64 % del ancho; lo que sobra a la izquierda es el mismo fondo oscuro.
+		local wide = bw / bh > 6
+		ctx.new("ImageLabel", { Name = "Personaje", BackgroundTransparency = 1, Image = SArt.Banner, ScaleType = wide and Enum.ScaleType.Stretch or Enum.ScaleType.Crop,
+			Size = wide and UDim2.fromOffset(bh * 6, bh) or UDim2.fromScale(1, 1), Position = wide and UDim2.fromOffset(0.62 * (bw - bh * 6), 0) or UDim2.new(), ZIndex = 1 }, banner)
 	end
 	-- Sombra a los lados para leer el título y el cuadro premium.
 	for _, side in ipairs({ 0, 1 }) do
@@ -683,7 +678,7 @@ function T.Temporada(ctx, canvas, phone)
 	local connection, last
 	connection = RunService.Heartbeat:Connect(function()
 		if not canvas.Parent then connection:Disconnect() return end
-		if not canvas.Parent.Visible then return end
+		if not onScreen(canvas) then return end
 		local second = math.floor(now())
 		if second == last then return end
 		last = second

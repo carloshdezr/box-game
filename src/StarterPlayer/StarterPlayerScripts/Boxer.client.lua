@@ -1068,7 +1068,8 @@ RunService.PreSimulation:Connect(function(dt)
 	local menu = menuButtons or player.PlayerGui:FindFirstChild("CajasHUD") and player.PlayerGui.CajasHUD:FindFirstChild("Botones")
 	menuButtons = menu
 	if menu then
-		local free = not (Input.TouchEnabled and (boxing or station ~= nil))
+		-- 2026-12-19: en la pelea (también en el VS y el conteo) el menú se esconde: se veía a través del fondo del VS.
+		local free = not (Input.TouchEnabled and (boxing or station ~= nil)) and not player:GetAttribute("EnPelea")
 		if menu.Visible ~= free then menu.Visible = free end
 	end
 	hitButton.Texto.Text = station and (station:find("Pera") and "IZQ" or "SALTAR") or "GOLPE"

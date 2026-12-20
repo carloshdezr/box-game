@@ -17,7 +17,9 @@ Avatar.Preload(player.UserId)
 local U=UDim2.fromScale
 local C=Color3.fromRGB
 local gold,white,ink=C(255,213,34),C(254,253,255),C(13,16,29)
-gui.ScreenInsets=Enum.ScreenInsets.None
+-- 2026-12-19: el VS va en la zona segura del dispositivo (en celular el encabezado, «SPARRING» y SALTAR INTRO
+-- quedaban bajo la muesca); el fondo oscuro se estira más allá para cubrir toda la pantalla.
+gui.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets
 local blur=Instance.new("BlurEffect")
 blur.Name,blur.Size,blur.Enabled,blur.Parent="FondoVS",17,false,script
 local function box(parent,x,y,w,h,color,alpha)
@@ -42,7 +44,9 @@ end
 local function stripes(parent,x,y,w,h)
  for i=0,1 do box(parent,x+w*(.12+i*.5),y,w*.29,h,gold).Rotation=26 end
 end
-local shade=box(gui,0,0,1,1,ink,.47)
+local shade=box(gui,0,0,1,1,ink,1)
+local cover=box(shade,0,0,1,1,ink,.47)
+cover.Name,cover.ZIndex,cover.Position,cover.Size="Fondo",0,UDim2.new(0,-300,0,-300),UDim2.new(1,600,1,600)
 local cards={}
 for i=1,2 do
  local left=i==1
@@ -168,6 +172,9 @@ local oldType
 Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
  local ring
  for _,r in Tags:GetTagged("Ring") do if (r:GetAttribute("Jugador")==player.UserId or r:GetAttribute("Jugador2")==player.UserId) and r:GetAttribute("Estado")=="Presentacion" then ring=r break end end
+ -- 2026-12-19: sin presentación la pantalla siempre se apaga. La pantalla de resultado esconde las demás y al cerrar
+ -- las vuelve a prender; si la pelea siguiente (revancha) ya había empezado, el «ROUND 1» quedaba en el lobby.
+ if not ring and gui.Enabled and ring==current then gui.Enabled=false end
  if ring~=current then
   current=ring gui.Enabled=ring~=nil
   shownAt=workspace:GetServerTimeNow()

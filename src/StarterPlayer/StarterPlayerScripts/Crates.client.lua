@@ -17,6 +17,8 @@ local Figure = require(ReplicatedStorage:WaitForChild("CosmeticFigure"))
 local Preview = require(ReplicatedStorage:WaitForChild("CosmeticPreview"))
 local TiendaArte = require(Config:WaitForChild("TiendaArte")) -- renders de Blender de las cajas (vacío = ícono de siempre)
 local TiendaUI = require(ReplicatedStorage:WaitForChild("TiendaUI")) -- pestañas OFERTAS, PASES y TEMPORADA (2026-12-18)
+local Precarga = require(ReplicatedStorage:WaitForChild("PrecargaUI")) -- imágenes de tienda, pase y ruleta al entrar (2026-12-19)
+task.spawn(Precarga.Iniciar)
 local UI, Tone = Kit.Colors, Kit.Tone
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -220,10 +222,13 @@ local shop
 -- Pestañas de la tienda (2026-12-18). CAJAS es la de siempre; las otras las dibuja ReplicatedStorage.TiendaUI.
 local SHOP_TABS = { { "Cajas", "CAJAS", "Naranja" }, { "Ofertas", "OFERTAS", "Rojo" }, { "Pases", "PASES", "Oro" }, { "Temporada", "TEMPORADA", "Verde" } }
 local shopTab = "Cajas"
-local requested = false
 local shopContext = { new = new, box = box, text = text, clear = clear, itemIcon = itemIcon, owned = owned, say = function(m) say(m) end,
 	close = function() shop.Close() end }
+local selectShopTab, drawShopPage
 local function drawShopTabs(canvas, phone)
+	for _, old in ipairs(canvas:GetChildren()) do
+		if old.Name:find("^Pestana") then old:Destroy() end
+	end
 	-- 2026-12-19: en la fila del título, entre TIENDA y las monedas (como la referencia objetivo-tienda-v2).
 	local bw, bh, gap = phone and 100 or 205, phone and 28 or 48, phone and 6 or 14
 	local left = phone and 190 or 320
@@ -237,10 +242,7 @@ local function drawShopTabs(canvas, phone)
 			b.TextColor3 = UI.Muted
 		end
 		b.Activated:Connect(function()
-			if shopTab ~= info[1] then
-				shopTab = info[1]
-				shop.Redraw()
-			end
+			if shopTab ~= info[1] then selectShopTab(info[1]) end
 		end)
 	end
 end
@@ -450,7 +452,7 @@ local function drawCrates(canvas,phone,list)
    Kit.Stroke(b,C(70,80,100),px,.2)
   end
   b.Activated:Connect(function()
-   if not on then selectedCrate=v.Id shop.Redraw() end
+   if not on then selectedCrate=v.Id drawShopPage("Cajas") end
   end)
  end
 
@@ -567,20 +569,15 @@ local function drawCrates(canvas,phone,list)
   local arrow=label(strip,"›",1-2*gap-.04,.0,.03,.06,White,middle)
   arrow.ZIndex=6
   strip.Activated:Connect(function()
-   if selectedCrate~="leyenda" then selectedCrate="leyenda" shop.Redraw() end
+   if selectedCrate~="leyenda" then selectedCrate="leyenda" drawShopPage("Cajas") end
   end)
  end
 end
-shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA", function(canvas, phone)
-	if not requested then return end
-	local W = phone and 874 or 1600
-	drawShopTabs(canvas, phone)
- canvas.Titulo.Text="TIENDA"
- noticeLabel = text(canvas, "", phone and 14 or 20, Tone.Oro, 0, phone and 205 or 459, W, phone and 16 or 24, { ZIndex = 30 })
-	if shopTab ~= "Cajas" then
-		TiendaUI[shopTab](shopContext, canvas, phone)
-		return
-	end
+-- 2026-12-19: la tienda se arma UNA vez al entrar (las 4 pestañas, cada una en su página) y luego solo se muestra u
+-- oculta. Una página se vuelve a dibujar sola cuando cambian sus datos (si está oculta, al mostrarla). Si se abre antes
+-- de que termine la precarga de imágenes (PrecargaUI), se ve un indicador corto en vez de los íconos de respaldo.
+local shopPages, shopDirty, shopPhone, shopCanvas, loadingCover = {}, {}, false, nil, nil
+local function crateList()
 	local list = {}
 	for _, crate in ipairs(Cosmetics.Crates) do
 		-- Las de Robux, solo si PolicyService las permite. La básica se oculta igual donde están prohibidas si las
@@ -589,49 +586,84 @@ shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA", function(canvas,
 			or not crate.Premium and player:GetAttribute("CajaBasicaPermitida") ~= false
 		if allowed then table.insert(list, crate) end
 	end
-	drawCrates(canvas,phone,list)
+	return list
+end
+function drawShopPage(tabName)
+	local page = shopPages[tabName]
+	if not page then return end
+	shopDirty[tabName] = nil
+	clear(page)
+	if tabName == "Cajas" then drawCrates(page, shopPhone, crateList())
+	else TiendaUI[tabName](shopContext, page, shopPhone) end
+end
+-- Vuelve a dibujar una página si se está viendo; si no, la marca para dibujarla al mostrarla.
+local function refreshShopPage(tabName)
+	if shop.Back.Visible and shopTab == tabName then drawShopPage(tabName) else shopDirty[tabName] = true end
+end
+function selectShopTab(tabName)
+	shopTab = tabName
+	if shopDirty[tabName] then drawShopPage(tabName) end
+	for name, page in pairs(shopPages) do page.Visible = name == tabName end
+	if shopCanvas then drawShopTabs(shopCanvas, shopPhone) end
+end
+shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA", function(canvas, phone)
+	local W, H = phone and 874 or 1600, phone and 402 or 900
+	shopCanvas, shopPhone = canvas, phone
+	drawShopTabs(canvas, phone)
+ canvas.Titulo.Text="TIENDA"
+ noticeLabel = text(canvas, "", phone and 14 or 20, Tone.Oro, 0, phone and 205 or 459, W, phone and 16 or 24, { ZIndex = 30 })
+	shopPages = {}
+	for _, info in ipairs(SHOP_TABS) do
+		shopPages[info[1]] = new("Frame", { Name = "Pagina" .. info[1], BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
+			Visible = info[1] == shopTab }, canvas)
+	end
+	for _, info in ipairs(SHOP_TABS) do drawShopPage(info[1]) end
+	-- Indicador de carga: tapa el contenido (no el título ni cerrar) hasta que llegan las imágenes.
+	local top = phone and 52 or 110
+	loadingCover = new("Frame", { Name = "CargandoTienda", BackgroundColor3 = Color3.fromRGB(10, 15, 24), BackgroundTransparency = 0.02,
+		Position = UDim2.fromOffset(phone and 8 or 16, top), Size = UDim2.fromOffset(W - (phone and 16 or 32), H - top - (phone and 8 or 16)),
+		ZIndex = 40, Active = true, Visible = not Precarga.Listo }, canvas)
+	Kit.Corner(loadingCover, UDim.new(0, phone and 10 or 18))
+	local ring = Kit.Sprite(loadingCover, "Moneda", phone and 46 or 92, { Name = "Giro", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.44), ZIndex = 41 })
+	text(loadingCover, "CARGANDO TIENDA…", phone and 16 or 30, Tone.Oro, 0, (H - top) * 0.56, W - (phone and 16 or 32), phone and 22 or 40, { ZIndex = 41 })
+	task.spawn(function()
+		local cover = loadingCover
+		while cover.Parent and not Precarga.Listo do
+			ring.Rotation = (ring.Rotation + 6) % 360
+			RunService.RenderStepped:Wait()
+		end
+		cover.Visible = false
+	end)
 end)
-player:GetAttributeChangedSignal("Monedas"):Connect(function()
- if shop.Back.Visible and shopTab=="Cajas" then shop.Redraw() end
-end)
-player:GetAttributeChangedSignal("CajasPagadasPermitidas"):Connect(shop.Redraw)
-player:GetAttributeChangedSignal("CajaBasicaPermitida"):Connect(shop.Redraw)
+player:GetAttributeChangedSignal("Monedas"):Connect(function() refreshShopPage("Cajas") end)
+player:GetAttributeChangedSignal("CajasPagadasPermitidas"):Connect(function() refreshShopPage("Cajas") end)
+player:GetAttributeChangedSignal("CajaBasicaPermitida"):Connect(function() refreshShopPage("Cajas") end)
 -- Abre la tienda en una pestaña (también lo pide el servidor: p. ej. la puerta de la sala VIP sin pase).
 local function openShop(tabName)
-	requested = true
-	if not tabName then tabName="Cajas" end
-	if tabName ~= shopTab or tabName=="Cajas" or not shop.Back.Visible then
-		shopTab = tabName
-		shop.Redraw()
-	end
+	selectShopTab(tabName or "Cajas")
 	shop.Open()
 end
-shop.Back:GetPropertyChangedSignal("Visible"):Connect(function()
-	if not shop.Back.Visible and shopTab == "Cajas" and requested then
-		requested = false
-		shop.Redraw()
-	end
-end)
 shopButton.Activated:Connect(function() openShop() end)
 seasonButton.Activated:Connect(function() openShop("Temporada") end)
 Remotes:WaitForChild("AbrirTienda").OnClientEvent:Connect(function(tabName) openShop(tabName) end)
-local redrawPending = false
--- Lo que cambia en las pestañas nuevas se vuelve a dibujar si están abiertas.
+local redrawPending = {}
+-- Lo que cambia en las pestañas nuevas se vuelve a dibujar (la que se ve, enseguida; las otras, al mostrarlas).
 for _, attr in ipairs({ "TemporadaXP", "TemporadaPremium", "TemporadaLibre", "TemporadaPago", "MisionesProgreso", "MisionesHechas", "MisionesIds",
 	"TituloDesbloqueado", "Titulo", "ColorNombre", "PaseVIP", "PaseMonedasX2", "Inventario" }) do
 	player:GetAttributeChangedSignal(attr):Connect(function()
-		if not shop.Back.Visible or shopTab == "Cajas" or redrawPending then return end
 		-- TEMPORADA se actualiza en su lugar (sin rehacer celdas ni misiones); solo el premium cambia el botón.
 		local inPlace = attr ~= "TemporadaPremium" and (attr:find("^Temporada") or attr:find("^Misiones"))
-		if shopTab == "Temporada" and TiendaUI.Refresh and inPlace then
-			TiendaUI.Refresh()
-			return
+		for _, tabName in ipairs({ "Ofertas", "Pases", "Temporada" }) do
+			if tabName == "Temporada" and TiendaUI.Refresh and inPlace then
+				TiendaUI.Refresh()
+			elseif not redrawPending[tabName] then
+				redrawPending[tabName] = true
+				task.defer(function()
+					redrawPending[tabName] = nil
+					refreshShopPage(tabName)
+				end)
+			end
 		end
-		redrawPending = true
-		task.defer(function()
-			redrawPending = false
-			if shop.Back.Visible and shopTab ~= "Cajas" then shop.Redraw() end
-		end)
 	end)
 end
 

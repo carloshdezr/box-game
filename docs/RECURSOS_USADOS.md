@@ -1,5 +1,14 @@
 # Recursos usados de la Creator Store
 
+- **2026-12-19 (noche) · Segunda tanda de subidas con OK de Carlos (31 imágenes, renders propios de Blender, sin IA):**
+  - Corona del pase: rbxassetid://108919539090576.
+  - Cajas abiertas (ruleta): básica rbxassetid://125927666272823, campeón rbxassetid://116168538708517, leyenda rbxassetid://75452639362129.
+  - Íconos del HUD: trofeo rbxassetid://87922447791239, cinturón rbxassetid://111510364091045, pesa rbxassetid://87496571437701, pin rbxassetid://121058806818053.
+  - 23 guantes de 512 px (todos menos jade_t1), ids en `Config/GloveIcons.lua`: azul 101944641086691, basicos 94447133403208, blanco 93308010443694, celestiales 73303644998450, clasico 115159298974958, corona 88038399551179, cromo 86448277133348, diamante 95088393411963, dragon 74262091156348, escarcha_2026 88490581515185, galaxia 129580076600386, lava 77207841623208, morado 114587752701241, naranja 105987023923283, negro 71224243637643, neon_cian 111247456710939, neon_rosa 116943914436599, oro 124794653124415, plasma 136930039245059, rosa 110214984147552, turquesa 111240376975887, verde 116056183616531, vortice 104164363039197.
+  - Sin subir todavía (esperan OK): jade_t1 (ícono y textura), banner del pase v3 y los 8 muebles (FBX).
+- **2026-12-19 · Marcos de 9 partes para la hoja de estilos** (`tools/ui/marcos/marcos_9slice.py`, PIL, propios, sin IA): PNG en `docs/referencias/arte/marcos/`. Solo vista previa local en Studio; nada subido.
+- **2026-12-19 · Fuentes de la hoja de estilos:** Bangers, Luckiest Guy, Oswald, Montserrat, Sarpanch y Titillium Web, de la biblioteca de fuentes que trae Roblox (no se descargó nada).
+
 - **2026-12-19 · Subidas del pase con OK de Carlos:**
   - Monedas: `monedas_1` rbxassetid://90240328656362, `monedas_2` rbxassetid://117621271571976, `monedas_3` rbxassetid://90762952919209.
   - Escudo: rbxassetid://119363018652954.

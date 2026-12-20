@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2026-12-20 · Revisión de UI antes de cada commit y tienda armada una vez · [claude]
+- Toda la interfaz pasa por `tools/revisar_ui.sh` antes de un commit que toque UI, en PC, tablet y celular, y el commit va con 0 hallazgos. El detector ignora a propósito:
+  - las piezas de la piel (marco, halo, sombra) y los brillos o efectos (nombres Brillo, Energia, Halo, Sombra…)
+  - las capas de clic invisibles
+  - lo que queda tapado por una ventana opaca
+  - cualquier pieza con el atributo `Desborde = true`, para cuando algo sale del borde a propósito
+- Las pantallas a pantalla completa con fondo semitransparente (VS, resultado) van en la zona segura del dispositivo (`DeviceSafeInsets`) con el fondo estirado más allá, en vez de `ScreenInsets.None`.
+- La tienda se arma una vez al entrar, con una página por pestaña. Se cambia de pestaña mostrando u ocultando, y solo se redibuja la página cuyos datos cambian. La memoria extra es poca (4 páginas) y la primera apertura ya no espera.
+- Las imágenes de la interfaz se precargan dibujándolas una vez a 2 px y casi transparentes: PreloadAsync solo descarga, y una imagen nunca dibujada no está lista al abrir.
+
 ## 2026-12-19 · Muebles de Blender por material de Roblox · [claude]
 - Cada mueble se sube como un modelo con una MeshPart por material de Roblox (Metal, WoodPlanks, Glass…) en vez de una textura horneada: no hay imágenes extra que subir, se ve con los materiales PBR del juego y el color se cambia por código (máquinas roja y azul, asientos rojo y azul).
 - Un modelo por mueble, cargado una vez y clonado en cada copia (`MueblesKit`). Sin id, se quedan los bloques de antes.

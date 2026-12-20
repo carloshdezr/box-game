@@ -186,7 +186,8 @@ local function baseSkin(folder,image,name,cut,z,alpha)
  local color=bright and tone or rgb(26,34,52)
  Kit.Gradient(base,color:Lerp(White,bright and .22 or .015),color:Lerp(rgb(6,8,18),bright and .48 or .7),90)
  local gloss=Instance.new("Frame")
- gloss.Size,gloss.Position=UDim2.fromScale(.84,.024),UDim2.fromScale(.08,.045)
+ -- Brillo pegado al borde de arriba (2026-12-19): en paneles altos caía a 13 px y quedaba detrás de la corona.
+ gloss.Size,gloss.Position=UDim2.new(.84,0,0,2),UDim2.new(.08,0,0,math.min(3,math.max(1,cut*.25)))
  gloss.BackgroundColor3,gloss.BackgroundTransparency,gloss.BorderSizePixel,gloss.ZIndex=White,bright and .45 or .87,0,z
  gloss.Parent=base
  Kit.UntilLoaded(image,base)
@@ -598,7 +599,8 @@ function Kit.Money(parent, k)
 	pill.Name, pill.Size = "Monedas", UDim2.fromOffset(190 * k, 52 * k)
 	Kit.Skin(pill, "VidrioOro", { Cut = 12 * k })
 	pill.Parent = parent
-	Kit.Sprite(pill, "Moneda", 60 * k, { Position = UDim2.fromOffset(-12 * k, -5 * k) })
+	-- 2026-12-19: la moneda va dentro de la pastilla (antes salía 12 px por la izquierda y 5 por arriba).
+	Kit.Sprite(pill, "Moneda", 42 * k, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6 * k, 0.5, 0) })
 	local amount = Kit.Text(pill, Kit.Number(player:GetAttribute("Monedas") or 0), 25 * k, Kit.Tone.Oro, { Name = "Cantidad", Position = UDim2.fromOffset(48 * k, 0), Size = UDim2.new(1, -58 * k, 1, 0) })
 	return pill, amount
 end
