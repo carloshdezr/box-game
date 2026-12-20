@@ -157,15 +157,15 @@ local rankButton = new("TextButton", { Name = "Clasificacion", Text = "" }, butt
 local seasonButton = new("TextButton", { Name = "PaseTemporada", Text = "" }, buttons)
 local cupButton = new("TextButton", { Name = "Torneos", Text = "" }, buttons)
 Kit.Adapt(buttons, function(phone, unit)
-	local w,h,gap = phone and 158 or 366,phone and 35 or 118,phone and 2 or 11
+	local w,h,gap = phone and 153 or 238,phone and 38 or 77,phone and 3 or 12
 	buttons.Size=UDim2.fromOffset(w,h*5+gap*4)
-	buttons.Position=UDim2.new(1,-(phone and 12 or 21)*unit,0,(phone and 46 or 91)*unit)
+	buttons.Position=UDim2.new(1,-(phone and 8 or 15)*unit,0,(phone and 39 or 75)*unit)
 	for i,spec in ipairs({
 		{invButton,"Morado","EQUIPO","ParClub"},
 		{shopButton,"Naranja","TIENDA","CajaClub"},
 		{seasonButton,"Verde","PASE "..require(ReplicatedStorage.Config.Monetizacion).Season.Id,"Corona"},
 		{rankButton,"Azul","CLASIFICACIÓN","Trofeo"},
-		{cupButton,"Rojo","TORNEOS","Cinturon"},
+		{cupButton,"Rojo","TORNEOS","CinturonClub"},
 	}) do
 		local b=spec[1]
 		clear(b)

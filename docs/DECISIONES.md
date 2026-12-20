@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-20 · Tamaño y acabados del Club · [carlos-codex]
+
+En PC se usan botones de 238 × 77 en vez de 366 × 118, con 12 unidades libres entre ellos. Stats y GYM al 75 %, energía al 87 % con barra interna más fina, monedas al 77 %. En móvil se mantiene la escala de Stats y GYM. Los botones pasan de 158 × 35 a 153 × 38 y se separan 3 unidades para facilitar el toque. Roblox conserva su zona superior.
+
+La placa dorada ocupa por sí sola la superficie de cada control. Superponerla al fondo anterior dejaba un rectángulo visible en las esquinas transparentes. Los iconos rojos y dorados son exclusivos del HUD y no modifican los objetos del inventario.
+
 ## 2026-12-20 · HUD del Club · [codex]
 
 Se adopta la opción 3 sin cartel central. La corona acompaña a las victorias, la placa indica el rango y el denominador usa el tope real del jugador. Se mantienen el acceso al gym y las cinco acciones en sus lados originales. En teléfono se acorta la separación vertical de las filas y se conserva el plegado.

@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-20 15:02 · [carlos-codex] · Diseño
+- Qué hice: limpié el halo de Club.png, subí únicamente la hoja aprobada y la de guantes rojos y cinturón dorado. Los acabados se cargan desde Roblox en el HUD y en las ventanas. Al revisar la primera captura retiré el rectángulo viejo que asomaba detrás del oro y separé valores y etiquetas. Reduje Stats y GYM al 75 % en PC, estreché energía y moví las monedas a la esquina. Sin cambios de combate, datos, precios o controles de Roblox.
+- Archivos tocados: TiendaArte, UIKit, StatsHUD, Travel, Crates, Boxer, Economy, Ofertas, documentos de seguimiento y [comparación del HUD](propuestas-codex/hud-nuevo/comparacion.html).
+- Cómo probarlo: entrar en Play con el lugar 111090309292395 y comparar desde la entrada. Revisé a ojo las imágenes de antes y después y las ventanas de Tienda, Pase, Equipo y Clasificación en PC y Galaxy A06 simulado con zToT1x. Los botones de PC pasaron de 355 × 114 a 231 × 75 px. En móvil pasaron de 127 × 28 a 123 × 31 px sin reducir la letra de Stats. En muestras de un segundo el simulador marcó 60,0 y 60,3 FPS, 3022 piezas y 88 luces en ambos casos. Son lecturas de Studio.
+- Revisión: bash tools/revisar_ui.sh por dispositivo en sesiones independientes de menos de dos minutos. 22 vistas en cada uno y cero hallazgos en PC, iPhone 17 Pro y iPad Air.
+- Qué quedó mal o pendiente: falta la prueba manual de alcance del pulgar, joystick y salto en teléfono físico. El lugar no se guardó ni se publicó.
+- Siguiente paso recomendado: confirmar con el dueño la comodidad de los controles en su pantalla.
+
 ## 2026-12-20 14:32 · [codex] · Diseño
 - Qué hice: publiqué el atlas aprobado de 16 insignias (109857684440105), incluida la cuerda y el guante. Implementé la opción 3 sin rótulo superior. La corona muestra victorias y las barras muestran el tope real. Añadí placas compartidas a las ventanas y generé [la hoja transparente](propuestas-codex/hud-nuevo/Club.png) para revisión previa.
 - Archivos tocados: TiendaArte, UIKit, StatsHUD, Travel, Boxer, Economy, Ofertas, Festejo, Crates, arranque de CombatService, revisar_ui.sh, detector, pantallas, vista_club.py y documentación. Sin cambios de persistencia, balance ni precios.

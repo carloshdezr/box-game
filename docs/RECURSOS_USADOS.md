@@ -1,5 +1,11 @@
 # Recursos usados de la Creator Store
 
+## 2026-12-20 · Acabados y medallas del Club
+
+- [Club.png](propuestas-codex/hud-nuevo/Club.png) · `rbxassetid://86192474578953`. Atlas transparente de cuero, tornillos, oro, medalla, moneda, placas y botones. 1024 × 1024.
+- [Medallas.png](propuestas-codex/hud-nuevo/Medallas.png) · `rbxassetid://108660028396755`. Guantes rojos de Equipo y cinturón de Torneos. 768 × 384.
+- Solo se subieron estas dos hojas aprobadas. [Generación y limpieza](propuestas-codex/hud-nuevo/README.md).
+
 ## 2026-12-20 · Club
 
 [Club16.png](referencias/arte/insignias/Club16.png) · `rbxassetid://109857684440105`. Reúne los 14 renders aprobados de Blender y las dos revisiones aprobadas de cuerda y guante. Sustituye la hoja de 14 en UIKit. [Club.png](propuestas-codex/hud-nuevo/Club.png) es una hoja transparente generada con imagegen integrado. Solo se cargó en memoria en Play. [Referencia y prompt](propuestas-codex/hud-nuevo/README.md).

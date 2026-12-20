@@ -83,12 +83,12 @@ local rows={}
 for index,name in ipairs(Stats.Names) do
 	local row=Instance.new("Frame")
 	row.Name,row.BackgroundTransparency=name,1
-	row.Position,row.Size,row.Parent=UDim2.fromOffset(32,134+(index-1)*87),UDim2.fromOffset(290,84),panel
+	row.Position,row.Size,row.Parent=UDim2.fromOffset(32,134+(index-1)*80),UDim2.fromOffset(290,84),panel
 	local seam=Instance.new("Frame")
 	seam.Name,seam.Size,seam.BorderSizePixel="Linea",UDim2.new(1,0,0,1),0
 	seam.BackgroundColor3,seam.BackgroundTransparency,seam.Parent=Kit.Tone.Oro,index==1 and .23 or .72,row
 	Kit.Sprite(row,name=="Fuerza" and "Toca" or "Stat"..name,63,{Position=UDim2.fromOffset(0,8),ZIndex=4})
-	Kit.ClubText(row,string.upper(name),22,UDim2.fromOffset(65,8),UDim2.fromOffset(125,34),nil,Enum.TextXAlignment.Left)
+	Kit.ClubText(row,string.upper(name),22,UDim2.fromOffset(65,8),UDim2.fromOffset(116,34),nil,Enum.TextXAlignment.Left)
 	local value=Kit.ClubText(row,"—",21,UDim2.fromOffset(191,8),UDim2.fromOffset(98,34),nil,Enum.TextXAlignment.Right)
 	value.Name="Valor"
 	local back=Instance.new("Frame")
@@ -115,13 +115,13 @@ local open = true
 local function resize(phone)
 	panel.Size = UDim2.fromOffset(354,open and (phone and 455 or 510) or 139)
 	for i,name in ipairs(Stats.Names) do
-		rows[name].frame.Position=UDim2.fromOffset(32,134+(i-1)*(phone and 73 or 87))
+		rows[name].frame.Position=UDim2.fromOffset(32,134+(i-1)*(phone and 68 or 80))
 	end
 end
 Kit.Adapt(panel,function(phone,unit)
 	panel.Position=UDim2.fromOffset((phone and 14 or 20)*unit,(phone and 6 or 56)*unit)
 	resize(phone)
-end,.4)
+end,.4,.75)
 panel.InputBegan:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
 	open = not open

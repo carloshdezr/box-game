@@ -25,8 +25,8 @@ local layout = Instance.new("UIListLayout")
 layout.FillDirection, layout.HorizontalAlignment, layout.Padding = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, UDim.new(0, 8)
 layout.Parent = row
 Kit.Adapt(row, function(phone, unit)
-	-- A la izquierda de la pastilla de monedas (190 de ancho).
-	row.Position = UDim2.new(1, -((phone and 12 or 21) + 268 * (phone and 0.49 or 1) + 12) * unit, 0, (phone and 5 or 13) * unit)
+	-- A la izquierda de la pastilla de monedas (268 antes de escalar).
+	row.Position = UDim2.new(1, -((phone and 6 or 10) + 268 * (phone and 0.46 or 0.77) + 12) * unit, 0, (phone and 5 or 13) * unit)
 end, 0.66)
 local pills = {}
 local function pill(name, icon, attr)

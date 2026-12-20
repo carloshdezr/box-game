@@ -56,8 +56,8 @@ local toggleIcon,toggleText=Kit.ClubButton(toggle,"Azul","GYM","Pesa",true)
 group.Size=toggle.Size
 Kit.Adapt(group,function(phone,unit)
 	list.Position=phone and UDim2.fromOffset(400,-244) or UDim2.fromOffset(386,-143)
-	group.Position=UDim2.fromOffset((phone and 14 or 20)*unit,(phone and 196 or 578)*unit)
-end,.345)
+	group.Position=UDim2.fromOffset((phone and 14 or 20)*unit,(phone and 196 or 451)*unit)
+end,.345,.75)
 list.Name, list.Size, list.Visible, list.Parent = "Destinos", UDim2.fromOffset(474, 252), false, group
 Kit.Skin(list, "VidrioAzul", { Cut = 20 })
 for index, spec in ipairs({ { "Lobby", "Pin" }, { "Rings", "Corona" }, { "Fuerza" }, { "Velocidad" }, { "Stamina" }, { "Defensa" } }) do

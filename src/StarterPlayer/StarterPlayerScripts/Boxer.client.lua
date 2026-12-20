@@ -655,13 +655,13 @@ Kit.Skin(hint, "VidrioAcero", { Cut = 9 })
 -- Energía (verde → amarilla al cansarse → roja sin aire) con la guardia encima (maquetas «lobby» y «pelea»).
 local energyPanel = Instance.new("Frame")
 energyPanel.Name, energyPanel.AnchorPoint = "PanelEnergia", Vector2.new(0.5, 1)
-energyPanel.Size, energyPanel.Parent = UDim2.fromOffset(616, 62), gui
+energyPanel.Size, energyPanel.Parent = UDim2.fromOffset(616, 54), gui
 Kit.ClubSkin(energyPanel,"Placa")
 Kit.Adapt(energyPanel, function(phone, unit)
 	energyPanel.Position = UDim2.new(0.5, 0, 1, -(phone and 10 or 24) * unit)
 	hint.Position = UDim2.new(0.5, 0, 1, -(phone and 74 or 130) * unit)
-end, 0.52)
-Kit.Sprite(energyPanel, "StatVelocidad", 43, { Position = UDim2.fromOffset(35, 9),ZIndex=4 })
+end, 0.48, 0.87)
+Kit.Sprite(energyPanel, "StatVelocidad", 39, { Position = UDim2.fromOffset(35, 7),ZIndex=4 })
 local function meter(parent, name, x, y, w, h, color, segments, size)
 	local back, fill = Instance.new("Frame"), Instance.new("Frame")
 	back.Name, back.Position, back.Size, back.Parent = name, UDim2.fromOffset(x, y), UDim2.fromOffset(w, h), parent
@@ -677,8 +677,8 @@ local function fightPaused()
 	end
 	return false
 end
-local _, energyBar = meter(energyPanel,"Energia",80,16,365,30,Kit.Tone.Verde,12,17)
-local barText=Kit.ClubText(energyPanel,"",24,UDim2.fromOffset(450,9),UDim2.fromOffset(126,44))
+local _, energyBar = meter(energyPanel,"Energia",80,15,365,24,Kit.Tone.Verde,12,17)
+local barText=Kit.ClubText(energyPanel,"",24,UDim2.fromOffset(450,5),UDim2.fromOffset(126,44))
 local guardBar, guardMeter, guardText = meter(energyPanel, "Guardia", 198, -24, 220, 15, Kit.Tone.Azul, 6, 12)
 
 -- Teclas del combate (solo PC, en la zona de box): placas abajo a la derecha.

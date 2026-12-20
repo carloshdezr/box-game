@@ -1,6 +1,6 @@
 # Propuestas de lobby
 
-Generador integrado imagegen. Las referencias son objetivo-tienda-v2.png, objetivo-pase.png y objetivo-vs.png. Se eligió la [opción 3](comparacion.html) sin el cartel superior. La hoja de acabados se previsualiza en Play antes de publicarla.
+Generador integrado imagegen. Las referencias son objetivo-tienda-v2.png, objetivo-pase.png y objetivo-vs.png. Se eligió la [opción 3](comparacion.html) sin el cartel superior. La hoja y las medallas se cargan directamente desde Roblox.
 
 ## [Opción 1](hud-1.png)
 
@@ -16,6 +16,16 @@ Use case: ui-mockup. Generate one finished 16:9 landscape full-screen screenshot
 
 ## [Acabados del Club](Club.png)
 
-PNG transparente de imagegen integrado con hud-3 como referencia. La hoja se usa completa a 1024 × 1024. En Play del lugar de pruebas, el comando `python tools/ui/vista_club.py` permite probarla en memoria sin subir archivos. Al detener Play desaparece. Una vez aprobada y publicada, el ID de la hoja va en `TiendaArte.Club`.
+La versión aprobada se limpió con imagegen integrado y se exportó con recorte del canal alfa para conservar solo el borde metálico y su suavizado. Club.png mide 1024 × 1024. [Medallas.png](Medallas.png) contiene dos iconos de 384 × 384. Las capturas de diciembre tituladas «Después» muestran los recursos de Roblox en Play sin vista previa local.
+
+### Limpieza de Club.png
+
+Clean the transparency of this exact game sprite atlas. Remove every blurry yellow halo around the gold frames. No drop shadows, outer glow, or stray pixels outside any shape. Crisp solid polished metal contour, antialias only one pixel, transparent empty gutters. Preserve exact square layout, shape, dimensions, placement, leather texture, colors and proportions of all nine pieces including bottom long gauge and all five colored buttons, no additions. Do not crop anything. Transparent PNG.
+
+### Medallas de Equipo y Torneos
+
+Create a transparent PNG horizontal 2:1 game HUD icon sheet of TWO separate high-end stylized 3D sports reward icons. Large bold clean silhouette, legible at 36 pixels, high contrast like detailed glossy Blender render, saturated red and bright gold, tiny crisp specular highlights. Left half, centered x25% y50%: two cherry RED leather boxing gloves, knuckles up and touching, angled together front view like a prize icon, clearly visible thumbs, black wrist bands with fine gold trim. Right half centered x75% y50%: a BRILLIANT GOLD boxing champion belt viewed from front with giant central golden shield and raised five-point gold star on ruby red enamel medallion, two little gold side plates and short dark leather strap curving backwards. Make belt compact and tall with giant center buckle 65% of icon width. Both symbols fill their square tiles with 5% safe margins. NO text or logos or letters, no outer rings, no circles around the objects, no additional decorations or cast shadows, no background, no floor, no glow.
+
+### Generación original
 
 Use case: UI game production asset atlas. Generate a square transparent PNG of EMPTY component skins separated by clear transparent gutters, based on the attached reference's polished gold boxing HUD. Orthographic straight front-facing, no perspective. Rich crisp polished dimensional gold, white specular top highlights, subtle shadows, black pebbled leather, contrast. EVERY PIECE BLANK. No letters, logos, numbers, icons, emblems, characters, background, or progress fills. EXACT layout in 1024x1024: LEFT column top area x20-405 y16-609: a single tall rounded rectangle of black leather, fine gold stitching around edges, four domed polished gold screw heads at corners, beveled golden raised double rim, empty uninterrupted black interior. RIGHT column x450-1005 y10-830: exactly FIVE identical blank long button plates stacked vertically equally spaced in this order purple, orange, emerald green, blue, red. Each width 550 height 140. Point to LEFT, short chamfered corners at right. Colored glossy enamel subtle gradient, shiny gold beveled outline. No circles on buttons. Below left panel at x20-230 y633-843 ONE large empty ROUND medallion with thick metallic polished gold ring rim and black inset leather center for overlaying icons. Right beside medallion below panel x254-413 y650-810 ONE golden coin with raised five point star. Bottom across whole width y874-1005 ONE long thin empty horizontal near-black gauge frame with faceted gold beveled ends and polished rim. Transparent clear space between all pieces. Only these nine separate pieces. No headings, no text, no attached icons.

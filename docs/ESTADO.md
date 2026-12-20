@@ -3,8 +3,8 @@
 ## HUD del Club · 2026-12-20 · [codex]
 
 - [x] Integrar las 16 insignias aprobadas, la distribución 3 sin rótulo central y la cabecera de las cuatro ventanas. [Comparación en Play](propuestas-codex/hud-nuevo/comparacion.html).
-- [ ] El dueño debe revisar [la hoja de acabados](propuestas-codex/hud-nuevo/Club.png) antes de subirla. Hoy las capturas con cuero y oro usan una vista previa local. El juego abre con las texturas de respaldo.
-- [ ] Tras la aprobación, subir la hoja a 1024 × 1024, asignar el ID en `Config/TiendaArte.Club`, sincronizar y comprobar el aspecto sin la herramienta de vista previa.
+- [x] El dueño aprobó los acabados. Se limpió y publicó la hoja dorada y se publicaron los dos iconos nuevos. Comprobado en Play sin herramienta local.
+- [x] HUD compacto en PC y controles de mayor altura en celular. [Antes, después y referencia](propuestas-codex/hud-nuevo/comparacion.html).
 - **Criterio pendiente**. El dueño confirma la legibilidad del HUD completo, el acceso a los botones y el espacio táctil en su teléfono. La fase sigue abierta.
 
 ## Equipo, insignias y perfil de pruebas · 2026-12-20 · [codex]

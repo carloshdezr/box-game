@@ -51,7 +51,7 @@ end)
 local function toSize(size) return typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32) end
 local art = require(script.Parent.Config.TiendaArte)
 local renders = {
-	ParClub = require(Config.GloveIcons).clasico, CajaClub = art.Cajas.campeon,
+	CajaClub = art.Cajas.campeon,
 	Corona = art.Temporada.Corona, Moneda = art.Temporada.Monedas[1], StatDefensa = art.Temporada.Escudo,
 	StatFuerza = art.Guantes.basicos, Esquiva = art.Temporada.Misiones.esquiva, CoronaRoja = art.Temporada.Corona, RingTorneo = art.Temporada.Misiones.pelea,
 	Medalla1 = art.HUD.Trofeo, Medalla2 = art.HUD.Trofeo, Medalla3 = art.HUD.Trofeo,
@@ -62,6 +62,12 @@ for i, key in ipairs({"Medalla1","Medalla2","Medalla3","Engrane","Palomita","Equ
 	"Mas","Menos","Doble","StatVelocidad","Estrella","StatStamina","Toca","Pesado"}) do slots[key] = i-1 end
 Kit.HasBadges = art.Insignias ~= ""
 local function useSprite(image, name)
+	if name=="ParClub" or name=="CinturonClub" then
+		image.Image=art.MedallasClub
+		image.ImageRectOffset=Vector2.new(name=="ParClub" and 0 or 384,0)
+		image.ImageRectSize=Vector2.new(384,384)
+		return
+	end
 	local slot = slots[name]
 	if slot and Kit.HasBadges then
 		image.Image = art.Insignias
@@ -532,10 +538,10 @@ function Kit.AutoScale(object, boost)
 end
 -- El objeto mide lo de la maqueta; fn(celular, unidad) pone su posición y tamaño al empezar y cuando cambia la pantalla.
 -- phoneFactor: en celular, cuánto mide respecto a la maqueta de PC. Las posiciones sueltas van multiplicadas por la unidad; los tamaños no (los escala el kit).
-function Kit.Adapt(object, fn, phoneFactor)
+function Kit.Adapt(object, fn, phoneFactor, desktopFactor)
 	adapts[object] = fn
 	fn(Kit.IsPhone(), Kit.Unit())
-	register(object, function() return Kit.Unit() * (Kit.IsPhone() and phoneFactor or 1) end)
+	register(object, function() return Kit.Unit() * (Kit.IsPhone() and phoneFactor or desktopFactor or 1) end)
 end
 local function watchCamera()
 	local camera = workspace.CurrentCamera
@@ -566,7 +572,7 @@ local function region(parent, key, pos, size, z)
 	local image = Instance.new("ImageLabel")
 	image.Name, image.BackgroundTransparency = key,1
 	image.Position,image.Size,image.ZIndex = pos,size,z
-	local function uv(x) return math.round(x*1024/1254) end
+	local function uv(x) return math.round(x*1024/1254) end -- medidas de la plantilla, exportada a 1024
 	image.ImageRectOffset=Vector2.new(uv(rect[1]),uv(rect[2]))
 	image.ImageRectSize=Vector2.new(uv(rect[3]),uv(rect[4]))
 	image.Image=art.Club
@@ -575,25 +581,14 @@ local function region(parent, key, pos, size, z)
 end
 
 function Kit.ClubSkin(object, key, pos, size)
-	local fallback = key=="Cuero" or key=="Placa"
-	local folder = Kit.Skin(object,fallback and "VidrioOro" or "Boton"..key,{Cut=12})
-	local full = UDim2.fromScale(1,1)
-	local image = region(folder,key,pos or UDim2.new(),size or full,object:GetAttribute("PielZ") or object.ZIndex)
-	if art.Club ~= "" then
-		local old = folder.Marco
-		local function ready()
-			if image.IsLoaded and old.Parent then
-				old.Visible = false
-				for _,name in {"SombraExterior","Respaldo"} do
-					local layer=folder:FindFirstChild(name)
-					if layer then layer.Visible=false end
-				end
-			end
-		end
-		image:GetPropertyChangedSignal("IsLoaded"):Connect(ready)
-		ready()
+	-- La hoja tiene esquinas y bordes transparentes. No apilar el marco genérico debajo.
+	object.BackgroundTransparency, object.BorderSizePixel = 1, 0
+	local folder = skinFolder(object)
+	if art.Club == "" then
+		local panel = key=="Cuero" or key=="Placa"
+		Kit.Skin(object,panel and "VidrioOro" or "Boton"..key,{Cut=12})
 	end
-	return image
+	return region(folder,key,pos or UDim2.new(),size or UDim2.fromScale(1,1),object:GetAttribute("PielZ") or object.ZIndex)
 end
 
 function Kit.ClubButton(button, tone, word, symbol, left)
@@ -608,7 +603,8 @@ function Kit.ClubButton(button, tone, word, symbol, left)
 			Position=UDim2.fromOffset(x+diameter*.5,h*.5),ZIndex=3})
 	end
 	region(button.Piel,"Medalla",UDim2.fromOffset(x,(h-diameter)/2),UDim2.fromOffset(diameter,diameter),3)
-	local icon = Kit.Sprite(button,symbol,diameter*.8,{Name="Icono",AnchorPoint=Vector2.new(.5,.5),
+	local scale = (symbol=="ParClub" or symbol=="CinturonClub") and .87 or .8
+	local icon = Kit.Sprite(button,symbol,diameter*scale,{Name="Icono",AnchorPoint=Vector2.new(.5,.5),
 		Position=UDim2.fromOffset(x+diameter*.5,h*.5),ZIndex=4})
 	local caption = Kit.ClubText(button,word,h*.46,UDim2.fromOffset(left and diameter or w*.067,h*.14),
 		UDim2.fromOffset(w-diameter-w*.075,h*.72))
