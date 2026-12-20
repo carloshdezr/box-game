@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-19 · Pase de temporada: 5 niveles por página y celdas reusables · [claude]
+- El camino muestra 5 niveles (2 filas) por página con flechas, como el objetivo de Carlos, en vez de 30 en un carrete. Las 10 celdas se crean una vez y se reúsan; los cambios de XP o de misiones actualizan en su lugar.
+- El arte del pase sale de Blender con el personaje del juego (sin IA). Mientras un id esté vacío en `TiendaArte.Temporada`, se ve el ícono de siempre.
+
 ## 2026-12-19 · Estilo claro en todo el edificio · [claude]
 - Carlos pidió paredes blancas, pisos oscuros, neón en rings y tableros, y luz clara con Bloom suave, tomando solo el estilo de sus referencias.
 - Se hace con una pasada final, `EstiloClaroPass` (`Config/Art.Claro`), en vez de reescribir cada constructor. Así la distribución aprobada no se toca y `Enabled = false` regresa al ladrillo.

@@ -81,8 +81,11 @@ local function backupIcon(image,name)
   local coin=part(.5,.5,.77,.77,gold,0,.5)
   Kit.Stroke(coin,rgb(255,228,131),1.3)
   Kit.Gradient(coin,rgb(255,221,97),rgb(197,108,4),65)
-  part(.5,.5,.35,.35,rgb(255,237,146),45)
-  part(.5,.5,.19,.19,rgb(187,96,12),45)
+  -- 2026-12-19: una sola moneda en todo el juego, la de estrella (antes la de reserva llevaba un rombo).
+  local star=Instance.new("TextLabel")
+  star.BackgroundTransparency,star.AnchorPoint,star.Position,star.Size=1,Vector2.new(.5,.5),UDim2.fromScale(.5,.53),UDim2.fromScale(.6,.6)
+  star.Text,star.Font,star.TextScaled,star.TextColor3,star.ZIndex,star.Parent="★",Enum.Font.GothamBlack,true,rgb(176,92,10),panel.ZIndex,coin
+  local glint=Instance.new("UIStroke") glint.Color,glint.Thickness,glint.Transparency,glint.Parent=rgb(255,237,146),1,.3,star
  elseif name=="Corona" or name=="CoronaRoja" then
   for n=-1,1 do
    part(.5+n*.29,.49,.18,.52,gold,n*25)

@@ -610,6 +610,12 @@ for _, attr in ipairs({ "TemporadaXP", "TemporadaPremium", "TemporadaLibre", "Te
 	"TituloDesbloqueado", "Titulo", "ColorNombre", "PaseVIP", "PaseMonedasX2", "Inventario" }) do
 	player:GetAttributeChangedSignal(attr):Connect(function()
 		if not shop.Back.Visible or shopTab == "Cajas" or redrawPending then return end
+		-- TEMPORADA se actualiza en su lugar (sin rehacer celdas ni misiones); solo el premium cambia el botón.
+		local inPlace = attr ~= "TemporadaPremium" and (attr:find("^Temporada") or attr:find("^Misiones"))
+		if shopTab == "Temporada" and TiendaUI.Refresh and inPlace then
+			TiendaUI.Refresh()
+			return
+		end
 		redrawPending = true
 		task.defer(function()
 			redrawPending = false

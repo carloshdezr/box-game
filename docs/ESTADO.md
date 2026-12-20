@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Pase de temporada rehecho · 2026-12-19 · [claude]
+- [x] TEMPORADA como `objetivo-pase.png`: banner, camino de 5 en 5 con celdas grandes y misiones en columna. Nada se corta en PC ni en celular.
+- [x] Una sola moneda (estrella) en todo el juego.
+- [x] Abre en 21–28 ms (antes 61–87). Las celdas se reúsan y las imágenes del pase se precargan al entrar.
+- [ ] Subir los 15 renders de Blender (`docs/referencias/arte/temporada/`) cuando Carlos dé el OK, y poner sus ids en `TiendaArte.Temporada`.
+
 ## Estilo claro, avatar real y tienda v3 · 2026-12-19 · [claude]
 - [x] Paredes blancas y pisos oscuros en todo el edificio. Rings de neón, tableros con neón y luz propia, y luz clara con Bloom suave. Rendimiento igual o mejor (60 FPS, 121 luces).
 - [x] Avatar real de Roblox en la pantalla VS, en los retratos de las barras y en el festejo del resultado. Hay retrato de reserva.

@@ -1,5 +1,37 @@
 # Bitácora
 
+## 2026-12-19 20:10 · [claude] · Diseño
+- Qué hice:
+  - **Pestaña TEMPORADA rehecha** como `docs/referencias/objetivo-pase.png`:
+    - Banner arriba: etiqueta TEMPORADA 1, FURIA (blanco) ESMERALDA (verde) en itálica, reloj con la cuenta regresiva y, a la derecha, PASE PREMIUM con corona y el botón PRÓXIMAMENTE 399 Robux.
+    - Camino a la izquierda: escudo con el número, NIVEL X, barra de XP grande y flechas < > que pasan de 5 en 5 niveles. Celdas grandes en 2 filas (GRATIS y PREMIUM dorada con candado). El nivel actual lleva borde verde, los festejos salen con su figura y los exclusivos (épicos o mejores, y los premium) con brillo.
+    - Misiones a la derecha en columna: ícono, texto, +XP, barra y conteo.
+  - **Una sola moneda:** la de estrella. El rombo salía del dibujo de reserva de `Kit.Sprite("Moneda")` mientras cargaba la hoja (por eso aparecía en los niveles 11 en adelante). La reserva ahora lleva estrella, así que vale para el HUD, la tienda, el resultado y el pase.
+  - **Nada cortado a la derecha** en PC ni en celular (comprobado en las capturas).
+  - **Carga rápida:**
+    - Las 10 celdas se crean una vez y se reúsan al cambiar de página; solo se dibuja la página visible.
+    - Cuando cambian la XP, las misiones o lo reclamado, se actualiza en su lugar (`TiendaUI.Refresh`) en vez de rehacer la ventana.
+    - Las imágenes del pase se precargan al entrar al juego con `ContentProvider:PreloadAsync` sobre instancias.
+    - Medido en Studio (PC): abrir la pestaña pasó de 61–87 ms y 3820 objetos a 21–28 ms y 1104 objetos. Cambiar de página tarda 5–12 ms.
+  - **Renders de Blender (todavía SIN subir; esperan el OK de Carlos):** `tools/ui/pase_blender.py`, 15 PNG en `docs/referencias/arte/temporada/` (hoja de vista: `hoja.jpg`).
+    - Banner con el personaje del juego en guardia, guantes verde jade, rayos verdes y fondo de ring con luces verdes.
+    - Monedas apiladas en 3 tamaños, escudo de nivel y corona con laureles.
+    - Íconos de misiones: boxeador esquivando, ring, cinturón y costal. Para «golpes» se usa el guante ya subido.
+    - Festejos del pase con su pose real: Puño arriba, Músculo y Shuffle (con brillo), Patada y Baile.
+    - El personaje se arma con las mallas y texturas reales, en la pose exacta de Studio (CFrame de cada pieza sacado con `CosmeticFigure`).
+- Archivos tocados:
+  - Módulos: `TiendaUI` (Temporada nueva; se quitó `rewardView`) y `UIKit` (moneda de reserva con estrella).
+  - Config: `TiendaArte.Temporada` (ids vacíos hasta el OK).
+  - Scripts del jugador: `Crates` (Refresh en su lugar).
+  - Herramientas: `tools/ui/pase_blender.py`.
+  - Docs: `comparacion.html` (sección «Temporada rehecha»), `docs/propuestas-codex/temporada/`, `docs/referencias/arte/temporada/`, `RECURSOS_USADOS`, `ESTADO` y `DECISIONES`.
+- Cómo probarlo: en el lobby toca PASE T1 o abre la tienda en TEMPORADA. Usa las flechas < >, en PC y en celular.
+- Qué quedó mal o pendiente:
+  - Mientras los renders no estén subidos, el banner usa el fondo de ring verde (sin personaje), las misiones usan los íconos de la hoja y los festejos se ven con figura 3D.
+  - Puño arriba sale con el puño a la altura del pecho, porque así es el clip real del juego.
+  - Para rehacer los renders, Studio tiene que exportar antes las poses y mallas (ver la cabecera de `pase_blender.py`).
+- Siguiente paso recomendado: con el OK de Carlos, subir los 15 PNG, poner los ids en `TiendaArte.Temporada` y volver a tomar las capturas.
+
 ## 2026-12-19 18:40 · [claude] · Diseño
 - Qué hice:
   - **Renders subidos con OK de Carlos** (8 imágenes de Blender):

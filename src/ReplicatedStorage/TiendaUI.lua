@@ -263,6 +263,20 @@ function T.Ofertas(ctx, canvas, phone)
 		{ Title = "PORRAS PARA EL RING", Note = "Se ven sobre la pelea más cercana", Cards = porras, Height = 150, PhoneHeight = 116 },
 		{ Title = "FESTEJOS SIN AZAR", Note = "El festejo exacto que quieres", Cards = festejos, Height = 222, PhoneHeight = 156 },
 	})
+	-- Cambia de página igual que las flechas (lo usan también las pruebas en Studio).
+	T.Page = function(index)
+		page = math.clamp(index, 0, pages - 1)
+		draw()
+	end
+	if RunService:IsStudio() then
+		local probe = Instance.new("BindableFunction")
+		probe.Name, probe.Parent = "PaginaTemporada", path
+		probe.OnInvoke = function(index)
+			local t0 = os.clock()
+			T.Page(index)
+			return (os.clock() - t0) * 1000
+		end
+	end
 	local connection, last
 	connection = RunService.Heartbeat:Connect(function()
 		if not canvas.Parent then connection:Disconnect() return end
@@ -314,155 +328,353 @@ function T.Pases(ctx, canvas, phone)
 end
 
 ---------------------------------------------------------------- TEMPORADA
-local function rewardView(ctx, parent, reward, w, h, phone)
-	if reward.Monedas then
-		Kit.Sprite(parent, "Moneda", h * 0.46, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, h * 0.1), ZIndex = 4 })
-		ctx.text(parent, tostring(reward.Monedas), phone and 13 or 22, Tone.Oro, 0, h * 0.6, w, h * 0.22, { ZIndex = 4 })
-	elseif reward.Titulo then
-		Kit.Sprite(parent, "Corona", h * 0.46, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.1), ZIndex = 4 })
-		ctx.text(parent, "TÍTULO", phone and 12 or 19, Tone.Oro, 0, h * 0.62, w, h * 0.2, { ZIndex = 4 })
-	elseif reward.Caja then
-		Kit.Sprite(parent, "CajaBasica", h * 0.56, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, h * 0.06), ZIndex = 4 })
-		ctx.text(parent, "CAJA", phone and 12 or 19, White, 0, h * 0.62, w, h * 0.2, { ZIndex = 4 })
-	elseif reward.Item then
-		local item = Cosmetics.Item(reward.Item[1], reward.Item[2])
-		if item then
-			local s = h * 0.6
-			ctx.itemIcon(parent, reward.Item[1], item, (w - s) / 2, h * 0.04, s, s, {})
-			ctx.text(parent, item.Name, phone and 10 or 15, Tone[item.Rarity], w * 0.04, h * 0.64, w * 0.92, h * 0.2, { ZIndex = 4 })
+
+---------------------------------------------------------------- TEMPORADA (rehecha 2026-12-19, objetivo-pase.png)
+-- Banner arriba; abajo a la izquierda el camino (5 niveles por página, 2 filas) y a la derecha las misiones.
+-- Rápida: las 10 celdas se crean una vez y se reúsan al cambiar de página; T.Refresh actualiza sin rehacer nada.
+local Arte = require(ReplicatedStorage.Config:WaitForChild("TiendaArte"))
+local SArt = Arte.Temporada or {}
+local ContentProvider = game:GetService("ContentProvider")
+local Italic = Font.new(Font.fromEnum(Enum.Font.GothamBlack).Family, Enum.FontWeight.Heavy, Enum.FontStyle.Italic)
+local Jade = Color3.fromRGB(52, 230, 120)
+local function has(id) return type(id) == "string" and id ~= "" end
+-- Precarga al entrar al juego: con la instancia (no con el texto del id) y antes de abrir la tienda.
+task.spawn(function()
+	local ids = { SArt.Banner, SArt.Escudo, SArt.Corona, Arte.Cajas and Arte.Cajas.basica }
+	for _, group in ipairs({ SArt.Monedas or {}, SArt.Misiones or {}, SArt.Festejos or {} }) do
+		for _, id in pairs(group) do table.insert(ids, id) end
+	end
+	local list = {}
+	for _, id in ipairs(ids) do
+		if has(id) then
+			local image = Instance.new("ImageLabel")
+			image.Image = id
+			table.insert(list, image)
 		end
 	end
+	if #list > 0 then pcall(ContentProvider.PreloadAsync, ContentProvider, list) end
+end)
+
+local MissionArt = { pelea = "Pesado", gana = "Trofeo", golpes = "Pesado", entreno = "Pesado", esquiva = "Esquiva" }
+local function coinArt(amount) return SArt.Monedas and SArt.Monedas[amount <= 100 and 1 or amount <= 200 and 2 or 3] end
+
+-- Imagen de Blender si ya tiene id; si no, el ícono de siempre de la hoja.
+local function art(ctx, parent, id, sprite, props)
+	local image
+	if has(id) then
+		image = ctx.new("ImageLabel", { BackgroundTransparency = 1, Image = id, ScaleType = Enum.ScaleType.Fit }, parent)
+		for k, v in pairs(props) do image[k] = v end
+	else
+		image = Kit.Sprite(parent, sprite, UDim2.fromScale(1, 1), props)
+	end
+	return image
+end
+
+local function clockIcon(ctx, parent, x, y, size, color)
+	local face = ctx.new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size), ZIndex = 6 }, parent)
+	Kit.Corner(face, UDim.new(0.5, 0))
+	ctx.new("UIStroke", { Color = color, Thickness = math.max(1.5, size * 0.11) }, face)
+	ctx.new("Frame", { BorderSizePixel = 0, BackgroundColor3 = color, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.new(0, math.max(1.5, size * 0.1), 0.32, 0), ZIndex = 6 }, face)
+	ctx.new("Frame", { BorderSizePixel = 0, BackgroundColor3 = color, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.48, 0.5), Size = UDim2.new(0.26, 0, 0, math.max(1.5, size * 0.1)), ZIndex = 6 }, face)
+	return face
+end
+
+local function italic(ctx, parent, value, size, color, x, y, w, h, props)
+	local l = ctx.text(parent, value, size, color, x, y, w, h, props)
+	l.FontFace = Italic
+	return l
 end
 
 function T.Temporada(ctx, canvas, phone)
 	local S = M.Season
 	local W = phone and 874 or 1600
-	local k = phone and 0.52 or 1
-	local xp = player:GetAttribute("TemporadaXP") or 0
-	local level = M.LevelOf(xp)
+	local s = phone and 0.5 or 1
 	local premium = player:GetAttribute("TemporadaPremium") == true
 	local active = M.SeasonActive(now())
-	-- Encabezado: nombre, cuenta regresiva, nivel y barra de XP, botón premium.
-	local head = ctx.box(canvas, phone and 20 or 40, phone and 58 or 116, W - (phone and 40 or 80), phone and 54 or 104)
-	Kit.Skin(head, "VidrioOro", { Cut = phone and 10 or 16, Glow = 0.4 })
-	local hw = W - (phone and 40 or 80)
-	ctx.text(head, S.Name .. " · " .. S.Theme, phone and 15 or 30, Tone.Oro, 16 * k, 8 * k, 640 * k, 40 * k, { TextXAlignment = Enum.TextXAlignment.Left })
-	local countdown = ctx.text(head, "", phone and 13 or 18, UI.Muted, 16 * k, 52 * k, 640 * k, 26 * k, { TextXAlignment = Enum.TextXAlignment.Left })
-	local badge = ctx.box(head, 690 * k, 10 * k, 120 * k, 84 * k)
-	Kit.Skin(badge, "MarcoLegendario", { Cut = 12 * k, Glow = 0.6 })
-	ctx.text(badge, "NIVEL", 16 * k + 3, UI.Muted, 0, 6 * k, 120 * k, 20 * k)
-	ctx.text(badge, tostring(math.min(S.Levels, level + 1)), 44 * k + 4, White, 0, 26 * k, 120 * k, 50 * k)
-	local into = level >= S.Levels and S.XPPerLevel or xp - level * S.XPPerLevel
-	local back = ctx.box(head, 840 * k, 26 * k, 300 * k, 28 * k)
-	local fill = Instance.new("Frame")
-	local bar = Kit.Bar(back, fill, Tone.Verde, { Segments = 8 })
-	Kit.SetBar(bar, into / S.XPPerLevel)
-	ctx.text(head, level >= S.Levels and "¡NIVEL MÁXIMO!" or (into .. " / " .. S.XPPerLevel .. " XP"), 16 * k + 3, White, 840 * k, 58 * k, 300 * k, 26 * k)
-	local bh = 58 * k
-	local pb = (premium and "¡PREMIUM ACTIVO!") or (not active and "TEMPORADA CERRADA") or nil
-	local premiumProduct = M.Products.PaseTemporada
-	priceButton(ctx, head, hw - 300 * k - 16 * k, 34 * k, 300 * k, bh, premiumProduct.Robux, pb or stateOf(premiumProduct),
-		function() ask(ctx, "Producto", "PaseTemporada") end, "Oro")
-	ctx.text(head, "PASE PREMIUM: guante, aura y entrada exclusivos", 12 * k + 3, Tone.Oro, hw - 316 * k - 60 * k, 8 * k, 360 * k, 22 * k)
 
-	-- Camino de 30 niveles: arriba gratis, abajo premium.
-	local trackTop = phone and 120 or 240 -- 2026-12-19: las pestañas ya van en la fila del título
-	local cellW, cellH, labelW = phone and 74 or 134, phone and 74 or 150, phone and 62 or 120
-	local trackH = cellH * 2 + (phone and 30 or 50)
-	for row, label in ipairs({ { "GRATIS", "Acero" }, { "PREMIUM", "Oro" } }) do
-		local y = trackTop + (phone and 22 or 38) + (row - 1) * (cellH + (phone and 6 or 10))
-		local tag = ctx.box(canvas, phone and 20 or 40, y, labelW, cellH)
-		Kit.Skin(tag, "Marco" .. label[2], { Cut = phone and 8 or 14 })
-		ctx.text(tag, label[1], phone and 12 or 21, label[2] == "Oro" and Tone.Oro or White, 2, cellH * 0.38, labelW - 4, cellH * 0.24)
+	---------------------------------------------------------------- banner
+	local bx, by = phone and 10 or 20, phone and 46 or 96
+	local bw, bh = W - bx * 2, phone and 88 or 232
+	local banner = ctx.box(canvas, bx, by, bw, bh, { Name = "Banner", ClipsDescendants = true, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(6, 22, 16) })
+	Kit.Corner(banner, phone and 10 or 16)
+	ctx.new("UIStroke", { Color = Color3.fromRGB(60, 150, 100), Thickness = phone and 1 or 2, Transparency = 0.3 }, banner)
+	if has(SArt.Banner) then
+		ctx.new("ImageLabel", { Name = "Fondo", BackgroundTransparency = 1, Image = SArt.Banner, ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromScale(1, 1), ZIndex = 1 }, banner)
+	else
+		ring(ctx, banner, Jade, 1)
 	end
-	local sx = (phone and 20 or 40) + labelW + (phone and 6 or 12)
-	local gap = phone and 6 or 10
-	local arrow = phone and 30 or 48
-	local page = W - sx - (phone and 20 or 40) - arrow * 2
-	cellW = (page + gap) / 10 - gap
-	local stride = cellW + gap
-	local track = ctx.new("ScrollingFrame", { Name = "Camino", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = phone and 4 or 8, ScrollBarImageColor3 = Tone.Oro,
-		ScrollingDirection = Enum.ScrollingDirection.X, Position = UDim2.fromOffset(sx + arrow, trackTop), Size = UDim2.fromOffset(page, trackH + (phone and 8 or 14)),
-		CanvasSize = UDim2.fromOffset(S.Levels * stride - gap, 0) }, canvas)
-	local freeDone, paidDone = {}, {}
-	for _, v in ipairs(list("TemporadaLibre")) do freeDone[v] = true end
-	for _, v in ipairs(list("TemporadaPago")) do paidDone[v] = true end
-	for lvl = 1, S.Levels do
-		local x = (lvl - 1) * (cellW + (phone and 6 or 10))
-		local reached = lvl <= level
-		ctx.text(track, tostring(lvl), phone and 13 or 22, reached and Tone.Oro or UI.Muted, x, 0, cellW, phone and 18 or 30)
-		for row, spec in ipairs({ { S.Free[lvl], freeDone[lvl], true }, { S.Premium[lvl], paidDone[lvl], premium } }) do
-			local y = (phone and 22 or 38) + (row - 1) * (cellH + (phone and 6 or 10))
-			local cell = ctx.box(track, x, y, cellW, cellH)
-			local reward = spec[1]
-			if reward and reward.Caja and (player:GetAttribute("CajaBasicaPermitida") == false
-				or (row == 2 and player:GetAttribute("CajasPagadasPermitidas") ~= true)) then
-				reward = { Monedas = S.CrateCoins }
+	-- Sombra a los lados para leer el título y el cuadro premium.
+	for _, side in ipairs({ 0, 1 }) do
+		local shade = ctx.new("Frame", { BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(3, 10, 8), AnchorPoint = Vector2.new(side, 0), Position = UDim2.fromScale(side, 0),
+			Size = UDim2.fromScale(side == 0 and 0.5 or 0.32, 1), ZIndex = 2 }, banner)
+		ctx.new("UIGradient", { Transparency = NumberSequence.new(side == 0 and 0.15 or 1, side == 0 and 1 or 0.2) }, shade)
+	end
+	-- Celular: todo más junto para que quepan título, cuenta regresiva y botón en 88 px.
+	local tagY, titleY, clockY = phone and 6 or 18, phone and 26 or 64, phone and 66 or 176
+	local tag = ctx.box(banner, 34 * s, tagY, 300 * s, 46 * s, { BackgroundTransparency = 0.2, BackgroundColor3 = Color3.fromRGB(30, 22, 6), Rotation = -3, ZIndex = 4 })
+	ctx.new("UIStroke", { Color = Tone.Oro, Thickness = phone and 1 or 2 }, tag)
+	italic(ctx, tag, S.Name, 30 * s + 2, Tone.Oro, 10 * s, 4 * s, 280 * s, 38 * s, { ZIndex = 6 })
+	local first, second = S.Theme:match("^(%S+)%s+(.+)$")
+	local big = phone and 40 or 96
+	local firstW = game:GetService("TextService"):GetTextSize(first or S.Theme, big, Enum.Font.GothamBlack, Vector2.new(2000, 400)).X * 0.98
+	italic(ctx, banner, first or S.Theme, big, White, 28 * s, titleY, firstW + 10 * s, big * 1.05, { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6, TextScaled = false })
+	if second then
+		italic(ctx, banner, second, big, Jade, 28 * s + firstW + 24 * s, titleY, 640 * s, big * 1.05, { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6 })
+	end
+	clockIcon(ctx, banner, 34 * s, clockY + (phone and 1 or 4), phone and 14 or 30, White)
+	local countdown = ctx.text(banner, "", phone and 12 or 26, White, phone and 36 or 76, clockY, 560 * s, phone and 16 or 38, { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6 })
+	-- Cuadro PASE PREMIUM a la derecha.
+	local pw = 400 * s
+	local pbox = ctx.box(banner, bw - pw - 18 * s, 12 * s, pw, bh - 24 * s, { ZIndex = 4 })
+	art(ctx, pbox, SArt.Corona, "Corona", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = phone and UDim2.fromOffset(44, 22) or UDim2.fromOffset(110, 70), ZIndex = 6 })
+	italic(ctx, pbox, "PASE PREMIUM", phone and 18 or 42, Tone.Oro, 0, phone and 20 or 66, pw, phone and 20 or 44, { ZIndex = 6 })
+	if not phone then
+		ctx.text(pbox, "Guante, aura y entrada exclusivos", 20, White, 0, 108, pw, 24, { ZIndex = 6 })
+	end
+	local pb = (premium and "¡PREMIUM ACTIVO!") or (not active and "TEMPORADA CERRADA") or nil
+	local product = M.Products.PaseTemporada
+	local buttonH = phone and 30 or 66
+	priceButton(ctx, pbox, 20 * s, (bh - 24 * s) - buttonH - (phone and 0 or 2), pw - 40 * s, buttonH, product.Robux, pb or stateOf(product),
+		function() ask(ctx, "Producto", "PaseTemporada") end, "Oro")
+
+	---------------------------------------------------------------- camino
+	local px, py = bx, by + bh + (phone and 6 or 10)
+	local ph = (phone and 396 or 888) - py
+	local rw = phone and 298 or 488
+	local lw = bw - rw - (phone and 8 or 12)
+	local path = ctx.box(canvas, px, py, lw, ph, { Name = "CaminoPase" })
+	Kit.Skin(path, "VidrioAcero", { Cut = phone and 10 or 16 })
+	local header = 84 * s
+	-- Escudo con el número del nivel.
+	local shield = ctx.box(path, 10 * s, 4 * s, 80 * s, 80 * s, { ZIndex = 4 })
+	if has(SArt.Escudo) then
+		ctx.new("ImageLabel", { BackgroundTransparency = 1, Image = SArt.Escudo, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromScale(1, 1), ZIndex = 4 }, shield)
+	else
+		local plate = ctx.new("Frame", { BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(20, 150, 80), AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.78, 0.86), ZIndex = 4 }, shield)
+		Kit.Corner(plate, UDim.new(0.3, 0))
+		ctx.new("UIStroke", { Color = Jade, Thickness = phone and 1.5 or 3 }, plate)
+	end
+	local levelNumber = italic(ctx, shield, "1", 44 * s + 2, White, 0, 14 * s, 80 * s, 50 * s, { ZIndex = 6 })
+	local levelText = italic(ctx, path, "NIVEL 1", 40 * s + 2, White, 98 * s, 18 * s, 190 * s, 48 * s, { TextXAlignment = Enum.TextXAlignment.Left })
+	local arrow = 56 * s
+	local arrowsX = lw - 14 * s - arrow * 2 - 10 * s
+	local barX = 296 * s
+	local barBack = ctx.box(path, barX, 22 * s, arrowsX - barX - 18 * s, 40 * s, { ZIndex = 4 })
+	local barFill = Instance.new("Frame")
+	local xpBar = Kit.Bar(barBack, barFill, Tone.Verde, { Segments = 1 })
+	local xpText = ctx.text(barBack, "", 24 * s + 2, White, 0, 0, barBack.Size.X.Offset - 18 * s, 40 * s, { TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 9 })
+	ctx.new("Frame", { BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(80, 95, 120), BackgroundTransparency = 0.5, Position = UDim2.fromOffset(12 * s, header + 2 * s), Size = UDim2.new(1, -24 * s, 0, 1), ZIndex = 3 }, path)
+	-- Columna de etiquetas y celdas.
+	local labelW, gap = 112 * s, 12 * s
+	local x0 = 12 * s + labelW + gap
+	local cellW = (lw - x0 - 12 * s - gap * 4) / 5
+	local y1 = header + 46 * s
+	local cellH = (ph - y1 - 12 * s - gap) / 2
+	for row, info in ipairs({ { "GRATIS", "Acero" }, { "PREMIUM", "Oro" } }) do
+		local y = y1 + (row - 1) * (cellH + gap)
+		local tagBox = ctx.box(path, 12 * s, y + cellH * 0.12, labelW, cellH * 0.76, { ZIndex = 4 })
+		Kit.Skin(tagBox, "Marco" .. info[2], { Cut = phone and 8 or 14 })
+		if row == 2 then Kit.Sprite(tagBox, "Corona", 42 * s, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.18, 0), ZIndex = 6 }) end
+		italic(ctx, tagBox, info[1], (row == 2 and 22 or 26) * s + 2, row == 2 and Tone.Oro or White, 4 * s, row == 2 and cellH * 0.4 or cellH * 0.26, labelW - 8 * s, cellH * 0.24, { ZIndex = 6 })
+	end
+	-- Las 10 celdas (se crean una vez).
+	local numbers, cells = {}, {}
+	for col = 1, 5 do
+		local x = x0 + (col - 1) * (cellW + gap)
+		numbers[col] = italic(ctx, path, "", 34 * s + 2, White, x, header + 8 * s, cellW, 36 * s, { ZIndex = 5 })
+		for row = 1, 2 do
+			local cell = ctx.box(path, x, y1 + (row - 1) * (cellH + gap), cellW, cellH, { Name = "Celda" .. row .. "_" .. col, ZIndex = 4 })
+			local c = { frame = cell, row = row }
+			c.glow = Kit.Sprite(cell, "EnergiaEpico", UDim2.fromScale(1.15, 1.0), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.4), ZIndex = 5, Visible = false })
+			c.coin = Kit.Sprite(cell, "Moneda", UDim2.fromOffset(cellH * 0.5, cellH * 0.5), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, cellH * 0.1), ZIndex = 5, Visible = false })
+			c.crown = Kit.Sprite(cell, "Corona", UDim2.fromOffset(cellH * 0.5, cellH * 0.5), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, cellH * 0.1), ZIndex = 5, Visible = false })
+			c.art = ctx.new("ImageLabel", { BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, cellH * 0.04),
+				Size = UDim2.fromOffset(cellW * 0.9, cellH * 0.64), ZIndex = 5, Visible = false }, cell)
+			c.figure = ctx.box(cell, 0, 0, cellW, cellH, { ZIndex = 5 })
+			c.label = italic(ctx, cell, "", 34 * s + 2, Tone.Oro, 4 * s, cellH * 0.66, cellW - 8 * s, cellH * 0.26, { ZIndex = 7 })
+			c.lock = Kit.Sprite(cell, "Candado", 34 * s, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6 * s, 0, 6 * s), ZIndex = 8, Visible = false })
+			c.check = Kit.Sprite(cell, "Palomita", 40 * s, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4 * s, 0, 4 * s), ZIndex = 8, Visible = false })
+			c.dim = ctx.new("Frame", { BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.6, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 7, Visible = false }, cell)
+			Kit.Corner(c.dim, phone and 6 or 12)
+			c.now = ctx.new("Frame", { Name = "Actual", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 9, Visible = false }, cell)
+			Kit.Corner(c.now, phone and 6 or 12)
+			ctx.new("UIStroke", { Color = Jade, Thickness = phone and 2 or 4 }, c.now)
+			cells[row * 10 + col] = c
+		end
+	end
+	local page = 0
+	local pages = math.ceil(S.Levels / 5)
+	local shownSkin = {}
+	local function fill(c, lvl, reward, done, unlocked, current, reached)
+		local skin = c.row == 2 and "MarcoOro" or "MarcoAcero"
+		local item = reward and reward.Item and Cosmetics.Item(reward.Item[1], reward.Item[2])
+		if item and c.row == 1 then skin = "Marco" .. item.Rarity end
+		local key = skin .. (reached and "1" or "0")
+		if shownSkin[c] ~= key then
+			shownSkin[c] = key
+			Kit.Skin(c.frame, skin, { Cut = phone and 8 or 14, Glow = reached and 0.5 or 0 })
+		end
+		c.coin.Visible, c.crown.Visible, c.art.Visible, c.glow.Visible = false, false, false, false
+		c.figure:ClearAllChildren()
+		local labelColor, labelText = Tone.Oro, ""
+		if reward and reward.Monedas then
+			local id = coinArt(reward.Monedas)
+			if has(id) then c.art.Image, c.art.Visible = id, true else c.coin.Visible = true end
+			labelText = tostring(reward.Monedas)
+		elseif reward and reward.Titulo then
+			if has(SArt.Corona) then c.art.Image, c.art.Visible = SArt.Corona, true else c.crown.Visible = true end
+			labelText = "TÍTULO"
+		elseif reward and reward.Caja then
+			local id = Arte.Cajas and Arte.Cajas[reward.Caja]
+			if has(id) then c.art.Image, c.art.Visible = id, true else
+				Kit.Sprite(c.figure, "CajaBasica", UDim2.fromOffset(cellH * 0.6, cellH * 0.6), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, cellH * 0.04), ZIndex = 5 })
 			end
-			local rarity = reward and reward.Item and Cosmetics.Item(reward.Item[1], reward.Item[2])
-			Kit.Skin(cell, reward and (rarity and "Marco" .. rarity.Rarity or (row == 2 and "MarcoOro" or "MarcoAcero")) or "VidrioAcero",
-				{ Cut = phone and 8 or 12, Glow = reached and reward and 0.6 or 0 })
-			if reward then
-				rewardView(ctx, cell, reward, cellW, cellH, phone)
-				if spec[2] then
-					Kit.Sprite(cell, "Palomita", cellH * 0.32, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 2), ZIndex = 6 })
-				elseif not spec[3] then
-					Kit.Sprite(cell, "Candado", cellH * 0.28, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 2), ZIndex = 6 })
+			labelText, labelColor = "CAJA", White
+		elseif item then
+			local id = reward.Item[1] == "Festejo" and SArt.Festejos and SArt.Festejos[item.Id]
+			if has(id) then
+				c.art.Image, c.art.Visible = id, true
+			else
+				local size = cellH * 0.64
+				ctx.itemIcon(c.figure, reward.Item[1], item, (cellW - size) / 2, cellH * 0.03, size, size, {})
+				for _, o in ipairs(c.figure:GetDescendants()) do
+					if o:IsA("GuiObject") then o.ZIndex = 6 end -- encima del marco de la celda
 				end
-				if not reached then
-					ctx.new("Frame", { BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.66, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 5 }, cell)
+			end
+			-- Los exclusivos (épicos o mejores y los premium) con brillo.
+			if item.Rarity ~= "Comun" and item.Rarity ~= "Raro" or c.row == 2 then
+				local energy = Kit.SetSprite and ("Energia" .. (item.Rarity == "Comun" and "Raro" or item.Rarity))
+				Kit.SetSprite(c.glow, energy)
+				c.glow.Visible = true
+			end
+			labelText, labelColor = item.Name, Tone[item.Rarity] or White
+		end
+		c.label.Text, c.label.TextColor3 = labelText, labelColor
+		c.label:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = math.floor((#labelText > 6 and 22 or 34) * s + 2)
+		c.lock.Visible = reward ~= nil and not done and not unlocked
+		c.check.Visible = done == true
+		c.dim.Visible = reward ~= nil and not reached and not current
+		c.now.Visible = current and c.row == 1
+	end
+	local leftArrow, rightArrow
+	local function draw()
+		local xp = player:GetAttribute("TemporadaXP") or 0
+		local level = M.LevelOf(xp)
+		local currentLevel = math.min(S.Levels, level + 1)
+		levelNumber.Text, levelText.Text = tostring(currentLevel), "NIVEL " .. currentLevel
+		local into = level >= S.Levels and S.XPPerLevel or xp - level * S.XPPerLevel
+		Kit.SetBar(xpBar, into / S.XPPerLevel)
+		xpText.Text = level >= S.Levels and "¡NIVEL MÁXIMO!" or (into .. " / " .. S.XPPerLevel .. " XP")
+		local isPremium = player:GetAttribute("TemporadaPremium") == true
+		local freeDone, paidDone = {}, {}
+		for _, v in ipairs(list("TemporadaLibre")) do freeDone[v] = true end
+		for _, v in ipairs(list("TemporadaPago")) do paidDone[v] = true end
+		for col = 1, 5 do
+			local lvl = page * 5 + col
+			local current = lvl == currentLevel and level < S.Levels
+			numbers[col].Text = lvl <= S.Levels and tostring(lvl) or ""
+			numbers[col].TextColor3 = current and Jade or (lvl <= level and Tone.Oro or White)
+			for row = 1, 2 do
+				local reward = row == 1 and S.Free[lvl] or S.Premium[lvl]
+				if reward and reward.Caja and (player:GetAttribute("CajaBasicaPermitida") == false
+					or (row == 2 and player:GetAttribute("CajasPagadasPermitidas") ~= true)) then
+					reward = { Monedas = S.CrateCoins }
+				end
+				local c = cells[row * 10 + col]
+				c.frame.Visible = lvl <= S.Levels
+				if lvl <= S.Levels then
+					fill(c, lvl, reward, (row == 1 and freeDone or paidDone)[lvl], row == 1 or isPremium, current, lvl <= level)
 				end
 			end
 		end
+		Kit.Disable(leftArrow, page == 0)
+		Kit.Disable(rightArrow, page >= pages - 1)
 	end
-	-- Muestra el nivel actual al abrir.
-	-- CanvasPosition usa píxeles de pantalla, no las unidades del lienzo con UIScale.
-	local function pixels()
-		return math.max(1, (track.AbsoluteCanvasSize.X - track.AbsoluteWindowSize.X) / (S.Levels - 10))
-	end
-	local function jump(index)
-		track.CanvasPosition = Vector2.new(math.round(math.clamp(index, 0, S.Levels - 10) * pixels()), 0)
-	end
-	local initial = math.floor(level / 10) * 10
-	if initial > 0 then
-		task.defer(function() if track.Parent then jump(initial) end end)
-		task.delay(.32, function()
-			if track.Parent then jump(initial) end
+	for i, direction in ipairs({ -1, 1 }) do
+		local b = ctx.new("TextButton", { Name = direction < 0 and "Anterior" or "Siguiente", Text = direction < 0 and "<" or ">", TextSize = 36 * s + 4, TextColor3 = White,
+			Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(arrowsX + (i - 1) * (arrow + 10 * s), 14 * s), Size = UDim2.fromOffset(arrow, arrow), ZIndex = 6 }, path)
+		Kit.Button(b, "Acero", { Cut = arrow * 0.22, NoHover = true })
+		b.Activated:Connect(function()
+			local nextPage = math.clamp(page + direction, 0, pages - 1)
+			if nextPage ~= page then page = nextPage draw() end
 		end)
+		if direction < 0 then leftArrow = b else rightArrow = b end
 	end
-	for _, direction in { -1, 1 } do
-		local button = ctx.new("TextButton", {
-			Text = direction == 1 and "▶" or "◀", TextSize = phone and 18 or 28,
-			BackgroundTransparency = 1, TextColor3 = Tone.Oro,
-			Position = UDim2.fromOffset(direction == 1 and sx + arrow + page or sx, trackTop),
-			Size = UDim2.fromOffset(arrow, trackH),
-		}, canvas)
-		button.Activated:Connect(function()
-			jump(math.round(track.CanvasPosition.X / (pixels() * 10)) * 10 + direction * 10)
-		end)
-	end
+	page = math.clamp(math.floor(M.LevelOf(player:GetAttribute("TemporadaXP") or 0) / 5), 0, pages - 1)
 
-	-- Misiones de hoy.
-	local mTop = trackTop + trackH + (phone and 10 or 24)
-	ctx.text(canvas, "MISIONES DE HOY", phone and 13 or 22, Tone.Oro, phone and 22 or 44, mTop, 400 * k + 60, phone and 16 or 28, { TextXAlignment = Enum.TextXAlignment.Left })
-	local reset = ctx.text(canvas, "", phone and 11 or 16, UI.Muted, W / 2, mTop, W / 2 - (phone and 24 or 44), phone and 16 or 28, { TextXAlignment = Enum.TextXAlignment.Right })
-	local ids, progress, done = list("MisionesIds"), list("MisionesProgreso"), list("MisionesHechas")
-	local mh = phone and (402 - mTop - 24) or (890 - mTop - 40)
-	local mw = ((W - (phone and 40 or 80)) - 2 * (phone and 10 or 20)) / 3
+	---------------------------------------------------------------- misiones
+	local mx = px + lw + (phone and 8 or 12)
+	local missions = ctx.box(canvas, mx, py, rw, ph, { Name = "Misiones" })
+	Kit.Skin(missions, "VidrioAcero", { Cut = phone and 10 or 16 })
+	italic(ctx, missions, "MISIONES DE HOY", 36 * s + 2, Tone.Oro, 18 * s, 12 * s, rw - 36 * s, 42 * s, { TextXAlignment = Enum.TextXAlignment.Left })
+	clockIcon(ctx, missions, 20 * s, 60 * s, 24 * s, UI.Muted)
+	local reset = ctx.text(missions, "", 20 * s + 2, UI.Muted, 54 * s, 56 * s, rw - 70 * s, 30 * s, { TextXAlignment = Enum.TextXAlignment.Left })
+	local mTop, mGap = 96 * s, 10 * s
+	local mh = (ph - mTop - 12 * s - mGap * 2) / 3
+	local mw = rw - 24 * s
+	local missionRows = {}
 	for i = 1, M.MissionsPerDay do
-		local mission = M.Missions[ids[i] or 0]
-		local frame = ctx.box(canvas, (phone and 20 or 40) + (i - 1) * (mw + (phone and 10 or 20)), mTop + (phone and 20 or 34), mw, mh)
-		Kit.Skin(frame, done[i] == 1 and "MarcoOro" or "MarcoAcero", { Cut = phone and 8 or 14, Glow = done[i] == 1 and 0.6 or 0.2 })
-		if mission then
-			local p = math.min(progress[i] or 0, mission.Goal)
-			ctx.text(frame, string.format(mission.Text, mission.Goal), phone and 13 or 21, White, mw * 0.05, mh * 0.08, mw * 0.68, mh * 0.36,
-				{ TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true })
-			ctx.text(frame, "+" .. mission.XP .. " XP", phone and 12 or 20, Tone.Verde, mw * 0.72, mh * 0.08, mw * 0.24, mh * 0.3, { TextXAlignment = Enum.TextXAlignment.Right })
-			local bback = ctx.box(frame, mw * 0.05, mh * 0.56, mw * 0.62, phone and 12 or 22)
-			local bfill = Instance.new("Frame")
-			Kit.SetBar(Kit.Bar(bback, bfill, done[i] == 1 and Tone.Oro or Tone.Azul, { Segments = math.min(mission.Goal, 10) }), p / mission.Goal)
-			ctx.text(frame, done[i] == 1 and "¡HECHA!" or (p .. " / " .. mission.Goal), phone and 11 or 18, done[i] == 1 and Tone.Oro or White, mw * 0.7, mh * 0.5, mw * 0.26, mh * 0.3,
-				{ TextXAlignment = Enum.TextXAlignment.Right })
+		local frame = ctx.box(missions, 12 * s, mTop + (i - 1) * (mh + mGap), mw, mh, { Name = "Mision" .. i, ZIndex = 4 })
+		local icon = ctx.box(frame, 8 * s, 8 * s, mh - 16 * s, mh - 16 * s, { ZIndex = 5 })
+		local tx = mh + 2 * s
+		local xpW = phone and 52 or 100
+		local r = { frame = frame, icon = icon }
+		r.text = ctx.text(frame, "", 25 * s + 2, White, tx, mh * 0.08, mw - tx - xpW - 8 * s, mh * 0.5,
+			{ TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center, TextWrapped = true, ZIndex = 6 })
+		r.xp = ctx.text(frame, "", 24 * s + 2, Tone.Verde, mw - xpW - 10 * s, mh * 0.12, xpW, mh * 0.3, { TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 6 })
+		local countW = phone and 40 or 76
+		r.back = ctx.box(frame, tx, mh * 0.64, mw - tx - countW - 18 * s, 22 * s, { ZIndex = 5 })
+		r.fill = Instance.new("Frame")
+		r.bar = Kit.Bar(r.back, r.fill, Tone.Verde, { Segments = 1 })
+		r.count = ctx.text(frame, "", 22 * s + 2, White, mw - countW - 10 * s, mh * 0.56, countW, mh * 0.34, { TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 6 })
+		missionRows[i] = r
+	end
+	local shownMission = {}
+	local function drawMissions()
+		local ids, progress, done = list("MisionesIds"), list("MisionesProgreso"), list("MisionesHechas")
+		for i, r in ipairs(missionRows) do
+			local mission = M.Missions[ids[i] or 0]
+			r.frame.Visible = mission ~= nil
+			if mission then
+				local finished = done[i] == 1
+				local key = mission.Id .. (finished and "1" or "0")
+				if shownMission[i] ~= key then
+					shownMission[i] = key
+					Kit.Skin(r.frame, finished and "MarcoOro" or "MarcoAcero", { Cut = phone and 8 or 14, Glow = finished and 0.6 or 0 })
+					r.icon:ClearAllChildren()
+					art(ctx, r.icon, SArt.Misiones and SArt.Misiones[mission.Id], MissionArt[mission.Id] or "Pesado",
+						{ Size = UDim2.fromScale(1, 1), ZIndex = 6 })
+					Kit.SetBarColor(r.bar, finished and Tone.Oro or Tone.Verde)
+				end
+				local p = math.min(progress[i] or 0, mission.Goal)
+				r.text.Text = string.format(mission.Text, mission.Goal)
+				r.xp.Text = "+" .. mission.XP .. " XP"
+				Kit.SetBar(r.bar, p / mission.Goal)
+				r.count.Text = finished and "¡HECHA!" or (p .. " / " .. mission.Goal)
+				r.count.TextColor3 = finished and Tone.Oro or White
+			end
+		end
+	end
+	draw()
+	drawMissions()
+	-- Lo llama Crates.client cuando cambian la XP, las misiones o lo reclamado (sin rehacer la ventana).
+	T.Refresh = function()
+		if not canvas.Parent then return end
+		draw()
+		drawMissions()
+	end
+	-- Cambia de página igual que las flechas (lo usan también las pruebas en Studio).
+	T.Page = function(index)
+		page = math.clamp(index, 0, pages - 1)
+		draw()
+	end
+	if RunService:IsStudio() then
+		local probe = Instance.new("BindableFunction")
+		probe.Name, probe.Parent = "PaginaTemporada", path
+		probe.OnInvoke = function(index)
+			local t0 = os.clock()
+			T.Page(index)
+			return (os.clock() - t0) * 1000
 		end
 	end
 	local connection, last
@@ -473,9 +685,9 @@ function T.Temporada(ctx, canvas, phone)
 		if second == last then return end
 		last = second
 		local t = now()
-		countdown.Text = active and ("Termina en " .. clock(S.Ends - t) .. (phone and " · Gana XP en misiones" or " · sube de nivel peleando, ganando, entrenando y con misiones"))
-			or (t < S.Starts and ("Empieza en " .. clock(S.Starts - t)) or "La temporada terminó · pronto llega la siguiente")
-		reset.Text = "Nuevas misiones en " .. clock(86400 - t % 86400)
+		countdown.Text = active and ("Termina en " .. clock(S.Ends - t))
+			or (t < S.Starts and ("Empieza en " .. clock(S.Starts - t)) or "La temporada terminó")
+		reset.Text = "Se renuevan en " .. clock(86400 - t % 86400)
 	end)
 end
 

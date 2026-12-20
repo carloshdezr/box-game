@@ -1,5 +1,10 @@
 # Recursos usados de la Creator Store
 
+- **2026-12-19 · Arte del pase «Furia Esmeralda» con Blender 5.3 (local):**
+  - Sale de `tools/ui/pase_blender.py`, con el personaje del juego (mallas y texturas propias) y piezas hechas por código. Sin IA.
+  - 15 PNG en `docs/referencias/arte/temporada/`: banner, monedas 1–3, escudo, corona, 4 misiones y 5 festejos.
+  - **Sin subir todavía** (esperan el OK de Carlos).
+
 - **2026-12-19 · Renders de la tienda con Blender 5.3 (local, ya instalado; no se bajó nada de GitHub ni se instaló ninguna skill nueva)**:
   - Las cajas salen de `tools/ui/cajas_blender.py`: modelo hecho por código, sin IA.
   - Los guantes salen de `tools/guantes/iconos_guantes.py`.
