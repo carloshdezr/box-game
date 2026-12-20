@@ -1,10 +1,15 @@
 # Estado actual del proyecto
 
+## Muebles de Blender y guantes con render · 2026-12-20 · [claude]
+- [x] 8 muebles subidos y puestos (86 en el mapa): sin girar ni flotar. Piezas −187, sombras −52, FPS igual (60).
+- [x] Guantes con render de Blender y aura en equipo, cajas, pase, ruleta y premio. EQUIPADO dentro de la tarjeta.
+- [x] `revisar_ui.sh pelea`: 0 hallazgos.
+
 ## Sin barritas //, jade y banner subidos · 2026-12-20 · [claude]
 - [x] Ninguna barrita // en tienda, pase, VS ni resultado; los textos ocupan su lugar. Fuente y recuadros sin cambios (decisión de Carlos).
 - [x] jade_t1 (ícono y textura) y banner v3 del pase subidos y en uso.
 - [x] `revisar_ui.sh pelea`: 0 hallazgos.
-- [ ] Muebles (8 FBX): falta compartir `docs\referencias\arte\muebles\modelos` en Studio (hoy solo está `tools\lowpoly\exportar`). Después: subir, colocar y revisar giro, flotado y rendimiento.
+- [x] Muebles subidos el 2026-12-20 (ver arriba).
 
 ## Revisión automática de UI, tienda precargada y hoja de estilos · 2026-12-20 · [claude]
 - [x] Panel de stats, corona y botón GYM sin nada encimado ni fuera del panel.

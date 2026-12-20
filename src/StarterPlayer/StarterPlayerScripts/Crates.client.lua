@@ -98,15 +98,25 @@ local function energy(parent, rarity, size, position)
 	if rarity == "Comun" then return end
 	return Kit.Sprite(parent, "Energia" .. rarity, size, { Name = "Energia", AnchorPoint = Center, Position = position, ZIndex = 2 })
 end
+-- Los renders de guantes (512 px, tools/guantes/iconos_guantes.py) traen margen: el par ocupa ~70 % y va abajo del
+-- centro. Se recorta a un cuadro de 390 px alrededor del par para que el guante llene su lugar sin salirse.
+-- jade_t1 (rayos hasta el borde) ya viene a sangre.
+local function cropGlove(label, id)
+	if id ~= "jade_t1" then label.ImageRectOffset, label.ImageRectSize = Vector2.new(61, 110), Vector2.new(390, 390) end
+	return label
+end
 local function itemIcon(parent, kind, item, x, y, w, h, options)
 	local holder = box(parent, x, y, w, h)
 	local dark = options.Silhouette
-	local image = options.Roll and kind == "Guante" and GloveIcons[item.Id]
+	-- 2026-12-20: todos los guantes con su render de Blender (el par en diagonal) y el aura de su rareza detrás, igual
+	-- que en la tienda: equipo, contenido de cajas, recompensas del pase y ruleta. El aura mide lo mismo que el
+	-- cuadro del ícono para no salirse de la tarjeta.
+	local image = kind == "Guante" and GloveIcons[item.Id]
 	if image then
-		-- En la ruleta el brillo se queda dentro de la tarjeta (antes 1.34 se salía).
-		if not dark then energy(holder, item.Rarity, UDim2.fromScale(options.Roll and 1.02 or 1.34, options.Roll and 1.02 or 1.34), UDim2.fromScale(0.5, 0.5)) end
+		if not dark then energy(holder, item.Rarity, UDim2.fromScale(1.02, 1.02), UDim2.fromScale(0.5, 0.5)) end
 		local sprite = new("ImageLabel", { Name = "Icono", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
 			Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, ImageColor3 = dark and Color3.fromRGB(14, 16, 24) or White }, holder)
+		cropGlove(sprite, item.Id)
 		if not sprite.IsLoaded then
 			local fallback = Preview.Create(holder, item, kind, math.min(w, h))
 			fallback.AnchorPoint, fallback.Position, fallback.ZIndex = Vector2.new(.5, 0), UDim2.fromScale(.5, 0), 3
@@ -138,9 +148,10 @@ local function itemCard(parent, kind, item, w, h, options)
 		Kit.Corner(edge, math.clamp(w * 0.08, 10, 22))
 		new("UIStroke", { Color = Tone[item.Rarity] or White, Thickness = 3, Transparency = item.Rarity == "Comun" and 0.35 or 0 }, edge)
 	end
-	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or 0.7))
+	-- Fuera de la ruleta el ícono baja un poco para dejar arriba el lugar de la etiqueta EQUIPADO (dentro de la tarjeta).
+	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or 0.64))
 	local function draw()
-		return itemIcon(card, kind, item, (w - square) / 2, h * 0.06, square, square, options)
+		return itemIcon(card, kind, item, (w - square) / 2, h * (options.Roll and 0.06 or 0.13), square, square, options)
 	end
 	if options.Roll then
 		options.Draw = draw
@@ -494,9 +505,10 @@ local function drawCrates(canvas,phone,list)
    local view=Preview.Create(holder,g,"Guante",square)
    view.ZIndex=4
   end
-  local nm=label(b,(g.Name:gsub("^Guantes de[l]? ",""):gsub("^Guantes ","")),.004,.25*.69,tw-.008,.042,White,middle)
+  -- 2026-12-20: nombre un poco más arriba y etiqueta de rareza más abajo para que no se toquen.
+  local nm=label(b,(g.Name:gsub("^Guantes de[l]? ",""):gsub("^Guantes ","")),.004,.25*.655,tw-.008,.04,White,middle)
   nm.ZIndex=6
-  local tag=new("Frame",{BackgroundColor3=rc,AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,.835),Size=UDim2.fromScale(.88,.135),ZIndex=5},b)
+  local tag=new("Frame",{BackgroundColor3=rc,AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,.855),Size=UDim2.fromScale(.88,.125),ZIndex=5},b)
   Kit.Corner(tag,UDim.new(.3,0))
   Kit.Gradient(tag,rc:Lerp(White,.18),rc:Lerp(C(0,0,0),.25),90)
   local gem=new("Frame",{BackgroundColor3=White,AnchorPoint=Center,Position=UDim2.fromScale(.2,.5),Size=UDim2.fromScale(.09,.09),SizeConstraint=Enum.SizeConstraint.RelativeXX,Rotation=45,ZIndex=6},tag)
@@ -934,7 +946,10 @@ spin = function(data)
 	prizeHolder.Position = short and UDim2.fromScale(0.2, 0.5) or UDim2.fromScale(0.5, 0.5)
 	Kit.Sprite(prizeHolder, "Radial", UDim2.fromScale(1.35, 1.35), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Tone[prize.Rarity], ImageTransparency = 0.6 })
 	energy(prizeHolder, prize.Rarity, UDim2.fromScale(1.25, 1.25), UDim2.fromScale(0.5, 0.5))
+	-- 2026-12-20: el guante ganado se ve con su render de Blender, como en la tienda.
+	local render = prize.Kind == "Guante" and GloveIcons[item.Id]
 	local view = prize.Kind ~= "Guante" and Figure.Create(prizeHolder, prize.Kind, item, UDim2.fromScale(1, 1), { Animated = true })
+		or render and cropGlove(new("ImageLabel", { Name = "Icono", BackgroundTransparency = 1, Image = render, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }, prizeHolder), item.Id)
 		or Preview.Create(prizeHolder, item, prize.Kind, size, true)
 	view.ZIndex = 4
 	for i, b in { equipNow, closeRoll } do
@@ -1052,9 +1067,13 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 			local card = itemCard(grid, tab, item, gw, gh, { Silhouette = not has, Glow = on and 1 or 0.2 })
 			card.LayoutOrder = (on and 0 or has and 1000 or 10000) + RANK[item.Rarity] * 100 + i
 			if on then
-				local tag = box(card, gw * 0.18, -gh * 0.06, gw * 0.64, gh * 0.14, { ZIndex = 5 })
-				Kit.Skin(tag, "BotonVerde", { Cut = phone and 5 or 7 })
-				text(tag, "EQUIPADO", gh * 0.065, White, 0, 0, gw * 0.64, gh * 0.14, { ZIndex = 6 })
+				-- 2026-12-20: la etiqueta va dentro de la tarjeta (antes salía por arriba).
+				-- Píldora verde lisa (sin piel: en celular la sombra de la piel cruzaba el texto).
+				local th = gh * (phone and 0.12 or 0.1)
+				local tag = box(card, gw * 0.18, gh * 0.025, gw * 0.64, th, { Name = "Equipado", ZIndex = 5, BackgroundTransparency = 0, BackgroundColor3 = Tone.Verde })
+				Kit.Corner(tag, UDim.new(0.5, 0))
+				Kit.Gradient(tag, Tone.Verde:Lerp(White, 0.2), Tone.Verde:Lerp(Color3.new(), 0.2), 90)
+				text(tag, "EQUIPADO", th * 0.62, White, 0, 0, gw * 0.64, th, { ZIndex = 6 })
 			elseif not has then
 				Kit.Sprite(card, "Candado", gh * 0.2, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -gw * 0.06, 0, gh * 0.06), ZIndex = 6 })
 			end

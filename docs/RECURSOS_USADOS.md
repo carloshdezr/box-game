@@ -4,7 +4,9 @@
   - Ícono de jade_t1 «Puños de jade»: rbxassetid://113698433865196 (`Config/GloveIcons.lua`).
   - Textura de color del guante jade: rbxassetid://77969086903399 (SurfaceAppearance "jade" en `AparienciaGuantes.model.json`).
   - Banner v3 del pase «Furia Esmeralda»: rbxassetid://109379605072352 (`Config/TiendaArte.lua`).
-  - Los 8 muebles (FBX) **siguen sin subir**: Studio solo deja subir desde `tools/lowpoly/exportar`, no desde `docs/referencias/arte/muebles/modelos`.
+- **2026-12-20 · 8 muebles de Blender subidos como Model** (con OK de Carlos; copiados a `tools/lowpoly/exportar` solo para subirlos y borrados después; originales en `docs/referencias/arte/muebles/modelos/`). Propios, sin IA. Ids en `Config/Muebles.lua`:
+  - expendedora 120188955058758, locker 106628837981431, banca 76632321253723, vitrina 133689910426300
+  - mostrador 79323669529047, asiento 111047702579052, costal 81048231662854, lampara 134899023796962
 - **2026-12-19 (noche) · Segunda tanda de subidas con OK de Carlos (31 imágenes, renders propios de Blender, sin IA):**
   - Corona del pase: rbxassetid://108919539090576.
   - Cajas abiertas (ruleta): básica rbxassetid://125927666272823, campeón rbxassetid://116168538708517, leyenda rbxassetid://75452639362129.

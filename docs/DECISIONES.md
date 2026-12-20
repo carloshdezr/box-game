@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-20 · Los guantes siempre con su render de Blender · [claude]
+- Donde salga un guante (equipo, cajas, pase, ruleta, premio) se usa su render de `Config/GloveIcons`, con el aura de su rareza detrás, igual que en la tienda. Ya no se usan los guantes 3D chiquitos de frente; quedan solo de respaldo mientras carga la imagen.
+- El render se recorta con ImageRectOffset/ImageRectSize (61,110)/(390,390) porque trae margen. jade_t1 va sin recorte. Un guante nuevo se renderiza con `tools/guantes/iconos_guantes.py` y se enseña antes de subirlo.
+- Los muebles que se arman dentro del gym (`GymDecor`) se colocan con `O +` como los bloques: `MueblesKit.Place` recibe coordenadas del mundo.
+
 ## 2026-12-20 · Sin barritas // y se queda el estilo actual · [claude]
 - Carlos decidió quedarse con la fuente y los recuadros actuales. No se aplica ninguna propuesta de `hoja-estilos.html`.
 - No se usan barritas // decorativas en ninguna parte (títulos, tienda, pase, VS, resultado, botones). Los separadores de texto van con «·». Sí se quedan:

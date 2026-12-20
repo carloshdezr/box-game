@@ -1,5 +1,33 @@
 # Bitácora
 
+## 2026-12-20 04:30 · [claude] · Diseño
+- Qué hice:
+  - **8 muebles de Blender subidos y en el juego** (OK de Carlos). Los copié a `tools/lowpoly/exportar` solo para subirlos y después borré las copias.
+    - Antes de poner cada modelo comparé sus piezas con `Config/Muebles`: misma posición y tamaño, y ninguno gira ni sale espejeado.
+    - Bug encontrado y arreglado: los asientos de las gradas quedaban 20 studs bajo el piso. `GymDecor` no les sumaba el origen del edificio, como sí hace con los bloques.
+    - `tools/ui/revision/muebles_check.lua` revisa los 86 muebles puestos: sin girar, sin flotar, y lámparas y costales arriba del piso. Resultado: sin problemas.
+  - **Rendimiento antes → después** (mapa completo, contado en el servidor):
+    - Piezas 4313 → 4126 (−187); sombras 1187 → 1135 (−52); luces 121 → 121.
+    - FPS 60.1 en PC y en celular, antes y después. Peor 5 %: PC 55.6 → 56.2, celular 55.8 → 55.7.
+  - **Guantes con su render de Blender en todas partes:**
+    - Equipo, contenido de cajas, recompensas del pase, ruleta y premio de la caja. Es el par en diagonal con el aura de su rareza, igual que en la tienda.
+    - El render se recorta al guante (traía ~30 % de margen) para que salga grande y centrado sin salirse de la tarjeta.
+    - Los 24 guantes ya tenían render: no hubo que hacer ni subir ninguno nuevo.
+  - **EQUIPADO** va dentro de la tarjeta, como píldora verde.
+  - **En la tienda**, el nombre del guante ya no toca la etiqueta de rareza.
+- Archivos tocados:
+  - `Config/Muebles.lua`, `GymDecor.lua`, `Crates.client.lua`
+  - `tools/ui/revision/` (`muebles_check.lua`, `rendimiento.lua`, `conteo_servidor.lua`, `capturas_muebles.sh`, `capturas_guantes.sh`)
+  - docs
+- Cómo probarlo:
+  - `bash tools/revisar_ui.sh pelea` (modo copia): **0 hallazgos** en PC, tablet y celular.
+  - Capturas antes/después de los muebles en `docs/propuestas-codex/capturas-muebles/`.
+  - Guantes en PC y celular en `docs/propuestas-codex/capturas-guantes/`.
+- Qué quedó mal o pendiente:
+  - Las tarjetas del Equipo son anchas y bajitas: el guante llena su cuadro, pero el aura se ve tenue a los lados.
+  - El panel grande de la izquierda del Equipo sigue mostrando al personaje con los guantes puestos (en 3D), no el render.
+- Siguiente paso recomendado: que Carlos revise las capturas de guantes y muebles.
+
 ## 2026-12-20 02:30 · [claude] · Diseño
 - Qué hice:
   - **Sin barritas // en todo el juego** (la fuente y los recuadros se quedan como estaban):
