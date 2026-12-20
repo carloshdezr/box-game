@@ -63,7 +63,7 @@ function Schema.Validate(data)
 	end
 	if data.Recibos ~= nil and not stringList(data.Recibos, 200) then return false end
 	-- Monetización (2026-12-18): campos opcionales Boosts, Perfil y Temporada.
-	for _, field in ipairs({ "Boosts", "Perfil", "Temporada", "Peleas" }) do
+	for _, field in ipairs({ "Boosts", "Perfil", "Temporada", "Peleas", "Audio" }) do
 		if data[field] ~= nil and not Schema.ValidField(field, data[field]) then return false end
 	end
 	return true
@@ -83,7 +83,12 @@ end
 -- para que un valor malo nunca deje el registro sin poder cargarse.
 function Schema.ValidField(field, value)
 	if type(value) ~= "table" then return false end
-	if field == "Boosts" then -- { Monedas = hasta (os.time), Entreno = hasta }
+	if field == "Audio" then
+		for key in pairs(value) do
+			if key ~= "Musica" and key ~= "Efectos" then return false end
+		end
+		return int(value.Musica,0,100) and int(value.Efectos,0,100)
+	elseif field == "Boosts" then -- { Monedas = hasta (os.time), Entreno = hasta }
 		for key, v in pairs(value) do
 			if (key ~= "Monedas" and key ~= "Entreno") or not int(v, 0) then return false end
 		end

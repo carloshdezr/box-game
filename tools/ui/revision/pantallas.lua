@@ -28,10 +28,23 @@ end
 
 close()
 go(CFrame.new(0, 24, 61)) scan("Lobby", 2.5)
+local mixer = pg:FindFirstChild("Mezclador")
+if mixer then
+	mixer.Volumen.Visible = true
+	scan("Audio",.4)
+	mixer.Volumen.Visible = false
+end
 go(CFrame.new(1600, 24, 54)) scan("Gym", 3)
+local destinations = pg:FindFirstChild("Destinos", true)
+if destinations then
+	destinations.Visible = true
+	scan("Destinos",.4)
+	destinations.Visible = false
+end
 go(CFrame.new(0, 24, 61)) task.wait(2)
 for _, tab in ipairs({ "Cajas", "Ofertas", "Pases", "Temporada" }) do
 	window:Fire("Tienda", tab)
+	if tab == "Cajas" then task.wait(2) end
 	scan("Tienda " .. tab .. (tab == "Temporada" and " (pase)" or ""))
 end
 for _, crate in ipairs({ "basica", "campeon", "leyenda" }) do

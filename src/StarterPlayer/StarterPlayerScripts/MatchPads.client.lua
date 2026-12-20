@@ -52,20 +52,30 @@ waiting.TextScaled = true
 local waitingLimit = Instance.new("UITextSizeConstraint")
 waitingLimit.MaxTextSize, waitingLimit.Parent = 20, waiting
 waiting.Parent = gui
-Kit.AutoScale(waiting, 1.2)
+Kit.Adapt(waiting,function(phone)
+	waiting.Position = phone and UDim2.fromScale(.47,.54) or UDim2.new(.5,0,1,-150)
+	waiting.Size = phone and UDim2.fromOffset(340,68) or UDim2.fromOffset(460,52)
+end,.62)
 
 ---------------------------------------------------------------- avisos «te espera» (uno por jugador que espera)
-local list = Instance.new("Frame")
+local list = Instance.new("ScrollingFrame")
+list.BorderSizePixel, list.ScrollBarThickness = 0, 3
+list.CanvasSize, list.AutomaticCanvasSize = UDim2.new(),Enum.AutomaticSize.Y
 list.Name, list.AnchorPoint = "Avisos", Vector2.new(1, 0)
 list.Size, list.BackgroundTransparency = UDim2.fromOffset(390, 400), 1
 list.Parent = gui
 -- Debajo de los botones EQUIPO y CAJAS (Crates.client).
 Kit.Adapt(list, function(phone, unit)
-	list.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 148 or 262) * unit)
+	list.AnchorPoint = Vector2.new(.5,0)
+	list.Position = phone and UDim2.new(.47,0,0,76*unit) or UDim2.new(.5,0,0,94*unit)
+	list.Size = UDim2.fromOffset(416,phone and 122 or 234)
 end, 0.62)
 local layout = Instance.new("UIListLayout")
 layout.Padding, layout.HorizontalAlignment, layout.SortOrder = UDim.new(0, 10), Enum.HorizontalAlignment.Right, Enum.SortOrder.LayoutOrder
 layout.Parent = list
+local pad = Instance.new("UIPadding")
+pad.PaddingTop, pad.PaddingRight, pad.PaddingBottom = UDim.new(0,8),UDim.new(0,13),UDim.new(0,8)
+pad.Parent = list
 
 local cards = {} -- ring → tarjeta
 local function makeCard(ring)
@@ -118,6 +128,7 @@ RunService.Heartbeat:Connect(function(dt)
 	for ring, card in pairs(cards) do
 		if not seen[ring] then card:Destroy() cards[ring] = nil end
 	end
+	list.Visible = not mineCount and not mineWaiting and next(cards) ~= nil
 	count.Visible = mineCount ~= nil
 	if mineCount then
 		local left = math.max(1, math.ceil(mineCount.ends - now))
@@ -132,6 +143,6 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	waiting.Visible = mineWaiting ~= nil and not mineCount
 	if mineWaiting then
-		waiting.Text = string.format("Esperando rival en el Ring %d… (bájate para salir)", mineWaiting)
+		waiting.Text = string.format(Kit.IsPhone() and "Ring %d · Esperando rival\nBájate para salir" or "Esperando rival en el Ring %d… (bájate para salir)", mineWaiting)
 	end
 end)

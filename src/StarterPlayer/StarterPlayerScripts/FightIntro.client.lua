@@ -214,7 +214,7 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
   local c=(index==1 or index==2) and (showMe and player.Character or rivalOf(ring)) or nil
   blur.Enabled=shade.Visible
   if shade.Visible then
-   skip.Position=UDim2.new(1,-16,0,58)
+   skip.Position=workspace.CurrentCamera.ViewportSize.Y < 500 and UDim2.new(.5,skip.AbsoluteSize.X/2,.30,0) or UDim2.new(1,-16,0,58)
    count.Text=tostring(math.clamp(math.ceil(3*(1-elapsed/Intro.VSSeconds)),1,3))
    local center=player.Character and player.Character:GetAttribute("RingCentro")
    if center then

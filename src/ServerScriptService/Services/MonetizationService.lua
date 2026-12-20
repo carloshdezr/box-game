@@ -465,6 +465,15 @@ function Service.Start(dataService, economyService, fightService)
 	NoticeEvent = remote("AvisoCompra", "RemoteEvent")
 	OpenShopEvent = remote("AbrirTienda", "RemoteEvent")
 	CoinsEvent = remote("Monedas", "RemoteEvent")
+	local lastChange = setmetatable({}, {__mode="k"})
+	remote("AjustarAudio", "RemoteEvent").OnServerEvent:Connect(function(player, music, effects)
+		local now = os.clock()
+		if now - (lastChange[player] or -1) < .08 then return end
+		lastChange[player] = now
+		if type(music) == "number" and type(effects) == "number" then
+			playerData.SetField(player,"Audio",{Musica=music,Efectos=effects})
+		end
+	end)
 	ShopFunction.OnServerInvoke = onShop
 	MarketplaceService.ProcessReceipt = processReceipt
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)

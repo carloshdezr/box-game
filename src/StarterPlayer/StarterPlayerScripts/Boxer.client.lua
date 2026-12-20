@@ -100,6 +100,10 @@ end)
 
 -- Sonidos del impacto según el tipo (provisionales hasta que Carlos elija los definitivos).
 local function impactSound(class, point)
+	if class == "Pesado" or class == "Contra" then
+		local reaction = game:GetService("SoundService"):FindFirstChild("ReaccionPublico")
+		if reaction then reaction:Fire(point) end
+	end
 	local Impact = Combat.Impact
 	local variation = 1 + (math.random() * 2 - 1) * Impact.PitchVariation -- la misma para todas las capas
 	for _, name in ipairs(Impact.Sounds[class] or { "Hit" }) do

@@ -34,9 +34,9 @@ local function pill(name, icon, attr)
 	p.Name, p.Size, p.Visible = name, UDim2.fromOffset(140, 46), false
 	Kit.Skin(p, "VidrioOro", { Cut = 10, Glow = 0.4 })
 	p.Parent = row
-	Kit.Sprite(p, icon, 38, { Position = UDim2.fromOffset(-4, 4), ZIndex = 3 })
-	Kit.Text(p, "x2", 16, Tone.Verde, { Position = UDim2.fromOffset(34, 1), Size = UDim2.fromOffset(30, 22), ZIndex = 4 })
-	local t = Kit.Text(p, "", 20, White, { Position = UDim2.fromOffset(36, 18), Size = UDim2.fromOffset(98, 26), ZIndex = 4 })
+	Kit.Sprite(p, icon, 30, { Position = UDim2.fromOffset(5, 8), ZIndex = 3 })
+	Kit.Text(p, "x2", 16, Tone.Verde, { Position = UDim2.fromOffset(40, 2), Size = UDim2.fromOffset(30, 22), ZIndex = 4 })
+	local t = Kit.Text(p, "", 20, White, { Position = UDim2.fromOffset(38, 19), Size = UDim2.fromOffset(96, 24), ZIndex = 4 })
 	pills[attr] = { frame = p, label = t }
 end
 pill("Monedas", "Moneda", "BoostMonedasHasta")

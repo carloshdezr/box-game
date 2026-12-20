@@ -79,7 +79,7 @@ local RankSkin = { Novato = "BotonVerde", Amateur = "BotonAzul", ["Semi-pro"] = 
 local badge = Instance.new("Frame")
 badge.Name, badge.Position, badge.Size, badge.Parent = "Rango", UDim2.fromOffset(14, 10), UDim2.fromOffset(246, 44), panel
 Kit.Skin(badge, "BotonNaranja", { Cut = 14, Glow = 0.35 })
-Kit.Sprite(badge, "StatFuerza", 38, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), ZIndex = 3 })
+Kit.Sprite(badge, "StatFuerza", 30, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 3 })
 local rank = Kit.Text(badge, "—", 24, nil, { Name = "Nombre", Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -58, 1, 0), ZIndex = 3 })
 Kit.Sprite(panel, "Corona", UDim2.fromOffset(30, 21), { Position = UDim2.fromOffset(282, 22), ZIndex = 3 })
 local wins = Kit.Text(panel, "0", 22, Kit.Tone.Oro, { Name = "Victorias", Position = UDim2.fromOffset(318, 14), Size = UDim2.fromOffset(66, 36), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 })

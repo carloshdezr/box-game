@@ -16,7 +16,13 @@ local function status(player, value)
 	player:SetAttribute("EstadoDatos", value)
 end
 
+local function publishVolume(player, audio)
+	player:SetAttribute("VolMusica", audio and audio.Musica or 40)
+	player:SetAttribute("VolEfectos", audio and audio.Efectos or 100)
+end
+
 local function publish(player, data)
+	publishVolume(player, data.Audio)
 	for _, name in ipairs(Stats.Names) do
 		player:SetAttribute(name, data[name])
 	end
@@ -328,7 +334,7 @@ local function deepCopy(value)
 	for k, v in pairs(value) do copy[k] = deepCopy(v) end
 	return copy
 end
-local FIELDS = { Boosts = true, Perfil = true, Temporada = true, Peleas = true }
+local FIELDS = { Boosts = true, Perfil = true, Temporada = true, Peleas = true, Audio = true }
 function Service.GetField(player, field)
 	local session = ready(player)
 	if not session or not FIELDS[field] then return nil, false end
@@ -343,6 +349,7 @@ function Service.SetField(player, field, value)
 		return false
 	end
 	session.data[field] = deepCopy(value)
+	if field == "Audio" then publishVolume(player, value) end
 	return true
 end
 -- Boost activo (x2 monedas o x2 entrenamiento comprado por 15 min).

@@ -77,8 +77,8 @@ viewport.Parent = stage
 local world = Instance.new("WorldModel")
 world.Parent = viewport
 local camera = Instance.new("Camera")
-camera.FieldOfView=35
-camera.CFrame, camera.Parent = CFrame.lookAt(Vector3.new(3.3, 1.4, -7.8), Vector3.new(0, -0.05, 0)), viewport
+camera.FieldOfView=41
+camera.CFrame, camera.Parent = CFrame.lookAt(Vector3.new(3.3, 1.4, -7.8), Vector3.new(0, -0.24, 0)), viewport
 viewport.CurrentCamera = camera
 
 local preview
@@ -244,10 +244,10 @@ responsiveLayout=function()
  local top=narrow and (stage.Size.Y.Offset+70) or 64
  options.Position=UDim2.fromOffset(left,top) options.Size=UDim2.new(1,-left-12,0,100)
  tip.Visible=not narrow and h>=370
- tip.Position=UDim2.fromOffset(left,h-190) tip.Size=UDim2.new(1,-left-12,0,92)
- save.Position=UDim2.new(0,left,1,-76) save.Size=UDim2.new(1,-left-12,0,52) save.TextSize=19
+ tip.Position=UDim2.fromOffset(left,h-195) tip.Size=UDim2.new(1,-left-12,0,92)
+ save.Position=UDim2.new(0,left,1,-82) save.Size=UDim2.new(1,-left-12,0,52) save.TextSize=19
  message.Visible=h>=350 and not narrow
- message.Position=UDim2.new(0,left,1,-24) message.Size=UDim2.new(1,-left-12,0,22) message.TextSize=11
+ message.Position=UDim2.new(0,left,1,-32) message.Size=UDim2.new(1,-left-12,0,22) message.TextSize=11
 end
 resize()
 local pending = false

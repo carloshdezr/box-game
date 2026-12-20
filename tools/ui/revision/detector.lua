@@ -63,12 +63,32 @@ local function path(o)
 	return table.concat(t, ".")
 end
 
-local function clipper(o)
-	local p = o.Parent
-	while p and p ~= pg do
-		if p:IsA("GuiObject") and p.ClipsDescendants then return p end
-		p = p.Parent
+-- Lee el canal alfa una vez por región. La caché conserva números, nunca texturas.
+local bounds = {}
+local function ink(o)
+	local pos,size = o.ImageRectOffset,o.ImageRectSize
+	local key = o.Image.."@"..tostring(pos)..":"..tostring(size)
+	if bounds[key] == nil then
+		local img
+		local ok,result = pcall(function()
+			img = game:GetService("AssetService"):CreateEditableImageAsync(Content.fromUri(o.Image))
+			local dim = size.X == 0 and img.Size or size
+			local w,h = dim.X,dim.Y
+			local pixels = img:ReadPixelsBuffer(pos,dim)
+			local x0,y0,x1,y1 = w,h,-1,-1
+			for y=0,h-1 do
+				for x=0,w-1 do
+					if buffer.readu8(pixels,(y*w+x)*4+3)>18 then
+						x0,y0,x1,y1 = math.min(x0,x), math.min(y0,y), math.max(x1,x), math.max(y1,y)
+					end
+				end
+			end
+			if x1>=0 then return {dim,Vector2.new(x0,y0),Vector2.new(x1+1,y1+1)} end
+		end)
+		if img then img:Destroy() end
+		bounds[key] = ok and result or false
 	end
+	return bounds[key]
 end
 
 -- Contenedor de una pieza: el primer ancestro que se ve como caja (tiene piel, fondo visible o es botón).
@@ -95,6 +115,23 @@ end
 -- Caja real: para textos, lo que ocupa el texto (TextBounds) según su alineación.
 local function rect(o)
 	local a, s = o.AbsolutePosition, o.AbsoluteSize
+	if (o:IsA("ImageLabel") or o:IsA("ImageButton")) and o.Image ~= "" then
+		local bb = ink(o)
+		if not bb then return a,a+s,true end
+		local scale = s / bb[1]
+		if o.ScaleType == Enum.ScaleType.Fit or o.ScaleType == Enum.ScaleType.Crop then
+			local k = (o.ScaleType == Enum.ScaleType.Fit and math.min or math.max)(scale.X,scale.Y)
+			scale = Vector2.new(k,k)
+		end
+		local mid = a+s*.5
+		local delta = (bb[2]+bb[3]-bb[1])*.5*scale
+		local half = (bb[3]-bb[2])*.5*scale
+		local ang = math.rad(o.AbsoluteRotation)
+		local c,t = math.cos(ang),math.sin(ang)
+		local ctr = mid+Vector2.new(c*delta.X-t*delta.Y,t*delta.X+c*delta.Y)
+		local span = Vector2.new(math.abs(c)*half.X+math.abs(t)*half.Y,math.abs(t)*half.X+math.abs(c)*half.Y)
+		return ctr-span,ctr+span
+	end
 	if (o:IsA("TextLabel") or o:IsA("TextButton")) and o.Text ~= "" then
 		local tb = o.TextBounds
 		local w, h = math.min(tb.X, s.X), math.min(tb.Y, s.Y)
@@ -175,12 +212,24 @@ function revisar(etiqueta)
 			add("TRASLUCE", path(o) .. "  se ve a través del fondo de " .. tostring(minOrder))
 		end
 		if g and not IGNORAR_GUI[g.Name] and (not minOrder or g.DisplayOrder >= minOrder) and isItem(o) and shown(o) then
-			local a, b = rect(o)
-			local clip = clipper(o)
-			-- Lo que queda recortado por un ancestro con ClipsDescendants se mide solo por su parte visible.
-			if clip then
-				local ca, cb = clip.AbsolutePosition, clip.AbsolutePosition + clip.AbsoluteSize
-				a, b = Vector2.new(math.max(a.X, ca.X), math.max(a.Y, ca.Y)), Vector2.new(math.min(b.X, cb.X), math.min(b.Y, cb.Y))
+			local a,b,unknown = rect(o)
+			if unknown then add("SIN ALFA",o.Image) end
+			local clip = o.Parent
+			while clip and clip ~= pg do
+				if clip:IsA("GuiObject") and clip.ClipsDescendants then
+					local ca,cb = clip.AbsolutePosition,clip.AbsolutePosition+clip.AbsoluteSize
+					local w,h = overlap(a,b,ca,cb)
+					local scroll = clip:IsA("ScrollingFrame") and clip.ScrollingDirection
+					if w>0 and h>0 then
+						local dx,dy = b.X-a.X-w,b.Y-a.Y-h
+						if (dx>1 and (not scroll or scroll==Enum.ScrollingDirection.Y or clip.CanvasPosition.X==0 and a.X<ca.X))
+							or (dy>1 and (not scroll or scroll==Enum.ScrollingDirection.X or clip.CanvasPosition.Y==0 and a.Y<ca.Y)) then
+							add("RECORTE",string.format("%s por %s (%.1f × %.1f px)",path(o),clip.Name,dx,dy))
+						end
+					end
+					a,b = a:Max(ca), b:Min(cb)
+				end
+				clip = clip.Parent
 			end
 			-- Lo que está por completo fuera de la pantalla (paneles guardados con una animación) no se ve.
 			local offscreen = b.X < safeA.X - 60 or a.X > vp.X + 60 or b.Y < -GuiService:GetGuiInset().Y - 60 or a.Y > vp.Y + 60
@@ -223,8 +272,9 @@ function revisar(etiqueta)
 	for i = 1, #items do
 		for j = i + 1, #items do
 			local p, q = items[i], items[j]
-			if p.w ~= q.w and not p.o:IsDescendantOf(q.o) and not q.o:IsDescendantOf(p.o)
-				and not p.w:IsDescendantOf(q.o) and not q.w:IsDescendantOf(p.o) then
+			local sameCard = (p.o.Name=="Icono" and q.o:IsA("TextLabel")) or (q.o.Name=="Icono" and p.o:IsA("TextLabel"))
+			if (p.w ~= q.w or sameCard) and not p.o:IsDescendantOf(q.o) and not q.o:IsDescendantOf(p.o)
+				and (sameCard or (not p.w:IsDescendantOf(q.o) and not q.w:IsDescendantOf(p.o))) then
 				local w, h = overlap(p.a, p.b, q.a, q.b)
 				if w > 4 and h > 4 then add("ENCIMA", string.format("%s  ×  %s  (%dx%d)", p.name, q.name, w, h)) end
 			end

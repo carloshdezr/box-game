@@ -47,15 +47,16 @@ local function iconButton(parent, name, skin, icon, word)
 	local label = Kit.Text(b, word, 21, nil, { Position = UDim2.fromOffset(62, 0), Size = UDim2.new(1, -74, 1, 0), ZIndex = 3 })
 	return b, image, label
 end
+local list = Instance.new("Frame")
 local group = Instance.new("Frame")
 group.Name, group.BackgroundTransparency, group.Size, group.Parent = "Viajar", 1, UDim2.fromOffset(220, 68), gui
 Kit.Adapt(group, function(phone, unit)
 	-- 2026-12-19: en PC pegado al panel de stats (340) para que no flote sobre el tablero de clasificación del lobby.
+	list.Position = phone and UDim2.fromOffset(350,-104) or UDim2.fromOffset(236,0)
 	group.Position = phone and UDim2.fromOffset(22 * unit, 166 * unit) or UDim2.fromOffset(40 * unit, 340 * unit)
 end, 0.56)
 local toggle, toggleIcon, toggleText = iconButton(group, "MenuViaje", "Azul", "StatFuerza", "GYM")
-local list = Instance.new("Frame")
-list.Name, list.Position, list.Size, list.Visible, list.Parent = "Destinos", UDim2.fromOffset(236, 0), UDim2.fromOffset(474, 252), false, group
+list.Name, list.Size, list.Visible, list.Parent = "Destinos", UDim2.fromOffset(474, 252), false, group
 Kit.Skin(list, "VidrioAzul", { Cut = 20 })
 for index, spec in ipairs({ { "Lobby", "Pin" }, { "Rings", "Corona" }, { "Fuerza" }, { "Velocidad" }, { "Stamina" }, { "Defensa" } }) do
 	local name = spec[1]
@@ -99,8 +100,6 @@ local function update()
 		over:Destroy()
 		toggleIcon.ImageTransparency = 0
 	end
-	local drawn = toggleIcon:FindFirstChild("IconoLocal")
-	if drawn then drawn.Visible = not (render and render ~= "") end
 	list.Visible = list.Visible and gym and group.Visible
 end
 for _, name in { "Area", "EnPelea", "TrainingStation" } do player:GetAttributeChangedSignal(name):Connect(update) end

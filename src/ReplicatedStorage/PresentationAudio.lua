@@ -13,7 +13,7 @@ function Audio.Play(name,position,multiplier)
  if gain<=0 then return end
  local folder=Instance.new("Folder") folder.Name="AudioPresentacion" folder.Parent=game:GetService("SoundService")
  local player=Instance.new("AudioPlayer") player.Name=name player.Asset="rbxassetid://"..spec[1]
- player.Volume=spec[2]*gain*(multiplier or 1) player.PlaybackSpeed=spec[3]
+ player.Volume=spec[2]*gain*(multiplier or 1)*((game.Players.LocalPlayer:GetAttribute("MezclaFX") or 100)/100) player.PlaybackSpeed=spec[3]
  if spec[5] then player.PlaybackRegion=NumberRange.new(spec[4],spec[5]) end
  player.Parent=folder
  local output=Instance.new("AudioDeviceOutput") output.Parent=folder

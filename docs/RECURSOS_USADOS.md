@@ -1,5 +1,21 @@
 # Recursos usados de la Creator Store
 
+## 2026-12-20 · Música y ambiente de Creator Store
+
+Biblioteca de Roblox. Se reproducen por ID en la experiencia. Sin subidas ni redistribución de audio.
+
+| Uso | Pista | Creador |
+|---|---|---|
+| Lobby y gimnasio | [Lo-fi Chill A · 100 BPM](https://create.roblox.com/store/asset/9043887091) | APMOfficial |
+| Pelea | [Shoot My Shot E · 131 BPM](https://create.roblox.com/store/asset/9043899316) | APMOfficial |
+| Gradas | [Crowd Murmur 1](https://create.roblox.com/store/asset/9114012248) | ProSoundEffects |
+| Golpe fuerte | [Crowd Reaction 2](https://create.roblox.com/store/asset/9114013034) | ProSoundEffects |
+| KO | [Crowd Cheer And Applause 1](https://create.roblox.com/store/asset/9112766176) | ProSoundEffects |
+| Costales | [Punching Bag Hits 22](https://create.roblox.com/store/asset/9117969420) | ProSoundEffects |
+| Pesas | [Metal Clanks 2](https://create.roblox.com/store/asset/9116541944) | ProSoundEffects |
+
+Los siete sonidos cargaron en Play. [Insignias de Blender](revision-20/ICONOS.md) en espera de aprobación, sin ID.
+
 - **2026-12-20 · Tercera tanda con OK de Carlos (3 imágenes, propias, sin IA):**
   - Ícono de jade_t1 «Puños de jade»: rbxassetid://113698433865196 (`Config/GloveIcons.lua`).
   - Textura de color del guante jade: rbxassetid://77969086903399 (SurfaceAppearance "jade" en `AparienciaGuantes.model.json`).

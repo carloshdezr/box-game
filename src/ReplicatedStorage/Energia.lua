@@ -886,7 +886,7 @@ function Energia.FlatBurst(view, item, silhouette, anchor)
 	end
 end
 
-function Energia.Flat(view, item, kind)
+function Energia.Flat(view, item, kind, light)
 	local aura = kind == "Aura"
 	local spec = aura and (Cfg.Auras[item.Effect] or Cfg.Auras.White) or not aura and (Cfg.Gloves[item.Id] or Cfg.Gloves.basicos)
 	local stage = behind(view)
@@ -905,6 +905,7 @@ function Energia.Flat(view, item, kind)
 		for j, layer in spec.Layers or {} do
 			local sheet = layer[1]
 			local n = TALL[sheet] and (aura and 3 or 2) or sheet == "nebula" and 1 or aura and 6 or 3
+			if light then n = math.min(n, 2) end
 			for i = 1, n do
 				table.insert(parts, { pair = pair(stage, sheet, layer.Color or spec.Color), sheet = sheet, layer = layer, i = i,
 					side = n > 1 and (i - 1) / (n - 1) - 0.5 or 0, c = p, seed = (i * 0.618 + j * 0.37 + c * 0.21) % 1 })

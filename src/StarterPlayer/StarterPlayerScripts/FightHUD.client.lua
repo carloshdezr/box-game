@@ -324,8 +324,9 @@ RunService.RenderStepped:Connect(function()
 		banner.Text, sub.Text = "DESCANSO", string.format("Round %d en %d s · a tu esquina", round, left)
 	elseif state == "Round" then
 		local elapsed = fightStart and now - fightStart or 99
+		banner.TextSize = game:GetService("UserInputService").TouchEnabled and 58 or 76
 		banner.Text = elapsed < 1.2 and ("ROUND " .. round .. " · ¡PELEA!") or ""
-		sub.Text = elapsed < 1.2 and ("Round " .. round) or ""
+		sub.Text = ""
 	elseif state == "KO" then
 		local count = ring:GetAttribute("Conteo")
 		banner.Text = count and tostring(count) or "KO"

@@ -49,7 +49,29 @@ end)
 
 ---------------------------------------------------------------- piezas
 local function toSize(size) return typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32) end
+local art = require(script.Parent.Config.TiendaArte)
+local renders = {
+	Corona = art.Temporada.Corona, Moneda = art.Temporada.Monedas[1], StatDefensa = art.Temporada.Escudo,
+	StatFuerza = art.Guantes.basicos, Esquiva = art.Temporada.Misiones.esquiva, CoronaRoja = art.Temporada.Corona, RingTorneo = art.Temporada.Misiones.pelea,
+	Medalla1 = art.HUD.Trofeo, Medalla2 = art.HUD.Trofeo, Medalla3 = art.HUD.Trofeo,
+	Engrane = "rbxasset://textures/ui/Settings/MenuBarIcons/GameSettingsTab.png",
+}
+local slots = {}
+for i, key in ipairs({"Medalla1","Medalla2","Medalla3","Engrane","Palomita","Equis","Candado","Flecha",
+	"Mas","Menos","Doble","StatVelocidad","Estrella","StatStamina","Toca","Pesado"}) do slots[key] = i-1 end
+Kit.HasBadges = art.Insignias ~= ""
 local function useSprite(image, name)
+	local slot = slots[name]
+	if slot and Kit.HasBadges then
+		image.Image = art.Insignias
+		image.ImageRectOffset, image.ImageRectSize = Vector2.new(slot%4*256, math.floor(slot/4)*256), Vector2.new(256,256)
+		return
+	end
+	local render = renders[name] or art.HUD[name]
+	if render and render ~= "" then
+		image.Image, image.ImageRectOffset, image.ImageRectSize = render, Vector2.zero, Vector2.zero
+		return
+	end
 	local s = Sprites[name]
 	if s then
 		image.Image, image.ImageRectOffset, image.ImageRectSize = Kit.Asset(s[1]), Vector2.new(s[2], s[3]), Vector2.new(s[4], s[5])
@@ -58,69 +80,6 @@ local function useSprite(image, name)
 	end
 end
 Kit.SetSprite = useSprite
--- Mantener identificables los controles mientras se resuelven las hojas de iconos.
-local function backupIcon(image,name)
- if image.IsLoaded then return end
- if not ({StatFuerza=true,Pesado=true,Moneda=true,Corona=true,CoronaRoja=true,Trofeo=true,Palomita=true,Esquiva=true,Candado=true,StatVelocidad=true,StatStamina=true})[name] and not name:find("^Medalla") then return end
- local gold=Kit.Tone.Oro
- local panel=Instance.new("Frame")
- panel.Name,panel.Size,panel.BackgroundTransparency="IconoLocal",UDim2.fromScale(1,1),1
- panel.ZIndex=image.ZIndex
- local function part(x,y,w,h,color,angle,radius)
-  local f=Instance.new("Frame")
-  f.AnchorPoint,f.Position,f.Size=Vector2.new(.5,.5),UDim2.fromScale(x,y),UDim2.fromScale(w,h)
-  f.Rotation,f.BackgroundColor3,f.BorderSizePixel,f.ZIndex,f.Parent=angle or 0,color,0,panel.ZIndex,panel
-  Kit.Corner(f,UDim.new(radius or .14,0))
-  return f
- end
- if name=="StatFuerza" or name=="Pesado" then
-  local pair=Instance.new("ImageLabel")
-  pair.Image=require(Config.GloveIcons).clasico
-  pair.BackgroundTransparency,pair.Size,pair.ScaleType,pair.ZIndex,pair.Parent=1,UDim2.fromScale(1,1),Enum.ScaleType.Fit,panel.ZIndex,panel
- elseif name=="Moneda" or name:find("^Medalla") then
-  local coin=part(.5,.5,.77,.77,gold,0,.5)
-  Kit.Stroke(coin,rgb(255,228,131),1.3)
-  Kit.Gradient(coin,rgb(255,221,97),rgb(197,108,4),65)
-  -- 2026-12-19: una sola moneda en todo el juego, la de estrella (antes la de reserva llevaba un rombo).
-  local star=Instance.new("TextLabel")
-  star.BackgroundTransparency,star.AnchorPoint,star.Position,star.Size=1,Vector2.new(.5,.5),UDim2.fromScale(.5,.53),UDim2.fromScale(.6,.6)
-  star.Text,star.Font,star.TextScaled,star.TextColor3,star.ZIndex,star.Parent="★",Enum.Font.GothamBlack,true,rgb(176,92,10),panel.ZIndex,coin
-  local glint=Instance.new("UIStroke") glint.Color,glint.Thickness,glint.Transparency,glint.Parent=rgb(255,237,146),1,.3,star
- elseif name=="Corona" or name=="CoronaRoja" then
-  for n=-1,1 do
-   part(.5+n*.29,.49,.18,.52,gold,n*25)
-   part(.5+n*.39,.22,.115,.15,White,0,.5)
-  end
-  part(.5,.7,.77,.26,gold)
-  part(.5,.75,.7,.09,rgb(174,84,15))
- elseif name=="Trofeo" then
-  for _,n in {-1,1} do
-   local rim=part(.5+n*.25,.36,.31,.32,gold,0,.5)
-   rim.BackgroundTransparency=1
-   Kit.Stroke(rim,gold,2)
-  end
-  part(.5,.38,.54,.52,gold,0,.42)
-  part(.5,.14,.64,.12,White)
-  part(.5,.67,.11,.26,gold)
-  part(.5,.84,.52,.12,gold)
- elseif name=="Palomita" or name=="Esquiva" then
-  part(.32,.6,.41,.15,White,42)
-  part(.62,.48,.7,.15,White,-50)
- elseif name=="Candado" then
-  local arch=part(.5,.39,.42,.48,gold,0,.5)
-  arch.BackgroundTransparency=1
-  Kit.Stroke(arch,gold,1.5)
-  part(.5,.65,.67,.45,gold)
-  part(.5,.65,.08,.17,UI.Ink)
- elseif name=="StatVelocidad" or name=="StatStamina" then
-  local hue=name=="StatVelocidad" and gold or Kit.Tone.Verde
-  part(.47,.32,.22,.56,hue,32)
-  part(.52,.49,.46,.14,hue)
-  part(.54,.69,.19,.51,hue,32)
- else return end
- panel.Parent=image
- Kit.UntilLoaded(image,panel)
-end
 function Kit.Sprite(parent, name, size, props)
 	local image = Instance.new("ImageLabel")
 	image.Name, image.BackgroundTransparency, image.ScaleType = name, 1, Enum.ScaleType.Fit
@@ -128,7 +87,6 @@ function Kit.Sprite(parent, name, size, props)
 	useSprite(image, name)
 	for key, value in pairs(props or {}) do image[key] = value end
 	image.Parent = parent
-	backupIcon(image,name)
 	return image
 end
 Kit.Image = Kit.Sprite
@@ -185,11 +143,6 @@ local function baseSkin(folder,image,name,cut,z,alpha)
  Kit.Stroke(base,bright and tone:Lerp(White,.38) or tone,1.4,.13)
  local color=bright and tone or rgb(26,34,52)
  Kit.Gradient(base,color:Lerp(White,bright and .22 or .015),color:Lerp(rgb(6,8,18),bright and .48 or .7),90)
- local gloss=Instance.new("Frame")
- -- Brillo pegado al borde de arriba (2026-12-19): en paneles altos caía a 13 px y quedaba detrás de la corona.
- gloss.Size,gloss.Position=UDim2.new(.84,0,0,2),UDim2.new(.08,0,0,math.min(3,math.max(1,cut*.25)))
- gloss.BackgroundColor3,gloss.BackgroundTransparency,gloss.BorderSizePixel,gloss.ZIndex=White,bright and .45 or .87,0,z
- gloss.Parent=base
  Kit.UntilLoaded(image,base)
 end
 function Kit.Skin(object, name, options)
@@ -606,7 +559,7 @@ function Kit.Money(parent, k)
 end
 
 -- Con una ventana abierta se esconden los botones y paneles del lobby, y el juego se ve borroso detrás.
-local HUD = { "StatsHUD", "MonedasHUD", "OfertasHUD", "CajasHUD", "Viajes", "Emparejamiento", "NombreZona", "Festejo", "TrainingHUD", "BoxerControls" }
+local HUD = { "Ajustes", "StatsHUD", "MonedasHUD", "OfertasHUD", "CajasHUD", "Viajes", "Emparejamiento", "NombreZona", "Festejo", "TrainingHUD", "BoxerControls" }
 local openWindows, hidden, blur = 0, {}, nil
 local function windowShown(open)
 	openWindows = math.max(0, openWindows + (open and 1 or -1))

@@ -1,5 +1,21 @@
 # Bitácora
 
+## 2026-12-20 01:37 · [codex] · Diseño
+- Qué hice: revisé a ojo las capturas de [29 vistas en dos tamaños](revision-20/index.html). Corregí los siguientes problemas.
+  - Stats. El guante invadía la placa de rango. Ahora mide 30 y deja 12 de margen a la izquierda.
+  - Equipo. La primera columna perdía el borde, EQUIPADO competía con el guante, el aura salía de su espacio y asomaba parte de la siguiente fila. Dejé márgenes, separé la etiqueta y reduje los efectos planos.
+  - Torneos. Quité el brillo de respaldo desalineado y reemplacé la correa, corona y discos por un único cinturón renderizado. Clasificación separa puesto y trofeo.
+  - Creador. Los tenis tocaban el borde y el texto inferior quedaba demasiado cerca del marco. Ajusté cámara y márgenes.
+  - Tienda. La probabilidad quedaba demasiado cerca del objeto y se cortaba una fila al abrir los contenidos. Separé rareza y precio de los festejos en Ofertas.
+  - Celular. El engrane alcanzaba Equipo y el cuadro de audio tapaba botones. El nuevo panel oculta el HUD. Ajusté destinos para despejar energía, espera e invitación para no coincidir con los botones y los iconos de impulsos para dejarlos dentro. En la intro SALTAR rozaba el pelo del rival, por lo que moví únicamente el control. Quité el subtítulo duplicado de ROUND y reduje el aviso móvil.
+  - La herramienta anterior recortaba antes de medir. Ahora lee los píxeles con alfa superior a 18, aplica el recorte de atlas, escala y rotación y avisa antes de limitar al área visible de cada ancestro. Una prueba con un guante de 60 px en un marco de 30 detectó 20,8 px de dibujo cortado. Las imágenes sin permiso de lectura se reportan aparte. No analiza la geometría interior de ViewportFrame.
+  - Medición de Equipo con Guante en Play. Antes PC 59,49 y móvil 60,47 actualizaciones de pose/s, cámara fija y clon en cada selección. Después PC 60,04 y móvil 59,98 actualizaciones de pose y cámara/s. Aura 59,99 y 60,00. Tres cambios seguidos conservaron la misma instancia en 48 y 49 ms totales respectivamente, incluida una espera de cuadro por selección. Son muestras de RenderStepped y cambios de CFrame, no una lectura interna del renderizador del visor.
+  - Añadí música con transición y ambiente local. Los 7 IDs cargaron. En pelea observé volumen base del lobby en 0, combate 0,60, gradas 0,19 y ovación 0,50 al KO. El ajuste de prueba 30/80 llegó al servidor. El esquema aceptó esos valores y rechazó negativos e infinito.
+- Archivos tocados: UIKit, TiendaArte, CosmeticFigure, Energia, TiendaUI, PresentationAudio, clientes de interfaz, Ambience, Boxer, PlayerDataSchema, PlayerDataService, MonetizationService, herramientas de revisión y Blender, documentos de arte y recursos.
+- Cómo probarlo: abrir la galería y ampliar las capturas. En Play cambiar de guante, aura y pose. Ajustar ambos volúmenes, entrar al gym y pelear contra Beto hasta KO. Reentrar con un perfil persistente para verificar la mezcla.
+- Qué quedó mal o pendiente: la primera captura arrancó antes de que llegaran los remotos y se repitió esperando a la interfaz. La prueba usó datos en memoria, Galaxy A06 simulado y NPC. Invitaciones e impulsos se recrearon con atributos temporales. Faltan dispositivo físico, compra real, PvP con dos usuarios, reconexión persistente, revisión auditiva y aprobación de los [renders](revision-20/ICONOS.md). Continúa el aviso anterior 203785492. Sin publicar lugar, imágenes ni audio.
+- Siguiente paso recomendado: aprobar o ajustar la hoja antes de subirla y revisar manualmente la fluidez y la mezcla.
+
 ## 2026-12-20 04:30 · [claude] · Diseño
 - Qué hice:
   - **8 muebles de Blender subidos y en el juego** (OK de Carlos). Los copié a `tools/lowpoly/exportar` solo para subirlos y después borré las copias.

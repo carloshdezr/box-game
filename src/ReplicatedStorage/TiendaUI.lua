@@ -252,10 +252,10 @@ function T.Ofertas(ctx, canvas, phone)
 		return function(frame, w, h)
 			Kit.Skin(frame, "Marco" .. item.Rarity, { Cut = math.clamp(w * 0.07, 10, 20), Glow = 0.5 })
 			ring(ctx, frame, Tone[item.Rarity] or Tone.Oro, 0.9)
-			local s = h * 0.52
+			local s = h * 0.38
 			ctx.itemIcon(frame, "Festejo", item, (w - s) / 2, h * 0.03, s, s, {})
-			ctx.text(frame, item.Name, phone and 12 or 19, White, w * 0.05, h * 0.56, w * 0.9, h * 0.12)
-			ctx.text(frame, Kit.Upper(Cosmetics.Rarities[item.Rarity].Name), phone and 10 or 14, Tone[item.Rarity], w * 0.05, h * 0.67, w * 0.9, h * 0.08)
+			ctx.text(frame, item.Name, phone and 12 or 19, White, w * 0.05, h * 0.415, w * 0.9, h * 0.12)
+			ctx.text(frame, Kit.Upper(Cosmetics.Rarities[item.Rarity].Name), phone and 10 or 14, Tone[item.Rarity], w * 0.05, h * 0.55, w * 0.9, h * 0.09)
 			local has = ctx.owned().Festejo[item.Id]
 			local bh = phone and 30 or 48
 			priceButton(ctx, frame, w * 0.08, h - bh - h * 0.05, w * 0.84, bh, product.Robux, has and "YA LO TIENES" or stateOf(product), function() ask(ctx, "Producto", key) end)

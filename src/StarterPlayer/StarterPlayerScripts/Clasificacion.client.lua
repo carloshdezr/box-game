@@ -100,12 +100,14 @@ local board = Kit.Window(screen("Clasificacion", 36), "Clasificacion", "CLASIFIC
 	local mine = box(canvas, lx, ly + lh + (phone and 8 or 18), lw, phone and 44 or 76, "VidrioAzul", phone and 10 or 16)
 	local foot = text(canvas, "", phone and 11 or 17, UI.Muted, 0, phone and 386 or 866, phone and 874 or 1600, phone and 14 or 24)
 
-	local medals = { "CirculoOro", "CirculoAcero", "CirculoNaranja" }
+	local medals = { "Medalla1", "Medalla2", "Medalla3" }
 	local function row(parent, place, name, value, highlight, w, h)
 		local r = box(parent, 0, 0, w, h, highlight and "BotonAzul" or place and place <= 3 and "VidrioOro" or "VidrioAcero", phone and 7 or 11)
-		local m = h * 1.05
+		local m = h * 0.85
 		if place and medals[place] then Kit.Sprite(r, medals[place], m, { Position = UDim2.fromOffset(h * 0.1, (h - m) / 2), ZIndex = 4 }) end
-		text(r, place and tostring(place) or "—", h * 0.5, White, h * 0.1, h * 0.18, m, h * 0.64)
+		if not (place and medals[place] and Kit.HasBadges) then
+			text(r, place and tostring(place) or "—", h * 0.45, White, place and medals[place] and h*.86 or h*.1, h*.18, h*.46, h*.64)
+		end
 		text(r, name, h * 0.46, White, h * 1.35, h * 0.2, w * 0.5, h * 0.6, Enum.TextXAlignment.Left)
 		text(r, value, h * 0.42, Tone.Oro, w * 0.52, h * 0.2, w * 0.46, h * 0.6, Enum.TextXAlignment.Right)
 		return r
@@ -151,22 +153,13 @@ local cup = Kit.Window(screen("Torneos", 36), "Torneos", "TORNEOS", function(can
 	local cw, ch = phone and 640 or 1060, phone and 300 or 660
 	local card = box(canvas, (W - cw) / 2, phone and 62 or 150, cw, ch, "MarcoLegendario", phone and 14 or 24)
 	local k = phone and 0.45 or 1
-	-- Cinturón de campeón: correa negra con costura dorada, placa central con corona y dos placas laterales.
-	local beltY = 40 * k
-	local strap = box(card, cw * 0.14, beltY + 70 * k, cw * 0.72, 92 * k)
-	strap.BackgroundTransparency, strap.BackgroundColor3 = 0, Color3.fromRGB(20, 20, 26)
-	Kit.Corner(strap, UDim.new(0.5, 0))
-	Kit.Stroke(strap, Tone.Oro, 3 * k + 1, 0.2)
-	for _, side in ipairs({ -1, 1 }) do
-		Kit.Sprite(card, "CirculoOro", 128 * k, { AnchorPoint = Center, Position = UDim2.fromOffset(cw / 2 + side * 220 * k, beltY + 116 * k), ZIndex = 3 })
-	end
-	local plate = Kit.Sprite(card, "CirculoOro", 236 * k, { AnchorPoint = Center, Position = UDim2.fromOffset(cw / 2, beltY + 116 * k), ZIndex = 4 })
-	Kit.Sprite(plate, "Corona", UDim2.fromScale(0.56, 0.56), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.47), ZIndex = 5 })
+	Kit.Sprite(card, "Cinturon", UDim2.fromOffset(580*k, 240*k), {
+		AnchorPoint = Center, Position = UDim2.fromOffset(cw/2, 139*k), ZIndex = 4 })
 	text(card, "PRÓXIMAMENTE", 84 * k + 4, Tone.Oro, 0, 262 * k, cw, 92 * k + 8)
 	local about = text(card, "Torneos de eliminación directa: gana cada pelea para pasar de ronda. Los mejores se llevan premios y el campeón, el cinturón.",
 		27 * k + 4, White, cw * 0.08, 364 * k + 6, cw * 0.84, 86 * k + 12)
 	about.TextWrapped = true
-	local pills = { { "Pesado", "ELIMINACIÓN DIRECTA" }, { "Moneda", "PREMIOS" }, { "Corona", "CINTURÓN DE CAMPEÓN" } }
+	local pills = { { "RingTorneo", "ELIMINACIÓN DIRECTA" }, { "Moneda", "PREMIOS" }, { "Cinturon", "CINTURÓN DE CAMPEÓN" } }
 	local pw, ph = cw * 0.29, 64 * k + 8
 	for i, info in ipairs(pills) do
 		local p = box(card, cw * 0.045 + (i - 1) * (pw + cw * 0.03), ch - ph - 34 * k - 6, pw, ph, "VidrioAcero", 12 * k + 4)

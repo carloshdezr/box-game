@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-20 · Interfaz, visor y mezcla local · [codex]
+
+- La petición de música y público sustituye la decisión anterior de silenciar el ambiente. Dos canales, música al 40 % y efectos al 100 % por defecto. Fundido de 1,25 s. El servidor valida porcentajes enteros de 0 a 100 en el campo opcional Audio del perfil. No se migran perfiles ni se cambia el balance.
+- Equipo mantiene un solo modelo mientras sigue abierto. Al cambiar el guante relee sus uniones. La cámara y la pose siguen cada cuadro, con efectos planos a un máximo de 24 actualizaciones/s. Se libera al cerrar.
+- Se usa arte de Blender ya aprobado y una única hoja pendiente para insignias. El detector mide alfa, escala y rotación antes de intersectar con los contenedores. Si no se puede abrir el recurso informa SIN ALFA. Las capturas siguen siendo necesarias para modelos 3D, brillos, elementos decorativos y composición.
+
 ## 2026-12-20 · Los guantes siempre con su render de Blender · [claude]
 - Donde salga un guante (equipo, cajas, pase, ruleta, premio) se usa su render de `Config/GloveIcons`, con el aura de su rareza detrás, igual que en la tienda. Ya no se usan los guantes 3D chiquitos de frente; quedan solo de respaldo mientras carga la imagen.
 - El render se recorta con ImageRectOffset/ImageRectSize (61,110)/(390,390) porque trae margen. jade_t1 va sin recorte. Un guante nuevo se renderiza con `tools/guantes/iconos_guantes.py` y se enseña antes de subirlo.

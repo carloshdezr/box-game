@@ -85,12 +85,12 @@ local function source()
 	local ok, template = pcall(Rig.Template)
 	return ok and template or nil
 end
-local function build(silhouette, glove, character)
+local function build(silhouette, glove, character, existing)
 	local original = character or source()
 	if not original then return nil end
 	local archivable = original.Archivable
 	original.Archivable = true
-	local copy = original:Clone()
+	local copy = existing or original:Clone()
 	original.Archivable = archivable
 	if not copy then return nil end
 	-- Guante elegido (Equipo): se pone antes de leer las uniones para que sus piezas propias (GuanteDetalle) sigan
@@ -298,7 +298,13 @@ function Figure.Create(parent, kind, item, size, options)
 	world.Parent = view
 	-- Guante elegido (Equipo): la copia se lo pone sin equiparlo de verdad.
 	-- options.Character: copia de un personaje concreto (p. ej. el ganador en la pantalla de resultado).
-	local fig = build(options.Silhouette, options.Glove, options.Character)
+	local reuse = options.Reuse
+	local fig = reuse and reuse.glove == options.Glove and reuse.figure
+		or build(options.Silhouette, options.Glove, options.Character, reuse and reuse.model)
+	if reuse and fig then
+		reuse.glove, reuse.figure, reuse.model = options.Glove, fig, fig.model
+		reuse.start = reuse.start or os.clock()
+	end
 	if not fig then return view, function() end end
 	fig.model.Parent = world
 	local clipName, at = clipFor(kind, item)
@@ -308,7 +314,9 @@ function Figure.Create(parent, kind, item, size, options)
 	local model = fig.model
 	local Energia = require(ReplicatedStorage.Energia)
 	if kind == "Aura" and not item.Default and not options.Silhouette then
-		energy = Energia.Flat(view, item, kind)
+		view.AnchorPoint, view.Position = Vector2.new(.5,.5), UDim2.fromScale(.5,.51)
+		view.Size = UDim2.fromScale(.78,.78)
+		energy = Energia.Flat(view, item, kind, reuse ~= nil)
 	elseif kind == "Remate" or kind == "Entrada" then
 		-- Centro del dibujo: el puño que golpea (el más lejos del cuerpo) o la cintura.
 		energy = Energia.FlatBurst(view, item, options.Silhouette, function()
@@ -324,9 +332,13 @@ function Figure.Create(parent, kind, item, size, options)
 			return 0.5 + p.X * scale, 0.5 - p.Y * scale
 		end)
 	end
+	local nextFX = 0
 	local function show(fraction, phase)
 		if data then pose(fig, sample(data, fraction), rootCF) end
-		if energy and view.CurrentCamera then energy(phase) end
+		if energy and view.CurrentCamera and phase >= nextFX then
+			energy(phase)
+			if reuse then nextFX = phase + 1/24 end
+		end
 	end
 	show(at, 0)
 	-- Remate, entrada y aura: más distancia para que el dibujo quepa alrededor.
@@ -356,7 +368,12 @@ function Figure.Create(parent, kind, item, size, options)
 		if not view.Visible then return end
 		local t = os.clock() - started
 		show(t / length, t)
-		if (kind == "Festejo" or kind == "Pose") and not loopBox then -- saltos y giros: la cámara sigue al cuerpo
+		if reuse then
+			local angle = .64 * math.sin((os.clock() - reuse.start)*.93)
+			local direction = CFrame.Angles(0,angle,0):VectorToWorldSpace(VIEW)
+			view.CurrentCamera.CFrame = CFrame.lookAt(center + direction * fit, center)
+		end
+		if not reuse and (kind == "Festejo" or kind == "Pose") and not loopBox then -- saltos y giros: la cámara sigue al cuerpo
 			center = center:Lerp(model.LowerTorso.Position, 0.12)
 			view.CurrentCamera.CFrame = CFrame.lookAt(center + VIEW * fit * 1.15, center)
 		end

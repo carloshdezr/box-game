@@ -41,6 +41,6 @@ for dev in default ipad_air_5th_generation iphone_17_pro; do
 	fi
 done
 device default
-total=$(grep -c "^\(SALE\|ENCIMA\|BARRA\|SEGURA\|CORTADO\|TRASLUCE\|FALTA\) " "$REPORT")
+total=$(grep -c "^\(SALE\|ENCIMA\|BARRA\|SEGURA\|CORTADO\|TRASLUCE\|RECORTE\|SIN ALFA\|FALTA\) " "$REPORT")
 echo "TOTAL: $total hallazgos  (reporte: $REPORT)"
 [ "$total" = 0 ]

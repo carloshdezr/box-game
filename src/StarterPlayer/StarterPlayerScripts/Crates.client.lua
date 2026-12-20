@@ -149,9 +149,9 @@ local function itemCard(parent, kind, item, w, h, options)
 		new("UIStroke", { Color = Tone[item.Rarity] or White, Thickness = 3, Transparency = item.Rarity == "Comun" and 0.35 or 0 }, edge)
 	end
 	-- Fuera de la ruleta el ícono baja un poco para dejar arriba el lugar de la etiqueta EQUIPADO (dentro de la tarjeta).
-	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or 0.64))
+	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or options.Equipment and 0.54 or 0.64))
 	local function draw()
-		return itemIcon(card, kind, item, (w - square) / 2, h * (options.Roll and 0.06 or 0.13), square, square, options)
+		return itemIcon(card, kind, item, (w - square) / 2, h * (options.Roll and 0.06 or options.Equipment and 0.205 or 0.13), square, square, options)
 	end
 	if options.Roll then
 		options.Draw = draw
@@ -452,10 +452,7 @@ local function drawCrates(canvas,phone,list)
   if on then
    local stroke=Kit.Stroke(b,col,phone and 2.5 or 4)
    TweenService:Create(stroke,TweenInfo.new(.9,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),{Transparency=.5}):Play()
-   local check=new("Frame",{BackgroundColor3=col,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-H*.012,0,H*.012),Size=UDim2.fromOffset(H*.058,H*.058),ZIndex=7},b)
-   Kit.Corner(check,UDim.new(.2,0))
-   Kit.Stroke(check,White,px)
-   Kit.Sprite(check,"Palomita",UDim2.fromScale(.78,.78),{AnchorPoint=Center,Position=UDim2.fromScale(.5,.5),ZIndex=8})
+   Kit.Sprite(b,"Palomita",H*.058,{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-H*.012,0,H*.012),ZIndex=8})
   else
    Kit.Stroke(b,C(70,80,100),px,.2)
   end
@@ -684,8 +681,8 @@ local function scroller(canvas, phone, x, y, w, h, cw, ch, gap)
 	return list
 end
 local detail = Kit.Window(screen("CajaContenido", 32), "ContenidoCaja", "PROBABILIDADES", function(canvas, phone)
-	local w, h = phone and 124 or 232, phone and 120 or 206
-	local list = phone and scroller(canvas, true, 34, 76, 814, 318, w, h, 9) or scroller(canvas, false, 50, 148, 1510, 730, w, h, 15)
+	local w, h = phone and 124 or 232, phone and 139 or 216
+	local list = phone and scroller(canvas, true, 34, 76, 814, 304, w, h, 9) or scroller(canvas, false, 50, 148, 1510, 704, w, h, 15)
 	local name = text(canvas, "", phone and 15 or 24, Tone.Oro, 0, phone and 52 or 104, phone and 874 or 1600, phone and 20 or 32)
 	releaseDetail = function() clear(list) end
 	fillDetail = function()
@@ -700,7 +697,7 @@ local detail = Kit.Window(screen("CajaContenido", 32), "ContenidoCaja", "PROBABI
 			local pool = Cosmetics.Pool(crate, rarity)
 			for _, entry in ipairs(total > 0 and pool or {}) do
 				local item = Cosmetics.Item(entry.Kind, entry.Id)
-				local card = itemCard(list, entry.Kind, item, w, h)
+				local card = itemCard(list, entry.Kind, item, w, h, {Equipment=true})
 				order += 1
 				card.LayoutOrder = order
 				text(card, pct(math.floor(total / #pool * 1000 + 0.5) / 1000), phone and 12 or 17, Tone[rarity], w * 0.08, h * 0.06, w * 0.5, h * 0.12, { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6 })
@@ -1004,7 +1001,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	local stop
 	local side = box(canvas, phone and 34 or 50, phone and 60 or 140, sw, sh, { Name = "Elegido" })
 	local tabButtons = {}
-	local gw, gh = phone and 140 or 247, phone and 132 or 202
+	local gw, gh = phone and 134 or 236, phone and 126 or 204
 	for i, info in ipairs(TABS) do
 		local b = new("TextButton", { Name = info[1], Text = info[2], TextSize = phone and 12 or 19, Size = phone and UDim2.fromOffset(95, 34) or UDim2.fromOffset(164, 54),
 			Position = phone and UDim2.fromOffset(244 + (i - 1) * 100, 60) or UDim2.fromOffset(520 + (i - 1) * 174, 140) }, canvas)
@@ -1016,9 +1013,14 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 			fillSide()
 		end)
 	end
-	local grid = phone and scroller(canvas, true, 236, 98, 618, 296, gw, gh, 10) or scroller(canvas, false, 512, 206, 1058, 676, gw, gh, 14)
+	local grid = phone and scroller(canvas, true, 236, 98, 618, 282, gw, gh, 10) or scroller(canvas, false, 512, 206, 1058, 670, gw, gh, 14)
 
+	local pad = grid:FindFirstChildOfClass("UIPadding")
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0,phone and 20 or 29), UDim.new(0,phone and 16 or 24)
+	pad.PaddingTop = UDim.new(0,phone and 16 or 24)
+	local preview = {}
 	releaseInventory = function()
+		table.clear(preview)
 		if stop then stop() stop = nil end
 		clear(grid)
 		clear(side)
@@ -1027,6 +1029,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	fillSide = function()
 		if not inventory or not inventory.Back.Visible then return end
 		if stop then stop() stop = nil end
+		if preview.model then preview.model.Parent = nil end
 		clear(side)
 		local item = selected[tab] or Cosmetics.Item(tab, equippedId(tab))
 		local rarity = item.Rarity
@@ -1037,7 +1040,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 		Kit.Sprite(stage, "Radial", UDim2.fromScale(1.25, 1.05), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ScaleType = Enum.ScaleType.Stretch, ImageColor3 = Tone[rarity], ImageTransparency = 0.72 })
 		if tab == "Guante" then energy(stage, rarity, UDim2.fromScale(1.06, 1.06), UDim2.fromScale(0.5, 0.5)) end
 		local view
-		view, stop = Figure.Create(stage, tab, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.1, Glove = tab == "Guante" and item or nil })
+		view, stop = Figure.Create(stage, tab, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.14, Reuse = preview, Glove = tab == "Guante" and item or Cosmetics.Item("Guante", equippedId("Guante")) })
 		view.ZIndex = 4
 		local has, on = owned()[tab][item.Id], item.Id == equippedId(tab)
 		if not has then
@@ -1064,13 +1067,13 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 		local mine, wearing = owned(), equippedId(tab)
 		for i, item in ipairs(Cosmetics[Cosmetics.KindInfo[tab].Items]) do
 			local has, on = mine[tab][item.Id], item.Id == wearing
-			local card = itemCard(grid, tab, item, gw, gh, { Silhouette = not has, Glow = on and 1 or 0.2 })
+			local card = itemCard(grid, tab, item, gw, gh, { Equipment = true, Silhouette = not has, Glow = on and 0.5 or 0.12 })
 			card.LayoutOrder = (on and 0 or has and 1000 or 10000) + RANK[item.Rarity] * 100 + i
 			if on then
 				-- 2026-12-20: la etiqueta va dentro de la tarjeta (antes salía por arriba).
 				-- Píldora verde lisa (sin piel: en celular la sombra de la piel cruzaba el texto).
 				local th = gh * (phone and 0.12 or 0.1)
-				local tag = box(card, gw * 0.18, gh * 0.025, gw * 0.64, th, { Name = "Equipado", ZIndex = 5, BackgroundTransparency = 0, BackgroundColor3 = Tone.Verde })
+				local tag = box(card, gw * 0.18, gh * 0.055, gw * 0.64, th, { Name = "Equipado", ZIndex = 5, BackgroundTransparency = 0, BackgroundColor3 = Tone.Verde })
 				Kit.Corner(tag, UDim.new(0.5, 0))
 				Kit.Gradient(tag, Tone.Verde:Lerp(White, 0.2), Tone.Verde:Lerp(Color3.new(), 0.2), 90)
 				text(tag, "EQUIPADO", th * 0.62, White, 0, 0, gw * 0.64, th, { ZIndex = 6 })
@@ -1127,6 +1130,11 @@ invButton.Activated:Connect(openInventory)
 -- Solo Studio: abre una ventana para revisarla (en el simulador de celular no llegan los clics automáticos).
 if RunService:IsStudio() then
 	new("BindableEvent", { Name = "PreviewVentana" }, rollGui).Event:Connect(function(name, kind)
+		if name == "VerObjeto" and inventory.Back.Visible then
+			local item = Cosmetics.Item(tab, kind)
+			if item then selected[tab] = item fillSide() end
+			return
+		end
 		shop.Back.Visible, detail.Back.Visible, inventory.Back.Visible, rollBack.Visible = false, false, false, false
 		if name == "Tienda" then openShop(kind or "Cajas")
 		elseif name == "Contenido" then showDetail(Cosmetics.CrateById[kind] or Cosmetics.Crates[1])

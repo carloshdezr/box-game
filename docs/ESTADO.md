@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Revisión de interfaz y mezcla · 2026-12-20 · [codex]
+- [x] Revisión visual de [29 vistas en PC y Galaxy A06 simulado](revision-20/index.html), incluidos Equipo, Torneos, avisos, tienda, pelea y resultado. Pruebas con perfiles temporales.
+- [x] Equipo conserva el personaje al cambiar de guante. Cámara y pose alrededor de 60 actualizaciones/s en Play. Detector de alfa y recorte en herramientas de revisión.
+- [x] Música, ambiente y volumen separado desde Ajustes. El servidor acepta preferencias válidas y rechaza valores fuera de rango.
+- [ ] Falta aprobar [la hoja de Blender](revision-20/ICONOS.md) antes de subirla. Probar la mezcla de oído y recuperar los valores tras reconectar con un perfil persistente. Falta el recorrido manual en dispositivo físico y PvP real.
+- Sigue el aviso previo del asset 203785492. Ninguna fase se cierra con esta prueba.
+
 ## Muebles de Blender y guantes con render · 2026-12-20 · [claude]
 - [x] 8 muebles subidos y puestos (86 en el mapa): sin girar ni flotar. Piezas −187, sombras −52, FPS igual (60).
 - [x] Guantes con render de Blender y aura en equipo, cajas, pase, ruleta y premio. EQUIPADO dentro de la tarjeta.

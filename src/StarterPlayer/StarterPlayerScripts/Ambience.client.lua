@@ -1,4 +1,4 @@
--- Transición visual por zona; sin ambiente sonoro ni pasos automáticos.
+-- Transición visual por zona; música, público y equipo de entrenamiento.
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
@@ -46,3 +46,147 @@ local function watchPlayer(p)
 end
 for _,p in Players:GetPlayers() do watchPlayer(p) end
 Players.PlayerAdded:Connect(watchPlayer)
+
+-- Canales locales. La mezcla del jugador no altera los sonidos de los demás.
+local soundService = game:GetService("SoundService")
+local pg = player:WaitForChild("PlayerGui")
+local function channel(name, volume)
+	local group = Instance.new("SoundGroup")
+	group.Name, group.Volume, group.Parent = name, volume, soundService
+	return group
+end
+local music, effects = channel("Musica",.4), channel("Efectos",1)
+local function route(obj)
+	if obj:IsA("Sound") and not obj.SoundGroup then obj.SoundGroup = effects end
+end
+for _, root in {workspace, pg, soundService} do
+	root.DescendantAdded:Connect(route)
+	for _, obj in root:GetDescendants() do route(obj) end
+end
+local function track(name,id,group,looped)
+	local s = Instance.new("Sound")
+	s.Name, s.SoundId, s.SoundGroup = name,"rbxassetid://"..id,group
+	s.Volume, s.Looped, s.Parent = 0, looped == true, soundService
+	return s
+end
+local lobby = track("Lobby",9043887091,music,true)
+local fight = track("Pelea",9043899316,music,true)
+local crowd = track("Gradas",9114012248,effects,true)
+local bag = track("Costales",9117969420,effects)
+local metal = track("Pesas",9116541944,effects)
+local oh = track("Reaccion",9114013034,effects)
+local cheer = track("Ovacion",9112766176,effects)
+local targets = {}
+local function mix(s, volume, duration)
+	if targets[s] == volume then return end
+	targets[s] = volume
+	if volume > 0 and not s.IsPlaying then s:Play() end
+	local tween = TweenService:Create(s,TweenInfo.new(duration or 1.25),{Volume=volume})
+	tween.Completed:Once(function()
+		if targets[s] == 0 and s.Volume < .001 then s:Stop() end
+	end)
+	tween:Play()
+end
+local function burst(s,volume,duration)
+	if s.IsPlaying then return end
+	targets[s],s.Volume,s.TimePosition = volume,volume,0
+	s:Play()
+	task.delay(duration,function() mix(s,0,.32) end)
+end
+local react = Instance.new("BindableEvent")
+react.Name, react.Parent = "ReaccionPublico",soundService
+react.Event:Connect(function(point)
+	local root = player.Character and player.Character.PrimaryPart
+	if root and point and (point-root.Position).Magnitude < 33 and targets[crowd] and targets[crowd]>0 then
+		burst(oh,.32,.85)
+	end
+end)
+
+local Kit = require(ReplicatedStorage.UIKit)
+local remote = ReplicatedStorage.Remotes:WaitForChild("AjustarAudio")
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Parent = "Ajustes",false,9,pg
+local function button(parent,name,x,y,label)
+	local b = Instance.new("TextButton")
+	b.Name, b.Size, b.Position = name,UDim2.fromOffset(44,44),UDim2.fromOffset(x,y)
+	b.Text, b.TextSize, b.Parent = label,25,parent
+	Kit.Button(b,"Azul",{Cut=9})
+	if Kit.HasBadges and label ~= "" then
+		b.Text = ""
+		Kit.Sprite(b,label=="×" and "Equis" or label=="+" and "Mas" or "Menos",27,{Position=UDim2.fromOffset(8,8),ZIndex=4})
+	end
+	return b
+end
+local gear = button(gui,"Audio",0,0,"")
+gear.Position, gear.AnchorPoint = UDim2.new(.33,0,0,10),Vector2.new(.5,0)
+local icon = Kit.Sprite(gear,"Engrane",30,{Position=UDim2.fromOffset(7,7),ZIndex=4})
+local modal = Instance.new("ScreenGui")
+modal.Name, modal.ResetOnSpawn, modal.DisplayOrder, modal.Parent = "Mezclador",false,30,pg
+local panel = Instance.new("Frame")
+panel.Name, panel.AnchorPoint, panel.Position = "Volumen",Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
+panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,206),false,modal
+Kit.WatchWindow(panel)
+Kit.Skin(panel,"VidrioOro",{Cut=16})
+Kit.Text(panel,"AUDIO",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)})
+gear.Activated:Connect(function() panel.Visible = not panel.Visible end)
+button(panel,"Cerrar",276,10,"×").Activated:Connect(function() panel.Visible=false end)
+local scale = Instance.new("UIScale",panel)
+local function fit()
+	local size = modal.AbsoluteSize
+	scale.Scale = math.min(1,size.X/356,size.Y/222)
+end
+modal:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+fit()
+local revision = 0
+for i, group in {music,effects} do
+	local y = 63+(i-1)*65
+	local attr = "Vol"..group.Name
+	Kit.Text(panel,i==1 and "MÚSICA" or "EFECTOS",19,nil,{Position=UDim2.fromOffset(10,y),Size=UDim2.fromOffset(109,44)})
+	local number = Kit.Text(panel,"",20,nil,{Position=UDim2.fromOffset(181,y),Size=UDim2.fromOffset(84,44)})
+	local function set(value)
+		group.Volume = value/100
+		number.Text = value.."%"
+		if group == effects then player:SetAttribute("MezclaFX",value) end
+	end
+	local function read() set(player:GetAttribute(attr) or math.round(group.Volume*100)) end
+	read()
+	player:GetAttributeChangedSignal(attr):Connect(read)
+	for _, sign in {-1,1} do
+		local b = button(panel,group.Name..sign,sign<0 and 132 or 270,y,sign<0 and "−" or "+")
+		b.Activated:Connect(function()
+			set(math.clamp(math.round(group.Volume*100)+sign*10,0,100))
+			revision += 1
+			local rev = revision
+			task.delay(.18,function()
+				if revision==rev then remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100)) end
+			end)
+		end)
+	end
+end
+local nextGym, wasKO = 0,false
+while gui.Parent do
+	local char = player.Character
+	local fighting = char and char:GetAttribute("EnPelea")
+	local gym = player:GetAttribute("Area")=="Gym"
+	local rings = not gym and (fighting or player:GetAttribute("Zona")==Gym.CombatZone)
+	gear.Visible = not panel.Visible and char ~= nil and not fighting and not player:GetAttribute("Aparato")
+	if fighting or player:GetAttribute("Aparato") then panel.Visible=false end
+	gear.Text = icon.IsLoaded and "" or "♫"
+	mix(lobby,fighting and 0 or .52)
+	mix(fight,fighting and .6 or 0)
+	mix(crowd,rings and .19 or 0)
+	if gym and os.clock() >= nextGym then
+		burst(math.random()<.7 and bag or metal,.19,1.55)
+		nextGym = os.clock()+math.random(3,6)
+	elseif not gym then mix(bag,0,.3) mix(metal,0,.3) end
+	local ko = false
+	if rings and char and char.PrimaryPart then
+		for _,ring in game:GetService("CollectionService"):GetTagged("Ring") do
+			if ring:GetAttribute("Estado")=="KO" and (ring:GetAttribute("Jugador")==player.UserId
+				or ring:GetAttribute("Jugador2")==player.UserId or (ring:IsA("Model") and (ring:GetPivot().Position-char.PrimaryPart.Position).Magnitude<34)) then ko=true break end
+		end
+	end
+	if ko and not wasKO then burst(cheer,.5,4) end
+	wasKO = ko
+	task.wait(.15)
+end
