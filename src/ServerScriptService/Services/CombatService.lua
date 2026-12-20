@@ -621,14 +621,18 @@ function Combat.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player) sessions[player] = nil end)
 	local function track(player)
-		player.CharacterAdded:Connect(function()
+		local function onSpawn(character)
+			if player.Character ~= character then return end
 			Combat.ResetFighter(player)
 			local state = stateFor(player)
 			state.blocking, state.exhaustedUntil, state.combo = false, 0, 0
 			state.staggerUntil, state.blockLockedUntil, state.guard = 0, 0, Guard.Max
 			state.energy = maxEnergy(player)
 			task.defer(publish, player, state, workspace:GetServerTimeNow())
-		end)
+		end
+		player.CharacterAdded:Connect(onSpawn)
+		-- El mapa puede terminar de cargar después de la primera aparición.
+		if player.Character and not sessions[player] then onSpawn(player.Character) end
 		player:GetAttributeChangedSignal("Stamina"):Connect(function()
 			local state = sessions[player]
 			if state then publish(player, state, workspace:GetServerTimeNow()) end
