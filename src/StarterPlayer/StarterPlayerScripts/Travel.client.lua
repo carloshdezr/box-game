@@ -5,6 +5,7 @@ local Tween = game:GetService("TweenService")
 local Tags = game:GetService("CollectionService")
 local C = require(RS.Config.Travel)
 local Kit = require(RS.UIKit)
+local HUDArt = require(RS.Config.TiendaArte).HUD or {} -- pesa y pin de Blender (vacío = sprite)
 local player = Players.LocalPlayer
 local remote = RS.Remotes:WaitForChild("Viajar")
 
@@ -49,7 +50,8 @@ end
 local group = Instance.new("Frame")
 group.Name, group.BackgroundTransparency, group.Size, group.Parent = "Viajar", 1, UDim2.fromOffset(220, 68), gui
 Kit.Adapt(group, function(phone, unit)
-	group.Position = phone and UDim2.fromOffset(22 * unit, 166 * unit) or UDim2.fromOffset(40 * unit, 352 * unit)
+	-- 2026-12-19: en PC pegado al panel de stats (340) para que no flote sobre el tablero de clasificación del lobby.
+	group.Position = phone and UDim2.fromOffset(22 * unit, 166 * unit) or UDim2.fromOffset(40 * unit, 340 * unit)
 end, 0.56)
 local toggle, toggleIcon, toggleText = iconButton(group, "MenuViaje", "Azul", "StatFuerza", "GYM")
 local list = Instance.new("Frame")
@@ -85,6 +87,17 @@ local function update()
 	group.Visible = not player:GetAttribute("EnPelea") and not player:GetAttribute("TrainingStation") and not windowOpen()
 	toggleText.Text = gym and "DESTINOS" or "GYM"
 	Kit.SetSprite(toggleIcon, gym and "Pin" or "StatFuerza")
+	local render = gym and HUDArt.Pin or HUDArt.Pesa
+	local over = toggleIcon:FindFirstChild("Render")
+	if render and render ~= "" then
+		over = over or Instance.new("ImageLabel")
+		over.Name, over.BackgroundTransparency, over.Size, over.ScaleType, over.ZIndex = "Render", 1, UDim2.fromScale(1.15, 1.15), Enum.ScaleType.Fit, 4
+		over.AnchorPoint, over.Position, over.Image, over.Parent = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), render, toggleIcon
+		toggleIcon.ImageTransparency = 1
+	elseif over then
+		over:Destroy()
+		toggleIcon.ImageTransparency = 0
+	end
 	list.Visible = list.Visible and gym and group.Visible
 end
 for _, name in { "Area", "EnPelea", "TrainingStation" } do player:GetAttributeChangedSignal(name):Connect(update) end

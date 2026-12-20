@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local P = require(ReplicatedStorage.Config.Plaza)
 local Sign = require(ReplicatedStorage.SignKit)
+local Mueble = require(script.Parent.MueblesKit) -- muebles de Blender; sin modelo subido, bloques
 
 local Plaza = {}
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -85,6 +86,7 @@ local function glovePair(model, cframe, style)
 end
 
 local function bench(model, cframe)
+	if Mueble.Place(model, "banca", cframe, { Madera = C.Wood, Hierro = C.Iron }, nil, true) then return end
 	part(model, "Banca", V3(6, 0.5, 1.8), cframe * CF(0, 1.6, 0), C.Wood, Enum.Material.WoodPlanks, true)
 	for _, x in ipairs({ -2.4, 2.4 }) do part(model, "PataBanca", V3(0.4, 1.4, 1.5), cframe * CF(x, 0.7, 0), C.Iron, Enum.Material.Metal) end
 	part(model, "Toalla", V3(1.4, 0.12, 1.2), cframe * CF(-1.2, 1.9, 0.1), rgb(220, 214, 200), Enum.Material.Fabric)
@@ -93,6 +95,7 @@ end
 local function lockers(model, cframe, count)
 	for i = 0, count - 1 do
 		local at = cframe * CF((i - (count - 1) / 2) * 1.7, 0, 0)
+		if Mueble.Place(model, "locker", at, { Hierro = rgb(30, 32, 30), Laton = C.Brass }, nil, true) then continue end
 		part(model, "Locker", V3(1.6, 7, 1.6), at * CF(0, 3.5, 0), rgb(70, 84, 78), Enum.Material.Metal, true)
 		for _, y in ipairs({ 5.8, 5.4, 5.0 }) do part(model, "Rendija", V3(1, 0.1, 0.05), at * CF(0, y, -0.82), rgb(30, 32, 30), Enum.Material.Metal) end
 		part(model, "Manija", V3(0.12, 0.6, 0.12), at * CF(0.55, 3.6, -0.85), C.Brass, Enum.Material.Metal)
@@ -103,14 +106,17 @@ end
 -- Máquina de bebidas con frente decorado: marca inventada, vitrina iluminada con botellas, botones y bandeja.
 local function vending(model, cframe, tint, brand)
 	local body = tint:Lerp(rgb(30, 26, 26), 0.25)
+	local blender = Mueble.Place(model, "expendedora", cframe, { Cuerpo = body, Hierro = C.Iron, Laton = C.Brass, Botellas = tint:Lerp(rgb(40, 30, 30), 0.25) }, nil, true)
 	-- Cuerpo: parte de atrás sólida y un marco al frente; la vitrina queda hundida para que se vean las botellas.
-	part(model, "Expendedora", V3(3.4, 7.4, 1.5), cframe * CF(0, 3.7, 0.45), body, Enum.Material.Metal, true)
-	part(model, "Expendedora", V3(0.18, 7.4, 0.9), cframe * CF(-1.61, 3.7, -0.75), body, Enum.Material.Metal, true)
-	part(model, "Expendedora", V3(1.02, 7.4, 0.9), cframe * CF(1.19, 3.7, -0.75), body, Enum.Material.Metal, true)
-	part(model, "Expendedora", V3(2.2, 1.45, 0.9), cframe * CF(-0.42, 6.675, -0.75), body, Enum.Material.Metal, true)
-	part(model, "Expendedora", V3(2.2, 1.55, 0.9), cframe * CF(-0.42, 0.775, -0.75), body, Enum.Material.Metal, true)
-	part(model, "TechoExpendedora", V3(3.6, 0.3, 2.6), cframe * CF(0, 7.45, 0), C.Iron, Enum.Material.Metal)
-	part(model, "ZocloExpendedora", V3(3.5, 0.5, 2.5), cframe * CF(0, 0.25, 0), C.Iron, Enum.Material.Metal)
+	if not blender then
+		part(model, "Expendedora", V3(3.4, 7.4, 1.5), cframe * CF(0, 3.7, 0.45), body, Enum.Material.Metal, true)
+		part(model, "Expendedora", V3(0.18, 7.4, 0.9), cframe * CF(-1.61, 3.7, -0.75), body, Enum.Material.Metal, true)
+		part(model, "Expendedora", V3(1.02, 7.4, 0.9), cframe * CF(1.19, 3.7, -0.75), body, Enum.Material.Metal, true)
+		part(model, "Expendedora", V3(2.2, 1.45, 0.9), cframe * CF(-0.42, 6.675, -0.75), body, Enum.Material.Metal, true)
+		part(model, "Expendedora", V3(2.2, 1.55, 0.9), cframe * CF(-0.42, 0.775, -0.75), body, Enum.Material.Metal, true)
+		part(model, "TechoExpendedora", V3(3.6, 0.3, 2.6), cframe * CF(0, 7.45, 0), C.Iron, Enum.Material.Metal)
+		part(model, "ZocloExpendedora", V3(3.5, 0.5, 2.5), cframe * CF(0, 0.25, 0), C.Iron, Enum.Material.Metal)
+	end
 	-- Letrero de la marca arriba, iluminado.
 	local logo = part(model, "LogoExpendedora", V3(3.1, 1.2, 0.1), cframe * CF(0, 6.55, -1.23), tint:Lerp(Color3.new(1, 1, 1), 0.15), Enum.Material.SmoothPlastic)
 	local gui = Sign.Surface(logo, "Front", 60)
@@ -123,6 +129,7 @@ local function vending(model, cframe, tint, brand)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0.06, 0), UDim.new(0.06, 0), UDim.new(0.12, 0), UDim.new(0.12, 0)
 	pad.Parent, label.Parent = label, gui
+	if blender then return end -- la vitrina, botellas, botones y bandeja ya vienen en el modelo
 	-- Vitrina: fondo claro iluminado, tres repisas de botellas y el vidrio encima.
 	part(model, "FondoVitrina", V3(2.1, 4.3, 0.1), cframe * CF(-0.42, 3.75, -0.45), rgb(255, 238, 210), Enum.Material.Neon)
 	-- Opaco: Roblox no dibuja piezas semitransparentes detrás de un vidrio (Glass).
@@ -154,6 +161,7 @@ local function vending(model, cframe, tint, brand)
 end
 
 local function trophyCase(model, cframe)
+	if Mueble.Place(model, "vitrina", cframe, { Madera = C.Wood, Laton = C.Brass, Cuero = rgb(40, 30, 24) }, nil, true) then return end
 	part(model, "Vitrina", V3(8, 1, 2), cframe * CF(0, 0.5, 0), C.Wood, Enum.Material.Wood, true)
 	local glass = part(model, "VidrioVitrina", V3(8, 5, 2), cframe * CF(0, 3.5, 0), rgb(200, 220, 230), Enum.Material.Glass, true)
 	glass.Transparency = 0.75
@@ -192,8 +200,12 @@ end
 local function pendant(model, at, cable)
 	cable = cable or 9
 	part(model, "CableLampara", V3(0.12, cable, 0.12), CF(at + V3(0, cable / 2, 0)), C.Iron, Enum.Material.Metal)
-	cylinder(model, "CampanaLampara", 1.4, 1, CF(at + V3(0, 0.5, 0)), C.Iron, Enum.Material.Metal)
-	local bulb = ball(model, "FocoLampara", V3(0.9, 0.9, 0.9), CF(at), rgb(255, 210, 150), Enum.Material.Neon)
+	local lamp = Mueble.Place(model, "lampara", CF(at - V3(0, 0.25, 0)), { Hierro = C.Iron, Neon = rgb(255, 210, 150) }, V3(0.8, 0.8, 0.8))
+	local bulb = lamp and lamp:FindFirstChild("lamparaNeon")
+	if not bulb then
+		cylinder(model, "CampanaLampara", 1.4, 1, CF(at + V3(0, 0.5, 0)), C.Iron, Enum.Material.Metal)
+		bulb = ball(model, "FocoLampara", V3(0.9, 0.9, 0.9), CF(at), rgb(255, 210, 150), Enum.Material.Neon)
+	end
 	local spot = light(bulb, "SpotLight", C.Lamp, 30, 1.4)
 	spot.Face, spot.Angle = Enum.NormalId.Bottom, 120
 end
@@ -400,6 +412,18 @@ end
 -- (estrella en la básica, corona en Campeón y Leyenda) con un brillo suave de su color.
 local function crate(model, cframe, info)
 	local W, H, D = 2.3, 1.7, 1.8
+	-- 2026-12-19: la MISMA caja de Blender de la tienda (TiendaArte.Cajas), de frente al jugador. Sin render, la de bloques.
+	local render = require(ReplicatedStorage.Config.TiendaArte).Cajas[info.Id]
+	if render and render ~= "" then
+		local anchor = part(model, "CajaRender", V3(3, 3, 0.2), cframe * CF(0, 1.25, 0), info.Trim, Enum.Material.Metal)
+		anchor.Transparency = 1
+		local board = Instance.new("BillboardGui")
+		board.Name, board.Size, board.LightInfluence, board.MaxDistance = "Caja", UDim2.fromScale(3.4, 3.4), 0.35, 140
+		local image = Instance.new("ImageLabel")
+		image.BackgroundTransparency, image.Size, image.Image, image.ScaleType = 1, UDim2.fromScale(1, 1), render, Enum.ScaleType.Fit
+		image.Parent, board.Parent = board, anchor
+		return
+	end
 	local trim, body = info.Trim, info.Body
 	part(model, "CajaCuerpo", V3(W, H, D), cframe * CF(0, H / 2, 0), body, Enum.Material.Metal)
 	part(model, "CajaTapaTono", V3(W + 0.02, 0.45, D + 0.02), cframe * CF(0, H - 0.22, 0), body:Lerp(Color3.new(1, 1, 1), 0.1), Enum.Material.Metal)
@@ -443,12 +467,14 @@ local function shop(model)
 	local x0, z0, z1 = S.CounterX, S.From, S.To
 	local len, zc = z1 - z0, (z0 + z1) / 2
 	local face = CFrame.lookAt(V3(x0, FLOOR, zc), V3(x0 - 1, FLOOR, zc)) -- −Z = hacia la plaza (oeste)
-	-- Mostrador con cubierta oscura y faja de latón.
-	part(model, "Mostrador", V3(len, 3.4, 2), face * CF(0, 1.7, 0), C.Wood, Enum.Material.WoodPlanks, true)
-	part(model, "CubiertaMostrador", V3(len + 0.4, 0.3, 2.4), face * CF(0, 3.55, 0), rgb(36, 30, 28), Enum.Material.Marble)
-	part(model, "FajaMostrador", V3(len - 0.4, 0.3, 0.1), face * CF(0, 2.7, -1.02), C.Brass, Enum.Material.Metal)
-	for i = 0, 3 do
-		part(model, "PanelMostrador", V3(len / 4 - 0.6, 1.6, 0.08), face * CF(-len / 2 + len / 8 + i * len / 4, 1.5, -1.02), C.Wood:Lerp(C.Iron, 0.3), Enum.Material.Wood)
+	-- Mostrador con cubierta oscura y faja de latón (modelo de Blender de 12.4 de largo, estirado al largo real).
+	if not Mueble.Place(model, "mostrador", face, { Madera = C.Wood, Laton = C.Brass, Hierro = C.Iron }, V3(len / 12.4, 1, 1), true) then
+		part(model, "Mostrador", V3(len, 3.4, 2), face * CF(0, 1.7, 0), C.Wood, Enum.Material.WoodPlanks, true)
+		part(model, "CubiertaMostrador", V3(len + 0.4, 0.3, 2.4), face * CF(0, 3.55, 0), rgb(36, 30, 28), Enum.Material.Marble)
+		part(model, "FajaMostrador", V3(len - 0.4, 0.3, 0.1), face * CF(0, 2.7, -1.02), C.Brass, Enum.Material.Metal)
+		for i = 0, 3 do
+			part(model, "PanelMostrador", V3(len / 4 - 0.6, 1.6, 0.08), face * CF(-len / 2 + len / 8 + i * len / 4, 1.5, -1.02), C.Wood:Lerp(C.Iron, 0.3), Enum.Material.Wood)
+		end
 	end
 	-- Las tres cajas a la vista sobre el mostrador, cada una con su letrero (ícono de la interfaz).
 	local Cosmetics = require(ReplicatedStorage.Config.Cosmetics)

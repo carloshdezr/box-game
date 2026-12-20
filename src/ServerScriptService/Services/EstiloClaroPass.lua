@@ -1,7 +1,7 @@
 -- Estilo claro (2026-12-19, Config/Art.Claro; docs/GUIA_ESTILO_MAPA.md). Va al final, después de LobbyPlaza:
 -- · lo que era ladrillo pasa a pared blanca/gris claro (lobby, rings y gym);
 -- · pisos de madera grandes a duela oscura, zoclos y molduras de madera a gris oscuro, techo claro;
--- · rings: cuerdas de neón rojo/azul por esquina, lona de color, postes metálicos y franja de neón en la base;
+-- · rings: cuerdas rojo/blanco/azul de siempre (sin neón desde 2026-12-19), lona de color, postes metálicos y franja de neón en la base;
 -- · muro de los tableros gris oscuro (el neón de cada tablero lo pone LeaderboardService).
 -- Solo visual: no cambia colisiones ni el combate.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,14 +41,10 @@ local function paintRing(model, K)
 	platform.Reflectance = 0.08
 	for _, d in ipairs(model:GetChildren()) do
 		if d:IsA("BasePart") then
-			if d.Name == "Cuerda" then
-				-- Lados junto a la esquina roja (jugador, +X/+Z) en rojo; los de la esquina azul en azul.
-				local offset = d.Position - center
-				local red = (math.abs(offset.X) > math.abs(offset.Z) and offset.X > 0) or (math.abs(offset.Z) >= math.abs(offset.X) and offset.Z > 0)
-				d.Material, d.Color = Enum.Material.Neon, red and K.RopeRed or K.RopeBlue
-				d.Size = Vector3.new(d.Size.X, K.RopeThickness, K.RopeThickness)
-				d.CastShadow = false
-			elseif d.Name == "Poste" or d.Name == "TapaPoste" then
+			-- 2026-12-19: las cuerdas se quedan como las arma FightService (rojo, blanco y azul, sin neón), pedido de Carlos.
+			-- Sin sombra (como en el pase de neón): misma apariencia, 96 piezas menos con sombra en los 8 rings.
+			if d.Name == "Cuerda" then d.CastShadow = false end
+			if d.Name == "Poste" or d.Name == "TapaPoste" then
 				d.Color, d.Material, d.Reflectance = K.Post, Enum.Material.Metal, K.PostReflectance
 			end
 		end

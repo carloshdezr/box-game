@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-19 · Muebles de Blender por material de Roblox · [claude]
+- Cada mueble se sube como un modelo con una MeshPart por material de Roblox (Metal, WoodPlanks, Glass…) en vez de una textura horneada: no hay imágenes extra que subir, se ve con los materiales PBR del juego y el color se cambia por código (máquinas roja y azul, asientos rojo y azul).
+- Un modelo por mueble, cargado una vez y clonado en cada copia (`MueblesKit`). Sin id, se quedan los bloques de antes.
+- El costal visual va soldado al saco de física: las colisiones y los golpes no cambian.
+- El puesto del lobby muestra el mismo render de la caja de la tienda en un BillboardGui (siempre de frente), para que sea literalmente la misma caja.
+- En celular, los controles táctiles de Roblox se esconden mientras hay una ventana abierta y el menú de la derecha mientras boxeas.
+
 ## 2026-12-19 · Pase de temporada: 5 niveles por página y celdas reusables · [claude]
 - El camino muestra 5 niveles (2 filas) por página con flechas, como el objetivo de Carlos, en vez de 30 en un carrete. Las 10 celdas se crean una vez y se reúsan; los cambios de XP o de misiones actualizan en su lugar.
 - El arte del pase sale de Blender con el personaje del juego (sin IA). Mientras un id esté vacío en `TiendaArte.Temporada`, se ve el ícono de siempre.

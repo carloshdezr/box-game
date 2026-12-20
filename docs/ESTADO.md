@@ -1,5 +1,14 @@
 # Estado actual del proyecto
 
+## Ruleta, muebles e íconos de Blender · 2026-12-19 · [claude]
+- [x] 13 imágenes del pase subidas y en uso (monedas, escudo, misiones y festejos).
+- [x] Ruleta: apertura con la caja de Blender, fondo oscuro con la luz de la caja, borde de rareza y ganadora que crece.
+- [x] Puesto del lobby con los mismos renders de caja de la tienda.
+- [x] 0 elementos encimados en PC y celular (GYM, menú al boxear, aviso de cursor y botón de saltar).
+- [x] Cuerdas rojo, blanco y azul sin neón.
+- [x] Muebles (8) e íconos del HUD (4) hechos en Blender, con código listo y respaldo de bloques.
+- [ ] Subir con OK la hoja `docs/referencias/hoja-ok-2026-12-19.jpg` (33 imágenes y 8 modelos) y poner los ids.
+
 ## Pase de temporada rehecho · 2026-12-19 · [claude]
 - [x] TEMPORADA como `objetivo-pase.png`: banner, camino de 5 en 5 con celdas grandes y misiones en columna. Nada se corta en PC ni en celular.
 - [x] Una sola moneda (estrella) en todo el juego.

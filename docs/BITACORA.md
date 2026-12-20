@@ -1,5 +1,61 @@
 # Bitácora
 
+## 2026-12-19 22:45 · [claude] · Diseño
+- Qué hice:
+  - **13 imágenes del pase subidas** con OK de Carlos y puestas en la pestaña Temporada: monedas 1–3, escudo, 4 misiones (pelea, gana, entreno, esquiva; «golpes» usa el guante básico ya subido) y 5 festejos.
+  - **Banner y corona rehechos en Blender** (sin subir):
+    - Banner: personaje grande de la cintura para arriba, en guardia agresiva de lado, con guantes jade que brillan, rayos gruesos y ring oscuro con luces verdes.
+    - Corona: dorada metálica con laureles en relieve.
+    - El código ya pone el banner a la derecha con difuminado en cuanto tenga id.
+  - **Ruleta de cajas:**
+    - Antes de la tira, la MISMA caja de Blender de la tienda aparece, tiembla cada vez más, se abre con luz de su color y revienta en un destello. El render con la tapa abierta (`TiendaArte.CajasAbiertas`) espera el OK; mientras, se ve la caja cerrada.
+    - Fondo oscuro parejo con desenfoque y la luz del color de la caja; ya no sale el fondo partido amarillo/negro.
+    - Cada tarjeta lleva un borde del color de su rareza y el brillo ya no se sale de la tarjeta.
+    - Al detenerse, la ganadora se agranda ×1.28 con un halo de su rareza antes del premio.
+    - 24 guantes renderizados en Blender (`docs/referencias/arte/guantes/`), incluidos los que faltaban (negro, blanco, azul, etc.). Esperan el OK.
+  - **La misma caja en todos lados:** el puesto del lobby ahora muestra los renders de la tienda (antes eran cajas de bloques: 63 piezas menos). La tienda y las recompensas del pase ya los usaban.
+  - **Cosas encimadas, recorridas en PC (1734×866) y celular (750×381).** Se revisaron las 4 pestañas de la tienda, Contenido, las 6 de Equipo, Clasificación, Torneos, el HUD del lobby y el del gym. Lo encontrado:
+    1. Botón GYM flotando sobre el tablero de clasificación del lobby (`bug-boton-gym.png`) → movido junto al panel de stats (y 340).
+    2. Celular, boxeando en el gym: BLOQUEO encima de CLASIFICACIÓN y TORNEOS → el menú de la derecha se oculta mientras boxeas o entrenas en una estación con pantalla táctil.
+    3. Celular: aviso «Ctrl / Usar el cursor» fuera de la pantalla → ahora solo sale con teclado.
+    4. Celular: el botón de saltar de Roblox tapaba Cajas Exclusivos, artículos de Contenido y de Equipo (neón rosa, corona, sombra, puño arriba, patada) → los controles táctiles se esconden mientras hay una ventana abierta.
+    5. Lo que queda son controles de Roblox (zona invisible del stick y el aviso «E»), que no se tocan.
+    - Resultado: 0 encimados en todas las ventanas, en PC y en celular.
+  - **Cuerdas de los rings:** otra vez rojo, blanco y azul sin brillo, como las arma FightService, y sin sombra para no subir el costo.
+  - **Blender para todo el arte nuevo:**
+    - `tools/ui/muebles_blender.py` hace 8 muebles de pocos polígonos: máquina de bebidas, locker, banca, vitrina de trofeos, mostrador, asiento de grada, costal y lámpara (132 a 2428 triángulos).
+    - Cada mueble trae una pieza por material de Roblox (Metal, WoodPlanks, Glass, Neon, Leather, Marble, Fabric), sin texturas que subir.
+    - `MueblesKit` carga cada modelo una vez y lo clona en cada copia: 4 lockers, 2 máquinas, ~52 asientos, 3 costales, 21 lámparas.
+    - El costal de Blender va soldado al saco de física, así que los golpes funcionan igual.
+    - Sin modelo subido, todo sigue con los bloques de antes.
+  - **Íconos del HUD en Blender** (`tools/ui/hud_blender.py`): trofeo (Clasificación), cinturón (Torneos), pesa (GYM) y pin (Destinos). Tienda usará la caja ya subida y Pase la corona nueva. Sin id, el sprite de siempre.
+  - **Hoja para aprobar:** `docs/referencias/hoja-ok-2026-12-19.jpg`, con 33 imágenes y 8 modelos. No se ha subido nada.
+- Archivos tocados:
+  - Código: `Crates.client.lua`, `TiendaUI.lua`, `UIKit.lua`, `Boxer.client.lua`, `FightCamera.client.lua`, `Travel.client.lua`, `Config/TiendaArte.lua`, `Config/Muebles.lua` (nuevo).
+  - Servidor: `Services/MueblesKit.lua` (nuevo), `LobbyPlaza.lua`, `GymDecor.lua`, `AmbientePass.lua`, `GymArt.lua`, `EstiloClaroPass.lua`.
+  - Herramientas: `tools/ui/muebles_blender.py` y `tools/ui/hud_blender.py` (nuevos), `pase_blender.py`, `cajas_blender.py`.
+  - Arte: `docs/referencias/arte/{guantes,hud,muebles}/`, `arte/tienda/caja_*_abierta.png`, `arte/temporada/{banner,corona}.png`.
+  - Docs: `docs/propuestas-codex/comparacion.html#arte-blender`.
+- Cómo probarlo:
+  - En Play, abre una caja: aparece la caja, tiembla, salta la tira con bordes de color y la ganadora crece.
+  - Revisa la pestaña Temporada, el puesto del lobby y las cuerdas de los rings.
+  - En el simulador de celular, abre ventanas y entra a boxear: los botones no se enciman.
+- Rendimiento (PC, lobby):
+  - Antes: 60.1 FPS de media y 55.6 en el 5 % peor; 4348 piezas, 1187 con sombra y 121 luces.
+  - Después: 60.1 y 55.5; 4285 piezas, 1187 con sombra y 121 luces.
+- Qué quedó mal o pendiente:
+  - Subir lo de la hoja cuando Carlos dé el OK y poner los ids:
+    - Banner y corona en `TiendaArte.Temporada`.
+    - Cajas abiertas en `TiendaArte.CajasAbiertas`.
+    - 24 guantes en `Config/GloveIcons`.
+    - 4 íconos en `TiendaArte.HUD`.
+    - 8 modelos en `Config/Muebles[...].Modelo`; los FBX se generan con `muebles_blender.py`.
+  - Al subir los modelos, revisa que cada pieza no salga girada (FBX). Con la vista previa local los OBJ se veían bien.
+  - Botellas de la máquina en un solo color.
+  - `jade_t1` sale casi blanco, como escarcha; revisa su color en el diseño.
+  - La vista previa local de muebles (`content/meshes/claude_vista`) es solo para Studio; no se usa en el juego.
+- Siguiente paso recomendado: con el OK, subir la hoja, llenar los ids, tomar capturas finales y comprobar el FPS con los muebles puestos.
+
 ## 2026-12-19 20:10 · [claude] · Diseño
 - Qué hice:
   - **Pestaña TEMPORADA rehecha** como `docs/referencias/objetivo-pase.png`:

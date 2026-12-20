@@ -199,68 +199,90 @@ def bolt(sc, start, end, segments, jitter, thick, material, seed, branches=2):
         tip = pts[k] + (d + Vector((random.uniform(-1, 1), random.uniform(-.3, .3), random.uniform(-1, 1)))).normalized() * (end - start).length * 0.35
         line(pts[k], tip, 4, jitter * 0.6, thick * 0.6)
 
-# ---------------------------------------------------------------- banner
-if want("banner"):
-    sc = reset(1920, 320, transparent=False)
-    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.02, 0.012, 1)
+# ---------------------------------------------------------------- banner (v2, 2026-12-19)
+# Franja 2.5:1 con el personaje de la cintura para arriba, un poco de lado y en guardia de golpe. En Roblox va al
+# centro-derecha del banner y sus bordes se funden con el fondo verde oscuro (UIGradient), así sirve en PC y celular.
+BANNER_BG = rgb(6, 22, 16)
+def make_banner(posefile, name, yaw):
+    sc = reset(1000, 400, transparent=False)
+    sc.world.node_tree.nodes["Background"].inputs[0].default_value = BANNER_BG
     sc.world.node_tree.nodes["Background"].inputs[1].default_value = 1
-    body = character(sc, "pose.json")
-    lo, hi = bounds(body)
-    # Centro del personaje al 55 % del ancho: a la izquierda va el título y a la derecha el cuadro premium.
-    mid = (lo + hi) / 2
-    # Ring detrás: lona, cuerdas, postes y focos.
-    floor = mat("lona", rgb(16, 22, 26), 0, 0.85)
-    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 8, lo.z - 0.05)); bpy.context.active_object.data.materials.append(floor)
-    ropes = [mat("cuerda_r", rgb(150, 20, 30), 0, .4, rgb(255, 40, 60), 0.6), mat("cuerda_a", rgb(20, 60, 160), 0, .4, rgb(60, 140, 255), 0.6), mat("cuerda_b", rgb(200, 200, 205), 0, .4)]
-    for i, h in enumerate((1.6, 2.6, 3.6)):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.06, depth=40, location=(0, 9, lo.z + h), rotation=(0, math.pi / 2, 0))
-        bpy.context.active_object.data.materials.append(ropes[i % 3])
-    post = mat("poste", rgb(70, 76, 86), 1, 0.3)
-    for x in (-9, 9):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.25, depth=4.6, location=(x, 9, lo.z + 2.3)); bpy.context.active_object.data.materials.append(post)
-    # Focos de arena (discos que brillan) arriba a la izquierda y gradas oscuras.
-    lamp = mat("foco", (1, 1, 1, 1), 0, .3, (0.9, 1, 0.95, 1), 18)
-    for i, x in enumerate((-12, -10.4, -8.8, -11.2, -9.6)):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.32, location=(x, 16, 9.6 - (i // 3) * 0.8)); bpy.context.active_object.data.materials.append(lamp)
-    stands = mat("gradas", rgb(10, 18, 16), 0, 0.9)
-    for row in range(4):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 16 + row * 1.4, lo.z + 0.6 + row * 0.9)); o = bpy.context.active_object
-        o.scale = (60, 1.2, 0.9); o.data.materials.append(stands)
-    # Neblina verde detrás del personaje.
-    haze = mat("neblina", (0, 0, 0, 1), 0, 1, rgb(30, 200, 110), 0.8)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(mid.x, 12, mid.z + 1.5), rotation=(math.pi / 2, 0, 0)); o = bpy.context.active_object
-    o.scale = (10, 7, 1); o.data.materials.append(haze)
-    # La neblina sale de una textura radial para que se difumine.
-    nt = haze.node_tree; tc = nt.nodes.new("ShaderNodeTexCoord"); gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
-    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (0, 0, 0); mp.inputs["Scale"].default_value = (2.4, 2.4, 1)
-    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
-    mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 1.1
-    nt.links.new(gr.outputs["Fac"], mm.inputs[0]); nt.links.new(mm.outputs[0], nt.nodes["Principled BSDF"].inputs["Emission Strength"])
-    # Rayos verdes alrededor de los guantes y detrás.
-    zap = mat("rayo", (0, 0, 0, 1), 0, 1, GREEN, 14)
-    gloves = [o for o in body if "Glove" in o.name]
-    for gi, g in enumerate(gloves):
-        gl, gh = bounds([g]); c = (gl + gh) / 2
-        for j in range(3):
-            a = random.uniform(0, math.tau)
-            bolt(sc, c + Vector((math.cos(a) * 0.3, 0.3, math.sin(a) * 0.3)), c + Vector((math.cos(a) * 2.0, 1.2, math.sin(a) * 1.6)), 6, 0.22, 0.02, zap, gi * 10 + j, 1)
-    for j in range(3):
-        x = mid.x + random.uniform(-6, 6)
-        bolt(sc, Vector((x, 11, hi.z + 3)), Vector((x + random.uniform(-2, 2), 11, lo.z + 0.5)), 10, 0.6, 0.04, zap, 100 + j, 3)
-    # Luz: clave blanca, contraluz verde fuerte y relleno verde desde abajo.
-    area(sc, "clave", (mid.x - 4, -7, hi.z + 3), 900, 4, (1, 0.97, 0.94), mid)
-    area(sc, "contra1", (mid.x + 4, 6, hi.z + 2), 1400, 3, (0.3, 1, 0.55), mid)
-    area(sc, "contra2", (mid.x - 4, 6, hi.z + 1), 1100, 3, (0.3, 1, 0.55), mid)
-    area(sc, "verde_abajo", (mid.x, -3, lo.z), 300, 4, (0.3, 1, 0.5), mid)
-    # Cámara: de frente, de la cintura a la cabeza (con aire arriba) y el personaje un poco a la derecha (55 %).
-    top, bottom = hi.z + 0.25, mid.z + 0.35
+    deep = rgb(0, 150, 84)  # jade más oscuro: con luz encima no se deslava
+    body = character(sc, posefile, glove=deep, glowing=True)
+    for m in bpy.data.materials:
+        if m.name.startswith("guante"):
+            for n in m.node_tree.nodes:
+                if n.type == "MATH": n.inputs[1].default_value = 0.22
+    lo, hi = bounds(body); mid = (lo + hi) / 2
+    pivot = bpy.data.objects.new("pivote", None); sc.collection.objects.link(pivot); pivot.location = (mid.x, mid.y, 0)
+    for o in body:
+        mw = o.matrix_world.copy(); o.parent = pivot; o.matrix_parent_inverse = pivot.matrix_world.inverted(); o.matrix_world = mw
+    pivot.rotation_euler = (0, 0, math.radians(yaw))
+    bpy.context.view_layer.update()
+    lo, hi = bounds(body); mid = (lo + hi) / 2
+    top = hi.z + 0.6
+    bottom = top - 3.8  # de la cintura para arriba
     H = top - bottom
-    dist = H / 2 * 50 / 3  # sensor 36 mm de ancho → 6 mm de alto a 1920×320, lente de 50 mm
-    halfw = dist * 18 / 50
+    # Fondo: lona, cuerdas tenues, postes, gradas y focos verdes arriba.
+    ropes = [mat("r", rgb(120, 20, 28), 0, .45), mat("w", rgb(150, 150, 155), 0, .45), mat("b", rgb(20, 50, 130), 0, .45)]
+    for i, h in enumerate((1.4, 2.6, 3.8)):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.07, depth=60, location=(0, mid.y + 7, lo.z + h), rotation=(0, math.pi / 2, 0))
+        bpy.context.active_object.data.materials.append(ropes[2 - i])
+    post = mat("poste", rgb(60, 66, 76), 1, 0.3)
+    for x in (-7, 7):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.22, depth=5, location=(mid.x + x, mid.y + 7, lo.z + 2.5)); bpy.context.active_object.data.materials.append(post)
+    stands = mat("gradas", rgb(8, 16, 13), 0, 0.9)
+    for row in range(5):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(mid.x, mid.y + 13 + row * 1.5, lo.z + 0.8 + row * 1.0)); o = bpy.context.active_object
+        o.scale = (60, 1.3, 1.0); o.data.materials.append(stands)
+    lamp = mat("foco", (1, 1, 1, 1), 0, .3, rgb(150, 255, 190), 25)
+    for i, x in enumerate((-9, -6.5, -4, 4, 6.5, 9)):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.28, location=(mid.x + x, mid.y + 16, top + 2.4 + (i % 2) * 0.4)); bpy.context.active_object.data.materials.append(lamp)
+    # Halo verde detrás (radial) para separar la silueta.
+    haze = mat("neblina", (0, 0, 0, 1), 0, 1, rgb(20, 170, 90), 1)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(mid.x, mid.y + 6, (top + bottom) / 2), rotation=(math.pi / 2, 0, 0)); o = bpy.context.active_object
+    o.scale = (H * 2.6, H * 2.0, 1); o.data.materials.append(haze)
+    nt = haze.node_tree; tc = nt.nodes.new("ShaderNodeTexCoord"); gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
+    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (2.0, 2.0, 1)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
+    mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "POWER"; mm.inputs[1].default_value = 2.4
+    nt.links.new(gr.outputs["Fac"], mm.inputs[0]); nt.links.new(mm.outputs[0], nt.nodes["Principled BSDF"].inputs["Emission Strength"])
+    # Rayos gruesos alrededor de los guantes y detrás.
+    zap = mat("rayo", (0, 0, 0, 1), 0, 1, rgb(80, 255, 150), 9)
+    core = mat("nucleo", (0, 0, 0, 1), 0, 1, rgb(210, 255, 225), 12)
+    random.seed(11)
+    for gi, g in enumerate([o for o in body if "Glove" in o.name]):
+        gl, gh = bounds([g]); c = (gl + gh) / 2
+        for j in range(5):
+            a = random.uniform(0, math.tau)
+            start = c + Vector((math.cos(a) * 0.35, 0.4, math.sin(a) * 0.35))
+            end = c + Vector((math.cos(a) * 1.9, 0.9, math.sin(a) * 1.5))
+            bolt(sc, start, end, 6, 0.24, 0.06, zap, gi * 20 + j, 1)
+            bolt(sc, start + Vector((0, -0.02, 0)), end, 6, 0.24, 0.022, core, gi * 20 + j, 0)
+    far = mat("rayo_lejos", (0, 0, 0, 1), 0, 1, rgb(60, 230, 130), 5)
+    for j in range(4):
+        x = mid.x + (-1 if j % 2 else 1) * random.uniform(2.8, 5.0)
+        bolt(sc, Vector((x, mid.y + 7, top + 1.5)), Vector((x + random.uniform(-1.2, 1.2), mid.y + 7, bottom - 0.5)), 8, 0.45, 0.06, far, 200 + j, 2)
+    # Luz: clave blanca de frente (la cara se lee), contraluces verdes fuertes, relleno verde bajo.
+    face = mid + Vector((0, 0, (top - mid.z) * 0.6))
+    area(sc, "clave", (mid.x - 2.5, mid.y - 7, top + 1.2), 1600, 4, (1, 0.97, 0.93), face)
+    area(sc, "relleno", (mid.x + 4, mid.y - 6, mid.z), 250, 4, (0.85, 1, 0.92), mid)
+    area(sc, "contra1", (mid.x + 3.5, mid.y + 4, top + 1), 1600, 2.5, (0.25, 1, 0.5), mid)
+    area(sc, "contra2", (mid.x - 3.5, mid.y + 4, top + 0.5), 1400, 2.5, (0.25, 1, 0.5), mid)
+    area(sc, "abajo", (mid.x, mid.y - 3, bottom - 1), 200, 4, (0.3, 1, 0.55), mid)
+    # Perspectiva cercana: los guantes, más adelante que el cuerpo, se ven más grandes.
+    d = 1.25 * H / (18 / 28)
     cz = (top + bottom) / 2
-    camera(sc, Vector((mid.x - 0.1 * halfw, mid.y - dist, cz - 0.4)), Vector((mid.x - 0.1 * halfw, mid.y, cz)), lens=50)
-    glow(sc, 1.0, 8)
-    render(sc, "banner")
+    cam = camera(sc, Vector((mid.x, mid.y - d, cz + 0.2)), Vector((mid.x, mid.y, cz)), lens=28)
+    glow(sc, 0.75, 7)
+    render(sc, name)
+
+if want("banner"):
+    make_banner("pose_banner.json", "banner", 25)
+for tag in (ONLY or ()):
+    if tag.startswith("prueba:"):  # prueba:<archivo de pose>:<giro>
+        _, f, y = tag.split(":")
+        make_banner(f, "prueba_" + f.replace(".json", "") + "_" + y, float(y))
 
 # ---------------------------------------------------------------- monedas
 def coin(sc, loc, rot, gold, star):
@@ -480,29 +502,55 @@ if want("escudo"):
     render(sc, "escudo")
 
 if want("corona"):
-    sc = icon_scene()
-    gold = mat("oro", rgb(255, 190, 50), 0.55, 0.3, rgb(255, 170, 40), 0.15)
-    area(sc, "frente", (0, -5, 1), 500, 3, (1, .95, .85), (0, 0, .3))
-    gem = mat("gema", rgb(230, 40, 50), 0.1, 0.1)
-    # Corona: aro con 5 picos.
-    n = 5
-    vs, fs = [], []
-    prof = []
-    for i in range(n * 2 + 1):
-        x = -1 + i / (n * 2) * 2
-        prof.append((x, 0.75 if i % 2 == 1 else 0.25))
-    base = [(-1, -0.35)] + prof + [(1, -0.35)]
-    me = bpy.data.meshes.new("corona"); k = len(base)
-    me.from_pydata([(x, 0, z) for x, z in base] + [(x, 0.2, z) for x, z in base], [], [tuple(range(k))[::-1], tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)])
-    me.validate()
-    o = bpy.data.objects.new("corona", me); sc.collection.objects.link(o); o.data.materials.append(gold)
-    o.modifiers.new("b", "BEVEL").width = 0.03
-    for i in range(1, n * 2, 2):
-        x = -1 + i / (n * 2) * 2
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.09, location=(x, -0.05, 0.8)); bpy.context.active_object.data.materials.append(gold)
-    for x in (-0.5, 0, 0.5):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, location=(x, -0.12, 0.0)); bpy.context.active_object.data.materials.append(gem)
-    leaf = gold
-    laurel(sc, 1, leaf, 0, 0.1, 1.45, 6); laurel(sc, -1, leaf, 0, 0.1, 1.45, 6)
-    camera(sc, (0, -8, 0.6), (0, 0, 0.2), lens=50, ortho=3.6)
+    # v2: corona 3D de metal dorado (mismo oro que las monedas) con laureles en relieve.
+    sc = reset(384, 384)
+    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.35, 0.3, 0.25, 1)
+    gold = mat("oro", rgb(255, 196, 60), 1, 0.25)
+    dark = mat("oro_oscuro", rgb(200, 130, 30), 1, 0.35)
+    gem = mat("gema", rgb(220, 30, 45), 0.0, 0.08)
+    gem.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = rgb(255, 40, 60)
+    gem.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.6
+    # Aro: tubo con grosor.
+    bpy.ops.mesh.primitive_cylinder_add(vertices=72, radius=1.0, depth=0.55, location=(0, 0, 0), end_fill_type="NOTHING")
+    ring_ = bpy.context.active_object
+    sol = ring_.modifiers.new("s", "SOLIDIFY"); sol.thickness = 0.12
+    ring_.modifiers.new("b", "BEVEL").width = 0.03
+    for f in ring_.data.polygons: f.use_smooth = True
+    ring_.data.materials.append(gold)
+    for z in (-0.27, 0.27):
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.04, minor_radius=0.06, major_segments=72, location=(0, 0, z))
+        o = bpy.context.active_object; o.data.materials.append(dark)
+        for f in o.data.polygons: f.use_smooth = True
+    # Picos con bolita y gemas en el aro.
+    for i in range(7):
+        a_ = math.radians(-90 + (i - 3) * 30)
+        x, y = math.cos(a_) * 1.0, math.sin(a_) * 1.0
+        h = 0.85 if i % 2 == 0 else 0.6
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.28, radius2=0.02, depth=h, location=(x, y, 0.27 + h / 2))
+        o = bpy.context.active_object; o.rotation_euler = (0, 0, a_ + math.pi / 4); o.data.materials.append(gold)
+        o.modifiers.new("b", "BEVEL").width = 0.02
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.09, location=(x, y, 0.27 + h + 0.04)); bpy.context.active_object.data.materials.append(gold)
+        if i % 2 == 0:
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, location=(x * 1.07, y * 1.07, 0.0))
+            o = bpy.context.active_object; o.scale = (1, 1, 1.25); o.data.materials.append(gem)
+    # Laureles: dos ramas en arco bajo la corona, hojas en relieve.
+    for side in (-1, 1):
+        for k in range(8):
+            t = k / 7
+            ang = math.radians(270 + side * (14 + t * 100))
+            x, z = math.cos(ang) * 1.55, math.sin(ang) * 1.55 - 0.1
+            for off in (-1, 1):
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.2, location=(x, -0.55, z))
+                leaf = bpy.context.active_object
+                leaf.scale = (0.38, 0.22, 1.0)
+                tang = ang + side * math.pi / 2
+                leaf.rotation_euler = (0, -(tang - math.pi / 2) + off * 0.55, 0)
+                leaf.location.x += math.cos(ang + off * 0.4) * 0.12 * off
+                leaf.location.z += math.sin(ang + off * 0.4) * 0.12 * off
+                for f in leaf.data.polygons: f.use_smooth = True
+                leaf.data.materials.append(gold)
+    area(sc, "clave", (-3, -5, 5), 700, 3, (1, .96, .88), (0, 0, .2))
+    area(sc, "relleno", (4, -4, 1), 250, 3, (1, 1, 1), (0, 0, .2))
+    area(sc, "contra", (1, 4, 4), 500, 2, (1, .9, .7), (0, 0, .3))
+    camera(sc, (0, -7.5, 2.6), (0, 0, -0.05), lens=50)
     render(sc, "corona")

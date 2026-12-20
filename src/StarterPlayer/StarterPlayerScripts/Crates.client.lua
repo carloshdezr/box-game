@@ -101,7 +101,8 @@ local function itemIcon(parent, kind, item, x, y, w, h, options)
 	local dark = options.Silhouette
 	local image = options.Roll and kind == "Guante" and GloveIcons[item.Id]
 	if image then
-		if not dark then energy(holder, item.Rarity, UDim2.fromScale(1.34, 1.34), UDim2.fromScale(0.5, 0.5)) end
+		-- En la ruleta el brillo se queda dentro de la tarjeta (antes 1.34 se salía).
+		if not dark then energy(holder, item.Rarity, UDim2.fromScale(options.Roll and 1.02 or 1.34, options.Roll and 1.02 or 1.34), UDim2.fromScale(0.5, 0.5)) end
 		local sprite = new("ImageLabel", { Name = "Icono", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
 			Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, ImageColor3 = dark and Color3.fromRGB(14, 16, 24) or White }, holder)
 		if not sprite.IsLoaded then
@@ -129,6 +130,12 @@ local function itemCard(parent, kind, item, w, h, options)
 	options = options or {}
 	local card = new("Frame", { Name = item.Id, Size = UDim2.fromOffset(w, h) }, parent)
 	Kit.Skin(card, "Marco" .. item.Rarity, { Cut = math.clamp(w * 0.08, 10, 22), Glow = options.Glow })
+	if options.Roll then
+		-- Borde del color de la rareza (2026-12-19): se lee de lejos mientras gira.
+		local edge = new("Frame", { Name = "Borde", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 6 }, card)
+		Kit.Corner(edge, math.clamp(w * 0.08, 10, 22))
+		new("UIStroke", { Color = Tone[item.Rarity] or White, Thickness = 3, Transparency = item.Rarity == "Comun" and 0.35 or 0 }, edge)
+	end
 	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or 0.7))
 	local function draw()
 		return itemIcon(card, kind, item, (w - square) / 2, h * 0.06, square, square, options)
@@ -166,7 +173,11 @@ Kit.Adapt(buttons, function(phone, unit)
 		if not b:GetAttribute("AudioKit") then Kit.Button(b, spec[2]) end
 		Kit.Skin(b, "Boton" .. spec[2], { Cut = h * 0.22, Glow = 0.5 })
 		local iconHeight = phone and 38 or h
-		if spec[4] then
+		-- 2026-12-19: íconos de Blender cuando ya están subidos (caja de la tienda, corona del pase, trofeo y cinturón).
+		local render = ({ nil, TiendaArte.Cajas.basica, TiendaArte.Temporada and TiendaArte.Temporada.Corona, TiendaArte.HUD and TiendaArte.HUD.Trofeo, TiendaArte.HUD and TiendaArte.HUD.Cinturon })[i]
+		if render and render ~= "" then
+			new("ImageLabel", { Name = "Icono", BackgroundTransparency = 1, Image = render, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(iconHeight * 0.95, iconHeight * 0.95), Position = UDim2.fromOffset(iconHeight * 0.12, iconHeight * 0.02), ZIndex = 3 }, b)
+		elseif spec[4] then
 			Kit.Sprite(b, spec[4], iconHeight * 0.8, { Position = UDim2.fromOffset(iconHeight * 0.2, iconHeight * 0.1), ZIndex = 3 })
 		elseif i == 1 then
 			new("ImageLabel", { BackgroundTransparency = 1, Image = GloveIcons.plasma or "", ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(iconHeight * 1.05, iconHeight * 1.05), Position = UDim2.fromOffset(iconHeight * 0.08, -iconHeight * 0.03), ZIndex = 3 }, b)
@@ -674,8 +685,11 @@ detail.OnClose = function() openShop("Cajas") end
 
 ---------------------------------------------------------------- ruleta
 local rollGui = screen("Ruleta", 36)
-local rollBack = new("Frame", { Name = "Ruleta", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.14, BorderSizePixel = 0, Visible = false, Active = true }, rollGui)
+local rollBack = new("Frame", { Name = "Ruleta", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(4, 6, 12), BackgroundTransparency = 0.04, BorderSizePixel = 0, Visible = false, Active = true }, rollGui)
 Kit.WatchWindow(rollBack)
+-- 2026-12-19: fondo oscuro parejo (con el desenfoque de las ventanas) y luz del color de la caja detrás de la tira.
+new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(14, 18, 28), Color3.fromRGB(3, 4, 8)) }, rollBack)
+local rollLight = Kit.Sprite(rollBack, "Radial", UDim2.fromScale(1.3, 1.5), { Name = "LuzCaja", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.45), ImageTransparency = 0.55, ZIndex = 1 })
 local rollTitle = Kit.Text(rollBack, "", 40, White, { Size = UDim2.new(1, 0, 0, 50), ZIndex = 4 })
 local window = new("Frame", { Name = "Ventana", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(0.92, 0, 0, 196) }, rollBack)
 Kit.Skin(window, "VidrioOro", { Cut = 18, Glow = 0.5 })
@@ -726,27 +740,49 @@ end
 
 local CELL, GAP = Cosmetics.Roulette.CellWidth, 8
 local current, equipConnection
--- La caja dibujada tiembla cada vez más, crece y revienta en un destello de su color.
+-- Apertura (2026-12-19): la MISMA caja de Blender de la tienda aparece, tiembla cada vez más, se abre con luz de su
+-- color (render con la tapa abierta) y revienta en un destello; luego sale la ruleta. Sin render, la caja dibujada.
 local function opening(crate)
 	window.Visible, marker.Visible, skip.Visible = false, false, false
 	local skin = CrateSkin[crate.Id] or CrateSkin.basica
+	local color = TiendaArte.Tonos and TiendaArte.Tonos[crate.Id] or Tone[skin[2]]
 	local size = math.min(camera.ViewportSize.Y * 0.62, 520)
-	local glow = Kit.Sprite(rollBack, "Radial", size * 1.9, { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48), ImageColor3 = Tone[skin[2]], ImageTransparency = 0.5 })
-	local art = Kit.Sprite(rollBack, skin[3], size, { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48), ZIndex = 3 })
+	local glow = Kit.Sprite(rollBack, "Radial", size * 1.9, { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48), ImageColor3 = color, ImageTransparency = 0.6 })
+	local render, openRender = TiendaArte.Cajas[crate.Id], TiendaArte.CajasAbiertas and TiendaArte.CajasAbiertas[crate.Id]
+	local art
+	if render and render ~= "" then
+		art = new("ImageLabel", { BackgroundTransparency = 1, Image = render, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48),
+			Size = UDim2.fromOffset(size, size), ZIndex = 3 }, rollBack)
+		if not art.IsLoaded then -- mientras llega, la dibujada
+			local fallback = Kit.Sprite(art, skin[3], UDim2.fromScale(0.8, 0.8), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+			Kit.UntilLoaded(art, fallback)
+		end
+	else
+		art = Kit.Sprite(rollBack, skin[3], size, { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48), ZIndex = 3 })
+	end
 	local C = Cosmetics.Opening
+	-- Aparece.
+	local scale = new("UIScale", { Scale = 0.4 }, art)
+	TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.wait(0.35)
+	-- Tiembla.
 	local started = os.clock()
 	while os.clock() - started < C.ShakeSeconds do
 		local k = (os.clock() - started) / C.ShakeSeconds
 		art.Rotation = math.sin(os.clock() * 55) * math.deg(C.ShakeRadians) * 2 * k
-		glow.ImageTransparency = 0.55 - 0.35 * k
+		art.Position = UDim2.new(0.5, math.sin(os.clock() * 71) * 6 * k, 0.48, 0)
+		glow.ImageTransparency = 0.6 - 0.3 * k
 		RunService.RenderStepped:Wait()
 	end
-	art.Rotation = 0
-	TweenService:Create(art, TweenInfo.new(C.OpenSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Size = UDim2.fromOffset(size * 1.35, size * 1.35) }):Play()
-	task.wait(C.OpenSeconds)
-	flashFrame.BackgroundColor3, flashFrame.BackgroundTransparency = Tone[skin[2]], 0.1
-	TweenService:Create(flashFrame, TweenInfo.new(C.FlashSeconds), { BackgroundTransparency = 1 }):Play()
+	art.Rotation, art.Position = 0, UDim2.fromScale(0.5, 0.48)
+	-- Se abre: tapa arriba y luz de su color.
+	if openRender and openRender ~= "" and art:IsA("ImageLabel") and render and render ~= "" then art.Image = openRender end
 	play(TICK, 0.65, 0.7)
+	TweenService:Create(glow, TweenInfo.new(C.OpenSeconds), { ImageTransparency = 0.05, Size = UDim2.fromOffset(size * 2.6, size * 2.6) }):Play()
+	TweenService:Create(scale, TweenInfo.new(C.OpenSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.12 }):Play()
+	task.wait(C.OpenSeconds + 0.25)
+	flashFrame.BackgroundColor3, flashFrame.BackgroundTransparency = color, 0.1
+	TweenService:Create(flashFrame, TweenInfo.new(C.FlashSeconds), { BackgroundTransparency = 1 }):Play()
 	art:Destroy()
 	glow:Destroy()
 	window.Visible, marker.Visible, skip.Visible = true, true, true
@@ -755,6 +791,7 @@ spin = function(data)
 	clear(strip)
 	clear(prizeHolder)
 	local crate = Cosmetics.CrateById[data.Crate] or Cosmetics.Crates[1]
+	rollLight.ImageColor3 = TiendaArte.Tonos and TiendaArte.Tonos[crate.Id] or Tone.Oro
 	layoutRoll()
 	rollTitle.Text = Kit.Upper(crate.Name)
 	result.Visible, rollBack.Visible, rollTitle.Visible = false, true, true
@@ -820,6 +857,29 @@ spin = function(data)
 	if current ~= data then return end
 	local prize = data.Prize
 	local item = Cosmetics.Item(prize.Kind, prize.Id)
+	-- La ganadora se agranda con brillo de su rareza antes de la pantalla del premio (copia encima de la tira: no se recorta).
+	local winner = strip:FindFirstChild("Casilla" .. Cosmetics.Roulette.WinnerIndex)
+	if winner and item and not skipping then
+		local s0 = rollScale.Scale
+		local at, sz = winner.AbsolutePosition, winner.AbsoluteSize
+		local rootAt = rollBack.AbsolutePosition
+		local holder = new("Frame", { Name = "Ganadora", BackgroundTransparency = 1, AnchorPoint = Center, ZIndex = 12,
+			Position = UDim2.fromOffset(at.X - rootAt.X + sz.X / 2, at.Y - rootAt.Y + sz.Y / 2), Size = UDim2.fromOffset(sz.X, sz.Y) }, rollBack)
+		local halo = Kit.Sprite(holder, "Radial", UDim2.fromScale(2.4, 2.0), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Tone[prize.Rarity] or White, ImageTransparency = 1, ZIndex = 11 })
+		local opt = { Roll = true, Glow = 0.8 }
+		local copy = itemCard(holder, prize.Kind, item, CELL, 170, opt)
+		new("UIScale", { Scale = s0 }, copy)
+		copy.AnchorPoint, copy.Position = Center, UDim2.fromScale(0.5, 0.5)
+		opt.Draw()
+		for _, o in ipairs(copy:GetDescendants()) do if o:IsA("GuiObject") then o.ZIndex += 12 end end
+		local grow = new("UIScale", { Scale = 1 }, holder)
+		TweenService:Create(grow, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.28 }):Play()
+		TweenService:Create(halo, TweenInfo.new(0.35), { ImageTransparency = 0.25 }):Play()
+		play(TICK, 0.6, 1.4)
+		task.wait(0.9)
+		holder:Destroy()
+		if current ~= data then return end
+	end
 	-- Destello y sonido según la rareza (más fuerte para Legendario y Mítico).
 	local big = prize.Rarity == "Legendario" or prize.Rarity == "Mitico"
 	flashFrame.BackgroundColor3, flashFrame.BackgroundTransparency = Tone[prize.Rarity], big and 0.1 or 0.5

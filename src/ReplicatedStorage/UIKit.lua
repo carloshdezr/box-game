@@ -620,7 +620,10 @@ local function windowShown(open)
 			blur.Name, blur.Parent = "DesenfoqueVentana", game:GetService("Lighting")
 		end
 		blur.Size, blur.Enabled = 18, true
+		-- 2026-12-19: el botón de saltar y el joystick de Roblox quedaban encima de las ventanas en celular.
+		pcall(function() game:GetService("GuiService").TouchControlsEnabled = false end)
 	elseif openWindows == 0 then
+		pcall(function() game:GetService("GuiService").TouchControlsEnabled = true end)
 		for _, gui in ipairs(hidden) do gui.Enabled = true end
 		hidden = {}
 		if blur then blur.Enabled = false end

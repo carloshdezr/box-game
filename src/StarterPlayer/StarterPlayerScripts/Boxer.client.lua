@@ -701,6 +701,7 @@ zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
 Kit.TextStroke(zoneNotice, UI.Ink, 3)
 Kit.AutoScale(zoneNotice)
 local wasBoxing, zoneVersion = false, 0
+local menuButtons
 local hintVersion, hintTouch = 0, nil
 
 -- El «+1» junto a la barra se reemplazó por números flotantes sobre la cabeza en cada acción (Training.client).
@@ -1063,6 +1064,13 @@ RunService.PreSimulation:Connect(function(dt)
 	dodgeButton.Visible = Input.TouchEnabled and (boxing or station ~= nil)
 	blockButton.Visible = Input.TouchEnabled and boxing and not station
 	heavyButton.Visible = Input.TouchEnabled and boxing and not station
+	-- En celular los botones de pelea ocupan la esquina del menú (EQUIPO… TORNEOS): mientras se boxea, el menú se esconde.
+	local menu = menuButtons or player.PlayerGui:FindFirstChild("CajasHUD") and player.PlayerGui.CajasHUD:FindFirstChild("Botones")
+	menuButtons = menu
+	if menu then
+		local free = not (Input.TouchEnabled and (boxing or station ~= nil))
+		if menu.Visible ~= free then menu.Visible = free end
+	end
 	hitButton.Texto.Text = station and (station:find("Pera") and "IZQ" or "SALTAR") or "GOLPE"
 	dodgeButton.Texto.Text = station and "BAJAR" or "ESQUIVA"
 	-- Aviso corto al entrar a la zona de box.

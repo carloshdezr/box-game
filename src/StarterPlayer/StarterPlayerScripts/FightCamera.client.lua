@@ -125,7 +125,8 @@ local function step()
 	Input.MouseIconEnabled = not locked
 	hint.Enabled = mode ~= "leaving"
 	dot.Visible = locked
-	tip.Visible = mode == "fight" and not player:GetAttribute("EnPelea") and not menuOpen()
+	-- La tecla Ctrl solo existe con teclado; en celular la placa quedaba fuera de la pantalla.
+	tip.Visible = mode == "fight" and not player:GetAttribute("EnPelea") and not menuOpen() and Input.KeyboardEnabled and not Input.TouchEnabled
 	label.Text = freed and "Volver a la cámara" or "Usar el cursor"
 	if locked then
 		local delta = Input:GetMouseDelta()

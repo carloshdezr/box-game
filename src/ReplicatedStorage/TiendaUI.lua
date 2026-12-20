@@ -398,10 +398,13 @@ function T.Temporada(ctx, canvas, phone)
 	local banner = ctx.box(canvas, bx, by, bw, bh, { Name = "Banner", ClipsDescendants = true, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(6, 22, 16) })
 	Kit.Corner(banner, phone and 10 or 16)
 	ctx.new("UIStroke", { Color = Color3.fromRGB(60, 150, 100), Thickness = phone and 1 or 2, Transparency = 0.3 }, banner)
+	ring(ctx, banner, Jade, 1)
 	if has(SArt.Banner) then
-		ctx.new("ImageLabel", { Name = "Fondo", BackgroundTransparency = 1, Image = SArt.Banner, ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromScale(1, 1), ZIndex = 1 }, banner)
-	else
-		ring(ctx, banner, Jade, 1)
+		-- Render de Blender 2.5:1 (personaje de la cintura para arriba) al centro-derecha, con los bordes fundidos al fondo.
+		local art = ctx.new("ImageLabel", { Name = "Personaje", BackgroundTransparency = 1, Image = SArt.Banner, ScaleType = Enum.ScaleType.Fit,
+			AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(phone and 0.6 or 0.58, 0, 0, 0), Size = UDim2.fromOffset(bh * 2.5, bh), ZIndex = 2 }, banner)
+		ctx.new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0),
+			NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1) }) }, art)
 	end
 	-- Sombra a los lados para leer el título y el cuadro premium.
 	for _, side in ipairs({ 0, 1 }) do

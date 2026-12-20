@@ -1,5 +1,14 @@
 # Recursos usados de la Creator Store
 
+- **2026-12-19 · Subidas del pase con OK de Carlos:**
+  - Monedas: `monedas_1` rbxassetid://90240328656362, `monedas_2` rbxassetid://117621271571976, `monedas_3` rbxassetid://90762952919209.
+  - Escudo: rbxassetid://119363018652954.
+  - Misiones: `pelea` (mision_ring) rbxassetid://111683593549313, `gana` (mision_cinturon) rbxassetid://97519449985345, `entreno` (mision_costal) rbxassetid://105387569593750, `esquiva` rbxassetid://80165974787843.
+  - Festejos: `puno_arriba` rbxassetid://108105308107400, `musculo` rbxassetid://89364448015582, `patada` rbxassetid://85884747252084, `baile` rbxassetid://106265899970392, `shuffle` rbxassetid://132955356505378.
+- **2026-12-19 · Muebles e íconos del HUD con Blender 5.3 (local, sin IA, sin subir):**
+  - `tools/ui/muebles_blender.py`: 8 muebles. `tools/ui/hud_blender.py`: 4 íconos.
+  - Renders en `docs/referencias/arte/muebles/` y `docs/referencias/arte/hud/`.
+
 - **2026-12-19 · Arte del pase «Furia Esmeralda» con Blender 5.3 (local):**
   - Sale de `tools/ui/pase_blender.py`, con el personaje del juego (mallas y texturas propias) y piezas hechas por código. Sin IA.
   - 15 PNG en `docs/referencias/arte/temporada/`: banner, monedas 1–3, escudo, corona, 4 misiones y 5 festejos.

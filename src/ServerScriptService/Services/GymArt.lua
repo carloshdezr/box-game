@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 local Art = require(ReplicatedStorage.Config.Art)
 local Building = require(ReplicatedStorage.Config.Gym)
+local Mueble = require(script.Parent.MueblesKit) -- costal de Blender (sin modelo subido, el de siempre)
 local GymArt = {}
 
 local A = Art.Colors
@@ -234,6 +235,20 @@ end
 
 local function heavyBag(model)
 	local bag = model:FindFirstChild("Saco")
+	-- Costal de Blender (Config/Muebles.costal) pegado al saco de física: el saco se vuelve invisible y sigue
+	-- recibiendo los golpes igual. Sin modelo subido, el saco de siempre con su cinta.
+	local look = bag and Mueble.Place(model, "costal", bag.CFrame * CFrame.new(0, -bag.Size.Y / 2, 0), { Cuero = bag.Color }, Vector3.new(bag.Size.X / 2.64, bag.Size.Y / 4.3, bag.Size.Z / 2.64))
+	if look then
+		for _, p in ipairs(look:GetChildren()) do
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1, weld.Parent = bag, p, p
+			p.Anchored, p.Massless, p.CanCollide = false, true, false
+		end
+		bag.Transparency = 1
+		local mesh = bag:FindFirstChildOfClass("SpecialMesh")
+		if mesh then mesh.Scale = Vector3.new(0.92, 1.05, 0.92) end
+		bag = nil
+	end
 	if bag then
 		-- Costal más esbelto (antes se veía como tambor) con una franja de cinta oscura arriba.
 		local mesh = bag:FindFirstChildOfClass("SpecialMesh")

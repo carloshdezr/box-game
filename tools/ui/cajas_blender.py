@@ -153,9 +153,50 @@ target = Vector((0, 0, 0.62))
 cam.location = target + Vector((1.9, -4.6, 1.9))
 cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
 
+def open_lid(c):
+    """2026-12-19: misma caja con la tapa abierta (bisagra atrás) y luz de su color saliendo de adentro (ruleta)."""
+    W, D, H, LID = 1.7, 1.15, 0.9, 0.42
+    hinge = bpy.data.objects.new("bisagra", None); sc.collection.objects.link(hinge); hinge.location = (0, D / 2 + 0.03, H)
+    for o in list(sc.objects):
+        if o.type != "MESH": continue
+        z = o.location.z
+        lid = o.name.startswith(("tapa", "asa", "baseAsa")) or (o.name.startswith(("faja", "esquina")) and z > H + 0.05)
+        if lid:
+            mw = o.matrix_world.copy(); o.parent = hinge; o.matrix_parent_inverse = hinge.matrix_world.inverted(); o.matrix_world = mw
+    hinge.rotation_euler = (math.radians(float(os.environ.get("CAJA_GIRO", "-105"))), 0, 0)
+    # Los cantos verticales se cortan a la altura del cuerpo.
+    for o in sc.objects:
+        if o.type == "MESH" and o.name.startswith("canto"):
+            o.scale.z = H / (H + LID + 0.02); o.location.z = H / 2 + 0.01
+    beam = mat("luz", c["rim"], 0, 1, c["rim"], 30)
+    box("brillo", (W - 0.12, D - 0.12, 0.02), (0, 0, H - 0.04), beam, 0.0)
+    # Rayos de luz que salen hacia arriba (conos que se desvanecen).
+    fade = bpy.data.materials.new("haz"); fade.use_nodes = True
+    nt = fade.node_tree; N_ = nt.nodes; L_ = nt.links
+    em = N_.new("ShaderNodeEmission"); em.inputs[0].default_value = c["rim"]; em.inputs[1].default_value = 3
+    tr = N_.new("ShaderNodeBsdfTransparent")
+    mx = N_.new("ShaderNodeMixShader")
+    tc = N_.new("ShaderNodeTexCoord"); sep = N_.new("ShaderNodeSeparateXYZ")
+    L_.new(tc.outputs["Generated"], sep.inputs[0])
+    pw = N_.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 0.45
+    L_.new(sep.outputs["Z"], pw.inputs[0]); L_.new(pw.outputs[0], mx.inputs[0]); L_.new(em.outputs[0], mx.inputs[1]); L_.new(tr.outputs[0], mx.inputs[2])
+    out = N_["Material Output"]; L_.new(mx.outputs[0], out.inputs[0])
+    try: fade.blend_method = "BLEND"
+    except Exception: pass
+    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.72, radius2=1.25, depth=1.3, location=(0, 0, H + 0.65), end_fill_type="NOTHING")
+    cone = bpy.context.active_object; cone.scale = (1.15, 0.75, 1); cone.data.materials.append(fade)
+    pl = bpy.data.lights.new("dentro", "POINT"); pl.energy = 400; pl.color = c["rim"][:3]
+    po = bpy.data.objects.new("dentro", pl); sc.collection.objects.link(po); po.location = (0, 0, H + 0.4)
+
 for c in CRATES:
+    for o in [o for o in sc.objects if o.type in ("EMPTY", "LIGHT") and o.name in ("bisagra", "dentro")]:
+        bpy.data.objects.remove(o, do_unlink=True)
     build(c)
     rim1.color = c["rim"][:3]; rim2.color = c["rim"][:3]
     sc.render.filepath = os.path.join(OUT, "caja_" + c["id"] + ".png")
     bpy.ops.render.render(write_still=True)
     print("caja", c["id"])
+    open_lid(c)
+    sc.render.filepath = os.path.join(OUT, "caja_" + c["id"] + "_abierta.png")
+    bpy.ops.render.render(write_still=True)
+    print("caja abierta", c["id"])

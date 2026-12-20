@@ -3,6 +3,10 @@
 -- Subidas con OK de Carlos el 2026-12-19.
 return {
 	Cajas = { basica = "rbxassetid://82750470314810", campeon = "rbxassetid://116342792518830", leyenda = "rbxassetid://89000180609607" },
+	-- Misma caja con la tapa abierta y luz de su color (apertura de la ruleta). Vacío = sin subir (esperan OK).
+	CajasAbiertas = { basica = "", campeon = "", leyenda = "" },
+	-- Íconos del HUD en Blender (tools/ui/hud_blender.py, originales en docs/referencias/arte/hud/). Vacío = sprite plano de siempre.
+	HUD = { Trofeo = "", Cinturon = "", Pesa = "", Pin = "" },
 	-- Guante grande de cada familia (768 px, contraluz más fuerte) para las casillas del contenido de una caja.
 	Guantes = {
 		basicos = "rbxassetid://81990575276945", vortice = "rbxassetid://127095158213965", plasma = "rbxassetid://124819114824493",
@@ -11,10 +15,13 @@ return {
 	-- Pase de temporada «Furia Esmeralda» (2026-12-19, tools/ui/pase_blender.py, originales en docs/referencias/arte/temporada/).
 	-- Vacío = todavía sin subir (se ven los íconos de siempre). Se suben solo con OK de Carlos.
 	Temporada = {
-		Banner = "", Escudo = "", Corona = "",
-		Monedas = { "", "", "" }, -- montón chico (≤100), mediano (≤200) y grande
-		Misiones = { pelea = "", gana = "", golpes = "rbxassetid://81990575276945", entreno = "", esquiva = "" },
-		Festejos = { puno_arriba = "", musculo = "", patada = "", baile = "", shuffle = "" },
+		-- Subidas con OK de Carlos el 2026-12-19 (13). El banner y la corona se rehacen antes de subirlos.
+		Banner = "", Corona = "", Escudo = "rbxassetid://119363018652954",
+		Monedas = { "rbxassetid://90240328656362", "rbxassetid://117621271571976", "rbxassetid://90762952919209" }, -- ≤100, ≤200 y más
+		Misiones = { pelea = "rbxassetid://111683593549313", gana = "rbxassetid://97519449985345", golpes = "rbxassetid://81990575276945",
+			entreno = "rbxassetid://105387569593750", esquiva = "rbxassetid://80165974787843" },
+		Festejos = { puno_arriba = "rbxassetid://108105308107400", musculo = "rbxassetid://89364448015582", patada = "rbxassetid://85884747252084",
+			baile = "rbxassetid://106265899970392", shuffle = "rbxassetid://132955356505378" },
 	},
 	-- Color de cada caja en la tienda: luz del fondo, borde al seleccionarla y rayas del nombre.
 	Tonos = { basica = Color3.fromRGB(55, 136, 255), campeon = Color3.fromRGB(255, 186, 52), leyenda = Color3.fromRGB(236, 48, 60) },

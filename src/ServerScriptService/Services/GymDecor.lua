@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Building = require(ReplicatedStorage.Config.Gym)
 local Theme = require(ReplicatedStorage.Config.Theme)
 local SignKit = require(ReplicatedStorage.SignKit)
+local Mueble = require(script.Parent.MueblesKit) -- asientos de grada de Blender (sin modelo subido, bloques)
 local Decor = {}
 local LightConfig = require(ReplicatedStorage.Config.Lighting)
 
@@ -541,7 +542,12 @@ local function stand(folder, center, length, rows, facing, seed, crowd)
 		part(folder, "EscalonArena", size, at(pos.X, FLOOR + height / 2, pos.Z), C.Wainscot, Enum.Material.Concrete, true)
 		local seat = facing.Z ~= 0 and Vector3.new(length, 0.35, depth - 0.6) or Vector3.new(depth - 0.6, 0.35, length)
 		local seatPos = pos - facing * 0.3
-		part(folder, "AsientoArena", seat, at(seatPos.X, FLOOR + height + 0.18, seatPos.Z), row % 2 == 0 and C.AccentRed or C.AccentBlue)
+		local seatColor = row % 2 == 0 and C.AccentRed or C.AccentBlue
+		local seatBase = Vector3.new(seatPos.X, FLOOR + height, seatPos.Z)
+		-- El asiento de Blender mide 4 × 2.2 con el labio al frente (−Z): se estira al largo de la fila.
+		if not Mueble.Place(folder, "asiento", CFrame.lookAt(seatBase, seatBase + facing), { Asiento = seatColor }, Vector3.new(length / 4, 1, (depth - 0.6) / 2.2)) then
+			part(folder, "AsientoArena", seat, at(seatPos.X, FLOOR + height + 0.18, seatPos.Z), seatColor)
+		end
 		if crowd then
 			for t = -length / 2 + 1.5, length / 2 - 1.5, 2.3 do
 				seed += 1

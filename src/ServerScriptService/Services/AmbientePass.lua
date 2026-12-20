@@ -9,6 +9,7 @@ local A = require(ReplicatedStorage.Config.Art).Ambiente
 local Travel = require(ReplicatedStorage.Config.Travel)
 local Theme = require(ReplicatedStorage.Config.Theme)
 local Building = require(ReplicatedStorage.Config.Gym)
+local Mueble = require(script.Parent.MueblesKit) -- lámpara de Blender (sin modelo subido, cilindros)
 
 local Ambiente = {}
 
@@ -37,6 +38,12 @@ local function pendant(folder, position, ceilingY)
 	local L = A.Pendant
 	local cable = ceilingY - position.Y
 	deco(folder, "Cable", Vector3.new(0.14, cable, 0.14), CFrame.new(position + Vector3.new(0, cable / 2, 0)), L.Shade, Enum.Material.Metal)
+	local lamp = Mueble.Place(folder, "lampara", CFrame.new(position - Vector3.new(0, 0.35, 0)), { Hierro = L.Shade, Neon = A.BulbColor })
+	local lampBulb = lamp and lamp:FindFirstChild("lamparaNeon")
+	if lampBulb then
+		spot(lampBulb, Enum.NormalId.Bottom, L.Angle, L.Range, L.Brightness).Color = A.LampColor
+		return
+	end
 	local up = CFrame.new(position) * CFrame.Angles(0, 0, math.pi / 2)
 	for _, step in ipairs(L.Steps) do -- { alto, diámetro, altura }
 		local ring = deco(folder, "Campana", Vector3.new(step[1], step[2], step[2]), up * CFrame.new(step[3], 0, 0), L.Shade, Enum.Material.Metal)
