@@ -172,17 +172,17 @@ local function buildWallBoard(model, info)
 	local W, H = Plaza.BoardSize.X, Plaza.BoardSize.Y
 	local base = CFrame.lookAt(info.Position, info.Position + info.Facing) -- -Z local = hacia la plaza
 	local center = base * CFrame.new(0, Plaza.BoardLift + H / 2, 0)
-	local wood, brass = Color3.fromRGB(92, 62, 44), Color3.fromRGB(196, 150, 82)
-	part(model, "MarcoTablero", Vector3.new(W + 0.8, H + 0.8, 0.5), center * CFrame.new(0, 0, 0.35), wood, Enum.Material.Wood)
-	part(model, "OrillaTablero", Vector3.new(W + 0.3, H + 0.3, 0.3), center * CFrame.new(0, 0, 0.12), brass, Enum.Material.Metal)
-	local board = part(model, "Tablero", Vector3.new(W, H, 0.3), center, Color3.fromRGB(28, 34, 40), Enum.Material.Metal)
-	part(model, "RepisaTablero", Vector3.new(W + 1.2, 0.4, 0.9), center * CFrame.new(0, -H / 2 - 0.6, -0.2), wood, Enum.Material.Wood)
-	-- Foco de galería: lo único que da luz al tablero.
-	local arm = part(model, "BrazoFoco", Vector3.new(0.2, 0.2, 1.6), center * CFrame.new(0, H / 2 + 0.7, -0.8), Color3.fromRGB(43, 38, 36), Enum.Material.Metal)
-	local lamp = part(model, "FocoTablero", Vector3.new(W * 0.7, 0.3, 0.5), arm.CFrame * CFrame.new(0, -0.1, -0.8), Color3.fromRGB(255, 214, 160), Enum.Material.Neon)
-	local spot = Instance.new("SpotLight")
-	spot.Face, spot.Angle, spot.Range, spot.Brightness, spot.Color = Enum.NormalId.Bottom, 80, 18, 1.2, Color3.fromRGB(255, 214, 170)
-	spot.Shadows, spot.Parent = false, lamp
+	-- 2026-12-19 (estilo claro): marco oscuro con neón del color del tablero y su propia luz.
+	local neon = info.Neon or info.Color
+	local dark = Color3.fromRGB(30, 33, 40)
+	part(model, "MarcoTablero", Vector3.new(W + 0.8, H + 0.8, 0.5), center * CFrame.new(0, 0, 0.35), dark, Enum.Material.Metal)
+	local glow = part(model, "NeonTablero", Vector3.new(W + 0.45, H + 0.45, 0.32), center * CFrame.new(0, 0, 0.13), neon, Enum.Material.Neon)
+	glow.Transparency = 0.05
+	local board = part(model, "Tablero", Vector3.new(W, H, 0.3), center, Color3.fromRGB(18, 22, 30), Enum.Material.Metal)
+	part(model, "RepisaTablero", Vector3.new(W + 1.2, 0.4, 0.9), center * CFrame.new(0, -H / 2 - 0.6, -0.2), dark, Enum.Material.Metal)
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Brightness, light.Shadows = neon, 11, 1.1, false
+	light.Parent = glow
 
 	local PPS = 40
 	local PW, PH = W * PPS, H * PPS

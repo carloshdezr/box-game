@@ -517,6 +517,7 @@ local function finish(f, winner, method)
 					DanoHecho = math.floor(f.damage[p] + 0.5), DanoRecibido = math.floor(f.damage[other] + 0.5),
 					Golpes = summary.hits, Esquives = summary.dodges, Bloqueos = summary.blocks, Rounds = f.round,
 					Stats = reward.Stats or {}, Monedas = reward.Monedas or 0, XP = reward.XP or 0, Nota = reward.Nota,
+					Hoy = reward.Hoy, GanadorId = winner and winner:IsA("Player") and winner.UserId or nil,
 					Revancha = otherCharacter ~= nil,
 				})
 			end)
@@ -1146,7 +1147,8 @@ function Fight.Start(combatService)
 										Rival = leaver.DisplayName, Ganador = stayer.DisplayName, GanadorModelo = character,
 										DanoHecho = math.floor(f.damage[stayer] + 0.5), DanoRecibido = math.floor(f.damage[leaver] + 0.5),
 										Golpes = summary.hits, Esquives = summary.dodges, Bloqueos = summary.blocks, Rounds = f.round,
-										Stats = reward.Stats or {}, Monedas = 0, XP = 0, Nota = reward.Nota, Revancha = false })
+										Stats = reward.Stats or {}, Monedas = 0, XP = 0, Nota = reward.Nota, Revancha = false,
+										Hoy = reward.Hoy, GanadorId = stayer.UserId })
 								end)
 							end
 						end

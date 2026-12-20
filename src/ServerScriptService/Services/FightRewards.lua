@@ -39,20 +39,54 @@ function Rewards.Grant(playerData, player, stats, outcome, pvp)
 	local day = playerData.GetField(player, "Peleas") or {}
 	if day.Dia ~= today() then day = { Dia = today(), Sparring = 0, PvP = 0, N = 0 } end
 	local mode = pvp and "PvP" or "Sparring"
+	local fightsToday = day.N or 0
 	local multiplier = (R.Result[outcome] or 1) * R.Mode[mode]
-	if not pvp then multiplier *= R.SparringDecay ^ (day.N or 0) end
+	local first = R.SparringFirst
+	local fresh = not pvp and first and fightsToday < first.Fights -- primeras peleas del día contra Beto
+	if not pvp and not fresh then
+		-- Después de las primeras, cada pelea vale ×SparringDecay de la anterior.
+		multiplier *= R.SparringDecay ^ (fightsToday - (first and first.Fights or 0) + 1)
+	end
 	local room = (pvp and R.PvPDailyCap or R.SparringDailyCap) - (day[mode] or 0)
 	local note
 	local own = carry[player] or {}
 	carry[player] = own
 	local raw = Rewards.Raw(stats)
+	local order = { "Fuerza", "Velocidad", "Defensa", "Stamina" }
+	local amounts = {}
+	if fresh then
+		-- Total fijo entre Min y Max (ganar) repartido según lo que hiciste (restos mayores, sin decimales sueltos).
+		local sum = 0
+		for _, stat in ipairs(order) do sum += raw[stat] end
+		local low = first.Min * (outcome == "Victoria" and 1 or first.LossFactor)
+		local target = math.floor(math.clamp(sum * multiplier, low, first.Max) + 0.5)
+		local shares, given = {}, 0
+		for _, stat in ipairs(order) do
+			local share = sum > 0 and raw[stat] / sum * target or (stat == "Stamina" and target or 0)
+			amounts[stat] = math.floor(share)
+			shares[stat] = share - amounts[stat]
+			given += amounts[stat]
+		end
+		while given < target do
+			local best
+			for _, stat in ipairs(order) do
+				if not best or shares[stat] > shares[best] then best = stat end
+			end
+			amounts[best] += 1
+			shares[best] = -1
+			given += 1
+		end
+	else
+		for _, stat in ipairs(order) do
+			local amount = raw[stat] * multiplier + (own[stat] or 0)
+			amounts[stat] = math.floor(amount + 1e-6)
+			own[stat] = math.max(0, amount - amounts[stat])
+		end
+	end
 	local total = 0
-	for _, stat in ipairs({ "Fuerza", "Velocidad", "Defensa", "Stamina" }) do
+	for _, stat in ipairs(order) do
 		local current = data[stat] or Stats.InitialStat
-		local amount = raw[stat] * multiplier + (own[stat] or 0)
-		local whole = math.floor(amount + 1e-6)
-		own[stat] = math.max(0, amount - whole)
-		whole = math.min(whole, math.max(room - total, 0), math.max(cap - math.floor(current), 0))
+		local whole = math.min(amounts[stat], math.max(room - total, 0), math.max(cap - math.floor(current), 0))
 		if whole > 0 then
 			total += whole
 			table.insert(list, { Stat = stat, Gain = whole, From = current, To = math.min(current + whole, cap), Cap = cap })
@@ -71,12 +105,13 @@ function Rewards.Grant(playerData, player, stats, outcome, pvp)
 		end
 	end
 	for _, entry in ipairs(list) do playerData.SetStat(player, entry.Stat, entry.To) end
-	if room <= 0 then note = pvp and "Llegaste al tope de hoy en PvP" or "Llegaste al tope de hoy contra Beto: ¡entrena en el gym!"
+	if room - total <= 0 then note = pvp and "Llegaste al tope de hoy en PvP" or "Llegaste al tope de hoy contra Beto: ¡entrena en el gym!"
 	elseif #list == 0 then note = "Tus stats ya están al tope de tu rango" end
 	day[mode] = (day[mode] or 0) + total
 	if not pvp then day.N = (day.N or 0) + 1 end
 	playerData.SetField(player, "Peleas", day)
-	return list, total, note
+	-- Para la pantalla de resultado: cuánto llevas hoy en este modo y su tope.
+	return list, total, note, { Usado = day[mode], Tope = pvp and R.PvPDailyCap or R.SparringDailyCap, Modo = mode }
 end
 
 function Rewards.Forget(player)

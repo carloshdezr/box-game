@@ -60,8 +60,8 @@ return {
 		-- 2026-12-19 (docs/GUIA_ESTILO_MAPA.md, Carlos: «que todo parezca el mismo lugar»): una sola paleta cálida
 		-- para lobby, rings y gym. Antes ladrillo gris 164,157,157 y luz fría 214,222,240.
 		Brick = Color3.fromRGB(154, 86, 62), BrickVariant = "LadrilloViejo",
-		LampColor = Color3.fromRGB(255, 206, 157),
-		BulbColor = Color3.fromRGB(255, 210, 150),
+		LampColor = Color3.fromRGB(255, 238, 218), -- 2026-12-19 estilo claro (antes ámbar 255,206,157)
+		BulbColor = Color3.fromRGB(255, 242, 226),
 		RingLight = Color3.fromRGB(255, 244, 226), RingBoost = 0.8, -- focos del ring: blanco cálido, se lee la pelea
 		LightBoost = 0.75, LightRange = 36, LightAngle = 120, -- las luces que ya había en el lobby y el pasillo: más brillo y alcance
 		WashBrightness = 0.9,
@@ -120,5 +120,26 @@ return {
 		Mancha = Color3.fromRGB(22, 22, 24),
 		Hule = Color3.fromRGB(105, 103, 100), -- piso de hule gris oscuro (no negro)
 		Tapete = Color3.fromRGB(78, 80, 84),
+	},
+	-- Estilo claro (2026-12-19, Carlos; referencias docs/referencias/ref-graficos-*.png, solo el estilo):
+	-- paredes blancas/gris claro en todo el edificio, pisos oscuros que contrastan, rings con cuerdas de neón
+	-- azul/rojo por esquina, lona de color, postes metálicos y base que brilla. Lo aplica EstiloClaroPass al final
+	-- (después de LobbyPlaza). Con Enabled = false vuelve el club de ladrillo. Paleta en docs/GUIA_ESTILO_MAPA.md.
+	Claro = {
+		Enabled = true,
+		Wall = Color3.fromRGB(232, 235, 240), WallMaterial = Enum.Material.Plaster, -- todo lo que era ladrillo
+		Trim = Color3.fromRGB(62, 68, 80), -- zoclos y molduras de madera
+		Floor = Color3.fromRGB(66, 58, 56), FloorVariant = "DuelaMadera", -- duela oscura (pisos de madera grandes)
+		Ceiling = Color3.fromRGB(196, 202, 212), Beam = Color3.fromRGB(120, 128, 140),
+		FloorMinArea = 150, -- piezas de madera planas más grandes que esto (studs²) son piso
+		Ring = {
+			Canvas = Color3.fromRGB(198, 74, 82), -- lona coral
+			Logo = Color3.fromRGB(26, 34, 62), -- círculo del centro (antes rojo, no se veía sobre la lona)
+			RopeRed = Color3.fromRGB(255, 60, 84), RopeBlue = Color3.fromRGB(56, 176, 255), RopeThickness = 0.22,
+			Post = Color3.fromRGB(206, 212, 222), PostReflectance = 0.25,
+			Platform = Color3.fromRGB(34, 40, 58), Skirt = Color3.fromRGB(34, 40, 58),
+			Glow = Color3.fromRGB(80, 200, 255), GlowHeight = 0.18, -- franja de neón en la base
+		},
+		BoardWall = Color3.fromRGB(44, 48, 58), -- muro de los tableros: gris oscuro para que resalte el neón
 	},
 }

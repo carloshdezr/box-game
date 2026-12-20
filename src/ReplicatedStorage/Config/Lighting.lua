@@ -10,9 +10,9 @@ return {
 		ClockTime = 10, -- con GeographicLatitude decide por dónde entra el sol
 		GeographicLatitude = -30,
 		Brightness = 5, -- manchas de sol en el piso; el interior en sombra lo lleva Ambient
-		Ambient = Color3.fromRGB(158, 165, 178), -- alto: en celular con gráficos bajos es casi la única luz
+		Ambient = Color3.fromRGB(170, 176, 190), -- 2026-12-19 estilo claro: un poco más de luz pareja -- alto: en celular con gráficos bajos es casi la única luz
 		OutdoorAmbient = Color3.fromRGB(146, 156, 172),
-		ColorShift_Top = Color3.fromRGB(255, 227, 193),
+		ColorShift_Top = Color3.fromRGB(255, 244, 232), -- luz clara y limpia (antes ámbar 255,227,193)
 		ColorShift_Bottom = Color3.fromRGB(43, 53, 69),
 		EnvironmentDiffuseScale = 0.55, -- (2026-12-13: antes 0.45) luz de cielo más pareja en las caras en sombra
 		EnvironmentSpecularScale = 0, -- (v4 mate: antes 0.2) sin reflejos del entorno en personajes ni piso
@@ -25,11 +25,13 @@ return {
 	Sky = { CelestialBodiesShown = false, StarCount = 0 },
 	-- Efectos de postproceso (se crean si no existen; los demás del lugar se apagan).
 	-- 2026-12-13 nítido (Carlos: «vago, de plastilina»): bloom casi apagado y sin bruma; más contraste y color limpio.
-	Bloom = { Intensity = 0.05, Size = 8, Threshold = 2.4 },
+	-- 2026-12-19 (estilo claro, Carlos): Bloom suave para que brille el neón de cuerdas, bases y tableros.
+	Bloom = { Intensity = 0.55, Size = 22, Threshold = 1.35 },
 	-- Skill arte-roblox: contraste +0.1, saturación negativa y tinte cálido (antes saturación +0.14, se veía de juguete).
 	-- v4 (2026-12-14, Carlos: «serio, de anime de pelea, no caricatura brillante»): saturación baja, tinte frío leve.
 	-- Se probaron 3 ajustes (docs/capturas/vfx/v4_look_ajustes.jpg); este queda entre el A y el B.
-	Color = { Brightness = 0, Contrast = 0.14, Saturation = 0, TintColor = Color3.fromRGB(255, 251, 244) },
+	-- 2026-12-19: un poco más de color y tinte neutro (antes saturación 0 y tinte cálido).
+	Color = { Brightness = 0.02, Contrast = 0.1, Saturation = 0.1, TintColor = Color3.fromRGB(252, 253, 255) },
 	SunRays = { Intensity = 0, Spread = 0.5 },
 	Atmosphere = { Density = 0.04, Offset = 0, Color = Color3.fromRGB(211, 225, 239), Decay = Color3.fromRGB(113, 135, 157), Glare = 0, Haze = 0 },
 	-- Estructura de focos del ring (FightService.BuildRing).

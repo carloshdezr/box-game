@@ -191,7 +191,7 @@ Cosmetics.Crates = {
 	},
 	{
 		Id = "leyenda", Name = "Caja Leyenda", Currency = "Robux", ProductId = 0, RobuxPrice = 249, Premium = true,
-		Color = C(220, 50, 90),
+		Color = C(178, 30, 40), -- rojo oscuro (2026-12-19; antes rosa 220,50,90)
 		Odds = { Comun = 0, Raro = 0, Epico = 60, Legendario = 32, Mitico = 8 },
 	},
 }

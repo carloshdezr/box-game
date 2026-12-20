@@ -1,5 +1,80 @@
 # Bitácora
 
+## 2026-12-19 17:15 · [claude] · Diseño
+- Qué hice (la distribución del lobby y las reglas del combate no se movieron):
+  - **Estilo claro en todo el edificio.**
+    - `EstiloClaroPass` es la última pasada al arrancar y toma sus valores de `Config/Art.Claro`.
+    - Todo el ladrillo pasa a pared blanca o gris claro (Plaster) en el lobby, los rings y el gym.
+    - Los pisos de madera grandes pasan a duela oscura. Zoclos grafito, techo gris claro y vigas de metal.
+  - **Rings:**
+    - Cuerdas de neón: rojas del lado del jugador y azules del lado del rival.
+    - Lona coral con el logo azul marino.
+    - Postes de acero con brillo y franja de neón cian arriba y abajo de la base.
+  - **Tableros:**
+    - Marco grafito con neón verde (Victorias), amarillo (Rango) y rojo (Fuerza).
+    - Cada uno tiene su PointLight, que reemplaza al foco viejo, así que no suben las luces.
+  - **Luz:**
+    - Lámparas claras (antes ámbar) y ambiente más parejo.
+    - Bloom suave (0.55 / 22 / 1.35) y saturación +0.1.
+    - `GUIA_ESTILO_MAPA.md` reescrita con la paleta nueva.
+  - **Rendimiento** en Play, en el lobby:
+    - PC: 60.0 FPS y 55.8 en el 5 % peor, contra 59.8 / 55.7 antes.
+    - Celular simulado: 60.0 / 56.3. No había medida previa en celular.
+    - 121 luces antes y después; 1,187 piezas con sombra (antes 1,283).
+  - **Avatar real de Roblox en pantallas** (`ReplicatedStorage/AvatarRetrato`):
+    - Se arma con `GetHumanoidDescriptionFromUserIdAsync` + `CreateHumanoidModelFromDescriptionAsync`.
+    - Aparece en la tarjeta VS, en los retratos redondos junto a las barras de vida y en el festejo del ganador de la pantalla de resultado.
+    - Beto usa su propio aspecto. Si el avatar no carga, se ve la miniatura de Roblox (headshot).
+    - `CosmeticFigure` ahora entiende las uniones AnimationConstraint del avatar nuevo, así que el avatar se anima.
+    - En el ring se sigue peleando con el boxeador del juego.
+  - **Tienda v3**, como `objetivo-tienda-v2.png`:
+    - 3 tarjetas grandes con fondo de ring (cuerdas azul y roja, postes, lona, focos) y luz del color de cada caja.
+    - La caja elegida tiene borde que respira y palomita.
+    - Contenido con % grande, guante (render de Blender ya subido), nombre y etiqueta de rareza.
+    - Panel de monedas con «Te faltan X monedas» y ABRIR, y franja de Exclusivos Leyenda.
+    - Las pestañas van en la fila del título.
+    - Ofertas, Pases y Temporada llevan el mismo fondo de ring con luz de color y su contenido sube.
+  - **Renders de Blender**:
+    - `tools/ui/cajas_blender.py` hace las 3 cajas con fondo transparente. `iconos_guantes.py` acepta tamaño y contraluz por variables y renderizó un guante grande de cada familia.
+    - Originales en `docs/referencias/arte/tienda/`.
+    - **No se subió nada**: falta el OK de Carlos. Mientras tanto, las tarjetas usan el ícono de caja de siempre (`Config/TiendaArte.Cajas` vacío).
+  - **Pantalla de resultado:**
+    - Se esconden el HUD de pelea, los botones, el joystick y el resto de las pantallas mientras está abierta.
+    - Los 4 stats siempre visibles (+0 en gris) y aviso «HOY CONTRA BETO: x / 12 PUNTOS», que se pone naranja al llegar al tope.
+    - El botón SONIDOS (solo existe en Studio) se esconde con cualquier ventana abierta.
+  - **Sparring:**
+    - Las 3 primeras peleas del día contra Beto dan un total fijo de 3 a 5 puntos (perder: al menos 2), repartidos según lo que hiciste.
+    - Desde la 4.ª vuelve la caída ×0.8 hasta el tope de 12 (`Config/Fight.StatRewards.SparringFirst`, `ECONOMIA.md`).
+    - Probado en memoria: dos peleas seguidas dieron +3 cada una (+2 Fuerza, +1 Stamina) y el aviso marcó 3/12 y 6/12.
+  - **Lobby:**
+    - Puerta VIP con puertas dobles de madera oscura, tableros en relieve, molduras y jaladeras doradas. El aviso para entrar sigue en la puerta del portal, ahora invisible.
+    - Caja Leyenda roja oscura en el puesto, en su letrero y en la interfaz.
+- Archivos tocados:
+  - Nuevos:
+    - `src/ServerScriptService/Services/EstiloClaroPass.lua`
+    - `src/ReplicatedStorage/AvatarRetrato.lua`
+    - `src/ReplicatedStorage/Config/TiendaArte.lua`
+    - `tools/ui/cajas_blender.py`
+  - Config: `Art`, `Lighting`, `Plaza`, `Fight` y `Cosmetics` (color de la Leyenda).
+  - Servicios: `Main.server`, `FightRewards`, `FightService`, `LeaderboardService` y `LobbyPlaza`.
+  - Módulos: `CosmeticFigure` y `TiendaUI`.
+  - Scripts del jugador: `Crates`, `FightIntro`, `FightHUD`, `ResultadoPelea` y `SalaSonidos`.
+  - Herramientas: `tools/guantes/iconos_guantes.py`.
+  - Docs: `GUIA_ESTILO_MAPA`, `ECONOMIA`, `comparacion.html` y la carpeta `estilo-claro/`.
+- Cómo probarlo:
+  - Play en el lugar de pruebas, en PC y en el simulador de celular.
+  - Recorre el lobby, los rings y el gym.
+  - Abre la tienda en sus 4 pestañas.
+  - Pelea contra Beto más de 25 s y mira la pantalla VS, las barras, el festejo y el resultado.
+  - Capturas en [comparacion.html#claro](propuestas-codex/comparacion.html#claro).
+- Qué quedó mal o pendiente:
+  - Las imágenes de Blender (3 cajas y 5 guantes grandes) esperan el OK de Carlos para subirse. Al subirlas, sus ids van en `Config/TiendaArte.Cajas`.
+  - Los guantes de la tienda ya usan los íconos de Blender que estaban subidos.
+  - Con un festejo de cabeza (Giro de cabeza), el avatar festeja de cabeza en la parte alta del recuadro.
+  - Falta probar el avatar del rival en PvP con dos jugadores.
+  - La pestaña Temporada no tiene fondo de ring en sus celdas: solo se movió hacia arriba.
+- Siguiente paso recomendado: que Carlos apruebe los renders para subirlos y probar PvP con dos jugadores.
+
 ## 2026-12-18 19:00 · [claude] · Diseño
 - Qué hice:
   - **Detalles del lobby** (la distribución aprobada no se movió):

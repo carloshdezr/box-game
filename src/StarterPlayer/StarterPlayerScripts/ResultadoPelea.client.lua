@@ -12,6 +12,9 @@ local Figure = require(ReplicatedStorage:WaitForChild("CosmeticFigure"))
 local Cosmetics = require(ReplicatedStorage.Config:WaitForChild("Cosmetics"))
 local FightConfig = require(ReplicatedStorage.Config:WaitForChild("Fight"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Avatar = require(ReplicatedStorage:WaitForChild("AvatarRetrato"))
+local StatsConfig = require(ReplicatedStorage.Config:WaitForChild("Stats"))
+local GuiService = game:GetService("GuiService")
 local player = Players.LocalPlayer
 
 local C, U, O = Color3.fromRGB, UDim2.fromScale, UDim2.fromOffset
@@ -20,6 +23,8 @@ local BLUE, RED = C(32, 96, 255), C(251, 41, 68)
 local W, H = 1180, 660 -- lienzo de diseño; se escala para caber en PC y celular
 local STAT_COLOR = { Fuerza = C(242, 74, 66), Velocidad = C(255, 196, 46), Stamina = C(64, 200, 96), Defensa = C(64, 140, 255) }
 local STAT_NAME = { Fuerza = "FUERZA", Velocidad = "VELOCIDAD", Stamina = "STAMINA", Defensa = "DEFENSA" }
+local STAT_ORDER = { "Fuerza", "Velocidad", "Stamina", "Defensa" } -- los 4 siempre visibles (+0 en gris)
+local GRAY = C(128, 136, 152)
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "ResultadoPelea", false, 45, false
@@ -169,9 +174,36 @@ rematch.TextSize, leave.TextSize = 17, 20
 ---------------------------------------------------------------- animación
 local token
 local stopFigure
+-- Mientras la pantalla está abierta se esconde todo lo demás: HUD de pelea, botones, joystick y SONIDOS.
+local hidden, touchBefore, hideLoop = {}, nil, nil
+local function coverOthers(on)
+	if on and not hideLoop then
+		touchBefore = GuiService.TouchControlsEnabled
+		GuiService.TouchControlsEnabled = false
+		hideLoop = RunService.RenderStepped:Connect(function()
+			for _, other in ipairs(player.PlayerGui:GetChildren()) do
+				-- FightHUD se esconde solo al ver esta pantalla abierta.
+				if other:IsA("ScreenGui") and other ~= gui and other.Enabled and other.Name ~= "FightHUD" then
+					hidden[other] = true
+					other.Enabled = false
+				end
+			end
+		end)
+	elseif not on and hideLoop then
+		hideLoop:Disconnect()
+		hideLoop = nil
+		for other in pairs(hidden) do
+			if other.Parent then other.Enabled = true end
+		end
+		hidden = {}
+		GuiService.TouchControlsEnabled = touchBefore ~= false
+	end
+end
+
 local function close()
 	token = nil
 	gui.Enabled = false
+	coverOthers(false)
 	blur.Enabled = false
 	if stopFigure then stopFigure() stopFigure = nil end
 	for _, child in ipairs(figureHolder:GetChildren()) do child:Destroy() end
@@ -219,19 +251,52 @@ local function show(data)
 	winnerName.Text = Kit.Upper(tie and player.DisplayName or data.Ganador or "")
 	winnerTag.Text = tie and "EMPATE" or (won and "GANADOR · TÚ" or "GANADOR")
 	for _, v in ipairs(chips) do v.Text = "0" end
-	for _, r in ipairs(rows) do r.row.Visible = false end
 	coinsText.Text, xpText.Text = "+0", "+0"
-	note.Text = data.Nota or ""
-	statsTitle.Text = #(data.Stats or {}) > 0 and "STATS GANADOS" or "STATS"
+	-- Aviso del límite diario (servidor: FightRewards).
+	local today = data.Hoy
+	local daily = ""
+	if type(today) == "table" and today.Tope then
+		daily = string.format("HOY %s: %d / %d PUNTOS", today.Modo == "PvP" and "EN PVP" or "CONTRA BETO", today.Usado or 0, today.Tope)
+	end
+	local parts = {}
+	if data.Nota and data.Nota ~= "" then table.insert(parts, data.Nota) end
+	if daily ~= "" then table.insert(parts, daily) end
+	note.Text = table.concat(parts, "   ·   ")
+	note.TextColor3 = (type(today) == "table" and (today.Usado or 0) >= (today.Tope or math.huge)) and C(255, 170, 70) or C(220, 228, 240)
+	statsTitle.Text = "STATS GANADOS"
+	-- Las 4 filas siempre: lo ganado se anima; lo demás queda en +0 gris con su valor actual.
+	local gained = {}
+	for _, entry in ipairs(data.Stats or {}) do gained[entry.Stat] = entry end
+	local cap = StatsConfig.RankCaps[player:GetAttribute("Rango") or "Novato"] or 100
+	for i, stat in ipairs(STAT_ORDER) do
+		local r = rows[i]
+		local entry = gained[stat]
+		local current = entry and entry.From or (player:GetAttribute(stat) or 0)
+		local top = entry and entry.Cap or cap
+		r.row.Visible = true
+		r.stat = stat
+		Kit.SetSprite(r.icon, "Stat" .. stat)
+		r.icon.ImageTransparency = entry and 0 or 0.45
+		Kit.SetBarColor(r.bar, entry and (STAT_COLOR[stat] or GOLD) or GRAY)
+		r.bar.value = -1
+		Kit.SetBar(r.bar, current / math.max(top, 1))
+		r.value.Text = string.format("%d / %d", math.floor(current), top)
+		r.gain.Text = "+0 " .. STAT_NAME[stat]
+		r.gain.TextColor3 = GRAY
+	end
 	rematch.Text = "REVANCHA"
 	Kit.Disable(rematch, not data.Revancha)
 	-- Figura del ganador en su festejo (copia del personaje; el NPC si ganó Beto).
 	for _, child in ipairs(figureHolder:GetChildren()) do child:Destroy() end
 	local model = data.GanadorModelo
 	if tie then model = player.Character end
+	-- 2026-12-19: si ganó un jugador, festeja con su avatar real de Roblox (si no carga, con su boxeador).
+	local winnerId = tie and player.UserId or data.GanadorId
+	local avatar = winnerId and Avatar.Ready(winnerId)
 	if model and model.Parent then
 		local emote = Cosmetics.EmoteOf(model:GetAttribute("Festejo") or (model == player.Character and player:GetAttribute("FestejoEquipado")) or nil)
-		local ok, view, stop = pcall(Figure.Create, figureHolder, "Festejo", emote, U(1, 1), { Animated = true, Character = model })
+		local ok, view, stop = pcall(Figure.Create, figureHolder, "Festejo", emote, U(1, 1),
+			{ Animated = true, Character = avatar or model, Distance = avatar and 0.95 or 1.3 })
 		if ok and view then
 			view.ZIndex = 4
 			stopFigure = stop
@@ -241,6 +306,7 @@ local function show(data)
 	blur.Parent = workspace.CurrentCamera
 	blur.Enabled = true
 	gui.Enabled = true
+	coverOthers(true)
 	-- Entrada: fondo, los dos lados deslizándose, el título que rebota.
 	back.BackgroundTransparency = 1
 	TweenService:Create(back, TweenInfo.new(0.25), { BackgroundTransparency = 0.2 }):Play()
@@ -260,24 +326,21 @@ local function show(data)
 		task.wait(0.07)
 	end
 	task.wait(0.4)
-	-- Stats uno por uno: aparece la fila, cuenta el +N y sube la barra.
-	for i, entry in ipairs(data.Stats or {}) do
-		if token ~= mine or i > #rows then break end
-		local r = rows[i]
-		r.row.Visible = true
-		Kit.SetSprite(r.icon, "Stat" .. entry.Stat)
-		Kit.SetBarColor(r.bar, STAT_COLOR[entry.Stat] or GOLD)
-		r.bar.value = -1
-		Kit.SetBar(r.bar, entry.From / math.max(entry.Cap, 1))
-		r.value.Text = string.format("%d / %d", math.floor(entry.From), entry.Cap)
-		r.gain.Text = "+" .. entry.Gain .. " " .. (STAT_NAME[entry.Stat] or entry.Stat)
-		r.gain.TextColor3 = STAT_COLOR[entry.Stat] or GOLD
-		Kit.Pop(r.row, 0.7)
-		Audio.Play("UI", nil, 2.5)
-		task.wait(0.25)
-		Kit.SetBar(r.bar, entry.To / math.max(entry.Cap, 1))
-		r.value.Text = string.format("%d / %d", math.floor(entry.To), entry.Cap)
-		task.wait(0.35)
+	-- Stats uno por uno: la fila rebota, cuenta el +N y sube la barra.
+	for _, r in ipairs(rows) do
+		local entry = gained[r.stat]
+		if entry then
+			if token ~= mine then break end
+			r.icon.ImageTransparency = 0
+			r.gain.Text = "+" .. entry.Gain .. " " .. (STAT_NAME[entry.Stat] or entry.Stat)
+			r.gain.TextColor3 = STAT_COLOR[entry.Stat] or GOLD
+			Kit.Pop(r.row, 0.7)
+			Audio.Play("UI", nil, 2.5)
+			task.wait(0.25)
+			Kit.SetBar(r.bar, entry.To / math.max(entry.Cap, 1))
+			r.value.Text = string.format("%d / %d", math.floor(entry.To), entry.Cap)
+			task.wait(0.35)
+		end
 	end
 	if token ~= mine then return end
 	-- Monedas y XP.
@@ -300,6 +363,7 @@ Remotes:WaitForChild("ResultadoPelea").OnClientEvent:Connect(function(data)
 		return
 	end
 	local model = data.GanadorModelo
+	if data.GanadorId then Avatar.Preload(data.GanadorId) end
 	local deadline = os.clock() + 6
 	task.wait(0.3)
 	while os.clock() < deadline and model and model.Parent

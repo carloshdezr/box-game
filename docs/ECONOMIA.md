@@ -16,7 +16,8 @@ Al terminar cada pelea, en sparring contra Beto o en PvP, el servidor da stats s
 **Multiplicadores:**
 - Resultado: ganar ×1.25, empate ×0.9, perder ×0.6. Si el rival se va, ganas por abandono y recibes los stats, pero sin monedas, XP ni victoria.
 - Modo: PvP ×1 y sparring ×0.45.
-- Sparring cada vez vale menos: cada pelea contra Beto del mismo día vale ×0.8 de la anterior (la 1.ª ×1, la 4.ª ×0.51, la 8.ª ×0.21).
+- **Primeras 3 peleas del día contra Beto (2026-12-19):** dan un total fijo de **3 a 5 puntos** (`StatRewards.SparringFirst`). El total sale de lo que hiciste × resultado × 0.45 y se ajusta a ese rango: ganar da al menos 3, perder al menos 2 (×0.67), y nunca más de 5. Se reparte entre los 4 stats según lo que hiciste (golpes → Fuerza, esquives → Velocidad, minutos y rounds → Stamina, bloqueos → Defensa), redondeando por el mayor residuo.
+- Desde la 4.ª pelea contra Beto del día vuelve el cálculo normal y cada pelea vale ×0.8 de la anterior (la 4.ª ×1, la 5.ª ×0.8, la 6.ª ×0.64…), hasta el tope de 12 del día. Con 3 peleas buenas ya llevas 9–15, así que la 4.ª suele llenar el día.
 
 **Topes:**
 - Por día (UTC): 12 puntos contra Beto y 60 en PvP. El de PvP evita que dos cuentas se regalen stats.

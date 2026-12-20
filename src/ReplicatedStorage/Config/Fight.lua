@@ -108,7 +108,10 @@ return {
 		MaxPerStat = 3, -- máximo por stat en una pelea (antes de multiplicar)
 		Result = { Victoria = 1.25, Derrota = 0.6, Empate = 0.9, Abandono = 0.6 }, -- ganar da bono; perder da menos, pero algo
 		Mode = { PvP = 1, Sparring = 0.45 }, -- contra Beto se gana bastante menos
-		-- Sparring: cada pelea del día vale menos (×0.8 por cada una anterior) y hay tope diario de puntos.
+		-- Sparring (2026-12-19, pedido de Carlos): las primeras 3 peleas del día contra Beto dan de 3 a 5 puntos
+		-- repartidos según lo que hiciste (perdiendo, de 2 a 5). Después cada pelea vale ×0.8 de la anterior,
+		-- hasta el tope diario de 12.
+		SparringFirst = { Fights = 3, Min = 3, Max = 5, LossFactor = 0.67 },
 		SparringDecay = 0.8,
 		SparringDailyCap = 12,
 		PvPDailyCap = 60, -- también tope en PvP, para que dos cuentas no se regalen stats

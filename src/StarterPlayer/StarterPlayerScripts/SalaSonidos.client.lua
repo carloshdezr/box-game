@@ -66,6 +66,20 @@ end
 
 local open = button(gui, "SONIDOS", UDim2.fromOffset(92, 30))
 open.AnchorPoint, open.Position = Vector2.new(0, 1), UDim2.new(0, 10, 1, -10)
+-- 2026-12-19: se esconde mientras hay una ventana abierta (tienda, equipo…) para no tapar nada.
+do
+	local CollectionService = game:GetService("CollectionService")
+	local function refresh()
+		local any = false
+		for _, w in ipairs(CollectionService:GetTagged("Ventana")) do
+			if w.Visible then any = true break end
+		end
+		open.Visible = not any
+	end
+	local function watch(w) w:GetPropertyChangedSignal("Visible"):Connect(refresh) refresh() end
+	for _, w in ipairs(CollectionService:GetTagged("Ventana")) do watch(w) end
+	CollectionService:GetInstanceAddedSignal("Ventana"):Connect(watch)
+end
 local panel = Instance.new("ScrollingFrame")
 panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0, 1), UDim2.new(0, 10, 1, -46), UDim2.new(0, 320, 0.8, -46)
 panel.BackgroundColor3, panel.BackgroundTransparency, panel.BorderSizePixel = Color3.fromRGB(16, 18, 24), 0.08, 0

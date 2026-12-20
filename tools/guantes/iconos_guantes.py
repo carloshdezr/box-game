@@ -8,11 +8,12 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 TEX = os.path.join(ROOT, "tools", "lowpoly", "exportar", "guantes")
-OUT = os.path.join(TEX, "iconos")
+OUT = os.environ.get("ICONOS_SALIDA") or os.path.join(TEX, "iconos") # 2026-12-19: tarjetas grandes de la tienda
+RIM_BOOST = float(os.environ.get("ICONOS_CONTRALUZ", "1"))
 os.makedirs(OUT, exist_ok=True)
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 only = None if not args or args[0] == "todos" else set(args[0].split(","))
-SIZE = 512
+SIZE = int(os.environ.get("ICONOS_TAMANO", "512"))
 
 # ---------------------------------------------------------------- lista de guantes (Config/Cosmetics.lua)
 src = open(os.path.join(ROOT, "src", "ReplicatedStorage", "Config", "Cosmetics.lua"), encoding="utf-8").read()
@@ -143,6 +144,7 @@ for g in gloves:
         o.data.materials.clear(); o.data.materials.append(m)
     rc = RIM[g["rarity"]]
     rim1.color = rc; rim2.color = rc
+    rim1.energy, rim2.energy = 380 * RIM_BOOST, 260 * RIM_BOOST
     sc.render.filepath = os.path.join(OUT, g["id"] + ".png")
     bpy.ops.render.render(write_still=True)
     print("icono", g["id"], g["design"])

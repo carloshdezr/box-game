@@ -69,7 +69,7 @@ T.PriceButton = priceButton
 
 -- Columna de secciones con tarjetas en fila. En celular la columna se desliza.
 local function sections(ctx, canvas, phone, specs)
-	local x, y, w, h = phone and 20 or 40, phone and 86 or 158, phone and 834 or 1520, phone and 310 or 726
+	local x, y, w, h = phone and 20 or 40, phone and 56 or 112, phone and 834 or 1520, phone and 340 or 772
 	local scroll = ctx.new("ScrollingFrame", { Name = "Secciones", BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = phone and 4 or 8,
 		ScrollBarImageColor3 = Tone.Oro, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y,
 		Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h) }, canvas)
@@ -92,9 +92,31 @@ local function sections(ctx, canvas, phone, specs)
 	return scroll
 end
 
+-- Fondo de ring (2026-12-19, mismo estilo que las tarjetas de CAJAS): luz del color de la tarjeta, cuerdas azul/roja
+-- con postes, lona oscura abajo y focos en las esquinas. Va detrás de todo (ZIndex 1-2).
+local function ring(ctx, frame, color, strength, ropes)
+	strength = strength or 1
+	-- Dentro del marco (sin recortar: el marco dibuja su brillo por fuera).
+	local inner = ctx.new("Frame", { Name = "Ring", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromScale(0.035, 0.04), Size = UDim2.fromScale(0.93, 0.92), ZIndex = 2 }, frame)
+	local function piece(x, y, w, h, c, t)
+		return ctx.new("Frame", { BorderSizePixel = 0, BackgroundColor3 = c, BackgroundTransparency = t or 0, Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h), ZIndex = 2 }, inner)
+	end
+	Kit.Sprite(inner, "Radial", UDim2.fromScale(1.2, 1.3), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.34), ImageColor3 = color, ImageTransparency = 1 - 0.55 * strength, ZIndex = 2 })
+	if ropes ~= false then
+		for _, y in ipairs({ 0.28, 0.36, 0.44 }) do
+			piece(0, y, 0.5, 0.012, Color3.fromRGB(54, 98, 190), 0.6)
+			piece(0.5, y, 0.5, 0.012, Color3.fromRGB(200, 52, 60), 0.6)
+		end
+	end
+	for _, sx in ipairs({ 0.1, 0.9 }) do
+		Kit.Sprite(inner, "Radial", UDim2.fromScale(0.3, 0.34), { AnchorPoint = Center, Position = UDim2.fromScale(sx, 0.06), ImageColor3 = color:Lerp(White, 0.6), ImageTransparency = 1 - 0.4 * strength, ZIndex = 2 })
+	end
+end
+
 -- Tarjeta: ícono a la izquierda, nombre y descripción, botón abajo.
 local function card(ctx, frame, w, h, skin, icon, name, desc, phone)
 	Kit.Skin(frame, "Marco" .. skin, { Cut = math.clamp(w * 0.06, 10, 20), Glow = 0.45 })
+	ring(ctx, frame, Tone[skin] or Tone.Oro, 0.8, false)
 	local s = math.min(h * 0.5, w * 0.3)
 	local holder = ctx.box(frame, w * 0.05, h * 0.08, s, s)
 	if type(icon) == "function" then icon(holder, s) else Kit.Sprite(holder, icon, s, { ZIndex = 3 }) end
@@ -220,6 +242,7 @@ function T.Ofertas(ctx, canvas, phone)
 		local item = Cosmetics.Item("Festejo", product.Item)
 		return function(frame, w, h)
 			Kit.Skin(frame, "Marco" .. item.Rarity, { Cut = math.clamp(w * 0.07, 10, 20), Glow = 0.5 })
+			ring(ctx, frame, Tone[item.Rarity] or Tone.Oro, 0.9)
 			local s = h * 0.52
 			ctx.itemIcon(frame, "Festejo", item, (w - s) / 2, h * 0.03, s, s, {})
 			ctx.text(frame, item.Name, phone and 12 or 19, White, w * 0.05, h * 0.56, w * 0.9, h * 0.12)
@@ -254,13 +277,14 @@ end
 ---------------------------------------------------------------- PASES
 function T.Pases(ctx, canvas, phone)
 	local W = phone and 874 or 1600
-	local cw, ch, top = phone and 392 or 620, phone and 306 or 690, phone and 88 or 168
+	local cw, ch, top = phone and 392 or 620, phone and 320 or 720, phone and 62 or 128
 	local gap = phone and 22 or 60
 	for i, key in ipairs(M.PassOrder) do
 		local pass = M.Passes[key]
 		local owns = player:GetAttribute("Pase" .. key) == true
 		local frame = ctx.box(canvas, (W - 2 * cw - gap) / 2 + (i - 1) * (cw + gap), top, cw, ch, { Name = "Pase_" .. key })
 		Kit.Skin(frame, key == "VIP" and "MarcoOro" or "MarcoAcero", { Cut = phone and 16 or 26, Glow = key == "VIP" and 0.9 or 0.5 })
+		ring(ctx, frame, key == "VIP" and Tone.Oro or Tone.Verde, 1, false)
 		local k = phone and 0.5 or 1
 		Kit.Sprite(frame, "Radial", 300 * k, { AnchorPoint = Center, Position = UDim2.fromOffset(cw / 2, 120 * k), ImageColor3 = key == "VIP" and Tone.Oro or Tone.Verde, ImageTransparency = 0.6 })
 		if key == "VIP" then
@@ -319,7 +343,7 @@ function T.Temporada(ctx, canvas, phone)
 	local premium = player:GetAttribute("TemporadaPremium") == true
 	local active = M.SeasonActive(now())
 	-- Encabezado: nombre, cuenta regresiva, nivel y barra de XP, botón premium.
-	local head = ctx.box(canvas, phone and 20 or 40, phone and 84 or 156, W - (phone and 40 or 80), phone and 54 or 104)
+	local head = ctx.box(canvas, phone and 20 or 40, phone and 58 or 116, W - (phone and 40 or 80), phone and 54 or 104)
 	Kit.Skin(head, "VidrioOro", { Cut = phone and 10 or 16, Glow = 0.4 })
 	local hw = W - (phone and 40 or 80)
 	ctx.text(head, S.Name .. " · " .. S.Theme, phone and 15 or 30, Tone.Oro, 16 * k, 8 * k, 640 * k, 40 * k, { TextXAlignment = Enum.TextXAlignment.Left })
@@ -342,7 +366,7 @@ function T.Temporada(ctx, canvas, phone)
 	ctx.text(head, "PASE PREMIUM: guante, aura y entrada exclusivos", 12 * k + 3, Tone.Oro, hw - 316 * k - 60 * k, 8 * k, 360 * k, 22 * k)
 
 	-- Camino de 30 niveles: arriba gratis, abajo premium.
-	local trackTop = phone and 142 or 274
+	local trackTop = phone and 120 or 240 -- 2026-12-19: las pestañas ya van en la fila del título
 	local cellW, cellH, labelW = phone and 74 or 134, phone and 74 or 150, phone and 62 or 120
 	local trackH = cellH * 2 + (phone and 30 or 50)
 	for row, label in ipairs({ { "GRATIS", "Acero" }, { "PREMIUM", "Oro" } }) do

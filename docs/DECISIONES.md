@@ -1,5 +1,16 @@
 # Decisiones
 
+## 2026-12-19 · Estilo claro en todo el edificio · [claude]
+- Carlos pidió paredes blancas, pisos oscuros, neón en rings y tableros, y luz clara con Bloom suave, tomando solo el estilo de sus referencias.
+- Se hace con una pasada final, `EstiloClaroPass` (`Config/Art.Claro`), en vez de reescribir cada constructor. Así la distribución aprobada no se toca y `Enabled = false` regresa al ladrillo.
+- El neón de cuerdas y bases no lleva luz: el brillo lo da el Bloom. Los tableros cambian su foco por una PointLight, así que el total de luces no sube.
+
+## 2026-12-19 · Avatar real en pantallas · [claude]
+- El avatar de Roblox de cada jugador (HumanoidDescription) se muestra en VS, en las barras y en el resultado. En el ring se sigue peleando con el boxeador del juego, como pidió Carlos.
+
+## 2026-12-19 · Sparring: 3 primeras del día de 3 a 5 · [claude]
+- Las 3 primeras peleas del día contra Beto dan de 3 a 5 puntos repartidos por lo hecho. Después vuelve la caída ×0.8 hasta el tope de 12 del día. Pedido por Carlos.
+
 ## 2026-12-18 · Stats por pelear · [claude]
 - Cada pelea terminada da stats según lo hecho: golpes a Fuerza, esquives a Velocidad, bloqueos a Defensa, y tiempo y rounds a Stamina. Pedido por Carlos.
 - Sparring contra Beto rinde ×0.45, cada pelea del día vale ×0.8 de la anterior y hay tope de 12 al día. PvP tiene tope de 60 al día para que no se regalen stats entre cuentas.

@@ -11,6 +11,9 @@ local Intro=require(RS.Config.Fight).Intro
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui") gui.Name="FightIntro" gui.ResetOnSpawn=false gui.DisplayOrder=39 gui.Enabled=false gui.Parent=player:WaitForChild("PlayerGui")
 local Figure=require(RS.CosmeticFigure)
+-- 2026-12-19: las tarjetas muestran el avatar real de Roblox de cada jugador (Beto, el suyo).
+local Avatar=require(RS.AvatarRetrato)
+Avatar.Preload(player.UserId)
 local U=UDim2.fromScale
 local C=Color3.fromRGB
 local gold,white,ink=C(255,213,34),C(254,253,255),C(13,16,29)
@@ -74,7 +77,11 @@ for i=1,2 do
  local rank=text(card,"",U(.66,.205),U(.315,.245))
  local stats=text(card,"",U(.03,.665),U(.94,.25))
  stats.Font=Enum.Font.GothamBold
- cards[i]={frame=frame,image=image,name=name,rank=rank,stats=stats}
+ -- Retrato de reserva mientras carga el avatar (o si no carga): la miniatura oficial.
+ local thumb=Instance.new("ImageLabel")
+ thumb.Name,thumb.BackgroundTransparency,thumb.Size,thumb.ScaleType,thumb.Visible="Reserva",1,U(1,1),Enum.ScaleType.Fit,false
+ thumb.Parent=image
+ cards[i]={frame=frame,image=image,name=name,rank=rank,stats=stats,thumb=thumb}
 end
 local vs=box(shade,.5,.455,.16,.28,ink,1)
 vs.AnchorPoint=Vector2.new(.5,.5)
@@ -106,16 +113,32 @@ local function rivalOf(ring)
   local otherId=second==player.UserId and ring:GetAttribute("Jugador") or second
   local other=game:GetService("Players"):GetPlayerByUserId(otherId or 0)
   local name=second==player.UserId and ring:GetAttribute("NombreJugador") or ring:GetAttribute("Rival")
-  return other and other.Character,name or "Rival",other and (other:GetAttribute("Rango") or "Novato")
+  return other and other.Character,name or "Rival",other and (other:GetAttribute("Rango") or "Novato"),other and other.UserId
  end
  local fighters=ring:FindFirstChild("Peleadores")
  local best=fighters and fighters:FindFirstChild("Rival")
  return best,ring:GetAttribute("Rival") or "Rival",best and best:GetAttribute("Rango") or "SPARRING"
 end
+-- Avatar real si es un jugador; si aún carga, su miniatura; Beto usa su modelo del ring.
+local function portrait(card,character,userId,red)
+ if userId then
+  local model=Avatar.Ready(userId)
+  if not model then
+   Avatar.Preload(userId)
+   card.thumb.Image=Avatar.Thumb(userId,"Avatar") card.thumb.Visible=true
+   return nil
+  end
+  local view=Figure.Corner(card.image,model,red,{Avatar=true})
+  card.thumb.Visible=view==nil
+  return view
+ end
+ card.thumb.Visible=false
+ return Figure.Corner(card.image,character,red)
+end
 local function rivalPortrait(ring)
- playerViewport=playerViewport or Figure.Corner(cards[1].image,player.Character,false)
- local best,_,rank=rivalOf(ring)
- viewport=viewport or Figure.Corner(cards[2].image,best,true)
+ playerViewport=playerViewport or portrait(cards[1],player.Character,player.UserId,false)
+ local best,_,rank,rivalId=rivalOf(ring)
+ viewport=viewport or portrait(cards[2],best,rivalId,true)
  cards[2].rank.Text=Kit.Upper(rank or "SPARRING")
  cards[2].stats.Text=stats(best and Players:GetPlayerFromCharacter(best))
 end
@@ -178,7 +201,8 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
   shade.Visible=elapsed<Intro.VSSeconds or workspace:GetServerTimeNow()-shownAt<1.25
   if shade.Visible and (not viewport or not playerViewport) then
    local other=rivalOf(ring)
-   if other and other:FindFirstChild("Head") and player.Character then rivalPortrait(ring) end
+   if other and other:FindFirstChild("Head") and player.Character then rivalPortrait(ring)
+   elseif select(4,rivalOf(ring)) then rivalPortrait(ring) end
   end
   skip.Visible=player:GetAttribute("IntroVista")==true
   banner.Text=""

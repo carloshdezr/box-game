@@ -108,17 +108,27 @@ local function build(silhouette, glove, character)
 	for _, link in ipairs(CHAIN) do
 		local part = copy:FindFirstChild(link[1])
 		local motor = part and part:FindFirstChild(link[3])
-		if motor and motor:IsA("Motor6D") then motors[link[3]] = { C0 = motor.C0, C1 = motor.C1 } end
+		if motor and motor:IsA("Motor6D") then
+			motors[link[3]] = { C0 = motor.C0, C1 = motor.C1 }
+		elseif motor and motor:IsA("AnimationConstraint") and motor.Attachment0 and motor.Attachment1 then
+			-- Avatares de Roblox con articulaciones nuevas (AnimationConstraint): C0/C1 salen de sus Attachments.
+			local a0, a1 = motor.Attachment0, motor.Attachment1
+			if a0.Parent == part then a0, a1 = a1, a0 end
+			motors[link[3]] = { C0 = a0.CFrame, C1 = a1.CFrame }
+		end
 	end
 	local attached = {}
 	local links = {}
 	for _, j in ipairs(copy:GetDescendants()) do
+		local a, b
 		if (j:IsA("JointInstance") and not j:IsA("Motor6D")) or j:IsA("WeldConstraint") then
-			local a, b = j.Part0, j.Part1
-			if a and b then
-				links[a] = links[a] or {} links[b] = links[b] or {}
-				table.insert(links[a], b) table.insert(links[b], a)
-			end
+			a, b = j.Part0, j.Part1
+		elseif j:IsA("RigidConstraint") and j.Attachment0 and j.Attachment1 then
+			a, b = j.Attachment0.Parent, j.Attachment1.Parent -- accesorios de avatares de Roblox
+		end
+		if a and b then
+			links[a] = links[a] or {} links[b] = links[b] or {}
+			table.insert(links[a], b) table.insert(links[b], a)
 		end
 	end
 	-- Cada pieza suelta toma como base la pieza del cuerpo a la que llega por uniones (búsqueda a lo ancho).
@@ -324,8 +334,11 @@ local function guardPortrait(fig,red)
  end
 end
 -- Solo el clon del VS usa la equipación de esquina. El modelo vivo conserva su inventario.
-function Figure.Corner(parent, character, red)
- if not character or not character:FindFirstChild("Head") or not character:FindFirstChild("BoxingGloves") then return end
+-- options.Avatar = avatar real de Roblox (sin guantes ni camiseta del club); options.Bust = solo cabeza y hombros.
+function Figure.Corner(parent, character, red, options)
+ options=options or {}
+ if not character or not character:FindFirstChild("Head") then return end
+ if not options.Avatar and not character:FindFirstChild("BoxingGloves") then return end
  local color=red and Color3.fromRGB(232,34,55) or Color3.fromRGB(34,95,249)
  local fig=build(false,{Color=color},character)
  if not fig then return end
@@ -339,13 +352,13 @@ function Figure.Corner(parent, character, red)
  local world=Instance.new("WorldModel",view)
  fig.model.Parent=world
  local shirt=fig.model:FindFirstChild("UpperTorso")
- if shirt and red then
+ if shirt and red and not options.Avatar then
   local surface=shirt:FindFirstChildOfClass("SurfaceAppearance")
   if surface then surface.Color=Color3.fromRGB(32,29,38) end
   shirt.Color=Color3.fromRGB(32,29,38)
  end
  local belt=fig.model:FindFirstChild("Cinturon",true)
- if belt then belt.Color=color end
+ if belt and not options.Avatar then belt.Color=color end
  local guard=clipData("Guardia")
  pose(fig,guard and sample(guard,.12) or {},CFrame.new(0,3,0))
  guardPortrait(fig,red)
@@ -354,7 +367,17 @@ function Figure.Corner(parent, character, red)
  local aim=head.Position-Vector3.yAxis*.77+Vector3.new(0,0,-.4)
  camera.FieldOfView=28
  local dir=Vector3.new(red and -1 or 1,.07,-1).Unit
- camera.CFrame=CFrame.lookAt(aim+dir*6.58,aim)
+ local distance=6.58
+ if options.Avatar then
+  -- Cabezas de avatar de todos los tamaños: el encuadre sale del tamaño real de la cabeza.
+  local size=head.Size
+  aim=head.Position-Vector3.yAxis*size.Y*(options.Bust and .25 or .55)
+  distance=math.max(size.Y,size.X)*(options.Bust and 3.4 or 3)
+ elseif options.Bust then
+  aim=head.Position-Vector3.yAxis*.3
+  distance=4.2
+ end
+ camera.CFrame=CFrame.lookAt(aim+dir*distance,aim)
  view.CurrentCamera=camera
  view.Parent=parent
  return view

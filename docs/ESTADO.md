@@ -1,5 +1,15 @@
 # Estado actual del proyecto
 
+## Estilo claro, avatar real y tienda v3 · 2026-12-19 · [claude]
+- [x] Paredes blancas y pisos oscuros en todo el edificio. Rings de neón, tableros con neón y luz propia, y luz clara con Bloom suave. Rendimiento igual o mejor (60 FPS, 121 luces).
+- [x] Avatar real de Roblox en la pantalla VS, en los retratos de las barras y en el festejo del resultado. Hay retrato de reserva.
+- [x] Tienda rehecha como el objetivo v2, con el mismo estilo en Ofertas, Pases y Temporada.
+- [x] Resultado sin el HUD ni el joystick, con los 4 stats y el aviso del límite del día.
+- [x] Sparring: las 3 primeras peleas del día dan de 3 a 5 puntos.
+- [x] Puerta VIP doble de madera y Leyenda roja oscura.
+- [ ] Subir los renders de Blender de las cajas cuando Carlos dé el OK.
+- [ ] Probar PvP con dos jugadores.
+
 ## Detalles del lobby, stats por pelear y resultado · 2026-12-18 · [claude]
 - [x] Detalles del lobby: cajas como las de la interfaz, guantes reales, tendero visible, puerta VIP oscura y elegante, máquinas de bebidas con botellas y tableros libres del panel de stats. [Capturas](propuestas-codex/comparacion.html#detalles).
 - [x] Stats por pelear calculados en el servidor, con topes por día y por rango ([ECONOMIA](ECONOMIA.md)).

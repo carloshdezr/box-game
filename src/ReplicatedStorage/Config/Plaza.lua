@@ -28,9 +28,9 @@ return {
 	-- (arriba a la izquierda) no los tapa. Girarlos hacia el spawn no sirve: se tapan entre ellos.
 	BoardWall = { From = V2(-17.1, 37.7), To = V2(-13.9, 52.4), Height = 17.5 },
 	Boards = {
-		{ Id = "Victorias", Title = "VICTORIAS", Icon = "Trofeo", Color = rgb(52, 102, 172), Position = Vector3.new(-16.13, 20.5, 40.26), Facing = Vector3.new(0.977, 0, -0.213) },
-		{ Id = "Rango", Title = "RANGO", Icon = "Corona", Color = rgb(196, 112, 50), Position = Vector3.new(-15.11, 20.5, 44.96), Facing = Vector3.new(0.977, 0, -0.213) },
-		{ Id = "Fuerza", Title = "FUERZA", Icon = "StatFuerza", Color = rgb(168, 52, 44), Position = Vector3.new(-14.09, 20.5, 49.67), Facing = Vector3.new(0.977, 0, -0.213) },
+		{ Id = "Victorias", Title = "VICTORIAS", Icon = "Trofeo", Color = rgb(34, 140, 70), Neon = rgb(70, 255, 120), Position = Vector3.new(-16.13, 20.5, 40.26), Facing = Vector3.new(0.977, 0, -0.213) },
+		{ Id = "Rango", Title = "RANGO", Icon = "Corona", Color = rgb(190, 144, 26), Neon = rgb(255, 214, 60), Position = Vector3.new(-15.11, 20.5, 44.96), Facing = Vector3.new(0.977, 0, -0.213) },
+		{ Id = "Fuerza", Title = "FUERZA", Icon = "StatFuerza", Color = rgb(184, 40, 54), Neon = rgb(255, 64, 84), Position = Vector3.new(-14.09, 20.5, 49.67), Facing = Vector3.new(0.977, 0, -0.213) },
 	},
 
 	-- Puesto de la tienda (lado este): mostrador mirando a la plaza, cajas a la vista y tendero.
@@ -41,7 +41,7 @@ return {
 		Crates = { -- Config/Cosmetics → Crates; el color sale de ahí
 			{ Id = "basica", Title = "BÁSICA", Icon = "CajaBasica", Z = 46.5, Emblem = "Estrella", Trim = rgb(206, 212, 222), Body = rgb(30, 33, 42) },
 			{ Id = "campeon", Title = "CAMPEÓN", Icon = "CajaCampeon", Z = 49.7, Emblem = "Corona", Trim = rgb(214, 168, 70), Body = rgb(70, 22, 30) },
-			{ Id = "leyenda", Title = "LEYENDA", Icon = "CajaLeyenda", Z = 52.9, Emblem = "CoronaRoja", Trim = rgb(232, 92, 112), Body = rgb(46, 24, 58) },
+			{ Id = "leyenda", Title = "LEYENDA", Icon = "CajaLeyenda", Z = 52.9, Emblem = "CoronaRoja", Trim = rgb(176, 32, 40), Body = rgb(56, 12, 16) }, -- rojo oscuro (2026-12-19)
 		},
 		Glow = rgb(255, 160, 70),
 	},

@@ -324,6 +324,23 @@ local function vipDoor(model, frame, width, height, glow)
 			seg.CFrame = CFrame.lookAt((p0 + p1) / 2, p1) * CFrame.Angles(0, math.rad(90), 0)
 		end
 	end
+	-- Puertas dobles de madera oscura con tableros en relieve, molduras y jaladeras doradas (2026-12-19):
+	-- tapan la puerta del portal (que queda invisible con su aviso para entrar).
+	local woodDark = rgb(40, 22, 16)
+	local leafW, leafH = width / 2 - 0.08, height - 0.2
+	for _, s in ipairs({ -1, 1 }) do
+		local cx = s * (width / 4 + 0.02)
+		part(model, "HojaVIP", V3(leafW, leafH, 0.25), frame * CF(cx, leafH / 2, -0.55), woodDark, Enum.Material.Wood)
+		for _, y in ipairs({ height * 0.27, height * 0.68 }) do
+			local ph = height * 0.3
+			part(model, "MolduraHojaVIP", V3(leafW - 0.7, ph + 0.24, 0.06), frame * CF(cx, y, -0.7), DARK_GOLD, Enum.Material.Metal).Reflectance = 0.25
+			part(model, "TableroHojaVIP", V3(leafW - 0.95, ph, 0.1), frame * CF(cx, y, -0.74), woodDark:Lerp(BLACK, 0.4), Enum.Material.Wood)
+		end
+		local handle = part(model, "JaladeraVIP", V3(0.18, 2.4, 0.18), frame * CF(s * 0.5, height * 0.48, -0.86), C.Gold, Enum.Material.Metal)
+		handle.Reflectance = 0.3
+		part(model, "BaseJaladeraVIP", V3(0.4, 2.8, 0.06), frame * CF(s * 0.5, height * 0.48, -0.7), BLACK, Enum.Material.Metal)
+	end
+	part(model, "JuntaVIP", V3(0.14, leafH, 0.3), frame * CF(0, leafH / 2, -0.58), DARK_GOLD, Enum.Material.Metal)
 	-- Dos apliques de luz cálida a los lados y la luz dorada de la puerta.
 	for _, s in ipairs({ -1, 1 }) do
 		local at = frame * CF(s * (width / 2 + 0.8), height * 0.78, -1.3)
@@ -346,7 +363,8 @@ local function paintVIPPortal(portal)
 			elseif d.Name == "Rotulo" then
 				d.Color, d.Material = BLACK, Enum.Material.Metal
 			elseif d.Name == "Puerta" then
-				d.Color, d.Material = rgb(40, 14, 20), Enum.Material.Fabric
+				-- Las puertas dobles de madera (vipDoor) la tapan; aquí solo queda su aviso para entrar.
+				d.Transparency = 1
 			end
 		end
 	end

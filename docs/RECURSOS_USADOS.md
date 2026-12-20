@@ -1,5 +1,11 @@
 # Recursos usados de la Creator Store
 
+- **2026-12-19 · Renders de la tienda con Blender 5.3 (local, ya instalado; no se bajó nada de GitHub ni se instaló ninguna skill nueva)**:
+  - Las cajas salen de `tools/ui/cajas_blender.py`: modelo hecho por código, sin IA.
+  - Los guantes salen de `tools/guantes/iconos_guantes.py`.
+  - Originales en `docs/referencias/arte/tienda/`.
+  - **Sin subir**: esperan el OK de Carlos.
+
 - **2026-12-15 · Piezas de interfaz propias** (exportadas de las maquetas con `tools/ui/exportar.py`, sin IA; subidas con OK de Carlos; originales en `docs/referencias/arte/ui/`): `HojaMarcos` rbxassetid://133079801255577, `HojaPiezas` rbxassetid://79524732033933, `HojaCajas` rbxassetid://105814861963416.
 
 - **2026-12-15 · Texturas de efecto propias** (script `tools/vfx/energia.py`, sin IA): `latigo` rbxassetid://84965787415231, `latigo_b` rbxassetid://106380356766134.

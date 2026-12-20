@@ -95,6 +95,34 @@ local function panel(left, skin, color)
 end
 local mine = panel(true, "VidrioAzul", Kit.Tone.Azul)
 local rival = panel(false, "VidrioRojo", Kit.Tone.Rojo)
+-- Retratos redondos (2026-12-19): el avatar real de Roblox de cada jugador; Beto, su propio aspecto.
+local Avatar = require(ReplicatedStorage:WaitForChild("AvatarRetrato"))
+Avatar.Preload(player.UserId)
+for _, entry in ipairs({ mine, rival }) do
+	local left = entry == mine
+	local holder = Instance.new("Frame")
+	holder.Name, holder.Size, holder.ZIndex = "Retrato", UDim2.fromOffset(92, 92), 3
+	holder.Position = UDim2.fromOffset(left and -78 or 456, 7)
+	holder.BackgroundColor3, holder.ClipsDescendants, holder.Parent = Color3.fromRGB(18, 22, 36), true, entry.frame
+	Kit.Corner(holder, UDim.new(1, 0))
+	local stroke = Instance.new("UIStroke")
+	stroke.Color, stroke.Thickness, stroke.Parent = left and Kit.Tone.Azul or Kit.Tone.Rojo, 4, holder
+	local shine = Instance.new("UIGradient")
+	shine.Rotation, shine.Parent = 90, holder
+	shine.Color = ColorSequence.new(Color3.fromRGB(70, 84, 120), Color3.fromRGB(14, 16, 28))
+	entry.portrait = holder
+end
+local portraitKey, clearPortraits = nil, {}
+local function setPortraits(rivalModel, rivalId)
+	local key = tostring(rivalId or rivalModel)
+	if key == portraitKey then return end
+	portraitKey = key
+	for _, clear in ipairs(clearPortraits) do clear() end
+	clearPortraits = {
+		Avatar.Bust(mine.portrait, player.UserId, nil, false),
+		Avatar.Bust(rival.portrait, rivalId, rivalModel, true),
+	}
+end
 local roundBox = Instance.new("Frame")
 roundBox.Name, roundBox.Size, roundBox.Position, roundBox.Parent = "Reloj", UDim2.fromOffset(156, 130), UDim2.fromOffset(462, 0), top
 Kit.Skin(roundBox, "MarcoOro", { Cut = 34, Glow = 0.8 })
@@ -219,12 +247,24 @@ RunService.RenderStepped:Connect(function()
 		setSignsHidden(fighting)
 		if fighting then Kit.Pop(top, 0.85) end
 	end
-	gui.Enabled = fighting
+	-- La pantalla de resultado tapa todo: mientras está abierta no se ve el marcador.
+	local resultScreen = player.PlayerGui:FindFirstChild("ResultadoPelea")
+	gui.Enabled = fighting and not (resultScreen and resultScreen.Enabled)
 	top.Visible = not player:GetAttribute("IntroCamera") and not (state == "Resultado" and Kit.IsPhone())
-	if not fighting then lastState, lastLife = nil, {} return end
+	if not fighting then
+		lastState, lastLife = nil, {}
+		if portraitKey then
+			portraitKey = nil
+			for _, clear in ipairs(clearPortraits) do clear() end
+			clearPortraits = {}
+		end
+		return
+	end
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
 	local npc, rivalName, flipped = rivalView(ring)
+	local rivalPlayer = npc and Players:GetPlayerFromCharacter(npc)
+	if npc then setPortraits(npc, rivalPlayer and rivalPlayer.UserId or nil) end
 	-- Barras
 	mine.name.Text = Kit.Upper(player.DisplayName)
 	if character then
