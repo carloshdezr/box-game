@@ -285,6 +285,7 @@ local function checkPasses(player)
 			local ok, result = pcall(function() return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.GamePassId) end)
 			owns = ok and result == true
 		end
+		if key == "VIP" and playerData.IsOwnerTest(player) then owns = true end
 		if player.Parent then player:SetAttribute("Pase" .. key, owns) end
 	end
 end

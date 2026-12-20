@@ -37,7 +37,7 @@ end
 ---------------------------------------------------------------- clasificación
 local TABS = {
 	{ Id = "Victorias", Label = "VICTORIAS", Icon = "Trofeo" },
-	{ Id = "Rango", Label = "RANGO", Icon = "Corona" },
+	{ Id = "Rango", Label = "RANGO", Icon = "Estrella" },
 	{ Id = "Racha", Label = "RACHA DE VICTORIAS", Icon = "Doble" },
 }
 -- Valor propio en vivo (igual que el del servidor) y su texto.

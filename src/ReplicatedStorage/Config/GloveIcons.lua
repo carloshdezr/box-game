@@ -1,7 +1,7 @@
 -- Íconos de los guantes (2026-12-13): render del modelo en Blender (tools/guantes/iconos_guantes.py), par de guantes en
 -- tres cuartos con fondo transparente. Los usan la tienda, el inventario, la ruleta y el premio (Crates.client).
 -- 2026-12-19: renders nuevos de 512 px con contraluz (docs/referencias/arte/guantes/), subidos con OK de Carlos.
--- Si un guante no tiene ícono aquí, se muestra la vista 3D en vivo (CosmeticPreview).
+-- Cada guante necesita un render. Las tarjetas nunca crean visores de respaldo.
 return {
 	verde = "rbxassetid://116056183616531",
 	jade_t1 = "rbxassetid://113698433865196", -- 2026-12-20: Furia Esmeralda, con rayos (OK de Carlos)

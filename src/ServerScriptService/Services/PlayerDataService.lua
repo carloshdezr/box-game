@@ -48,13 +48,41 @@ local function publish(player, data)
 		.. "|" .. table.concat(c.Festejos or {}, ",") .. "|" .. table.concat(c.Auras or {}, ",") .. "|" .. table.concat(c.Entradas or {}, ",") .. "|" .. table.concat(c.Poses or {}, ",") or "|||||")
 end
 
-local function update(key, callback, deadline)
+-- La sesión conserva su destino hasta el último guardado, incluso al desconectarse.
+local TEST_STORE = "BoxStudioOwner_v1"
+function Service.IsOwnerTest(player)
+	return game:GetService("RunService"):IsStudio() and game.PlaceId == 111090309292395
+		and game.GameId == 10779249165 and Config.OwnerTestEnabled == true
+		and player.UserId == 5033842342 and player.Name == "zToT1x"
+		and Service.TestMode() == nil
+end
+
+local function prepareTest(data, catalog, season)
+	data.Monedas = math.max(data.Monedas or 0,Config.OwnerTestCoins)
+	local items = table.clone(data.Cosmeticos or {})
+	for _,info in ipairs(catalog.Kinds) do
+		local list = table.clone(items[info.List] or {})
+		for _,item in ipairs(catalog[info.Items]) do
+			if not table.find(list,item.Id) then table.insert(list,item.Id) end
+		end
+		items[info.List] = list
+	end
+	data.Cosmeticos = items
+	data.Perfil = table.clone(data.Perfil or {})
+	data.Perfil.Desbloqueado = true
+	local t = data.Temporada and data.Temporada.Id == season.Id and table.clone(data.Temporada) or {Id=season.Id}
+	t.Premium, t.XP, t.Libre, t.Pago = true, season.Levels * season.XPPerLevel, {}, {}
+	for i=1,season.Levels do t.Libre[i], t.Pago[i] = i,i end
+	data.Temporada = t
+end
+
+local function update(session, callback, deadline)
 	for attempt = 1, Config.Attempts do
 		if deadline and os.clock() >= deadline then
 			return nil, false
 		end
 		local ok, result = pcall(function()
-			return store:UpdateAsync(key, callback)
+			return session.destination:UpdateAsync(session.key, callback)
 		end)
 		if ok then
 			return result, true
@@ -84,7 +112,7 @@ local function save(player, session, release)
 	end
 	session.busy = true
 	local snapshot = table.clone(session.data)
-	local result = update(session.key, function(old)
+	local result = update(session, function(old)
 		if not Schema.Validate(old) or not validLock(old.Session)
 			or old.Session.Id ~= session.id then
 			return nil
@@ -128,6 +156,34 @@ local function load(player)
 		loading = true, loaded = false, data = Schema.New() }
 	sessions[player] = session
 	status(player, "Cargando")
+	local test = Service.IsOwnerTest(player)
+	local seed, catalog, season
+	if test then
+		-- Resolver los módulos antes del callback de UpdateAsync, que no puede ceder.
+		catalog = require(game.ReplicatedStorage.Config.Cosmetics)
+		season = require(game.ReplicatedStorage.Config.Monetizacion).Season
+		-- No escribir en el almacén normal, ni siquiera para tomar el candado.
+		local ok, destination = pcall(function()
+			assert(TEST_STORE ~= Config.StoreName, "Almacenes sin aislar")
+			local sandbox = DataStoreService:GetDataStore(TEST_STORE)
+			if sandbox:GetAsync(session.key) == nil then
+				seed = store:GetAsync(session.key)
+				assert(seed and Schema.Validate(seed), "Perfil de origen no disponible")
+				seed = table.clone(seed)
+				seed.Session = nil
+			end
+			return sandbox
+		end)
+		if not ok then
+			session.loading = false
+			status(player,"Error")
+			warn("[PlayerData] Prueba aislada sin acceso: "..tostring(destination))
+			return
+		end
+		session.destination = destination
+	else
+		session.destination = store
+	end
 	local deadline = os.clock() + Config.LockWaitSeconds
 	local blockedBySession = false
 	local function acquire(old)
@@ -137,7 +193,8 @@ local function load(player)
 			return nil
 		end
 		if old == nil then
-			old = Schema.New()
+			if test and not seed then return nil end
+			old = seed or Schema.New()
 		elseif not Schema.Validate(old) then
 			return nil
 		end
@@ -151,13 +208,17 @@ local function load(player)
 			end
 		end
 		local nextRecord = table.clone(old)
+		if test then
+			prepareTest(nextRecord,catalog,season)
+			if not Schema.Validate(nextRecord) then return nil end
+		end
 		nextRecord.Session = { Id = session.id, Expires = os.time() + Config.SessionLeaseSeconds }
 		return nextRecord
 	end
 	local record
 	while not closing and player.Parent == Players and os.clock() < deadline do
 		local requestOk
-		record, requestOk = update(session.key, acquire, deadline)
+		record, requestOk = update(session, acquire, deadline)
 		if record or not requestOk or not blockedBySession then break end
 		local remaining = deadline - os.clock()
 		if remaining <= 0 then break end
@@ -424,6 +485,7 @@ function Service.Start()
 	if started then return end
 	started = true
 	-- GetDataStore can fail in an unpublished place; load then fails safely too.
+	assert(Config.StoreName ~= TEST_STORE, "El almacén de pruebas no puede usarse en producción")
 	local ok, result = pcall(function() return DataStoreService:GetDataStore(Config.StoreName) end)
 	if ok then store = result else warn("[PlayerData] " .. tostring(result)) end
 	local mode = Service.TestMode()

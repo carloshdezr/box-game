@@ -1,5 +1,12 @@
 # Al publicar: monetización y servidores privados
 
+## Obligatorio antes de publicar · prueba privada
+
+- [ ] Poner `OwnerTestEnabled = false` en `src/ReplicatedStorage/Config/Persistence.lua`, sincronizar y verificar el interruptor en Studio antes de publicar.
+- [ ] Confirmar que `StoreName` apunta al almacén normal y nunca a `BoxStudioOwner_v1`. No migrar la copia ni sus premios. Verificar en una sesión nueva que no se fuerza VIP ni premium.
+
+En Studio, solo para zToT1x en el lugar de pruebas, el modo copia una vez su perfil normal en `BoxStudioOwner_v1`. Los cambios de esa copia no pasan al perfil normal al apagar el interruptor. Los modos de diagnóstico en memoria tienen prioridad.
+
 Esto lo hace el dueño en el [Creator Hub](https://create.roblox.com/dashboard/creations) cuando el juego ya esté publicado. Ninguna IA crea productos ni cobra nada. Mientras los IDs estén en 0, la tienda muestra «PRÓXIMAMENTE» y no se vende nada.
 
 ## 1. Developer Products (compras que se pueden repetir)

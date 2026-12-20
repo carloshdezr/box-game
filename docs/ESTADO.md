@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Equipo, insignias y perfil de pruebas · 2026-12-20 · [codex]
+
+- [x] [Comparación de Equipo con datos de zToT1x](revision-equipo/index.html). 24 tarjetas con render único. Sin visores de guante en la cuadrícula. Prueba en PC y Galaxy A06 simulado.
+- [x] 14 iconos subidos y conectados. Modo de propietario activo en Studio. Desactivar antes de publicar según [PUBLICAR](PUBLICAR.md).
+- [ ] Elegir entre [tres HUD locales](propuestas-codex/hud-nuevo/README.md) y revisar [cuerda y guante](referencias/arte/insignias/RevisionCuerdaGuante.png). No se aplicó ningún HUD nuevo. Pendiente revisión manual del dueño.
+
 ## Revisión de interfaz y mezcla · 2026-12-20 · [codex]
 - [x] Revisión visual de [29 vistas en PC y Galaxy A06 simulado](revision-20/index.html), incluidos Equipo, Torneos, avisos, tienda, pelea y resultado. Pruebas con perfiles temporales.
 - [x] Equipo conserva el personaje al cambiar de guante. Cámara y pose alrededor de 60 actualizaciones/s en Play. Detector de alfa y recorte en herramientas de revisión.

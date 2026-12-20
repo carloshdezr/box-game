@@ -69,13 +69,29 @@ def draw(i):
     elif i==11:polygon([(-.46,-.9),(.02,-.08),(-.58,-.08),(.02,.85),(.63,.85),(.12,.2),(.63,.2)],g)
     elif i==12:polygon(radial(10,.92,.45),g)
     elif i==13:
-        for a in range(16):
-            def pt(j):return (.66*cos(j*pi/16),.7*sin(j*pi/16)-.15)
-            line(pt(a),pt(a+1),mint,.105,-.03)
-        for s in (-1,1):line((s*.65,-.1),(s*.42,-.79),g,.26)
+        # Cuerda larga cruzada, dos empuñaduras separadas.
+        curve=bpy.data.curves.new("cordon","CURVE")
+        curve.dimensions="3D";curve.bevel_depth=.055;curve.bevel_resolution=5
+        spline=curve.splines.new("BEZIER")
+        path=[(-.73,-.26),(-.65,.25),(.26,.15),(.4,.58),(0,.88),(-.4,.58),(-.26,.15),(.65,.25),(.73,-.26)]
+        spline.bezier_points.add(len(path)-1)
+        for n,(x,z) in enumerate(path):
+            p=spline.bezier_points[n];p.co=(x,n*.04,z)
+            p.handle_left_type=p.handle_right_type="AUTO"
+        o=bpy.data.objects.new("cuerda",curve);sc.collection.objects.link(o);put(o,mint,0,False)
+        for s in (-1,1):
+            line((s*.73,-.18),(s*.40,-.85),g,.24,-.04)
+            line((s*.68,-.30),(s*.45,-.76),navy,.25,-.11)
     elif i==14:
-        for n in range(4):line((-.47+n*.29,-.34),(-.47+n*.29,.73 if n==0 else .29-n*.06),ivory,.25)
-        line((-.51,-.23),(.47,-.23),ivory,.43);line((.41,-.17),(.75,.12),ivory,.3);line((-.5,-.48),(.43,-.48),g,.32)
+        def pad(at,scale,m):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,location=at)
+            o=bpy.context.object;o.scale=scale;put(o,m,0)
+        pad((-.09,0,.27),(.64,.47,.65),red)
+        pad((-.04,0,-.12),(.52,.42,.44),red)
+        pad((.49,-.16,.02),(.26,.28,.42),red)
+        line((-.49,-.63),(.47,-.63),navy,.52,-.22)
+        for z in (-.4,-.86):line((-.5,z),(.48,z),g,.075,-.32)
+        line((-.23,-.63),(.21,-.63),ivory,.23,-.35)
     else:
         polygon(radial(16,.95,.48),red);polygon(radial(12,.67,.26),g,-.2);circle(.2,ivory,-.39)
 for i in range(16):
@@ -90,4 +106,4 @@ for o in sc.objects:
         o.location*=2.8;o.data.energy*=6;o.data.size*=2.15
 sc.camera.location=(0,-20,0)
 sc.camera.rotation_euler=(pi/2,0,0)
-render(sc,"Insignias")
+render(sc,"RevisionCuerdaGuante")

@@ -1,5 +1,9 @@
 # Recursos usados de la Creator Store
 
+## 2026-12-20 · Insignias aprobadas
+
+[Aprobadas14.png](referencias/arte/insignias/Aprobadas14.png) · `rbxassetid://85529047055736`. Atlas 4×4 de Blender. Celdas 14 y 15 transparentes. [Nueva cuerda y puño](referencias/arte/insignias/RevisionCuerdaGuante.png) solo locales. Las tres propuestas del HUD se generaron con imagegen integrado y no se publicaron.
+
 ## 2026-12-20 · Música y ambiente de Creator Store
 
 Biblioteca de Roblox. Se reproducen por ID en la experiencia. Sin subidas ni redistribución de audio.

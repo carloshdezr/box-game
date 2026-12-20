@@ -52,8 +52,9 @@ local rows = {} -- rows[id] = { { UserId, Name, Value } ... } ordenado de mayor 
 local written = {} -- written[player][id] = último valor escrito
 local updated = nil
 
-local function testMode()
-	return require(script.Parent.PlayerDataService).TestMode()
+local function testMode(player)
+	local data = require(script.Parent.PlayerDataService)
+	return data.TestMode() or data.IsOwnerTest(player)
 end
 
 local function nameOf(userId)
@@ -77,7 +78,7 @@ end
 ---------------------------------------------------------------- escritura (con tope por jugador)
 local function writeBoard(player, board)
 	local value = board.Value(player)
-	if not board.Ordered or type(value) ~= "number" or testMode() then return end
+	if not board.Ordered or type(value) ~= "number" or testMode(player) then return end
 	written[player] = written[player] or {}
 	if written[player][board.Id] == value then return end
 	local ok, err = pcall(function()

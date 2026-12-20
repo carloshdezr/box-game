@@ -1,5 +1,8 @@
 return {
 	StoreName = "BoxPlayerData_v1",
+	-- Apagar antes de publicar. Solo en Studio, dentro del lugar de pruebas.
+	OwnerTestEnabled = true,
+	OwnerTestCoins = 1000000,
 	SchemaVersion = 1,
 	AutosaveSeconds = 60,
 	SessionLeaseSeconds = 180,

@@ -59,6 +59,7 @@ local renders = {
 local slots = {}
 for i, key in ipairs({"Medalla1","Medalla2","Medalla3","Engrane","Palomita","Equis","Candado","Flecha",
 	"Mas","Menos","Doble","StatVelocidad","Estrella","StatStamina","Toca","Pesado"}) do slots[key] = i-1 end
+slots.StatStamina, slots.Toca = nil, nil -- en revisión, conservar imágenes actuales
 Kit.HasBadges = art.Insignias ~= ""
 local function useSprite(image, name)
 	local slot = slots[name]

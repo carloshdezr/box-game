@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-20 · Equipo y perfil privado de Studio · [codex]
+
+- Un solo render por guante en tarjetas, probabilidades, tienda, ruleta, premio y pase. La carga tardía del render ya no puede dejar un segundo par por encima. El modelo del lateral de Equipo sigue en 3D.
+- Se usa el atlas aprobado con dos posiciones vacías. Las propuestas de lobby y los dos iconos revisados quedan para decisión de Carlos.
+- Para evitar premios reales, el servidor exige Studio, lugar 111090309292395, universo 10779249165, nombre exacto, UserId 5033842342 e interruptor activo. Si hay diagnóstico en memoria manda este último. La primera prueba copia el perfil de solo lectura. El candado, autoguardado y cierre se dirigen al almacén separado de la sesión. Se excluyen las escrituras en clasificaciones. Un fallo del almacén de prueba no abre el normal para guardar. VIP se simula en el servidor, sin registrar compras. Al volver al modo de prueba se repone el mínimo de monedas y el catálogo completo. Una sesión publicada no cumple IsStudio.
+
 ## 2026-12-20 · Interfaz, visor y mezcla local · [codex]
 
 - La petición de música y público sustituye la decisión anterior de silenciar el ambiente. Dos canales, música al 40 % y efectos al 100 % por defecto. Fundido de 1,25 s. El servidor valida porcentajes enteros de 0 a 100 en el campo opcional Audio del perfil. No se migran perfiles ni se cambia el balance.

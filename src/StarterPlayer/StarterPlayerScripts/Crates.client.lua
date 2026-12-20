@@ -14,7 +14,6 @@ local Combat = require(Config:WaitForChild("Combat"))
 local GloveIcons = require(Config:WaitForChild("GloveIcons"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 local Figure = require(ReplicatedStorage:WaitForChild("CosmeticFigure"))
-local Preview = require(ReplicatedStorage:WaitForChild("CosmeticPreview"))
 local TiendaArte = require(Config:WaitForChild("TiendaArte")) -- renders de Blender de las cajas (vacío = ícono de siempre)
 local TiendaUI = require(ReplicatedStorage:WaitForChild("TiendaUI")) -- pestañas OFERTAS, PASES y TEMPORADA (2026-12-18)
 local Precarga = require(ReplicatedStorage:WaitForChild("PrecargaUI")) -- imágenes de tienda, pase y ruleta al entrar (2026-12-19)
@@ -111,30 +110,16 @@ local function itemIcon(parent, kind, item, x, y, w, h, options)
 	-- 2026-12-20: todos los guantes con su render de Blender (el par en diagonal) y el aura de su rareza detrás, igual
 	-- que en la tienda: equipo, contenido de cajas, recompensas del pase y ruleta. El aura mide lo mismo que el
 	-- cuadro del ícono para no salirse de la tarjeta.
-	local image = kind == "Guante" and GloveIcons[item.Id]
-	if image then
-		if not dark then energy(holder, item.Rarity, UDim2.fromScale(1.02, 1.02), UDim2.fromScale(0.5, 0.5)) end
-		local sprite = new("ImageLabel", { Name = "Icono", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-			Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, ImageColor3 = dark and Color3.fromRGB(14, 16, 24) or White }, holder)
-		cropGlove(sprite, item.Id)
-		if not sprite.IsLoaded then
-			local fallback = Preview.Create(holder, item, kind, math.min(w, h))
-			fallback.AnchorPoint, fallback.Position, fallback.ZIndex = Vector2.new(.5, 0), UDim2.fromScale(.5, 0), 3
-			local function loaded()
-				if sprite.IsLoaded then fallback:Destroy() end
-			end
-			sprite:GetPropertyChangedSignal("IsLoaded"):Once(loaded)
-			loaded()
-		end
-	elseif kind ~= "Guante" then
+	if kind == "Guante" then
+		-- Una sola capa de arte, incluso con caché fría. Nunca montar un visor detrás.
+		if not dark then energy(holder,item.Rarity,UDim2.fromScale(1,1),UDim2.fromScale(.5,.5)) end
+		local sprite = new("ImageLabel", {Name="Icono",AnchorPoint=Center,Position=UDim2.fromScale(.5,.5),
+			Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,ZIndex=3,
+			Image=GloveIcons[item.Id] or "",ImageColor3=dark and Color3.fromRGB(14,16,24) or White},holder)
+		cropGlove(sprite,item.Id)
+	else
 		local view = Figure.Create(holder, kind, item, UDim2.fromScale(1, 1), { Silhouette = dark })
 		view.ZIndex = 3
-	else
-		local view = Preview.Create(holder, item, kind, math.min(w, h))
-		view.AnchorPoint, view.Position, view.ZIndex = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0), 3
-		if dark then
-			view.ImageColor3, view.Ambient, view.LightColor = Color3.fromRGB(131, 143, 168), Color3.fromRGB(114, 126, 164), Color3.fromRGB(120, 125, 142)
-		end
 	end
 	return holder
 end
@@ -149,9 +134,9 @@ local function itemCard(parent, kind, item, w, h, options)
 		new("UIStroke", { Color = Tone[item.Rarity] or White, Thickness = 3, Transparency = item.Rarity == "Comun" and 0.35 or 0 }, edge)
 	end
 	-- Fuera de la ruleta el ícono baja un poco para dejar arriba el lugar de la etiqueta EQUIPADO (dentro de la tarjeta).
-	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or options.Equipment and 0.54 or 0.64))
+	local square = math.min(w * 0.86, h * (options.Roll and 0.61 or options.Equipment and 0.515 or 0.64))
 	local function draw()
-		return itemIcon(card, kind, item, (w - square) / 2, h * (options.Roll and 0.06 or options.Equipment and 0.205 or 0.13), square, square, options)
+		return itemIcon(card, kind, item, (w - square) / 2, h * (options.Roll and 0.06 or options.Equipment and 0.221 or 0.13), square, square, options)
 	end
 	if options.Roll then
 		options.Draw = draw
@@ -490,18 +475,8 @@ local function drawCrates(canvas,phone,list)
   local square=math.min(tw*W*.92,.25*H*.56)
   local holder=box(b,(tw*W-square)/2,.25*H*.17,square,square)
   energy(holder,g.Rarity,UDim2.fromScale(1.3,1.3),UDim2.fromScale(.5,.5))
-  local big,icon=TiendaArte.Guantes[g.Id],GloveIcons[g.Id]
-  if big or icon then
-   -- El render grande sustituye al ícono de siempre en cuanto termina de cargar (nunca se ven los dos).
-   local base=new("ImageLabel",{BackgroundTransparency=1,Image=icon or "",ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),ZIndex=4},holder)
-   if big and big~=icon then
-    local hi=new("ImageLabel",{BackgroundTransparency=1,Image=big,ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),ZIndex=4,ImageTransparency=1},holder)
-    whenLoaded(hi,function() hi.ImageTransparency,base.Visible=0,false end)
-   end
-  else
-   local view=Preview.Create(holder,g,"Guante",square)
-   view.ZIndex=4
-  end
+  new("ImageLabel",{Name="Icono",BackgroundTransparency=1,Image=TiendaArte.Guantes[g.Id] or GloveIcons[g.Id] or "",
+   ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),ZIndex=4},holder)
   -- 2026-12-20: nombre un poco más arriba y etiqueta de rareza más abajo para que no se toquen.
   local nm=label(b,(g.Name:gsub("^Guantes de[l]? ",""):gsub("^Guantes ","")),.004,.25*.655,tw-.008,.04,White,middle)
   nm.ZIndex=6
@@ -944,10 +919,9 @@ spin = function(data)
 	Kit.Sprite(prizeHolder, "Radial", UDim2.fromScale(1.35, 1.35), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Tone[prize.Rarity], ImageTransparency = 0.6 })
 	energy(prizeHolder, prize.Rarity, UDim2.fromScale(1.25, 1.25), UDim2.fromScale(0.5, 0.5))
 	-- 2026-12-20: el guante ganado se ve con su render de Blender, como en la tienda.
-	local render = prize.Kind == "Guante" and GloveIcons[item.Id]
+	local render = GloveIcons[item.Id] or ""
 	local view = prize.Kind ~= "Guante" and Figure.Create(prizeHolder, prize.Kind, item, UDim2.fromScale(1, 1), { Animated = true })
-		or render and cropGlove(new("ImageLabel", { Name = "Icono", BackgroundTransparency = 1, Image = render, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }, prizeHolder), item.Id)
-		or Preview.Create(prizeHolder, item, prize.Kind, size, true)
+		or cropGlove(new("ImageLabel", { Name = "Icono", BackgroundTransparency = 1, Image = render, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }, prizeHolder), item.Id)
 	view.ZIndex = 4
 	for i, b in { equipNow, closeRoll } do
 		b.Position = UDim2.fromScale(short and (0.56 + (i - 1) * 0.3) or (0.39 + (i - 1) * 0.22), short and 0.8 or 0.97)
@@ -1001,7 +975,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	local stop
 	local side = box(canvas, phone and 34 or 50, phone and 60 or 140, sw, sh, { Name = "Elegido" })
 	local tabButtons = {}
-	local gw, gh = phone and 134 or 236, phone and 126 or 204
+	local gw, gh = phone and 130 or 228, phone and 126 or 204
 	for i, info in ipairs(TABS) do
 		local b = new("TextButton", { Name = info[1], Text = info[2], TextSize = phone and 12 or 19, Size = phone and UDim2.fromOffset(95, 34) or UDim2.fromOffset(164, 54),
 			Position = phone and UDim2.fromOffset(244 + (i - 1) * 100, 60) or UDim2.fromOffset(520 + (i - 1) * 174, 140) }, canvas)
@@ -1016,7 +990,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	local grid = phone and scroller(canvas, true, 236, 98, 618, 282, gw, gh, 10) or scroller(canvas, false, 512, 206, 1058, 670, gw, gh, 14)
 
 	local pad = grid:FindFirstChildOfClass("UIPadding")
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0,phone and 20 or 29), UDim.new(0,phone and 16 or 24)
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0,phone and 30 or 46), UDim.new(0,phone and 26 or 41)
 	pad.PaddingTop = UDim.new(0,phone and 16 or 24)
 	local preview = {}
 	releaseInventory = function()
@@ -1064,6 +1038,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	fillGrid = function()
 		if not inventory or not inventory.Back.Visible then return end
 		clear(grid)
+		grid.CanvasPosition = Vector2.zero
 		local mine, wearing = owned(), equippedId(tab)
 		for i, item in ipairs(Cosmetics[Cosmetics.KindInfo[tab].Items]) do
 			local has, on = mine[tab][item.Id], item.Id == wearing
@@ -1073,10 +1048,10 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 				-- 2026-12-20: la etiqueta va dentro de la tarjeta (antes salía por arriba).
 				-- Píldora verde lisa (sin piel: en celular la sombra de la piel cruzaba el texto).
 				local th = gh * (phone and 0.12 or 0.1)
-				local tag = box(card, gw * 0.18, gh * 0.055, gw * 0.64, th, { Name = "Equipado", ZIndex = 5, BackgroundTransparency = 0, BackgroundColor3 = Tone.Verde })
+				local tag = box(card, gw * 0.09, gh * 0.08, gw * 0.51, th, { Name = "Equipado", ZIndex = 5, BackgroundTransparency = 0, BackgroundColor3 = Tone.Verde })
 				Kit.Corner(tag, UDim.new(0.5, 0))
 				Kit.Gradient(tag, Tone.Verde:Lerp(White, 0.2), Tone.Verde:Lerp(Color3.new(), 0.2), 90)
-				text(tag, "EQUIPADO", th * 0.62, White, 0, 0, gw * 0.64, th, { ZIndex = 6 })
+				text(tag, "EQUIPADO", th * 0.62, White, 0, 0, gw * 0.51, th, { ZIndex = 6 })
 			elseif not has then
 				Kit.Sprite(card, "Candado", gh * 0.2, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -gw * 0.06, 0, gh * 0.06), ZIndex = 6 })
 			end

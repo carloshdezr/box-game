@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-20 02:00 · [codex] · Diseño
+- Qué hice: reproduje dos pares de guantes en Studio con zToT1x Semi-pro. Había 24 renders y 24 visores en la cuadrícula. Eliminé la ruta de respaldo con visor, amplié márgenes, reinicié el desplazamiento y situé EQUIPADO en la esquina interior. La prueba previa con perfil nuevo no bastaba. Verifiqué por suma de comprobación los nueve scripts modificados contra Edit antes y después de Play.
+- Archivos tocados: Crates, UIKit, TiendaArte, GloveIcons, Clasificacion, Persistence, servicios de datos, monetización y clasificación, insignias.py, PUBLICAR, ESTADO, DECISIONES, RECURSOS_USADOS, galería y propuestas.
+- Cómo probarlo: Play en el lugar autorizado. [Capturas con el perfil real y copia de prueba](revision-equipo/index.html). Con Dragón arriba, texto completo y margen izquierdo 41,4 px PC y 20,6 móvil. Cero visores en 24 tarjetas. Al recorrer las dos mitades cargaron 24 imágenes. Revisé cajas, pase del 26 al 30 y tira sin compra. Restauré Galaxia. En Galaxy A06 simulado, 60,5 cuadros/s durante un segundo, 3054 piezas y 88 luces.
+- Comprobación del perfil al cerrar: el normal conservó 196 monedas, 472 XP y pase no premium. La copia tiene 1 000 000, 6000 XP, 30/30 en ambas filas, 24 guantes, 10 auras, 6 entradas, 4 poses, 12 festejos, 6 remates, títulos y VIP habilitados. Ambos candados liberados. Se verificó el permiso VIP, sin recorrido manual de la sala.
+- Qué quedó mal o pendiente: el primer diagnóstico por módulo en la consola del servidor no encontró la sesión. Verifiqué los atributos replicados y leí los dos almacenes después de Stop. Sigue el aviso anterior de 203785492. Solo se subieron 14 iconos; las revisiones de cuerda y guante están locales.
+- Siguiente paso recomendado: elegir el HUD y aprobar o corregir los dos renders. Apagar OwnerTestEnabled antes de publicar.
+
 ## 2026-12-20 01:37 · [codex] · Diseño
 - Qué hice: revisé a ojo las capturas de [29 vistas en dos tamaños](revision-20/index.html). Corregí los siguientes problemas.
   - Stats. El guante invadía la placa de rango. Ahora mide 30 y deja 12 de margen a la izquierda.
