@@ -29,7 +29,7 @@ Input.InputBegan:Connect(function(input, processed)
 	request()
 end)
 
--- En celular el festejo ocupa el sexto hueco del menú, fuera de la zona de salto.
+-- En celular el festejo queda en la franja superior, fuera del salto.
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "Festejo", false, 5
 gui.Parent = player:WaitForChild("PlayerGui")
@@ -38,8 +38,8 @@ button.Name, button.Text, button.AnchorPoint = "BotonFestejo", "FESTEJO", Vector
 button.Visible, button.Parent = false, gui
 Kit.Button(button, "Azul")
 Kit.Adapt(button, function(phone, unit)
-	button.Size = UDim2.fromOffset(119,52)
-	button.Position = UDim2.new(1,-147*unit,0,167*unit)
+	button.Size = UDim2.fromOffset(101,36)
+	button.Position = UDim2.new(.33,50*unit,0,60)
 	button.TextSize = 16
 end)
 button.Activated:Connect(request)

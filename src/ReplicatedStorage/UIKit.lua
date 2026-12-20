@@ -51,6 +51,7 @@ end)
 local function toSize(size) return typeof(size) == "UDim2" and size or UDim2.fromOffset(size or 32, size or 32) end
 local art = require(script.Parent.Config.TiendaArte)
 local renders = {
+	ParClub = require(Config.GloveIcons).clasico, CajaClub = art.Cajas.campeon,
 	Corona = art.Temporada.Corona, Moneda = art.Temporada.Monedas[1], StatDefensa = art.Temporada.Escudo,
 	StatFuerza = art.Guantes.basicos, Esquiva = art.Temporada.Misiones.esquiva, CoronaRoja = art.Temporada.Corona, RingTorneo = art.Temporada.Misiones.pelea,
 	Medalla1 = art.HUD.Trofeo, Medalla2 = art.HUD.Trofeo, Medalla3 = art.HUD.Trofeo,
@@ -59,7 +60,6 @@ local renders = {
 local slots = {}
 for i, key in ipairs({"Medalla1","Medalla2","Medalla3","Engrane","Palomita","Equis","Candado","Flecha",
 	"Mas","Menos","Doble","StatVelocidad","Estrella","StatStamina","Toca","Pesado"}) do slots[key] = i-1 end
-slots.StatStamina, slots.Toca = nil, nil -- en revisión, conservar imágenes actuales
 Kit.HasBadges = art.Insignias ~= ""
 local function useSprite(image, name)
 	local slot = slots[name]
@@ -546,17 +546,86 @@ workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
 watchCamera()
 
 ---------------------------------------------------------------- monedas y ventanas
--- Pastilla de monedas (190×52 de maqueta). k = escala. Devuelve el marco y el texto.
+-- Club de campeones. Regiones en píxeles de la hoja original de 1254.
+local regions = {
+	Interior={116,151,300,468}, Cuero={8,10,501,749}, Medalla={5,766,285,296}, Moneda={294,803,222,229},
+	Placa={2,1071,1250,160}, Morado={519,10,724,206}, Naranja={519,219,724,206},
+	Verde={519,429,724,205}, Azul={519,637,724,204}, Rojo={519,845,724,205},
+}
+local clubFont = Font.new(Font.fromEnum(Enum.Font.MontserratBlack).Family,Enum.FontWeight.Heavy,Enum.FontStyle.Italic)
+function Kit.ClubText(parent, label, size, position, dimensions, color, align)
+	local t = Kit.Text(parent,label,size,color or White,{Position=position, Size=dimensions,
+		FontFace=clubFont,TextScaled=true,TextXAlignment=align or Enum.TextXAlignment.Center,ZIndex=5})
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MinTextSize,limit.MaxTextSize,limit.Parent = 5,math.floor(size),t
+	return t
+end
+
+local function region(parent, key, pos, size, z)
+	local rect = regions[key]
+	local image = Instance.new("ImageLabel")
+	image.Name, image.BackgroundTransparency = key,1
+	image.Position,image.Size,image.ZIndex = pos,size,z
+	local function uv(x) return math.round(x*1024/1254) end
+	image.ImageRectOffset=Vector2.new(uv(rect[1]),uv(rect[2]))
+	image.ImageRectSize=Vector2.new(uv(rect[3]),uv(rect[4]))
+	image.Image=art.Club
+	image.Parent=parent
+	return image
+end
+
+function Kit.ClubSkin(object, key, pos, size)
+	local fallback = key=="Cuero" or key=="Placa"
+	local folder = Kit.Skin(object,fallback and "VidrioOro" or "Boton"..key,{Cut=12})
+	local full = UDim2.fromScale(1,1)
+	local image = region(folder,key,pos or UDim2.new(),size or full,object:GetAttribute("PielZ") or object.ZIndex)
+	if art.Club ~= "" then
+		local old = folder.Marco
+		local function ready()
+			if image.IsLoaded and old.Parent then
+				old.Visible = false
+				for _,name in {"SombraExterior","Respaldo"} do
+					local layer=folder:FindFirstChild(name)
+					if layer then layer.Visible=false end
+				end
+			end
+		end
+		image:GetPropertyChangedSignal("IsLoaded"):Connect(ready)
+		ready()
+	end
+	return image
+end
+
+function Kit.ClubButton(button, tone, word, symbol, left)
+	if not button:GetAttribute("AudioKit") then Kit.Button(button,tone,{NoHover=true}) end
+	local w,h = button.Size.X.Offset,button.Size.Y.Offset
+	local diameter = math.min(h,w*.35)
+	Kit.ClubSkin(button,tone,UDim2.fromOffset(left and diameter*.39 or 0,h*.066),
+		UDim2.fromOffset(w-diameter*.39,h*.868))
+	local x = left and 0 or w-diameter
+	if art.Club=="" then
+		Kit.Sprite(button.Piel,"CirculoOro",diameter*1.28,{Name="MedallaBase",AnchorPoint=Vector2.new(.5,.5),
+			Position=UDim2.fromOffset(x+diameter*.5,h*.5),ZIndex=3})
+	end
+	region(button.Piel,"Medalla",UDim2.fromOffset(x,(h-diameter)/2),UDim2.fromOffset(diameter,diameter),3)
+	local icon = Kit.Sprite(button,symbol,diameter*.8,{Name="Icono",AnchorPoint=Vector2.new(.5,.5),
+		Position=UDim2.fromOffset(x+diameter*.5,h*.5),ZIndex=4})
+	local caption = Kit.ClubText(button,word,h*.46,UDim2.fromOffset(left and diameter or w*.067,h*.14),
+		UDim2.fromOffset(w-diameter-w*.075,h*.72))
+	return icon,caption
+end
+
 function Kit.Money(parent, k)
 	local player = Players.LocalPlayer
 	local pill = Instance.new("Frame")
-	pill.Name, pill.Size = "Monedas", UDim2.fromOffset(190 * k, 52 * k)
-	Kit.Skin(pill, "VidrioOro", { Cut = 12 * k })
-	pill.Parent = parent
-	-- 2026-12-19: la moneda va dentro de la pastilla (antes salía 12 px por la izquierda y 5 por arriba).
-	Kit.Sprite(pill, "Moneda", 42 * k, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6 * k, 0.5, 0) })
-	local amount = Kit.Text(pill, Kit.Number(player:GetAttribute("Monedas") or 0), 25 * k, Kit.Tone.Oro, { Name = "Cantidad", Position = UDim2.fromOffset(48 * k, 0), Size = UDim2.new(1, -58 * k, 1, 0) })
-	return pill, amount
+	pill.Name, pill.Size, pill.Parent = "Monedas", UDim2.fromOffset(190*k,52*k),parent
+	Kit.ClubSkin(pill,"Placa",UDim2.fromScale(.055,.1),UDim2.fromScale(.945,.8))
+	region(pill.Piel,"Moneda",UDim2.fromScale(0,.02),UDim2.fromScale(.26,.96),3)
+	if art.Club=="" then Kit.Sprite(pill,"Moneda",44*k,{Position=UDim2.fromOffset(3*k,4*k),ZIndex=4}) end
+	local amount=Kit.ClubText(pill,Kit.Number(player:GetAttribute("Monedas") or 0),24*k,
+		UDim2.fromScale(.26,.16),UDim2.fromScale(.645,.68),Kit.Tone.Oro)
+	amount.Name="Cantidad"
+	return pill,amount
 end
 
 -- Con una ventana abierta se esconden los botones y paneles del lobby, y el juego se ve borroso detrás.
@@ -608,24 +677,17 @@ function Kit.Window(gui, name, title, build)
 	local function header(canvas, phone)
 		local w, s, y = phone and 874 or 1600, phone and 24 or 50, phone and 12 or 26
 		local text = Kit.Text(canvas, title, s, White, { Name = "Titulo", Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(w, s * 1.3), ZIndex = 3 })
-		if name=="TiendaCajas" then
-			text.TextXAlignment=Enum.TextXAlignment.Left
-			-- 2026-12-20: sin barritas // delante; el título empieza donde estaban.
-			text.Position=UDim2.fromOffset(w*.045,phone and 6 or 19)
-			text.FontFace=Font.new(Font.fromEnum(Enum.Font.GothamBlack).Family,Enum.FontWeight.Heavy,Enum.FontStyle.Italic)
-			text.Size=UDim2.fromOffset(w*.62,s*1.3)
-		end
-		local width = TextService:GetTextSize(title, s, UI.TitleFont, Vector2.new(2000, 200)).X
+		local store = name=="TiendaCajas"
+		local badge = Instance.new("Frame")
+		badge.Name, badge.AnchorPoint = "Cabecera", Vector2.new(.5,0)
+		local center = store and (phone and 98 or 165) or w/2
+		local width = store and (phone and 152 or 260) or s*10.5
+		badge.Size,badge.Position = UDim2.fromOffset(width,s*1.6), UDim2.fromOffset(center,y-s*.13)
+		badge.Parent = canvas
+		Kit.ClubSkin(badge,"Placa")
+		text.Position,text.Size = UDim2.fromOffset(center-width/2,y),UDim2.fromOffset(width,s*1.3)
+		text.FontFace,text.ZIndex,text.TextSize = clubFont,4,math.floor(s*(store and .76 or .84))
 		window.Title = text
-		for _, side in ipairs({ -1, 1 }) do
-			local line = Instance.new("Frame")
-			line.Name, line.BorderSizePixel, line.BackgroundColor3, line.AnchorPoint = "Linea", 0, Kit.Tone.Oro, Vector2.new(side < 0 and 1 or 0, 0.5)
-			line.Size, line.Position = UDim2.fromOffset(s * 3, phone and 2 or 3), UDim2.fromOffset(w / 2 + side * (width / 2 + s * 0.6), y + s * 0.65)
-			local fade = Instance.new("UIGradient")
-			fade.Transparency = NumberSequence.new(side < 0 and 1 or 0, side < 0 and 0 or 1)
-			fade.Parent, line.Parent = line, canvas
-			line.Visible = name ~= "TiendaCajas"
-		end
 		local money, amount = Kit.Money(canvas, phone and 0.66 or 1)
 		money.Position = phone and UDim2.fromOffset(668, 10) or UDim2.fromOffset(1290, 32)
 		window.Amount = amount
@@ -652,12 +714,15 @@ function Kit.Window(gui, name, title, build)
 			canvas = Instance.new("Frame")
 			canvas.Name, canvas.BackgroundTransparency, canvas.AnchorPoint = "Lienzo", 1, Vector2.new(0.5, 0.5)
 			canvas.Position, canvas.Size = UDim2.fromScale(0.5, 0.5), phone and UDim2.fromOffset(874, 402) or UDim2.fromOffset(1600, 900)
-			if name=="TiendaCajas" then
-				canvas.BackgroundTransparency=.035
-				Kit.Gradient(canvas,rgb(17,25,38),rgb(9,14,23),90)
-				Kit.Corner(canvas,phone and 14 or 25)
-				Kit.Stroke(canvas,rgb(103,120,141),phone and 1 or 2)
-			end
+			canvas.BackgroundTransparency=.025
+			Kit.Gradient(canvas,rgb(30,29,34),rgb(8,10,16),90)
+			Kit.Corner(canvas,phone and 12 or 22)
+			Kit.Stroke(canvas,rgb(212,157,62),phone and 1.5 or 2.6)
+			local trim=Instance.new("Folder")
+			trim.Name,trim.Parent="Piel",canvas
+			local leather=region(trim,"Interior",UDim2.fromOffset(3,3),UDim2.new(1,-6,1,-6),0)
+			leather.ImageTransparency=.42
+			Kit.Corner(leather,phone and 10 or 20)
 			canvas.Parent = back
 			scaleOf(canvas)
 			window.Canvas, window.Phone = canvas, phone

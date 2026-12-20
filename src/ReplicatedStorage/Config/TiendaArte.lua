@@ -6,7 +6,8 @@ return {
 	-- Misma caja con la tapa abierta y luz de su color (apertura de la ruleta). Vacío = sin subir (esperan OK).
 	CajasAbiertas = { basica = "rbxassetid://125927666272823", campeon = "rbxassetid://116168538708517", leyenda = "rbxassetid://75452639362129" },
 	-- Íconos del HUD en Blender (tools/ui/hud_blender.py, originales en docs/referencias/arte/hud/). Vacío = sprite plano de siempre.
-	Insignias = "rbxassetid://85529047055736", -- Aprobadas14, celdas 14 y 15 vacías
+	Insignias = "rbxassetid://109857684440105", -- Club16, incluidos cuerda y puño
+	Club = "", -- hoja de cuero, esmalte y oro
 	HUD = { Trofeo = "rbxassetid://87922447791239", Cinturon = "rbxassetid://111510364091045", Pesa = "rbxassetid://87496571437701", Pin = "rbxassetid://121058806818053" },
 	-- Guante grande de cada familia (768 px, contraluz más fuerte) para las casillas del contenido de una caja.
 	Guantes = {

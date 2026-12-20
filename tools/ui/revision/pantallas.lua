@@ -28,6 +28,7 @@ end
 
 close()
 go(CFrame.new(0, 24, 61)) scan("Lobby", 2.5)
+close()
 local mixer = pg:FindFirstChild("Mezclador")
 if mixer then
 	mixer.Volumen.Visible = true

@@ -157,40 +157,20 @@ local rankButton = new("TextButton", { Name = "Clasificacion", Text = "" }, butt
 local seasonButton = new("TextButton", { Name = "PaseTemporada", Text = "" }, buttons)
 local cupButton = new("TextButton", { Name = "Torneos", Text = "" }, buttons)
 Kit.Adapt(buttons, function(phone, unit)
-	local w, h, gap = phone and 119 or 220, phone and 52 or 68, phone and 6 or 14
-	buttons.Size = phone and UDim2.fromOffset(2*w+gap,3*h+2*gap) or UDim2.fromOffset(w,h*5+gap*4)
-	buttons.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 51 or 78) * unit)
-	for i, spec in ipairs({ { invButton, "Morado", "EQUIPO" }, { shopButton, "Naranja", "TIENDA" }, { seasonButton, "Verde", "PASE " .. require(ReplicatedStorage.Config.Monetizacion).Season.Id, "Corona" }, { rankButton, "Azul", phone and "RANKING" or "CLASIFICACIÓN", "Trofeo" }, { cupButton, "Rojo", "TORNEOS", "Corona" } }) do
-		local b = spec[1]
+	local w,h,gap = phone and 158 or 366,phone and 35 or 118,phone and 2 or 11
+	buttons.Size=UDim2.fromOffset(w,h*5+gap*4)
+	buttons.Position=UDim2.new(1,-(phone and 12 or 21)*unit,0,(phone and 46 or 91)*unit)
+	for i,spec in ipairs({
+		{invButton,"Morado","EQUIPO","ParClub"},
+		{shopButton,"Naranja","TIENDA","CajaClub"},
+		{seasonButton,"Verde","PASE "..require(ReplicatedStorage.Config.Monetizacion).Season.Id,"Corona"},
+		{rankButton,"Azul","CLASIFICACIÓN","Trofeo"},
+		{cupButton,"Rojo","TORNEOS","Cinturon"},
+	}) do
+		local b=spec[1]
 		clear(b)
-		b.Size, b.Position = UDim2.fromOffset(w, h), UDim2.fromOffset(0, (i - 1) * (h + gap))
-		if phone then
-			local col = i == 5 and 1 or (i-1)%2
-			b.Position = UDim2.fromOffset(col*(w+gap), math.floor((i-1)/2)*(h+gap))
-		end
-		if not b:GetAttribute("AudioKit") then Kit.Button(b, spec[2]) end
-		Kit.Skin(b, "Boton" .. spec[2], { Cut = h * 0.22, Glow = 0.5 })
-		local iconHeight = phone and 38 or h
-		-- 2026-12-19: íconos de Blender cuando ya están subidos (caja de la tienda, corona del pase, trofeo y cinturón).
-		local render = ({ nil, TiendaArte.Cajas.basica, TiendaArte.Temporada and TiendaArte.Temporada.Corona, TiendaArte.HUD and TiendaArte.HUD.Trofeo, TiendaArte.HUD and TiendaArte.HUD.Cinturon })[i]
-		if render and render ~= "" then
-			new("ImageLabel", { Name = "Icono", BackgroundTransparency = 1, Image = render, ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(iconHeight * 0.95, iconHeight * 0.95), Position = UDim2.fromOffset(iconHeight * 0.12, iconHeight * 0.02), ZIndex = 3 }, b)
-		elseif spec[4] then
-			Kit.Sprite(b, spec[4], iconHeight * 0.8, { Position = UDim2.fromOffset(iconHeight * 0.2, iconHeight * 0.1), ZIndex = 3 })
-		elseif i == 1 then
-			new("ImageLabel", { BackgroundTransparency = 1, Image = GloveIcons.plasma or "", ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(iconHeight * 1.05, iconHeight * 1.05), Position = UDim2.fromOffset(iconHeight * 0.08, -iconHeight * 0.03), ZIndex = 3 }, b)
-		else
-			Kit.Sprite(b, "CajaBasica", iconHeight * 0.9, { Position = UDim2.fromOffset(iconHeight * 0.16, iconHeight * 0.02), ZIndex = 3 })
-		end
-		local caption = text(b, spec[3], phone and 16 or iconHeight * 0.36, White, iconHeight * 1.08, iconHeight * 0.2, w - iconHeight * 1.25, iconHeight * 0.6, { ZIndex = 4 })
-		if phone then
-			caption.Position = UDim2.fromOffset(39,16)
-			for _, icon in b:GetChildren() do
-				if icon:IsA("ImageLabel") and icon.ZIndex == 3 then
-					icon.Position += UDim2.fromOffset(-2,8)
-				end
-			end
-		end -- se achica si no cabe
+		b.Size,b.Position=UDim2.fromOffset(w,h),UDim2.fromOffset(0,(i-1)*(h+gap))
+		Kit.ClubButton(b,spec[2],spec[3],spec[4])
 	end
 end)
 
@@ -472,8 +452,8 @@ local function drawCrates(canvas,phone,list)
    local p=label(b,pct(current.Odds[g.Rarity] or 0),0,.006,tw,.052,White,middle,true)
    p.ZIndex=7
   end
-  local square=math.min(tw*W*.92,.25*H*.56)
-  local holder=box(b,(tw*W-square)/2,.25*H*.17,square,square)
+  local square=math.min(tw*W*.92,.25*H*.45)
+  local holder=box(b,(tw*W-square)/2,.25*H*.208,square,square)
   energy(holder,g.Rarity,UDim2.fromScale(1.3,1.3),UDim2.fromScale(.5,.5))
   new("ImageLabel",{Name="Icono",BackgroundTransparency=1,Image=TiendaArte.Guantes[g.Id] or GloveIcons[g.Id] or "",
    ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),ZIndex=4},holder)
@@ -705,6 +685,8 @@ local rollTitle = Kit.Text(rollBack, "", 40, White, { Size = UDim2.new(1, 0, 0, 
 local window = new("Frame", { Name = "Ventana", AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(0.92, 0, 0, 196) }, rollBack)
 Kit.Skin(window, "VidrioOro", { Cut = 18, Glow = 0.5 })
 local clip = new("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(8, 6), Size = UDim2.new(1, -16, 1, -12) }, window)
+-- Las cartas de los extremos entran y salen lateralmente durante el giro.
+clip:SetAttribute("CarruselHorizontal",true)
 local strip = new("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundTransparency = 1 }, clip)
 for _, side in ipairs({ 0, 1 }) do -- las casillas entran y salen en sombra
 	local shade = new("Frame", { AnchorPoint = Vector2.new(side, 0), Position = UDim2.fromScale(side, 0), Size = UDim2.new(0.18, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(5, 7, 11), BorderSizePixel = 0, ZIndex = 8 }, clip)
@@ -1143,8 +1125,13 @@ task.spawn(function()
 			local distance = Vector3.new(offset.X, 0, offset.Z).Magnitude
 			local radius = zone:GetAttribute("RadioTienda") or 6
 			if not inside and distance < radius and math.abs(offset.Y) < 8 then
-				inside = true
-				openShop("Cajas")
+				-- Esperar al cierre del mezclador si se llega al puesto con Audio abierto.
+				local mixer = player.PlayerGui:FindFirstChild("Mezclador")
+				local volume = mixer and mixer:FindFirstChild("Volumen")
+				if not (volume and volume.Visible) then
+					inside = true
+					openShop("Cajas")
+				end
 			elseif inside and distance > radius + 3 then
 				inside = false
 			end

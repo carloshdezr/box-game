@@ -16,11 +16,16 @@ cat $R/detector.lua $R/pantallas.lua > "$TMP/pantallas.lua"
 device(){ echo "game:GetService('StudioDeviceSimulatorService'):SetDeviceAsync('$1') return 1" > "$TMP/d.lua"; L Edit "$(cygpath -m "$TMP/d.lua" 2>/dev/null || echo "$TMP/d.lua")" >/dev/null; sleep 3; }
 scanonly(){ { cat $R/detector.lua; echo "return revisar('$1')"; } > "$TMP/s.lua"; L Client "$TMP/s.lua"; }
 REPORT="$TMP/reporte.txt"
-for dev in default ipad_air_5th_generation iphone_17_pro; do
+# UI_DEVICE permite una revisión independiente por dispositivo en Studio.
+for dev in ${UI_DEVICE:-default ipad_air_5th_generation iphone_17_pro}; do
 	name=$([ $dev = default ] && echo PC || ([ $dev = iphone_17_pro ] && echo Celular || echo Tablet))
 	echo "######## $name ($dev)" | tee -a "$REPORT"
 	device $dev
-	L Client "$TMP/pantallas.lua" | tee -a "$REPORT"
+	: > "$TMP/actual.txt"
+	L Client "$TMP/pantallas.lua" | tee -a "$TMP/actual.txt" "$REPORT"
+	if ! grep -q "^== Ruleta premio " "$TMP/actual.txt"; then
+		echo "FALTA  recorrido incompleto en $name" | tee -a "$REPORT"
+	fi
 	if [ "$1" = pelea ]; then
 		echo "return tostring(game.ServerStorage:GetAttribute('DatosPrueba'))" > "$TMP/m.lua"
 		mode=$(L Edit "$TMP/m.lua" | head -1)

@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-20 14:32 · [codex] · Diseño
+- Qué hice: publiqué el atlas aprobado de 16 insignias (109857684440105), incluida la cuerda y el guante. Implementé la opción 3 sin rótulo superior. La corona muestra victorias y las barras muestran el tope real. Añadí placas compartidas a las ventanas y generé [la hoja transparente](propuestas-codex/hud-nuevo/Club.png) para revisión previa.
+- Archivos tocados: TiendaArte, UIKit, StatsHUD, Travel, Boxer, Economy, Ofertas, Festejo, Crates, arranque de CombatService, revisar_ui.sh, detector, pantallas, vista_club.py y documentación. Sin cambios de persistencia, balance ni precios.
+- Cómo probarlo: en Play del lugar 111090309292395 abrir y plegar Stats, comprobar GYM y los cinco botones y comparar [PC y Galaxy A06](propuestas-codex/hud-nuevo/comparacion.html). Se sincronizó por MCP y se usó zToT1x. Las tomas doradas usan una EditableImage temporal. Las vistas de respaldo reproducen el arranque normal.
+- Revisión: corregí cinco solapamientos entre guantes y nombres de tienda, el margen de stats y la posición de Festejo que ocultaba RINGS. La tienda automática espera al cierre de Audio. El detector conserva el control vertical del carrusel y precarga los límites de los iconos en paralelo. Un recorrido inicial quedó incompleto. Las revisiones separadas de tools/revisar_ui.sh terminaron con 22 vistas y cero hallazgos en PC 1734×872, iPhone 17 Pro 750×381 e iPad Air 1179×819 con recursos publicados. En dos arranques móviles faltaba la energía. Se cubrió la aparición anterior a la conexión de CharacterAdded y en el siguiente Play se leyó 107.5 con la barra llena.
+- Qué quedó mal o pendiente: falta aprobar y subir el acabado de cuero y oro. El simulador no sustituye la prueba física del joystick y el salto. No se publicó el lugar.
+- Siguiente paso recomendado: aprobar la hoja, enlazar el ID en TiendaArte.Club y repetir Play sin la previsualización local.
+
 ## 2026-12-20 02:00 · [codex] · Diseño
 - Qué hice: reproduje dos pares de guantes en Studio con zToT1x Semi-pro. Había 24 renders y 24 visores en la cuadrícula. Eliminé la ruta de respaldo con visor, amplié márgenes, reinicié el desplazamiento y situé EQUIPADO en la esquina interior. La prueba previa con perfil nuevo no bastaba. Verifiqué por suma de comprobación los nueve scripts modificados contra Edit antes y después de Play.
 - Archivos tocados: Crates, UIKit, TiendaArte, GloveIcons, Clasificacion, Persistence, servicios de datos, monetización y clasificación, insignias.py, PUBLICAR, ESTADO, DECISIONES, RECURSOS_USADOS, galería y propuestas.

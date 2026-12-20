@@ -26,7 +26,7 @@ layout.FillDirection, layout.HorizontalAlignment, layout.Padding = Enum.FillDire
 layout.Parent = row
 Kit.Adapt(row, function(phone, unit)
 	-- A la izquierda de la pastilla de monedas (190 de ancho).
-	row.Position = UDim2.new(1, -((phone and 22 or 40) + 190 * (phone and 0.66 or 1) + 12) * unit, 0, (phone and 5 or 13) * unit)
+	row.Position = UDim2.new(1, -((phone and 12 or 21) + 268 * (phone and 0.49 or 1) + 12) * unit, 0, (phone and 5 or 13) * unit)
 end, 0.66)
 local pills = {}
 local function pill(name, icon, attr)

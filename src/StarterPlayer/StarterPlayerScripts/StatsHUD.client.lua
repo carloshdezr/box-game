@@ -67,38 +67,42 @@ task.spawn(function()
 end)
 
 local panel = Instance.new("Frame")
-panel.Name, panel.Size, panel.Active, panel.Parent = "Stats", UDim2.fromOffset(400, 300), true, gui
-Kit.Skin(panel, "VidrioOro", { Cut = 24, Glow = 0.4 })
-Kit.Adapt(panel, function(phone, unit)
-	panel.Position = phone and UDim2.fromOffset(22 * unit, 16 * unit) or UDim2.fromOffset(40 * unit, 28 * unit)
-end, 0.45)
-
--- Placa del rango (cambia de metal con el rango) y victorias. 2026-12-19: todo dentro del panel (antes la placa y su
--- guante subían 20 px sobre el borde y tocaban la barra de Roblox; la corona quedaba sobre el brillo del vidrio).
-local RankSkin = { Novato = "BotonVerde", Amateur = "BotonAzul", ["Semi-pro"] = "BotonNaranja" }
+panel.Name, panel.Size, panel.Active, panel.Parent = "Stats", UDim2.fromOffset(354,510), true,gui
+Kit.ClubSkin(panel,"Cuero")
 local badge = Instance.new("Frame")
-badge.Name, badge.Position, badge.Size, badge.Parent = "Rango", UDim2.fromOffset(14, 10), UDim2.fromOffset(246, 44), panel
-Kit.Skin(badge, "BotonNaranja", { Cut = 14, Glow = 0.35 })
-Kit.Sprite(badge, "StatFuerza", 30, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 3 })
-local rank = Kit.Text(badge, "—", 24, nil, { Name = "Nombre", Position = UDim2.fromOffset(50, 0), Size = UDim2.new(1, -58, 1, 0), ZIndex = 3 })
-Kit.Sprite(panel, "Corona", UDim2.fromOffset(30, 21), { Position = UDim2.fromOffset(282, 22), ZIndex = 3 })
-local wins = Kit.Text(panel, "0", 22, Kit.Tone.Oro, { Name = "Victorias", Position = UDim2.fromOffset(318, 14), Size = UDim2.fromOffset(66, 36), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 })
-
-local BarTone = { Fuerza = Kit.Tone.Rojo, Velocidad = Kit.Tone.Naranja, Stamina = Kit.Tone.Verde, Defensa = Kit.Tone.Azul }
-local rows = {}
-for index, name in ipairs(Stats.Names) do
-	local row = Instance.new("Frame")
-	row.Name, row.BackgroundTransparency = name, 1
-	row.Position, row.Size, row.Parent = UDim2.fromOffset(18, index * 58), UDim2.fromOffset(364, 50), panel
-	Kit.Sprite(row, "Stat" .. name, 46)
-	local left, right = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
-	Kit.Text(row, string.upper(name), 18, nil, { Name = "Titulo", Position = UDim2.fromOffset(58, 2), Size = UDim2.fromOffset(180, 20), TextXAlignment = left })
-	local value = Kit.Text(row, "—", 19, nil, { Name = "Valor", Position = UDim2.fromOffset(184, 1), Size = UDim2.fromOffset(180, 22), TextXAlignment = right, RichText = true })
-	local back, fill = Instance.new("Frame"), Instance.new("Frame")
-	back.Name, back.Position, back.Size, back.Parent = "Barra", UDim2.fromOffset(60, 29), UDim2.fromOffset(302, 13), row
-	rows[name] = { frame = row, value = value, bar = Kit.Bar(back, fill, BarTone[name], { Segments = 10 }) }
+badge.Name,badge.Position,badge.Size,badge.Parent="Rango",UDim2.fromOffset(52,24),UDim2.fromOffset(250,59),panel
+Kit.ClubSkin(badge,"Placa")
+local rank=Kit.ClubText(badge,"—",36,UDim2.fromScale(.09,.11),UDim2.fromScale(.82,.78))
+rank.Name="Nombre"
+Kit.Sprite(panel,"Corona",UDim2.fromOffset(70,51),{Position=UDim2.fromOffset(92,80),ZIndex=3})
+local wins=Kit.ClubText(panel,"0",46,UDim2.fromOffset(173,78),UDim2.fromOffset(119,54),Kit.Tone.Oro,Enum.TextXAlignment.Left)
+wins.Name="Victorias"
+local BarTone={Fuerza=Color3.fromRGB(244,47,53),Velocidad=Color3.fromRGB(255,200,17),
+	Stamina=Color3.fromRGB(94,220,42),Defensa=Color3.fromRGB(38,157,255)}
+local rows={}
+for index,name in ipairs(Stats.Names) do
+	local row=Instance.new("Frame")
+	row.Name,row.BackgroundTransparency=name,1
+	row.Position,row.Size,row.Parent=UDim2.fromOffset(32,134+(index-1)*87),UDim2.fromOffset(290,84),panel
+	local seam=Instance.new("Frame")
+	seam.Name,seam.Size,seam.BorderSizePixel="Linea",UDim2.new(1,0,0,1),0
+	seam.BackgroundColor3,seam.BackgroundTransparency,seam.Parent=Kit.Tone.Oro,index==1 and .23 or .72,row
+	Kit.Sprite(row,name=="Fuerza" and "Toca" or "Stat"..name,63,{Position=UDim2.fromOffset(0,8),ZIndex=4})
+	Kit.ClubText(row,string.upper(name),22,UDim2.fromOffset(65,8),UDim2.fromOffset(125,34),nil,Enum.TextXAlignment.Left)
+	local value=Kit.ClubText(row,"—",21,UDim2.fromOffset(191,8),UDim2.fromOffset(98,34),nil,Enum.TextXAlignment.Right)
+	value.Name="Valor"
+	local back=Instance.new("Frame")
+	back.Name,back.Position,back.Size,back.Parent="Barra",UDim2.fromOffset(66,47),UDim2.fromOffset(222,20),row
+	back.BackgroundColor3,back.BorderSizePixel=Color3.fromRGB(12,13,21),0
+	Kit.Corner(back,UDim.new(.5,0))
+	Kit.Stroke(back,Color3.fromRGB(221,218,196),1.3,.15)
+	local fill=Instance.new("Frame")
+	fill.BackgroundColor3,fill.BorderSizePixel,fill.Parent=BarTone[name],0,back
+	Kit.Corner(fill,UDim.new(.5,0))
+	Kit.Gradient(fill,BarTone[name]:Lerp(Color3.new(1,1,1),.23),BarTone[name]:Lerp(Color3.new(),.19),90)
+	rows[name]={frame=row,value=value,fill=fill}
 end
-local notice = Kit.Text(panel, "", 16, Theme.Warning, { Name = "EstadoDatos", Position = UDim2.new(0, 0, 1, 8), Size = UDim2.new(1, 0, 0, 22) })
+local notice=Kit.Text(panel,"",18,Theme.Warning,{Name="EstadoDatos",Position=UDim2.new(0,0,1,1),Size=UDim2.new(1,0,0,22)})
 
 -- Cada acción de entrenamiento: la fila del stat rebota.
 ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TrainingState").OnClientEvent:Connect(function(kind, gains)
@@ -108,24 +112,33 @@ ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TrainingState").OnClient
 	end
 end)
 local open = true
+local function resize(phone)
+	panel.Size = UDim2.fromOffset(354,open and (phone and 455 or 510) or 139)
+	for i,name in ipairs(Stats.Names) do
+		rows[name].frame.Position=UDim2.fromOffset(32,134+(i-1)*(phone and 73 or 87))
+	end
+end
+Kit.Adapt(panel,function(phone,unit)
+	panel.Position=UDim2.fromOffset((phone and 14 or 20)*unit,(phone and 6 or 56)*unit)
+	resize(phone)
+end,.4)
 panel.InputBegan:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
 	open = not open
 	for _, row in pairs(rows) do row.frame.Visible = open end
-	panel.Size = UDim2.fromOffset(400, open and 300 or 64)
+	resize(Kit.IsPhone())
 end)
 
 local function refresh()
 	local rankName = player:GetAttribute("Rango") or Stats.InitialRank
 	rank.Text = string.upper(rankName)
-	Kit.SetSkin(badge, RankSkin[rankName] or "BotonNaranja", 0.5)
 	wins.Text = Kit.Number(player:GetAttribute("Victorias") or 0)
 	local cap = Stats.RankCaps[rankName] or 100
 	for name, row in pairs(rows) do
 		local value = player:GetAttribute(name)
-		row.value.Text = (value and tostring(value) or "—") .. string.format(' <font size="12" color="#AAB6CC">/ %d</font>', cap)
-		Kit.SetBar(row.bar, (value or 0) / cap)
-		if type(value) == "number" and type(row.last) == "number" and value > row.last then Kit.Pop(row.value, 1.35) end
+		row.value.Text = (value and tostring(value) or "—") .. " / " .. tostring(cap)
+		row.fill.Size = UDim2.fromScale(math.clamp((value or 0)/cap,0,1),1)
+		if type(value) == "number" and type(row.last) == "number" and value > row.last then Kit.Pop(row.value, 1.04) end
 		row.last = value
 	end
 	local state = player:GetAttribute("EstadoDatos")

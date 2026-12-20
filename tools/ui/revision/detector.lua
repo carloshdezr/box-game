@@ -200,6 +200,28 @@ function revisar(etiqueta)
 	local vp = workspace.CurrentCamera.ViewportSize
 	local safeA, safeB, barA, barB = zones()
 	local minOrder, coverAlpha = topGuis(vp)
+	-- Preparar en paralelo las regiones distintas para no sumar una espera de red por icono.
+	local queue,queued = {},{}
+	for _,o in ipairs(pg:GetDescendants()) do
+		if (o:IsA("ImageLabel") or o:IsA("ImageButton")) and isItem(o) and shown(o) then
+			local gui=screenGui(o)
+			if gui and not IGNORAR_GUI[gui.Name] and (not minOrder or gui.DisplayOrder>=minOrder) then
+				local key=o.Image.."@"..tostring(o.ImageRectOffset)..":"..tostring(o.ImageRectSize)
+				if bounds[key]==nil and not queued[key] then
+					queued[key]=true
+					table.insert(queue,o)
+				end
+			end
+		end
+	end
+	local pending=math.min(3,#queue)
+	for _=1,pending do
+		task.spawn(function()
+			while #queue>0 do ink(table.remove(queue)) end
+			pending-=1
+		end)
+	end
+	while pending>0 do task.wait() end
 	local out, items, seen = {}, {}, {}
 	local function add(kind, text)
 		local line = kind .. "  " .. text
@@ -222,7 +244,7 @@ function revisar(etiqueta)
 					local scroll = clip:IsA("ScrollingFrame") and clip.ScrollingDirection
 					if w>0 and h>0 then
 						local dx,dy = b.X-a.X-w,b.Y-a.Y-h
-						if (dx>1 and (not scroll or scroll==Enum.ScrollingDirection.Y or clip.CanvasPosition.X==0 and a.X<ca.X))
+						if (dx>1 and not clip:GetAttribute("CarruselHorizontal") and (not scroll or scroll==Enum.ScrollingDirection.Y or clip.CanvasPosition.X==0 and a.X<ca.X))
 							or (dy>1 and (not scroll or scroll==Enum.ScrollingDirection.X or clip.CanvasPosition.Y==0 and a.Y<ca.Y)) then
 							add("RECORTE",string.format("%s por %s (%.1f × %.1f px)",path(o),clip.Name,dx,dy))
 						end

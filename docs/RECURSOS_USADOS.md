@@ -1,5 +1,9 @@
 # Recursos usados de la Creator Store
 
+## 2026-12-20 · Club
+
+[Club16.png](referencias/arte/insignias/Club16.png) · `rbxassetid://109857684440105`. Reúne los 14 renders aprobados de Blender y las dos revisiones aprobadas de cuerda y guante. Sustituye la hoja de 14 en UIKit. [Club.png](propuestas-codex/hud-nuevo/Club.png) es una hoja transparente generada con imagegen integrado. Solo se cargó en memoria en Play. [Referencia y prompt](propuestas-codex/hud-nuevo/README.md).
+
 ## 2026-12-20 · Insignias aprobadas
 
 [Aprobadas14.png](referencias/arte/insignias/Aprobadas14.png) · `rbxassetid://85529047055736`. Atlas 4×4 de Blender. Celdas 14 y 15 transparentes. [Nueva cuerda y puño](referencias/arte/insignias/RevisionCuerdaGuante.png) solo locales. Las tres propuestas del HUD se generaron con imagegen integrado y no se publicaron.

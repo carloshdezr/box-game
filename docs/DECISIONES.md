@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-20 · HUD del Club · [codex]
+
+Se adopta la opción 3 sin cartel central. La corona acompaña a las victorias, la placa indica el rango y el denominador usa el tope real del jugador. Se mantienen el acceso al gym y las cinco acciones en sus lados originales. En teléfono se acorta la separación vertical de las filas y se conserva el plegado.
+
+Los 16 iconos aprobados comparten un atlas. Los acabados nuevos tienen un ID independiente en TiendaArte para permitir su revisión antes de subirlos. Mientras el ID esté vacío se usan los recursos existentes. La herramienta local solo carga píxeles en el cliente de Studio durante Play. La ruleta admite recorte horizontal en su tira en movimiento y continúa comprobándose en vertical.
+
+Al iniciar el servicio se publica la energía si el jugador ya apareció y todavía no tiene sesión de combate. Se utiliza la misma inicialización que en cada aparición sin alterar el cálculo ni guardar datos.
+
 ## 2026-12-20 · Equipo y perfil privado de Studio · [codex]
 
 - Un solo render por guante en tarjetas, probabilidades, tienda, ruleta, premio y pase. La carga tardía del render ya no puede dejar un segundo par por encima. El modelo del lateral de Equipo sigue en 3D.

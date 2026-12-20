@@ -16,11 +16,11 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local holder = Instance.new("Frame")
 holder.Name, holder.AnchorPoint, holder.BackgroundTransparency = "Monedas", Vector2.new(1, 0), 1
-holder.Size, holder.Parent = UDim2.fromOffset(190, 52), gui
+holder.Size, holder.Parent = UDim2.fromOffset(268, 73), gui
 Kit.Adapt(holder, function(phone, unit)
-	holder.Position = UDim2.new(1, -(phone and 22 or 40) * unit, 0, (phone and 3 or 10) * unit)
-end, 0.66)
-local pill, amount = Kit.Money(holder, 1)
+	holder.Position = UDim2.new(1, -(phone and 12 or 21) * unit, 0, (phone and 6 or 9) * unit)
+end, 0.49)
+local pill, amount = Kit.Money(holder, 1.41)
 
 -- En la pelea no estorban (maqueta «pelea»).
 player:GetAttributeChangedSignal("EnPelea"):Connect(function() holder.Visible = not player:GetAttribute("EnPelea") end)
