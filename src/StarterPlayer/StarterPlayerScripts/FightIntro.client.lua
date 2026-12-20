@@ -64,7 +64,8 @@ for i=1,2 do
  box(shade,left and .16 or .68,.048,.16,.0025,white,.38)
  local frame=box(shade,0,0,.47,1,ink,1)
  frame.AnchorPoint=Vector2.new(.5,.5)
- local image=box(frame,0,.015,1,.854,ink,1)
+ -- 2026-12-19: el retrato llega justo arriba de la tarjeta para que se vea de pies a cabeza.
+ local image=box(frame,0,.015,1,.77,ink,1)
  local card=box(frame,.088,.777,.824,.205,ink,.02)
  edge(card)
  local bar=box(card,.012,0,.976,.08,tone)

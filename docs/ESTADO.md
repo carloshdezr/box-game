@@ -7,7 +7,7 @@
 - [x] Resultado sin el HUD ni el joystick, con los 4 stats y el aviso del límite del día.
 - [x] Sparring: las 3 primeras peleas del día dan de 3 a 5 puntos.
 - [x] Puerta VIP doble de madera y Leyenda roja oscura.
-- [ ] Subir los renders de Blender de las cajas cuando Carlos dé el OK.
+- [x] Renders de Blender subidos y en la tienda. VS con los dos de pies a cabeza; resultado con Puño arriba en festejos acrobáticos e íconos de cada stat.
 - [ ] Probar PvP con dos jugadores.
 
 ## Detalles del lobby, stats por pelear y resultado · 2026-12-18 · [claude]

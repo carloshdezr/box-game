@@ -4,7 +4,9 @@
   - Las cajas salen de `tools/ui/cajas_blender.py`: modelo hecho por código, sin IA.
   - Los guantes salen de `tools/guantes/iconos_guantes.py`.
   - Originales en `docs/referencias/arte/tienda/`.
-  - **Sin subir**: esperan el OK de Carlos.
+  - Subidas con OK de Carlos el 2026-12-19:
+    - Cajas: `caja_basica` rbxassetid://82750470314810, `caja_campeon` rbxassetid://116342792518830, `caja_leyenda` rbxassetid://89000180609607.
+    - Guantes grandes: `basicos` rbxassetid://81990575276945, `vortice` rbxassetid://127095158213965, `plasma` rbxassetid://124819114824493, `celestiales` rbxassetid://90702004835542, `dragon` rbxassetid://91803369804604.
 
 - **2026-12-15 · Piezas de interfaz propias** (exportadas de las maquetas con `tools/ui/exportar.py`, sin IA; subidas con OK de Carlos; originales en `docs/referencias/arte/ui/`): `HojaMarcos` rbxassetid://133079801255577, `HojaPiezas` rbxassetid://79524732033933, `HojaCajas` rbxassetid://105814861963416.
 

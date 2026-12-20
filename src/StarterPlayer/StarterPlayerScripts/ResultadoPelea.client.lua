@@ -132,7 +132,9 @@ local rows = {}
 for i = 1, 4 do
 	local row = box(panel, 0, 294 + (i - 1) * 50, 612, 44, INK, 0.18, 5)
 	edge(row, C(120, 132, 160))
-	local icon = Kit.Sprite(row, "StatFuerza", 40, { Position = O(6, 2), ZIndex = 7 })
+	-- Cada renglón nace con el ícono de su stat, el mismo del panel del lobby (StatsHUD): guante, rayo, cuerda y
+	-- escudo. Antes todos nacían como Fuerza y el ícono de reserva (guante) se quedaba encima al cambiarlo.
+	local icon = Kit.Sprite(row, "Stat" .. STAT_ORDER[i], 40, { Position = O(6, 2), ZIndex = 7 })
 	local gain = text(row, "", 52, 6, 190, 32, WHITE, Enum.TextXAlignment.Left, 7)
 	local barBack = box(row, 250, 10, 250, 24, INK, 1, 6)
 	local barFill = Instance.new("Frame")
@@ -275,7 +277,6 @@ local function show(data)
 		local top = entry and entry.Cap or cap
 		r.row.Visible = true
 		r.stat = stat
-		Kit.SetSprite(r.icon, "Stat" .. stat)
 		r.icon.ImageTransparency = entry and 0 or 0.45
 		Kit.SetBarColor(r.bar, entry and (STAT_COLOR[stat] or GOLD) or GRAY)
 		r.bar.value = -1
@@ -295,8 +296,11 @@ local function show(data)
 	local avatar = winnerId and Avatar.Ready(winnerId)
 	if model and model.Parent then
 		local emote = Cosmetics.EmoteOf(model:GetAttribute("Festejo") or (model == player.Character and player:GetAttribute("FestejoEquipado")) or nil)
+		-- Festejos acrobáticos (giros, mortal, breakdance: los que piden cámara lejana) se ven mal en un recuadro
+		-- chico: el retrato usa Puño arriba. Siempre se encuadra la animación entera en bucle, centrada.
+		if emote.CameraDistance then emote = Cosmetics.EmoteById.puno_arriba or emote end
 		local ok, view, stop = pcall(Figure.Create, figureHolder, "Festejo", emote, U(1, 1),
-			{ Animated = true, Character = avatar or model, Distance = avatar and 0.95 or 1.3 })
+			{ Animated = true, Character = avatar or model, Distance = 1.02, FitLoop = true })
 		if ok and view then
 			view.ZIndex = 4
 			stopFigure = stop

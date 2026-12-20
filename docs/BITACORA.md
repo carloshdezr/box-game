@@ -1,5 +1,31 @@
 # Bitácora
 
+## 2026-12-19 18:40 · [claude] · Diseño
+- Qué hice:
+  - **Renders subidos con OK de Carlos** (8 imágenes de Blender):
+    - 3 cajas y 5 guantes grandes. Los ids están en `Config/TiendaArte` y en `RECURSOS_USADOS.md`.
+    - La tienda muestra el ícono de siempre mientras el render carga y luego lo cambia solo.
+    - La carga se hace con `ContentProvider:PreloadAsync` sobre la imagen misma, porque una imagen oculta o transparente no se descarga sola.
+  - **VS:**
+    - Los dos peleadores se ven completos, de pies a cabeza, encima de su tarjeta.
+    - El encuadre se calcula con las esquinas reales de cada pieza vistas desde la cámara (`Figure.FitPoints`), así que funciona con avatares de cualquier tamaño o forma.
+    - Las manos cuentan con su medida menor, porque algunos avatares (Snoopy) traen manos con una caja de 2 studs que no corresponde a lo que se ve.
+    - El avatar va en pose de guardia, mirando al centro.
+  - **Resultado:**
+    - Los festejos acrobáticos (los que piden cámara lejana: patada, mortal, breakdance, superhéroe, giro de cabeza) se muestran como Puño arriba.
+    - El encuadre abarca la animación entera en bucle (`FitLoop`: 24 poses), con la cámara fija y centrada sobre la tarjeta.
+  - **STATS GANADOS:** cada renglón nace con el ícono de su stat (guante, rayo, cuerda, escudo), igual que el panel del lobby. Antes Velocidad mostraba el guante de reserva.
+- Archivos tocados:
+  - Config: `TiendaArte`.
+  - Módulos: `CosmeticFigure`.
+  - Scripts del jugador: `Crates`, `FightIntro` y `ResultadoPelea`.
+  - Docs: `RECURSOS_USADOS`, `comparacion.html` y la carpeta `estilo-claro/` (capturas `v2_*`).
+- Cómo probarlo: pelea contra Beto y mira el VS y el resultado; abre la tienda, en PC y en celular.
+- Qué quedó mal o pendiente:
+  - Los brazos de Snoopy son muy cortos, así que la guardia y el puño arriba casi no se notan en él. Con avatares de brazos normales sí se ven.
+  - Las imágenes recién subidas pueden tardar unos minutos en verse la primera vez.
+- Siguiente paso recomendado: probar con un avatar humano normal y en PvP con dos jugadores.
+
 ## 2026-12-19 17:15 · [claude] · Diseño
 - Qué hice (la distribución del lobby y las reglas del combate no se movieron):
   - **Estilo claro en todo el edificio.**

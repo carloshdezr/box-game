@@ -204,11 +204,63 @@ local function bounds(model)
 	end
 	return (low + high) / 2, high - low
 end
+-- Esquinas de todas las piezas visibles (para encuadrar con lo que la cámara ve de verdad).
+local function corners(model, into)
+	into = into or {}
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and p.Transparency < 1 then
+			local c, h = p.CFrame, p.Size / 2
+			-- Las manos de algunos avatares traen una caja mucho más grande que lo que se ve (Snoopy: 2 studs de alto
+			-- para una mano chica). Se cuentan como un cubo de su medida menor.
+			if p.Name:sub(-4) == "Hand" then
+				local m = math.min(h.X, h.Y, h.Z)
+				h = Vector3.new(m, m, m)
+			end
+			for _, sx in ipairs({ -1, 1 }) do
+				for _, sy in ipairs({ -1, 1 }) do
+					for _, sz in ipairs({ -1, 1 }) do
+						table.insert(into, (c * CFrame.new(h.X * sx, h.Y * sy, h.Z * sz)).Position)
+					end
+				end
+			end
+		end
+	end
+	return into
+end
+-- Encuadre exacto (2026-12-19): la cámara mira en dirección -dir y se aleja lo justo para que todos los puntos
+-- quepan con un margen. Sirve para avatares de cualquier tamaño o forma (manos enormes, cabezas grandes…).
+local function fitPoints(camera, points, dir, aspect, margin)
+	local look = -dir.Unit
+	local right = look:Cross(Vector3.yAxis).Unit
+	local up = right:Cross(look).Unit
+	local tanV = math.tan(math.rad(camera.FieldOfView / 2)) / (margin or 1.08)
+	local tanH = tanV * aspect
+	local lowX, highX, lowY, highY = math.huge, -math.huge, math.huge, -math.huge
+	for _, p in ipairs(points) do
+		lowX, highX = math.min(lowX, p:Dot(right)), math.max(highX, p:Dot(right))
+		lowY, highY = math.min(lowY, p:Dot(up)), math.max(highY, p:Dot(up))
+	end
+	local sum = Vector3.zero
+	for _, p in ipairs(points) do sum += p end
+	local mid = sum / math.max(#points, 1)
+	local aim = mid + right * ((lowX + highX) / 2 - mid:Dot(right)) + up * ((lowY + highY) / 2 - mid:Dot(up))
+	local distance = 0
+	for _, p in ipairs(points) do
+		local d = p - aim
+		local depth = d:Dot(look)
+		distance = math.max(distance, depth + math.abs(d:Dot(right)) / tanH, depth + math.abs(d:Dot(up)) / tanV)
+	end
+	camera.CFrame = CFrame.lookAt(aim - look * distance, aim)
+	return aim, distance
+end
+Figure.FitPoints = fitPoints
+
 -- La figura mira a -Z: la cámara va de frente, un poco de lado y arriba.
 local VIEW = Vector3.new(math.sin(math.rad(22)), 0.12, -math.cos(math.rad(22))).Unit
 local SLOPE = math.tan(math.rad(15))
-local function frame(view, model, distanceScale)
+local function frame(view, model, distanceScale, box)
 	local center, size = bounds(model)
+	if box then center, size = box[1], box[2] end
 	local cam = view.CurrentCamera or Instance.new("Camera")
 	cam.FieldOfView = 30
 	-- Tarjetas verticales: el ancho visible es menor que el alto, así que lo ancho necesita más distancia.
@@ -278,7 +330,21 @@ function Figure.Create(parent, kind, item, size, options)
 	end
 	show(at, 0)
 	-- Remate, entrada y aura: más distancia para que el dibujo quepa alrededor.
+	-- options.FitLoop (2026-12-19, resultado): el recuadro abarca la animación ENTERA (se recorre el clip y se junta
+	-- el volumen de todas las poses), así un festejo nunca se sale y la figura queda quieta y centrada.
+	local loopBox
 	local center, fit = frame(view, model, (options.Distance or 1) * ((kind == "Aura" or kind == "Entrada") and 1.2 or kind == "Remate" and 1.3 or 1))
+	if options.FitLoop and data then
+		local points = {}
+		for i = 0, 23 do
+			pose(fig, sample(data, i / 24), rootCF)
+			corners(model, points)
+		end
+		local abs = view.AbsoluteSize
+		local aspect = (abs.X > 0 and abs.Y > 0) and abs.X / abs.Y or 1
+		center, fit = fitPoints(view.CurrentCamera, points, VIEW, aspect, options.Distance or 1.06)
+		loopBox = true
+	end
 	show(at, 0)
 	if not options.Animated then return view, function() end end
 	-- Animada: el clip se repite a su velocidad y el efecto gira.
@@ -290,7 +356,7 @@ function Figure.Create(parent, kind, item, size, options)
 		if not view.Visible then return end
 		local t = os.clock() - started
 		show(t / length, t)
-		if kind == "Festejo" or kind == "Pose" then -- saltos y giros: la cámara sigue al cuerpo
+		if (kind == "Festejo" or kind == "Pose") and not loopBox then -- saltos y giros: la cámara sigue al cuerpo
 			center = center:Lerp(model.LowerTorso.Position, 0.12)
 			view.CurrentCamera.CFrame = CFrame.lookAt(center + VIEW * fit * 1.15, center)
 		end
@@ -368,11 +434,20 @@ function Figure.Corner(parent, character, red, options)
  camera.FieldOfView=28
  local dir=Vector3.new(red and -1 or 1,.07,-1).Unit
  local distance=6.58
- if options.Avatar then
+ if not options.Bust then
+  -- VS (2026-12-19): cuerpo completo, de pies a cabeza, con el tamaño real del modelo (avatares de cualquier
+  -- tamaño o forma y Beto igual): la figura ocupa el mismo alto del recuadro sin importar cuánto mida.
+  local abs=parent.AbsoluteSize
+  local aspect=(abs.X>0 and abs.Y>0) and abs.X/abs.Y or .8
+  fitPoints(camera,corners(fig.model),dir,aspect,1.06)
+  view.CurrentCamera=camera
+  view.Parent=parent
+  return view
+ elseif options.Avatar then
   -- Cabezas de avatar de todos los tamaños: el encuadre sale del tamaño real de la cabeza.
   local size=head.Size
-  aim=head.Position-Vector3.yAxis*size.Y*(options.Bust and .25 or .55)
-  distance=math.max(size.Y,size.X)*(options.Bust and 3.4 or 3)
+  aim=head.Position-Vector3.yAxis*size.Y*.25
+  distance=math.max(size.Y,size.X)*3.4
  elseif options.Bust then
   aim=head.Position-Vector3.yAxis*.3
   distance=4.2

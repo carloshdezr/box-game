@@ -241,14 +241,33 @@ local function shortDate(timestamp)
 end
 -- En conexiones lentas la hoja de cajas tarda en llegar. El cofre de metal local
 -- ocupa su mismo sitio hasta que el cliente puede dibujar el icono aprobado.
+-- Los renders de Blender se piden con ContentProvider (una imagen oculta o transparente no se descarga sola) y
+-- se muestran al llegar; mientras, queda el ícono de siempre.
+local ContentProvider=game:GetService("ContentProvider")
+local function whenLoaded(image,done)
+ if image.IsLoaded then done() return end
+ task.spawn(function()
+  local ok=false
+  pcall(function()
+   ContentProvider:PreloadAsync({image},function(_,status) ok=ok or status==Enum.AssetFetchStatus.Success end)
+  end)
+  if ok and image.Parent then done() end
+ end)
+end
 local function crateArt(parent,crate,x,y,w,h)
  local skin=CrateSkin[crate.Id]
  local render=TiendaArte.Cajas[crate.Id]
+ local image
  if render and render~="" then
-  local image=new("ImageLabel",{BackgroundTransparency=1,Image=render,ScaleType=Enum.ScaleType.Fit,Position=UDim2.fromOffset(x-w*.08,y-h*.1),Size=UDim2.fromOffset(w*1.16,h*1.2),ZIndex=4},parent)
+  image=new("ImageLabel",{BackgroundTransparency=1,Image=render,ScaleType=Enum.ScaleType.Fit,Position=UDim2.fromOffset(x-w*.08,y-h*.1),Size=UDim2.fromOffset(w*1.16,h*1.2),ZIndex=4},parent)
   if image.IsLoaded then return end
  end
  local icon=Kit.Sprite(parent,skin[3],UDim2.fromOffset(w,h),{Position=UDim2.fromOffset(x,y),ZIndex=4})
+ -- Mientras carga el render de Blender se ve el ícono de siempre; al cargar, solo queda el render.
+ if image then
+  image.ImageTransparency=1
+  whenLoaded(image,function() image.ImageTransparency=0 icon:Destroy() end)
+ end
  if icon.IsLoaded then return end
  local view=new("ViewportFrame",{BackgroundTransparency=1,Position=icon.Position,Size=icon.Size,ZIndex=3,
   Ambient=Color3.fromRGB(155,158,177),LightDirection=Vector3.new(-.4,-1,-.5)},parent)
@@ -454,9 +473,14 @@ local function drawCrates(canvas,phone,list)
   local square=math.min(tw*W*.92,.25*H*.56)
   local holder=box(b,(tw*W-square)/2,.25*H*.17,square,square)
   energy(holder,g.Rarity,UDim2.fromScale(1.3,1.3),UDim2.fromScale(.5,.5))
-  local icon=GloveIcons[g.Id]
-  if icon then
-   new("ImageLabel",{BackgroundTransparency=1,Image=icon,ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),ZIndex=4},holder)
+  local big,icon=TiendaArte.Guantes[g.Id],GloveIcons[g.Id]
+  if big or icon then
+   -- El render grande sustituye al ícono de siempre en cuanto termina de cargar (nunca se ven los dos).
+   local base=new("ImageLabel",{BackgroundTransparency=1,Image=icon or "",ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),ZIndex=4},holder)
+   if big and big~=icon then
+    local hi=new("ImageLabel",{BackgroundTransparency=1,Image=big,ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromScale(1,1),ZIndex=4,ImageTransparency=1},holder)
+    whenLoaded(hi,function() hi.ImageTransparency,base.Visible=0,false end)
+   end
   else
    local view=Preview.Create(holder,g,"Guante",square)
    view.ZIndex=4
