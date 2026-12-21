@@ -4,7 +4,7 @@
 # Sale en tools/lowpoly/exportar/guantes/: <diseño>_color.png (1024) y, si brilla, <diseño>_brillo.png (512);
 # además rugosidad.png y metal_<diseño>.png donde hace falta.
 # Diseños: base (para teñir con el color del guante: alfa 1 = se tiñe), basicos, vortice, plasma, celestiales,
-# dragon, galaxia, cristal, corona, oro, lava (v5: plasma y lava con grietas orgánicas, 2026-12-14).
+# dragon, galaxia, cristal, corona, oro, corona_vip, lava (v5: plasma y lava con grietas orgánicas, 2026-12-14).
 import sys, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -504,6 +504,34 @@ def d_corona():
     save("corona", finish(col, sheen=0.32), glow=np.clip(s[..., 3] * 0.3 + star * 0.6, 0, 1), metal=((s[..., 3] > 0.5) | rim | cuff_rim | star).astype(np.float32))
 
 
+def d_corona_vip():
+    # 2026-12-21 · Corona VIP (exclusivo del pase): cuero negro, ribetes dorados y muñequera dorada con una corona negra.
+    col = leather(C(30, 28, 26), C(8, 8, 8), C(58, 54, 48))
+    gold = C(222, 180, 80)
+    col = common(col, gold, C(255, 230, 160), gold, C(20, 18, 16), gold, C(120, 84, 24))
+    # Corona en el dorso de la muñequera (lado de fuera), en lugar de la estrella.
+    zone = cuff & (X < -0.08)
+    uu = (Y + 0.12) / 0.24
+    vv = (Z - 0.24) / 0.38
+    im = corona_img(fill=(24, 22, 20), line=(255, 226, 140))
+    arr = np.asarray(im.convert("RGBA"), np.float32) / 255
+    h, w = arr.shape[:2]
+    ok = zone & (uu > 0) & (uu < 1) & (vv > 0) & (vv < 1)
+    iu = np.clip((uu * (w - 1)).astype(int), 0, w - 1)
+    iv = np.clip((vv * (h - 1)).astype(int), 0, h - 1)
+    s = arr[iv, iu]
+    s[..., 3] *= ok
+    col[star | star_ring] = gold
+    col = layer(col, s)
+    # Corona dorada grande en el dorso negro, como el guante «Corona del campeón».
+    back_crown = project(corona_img())
+    col = layer(col, back_crown)
+    crown = s[..., 3] > 0.5
+    metal = ((cuff & ~crown) | rim | rim_st | (back_crown[..., 3] > 0.5)).astype(np.float32)
+    glow = np.clip(rim * 0.6 + back_crown[..., 3] * 0.45 + (cuff & ~crown & ~cuff_rim) * 0.2, 0, 1)
+    save("corona_vip", finish(col, sheen=0.4), glow=glow, metal=metal)
+
+
 def d_oro():
     col = leather(C(222, 176, 70), C(140, 96, 30), C(255, 222, 130))
     col = common(col, C(150, 104, 34), C(255, 236, 170), C(246, 240, 226), C(200, 156, 60), C(200, 156, 60), C(200, 156, 60))
@@ -511,7 +539,7 @@ def d_oro():
 
 
 DESIGNS = {"base": d_base, "basicos": d_basicos, "vortice": d_vortice, "plasma": d_plasma, "lava": d_lava, "celestiales": d_celestiales,
-           "dragon": d_dragon, "galaxia": d_galaxia, "cristal": d_cristal, "corona": d_corona, "oro": d_oro}
+           "dragon": d_dragon, "galaxia": d_galaxia, "cristal": d_cristal, "corona": d_corona, "oro": d_oro, "corona_vip": d_corona_vip}
 for name, fn in DESIGNS.items():
     if not ONLY or name in ONLY:
         fn()

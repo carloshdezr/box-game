@@ -310,115 +310,228 @@ local function sofa(parent, cf)
 	end
 end
 local chestPrompt, mirrorPrompt
--- Cofre diario VIP: caja de madera oscura con herrajes dorados y su letrero flotante.
+-- Cofre diario VIP (2026-12-21, v2 de lujo): cofre grande de nogal con herrajes dorados sobre un pedestal de mármol con
+-- aro dorado que brilla, chispas suaves y el letrero «COFRE DIARIO».
 local function vipChest(parent, at)
-	local wood, gold = Color3.fromRGB(58, 34, 24), Color3.fromRGB(214, 170, 74)
+	local wood, gold, glow = Color3.fromRGB(70, 40, 26), Color3.fromRGB(190, 148, 66), Color3.fromRGB(255, 196, 100)
 	local base = CFrame.new(at) * CFrame.Angles(0, 0, 0)
-	part(parent, "CofreCuerpo", Vector3.new(4.4, 2.4, 2.8), base * CFrame.new(0, 1.2, 0), wood, Enum.Material.WoodPlanks)
-	local lid = part(parent, "CofreTapa", Vector3.new(4.5, 0.9, 2.9), base * CFrame.new(0, 2.85, 0), wood:Lerp(Color3.new(0, 0, 0), 0.15), Enum.Material.WoodPlanks)
-	for _, x in ipairs({ -1.7, 0, 1.7 }) do
-		part(parent, "CofreHerraje", Vector3.new(0.35, 3.4, 3), base * CFrame.new(x, 1.7, 0), gold, Enum.Material.Metal)
+	part(parent, "PedestalCofre", Vector3.new(1.2, 10, 10), base * CFrame.new(0, 0.6, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(34, 30, 34), Enum.Material.Marble, { Shape = Enum.PartType.Cylinder })
+	part(parent, "AroPedestal", Vector3.new(0.3, 10.5, 10.5), base * CFrame.new(0, 0.9, 0) * CFrame.Angles(0, 0, math.rad(90)), glow, Enum.Material.Neon, { Shape = Enum.PartType.Cylinder, CastShadow = false })
+	local top = base * CFrame.new(0, 1.2, 0)
+	part(parent, "CofreCuerpo", Vector3.new(6.4, 3.4, 4), top * CFrame.new(0, 1.7, 0), wood, Enum.Material.WoodPlanks)
+	local lid = part(parent, "CofreTapa", Vector3.new(6.6, 2, 4.2), top * CFrame.new(0, 4.4, 0), wood:Lerp(Color3.new(0, 0, 0), 0.12), Enum.Material.WoodPlanks)
+	part(parent, "CofreTapaCurva", Vector3.new(6.6, 4.2, 4.2), top * CFrame.new(0, 5.2, 0) * CFrame.Angles(0, math.rad(90), 0), wood:Lerp(Color3.new(0, 0, 0), 0.12), Enum.Material.WoodPlanks, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(6.6, 2.6, 4.2), CFrame = top * CFrame.new(0, 5.1, 0) })
+	for _, x in ipairs({ -2.6, 0, 2.6 }) do
+		part(parent, "CofreHerraje", Vector3.new(0.3, 5.6, 4.3), top * CFrame.new(x, 3.2, 0), gold, Enum.Material.Metal)
 	end
-	part(parent, "CofreBroche", Vector3.new(0.8, 0.9, 0.2), base * CFrame.new(0, 2.3, 1.5), gold, Enum.Material.Metal)
-	part(parent, "CofreBase", Vector3.new(5.2, 0.3, 3.6), base * CFrame.new(0, 0.15, 0), Color3.fromRGB(30, 26, 24), Enum.Material.Marble)
-	local board = Instance.new("BillboardGui")
-	board.Name, board.Size, board.StudsOffset, board.MaxDistance, board.LightInfluence = "LetreroCofre", UDim2.fromScale(7, 1.7), Vector3.new(0, 2.6, 0), 45, 0
-	board.Parent = lid
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency, label.Size, label.TextScaled, label.Font = 1, UDim2.fromScale(1, 1), true, Enum.Font.MontserratBlack
-	label.Text, label.TextColor3 = "COFRE DIARIO VIP · " .. M.VIPChest.Coins, M.VIPColor
-	label.Parent = board
-	local stroke = Instance.new("UIStroke")
-	stroke.Color, stroke.Thickness, stroke.Parent = Color3.fromRGB(20, 16, 24), 3, label
+	part(parent, "CofreCanto", Vector3.new(6.8, 0.35, 4.4), top * CFrame.new(0, 3.45, 0), gold, Enum.Material.Metal)
+	part(parent, "CofreBroche", Vector3.new(1.3, 1.4, 0.3), top * CFrame.new(0, 3.3, 2.15), gold, Enum.Material.Metal)
+	part(parent, "CofreBrillo", Vector3.new(6.2, 0.12, 3.8), top * CFrame.new(0, 3.62, 0), glow, Enum.Material.Neon, { CastShadow = false, Transparency = 0.2 })
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Name, sparkle.Texture, sparkle.Rate, sparkle.Lifetime = "Chispas", "rbxasset://textures/particles/sparkles_main.dds", 6, NumberRange.new(1.2, 2)
+	sparkle.Speed, sparkle.SpreadAngle, sparkle.LightEmission = NumberRange.new(1, 2.5), Vector2.new(40, 40), 0.8
+	sparkle.Size, sparkle.Color = NumberSequence.new(0.35, 0), ColorSequence.new(glow)
+	sparkle.Parent = lid
+	-- Letrero «COFRE DIARIO» sobre dos postes dorados, detrás del cofre.
+	for _, x in ipairs({ -4.2, 4.2 }) do
+		part(parent, "PosteLetreroCofre", Vector3.new(0.35, 9, 0.35), base * CFrame.new(x, 5.7, -3.4), gold, Enum.Material.Metal)
+	end
+	local signPart = part(parent, "LetreroCofre", Vector3.new(9.6, 2.4, 0.3), base * CFrame.new(0, 9.4, -3.4), gold, Enum.Material.Metal)
+	Sign.Board(signPart, { Title = "COFRE DIARIO", Detail = M.VIPChest.Coins .. " monedas cada día", Icon = "Moneda", Color = M.VIPColor }, "Back", 50)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "AbrirCofreVIP", "Abrir cofre", "Cofre diario VIP"
-	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight, prompt.HoldDuration = Enum.KeyCode.E, 9, false, 0.4
+	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight, prompt.HoldDuration = Enum.KeyCode.E, 10, false, 0.4
 	prompt.Parent = lid
 	return prompt
 end
--- Espejo de prueba: marco dorado en el muro con vidrio que refleja; mira hacia +x (dentro de la sala).
+-- Espejo de prueba (v2): espejo grande con marco dorado y filo de luz cálida en el muro oeste; mira hacia +x.
 local function vipMirror(parent, at)
-	local gold = Color3.fromRGB(214, 170, 74)
+	local gold, glow = Color3.fromRGB(190, 148, 66), Color3.fromRGB(255, 200, 120)
 	local face = CFrame.lookAt(at, at + Vector3.new(1, 0, 0))
-	part(parent, "MarcoEspejo", Vector3.new(7.4, 11.4, 0.4), face * CFrame.new(0, 6.4, -0.2), gold, Enum.Material.Metal)
-	local glass = part(parent, "Espejo", Vector3.new(6.6, 10.6, 0.2), face * CFrame.new(0, 6.4, -0.45), Color3.fromRGB(58, 72, 84), Enum.Material.SmoothPlastic)
-	glass.Reflectance, glass.Transparency = 0.35, 0 -- pieza chica: liso y oscuro con reflejo (el vidrio claro se veía blanco)
-	local plate = part(parent, "PlacaEspejo", Vector3.new(7, 1.6, 0.25), face * CFrame.new(0, 12.9, -0.3), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
-	Sign.Board(plate, { Title = "ESPEJO DE PRUEBA", Icon = "Corona", Color = M.VIPColor }, "Back", 40)
-	local spot = part(parent, "PuntoEspejo", Vector3.new(2, 2, 2), face * CFrame.new(0, 2, -3), gold, Enum.Material.Metal)
+	part(parent, "MarcoEspejo", Vector3.new(10, 14.4, 0.5), face * CFrame.new(0, 8, -0.2), gold, Enum.Material.Metal)
+	part(parent, "FiloEspejo", Vector3.new(9.2, 13.6, 0.1), face * CFrame.new(0, 8, -0.5), glow, Enum.Material.Neon, { CastShadow = false })
+	local glass = part(parent, "Espejo", Vector3.new(8.6, 13, 0.2), face * CFrame.new(0, 8, -0.6), Color3.fromRGB(34, 40, 46), Enum.Material.SmoothPlastic)
+	glass.Reflectance, glass.Transparency = 0.06, 0 -- pieza chica: lisa y oscura con reflejo (el vidrio claro se veía blanco)
+	part(parent, "TarimaEspejo", Vector3.new(10, 0.3, 7), face * CFrame.new(0, 0.15, -3.8), Color3.fromRGB(110, 24, 32), Enum.Material.Fabric)
+	part(parent, "OrillaTarimaEspejo", Vector3.new(10.6, 0.25, 7.6), face * CFrame.new(0, 0.12, -3.8), gold, Enum.Material.Metal)
+	local plate = part(parent, "PlacaEspejo", Vector3.new(13, 2.6, 0.3), face * CFrame.new(0, 16.6, -0.4), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
+	Sign.Board(plate, { Title = "PRUÉBATE COSMÉTICOS", Icon = "Corona", Color = M.VIPColor }, "Front", 50)
+	local spot = part(parent, "PuntoEspejo", Vector3.new(2, 2, 2), face * CFrame.new(0, 2, -3.5), gold, Enum.Material.Metal)
 	spot.Transparency, spot.CanCollide, spot.CanQuery = 1, false, false
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "ProbarCosmeticos", "Probar cosméticos", "Espejo VIP"
-	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 9, false
+	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 10, false
 	prompt.Parent = spot
 	return prompt
+end
+-- Vitrina de campeones: mueble de nogal con vidrio, tres repisas con cinturones y trofeos dorados y luz cálida adentro.
+local function trophyCase(parent, at, width)
+	local walnut, gold, glow = Color3.fromRGB(56, 34, 22), Color3.fromRGB(200, 156, 70), Color3.fromRGB(255, 200, 130)
+	local base = CFrame.new(at)
+	local h, depth = 11, 2.6
+	part(parent, "VitrinaFondo", Vector3.new(width, h, 0.4), base * CFrame.new(0, h / 2, -depth / 2), Color3.fromRGB(70, 18, 26), Enum.Material.Fabric)
+	for _, x in ipairs({ -width / 2, width / 2 }) do
+		part(parent, "VitrinaCostado", Vector3.new(0.5, h, depth), base * CFrame.new(x, h / 2, 0), walnut, Enum.Material.Wood)
+	end
+	part(parent, "VitrinaZoclo", Vector3.new(width + 0.6, 1.4, depth + 0.4), base * CFrame.new(0, 0.7, 0), walnut, Enum.Material.Wood)
+	part(parent, "VitrinaCorona", Vector3.new(width + 1, 0.8, depth + 0.6), base * CFrame.new(0, h + 0.4, 0), walnut, Enum.Material.Wood)
+	part(parent, "VitrinaFiloOro", Vector3.new(width + 1.1, 0.2, depth + 0.7), base * CFrame.new(0, h, 0), gold, Enum.Material.Metal)
+	local glass = part(parent, "VitrinaVidrio", Vector3.new(width - 0.4, h - 1.6, 0.1), base * CFrame.new(0, h / 2 + 0.6, depth / 2), Color3.fromRGB(200, 214, 222), Enum.Material.Glass)
+	glass.Transparency, glass.Reflectance, glass.CastShadow, glass.CanQuery = 0.82, 0.15, false, false
+	for i, y in ipairs({ 1.4, 4.6, 7.8 }) do
+		part(parent, "Repisa", Vector3.new(width - 0.6, 0.25, depth - 0.4), base * CFrame.new(0, y, 0), Color3.fromRGB(40, 26, 18), Enum.Material.Wood)
+		part(parent, "LuzRepisa", Vector3.new(width - 1, 0.08, 0.2), base * CFrame.new(0, y + 3, -depth / 2 + 0.5), glow, Enum.Material.Neon, { CastShadow = false })
+		if i == 3 then
+			-- Cinturones de campeón: correa de cuero, placa dorada al centro y dos laterales.
+			for _, x in ipairs({ -width / 4, width / 4 }) do
+				local c = base * CFrame.new(x, y + 1.6, -0.4)
+				part(parent, "Cinturon", Vector3.new(width / 2 - 1.6, 1.1, 0.25), c, Color3.fromRGB(28, 22, 20), Enum.Material.Leather)
+				part(parent, "PlacaCinturon", Vector3.new(1.9, 1.9, 0.35), c * CFrame.new(0, 0, 0.12), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder, CFrame = c * CFrame.new(0, 0, 0.12) * CFrame.Angles(0, math.rad(90), 0) })
+				part(parent, "JoyaCinturon", Vector3.new(0.5, 0.5, 0.2), c * CFrame.new(0, 0, 0.32), Color3.fromRGB(200, 30, 40), Enum.Material.Glass)
+				for _, side in ipairs({ -1.6, 1.6 }) do
+					part(parent, "PlacaLateral", Vector3.new(0.9, 0.9, 0.3), c * CFrame.new(side, 0, 0.1), gold, Enum.Material.Metal)
+				end
+			end
+		else
+			-- Trofeos: base de mármol, copa dorada y asas.
+			for k = 1, 4 do
+				local x = -width / 2 + width * (k - 0.5) / 4
+				local t = base * CFrame.new(x, y + 0.12, 0)
+				local tall = (k + i) % 2 == 0 and 1.25 or 1
+				part(parent, "TrofeoBase", Vector3.new(1, 0.5, 1), t * CFrame.new(0, 0.25, 0), Color3.fromRGB(26, 24, 28), Enum.Material.Marble)
+				part(parent, "TrofeoTallo", Vector3.new(0.3, 0.9 * tall, 0.3), t * CFrame.new(0, 0.5 + 0.45 * tall, 0), gold, Enum.Material.Metal)
+				part(parent, "TrofeoCopa", Vector3.new(1.2 * tall, 1.3, 1.3), t * CFrame.new(0, 1.4 * tall + 0.6, 0) * CFrame.Angles(0, 0, math.rad(90)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder })
+			end
+		end
+	end
 end
 local function buildVIPRoom()
 	local R = M.VIPRoom
 	local o, w, d, h = R.Origin, R.Width, R.Depth, R.Height
-	local L = o + Vector3.new(R.Lounge or 0, 0, 0) -- centro del lounge (sillones, barra y vitrina)
+	local L = o + Vector3.new(R.Lounge or 0, 0, 0) -- centro del lounge (sillones, barra)
 	local model = Instance.new("Model")
 	model.Name = "SalaVIP"
-	local wood, brick, gold = Color3.fromRGB(78, 52, 36), Color3.fromRGB(66, 44, 40), Color3.fromRGB(196, 156, 74)
-	part(model, "Piso", Vector3.new(w, 1, d), CFrame.new(o + Vector3.new(0, -0.5, 0)), wood, Enum.Material.WoodPlanks)
-	part(model, "Techo", Vector3.new(w + 2, 1, d + 2), CFrame.new(o + Vector3.new(0, h + 0.5, 0)), Color3.fromRGB(34, 32, 38), Enum.Material.Concrete)
-	for _, side in ipairs({ { Vector3.new(0, h / 2, -d / 2 - 0.5), Vector3.new(w + 2, h, 1) }, { Vector3.new(0, h / 2, d / 2 + 0.5), Vector3.new(w + 2, h, 1) },
-		{ Vector3.new(-w / 2 - 0.5, h / 2, 0), Vector3.new(1, h, d) }, { Vector3.new(w / 2 + 0.5, h / 2, 0), Vector3.new(1, h, d) } }) do
-		part(model, "Muro", side[2], CFrame.new(o + side[1]), brick, Enum.Material.Brick)
-		-- zoclo y cornisa dorados
-		local trim = Vector3.new(side[2].X > 1 and side[2].X or 0.4, 0.5, side[2].Z > 1 and side[2].Z or 0.4)
-		local inward = -Vector3.new(side[1].X, 0, side[1].Z).Unit * 0.55
-		part(model, "Zoclo", trim + Vector3.new(0, 0.5, 0), CFrame.new(o + Vector3.new(side[1].X, 0.5, side[1].Z) + inward), Color3.fromRGB(40, 28, 22), Enum.Material.Wood)
-		part(model, "Cornisa", trim, CFrame.new(o + Vector3.new(side[1].X, h - 0.6, side[1].Z) + inward), gold, Enum.Material.Metal)
+	-- 2026-12-21 · Sala de lujo estilo Club de campeones: nogal oscuro con pilastras y molduras doradas, piso de mármol
+	-- negro con filos dorados, techo de casetones, luz cálida, alfombra roja de la puerta al ring y vitrina de campeones.
+	-- EstiloClaroPass no la repinta (tiene sus propios colores).
+	local walnut, panel, gold = Color3.fromRGB(54, 34, 24), Color3.fromRGB(38, 24, 18), Color3.fromRGB(172, 134, 64)
+	local warm = Color3.fromRGB(255, 206, 140)
+	part(model, "Piso", Vector3.new(w, 1, d), CFrame.new(o + Vector3.new(0, -0.5, 0)), Color3.fromRGB(64, 40, 28), Enum.Material.WoodPlanks)
+	for _, x in ipairs({ -w / 2 + 3, w / 2 - 3 }) do
+		part(model, "FiloPiso", Vector3.new(0.3, 0.06, d - 6), CFrame.new(o + Vector3.new(x, 0.03, 0)), gold, Enum.Material.Metal)
 	end
-	-- Alfombra roja con borde dorado
+	for _, z in ipairs({ -d / 2 + 3, d / 2 - 3 }) do
+		part(model, "FiloPiso", Vector3.new(w - 6, 0.06, 0.3), CFrame.new(o + Vector3.new(0, 0.03, z)), gold, Enum.Material.Metal)
+	end
+	-- Techo de casetones: plafón oscuro con vigas doradas.
+	part(model, "Techo", Vector3.new(w + 2, 1, d + 2), CFrame.new(o + Vector3.new(0, h + 0.5, 0)), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
+	for x = -w / 2 + 13, w / 2 - 13, 13 do
+		part(model, "VigaTecho", Vector3.new(0.8, 0.8, d), CFrame.new(o + Vector3.new(x, h - 0.4, 0)), walnut, Enum.Material.Wood)
+	end
+	for z = -d / 2 + 15, d / 2 - 15, 15 do
+		part(model, "VigaTecho", Vector3.new(w, 0.8, 0.8), CFrame.new(o + Vector3.new(0, h - 0.4, z)), walnut, Enum.Material.Wood)
+	end
+	-- Muros: panel de nogal, lambrín más oscuro abajo, moldura y cornisa doradas, pilastras doradas cada 13 studs.
+	local walls = { { Vector3.new(0, 0, -d / 2 - 0.5), Vector3.new(w + 2, 0, 1), Vector3.new(1, 0, 0) }, { Vector3.new(0, 0, d / 2 + 0.5), Vector3.new(w + 2, 0, 1), Vector3.new(1, 0, 0) },
+		{ Vector3.new(-w / 2 - 0.5, 0, 0), Vector3.new(1, 0, d), Vector3.new(0, 0, 1) }, { Vector3.new(w / 2 + 0.5, 0, 0), Vector3.new(1, 0, d), Vector3.new(0, 0, 1) } }
+	for _, side in ipairs(walls) do
+		local at, size, along = side[1], side[2], side[3]
+		local inward = -Vector3.new(at.X, 0, at.Z).Unit
+		local length = along.X > 0 and size.X or size.Z
+		part(model, "Muro", size + Vector3.new(0, h, 0), CFrame.new(o + at + Vector3.new(0, h / 2, 0)), walnut, Enum.Material.Wood)
+		local thin = along * length + Vector3.new(0, 0, 0) + (Vector3.one - along - Vector3.yAxis) * 0.3
+		part(model, "Lambrin", thin + Vector3.new(0, 5, 0), CFrame.new(o + at + inward * 0.6 + Vector3.new(0, 2.5, 0)), panel, Enum.Material.WoodPlanks)
+		part(model, "Moldura", thin + Vector3.new(0, 0.3, 0) + (Vector3.one - along - Vector3.yAxis) * 0.1, CFrame.new(o + at + inward * 0.7 + Vector3.new(0, 5.1, 0)), gold, Enum.Material.Metal)
+		part(model, "Zocalo", thin + Vector3.new(0, 0.6, 0) + (Vector3.one - along - Vector3.yAxis) * 0.1, CFrame.new(o + at + inward * 0.7 + Vector3.new(0, 0.3, 0)), Color3.fromRGB(24, 16, 12), Enum.Material.Wood)
+		part(model, "Cornisa", thin + Vector3.new(0, 0.7, 0) + (Vector3.one - along - Vector3.yAxis) * 0.4, CFrame.new(o + at + inward * 0.8 + Vector3.new(0, h - 1.4, 0)), gold, Enum.Material.Metal)
+		for s = -length / 2 + 6.5, length / 2 - 6.5, 13 do
+			local p = o + at + along * s + inward * 0.75
+			part(model, "Pilastra", Vector3.new(1.2, h - 2, 0.9), CFrame.new(p + Vector3.new(0, h / 2 - 0.6, 0)), panel, Enum.Material.Wood)
+			part(model, "CapitelPilastra", Vector3.new(1.6, 0.5, 1.1), CFrame.new(p + Vector3.new(0, h - 2.4, 0)), gold, Enum.Material.Metal)
+			-- Aplique de pared: placa dorada con pantalla ámbar (sin luz real: el tope del mapa es 120 luces).
+			part(model, "PlacaAplique", Vector3.new(0.9, 1.6, 0.2), CFrame.new(p + inward * 0.55 + Vector3.new(0, 9, 0)), gold, Enum.Material.Metal, { CastShadow = false })
+			part(model, "Aplique", Vector3.new(0.5, 0.8, 0.5), CFrame.new(p + inward * 0.85 + Vector3.new(0, 9.3, 0)), Color3.fromRGB(255, 160, 80), Enum.Material.Neon, { CastShadow = false, Transparency = 0.2 })
+		end
+	end
+	-- Alfombra roja con filo dorado: de la puerta (sur) al ring, en L.
+	local door = R.Door or Vector3.new(4, 0, d / 2)
+	local ringX, ringZ = R.Ring.X, R.Ring.Z
+	local legA = Vector3.new(door.X, 0.05, (door.Z + ringZ) / 2 - 1.5)
+	local lenA = door.Z - ringZ + 3
+	part(model, "AlfombraOrilla", Vector3.new(7.2, 0.08, lenA), CFrame.new(o + legA), gold, Enum.Material.Fabric)
+	part(model, "AlfombraRoja", Vector3.new(6, 0.12, lenA - 0.6), CFrame.new(o + legA + Vector3.new(0, 0.02, 0)), Color3.fromRGB(128, 22, 30), Enum.Material.Fabric)
+	local edge = ringX - 14
+	local lenB = edge - door.X + 3
+	local legB = Vector3.new((door.X + edge) / 2 + 1.5, 0.05, ringZ)
+	part(model, "AlfombraOrilla", Vector3.new(lenB, 0.08, 7.2), CFrame.new(o + legB), gold, Enum.Material.Fabric)
+	part(model, "AlfombraRoja", Vector3.new(lenB - 0.6, 0.12, 6), CFrame.new(o + legB + Vector3.new(0, 0.02, 0)), Color3.fromRGB(128, 22, 30), Enum.Material.Fabric)
+	-- Postes con cordón de terciopelo a los lados de la alfombra.
+	for z = door.Z - 6, ringZ + 6, -8 do
+		for _, x in ipairs({ door.X - 4.2, door.X + 4.2 }) do
+			part(model, "PosteCordon", Vector3.new(0.35, 3.2, 0.35), CFrame.new(o + Vector3.new(x, 1.6, z)), gold, Enum.Material.Metal)
+			part(model, "BolaCordon", Vector3.new(0.6, 0.6, 0.6), CFrame.new(o + Vector3.new(x, 3.3, z)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Ball })
+			if z - 8 >= ringZ + 6 then
+				part(model, "Cordon", Vector3.new(0.18, 0.18, 8), CFrame.new(o + Vector3.new(x, 2.7, z - 4)), Color3.fromRGB(140, 20, 34), Enum.Material.Fabric, { CanCollide = false })
+			end
+		end
+	end
+	-- Lounge: alfombra vino con filo dorado, sillones, mesa y barra al fondo.
 	part(model, "AlfombraBorde", Vector3.new(30, 0.12, 22), CFrame.new(L + Vector3.new(0, 0.06, 2)), gold, Enum.Material.Fabric)
-	part(model, "Alfombra", Vector3.new(29, 0.16, 21), CFrame.new(L + Vector3.new(0, 0.08, 2)), Color3.fromRGB(104, 22, 30), Enum.Material.Fabric)
-	-- Sillones frente a frente
+	part(model, "Alfombra", Vector3.new(29, 0.16, 21), CFrame.new(L + Vector3.new(0, 0.08, 2)), Color3.fromRGB(96, 20, 30), Enum.Material.Fabric)
 	sofa(model, CFrame.new(L + Vector3.new(0, 0, 12)) * CFrame.Angles(0, 0, 0))
 	sofa(model, CFrame.new(L + Vector3.new(-11, 0, 2)) * CFrame.Angles(0, math.rad(-90), 0))
 	sofa(model, CFrame.new(L + Vector3.new(11, 0, 2)) * CFrame.Angles(0, math.rad(90), 0))
-	part(model, "Mesa", Vector3.new(7, 0.5, 4), CFrame.new(L + Vector3.new(0, 1.9, 2)), Color3.fromRGB(26, 26, 30), Enum.Material.Marble)
+	part(model, "Mesa", Vector3.new(7, 0.5, 4), CFrame.new(L + Vector3.new(0, 1.9, 2)), Color3.fromRGB(20, 20, 24), Enum.Material.Marble)
 	part(model, "PataMesa", Vector3.new(1.2, 1.7, 1.2), CFrame.new(L + Vector3.new(0, 0.85, 2)), gold, Enum.Material.Metal)
-	-- Barra al fondo
 	local bar = L + Vector3.new(0, 0, -d / 2 + 4)
-	part(model, "Barra", Vector3.new(24, 3.6, 3), CFrame.new(bar + Vector3.new(0, 1.8, 0)), Color3.fromRGB(58, 38, 26), Enum.Material.WoodPlanks)
-	part(model, "Cubierta", Vector3.new(24.6, 0.4, 3.6), CFrame.new(bar + Vector3.new(0, 3.8, 0)), Color3.fromRGB(30, 30, 34), Enum.Material.Marble)
+	part(model, "Barra", Vector3.new(24, 3.6, 3), CFrame.new(bar + Vector3.new(0, 1.8, 0)), Color3.fromRGB(52, 32, 22), Enum.Material.Wood)
+	part(model, "Cubierta", Vector3.new(24.6, 0.4, 3.6), CFrame.new(bar + Vector3.new(0, 3.8, 0)), Color3.fromRGB(20, 20, 24), Enum.Material.Marble)
 	part(model, "Tubo", Vector3.new(24, 0.3, 0.3), CFrame.new(bar + Vector3.new(0, 0.6, 1.7)), gold, Enum.Material.Metal)
-	-- Vitrina con cinturón de campeón (en el muro del fondo)
-	local belt = L + Vector3.new(0, 8.5, -d / 2 + 0.6)
-	part(model, "Vitrina", Vector3.new(10, 5, 0.6), CFrame.new(belt), Color3.fromRGB(20, 20, 26), Enum.Material.Wood)
-	part(model, "Cinturon", Vector3.new(7, 1.4, 0.3), CFrame.new(belt + Vector3.new(0, 0, 0.4)), Color3.fromRGB(40, 30, 24), Enum.Material.Leather)
-	part(model, "Placa", Vector3.new(2.6, 2.4, 0.4), CFrame.new(belt + Vector3.new(0, 0, 0.55)), gold, Enum.Material.Metal)
-	-- Trofeos sobre la barra
-	for i, x in ipairs({ -8, -4, 4, 8 }) do
-		local base = bar + Vector3.new(x, 4, 0)
-		part(model, "TrofeoBase", Vector3.new(1, 0.5, 1), CFrame.new(base + Vector3.new(0, 0.25, 0)), Color3.fromRGB(30, 30, 34), Enum.Material.Marble)
-		part(model, "Trofeo", Vector3.new(1.4 + i % 2 * 0.4, 0.7, 0.7), CFrame.new(base + Vector3.new(0, 1.2, 0)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder, CFrame = CFrame.new(base + Vector3.new(0, 1.2, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
+	part(model, "LuzBarra", Vector3.new(23, 0.1, 0.2), CFrame.new(bar + Vector3.new(0, 3.5, 1.55)), warm, Enum.Material.Neon, { CastShadow = false })
+	for _, x in ipairs({ -8, -4, 4, 8 }) do
+		part(model, "Banco", Vector3.new(1.6, 0.4, 1.6), CFrame.new(bar + Vector3.new(x, 2.6, 3)), Color3.fromRGB(110, 24, 34), Enum.Material.Leather, { Shape = Enum.PartType.Cylinder, CFrame = CFrame.new(bar + Vector3.new(x, 2.6, 3)) * CFrame.Angles(0, 0, math.rad(90)), Size = Vector3.new(0.4, 1.6, 1.6) })
+		part(model, "PataBanco", Vector3.new(0.3, 2.4, 0.3), CFrame.new(bar + Vector3.new(x, 1.2, 3)), gold, Enum.Material.Metal)
 	end
-	-- Letrero
-	local signPart = part(model, "Letrero", Vector3.new(14, 3, 0.3), CFrame.new(L + Vector3.new(0, h - 3.5, -d / 2 + 0.3)), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
-	Sign.Board(signPart, { Title = "SALA VIP", Icon = "Corona", Color = M.VIPColor }, "Back", 60)
-	-- Lámparas colgantes: 2 luces (con el foco del ring VIP el mapa queda en el tope de 120).
-	for _, spot in ipairs({ Vector3.new(0, 0, 4), Vector3.new(0, 0, -d / 2 + 6) }) do
-		local at = L + spot + Vector3.new(0, h - 6, 0)
-		part(model, "Cable", Vector3.new(0.12, 5.6, 0.12), CFrame.new(at + Vector3.new(0, 3.2, 0)), Color3.fromRGB(20, 20, 22), Enum.Material.Metal)
-		part(model, "Pantalla", Vector3.new(1, 2.6, 2.6), CFrame.new(at + Vector3.new(0, 0.5, 0)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder, CFrame = CFrame.new(at + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
-		local lamp = part(model, "Lampara", Vector3.new(1.6, 0.3, 1.6), CFrame.new(at), Color3.fromRGB(255, 226, 170), Enum.Material.Neon)
+	-- Repisa de botellas detrás de la barra.
+	part(model, "RepisaBar", Vector3.new(20, 0.3, 1.2), CFrame.new(bar + Vector3.new(0, 7, -2.2)), Color3.fromRGB(40, 26, 18), Enum.Material.Wood)
+	for x = -9, 9, 1.5 do
+		local tint = ({ Color3.fromRGB(60, 110, 60), Color3.fromRGB(120, 60, 30), Color3.fromRGB(180, 140, 60) })[(math.floor(x * 2) % 3) + 1]
+		part(model, "Botella", Vector3.new(1.4, 0.45, 0.45), CFrame.new(bar + Vector3.new(x, 7.85, -2.2)) * CFrame.Angles(0, 0, math.rad(90)), tint, Enum.Material.Glass, { Shape = Enum.PartType.Cylinder, CastShadow = false })
+	end
+	-- Vitrina de campeones en el muro del fondo, entre la barra y el ring, y el letrero grande SALA VIP arriba.
+	local caseAt = o + Vector3.new(R.Vitrina or 4, 0, -d / 2 + 1.8)
+	trophyCase(model, caseAt, 14)
+	local signPart = part(model, "Letrero", Vector3.new(22, 4.4, 0.3), CFrame.new(caseAt + Vector3.new(0, 15.2, -0.6)), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
+	Sign.Board(signPart, { Title = "SALA VIP", Icon = "Corona", Color = M.VIPColor }, "Back", 50)
+	-- Candiles: 2 luces cálidas (con el foco del ring VIP el mapa queda en el tope de 120).
+	for _, spot in ipairs({ L + Vector3.new(0, 0, 2), o + Vector3.new(door.X, 0, 6) }) do
+		local at = spot + Vector3.new(0, h - 5, 0)
+		part(model, "Cable", Vector3.new(0.12, 4.4, 0.12), CFrame.new(at + Vector3.new(0, 2.6, 0)), Color3.fromRGB(20, 20, 22), Enum.Material.Metal)
+		part(model, "AroCandil", Vector3.new(0.35, 5, 5), CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder })
+		for k = 0, 5 do
+			local a = k * math.pi / 3
+			part(model, "Vela", Vector3.new(0.35, 0.8, 0.35), CFrame.new(at + Vector3.new(math.cos(a) * 2.2, 0.55, math.sin(a) * 2.2)), warm, Enum.Material.Neon, { CastShadow = false })
+		end
+		local lamp = part(model, "Lampara", Vector3.new(1.2, 1.2, 1.2), CFrame.new(at + Vector3.new(0, -0.4, 0)), warm, Enum.Material.Neon, { Shape = Enum.PartType.Ball, CastShadow = false })
 		local light = Instance.new("PointLight")
-		light.Range, light.Brightness, light.Color, light.Shadows = 34, 2.4, Color3.fromRGB(255, 210, 150), false
+		light.Range, light.Brightness, light.Color, light.Shadows = 46, 2.2, Color3.fromRGB(255, 196, 130), false
 		light.Parent = lamp
 	end
-	-- Cofre diario y espejo de prueba (2026-12-21).
 	chestPrompt = vipChest(model, o + (R.Chest or Vector3.new(-6, 0, -d / 2 + 5)))
 	mirrorPrompt = vipMirror(model, o + (R.Mirror or Vector3.new(-w / 2 + 0.6, 0, 0)))
-	-- Puerta de salida
-	local door = part(model, "Salida", Vector3.new(7, 9, 0.4), CFrame.new(L + Vector3.new(0, 4.5, d / 2 - 0.1)), Color3.fromRGB(36, 56, 67), Enum.Material.DiamondPlate)
+	-- Puerta de salida (sur) con marco dorado y letrero.
+	local doorAt = o + Vector3.new(door.X, 0, d / 2 - 0.1)
+	for _, x in ipairs({ -4.4, 4.4 }) do part(model, "MarcoPuerta", Vector3.new(0.8, 10.5, 0.6), CFrame.new(doorAt + Vector3.new(x, 5.25, -0.2)), gold, Enum.Material.Metal) end
+	part(model, "DintelPuerta", Vector3.new(9.6, 0.8, 0.6), CFrame.new(doorAt + Vector3.new(0, 10.4, -0.2)), gold, Enum.Material.Metal)
+	local exit = part(model, "Salida", Vector3.new(8, 10, 0.4), CFrame.new(doorAt + Vector3.new(0, 5, 0)), Color3.fromRGB(46, 24, 30), Enum.Material.DiamondPlate)
+	local exitSign = part(model, "LetreroSalida", Vector3.new(8, 1.6, 0.3), CFrame.new(doorAt + Vector3.new(0, 12, -0.4)), gold, Enum.Material.Metal)
+	Sign.Board(exitSign, { Title = "LOBBY", Icon = "Flecha", Color = M.VIPColor }, "Front", 40)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "SalirVIP", "Volver al lobby", "Sala VIP"
 	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 12, false
-	prompt.Parent = door
-	vipSpawn = L + Vector3.new(0, 4, d / 2 - 7)
+	prompt.Parent = exit
+	prompt.Parent = exit
+	vipSpawn = o + Vector3.new(door.X, 4, d / 2 - 7)
 	model.Parent = workspace
 	return prompt
 end
@@ -581,12 +694,13 @@ function Service.Start(dataService, economyService, fightService)
 	OpenShopEvent = remote("AbrirTienda", "RemoteEvent")
 	CoinsEvent = remote("Monedas", "RemoteEvent")
 	local lastChange = setmetatable({}, {__mode="k"})
-	remote("AjustarAudio", "RemoteEvent").OnServerEvent:Connect(function(player, music, effects)
+	remote("AjustarAudio", "RemoteEvent").OnServerEvent:Connect(function(player, music, effects, fixedCamera)
 		local now = os.clock()
 		if now - (lastChange[player] or -1) < .08 then return end
 		lastChange[player] = now
 		if type(music) == "number" and type(effects) == "number" then
-			playerData.SetField(player,"Audio",{Musica=music,Efectos=effects})
+			-- 2026-12-21: también guarda la opción «Cámara fija en pelea» (Sí por defecto).
+			playerData.SetField(player,"Audio",{Musica=music,Efectos=effects,CamaraFija=fixedCamera ~= false})
 		end
 	end)
 	ShopFunction.OnServerInvoke = onShop

@@ -19,6 +19,7 @@ end
 local function publishVolume(player, audio)
 	player:SetAttribute("VolMusica", audio and audio.Musica or 40)
 	player:SetAttribute("VolEfectos", audio and audio.Efectos or 100)
+	player:SetAttribute("CamaraFija", not (audio and audio.CamaraFija == false))
 end
 
 local function publish(player, data)

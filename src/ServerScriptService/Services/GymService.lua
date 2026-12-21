@@ -149,6 +149,25 @@ function Gym.Build()
   for _,face in ipairs({-1,1}) do -- moldura en la junta con el vidrio, por los dos lados
    part(shell,"MolduraBoxAlta",Vector3.new(W*2,0.6,0.5),Vector3.new(0,wallTop+0.3,box.MaxZ+face*0.7),palette.Steel,Enum.Material.Metal)
   end
+  -- 2026-12-21: del lado de los rings ya no es un muro blanco liso: ventanal alto esmerilado con parteluces de acero,
+  -- viga de remate y el letrero del club al centro (Carlos: «se ve quemado y vacío»).
+  local inner=box.MaxZ-0.65
+  local glassBottom,glassTop=wallTop+1.4,H-1.6
+  local glassMid=(glassBottom+glassTop)/2
+  local glass=part(shell,"VentanalBoxAlto",Vector3.new(W*2-8,glassTop-glassBottom,0.2),Vector3.new(0,glassMid,inner),Color3.fromRGB(78,96,112),Enum.Material.Glass)
+  glass.Reflectance,glass.CastShadow=0.1,false
+  local frame=Color3.fromRGB(38,42,50)
+  for x=-(W-4),W-4,7 do
+   part(shell,"ParteluzBoxAlto",Vector3.new(0.5,glassTop-glassBottom+0.4,0.45),Vector3.new(x,glassMid,inner-0.2),frame,Enum.Material.Metal).CastShadow=false
+  end
+  for _,y in ipairs({glassBottom,glassMid,glassTop}) do
+   part(shell,"TravesanoBoxAlto",Vector3.new(W*2-8,0.4,0.45),Vector3.new(0,y,inner-0.2),frame,Enum.Material.Metal).CastShadow=false
+  end
+  part(shell,"VigaBoxAlta",Vector3.new(W*2,1.2,1.1),Vector3.new(0,H-0.7,inner-0.4),palette.Steel,Enum.Material.Metal)
+  for _,x in ipairs({-W+2,-W/2,0,W/2,W-2}) do -- cartelas de la viga
+   part(shell,"CartelaBoxAlta",Vector3.new(1,2.2,1),Vector3.new(x,H-2.2,inner-0.45),palette.Steel,Enum.Material.Metal).CastShadow=false
+  end
+  sign(shell,"LetreroClub",Vector3.new(0,glassMid,inner-0.75),"CLUB DE CAMPEONES",Theme.UI.Gold or palette.Gold,30,4.6,"Front","Trofeo")
  end
  part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)
  sign(shell,"ZonaBox",Vector3.new(0,11.55,box.MaxZ+.65),"RINGS  1 – 8",Theme.UI.Red,16,2.4,"Back","StatFuerza")

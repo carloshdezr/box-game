@@ -175,4 +175,27 @@ buttons:WaitForChild("Clasificacion").Activated:Connect(function() board.Open() 
 board.Back:GetPropertyChangedSignal("Visible"):Connect(function()
 	if board.Back.Visible and fill then task.spawn(fill) end
 end)
-buttons:WaitForChild("Torneos").Activated:Connect(function() cup.Open() end)
+-- 2026-12-21: TORNEOS da el mismo aviso que el portal del torneo (al fondo de la zona de box). La ventana «PRÓXIMAMENTE»
+-- se queda lista para cuando Config/Torneo.Activo sea true.
+local Torneo = require(game:GetService("ReplicatedStorage").Config:WaitForChild("Torneo"))
+local function torneoNotice()
+	local hud = playerGui:FindFirstChild("OfertasHUD")
+	local event = hud and hud:FindFirstChild("AvisoLocal")
+	if event then event:Fire(Torneo.Aviso) end
+end
+buttons:WaitForChild("Torneos").Activated:Connect(function()
+	if Torneo.Activo then cup.Open() else torneoNotice() end
+end)
+-- Al acercarse al portal (su ProximityPrompt aparece) sale el aviso, una vez cada 10 s.
+local lastPortalNotice = 0
+local prompts = game:GetService("ProximityPromptService")
+prompts.PromptShown:Connect(function(prompt)
+	if prompt.Name ~= "PortalTorneo" or Torneo.Activo or os.clock() - lastPortalNotice < 10 then return end
+	lastPortalNotice = os.clock()
+	torneoNotice()
+end)
+prompts.PromptTriggered:Connect(function(prompt)
+	if prompt.Name ~= "PortalTorneo" or Torneo.Activo or os.clock() - lastPortalNotice < 3 then return end
+	lastPortalNotice = os.clock()
+	torneoNotice()
+end)

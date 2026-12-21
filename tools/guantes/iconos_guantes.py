@@ -121,7 +121,7 @@ def material(g):
         tr = N.new("ShaderNodeTexImage"); tr.image = rough
         sc_ = N.new("ShaderNodeMath"); sc_.operation = "MULTIPLY"; sc_.inputs[1].default_value = 0.8
         L.new(tr.outputs["Color"], sc_.inputs[0]); L.new(sc_.outputs[0], bs.inputs["Roughness"])
-    metal = {"base_metal": "metal_oro", "oro": "metal_oro", "celestiales": "metal_celestiales", "corona": "metal_corona"}.get(d)
+    metal = {"base_metal": "metal_oro", "oro": "metal_oro", "celestiales": "metal_celestiales", "corona": "metal_corona", "corona_vip": "metal_corona_vip"}.get(d)
     if metal:
         tm = N.new("ShaderNodeTexImage"); tm.image = img(os.path.join(TEX, metal + ".png"), True)
         L.new(tm.outputs["Color"], bs.inputs["Metallic"])

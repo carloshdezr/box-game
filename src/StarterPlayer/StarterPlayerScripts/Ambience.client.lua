@@ -124,16 +124,16 @@ local modal = Instance.new("ScreenGui")
 modal.Name, modal.ResetOnSpawn, modal.DisplayOrder, modal.Parent = "Mezclador",false,30,pg
 local panel = Instance.new("Frame")
 panel.Name, panel.AnchorPoint, panel.Position = "Volumen",Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
-panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,206),false,modal
+panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,272),false,modal
 Kit.WatchWindow(panel)
 Kit.Skin(panel,"VidrioOro",{Cut=16})
-Kit.Caption(Kit.Text(panel,"AUDIO",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)}),UDim2.fromScale(.59,1))
+Kit.Caption(Kit.Text(panel,"AJUSTES",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)}),UDim2.fromScale(.59,1))
 gear.Activated:Connect(function() panel.Visible = not panel.Visible end)
 button(panel,"Cerrar",276,10,"×").Activated:Connect(function() panel.Visible=false end)
 local scale = Instance.new("UIScale",panel)
 local function fit()
 	local size = modal.AbsoluteSize
-	scale.Scale = math.min(1,size.X/356,size.Y/222)
+	scale.Scale = math.min(1,size.X/356,size.Y/288)
 end
 modal:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 fit()
@@ -158,10 +158,34 @@ for i, group in {music,effects} do
 			revision += 1
 			local rev = revision
 			task.delay(.18,function()
-				if revision==rev then remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100)) end
+				if revision==rev then remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") ~= false) end
 			end)
 		end)
 	end
+end
+-- 2026-12-21 · Cámara fija en pelea: Sí/No (se guarda con el audio; Sí por defecto).
+local function sendSettings()
+	remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") ~= false)
+end
+do
+	local y = 193
+	Kit.Text(panel,"CÁMARA FIJA\nEN PELEA",15,nil,{Position=UDim2.fromOffset(10,y-4),Size=UDim2.fromOffset(160,52),TextXAlignment=Enum.TextXAlignment.Left})
+	local toggle = Instance.new("TextButton")
+	toggle.Name, toggle.Size, toggle.Position, toggle.Text, toggle.Parent = "CamaraFija",UDim2.fromOffset(120,44),UDim2.fromOffset(194,y),"",panel
+	toggle.TextSize = 20
+	Kit.Button(toggle,"Verde",{Cut=9})
+	local function paint()
+		local on = player:GetAttribute("CamaraFija") ~= false
+		toggle.Text = on and "SÍ" or "NO"
+		Kit.Skin(toggle,on and "BotonVerde" or "BotonRojo",{Cut=9})
+	end
+	paint()
+	player:GetAttributeChangedSignal("CamaraFija"):Connect(paint)
+	toggle.Activated:Connect(function()
+		player:SetAttribute("CamaraFija", player:GetAttribute("CamaraFija") == false)
+		paint()
+		sendSettings()
+	end)
 end
 local nextGym, wasKO = 0,false
 while gui.Parent do

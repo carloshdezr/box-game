@@ -81,8 +81,10 @@ M.TitleCooldownSeconds = 3
 -- Forward = de su centro a los tapetes de amigos). Entran los del pase VIP y sus amigos de Roblox si un VIP está adentro.
 M.VIPRoom = { Origin = Vector3.new(-1600, 20, 0), Width = 104, Depth = 60, Height = 22, Lounge = -24,
 	Ring = { X = 26, Z = -6, Forward = 21 },
-	Chest = Vector3.new(-6, 0, -25), -- cofre diario, junto al muro del fondo
+	Chest = Vector3.new(-7, 0, -20), -- cofre diario sobre su pedestal, junto al muro del fondo
 	Mirror = Vector3.new(-51.4, 0, -6), -- espejo de prueba, en el muro oeste
+	Door = Vector3.new(4, 0, 30), -- puerta (muro sur): de aquí sale la alfombra roja hacia el ring
+	Vitrina = 4, -- vitrina de campeones y letrero SALA VIP en el muro del fondo (x)
 	Portal = Vector3.new(-35, 20.5, 78) } -- portal en el lobby (espejo del portal al gym)
 -- Cofre diario VIP (docs/ECONOMIA.md): una vez por día UTC. El x2 NO lo duplica y no cuenta en el tope por hora.
 M.VIPChest = { Coins = 150 }

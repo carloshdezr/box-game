@@ -1,0 +1,6 @@
+fondo_box 0 29 -84 0 29 -127
+entrada_box 0 30 20 0 32 40
+vip_general -1645 34 26 -1585 22 -10
+vip_entrada -1596 27 26 -1596 24 -20
+vip_cofre -1607 26 -8 -1607 22 -20
+vip_espejo -1630 27 -6 -1652 26 -6

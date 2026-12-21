@@ -63,6 +63,9 @@ if not claroOk then warn("[EstiloClaroPass] " .. tostring(claroError)) end
 -- Paisaje de afuera (Config/Paisaje.lua): calle, árboles, edificios y silueta de ciudad. Solo escena.
 local paisajeOk, paisajeError = pcall(require(Services.Paisaje).Apply)
 if not paisajeOk then warn("[Paisaje] " .. tostring(paisajeError)) end
+-- Portal del modo torneo (apagado, Config/Torneo.lua): al fondo de la zona de box.
+local torneoOk, torneoError = pcall(require(Services.TorneoPortal).Start)
+if not torneoOk then warn("[TorneoPortal] " .. tostring(torneoError)) end
 -- Fin de pelea: monedas, XP del pase y stats por pelear (FightRewards). Devuelve lo que ve la pantalla de resultado.
 local FightRewards = require(Services.FightRewards)
 Fight.OnEnd = function(player, stats)

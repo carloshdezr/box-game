@@ -85,8 +85,9 @@ function Schema.ValidField(field, value)
 	if type(value) ~= "table" then return false end
 	if field == "Audio" then
 		for key in pairs(value) do
-			if key ~= "Musica" and key ~= "Efectos" then return false end
+			if key ~= "Musica" and key ~= "Efectos" and key ~= "CamaraFija" then return false end
 		end
+		if value.CamaraFija ~= nil and type(value.CamaraFija) ~= "boolean" then return false end
 		return int(value.Musica,0,100) and int(value.Efectos,0,100)
 	elseif field == "Boosts" then -- { Monedas = hasta (os.time), Entreno = hasta }
 		for key, v in pairs(value) do
