@@ -33,9 +33,8 @@ task.spawn(function()
  local panel=Instance.new("Frame")
  panel.Size,panel.AnchorPoint,panel.Position=UDim2.fromOffset(316,76),Vector2.new(.5,.5),UDim2.fromScale(.5,.75)
  panel.BackgroundColor3,panel.Parent=Color3.fromRGB(23,31,45),shade
- Instance.new("UICorner",panel)
- Instance.new("UIStroke",panel).Color=Kit.Colors.Gold
- Kit.Sprite(panel,"StatFuerza",53,{Position=UDim2.fromOffset(12,9)})
+ Kit.Leather(panel,.16).ZIndex=panel.ZIndex
+ Kit.Medal(panel,"ParClub",53,{Position=UDim2.fromOffset(12,9)})
  Kit.Text(panel,"ABRIENDO EL CLUB",19,Kit.Colors.Gold,{Position=UDim2.fromOffset(70,10),Size=UDim2.fromOffset(231,48)})
  local line=Instance.new("Frame")
  line.BorderSizePixel,line.BackgroundColor3,line.Position,line.Parent=0,Kit.Colors.Gold,UDim2.fromOffset(75,56),panel
@@ -88,7 +87,8 @@ for index,name in ipairs(Stats.Names) do
 	seam.Name,seam.Size,seam.BorderSizePixel="Linea",UDim2.new(1,0,0,1),0
 	seam.BackgroundColor3,seam.BackgroundTransparency,seam.Parent=Kit.Tone.Oro,index==1 and .23 or .72,row
 	Kit.Sprite(row,name=="Fuerza" and "Toca" or "Stat"..name,63,{Position=UDim2.fromOffset(0,8),ZIndex=4})
-	Kit.ClubText(row,string.upper(name),22,UDim2.fromOffset(65,8),UDim2.fromOffset(116,34),nil,Enum.TextXAlignment.Left)
+	local title=Kit.ClubText(row,string.upper(name),19,UDim2.fromOffset(65,8),UDim2.fromOffset(116,34),nil,Enum.TextXAlignment.Left)
+	title.TextScaled=false
 	local value=Kit.ClubText(row,"—",21,UDim2.fromOffset(191,8),UDim2.fromOffset(98,34),nil,Enum.TextXAlignment.Right)
 	value.Name="Valor"
 	local back=Instance.new("Frame")
@@ -103,6 +103,8 @@ for index,name in ipairs(Stats.Names) do
 	rows[name]={frame=row,value=value,fill=fill}
 end
 local notice=Kit.Text(panel,"",18,Theme.Warning,{Name="EstadoDatos",Position=UDim2.new(0,0,1,1),Size=UDim2.new(1,0,0,22)})
+
+Kit.Caption(notice,UDim2.fromScale(1.12,1.28))
 
 -- Cada acción de entrenamiento: la fila del stat rebota.
 ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TrainingState").OnClientEvent:Connect(function(kind, gains)

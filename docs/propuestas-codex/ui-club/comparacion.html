@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Club de campeones · Revisión de pantallas</title>
+<style>
+*{box-sizing:border-box}body{background:#0d0d11;color:#fff;margin:0 auto;max-width:1750px;padding:0 3vw 5rem;font:16px/1.5 system-ui}
+header{padding-top:3rem}small,em{color:#f2bf65;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+h1,h2{margin:.4rem 0;line-height:1.1;font-weight:950;font-style:italic;text-transform:uppercase}
+h1{font-size:clamp(2rem,4.5vw,5rem)}h2{font-size:clamp(1.2rem,2vw,2.2rem)}
+p{max-width:86ch;color:#cac5bf}nav{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#0d0d11f8;padding:14px 0;border-bottom:1px solid #644827;z-index:1}
+button,select{color:#ffda85;background:#171820;border:1px solid #896833;font:italic 800 15px system-ui;border-radius:9px;padding:9px 15px;cursor:pointer}
+button[aria-pressed=true]{background:#ffc859;color:#17110d}select{margin-left:auto}
+article{padding-top:32px}section{display:grid;gap:1.3vw;grid-template-columns:1fr 1fr}
+figure{margin:0}figcaption{padding:9px 0;color:#ddd}figure:last-child figcaption{color:#fed073}img{width:100%;vertical-align:middle;border:1px solid #4b423a;border-radius:10px}a:hover img{border-color:#ffcf6c}a{color:#ffcf6c}
+@media(max-width:750px){section{grid-template-columns:1fr}select{margin:0}button,select{padding:8px;font-size:14px}}
+</style>
+<header><small>Club de campeones · 20 dic 2026</small><h1>Antes y después</h1>
+<p>37 vistas en Play. Cambia de dispositivo o filtra por sección. Pulsa una captura para verla completa.</p>
+<details><summary>Cómo se hizo la comparación</summary><p>La base es la versión 22e0efd. Usamos perfiles temporales en el lugar de pruebas, PC y el simulador Galaxy A06. Los encuadres y el tamaño de la ventana de Studio varían. Hay momentos distintos de las animaciones y de la selección de caja.</p>
+<p>La captura de carga reproduce el panel del juego en Play con la barra a medio llenar para poder verla antes de que desaparezca. Los avisos, saldo y permiso VIP se simularon en la sesión. La ruleta usa la vista previa y la pelea se hizo contra el NPC. No se compró nada. La confirmación de pago pertenece a Roblox y queda fuera de esta comparativa.</p>
+<p><a href="../hud-nuevo/despuesPC.jpg">HUD aprobado</a> · <a href="../hud-nuevo/Club.png">Piezas del Club</a></p><p>Comprobación final de la ruleta con una sola tarjeta ganadora visible durante la ampliación · <a href="despues/pc/ganadora.jpg">PC</a> · <a href="despues/movil/ganadora.jpg">Celular</a></p></details></header>
+<nav><button data-mode="pc" aria-pressed="true">PC</button><button data-mode="movil" aria-pressed="false">Celular</button><select aria-label="Sección"><option value="">Todas las secciones</option><option>Inicio</option><option>Tienda</option><option>Cajas</option><option>Equipo</option><option>Club</option><option>Pelea</option></select></nav>
+<main></main>
+<script>
+const groups=[
+  [
+    "Inicio",
+    {
+      "lobby": "Lobby y estadísticas",
+      "carga": "Entrada al Club",
+      "creador": "Tu boxeador",
+      "audio": "Ajustes de audio"
+    }
+  ],
+  [
+    "Tienda",
+    {
+      "TiendaCajas": "Cajas",
+      "TiendaOfertas": "Ofertas, monedas y productos",
+      "TiendaPases": "Pases",
+      "TiendaTemporada": "Pase de temporada",
+      "comprar": "Selección de compra",
+      "saldo": "Monedas insuficientes",
+      "vip": "Acceso VIP",
+      "titulo": "Título y color del nombre",
+      "notificacion": "Aviso de compra"
+    }
+  ],
+  [
+    "Cajas",
+    {
+      "Contenidobasica": "Caja Básica",
+      "Contenidocampeon": "Caja Campeón",
+      "Contenidoleyenda": "Caja Leyenda",
+      "apertura": "Apertura",
+      "ruleta": "Ruleta",
+      "premio": "Premio"
+    }
+  ],
+  [
+    "Equipo",
+    {
+      "EquipoGuante": "Guantes",
+      "EquipoAura": "Auras",
+      "EquipoRemate": "Remates",
+      "EquipoPose": "Poses",
+      "EquipoFestejo": "Festejos",
+      "EquipoEntrada": "Entradas"
+    }
+  ],
+  [
+    "Club",
+    {
+      "Clasificacion": "Clasificación",
+      "Torneos": "Torneos",
+      "gym": "Gym",
+      "destinos": "Destinos",
+      "estacion": "Estación",
+      "entrenar": "Entrenamiento",
+      "aviso": "Aviso de límite de rango"
+    }
+  ],
+  [
+    "Pelea",
+    {
+      "vs": "VS",
+      "ronda": "Inicio del round",
+      "pelea": "Pelea contra el NPC",
+      "ko": "Cuenta de KO",
+      "resultado": "Resultado y progreso"
+    }
+  ]
+]
+let mode="pc"
+const filter=document.querySelector('select')
+function render(){
+ const main=document.querySelector('main')
+ main.replaceChildren()
+ for(const [section,views] of groups){
+  if(filter.value && section!==filter.value) continue
+  for(const [file,title] of Object.entries(views)){
+   const article=document.createElement('article')
+   article.innerHTML='<small>'+section+'</small><h2>'+title+'</h2><section></section>'
+   for(const [key,label] of [['antes','Antes'],['despues','Después']]){
+    const src=key+'/'+mode+'/'+file+'.jpg'
+    const figure=document.createElement('figure')
+    figure.innerHTML='<figcaption>'+label+'</figcaption><a href="'+src+'"><img loading="lazy" src="'+src+'" alt="'+title+' · '+label+'"></a>'
+    article.querySelector('section').append(figure)
+   }
+   main.append(article)
+  }
+ }
+}
+document.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+ mode=btn.dataset.mode
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+ render()
+})
+filter.onchange=()=>{render();window.scrollTo(0,0)}
+render()
+</script>
+</html>

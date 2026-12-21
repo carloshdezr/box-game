@@ -53,7 +53,7 @@ local function float(value, reason)
 	label.TextXAlignment, label.Text = Enum.TextXAlignment.Right, "+" .. value
 	label.Parent = holder
 	Kit.Title(label, 26, Kit.Tone.Oro)
-	local coin = Kit.Sprite(label, "Moneda", 30, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -game:GetService("TextService"):GetTextSize(label.Text, 26, label.Font, Vector2.new(400, 60)).X - 8, 0.5, 0) })
+	local coin = Kit.Sprite(label, "MonedaClub", 30, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -game:GetService("TextService"):GetTextSize(label.Text, 26, label.Font, Vector2.new(400, 60)).X - 8, 0.5, 0) })
 	TweenService:Create(coin, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 1.1), { ImageTransparency = 1 }):Play()
 	if reason then
 		local sub = Instance.new("TextLabel")

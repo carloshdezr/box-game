@@ -62,6 +62,11 @@ for i, key in ipairs({"Medalla1","Medalla2","Medalla3","Engrane","Palomita","Equ
 	"Mas","Menos","Doble","StatVelocidad","Estrella","StatStamina","Toca","Pesado"}) do slots[key] = i-1 end
 Kit.HasBadges = art.Insignias ~= ""
 local function useSprite(image, name)
+	if name=="MonedaClub" then
+		image.Image=art.Club
+		image.ImageRectOffset,image.ImageRectSize=Vector2.new(240,656),Vector2.new(181,187)
+		return
+	end
 	if name=="ParClub" or name=="CinturonClub" then
 		image.Image=art.MedallasClub
 		image.ImageRectOffset=Vector2.new(name=="ParClub" and 0 or 384,0)
@@ -152,12 +157,15 @@ local function baseSkin(folder,image,name,cut,z,alpha)
  Kit.Gradient(base,color:Lerp(White,bright and .22 or .015),color:Lerp(rgb(6,8,18),bright and .48 or .7),90)
  Kit.UntilLoaded(image,base)
 end
+-- Se declara antes de Skin para que los cambios de pestaña usen la misma imagen.
+local clubPiece
 function Kit.Skin(object, name, options)
 	options = options or {}
 	local folder = skinFolder(object)
 	local z = object:GetAttribute("PielZ") or object.ZIndex
 	object.BackgroundTransparency, object.BorderSizePixel = 1, 0
 	object:SetAttribute("PielNombre", name)
+	if clubPiece(folder,object,name,z,options) then return folder end
 	if name:find("^Circulo") then
 		local image = Kit.Sprite(folder, name, UDim2.fromScale(1.287, 1.287), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = z })
 		image.Name = "Marco"
@@ -193,7 +201,9 @@ end
 function Kit.SetSkin(object, name, glow)
 	if object:GetAttribute("PielNombre") ~= name then
 		object:SetAttribute("PielNombre", name)
-		useSprite(object.Piel.Marco, name)
+		if not clubPiece(object.Piel,object,name,object:GetAttribute("PielZ") or object.ZIndex,{}) then
+			useSprite(object.Piel.Marco, name)
+		end
 		local base=object.Piel:FindFirstChild("Respaldo")
 		if base then
 			local color=name:find("^Boton") and toneOf(name) or rgb(27,38,55)
@@ -567,9 +577,9 @@ function Kit.ClubText(parent, label, size, position, dimensions, color, align)
 	return t
 end
 
-local function region(parent, key, pos, size, z)
+local function region(parent, key, pos, size, z, existing)
 	local rect = regions[key]
-	local image = Instance.new("ImageLabel")
+	local image = existing or Instance.new("ImageLabel")
 	image.Name, image.BackgroundTransparency = key,1
 	image.Position,image.Size,image.ZIndex = pos,size,z
 	local function uv(x) return math.round(x*1024/1254) end -- medidas de la plantilla, exportada a 1024
@@ -578,6 +588,52 @@ local function region(parent, key, pos, size, z)
 	image.Image=art.Club
 	image.Parent=parent
 	return image
+end
+
+-- Solo imágenes aprobadas. El corte en nueve conserva los tornillos al ensanchar una ventana.
+local buttonArt = {Oro="Naranja",Naranja="Naranja",Acero="Azul",Rojo="Rojo",Verde="Verde",
+	Azul="Azul",Morado="Morado",Raro="Azul",Epico="Morado",Mitico="Rojo",Legendario="Naranja"}
+local function leather(image, scale)
+	image.ScaleType = Enum.ScaleType.Slice
+	image.SliceCenter = Rect.new(92,96,315,514)
+	image.SliceScale = scale
+end
+
+function Kit.Leather(object,scale)
+	object.BorderSizePixel,object.BackgroundTransparency=0,1
+	local image=region(skinFolder(object),"Cuero",UDim2.new(),UDim2.fromScale(1,1),math.max(0,object.ZIndex-1))
+	image.Name="Marco"
+	leather(image,scale)
+	return image
+end
+
+clubPiece = function(folder,object,name,z,options)
+	if art.Club=="" then return false end
+	local button=name:match("^Boton(.+)")
+	local circle=name:match("^Circulo(.+)")
+	local glass=name:match("^Vidrio")
+	if not (button or circle or glass or name=="MarcoOro" or name=="MarcoAcero" or name=="PlacaClub") then return false end
+	local key = button and (buttonArt[button] or "Azul") or "Cuero"
+	if circle then key="Medalla"
+	elseif name=="PlacaClub" then key="Placa" end
+	local image=region(folder,key,UDim2.new(),UDim2.fromScale(1,1),z,folder:FindFirstChild("Marco"))
+	image.Name,image.ScaleType="Marco",Enum.ScaleType.Stretch
+	image.ImageTransparency=options.Transparency or 0
+	if key=="Cuero" then
+		local h=object.Size.Y.Offset
+		leather(image,math.clamp((h>0 and h or 70)/470,.095,.34))
+	elseif button and object.Size.Y.Offset>0 then
+		-- No estirar las puntas sobre las etiquetas de las filas y botones anchos.
+		image.ScaleType=Enum.ScaleType.Slice
+		image.SliceCenter=Rect.new(90,38,490,125)
+		image.SliceScale=math.clamp(object.Size.Y.Offset/170,.08,.66)
+	elseif circle then
+		local inner=buttonArt[circle] or "Azul"
+		if inner=="Naranja" then inner="Oro" end
+		Kit.Sprite(folder,"Circulo"..inner,UDim2.fromScale(.975,.975),{Name="Centro",AnchorPoint=Vector2.new(.5,.5),
+			Position=UDim2.fromScale(.5,.5),ZIndex=z})
+	end
+	return true
 end
 
 function Kit.ClubSkin(object, key, pos, size)
@@ -589,6 +645,31 @@ function Kit.ClubSkin(object, key, pos, size)
 		Kit.Skin(object,panel and "VidrioOro" or "Boton"..key,{Cut=12})
 	end
 	return region(folder,key,pos or UDim2.new(),size or UDim2.fromScale(1,1),object:GetAttribute("PielZ") or object.ZIndex)
+end
+
+-- Medalla e icono comparten centro. El icono conserva su rectángulo de interacción.
+function Kit.Medal(parent, symbol, size, props)
+	local layer = props.ZIndex or 3
+	local ring=region(parent,"Medalla",props.Position,toSize(size),layer-1)
+	ring.AnchorPoint=props.AnchorPoint or Vector2.zero
+	local icon=Kit.Sprite(ring,symbol,UDim2.fromScale(.76,.76),{Name=props.Name or symbol,
+		AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),ZIndex=layer})
+	return icon
+end
+
+-- La placa sigue al texto al ocultarse o desvanecerse. No se crea de nuevo al actualizarlo.
+function Kit.Caption(label,dimensions)
+	Kit.Skin(label,"PlacaClub")
+	local image=label.Piel.Marco
+	image.AnchorPoint,image.Position=Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
+	image.Size=dimensions or UDim2.fromScale(1,1)
+	local function sync()
+		image.Visible=label.Text~=""
+		image.ImageTransparency=label.TextTransparency
+	end
+	label:GetPropertyChangedSignal("Text"):Connect(sync)
+	label:GetPropertyChangedSignal("TextTransparency"):Connect(sync)
+	sync()
 end
 
 function Kit.ClubButton(button, tone, word, symbol, left)
@@ -691,7 +772,7 @@ function Kit.Window(gui, name, title, build)
 		x.Name, x.Text, x.Size = "Cerrar", "", phone and UDim2.fromOffset(38, 38) or UDim2.fromOffset(56, 56)
 		x.Position = phone and UDim2.fromOffset(812, 9) or UDim2.fromOffset(1510, 30)
 		x.Parent = canvas
-		Kit.Button(x, "Rojo", { Cut = phone and 9 or 13 })
+		Kit.Button(x, "Rojo", { Round = true, Cut = phone and 9 or 13 })
 		local closeIcon = Kit.Sprite(x, "Equis", UDim2.fromScale(0.6, 0.6), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
 		local function refreshClose()
 			x.Text = closeIcon.IsLoaded and "" or "×"
@@ -710,15 +791,7 @@ function Kit.Window(gui, name, title, build)
 			canvas = Instance.new("Frame")
 			canvas.Name, canvas.BackgroundTransparency, canvas.AnchorPoint = "Lienzo", 1, Vector2.new(0.5, 0.5)
 			canvas.Position, canvas.Size = UDim2.fromScale(0.5, 0.5), phone and UDim2.fromOffset(874, 402) or UDim2.fromOffset(1600, 900)
-			canvas.BackgroundTransparency=.025
-			Kit.Gradient(canvas,rgb(30,29,34),rgb(8,10,16),90)
-			Kit.Corner(canvas,phone and 12 or 22)
-			Kit.Stroke(canvas,rgb(212,157,62),phone and 1.5 or 2.6)
-			local trim=Instance.new("Folder")
-			trim.Name,trim.Parent="Piel",canvas
-			local leather=region(trim,"Interior",UDim2.fromOffset(3,3),UDim2.new(1,-6,1,-6),0)
-			leather.ImageTransparency=.42
-			Kit.Corner(leather,phone and 10 or 20)
+			Kit.Leather(canvas,phone and .28 or .47)
 			canvas.Parent = back
 			scaleOf(canvas)
 			window.Canvas, window.Phone = canvas, phone

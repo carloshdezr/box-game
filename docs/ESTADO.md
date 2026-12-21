@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Interfaz del Club · 2026-12-20 · [carlos-codex]
+
+- [x] Aplicar los acabados del HUD aprobado a las ventanas del juego, las acciones y los avisos sin cambiar contenido, precios o reglas. Igualar el tamaño de las cuatro etiquetas de stats.
+- [x] Comparar las vistas de PC y del simulador móvil con el commit 22e0efd. [Galería del Club](propuestas-codex/ui-club/comparacion.html).
+- [ ] Revisión manual del dueño en teléfono y PC. El criterio es que los textos se lean, las pestañas conserven la selección y se pueda jugar con los controles táctiles sin que la decoración tape acciones. El diálogo nativo de pago no se modificó ni se hizo una compra real.
+
 ## HUD del Club · 2026-12-20 · [codex]
 
 - [x] Integrar las 16 insignias aprobadas, la distribución 3 sin rótulo central y la cabecera de las cuatro ventanas. [Comparación en Play](propuestas-codex/hud-nuevo/comparacion.html).

@@ -690,7 +690,7 @@ for i, spec in ipairs({ { "GOLPE", "Clic", "StatFuerza" }, { "PESADO", "Clic der
 	local tile = Instance.new("Frame")
 	tile.Name, tile.Position, tile.Size, tile.Parent = spec[1], UDim2.fromOffset((i - 1) * 114, 0), UDim2.fromOffset(104, 92), keys
 	Kit.Skin(tile, "VidrioAcero", { Cut = 14 })
-	Kit.Sprite(tile, spec[3], 38, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 9) })
+	Kit.Medal(tile, spec[3], 38, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 9) })
 	Kit.Text(tile, spec[1], 13, nil, { Position = UDim2.fromOffset(0, 49), Size = UDim2.new(1, 0, 0, 16) })
 	Kit.Text(tile, spec[2], 12, Kit.Tone.Oro, { Position = UDim2.fromOffset(0, 67), Size = UDim2.new(1, 0, 0, 15) })
 end
@@ -704,6 +704,7 @@ zoneNotice.TextColor3 = Theme.Accent
 zoneNotice.TextTransparency = 1
 zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
 Kit.TextStroke(zoneNotice, UI.Ink, 3)
+Kit.Caption(zoneNotice)
 Kit.AutoScale(zoneNotice)
 player:GetAttributeChangedSignal("EnPelea"):Connect(function()
 	if player:GetAttribute("EnPelea") then zoneNotice.Visible = false end

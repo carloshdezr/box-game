@@ -59,7 +59,7 @@ local header = Instance.new("Frame")
 header.Name, header.BorderSizePixel = "Encabezado", 0
 header.AnchorPoint, header.Position, header.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, -14), UDim2.new(0.7, 0, 0, 58)
 header.Parent = panel
-Kit.Skin(header, "BotonRojo", { Cut = 13, Glow = 0.5 })
+Kit.Skin(header, "PlacaClub", { Cut = 13, Glow = 0.5 })
 local title = text(header, "TU BOXEADOR", 30, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1))
 title.Name, title.ZIndex = "Title", 3
 Kit.TextStroke(title, UI.Ink, 3)
@@ -182,7 +182,7 @@ for index, field in ipairs(Config.Visible or Config.Fields) do
 			button.Name, button.Text = name, ""
 			button.Size, button.Position = UDim2.fromOffset(44, 44), UDim2.fromOffset(x, 26)
 			button.Parent = group
-			Kit.Button(button, "Acero", { Cut = 10 })
+			Kit.Button(button, "Azul", { Cut = 10, Round = true })
 			Kit.Sprite(button, "Flecha", 26, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = glyph == "‹" and 180 or 0, ZIndex = 3 })
 			button.Activated:Connect(function()
 				local count = #Config[field]

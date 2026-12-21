@@ -125,7 +125,7 @@ local function setPortraits(rivalModel, rivalId)
 end
 local roundBox = Instance.new("Frame")
 roundBox.Name, roundBox.Size, roundBox.Position, roundBox.Parent = "Reloj", UDim2.fromOffset(156, 130), UDim2.fromOffset(462, 0), top
-Kit.Skin(roundBox, "MarcoOro", { Cut = 34, Glow = 0.8 })
+Kit.Leather(roundBox,.24)
 local roundText = Kit.Text(roundBox, "ROUND 1/3", 18, Kit.Tone.Oro, { Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 20) })
 local clock = Kit.Text(roundBox, "1:00", 44, nil, { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 48) })
 local dots = {}
@@ -137,12 +137,21 @@ end
 -- Letrero grande al centro y aviso corto.
 local banner = label(gui, UDim2.fromOffset(900, 100), UDim2.fromScale(0.5, 0.32), Vector2.new(0.5, 0.5), "", 76, Theme.Accent)
 Kit.TextStroke(banner, UI.Ink, 5)
+Kit.Caption(banner)
+local function fitBanner()
+	local short = #banner.Text <= 2
+	local phone = Kit.IsPhone()
+	local w = short and (banner.Text=="KO" and .28 or .2) or (phone and .72 or 1)
+	banner.Piel.Marco.Size=UDim2.fromScale(w,phone and .84 or 1)
+end
+banner:GetPropertyChangedSignal("Text"):Connect(fitBanner)
 Kit.AutoScale(banner)
 local sub = label(gui, UDim2.fromOffset(700, 36), UDim2.fromScale(0.5, 0.41), Vector2.new(0.5, 0.5), "", 28, Theme.Text)
 Kit.AutoScale(sub)
 local flash = label(gui, UDim2.fromOffset(560, 50), UDim2.fromScale(0.5, 0.58), Vector2.new(0.5, 0.5), "", 40, UI.Orange)
 flash.TextTransparency = 1
 Kit.TextStroke(flash, UI.Ink, 3)
+Kit.Caption(flash,UDim2.fromScale(1,1.17))
 Kit.AutoScale(flash)
 
 -- Resultado.
@@ -324,7 +333,7 @@ RunService.RenderStepped:Connect(function()
 		banner.Text, sub.Text = "DESCANSO", string.format("Round %d en %d s · a tu esquina", round, left)
 	elseif state == "Round" then
 		local elapsed = fightStart and now - fightStart or 99
-		banner.TextSize = game:GetService("UserInputService").TouchEnabled and 58 or 76
+		banner.TextSize = game:GetService("UserInputService").TouchEnabled and 48 or 76
 		banner.Text = elapsed < 1.2 and ("ROUND " .. round .. " · ¡PELEA!") or ""
 		sub.Text = ""
 	elseif state == "KO" then
@@ -339,7 +348,7 @@ RunService.RenderStepped:Connect(function()
 		sub.Text = ""
 		local winner = w
 		resultTitle.Text = winner == "Jugador" and "¡GANASTE!" or winner == "Rival" and "PERDISTE" or "EMPATE"
-		Kit.SetSkin(result, winner == "Rival" and "MarcoMitico" or "MarcoOro", 0.8)
+		Kit.SetSkin(result, "MarcoOro", 0.8)
 		resultTitle.TextColor3 = winner == "Jugador" and Kit.Tone.Oro or winner == "Rival" and UI.Red or Theme.Text
 		resultMethod.Text = "por " .. (ring:GetAttribute("Metodo") == "KO" and "KO" or "decisión")
 		resultDamage.Text = string.format("Daño que hiciste: %d · daño que recibiste: %d%s",

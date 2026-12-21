@@ -55,9 +55,8 @@ local function text(parent, value, x, y, w, h, color, align, z)
 	return l
 end
 -- 2026-12-20: sin barritas // (Carlos); los textos ocupan su lugar.
-local function edge(f, color)
-	Kit.Corner(f, UDim.new(0, 12))
-	Kit.Stroke(f, color or C(180, 195, 220), 1.6, 0.12)
+local function edge(f)
+	Kit.Leather(f,.09)
 end
 
 ---------------------------------------------------------------- fondo partido
@@ -160,8 +159,8 @@ local function button(x, label, tone)
 	Kit.Button(b, tone)
 	return b
 end
-local rematch = button(412, "REVANCHA", "Oro")
-local leave = button(412, "SALIR", "Azul")
+local rematch = button(412, "REVANCHA", "Verde")
+local leave = button(412, "SALIR", "Rojo")
 rematch.Size, leave.Size = O(98, 58), O(98, 58)
 rematch.Position, leave.Position = O(412, 522), O(514, 522)
 rematch.TextSize, leave.TextSize = 17, 20

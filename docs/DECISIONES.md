@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-20 · El Club en las ventanas del juego · [carlos-codex]
+
+Se mantienen el contenido, las posiciones y las dimensiones de los controles aprobados. UIKit reutiliza el cuero, las placas, la medalla y los círculos ya subidos. Los fondos se dividen en nueve zonas para conservar esquinas y tornillos. La X usa el círculo rojo dentro de la medalla. Las tarjetas conservan el color de rareza y la pelea conserva sus colores de esquina.
+
+Las texturas se encuentran en la precarga compartida de TiendaArte. Se reutilizan las pestañas y el selector de títulos. Equipo conserva solo la última cuadrícula y la renueva cuando cambia la categoría, el inventario o la selección equipada. Se detiene la animación al ocultar el visor. El salto de Aterrizaje de superhéroe usa el encuadre de la animación completa dentro del mismo recuadro.
+
+La tienda muestra los productos y las monedas en Ofertas, el acceso VIP en Pases y el saldo insuficiente en Cajas. El diálogo de pago es de Roblox. Se conserva su funcionamiento y no se simulan botones de cobro.
+
 ## 2026-12-20 · Tamaño y acabados del Club · [carlos-codex]
 
 En PC se usan botones de 238 × 77 en vez de 366 × 118, con 12 unidades libres entre ellos. Stats y GYM al 75 %, energía al 87 % con barra interna más fina, monedas al 77 %. En móvil se mantiene la escala de Stats y GYM. Los botones pasan de 158 × 35 a 153 × 38 y se separan 3 unidades para facilitar el toque. Roblox conserva su zona superior.

@@ -51,7 +51,7 @@ end
 -- Botón de precio en Robux. state: nil = se puede comprar; "soon" = PRÓXIMAMENTE; texto = apagado con ese texto.
 local function priceButton(ctx, parent, x, y, w, h, robux, state, onClick, color)
 	local b = ctx.new("TextButton", { Name = "Comprar", Text = "", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 4 }, parent)
-	Kit.Button(b, color or "Verde", { Cut = h * 0.22, Glow = state and 0 or 0.55 })
+	Kit.Button(b, state and "Morado" or "Verde", { Cut = h * 0.22, Glow = state and 0 or 0.55 })
 	if state == "soon" then
 		Kit.Disable(b, true)
 		ctx.text(b, "PRÓXIMAMENTE", h * 0.32, Tone.Oro, 0, h * 0.12, w, h * 0.4, { ZIndex = 5 })
@@ -61,7 +61,7 @@ local function priceButton(ctx, parent, x, y, w, h, robux, state, onClick, color
 		ctx.text(b, state, h * 0.36, White, 0, 0, w, h, { ZIndex = 5 })
 	else
 		local icon = h * 0.6
-		Kit.Sprite(b, "Robux", icon, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -w * 0.22, 0.5, 0), ZIndex = 5 })
+		Kit.Medal(b, "Robux", icon, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -w * 0.22, 0.5, 0), ZIndex = 5 })
 		ctx.text(b, tostring(robux), h * 0.46, White, w * 0.5 - w * 0.22 + icon + 4, 0, w * 0.45, h, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left })
 	end
 	b.Activated:Connect(function()
@@ -142,8 +142,12 @@ local function stateOf(product, extra)
 end
 
 ---------------------------------------------------------------- OFERTAS
-local selector -- panel para elegir título y color
+local selector, reopenSelector -- panel para elegir título y color
 local function titleSelector(ctx, canvas, phone)
+	if selector and selector.Parent == canvas then
+		reopenSelector()
+		return
+	end
 	if selector then selector:Destroy() end
 	local W, H = phone and 874 or 1600, phone and 402 or 900
 	selector = ctx.new("TextButton", { Name = "ElegirTitulo", Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.fromRGB(3, 5, 10), BackgroundTransparency = 0.25,
@@ -152,10 +156,9 @@ local function titleSelector(ctx, canvas, phone)
 	local panel = ctx.box(selector, (W - pw) / 2, (H - ph) / 2, pw, ph, { ZIndex = 21 })
 	Kit.Skin(panel, "MarcoOro", { Cut = phone and 14 or 22, Glow = 0.6 })
 	local k = phone and 0.5 or 1
-	local chosenTitle = 0
-	for i, t in ipairs(M.Titles) do if t == player:GetAttribute("Titulo") then chosenTitle = i end end
-	local chosenColor = player:GetAttribute("ColorNombre") or "blanco"
-	ctx.text(panel, "TÍTULO Y COLOR DEL NOMBRE", 34 * k + 4, Tone.Oro, 0, 24 * k, pw, 44 * k, { ZIndex = 22 })
+	local chosenTitle, chosenColor
+	local heading = ctx.text(panel, "TÍTULO Y COLOR DEL NOMBRE", 34 * k + 4, Tone.Oro, 0, 24 * k, pw, 44 * k, { ZIndex = 22 })
+	Kit.Caption(heading, UDim2.fromScale(.78,1.32))
 	local preview = ctx.text(panel, "", 30 * k + 4, White, 0, 80 * k, pw, 40 * k, { ZIndex = 22 })
 	local previewTitle = ctx.text(panel, "", 20 * k + 3, Tone.Oro, 0, 124 * k, pw, 28 * k, { ZIndex = 22 })
 	local buttons, swatches = {}, {}
@@ -194,17 +197,23 @@ local function titleSelector(ctx, canvas, phone)
 	local save = ctx.new("TextButton", { Text = "GUARDAR", TextSize = phone and 16 or 26, ZIndex = 23, Position = UDim2.fromOffset(pw / 2 + 10, ph - (phone and 54 or 100)), Size = UDim2.fromOffset(phone and 180 or 280, phone and 40 or 70) }, panel)
 	Kit.Button(save, "Verde", { Cut = 12, Glow = 0.6 })
 	local cancel = ctx.new("TextButton", { Text = "CERRAR", TextSize = phone and 16 or 26, ZIndex = 23, Position = UDim2.fromOffset(pw / 2 - 10 - (phone and 180 or 280), ph - (phone and 54 or 100)), Size = UDim2.fromOffset(phone and 180 or 280, phone and 40 or 70) }, panel)
-	Kit.Button(cancel, "Acero", { Cut = 12 })
-	cancel.Activated:Connect(function() selector:Destroy() selector = nil end)
+	Kit.Button(cancel, "Rojo", { Cut = 12 })
+	cancel.Activated:Connect(function() selector.Visible = false end)
 	save.Activated:Connect(function()
 		if ask(ctx, "Titulo", chosenTitle, chosenColor) then
 			ctx.say("¡Guardado! Así te ven los demás")
-			selector:Destroy()
-			selector = nil
+			selector.Visible = false
 		end
 	end)
-	refresh()
-	Kit.Pop(panel, 0.94)
+	reopenSelector = function()
+		chosenTitle = 0
+		for i,t in ipairs(M.Titles) do if t == player:GetAttribute("Titulo") then chosenTitle = i end end
+		chosenColor = player:GetAttribute("ColorNombre") or "blanco"
+		refresh()
+		selector.Visible = true
+		Kit.Pop(panel, 0.94)
+	end
+	reopenSelector()
 end
 
 function T.Ofertas(ctx, canvas, phone)
@@ -232,7 +241,7 @@ function T.Ofertas(ctx, canvas, phone)
 		local bh = phone and 34 or 54
 		if unlocked then
 			local b = ctx.new("TextButton", { Text = "ELEGIR", TextSize = phone and 15 or 24, Position = UDim2.fromOffset(w * 0.05, h - bh - h * 0.07), Size = UDim2.fromOffset(w * 0.9, bh), ZIndex = 4 }, frame)
-			Kit.Button(b, "Naranja", { Cut = bh * 0.22, Glow = 0.55 })
+			Kit.Button(b, "Morado", { Cut = bh * 0.22, Glow = 0.55 })
 			b.Activated:Connect(function() titleSelector(ctx, canvas, phone) end)
 		else
 			priceButton(ctx, frame, w * 0.05, h - bh - h * 0.07, w * 0.9, bh, product.Robux, stateOf(product), function() ask(ctx, "Producto", "TituloColor") end)
@@ -325,7 +334,7 @@ function T.Pases(ctx, canvas, phone)
 		local bh, bw = phone and 44 or 80, cw * 0.7
 		if key == "VIP" and owns then
 			local b = ctx.new("TextButton", { Text = "IR A LA SALA VIP", TextSize = phone and 15 or 26, Position = UDim2.fromOffset((cw - bw) / 2, ch - bh - 30 * k), Size = UDim2.fromOffset(bw, bh), ZIndex = 4 }, frame)
-			Kit.Button(b, "Oro", { Cut = bh * 0.22, Glow = 0.7 })
+			Kit.Button(b, "Verde", { Cut = bh * 0.22, Glow = 0.7 })
 			b.Activated:Connect(function()
 				if ask(ctx, "SalaVIP") then ctx.close() end
 			end)

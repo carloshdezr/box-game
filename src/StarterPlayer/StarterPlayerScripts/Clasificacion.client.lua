@@ -81,7 +81,7 @@ local board = Kit.Window(screen("Clasificacion", 36), "Clasificacion", "CLASIFIC
 		b.Position, b.Size = UDim2.fromOffset(left + (i - 1) * (tabW + gap), tabY), UDim2.fromOffset(tabW, tabH)
 		b.Parent = canvas
 		Kit.Button(b, "Naranja", { Cut = phone and 8 or 12, Glow = 0.5, NoHover = true })
-		Kit.Sprite(b, info.Icon, tabH * 0.78, { Position = UDim2.fromOffset(tabH * 0.18, tabH * 0.11), ZIndex = 4 })
+		Kit.Medal(b, info.Icon, tabH * 0.78, { Position = UDim2.fromOffset(tabH * 0.18, tabH * 0.11), ZIndex = 4 })
 		tabs[info.Id] = { Button = b, Label = text(b, info.Label, tabH * 0.38, White, tabH, tabH * 0.2, tabW - tabH * 1.15, tabH * 0.6) }
 		b.Activated:Connect(function() current = info.Id fill() end)
 	end
@@ -151,9 +151,9 @@ end)
 local cup = Kit.Window(screen("Torneos", 36), "Torneos", "TORNEOS", function(canvas, phone)
 	local W = phone and 874 or 1600
 	local cw, ch = phone and 640 or 1060, phone and 300 or 660
-	local card = box(canvas, (W - cw) / 2, phone and 62 or 150, cw, ch, "MarcoLegendario", phone and 14 or 24)
+	local card = box(canvas, (W - cw) / 2, phone and 62 or 150, cw, ch, "MarcoOro", phone and 14 or 24)
 	local k = phone and 0.45 or 1
-	Kit.Sprite(card, "Cinturon", UDim2.fromOffset(580*k, 240*k), {
+	Kit.Sprite(card, "CinturonClub", UDim2.fromOffset(580*k, 240*k), {
 		AnchorPoint = Center, Position = UDim2.fromOffset(cw/2, 139*k), ZIndex = 4 })
 	text(card, "PRÓXIMAMENTE", 84 * k + 4, Tone.Oro, 0, 262 * k, cw, 92 * k + 8)
 	local about = text(card, "Torneos de eliminación directa: gana cada pelea para pasar de ronda. Los mejores se llevan premios y el campeón, el cinturón.",
@@ -163,7 +163,7 @@ local cup = Kit.Window(screen("Torneos", 36), "Torneos", "TORNEOS", function(can
 	local pw, ph = cw * 0.29, 64 * k + 8
 	for i, info in ipairs(pills) do
 		local p = box(card, cw * 0.045 + (i - 1) * (pw + cw * 0.03), ch - ph - 34 * k - 6, pw, ph, "VidrioAcero", 12 * k + 4)
-		Kit.Sprite(p, info[1], ph * 0.8, { Position = UDim2.fromOffset(ph * 0.14, ph * 0.1), ZIndex = 4 })
+		Kit.Medal(p, info[1], ph * 0.8, { Position = UDim2.fromOffset(ph * 0.14, ph * 0.1), ZIndex = 4 })
 		text(p, info[2], ph * 0.34, White, ph, ph * 0.22, pw - ph * 1.1, ph * 0.56)
 	end
 end)

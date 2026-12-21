@@ -110,7 +110,7 @@ local function button(parent,name,x,y,label)
 	local b = Instance.new("TextButton")
 	b.Name, b.Size, b.Position = name,UDim2.fromOffset(44,44),UDim2.fromOffset(x,y)
 	b.Text, b.TextSize, b.Parent = label,25,parent
-	Kit.Button(b,"Azul",{Cut=9})
+	Kit.Button(b,label=="×" and "Rojo" or "Azul",{Cut=9,Round=true})
 	if Kit.HasBadges and label ~= "" then
 		b.Text = ""
 		Kit.Sprite(b,label=="×" and "Equis" or label=="+" and "Mas" or "Menos",27,{Position=UDim2.fromOffset(8,8),ZIndex=4})
@@ -127,7 +127,7 @@ panel.Name, panel.AnchorPoint, panel.Position = "Volumen",Vector2.new(.5,.5),UDi
 panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,206),false,modal
 Kit.WatchWindow(panel)
 Kit.Skin(panel,"VidrioOro",{Cut=16})
-Kit.Text(panel,"AUDIO",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)})
+Kit.Caption(Kit.Text(panel,"AUDIO",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)}),UDim2.fromScale(.59,1))
 gear.Activated:Connect(function() panel.Visible = not panel.Visible end)
 button(panel,"Cerrar",276,10,"×").Activated:Connect(function() panel.Visible=false end)
 local scale = Instance.new("UIScale",panel)

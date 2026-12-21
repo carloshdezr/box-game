@@ -46,7 +46,7 @@ local function build(prompt, inputType)
 	key.Position, key.Size = UDim2.new(0, 10, 0.5, 0), UDim2.fromOffset(keySize, keySize)
 	key.Text, key.TextScaled, key.ZIndex, key.Parent = touch and "" or keyText(prompt, inputType), true, 3, card
 	Kit.Title(key, 20, Color3.new(1, 1, 1))
-	Kit.Skin(key, "BotonOro", { Cut = 8 })
+	Kit.Skin(key, "CirculoOro", { Cut = 8 })
 	if touch then Kit.Sprite(key, "Toca", UDim2.fromScale(0.86, 0.86), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 5 }) end
 	local keyLimit = Instance.new("UITextSizeConstraint")
 	keyLimit.MaxTextSize, keyLimit.Parent = 20, key

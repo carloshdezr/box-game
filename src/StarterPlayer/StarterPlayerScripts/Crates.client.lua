@@ -202,24 +202,23 @@ local shopContext = { new = new, box = box, text = text, clear = clear, itemIcon
 	close = function() shop.Close() end }
 local selectShopTab, drawShopPage
 local function drawShopTabs(canvas, phone)
-	for _, old in ipairs(canvas:GetChildren()) do
-		if old.Name:find("^Pestana") then old:Destroy() end
-	end
 	-- 2026-12-19: en la fila del título, entre TIENDA y las monedas (como la referencia objetivo-tienda-v2).
 	local bw, bh, gap = phone and 100 or 205, phone and 28 or 48, phone and 6 or 14
 	local left = phone and 190 or 320
 	for i, info in ipairs(SHOP_TABS) do
 		local on = info[1] == shopTab
-		local b = new("TextButton", { Name = "Pestana" .. info[1], Text = info[2], TextSize = phone and 15 or 22, Position = UDim2.fromOffset(left + (i - 1) * (bw + gap), phone and 11 or 30),
-			Size = UDim2.fromOffset(bw, bh) }, canvas)
-		Kit.Button(b, info[3], { Cut = bh * 0.24, Glow = on and 0.6 or 0, NoHover = true })
-		if not on then
-			Kit.SetSkin(b, "VidrioAcero", 0)
-			b.TextColor3 = UI.Muted
+		local name = "Pestana" .. info[1]
+		local b = canvas:FindFirstChild(name)
+		if not b then
+			b = new("TextButton", { Name = name, Text = info[2], TextSize = phone and 15 or 22, Position = UDim2.fromOffset(left + (i - 1) * (bw + gap), phone and 11 or 30),
+				Size = UDim2.fromOffset(bw, bh) }, canvas)
+			Kit.Button(b, "Naranja", { NoHover = true })
+			b.Activated:Connect(function()
+				if shopTab ~= info[1] then selectShopTab(info[1]) end
+			end)
 		end
-		b.Activated:Connect(function()
-			if shopTab ~= info[1] then selectShopTab(info[1]) end
-		end)
+		Kit.SetSkin(b,on and "BotonNaranja" or "VidrioAcero")
+		b.TextColor3 = on and White or UI.Muted
 	end
 end
 local selectedCrate="basica"
@@ -327,9 +326,7 @@ local function drawCrates(canvas,phone,list)
  end
  local function panel(x,y,w,h,top,bottom,stroke)
   local f=rect(canvas,x,y,w,h,C(255,255,255))
-  Kit.Corner(f,UDim.new(0,H*.018))
-  Kit.Gradient(f,top or C(17,24,37),bottom or C(9,13,21),90)
-  Kit.Stroke(f,stroke or C(58,70,92),px,.15)
+  Kit.Leather(f,phone and .11 or .22)
   return f
  end
  local function button(p,name,x,y,w,h)
@@ -499,13 +496,12 @@ local function drawCrates(canvas,phone,list)
  end
  local off=soon or (not premium and ratio<1)
  local buy=button(canvas,"Comprar",rx+.016,cy+.278,rw-.032,.064)
- Kit.Gradient(buy,off and C(92,100,118) or C(56,214,120),off and C(52,58,72) or C(16,120,72),90)
- Kit.Stroke(buy,off and C(140,150,168) or C(150,255,190),px,.2)
- if off then Kit.Sprite(buy,"Candado",.064*H*.62,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.fromScale(.05,.5),ZIndex=6}) end
+ Kit.Skin(buy,off and "PlacaClub" or "BotonVerde")
+ if off then Kit.Medal(buy,"Candado",.064*H*.62,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.fromScale(.05,.5),ZIndex=6}) end
  local caption=soon and "PRÓXIMAMENTE" or premium and "COMPRAR" or "ABRIR  ·  "..Kit.Number(current.Price)
  local bl=label(buy,caption,(rw-.032)*.1,.009,(rw-.032)*(premium and .8 or .72),.046,off and C(210,216,228) or White,middle,true)
  bl.ZIndex=6
- if not premium then Kit.Sprite(buy,"Moneda",.05*H,{AnchorPoint=Center,Position=UDim2.fromScale(.9,.5),ZIndex=6}) end
+ if not premium then Kit.Medal(buy,"Moneda",.05*H,{AnchorPoint=Center,Position=UDim2.fromScale(.9,.5),ZIndex=6}) end
  if not off then
   buy.Activated:Connect(function()
    local result=open(current)
@@ -517,9 +513,8 @@ local function drawCrates(canvas,phone,list)
  local leyenda=Cosmetics.CrateById.leyenda
  if table.find(list,leyenda) then
   local strip=button(canvas,"Exclusivos",gap,.905,1-2*gap,.068)
-  Kit.Gradient(strip,C(74,16,22),C(28,8,12),0)
-  Kit.Stroke(strip,C(170,46,54),px,.15)
-  Kit.Sprite(strip,"Corona",.068*H*.8,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.fromScale(.022,.5),ZIndex=6})
+  Kit.Skin(strip,"BotonMorado")
+  Kit.Medal(strip,"Corona",.068*H*.8,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.fromScale(.022,.5),ZIndex=6})
   local t=label(strip,"EXCLUSIVOS LEYENDA",.075,.012,.3,.046,White,left,true)
   t.ZIndex=6
   piece(strip,.355,.2,.0015,.6,C(200,120,120),.3,6)
@@ -571,6 +566,7 @@ shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA", function(canvas,
 	drawShopTabs(canvas, phone)
  canvas.Titulo.Text="TIENDA"
  noticeLabel = text(canvas, "", phone and 14 or 20, Tone.Oro, 0, phone and 205 or 459, W, phone and 16 or 24, { ZIndex = 30 })
+ Kit.Caption(noticeLabel,UDim2.fromScale(.64,1.5))
 	shopPages = {}
 	for _, info in ipairs(SHOP_TABS) do
 		shopPages[info[1]] = new("Frame", { Name = "Pagina" .. info[1], BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
@@ -697,6 +693,7 @@ for _, y in ipairs({ 0, 1 }) do
 	Kit.Sprite(marker, "Flecha", Kit.IsPhone() and 26 or 40, { AnchorPoint = Center, Position = UDim2.new(0.5, 0, y, y == 0 and -8 or 8), Rotation = y == 0 and 90 or -90, ImageColor3 = Tone.Oro, ZIndex = 9 })
 end
 local skip = new("TextButton", { Name = "Saltar", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(190, 52), Text = "SALTAR", TextSize = 20 }, rollBack)
+Kit.Caption(rollTitle,UDim2.new(.56,0,1.1,0))
 Kit.Button(skip, "Azul")
 Kit.AutoScale(skip, 1.2)
 local flashFrame = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 20 }, rollBack)
@@ -704,12 +701,13 @@ local result = new("Frame", { Name = "Premio3D", AnchorPoint = Center, Position 
 local prizeHolder = new("Frame", { Name = "Premio", AnchorPoint = Center, BackgroundTransparency = 1 }, result)
 local resultTitle = Kit.Text(result, "", 40, White, { TextScaled = true, ZIndex = 10 })
 new("UITextSizeConstraint", { MaxTextSize = 54 }, resultTitle)
+Kit.Caption(resultTitle,UDim2.fromScale(1.1,1.22))
 local resultSub = Kit.Text(result, "", 20, UI.Muted, { TextScaled = true, ZIndex = 10 })
 new("UITextSizeConstraint", { MaxTextSize = 24 }, resultSub)
 local equipNow = new("TextButton", { Name = "Equipar", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(230, 60), Text = "EQUIPAR", TextSize = 22, ZIndex = 10 }, result)
 Kit.Button(equipNow, "Verde", { Glow = 0.5 })
 local closeRoll = new("TextButton", { Name = "Cerrar", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(230, 60), Text = "CERRAR", TextSize = 22, ZIndex = 10 }, result)
-Kit.Button(closeRoll, "Acero")
+Kit.Button(closeRoll, "Rojo")
 for _, b in { equipNow, closeRoll } do Kit.AutoScale(b, 1.2) end
 rollBack:GetPropertyChangedSignal("Visible"):Connect(function() if not rollBack.Visible then clear(prizeHolder) end end)
 closeRoll.Activated:Connect(function() rollBack.Visible = false end)
@@ -724,6 +722,8 @@ local function layoutRoll()
 	window.Size = UDim2.new(0.92 / s, 0, 0, 196)
 	rollTitle.AnchorPoint, rollTitle.Position = Vector2.new(0, 1), UDim2.new(0, 0, 0.45, -128 * s)
 	rollTitle.TextSize = math.floor(40 * math.max(s, 0.7))
+	-- Reservar aire para los acentos incluso al alcanzar la escala máxima de PC.
+	rollTitle.Piel.Marco.Size = UDim2.new(.56, 0, 0, math.max(55, rollTitle.TextSize * 1.65))
 	marker.BackgroundTransparency = 1
 	marker.Size = UDim2.fromOffset(4, 200 * s)
 	skip.AnchorPoint = Center
@@ -739,7 +739,8 @@ local function opening(crate)
 	window.Visible, marker.Visible, skip.Visible = false, false, false
 	local skin = CrateSkin[crate.Id] or CrateSkin.basica
 	local color = TiendaArte.Tonos and TiendaArte.Tonos[crate.Id] or Tone[skin[2]]
-	local size = math.min(camera.ViewportSize.Y * 0.62, 520)
+	-- Reservar el margen de la placa durante el temblor y el rebote de la tapa.
+	local size = math.min(camera.ViewportSize.Y * 0.50, 445)
 	local glow = Kit.Sprite(rollBack, "Radial", size * 1.9, { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.48), ImageColor3 = color, ImageTransparency = 0.6 })
 	local render, openRender = TiendaArte.Cajas[crate.Id], TiendaArte.CajasAbiertas and TiendaArte.CajasAbiertas[crate.Id]
 	local art
@@ -865,6 +866,8 @@ spin = function(data)
 		copy.AnchorPoint, copy.Position = Center, UDim2.fromScale(0.5, 0.5)
 		opt.Draw()
 		for _, o in ipairs(copy:GetDescendants()) do if o:IsA("GuiObject") then o.ZIndex += 12 end end
+		-- La copia ampliada sustituye a la tarjeta de la tira hasta el destello.
+		winner.Visible = false
 		local grow = new("UIScale", { Scale = 1 }, holder)
 		TweenService:Create(grow, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.28 }):Play()
 		TweenService:Create(halo, TweenInfo.new(0.35), { ImageTransparency = 0.25 }):Play()
@@ -893,6 +896,8 @@ spin = function(data)
 	local v = camera.ViewportSize
 	local short = v.Y < 560
 	local side = short and 0.42 or 0
+	resultTitle:FindFirstChildOfClass("UITextSizeConstraint").MaxTextSize = short and math.floor(v.Y*.075) or 54
+	resultTitle.Piel.Marco.Size=short and UDim2.fromScale(1.1,1.22) or UDim2.fromScale(1,1)
 	resultTitle.Position, resultTitle.Size = UDim2.fromScale(side, short and 0.16 or 0.02), UDim2.fromScale(1 - side, 0.14)
 	resultSub.Position, resultSub.Size = UDim2.fromScale(side, short and 0.34 or 0.15), UDim2.fromScale(1 - side, short and 0.09 or 0.05)
 	local size = math.min(v.Y * (short and 0.78 or 0.5), v.X * 0.45)
@@ -975,10 +980,10 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0,phone and 30 or 46), UDim.new(0,phone and 26 or 41)
 	pad.PaddingTop = UDim.new(0,phone and 16 or 24)
 	local preview = {}
+	local gridKey
 	releaseInventory = function()
 		table.clear(preview)
 		if stop then stop() stop = nil end
-		clear(grid)
 		clear(side)
 	end
 	-- Panel de la izquierda: tu boxeador con el objeto elegido puesto.
@@ -996,7 +1001,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 		Kit.Sprite(stage, "Radial", UDim2.fromScale(1.25, 1.05), { AnchorPoint = Center, Position = UDim2.fromScale(0.5, 0.5), ScaleType = Enum.ScaleType.Stretch, ImageColor3 = Tone[rarity], ImageTransparency = 0.72 })
 		if tab == "Guante" then energy(stage, rarity, UDim2.fromScale(1.06, 1.06), UDim2.fromScale(0.5, 0.5)) end
 		local view
-		view, stop = Figure.Create(stage, tab, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.14, Reuse = preview, Glove = tab == "Guante" and item or Cosmetics.Item("Guante", equippedId("Guante")) })
+		view, stop = Figure.Create(stage, tab, item, UDim2.fromScale(1, 1), { Animated = true, Distance = 1.14, FitLoop = tab == "Festejo" and item.Id == "superheroe", Reuse = preview, Glove = tab == "Guante" and item or Cosmetics.Item("Guante", equippedId("Guante")) })
 		view.ZIndex = 4
 		local has, on = owned()[tab][item.Id], item.Id == equippedId(tab)
 		if not has then
@@ -1005,7 +1010,7 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 		end
 		local b = new("TextButton", { Name = "Accion", Text = on and "EQUIPADO" or has and "EQUIPAR" or item.Pase and "VER PASE" or "VER CAJAS", TextSize = k * 0.8, Position = UDim2.fromOffset(sw * 0.12, sh * 0.85),
 			Size = UDim2.fromOffset(sw * 0.76, sh * 0.11) }, side)
-		Kit.Button(b, on and "Verde" or has and "Naranja" or "Azul", { Cut = k * 0.45, Glow = 0.6 })
+		Kit.Button(b, (on or has) and "Verde" or "Azul", { Cut = k * 0.45, Glow = 0.6 })
 		b.Activated:Connect(function()
 			if not has then
 				returnTo = "tienda"
@@ -1019,8 +1024,12 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 	end
 	fillGrid = function()
 		if not inventory or not inventory.Back.Visible then return end
-		clear(grid)
 		grid.CanvasPosition = Vector2.zero
+		-- Conservar solo la última cuadrícula. El visor animado se detiene al cerrar.
+		local key = tab .. ":" .. tostring(equippedId(tab)) .. ":" .. tostring(player:GetAttribute("Inventario"))
+		if gridKey == key then return end
+		gridKey = key
+		clear(grid)
 		local mine, wearing = owned(), equippedId(tab)
 		for i, item in ipairs(Cosmetics[Cosmetics.KindInfo[tab].Items]) do
 			local has, on = mine[tab][item.Id], item.Id == wearing

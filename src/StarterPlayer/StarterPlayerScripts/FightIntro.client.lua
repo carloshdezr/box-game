@@ -29,8 +29,7 @@ local function box(parent,x,y,w,h,color,alpha)
  return o
 end
 local function edge(f)
- Kit.Corner(f,UDim.new(.085,0))
- Kit.Stroke(f,C(180,195,220),1.4,.12)
+ Kit.Leather(f,.13).ZIndex=f.ZIndex
 end
 local function text(parent,value,pos,size,color)
  local l=Instance.new("TextLabel")

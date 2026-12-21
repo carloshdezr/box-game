@@ -89,7 +89,7 @@ local function makeCard(ring)
 	local button = Instance.new("TextButton")
 	button.Name, button.Text, button.TextSize = "Pelear", "¡PELEAR!", 24
 	button.Position, button.Size, button.Parent = UDim2.fromOffset(212, 21), UDim2.fromOffset(162, 62), card
-	Kit.Button(button, "Rojo", { Cut = 15, Glow = 0.8 })
+	Kit.Button(button, "Verde", { Cut = 15, Glow = 0.8 })
 	button.Activated:Connect(function()
 		if goPad then goPad:FireServer(ring:GetAttribute("Numero")) end
 	end)

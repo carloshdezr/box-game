@@ -43,7 +43,7 @@ local function iconButton(parent, name, skin, icon, word)
 	local b = Instance.new("TextButton")
 	b.Name, b.Text, b.Size, b.Parent = name, "", UDim2.fromOffset(220, 68), parent
 	Kit.Button(b, skin, { Cut = 15, Glow = skin == "Acero" and 0 or 0.5 })
-	local image = Kit.Sprite(b, icon, 48, { Name = "Icono", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), ZIndex = 3 })
+	local image = Kit.Medal(b, icon, 48, { Name = "Icono", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), ZIndex = 3 })
 	local label = Kit.Text(b, word, 21, nil, { Position = UDim2.fromOffset(62, 0), Size = UDim2.new(1, -74, 1, 0), ZIndex = 3 })
 	return b, image, label
 end
