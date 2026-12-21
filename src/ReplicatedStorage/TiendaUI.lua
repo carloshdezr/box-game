@@ -583,7 +583,7 @@ function T.Temporada(ctx, canvas, phone)
 			numbers[col].TextColor3 = current and Jade or (lvl <= level and Tone.Oro or White)
 			for row = 1, 2 do
 				local reward = row == 1 and S.Free[lvl] or S.Premium[lvl]
-				if reward and reward.Caja and (player:GetAttribute("CajaBasicaPermitida") == false
+				if reward and reward.Caja and (player:GetAttribute("CajaBasicaPermitida") ~= true
 					or (row == 2 and player:GetAttribute("CajasPagadasPermitidas") ~= true)) then
 					reward = { Monedas = S.CrateCoins }
 				end

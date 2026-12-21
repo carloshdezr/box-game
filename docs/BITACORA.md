@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-20 21:12 · [codex] · Monetización
+- Qué hice: conecté los 13 productos y los dos pases de Box V1 sin cambiar precios. Roblox informó que los 15 están a la venta con el precio esperado. Revisé las cuatro pestañas en Play. «Próximamente» solo apareció en Torneos, fuera de la tienda.
+- Archivos tocados: Config/Monetizacion, Config/Cosmetics, MonetizationService, EconomyService, Crates, TiendaUI, IDS_ROBUX, PUBLICAR, DECISIONES, ESTADO y BITACORA.
+- Cómo probarlo: en 111090309292395 usé DatosPrueba nuevo o copia, sin guardar ni cobrar. Tras cada compra gratuita de Studio repetí dos veces el mismo recibo con StudioDebug. Entreno x2 duró 15 min, Aplausos generó un solo evento en la pelea contra NPC, Patada apareció una vez, título y color quedaron habilitados y T1 premium activo. Campeón dio Vórtice y Leyenda dio Plasma. Dos aperturas y dos guantes en el inventario. En Player Emulator NL y BE devolvieron false por defecto. En NL activé ArePaidRandomItemsRestricted, vi el aviso sin cajas y el servidor rechazó Básica, Campeón y Leyenda. Restauré México, perfil apagado y DatosPrueba vacío.
+- Qué quedó mal o pendiente: Roblox reconoce ambos pases en zToT1x, así que no pude completar una primera compra. La tienda rechazó recomprarlos. Entré a la sala VIP en (-1600, 24, 19). Al desactivar y reactivar dos veces los permisos temporales, el multiplicador pasó de 1 a 2 y se mantuvo en 2. No publiqué el lugar.
+- Siguiente paso recomendado: comprobar la primera compra de cada pase con una cuenta sin ellos y completar el cuestionario de madurez antes de publicar.
+
 ## 2026-12-20 20:50 · [carlos-codex] · Diseño
 - Qué hice: extendí el estilo del HUD 22e0efd a las ventanas, pestañas, marcos y botones del Club. Reutilicé las imágenes precargadas. La X combina una medalla y un círculo rojo existentes. Las cuatro etiquetas de stats usan tamaño 19 sin ajuste individual. No se subieron archivos a Roblox ni se cambiaron precios, datos, mecánicas, distribución o textos.
 - Archivos tocados: UIKit, TiendaUI y clientes de la tienda, creador, clasificación, ajustes, avisos, emparejamiento, viaje y pelea. También ESTADO, DECISIONES y [galería de 37 vistas](propuestas-codex/ui-club/comparacion.html).

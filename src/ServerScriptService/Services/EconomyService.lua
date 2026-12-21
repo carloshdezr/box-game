@@ -1,7 +1,7 @@
 -- Economía (2026-12-09): monedas por jugar, cajas de guantes y remates, inventario y equipar.
 -- Todo es cosmético: nada aquí toca daño, velocidad ni stats. Valores en Config/Cosmetics.lua.
 -- El servidor decide el premio ANTES de que el cliente gire la ruleta; el cliente solo lo muestra.
--- Cajas con Robux: Developer Products (IDs en Config, vacíos hasta publicar) y solo si PolicyService lo permite.
+-- Cajas con Robux: Developer Products (IDs en Config/Cosmetics) y solo si PolicyService lo permite.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")

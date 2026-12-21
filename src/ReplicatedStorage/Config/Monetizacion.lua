@@ -2,7 +2,7 @@
 -- (no cambia daño, defensa, velocidad, energía ni los topes de stats de cada rango).
 -- Detalle, precios y recompensas en docs/ECONOMIA.md; cómo activarlo en docs/PUBLICAR.md.
 --
--- IDs VACÍOS (0) A PROPÓSITO: el dueño crea los Developer Products y Game Passes al publicar y pone aquí sus IDs.
+-- IDs de Box V1 en docs/IDS_ROBUX.md. Un ID en 0 desactiva la venta correspondiente.
 -- Con 0, la tienda muestra «PRÓXIMAMENTE» y el servidor no vende nada.
 -- Robux = precio que se MUESTRA; debe ser el mismo que se ponga al crear el producto en el Creator Hub.
 local C = Color3.fromRGB
@@ -12,23 +12,23 @@ local M = {}
 -- Kind: Boost (dura Minutes; si compras otro se suma el tiempo), Porra (efecto sobre un ring), Festejo (uno concreto,
 -- sin azar), Titulo (desbloquea elegir título y color del nombre), Pase (pase premium de la temporada actual).
 M.Products = {
-	MonedasX2 = { Kind = "Boost", Boost = "Monedas", Minutes = 15, Robux = 25, ProductId = 0,
+	MonedasX2 = { Kind = "Boost", Boost = "Monedas", Minutes = 15, Robux = 25, ProductId = 3749079879,
 		Name = "x2 MONEDAS", Desc = "15 min de monedas dobles", Icon = "Moneda", Color = "Oro" },
-	EntrenoX2 = { Kind = "Boost", Boost = "Entreno", Minutes = 15, Robux = 29, ProductId = 0,
+	EntrenoX2 = { Kind = "Boost", Boost = "Entreno", Minutes = 15, Robux = 29, ProductId = 3749080078,
 		Name = "x2 ENTRENAMIENTO", Desc = "15 min: sube stats el doble de rápido (mismo tope de tu rango)", Icon = "StatFuerza", Color = "Naranja" },
-	PorraAplausos = { Kind = "Porra", Porra = "Aplausos", Robux = 5, ProductId = 0,
+	PorraAplausos = { Kind = "Porra", Porra = "Aplausos", Robux = 5, ProductId = 3749080196,
 		Name = "APLAUSOS", Desc = "El público aplaude sobre el ring", Icon = "Toca", Color = "Azul" },
-	PorraConfeti = { Kind = "Porra", Porra = "Confeti", Robux = 10, ProductId = 0,
+	PorraConfeti = { Kind = "Porra", Porra = "Confeti", Robux = 10, ProductId = 3749080493,
 		Name = "CONFETI", Desc = "Lluvia de confeti y aplausos", Icon = "Trofeo", Color = "Morado" },
-	PorraOro = { Kind = "Porra", Porra = "Oro", Robux = 15, ProductId = 0,
+	PorraOro = { Kind = "Porra", Porra = "Oro", Robux = 15, ProductId = 3749080587,
 		Name = "LLUVIA DE ORO", Desc = "Confeti dorado, fuegos y ovación", Icon = "Corona", Color = "Oro" },
-	FestejoPatada = { Kind = "Festejo", Item = "patada", Robux = 25, ProductId = 0 },
-	FestejoMortal = { Kind = "Festejo", Item = "mortal", Robux = 39, ProductId = 0 },
-	FestejoBreakdance = { Kind = "Festejo", Item = "breakdance", Robux = 39, ProductId = 0 },
-	FestejoGiro = { Kind = "Festejo", Item = "giro_cabeza", Robux = 49, ProductId = 0 },
-	TituloColor = { Kind = "Titulo", Robux = 29, ProductId = 0,
+	FestejoPatada = { Kind = "Festejo", Item = "patada", Robux = 25, ProductId = 3749080657 },
+	FestejoMortal = { Kind = "Festejo", Item = "mortal", Robux = 39, ProductId = 3749080734 },
+	FestejoBreakdance = { Kind = "Festejo", Item = "breakdance", Robux = 39, ProductId = 3749080810 },
+	FestejoGiro = { Kind = "Festejo", Item = "giro_cabeza", Robux = 49, ProductId = 3749080928 },
+	TituloColor = { Kind = "Titulo", Robux = 29, ProductId = 3749081038,
 		Name = "TÍTULO Y COLOR", Desc = "Elige un título y el color de tu nombre", Icon = "Corona", Color = "Rojo" },
-	PaseTemporada = { Kind = "Pase", Robux = 399, ProductId = 0, Name = "PASE PREMIUM" },
+	PaseTemporada = { Kind = "Pase", Robux = 399, ProductId = 3749081194, Name = "PASE PREMIUM" },
 }
 -- Orden en la pestaña OFERTAS.
 M.Boosts = { "MonedasX2", "EntrenoX2" }
@@ -37,9 +37,9 @@ M.Festejos = { "FestejoPatada", "FestejoMortal", "FestejoBreakdance", "FestejoGi
 
 ---------------------------------------------------------------- pases (Game Passes, para siempre)
 M.Passes = {
-	VIP = { GamePassId = 0, Robux = 199, Name = "VIP", Color = "Oro",
+	VIP = { GamePassId = 2132747018, Robux = 199, Name = "VIP", Color = "Oro",
 		Perks = { "Título VIP dorado", "Nombre dorado especial", "Sala VIP privada", "Elige título y color gratis" } },
-	MonedasX2 = { GamePassId = 0, Robux = 249, Name = "x2 MONEDAS PARA SIEMPRE", Color = "Verde",
+	MonedasX2 = { GamePassId = 2132057441, Robux = 249, Name = "x2 MONEDAS PARA SIEMPRE", Color = "Verde",
 		Perks = { "Monedas dobles en peleas", "Monedas dobles al entrenar", "Para siempre" } },
 }
 M.PassOrder = { "VIP", "MonedasX2" }

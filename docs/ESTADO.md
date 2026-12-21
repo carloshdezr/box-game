@@ -1,5 +1,10 @@
 # Estado actual del proyecto
 
+## Compras con Robux · 2026-12-20 · [codex]
+- [x] [15 IDs de Box V1](IDS_ROBUX.md) configurados y verificados contra Roblox. Siete compras de prueba entregadas una vez al repetir recibos. Acceso VIP y multiplicador x2 comprobados con pases existentes.
+- [x] Player Emulator con región NL y restricción activada manualmente. Las tres cajas desaparecen y el servidor rechaza su apertura.
+- [ ] Siguiente prueba manual con una cuenta sin VIP ni x2 para verificar la primera compra de ambos en Studio. Sigue pendiente la declaración de cajas pagadas en [PUBLICAR.md](PUBLICAR.md).
+
 ## Interfaz del Club · 2026-12-20 · [carlos-codex]
 
 - [x] Aplicar los acabados del HUD aprobado a las ventanas del juego, las acciones y los avisos sin cambiar contenido, precios o reglas. Igualar el tamaño de las cuatro etiquetas de stats.
@@ -113,8 +118,8 @@
 ## Monetización · 2026-12-18 · [claude]
 - [x] Compras hormiga, pases VIP y x2, pase de temporada T1 (30 niveles, misiones diarias) y tienda con 4 pestañas. Probado en Play y en celular.
 - [x] Reglas de Roblox: recibos que se entregan una sola vez, caja básica oculta por PolicyService si las monedas se pueden comprar, probabilidades visibles.
-- [ ] Carlos: crear los Developer Products y Game Passes al publicar y pasar los IDs ([PUBLICAR.md](PUBLICAR.md)).
-- [ ] Probar países con Player Emulator y llenar el cuestionario de madurez.
+- [x] Productos, pases y prueba de restricción regional en Studio (20 dic).
+- [ ] Llenar el cuestionario de madurez antes de publicar.
 - [ ] Decidir si se queda x2 Entrenamiento (ver DECISIONES).
 
 ## Interfaz v2 (revisión UX y maquetas) · 2026-12-18 · [claude]

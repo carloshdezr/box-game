@@ -537,7 +537,7 @@ local function crateList()
 		-- Las de Robux, solo si PolicyService las permite. La básica se oculta igual donde están prohibidas si las
 		-- monedas se pueden comprar con Robux (atributo CajaBasicaPermitida, lo calcula el servidor).
 		local allowed = crate.Premium and player:GetAttribute("CajasPagadasPermitidas") == true
-			or not crate.Premium and player:GetAttribute("CajaBasicaPermitida") ~= false
+			or not crate.Premium and player:GetAttribute("CajaBasicaPermitida") == true
 		if allowed then table.insert(list, crate) end
 	end
 	return list
@@ -592,7 +592,10 @@ shop = Kit.Window(screen("Cajas", 30), "TiendaCajas", "TIENDA", function(canvas,
 end)
 player:GetAttributeChangedSignal("Monedas"):Connect(function() refreshShopPage("Cajas") end)
 player:GetAttributeChangedSignal("CajasPagadasPermitidas"):Connect(function() refreshShopPage("Cajas") end)
-player:GetAttributeChangedSignal("CajaBasicaPermitida"):Connect(function() refreshShopPage("Cajas") end)
+player:GetAttributeChangedSignal("CajaBasicaPermitida"):Connect(function()
+	refreshShopPage("Cajas")
+	refreshShopPage("Temporada")
+end)
 -- Abre la tienda en una pestaña (también lo pide el servidor: p. ej. la puerta de la sala VIP sin pase).
 local function openShop(tabName)
 	selectShopTab(tabName or "Cajas")

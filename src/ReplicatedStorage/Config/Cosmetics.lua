@@ -178,7 +178,7 @@ Cosmetics.KindInfo = {}
 for _, info in ipairs(Cosmetics.Kinds) do Cosmetics.KindInfo[info.Kind] = info end
 
 -- Cajas. Odds en porcentaje por rareza (suman 100). Price = monedas; ProductId = Developer Product (Robux).
--- Los ProductId van en 0: el dueño los crea al publicar y los pone aquí. Con 0 la caja se ve pero no se vende.
+-- IDs de Box V1 en docs/IDS_ROBUX.md. Un ID en 0 desactiva la venta correspondiente.
 Cosmetics.Crates = {
 	{
 		Id = "basica", Name = "Caja básica", Currency = "Monedas", Price = 600, Premium = false,
@@ -186,12 +186,12 @@ Cosmetics.Crates = {
 		Odds = { Comun = 70, Raro = 22, Epico = 6.5, Legendario = 1.3, Mitico = 0.2 },
 	},
 	{
-		Id = "campeon", Name = "Caja Campeón", Currency = "Robux", ProductId = 0, RobuxPrice = 99, Premium = true,
+		Id = "campeon", Name = "Caja Campeón", Currency = "Robux", ProductId = 3749081318, RobuxPrice = 99, Premium = true,
 		Color = C(255, 150, 30),
 		Odds = { Comun = 0, Raro = 55, Epico = 32, Legendario = 10.5, Mitico = 2.5 },
 	},
 	{
-		Id = "leyenda", Name = "Caja Leyenda", Currency = "Robux", ProductId = 0, RobuxPrice = 249, Premium = true,
+		Id = "leyenda", Name = "Caja Leyenda", Currency = "Robux", ProductId = 3749081473, RobuxPrice = 249, Premium = true,
 		Color = C(178, 30, 40), -- rojo oscuro (2026-12-19; antes rosa 220,50,90)
 		Odds = { Comun = 0, Raro = 0, Epico = 60, Legendario = 32, Mitico = 8 },
 	},

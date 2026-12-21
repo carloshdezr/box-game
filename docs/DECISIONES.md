@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-20 · Cajas y recibos de Box V1 · [codex]
+La tienda y el pase esperan la autorización de Roblox incluso para la Básica, porque ahora las monedas también se obtienen con Robux. El servidor sigue decidiendo el permiso. La región del emulador por sí sola no activó la restricción. La prueba de recibos usa los IDs configurados de productos y cajas, sin alterar la configuración durante la prueba.
+
 ## 2026-12-20 · El Club en las ventanas del juego · [carlos-codex]
 
 Se mantienen el contenido, las posiciones y las dimensiones de los controles aprobados. UIKit reutiliza el cuero, las placas, la medalla y los círculos ya subidos. Los fondos se dividen en nueve zonas para conservar esquinas y tornillos. La X usa el círculo rojo dentro de la medalla. Las tarjetas conservan el color de rareza y la pelea conserva sus colores de esquina.

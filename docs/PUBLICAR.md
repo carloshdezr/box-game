@@ -7,7 +7,7 @@
 
 En Studio, solo para zToT1x en el lugar de pruebas, el modo copia una vez su perfil normal en `BoxStudioOwner_v1`. Los cambios de esa copia no pasan al perfil normal al apagar el interruptor. Los modos de diagnóstico en memoria tienen prioridad.
 
-Esto lo hace el dueño en el [Creator Hub](https://create.roblox.com/dashboard/creations) cuando el juego ya esté publicado. Ninguna IA crea productos ni cobra nada. Mientras los IDs estén en 0, la tienda muestra «PRÓXIMAMENTE» y no se vende nada.
+Box V1 ya tiene los [15 IDs configurados](IDS_ROBUX.md). No volver a crearlos. Los apartados 1 y 2 son de referencia para otra experiencia. Antes de publicar Box V1, revisar el apartado 3.
 
 ## 1. Developer Products (compras que se pueden repetir)
 Ruta: Creator Hub → tu experiencia → **Monetización → Developer Products → Crear**.
@@ -45,7 +45,7 @@ Después de crear el pase, actívalo en **Sale → On sale** y pon el precio.
 ## 3. Antes de abrir la venta
 - **Cuestionario de madurez** (Creator Hub → Audiencia → Cuestionario): declara que hay **objetos aleatorios pagados** (las cajas de Robux y la caja básica, porque las monedas también se consiguen con Robux).
 - **Prueba de países:** en Studio, *Test → Player Emulator*.
-  1. Elige un país donde las cajas pagadas están prohibidas, por ejemplo Países Bajos o Bélgica.
+  1. Activa el perfil de prueba, elige una región y marca ArePaidRandomItemsRestricted. Comprueba que esté activo, ya que cambiar la región puede dejarlo desmarcado.
   2. Comprueba que en TIENDA → CAJAS no aparece ninguna caja y sale el aviso «no están disponibles en tu región».
   3. Comprueba que OFERTAS, PASES y TEMPORADA siguen funcionando.
 - **Prueba de compra:** en Studio las compras son de prueba y no cobran. Compra un producto de cada tipo y revisa que llegue una sola vez.

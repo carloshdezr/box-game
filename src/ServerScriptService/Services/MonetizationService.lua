@@ -549,13 +549,11 @@ function Service.DebugGrant(player, key)
 end
 function Service.DebugReceipt(player, key, purchaseId)
 	-- Simula el mismo recibo dos veces para comprobar que solo se entrega una vez.
-	local product = M.Products[key]
-	local before = product.ProductId
-	product.ProductId = 999000 + (#key)
-	local info = { PlayerId = player.UserId, ProductId = product.ProductId, PurchaseId = purchaseId or "prueba-repetido" }
+	local product = M.Products[key] or Cosmetics.CrateById[key]
+	if not product or (product.ProductId or 0) == 0 then return "producto?" end
+	local info = { PlayerId = player.UserId, ProductId = product.ProductId, PurchaseId = purchaseId or ("prueba-repetido-" .. key) }
 	local a = processReceipt(info)
 	local b = processReceipt(info)
-	product.ProductId = before
 	return tostring(a) .. " / " .. tostring(b)
 end
 function Service.DebugXP(player, amount, key, n)
