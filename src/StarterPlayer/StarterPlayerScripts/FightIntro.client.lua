@@ -148,8 +148,11 @@ task.spawn(function()
  local introSound=Instance.new("Sound")
  introSound.SoundId="rbxassetid://"..require(RS.Config.Presentation).Audio.Intro[1]
  local list={gui,introSound}
- for _,id in require(RS.Config.Boxer).AnimationIds do
-  if type(id)=="number" and id>0 then
+ local boxer=require(RS.Config.Boxer)
+ local level=boxer.AnimationLevel(player.Character)
+ for name in boxer.AnimationIds do
+  local id=boxer.AnimationId(name,level)
+  if id>0 then
    local clip=Instance.new("Animation")
    clip.AnimationId="rbxassetid://"..id
    table.insert(list,clip)

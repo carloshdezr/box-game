@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-21 14:56 · [codex] · Animaciones
+- Qué hice: con el OK de Carlos subí primero Box_Jab_Flaco y comprobé el jab de 0,40 s en Play. Después subí 195 más a zToT1x. Las 196 quedaron aprobadas con su nombre original y sin fallos. Guardé cada operación e ID en el CSV e integré los 240 destinos. Apagué OwnerTestEnabled según PUBLICAR y confirmé BoxPlayerData_v1. No publiqué el lugar.
+- Archivos tocados: Config/Boxer, Config/Persistence, BoxerAnimations, FightIntro, tools/animation_receipts.py, studio_mcp.py, export_animations.py, LOTE_ANIMACIONES.csv, SUBIR_ANIMACIONES, PUBLICAR, ESTADO, DECISIONES y BITACORA.
+- Cómo probarlo: en 111090309292395, Play con datos nuevos en memoria. Se precargaron 196/196 y Animator leyó las 196 duraciones. Un rig pasó por los cinco físicos desde Flaco hasta Bestia. Pasaron 35/35 comprobaciones de guardia, jab, esquive izquierdo, salto, KO, mortal y puño arriba. Se retiró DatosPrueba al salir. Se verificaron los 240 destinos contra el CSV.
+- Qué quedó mal o pendiente: persiste el aviso anterior del recurso 203785492 de tipo incompatible. No es una animación del lote. Falta la prueba fuera de Studio.
+- Siguiente paso recomendado: Carlos publica la versión privada y avisa para comprobar y capturar los movimientos en Roblox.
+
 ## 2026-12-21 14:30 · [codex] · Preparación de publicación
 - Qué hice: inventarié 48 movimientos, comprobé propietario y sesión de zToT1x en Studio 111090309292395. Comparé cinco acciones con cuerpo fijo y ajustado. Generé y volví a abrir 240 RBXM en Studio. Compartiendo versiones idénticas quedan 196 solicitudes locales sin enviar.
 - Archivos tocados: tools/studio_mcp.py, export_animations.py, export_animation.luau, review_body.luau, cuerpo/medir.sh, .gitignore, SUBIR_ANIMACIONES, LOTE_ANIMACIONES.csv, PUBLICAR, DECISIONES, ESTADO y BITACORA.

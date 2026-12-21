@@ -11,13 +11,13 @@ local adaptiveNames=table.clone(Motion.Names)
 if Config.Jogging then adaptiveNames[Config.Jogging.Clip]=true end
 local assets={}
 local warned=false
-local function asset(name,character,checkpoint)
+local function asset(name,character,level,checkpoint)
  local adaptive=adaptiveNames[name]
- -- Las demás se guardan por tamaño de cuerpo: cada físico tiene su corrección de guantes fuera de la cara.
- local shape=Motion.Key(character)
- local cacheKey=name..shape
+ local id=Config.AnimationId(name,level)
+ -- Los IDs compartidos usan una sola instancia. Solo los clips temporales dependen de las medidas exactas.
+ local shape=id==0 and Motion.Key(character)
+ local cacheKey=id>0 and id or name..shape
  if not adaptive and assets[cacheKey] then return assets[cacheKey] end
- local id=Config.AnimationIds[name]
  local animation=Instance.new("Animation")
  if id and id>0 then
   animation.AnimationId="rbxassetid://"..id
@@ -31,7 +31,7 @@ local function asset(name,character,checkpoint)
   return nil
  end
  animation.Name=name
- if not adaptive and Motion.Key(character)==shape then assets[cacheKey]=animation end
+ if not adaptive and (id>0 or Motion.Key(character)==shape) then assets[cacheKey]=animation end
  return animation
 end
 -- Devuelve un controlador:
@@ -45,15 +45,16 @@ function Animations.Bind(character)
  for _,track in ipairs(animator:GetPlayingAnimationTracks()) do track:Stop(0) end
  local tracks={}
  local adaptiveAssets={}
- local shapeKey=Motion.Key(character)
+ local level=Config.AnimationLevel(character)
+ local shapeKey=RunService:IsStudio() and Motion.Key(character)
  local mode,lastPunch,activePunch,activeSpeed,frozenUntil,chargeHold,charged,chargedStart
  local closed=false
  -- Studio sintetiza los clips sin publicar. Acotar el trabajo por cuadro, incluida
  -- la corrección de cruces, para que la cámara y las tarjetas VS puedan dibujarse.
- local function prepare()
+ local function prepare(initial)
   local deadline=os.clock()+.006
   local function checkpoint()
-   if RunService:IsStudio() and os.clock()>=deadline then
+   if initial and RunService:IsStudio() and os.clock()>=deadline then
     RunService.Heartbeat:Wait()
     deadline=os.clock()+.006
    end
@@ -74,13 +75,16 @@ function Animations.Bind(character)
    if closed or not character.Parent then return end
    if not tracks[name] then
     local key=shapeKey
-    local animation=asset(name,character,checkpoint)
+    local before=level
+    local animation=asset(name,character,before,checkpoint)
     if closed or not character.Parent then
      if animation and adaptiveNames[name] then animation:Destroy() end
      return
     end
-    if adaptiveNames[name] and key~=shapeKey then
-     if animation then animation:Destroy() end
+    if before~=level or (adaptiveNames[name] and key~=shapeKey) then
+     if animation and adaptiveNames[name] then animation:Destroy() end
+    elseif animation and tracks[name] then
+     if adaptiveNames[name] then animation:Destroy() end
     elseif animation then
      if adaptiveNames[name] then adaptiveAssets[name]=animation end
      local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
@@ -96,7 +100,7 @@ function Animations.Bind(character)
   end
  end
  if RunService:IsStudio() then
-  local worker=task.defer(prepare)
+  local worker=task.defer(prepare,true)
   character.Destroying:Once(function()
    if coroutine.status(worker)=="suspended" then task.cancel(worker) end
   end)
@@ -108,27 +112,32 @@ function Animations.Bind(character)
  function controller.has(name) return name~=nil and tracks[name]~=nil end
  local slowUntil=0
  local slowSaved={}
+ local activeOnce
  local slowSpeed=Readability.SlowAnimationSpeed
  -- Cámara lenta visual (solo en este cliente): segundos y velocidad opcionales.
  function controller.slow(now,seconds,speed) slowUntil=now+(seconds or Readability.SlowSeconds); slowSpeed=speed or Readability.SlowAnimationSpeed end
  function controller.apply(nextMode,now,punch,elapsed,duration,modeSpeed)
   for t,speed in pairs(slowSaved) do if t.IsPlaying then t:AdjustSpeed(speed) end end
   table.clear(slowSaved)
-  local key=Motion.Key(character)
-  if key~=shapeKey then
+  local nextLevel=Config.AnimationLevel(character)
+  local key=RunService:IsStudio() and Motion.Key(character)
+  if nextLevel~=level or key~=shapeKey then
    shapeKey=key
-   for name in pairs(adaptiveNames) do
-    if tracks[name] then tracks[name]:Stop(0) tracks[name]:Destroy() tracks[name]=nil end
-    if adaptiveAssets[name] then adaptiveAssets[name]:Destroy() end
-    local animation=asset(name,character)
-    adaptiveAssets[name]=animation
-    if animation then
-     local track=animator:LoadAnimation(animation)
-     track.Looped,track.Priority=true,Sequences.Priority(name)
-     tracks[name]=track
+   local prev=level
+   level=nextLevel
+   for name,track in pairs(tracks) do
+    local id=Config.AnimationId(name,level)
+    if id~=Config.AnimationId(name,prev) or (id==0 and adaptiveNames[name]) then
+     if mode==name then mode=nil end
+     if activePunch==track then activePunch,lastPunch,charged,frozenUntil=nil,nil,nil,nil end
+     if activeOnce==track then activeOnce=nil end
+     track:Stop(0)
+     track:Destroy()
+     tracks[name]=nil
+     if adaptiveAssets[name] then adaptiveAssets[name]:Destroy() adaptiveAssets[name]=nil end
     end
    end
-   if adaptiveNames[mode] then mode=nil end
+   prepare()
   end
   if nextMode~=mode then
    -- Entre la pose relajada y la guardia se mezcla más despacio (subir/bajar los guantes).
@@ -148,7 +157,7 @@ function Animations.Bind(character)
   local track=tracks[mode]
   if track and track.IsPlaying and Config.HoldLast and Config.HoldLast[mode] then
    -- Se queda en el último cuadro (por ejemplo, tendido tras el KO).
-   if track.Speed>0 and track.TimePosition>=track.Length-0.06 then track:AdjustSpeed(0) end
+   if track.Length>0 and track.Speed>0 and track.TimePosition>=track.Length-0.06 then track:AdjustSpeed(0) end
   elseif track and track.IsPlaying and math.abs(track.Speed-(modeSpeed or 1))>0.02 then track:AdjustSpeed(modeSpeed or 1) end
   local base=Config.PunchSeconds[punch]
   duration=duration or base
@@ -272,7 +281,6 @@ function Animations.Bind(character)
   track.TimePosition=math.clamp(elapsed,0,Config.AnimationSeconds[name]*0.9)
  end
  -- Animación de aparato una vez (repetición, salto, esfuerzo fallido), ajustada a la duración pedida.
- local activeOnce
  function controller.playOnce(name,elapsed,duration)
   local track=tracks[name]
   if not track then return end

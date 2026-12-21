@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-21 · Reproducción con IDs permanentes · [codex]
+El cliente usa el nivel de Fisico en la precarga y la reproducción. Conserva las pistas cuyo ID no cambia al crecer, y mantiene las reglas de bucle y prioridad cuando sustituye las demás. El KO espera una duración válida antes de congelar su último cuadro. Cada operación e ID se conservan en el CSV para evitar duplicados al reanudar.
+
 ## 2026-12-21 · Animaciones por físico · [codex]
 
 Usar cinco destinos por movimiento y compartir el ID cuando las secuencias de dos o más físicos sean idénticas. El jab de Marcado atravesó la cabeza de Flaco en 2 de 90 muestras. El ajustado a Flaco no tuvo cruces en 108. El lote propuesto baja de 240 a 196 subidas conservando las poses de cada nivel. [Detalle y límites de la medición](SUBIR_ANIMACIONES.md).

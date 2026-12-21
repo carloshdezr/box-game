@@ -2,15 +2,15 @@
 
 ## Animaciones antes de la prueba publicada
 
-- [x] Preparar y revisar en Studio las 240 secuencias. [Inventario y medición](SUBIR_ANIMACIONES.md) · [196 subidas previstas](LOTE_ANIMACIONES.csv).
-- [ ] Obtener el OK de Carlos antes de crear assets. Registrar las operaciones y los IDs de zToT1x. No guardar llaves en el repositorio.
-- [ ] Completar los 48 movimientos para los cinco físicos, verificar carga y precarga con IDs permanentes.
+- [x] Preparar y revisar en Studio las 240 secuencias. [Inventario y medición](SUBIR_ANIMACIONES.md) · [196 IDs de Roblox](LOTE_ANIMACIONES.csv).
+- [x] Obtener el OK de Carlos antes de crear assets. Registrar las operaciones y los IDs de zToT1x. No guardar llaves en el repositorio.
+- [x] Completar los 48 movimientos para los cinco físicos, verificar carga y precarga con IDs permanentes.
 - [ ] Tras los controles de prueba privada de abajo, Carlos publica la versión de prueba. Validar desde Roblox fuera de Studio, con capturas de guardia, desplazamiento, golpes, esquives, gym, KO, festejos y entradas. Revisar también el cambio de físico.
 
 ## Obligatorio antes de publicar · prueba privada
 
-- [ ] Poner `OwnerTestEnabled = false` en `src/ReplicatedStorage/Config/Persistence.lua`, sincronizar y verificar el interruptor en Studio antes de publicar.
-- [ ] Confirmar que `StoreName` apunta al almacén normal y nunca a `BoxStudioOwner_v1`. No migrar la copia ni sus premios. Verificar en una sesión nueva que no se fuerza VIP ni premium.
+- [x] Poner `OwnerTestEnabled = false` en `src/ReplicatedStorage/Config/Persistence.lua`, sincronizar y verificar el interruptor en Studio antes de publicar.
+- [x] Confirmar que `StoreName` apunta al almacén normal y nunca a `BoxStudioOwner_v1`. No migrar la copia ni sus premios. Verificar en una sesión nueva que no se fuerza VIP ni premium.
 
 En Studio, solo para zToT1x en el lugar de pruebas, el modo copia una vez su perfil normal en `BoxStudioOwner_v1`. Los cambios de esa copia no pasan al perfil normal al apagar el interruptor. Los modos de diagnóstico en memoria tienen prioridad.
 

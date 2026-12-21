@@ -44,7 +44,10 @@ rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}, "clientI
 rpc("notifications/initialized", notify=True)
 try:
     cmd = sys.argv[1]
-    if cmd == "export-animations":
+    if cmd == "upload-animations":
+        from animation_receipts import upload
+        upload(studio(), call, sys.argv[2:])
+    elif cmd == "export-animations":
         from export_animations import export
         export(studio(), call, sys.argv[2:])
     elif cmd == "luau":

@@ -1,8 +1,8 @@
 # Estado actual del proyecto
 
-## Preparación para publicar animaciones · 2026-12-21 · [codex]
-- [x] [48 movimientos](SUBIR_ANIMACIONES.md), 240 secuencias exportadas en Studio, 196 archivos distintos por subir. Comparación de cinco acciones en los cinco físicos.
-- [ ] Esperar aprobación del [lote](LOTE_ANIMACIONES.csv). Todavía no se ha subido nada. Después integrar los IDs por físico y probar el juego privado publicado por Carlos. La fase sigue abierta.
+## Animaciones integradas · 2026-12-21 · [codex]
+- [x] [196 IDs aprobados](LOTE_ANIMACIONES.csv) en zToT1x. [48 movimientos con cinco físicos](SUBIR_ANIMACIONES.md). Precarga y reproducción verificadas en Studio. Modo de premios de prueba desactivado.
+- [ ] Carlos publica en privado el lugar 111090309292395. Falta probar y capturar desde el cliente de Roblox. La fase permanece abierta.
 
 ## Seis rangos · 2026-12-21 · [claude]
 - Hay 6 rangos en la configuración: Novato, Amateur, Semi-pro, Profesional, Campeón nacional y Campeón mundial.
@@ -779,7 +779,7 @@ El avance histórico de Fase3 que sigue documenta el gym retirado; se recupera c
 - [x] Ajustes tras la primera prueba del dueño (2026-11-28): golpes con pose de impacto clara y regreso rápido; uppercut ya no lleva el brazo atrás; brazo libre cubre la cara; esquive ~5 studs con «slip»; cámara de pelea en PC (mouse centrado, Ctrl suelta el cursor), cámara normal en celular.
 - [x] Esquive por dirección (2026-11-28): A izquierda, D derecha, S/quieto pull back, W duck; relativo a la cámara, joystick en celular.
 - [x] Prueba manual del dueño: aprobada el 2026-11-28. Celular real y dos clientes quedan para la prueba general de la Fase 3.
-- [ ] Subir el lote aprobado del boxeador antes de publicar (SUBIR_ANIMACIONES.md, Fase 7).
+- [x] Subir el lote aprobado del boxeador antes de publicar (SUBIR_ANIMACIONES.md, Fase 7).
 ### Parte B: caminadora, pesas y pera
 - [x] Caminadora (2026-11-28, ajustada el mismo día por el dueño): F para subirse; el jugador elige el nivel 1-10 con Q/E (− y + en celular), velocidad solo en el letrero de la consola; W/joystick para correr con cámara normal; si la cinta va más rápido de lo que aguanta tu Stamina o sueltas W, te arrastra y te caes con tropiezo; Stamina y energía por segundo según el nivel (máx. 10/min, tope del rango); en energía cero te bajas. Validación rápida IA hecha.
 - [ ] Prueba manual del dueño de la caminadora.
@@ -811,7 +811,7 @@ El avance histórico de Fase3 que sigue documenta el gym retirado; se recupera c
 - [x] Seis KeyframeSequence con jerarquía R15, marcadores y reproducción Animator. Sin escrituras Transform por frame. Controlador Animate estándar desactivado.
 - [x] Guía de subida y rig de exportación generado en ServerStorage.BoxerAnimationExport. No hay assets publicados.
 - [ ] Prueba manual del dueño de aspecto funcional, movimiento y golpes; primera elección con jugador nuevo, dos clientes y toque real.
-- [ ] Completar AnimationIds según el inventario vigente de SUBIR_ANIMACIONES.md. Studio funciona con IDs temporales.
+- [x] Completar AnimationIds según el inventario de SUBIR_ANIMACIONES.md con IDs permanentes.
 
 ## Avance de Fase 2: boxeador y animaciones
 Histórico de la primera implementación: las comprobaciones siguientes no satisfacen el criterio nuevo de mallas y KeyframeSequence.

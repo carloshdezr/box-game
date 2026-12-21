@@ -9,6 +9,9 @@ import re
 
 def manifest(dest, names):
     """Comprueba las cinco versiones y prepara una sola solicitud por movimiento distinto."""
+    csv_path = dest.parents[2] / "docs" / "LOTE_ANIMACIONES.csv"
+    if csv_path.exists() and "operacion" in csv_path.read_text(encoding="utf8").splitlines()[0]:
+        raise ValueError("Ya hay un registro de publicación. No sobrescribir el lote.")
     queue = []
     for name in names:
         rows = json.loads((dest / (name + ".json")).read_text(encoding="utf8"))
