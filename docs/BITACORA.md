@@ -1,5 +1,57 @@
 # Bitácora
 
+## 2026-12-21 16:57 · [carlos-claude] · Cámara fija, portal de torneo y sala VIP de lujo
+- Qué hice (rama carlos/zonas-paisaje-vip):
+  1. Guante «Corona VIP»: pinté sus texturas (cuero negro, ribetes dorados, corona dorada en el dorso y corona negra en la muñequera dorada) y su ícono de tienda en Blender. Hoja en docs/propuestas-claude/vip-torneo-camara/hoja_guante_corona_vip.jpg. NO subí nada: espera el OK de Carlos (serían 4 imágenes). Mientras tanto el juego sigue usando el diseño «corona».
+  2. Arriba de la entrada del lobby (lado de los rings): ventanal alto esmerilado con parteluces de acero, viga con cartelas y letrero «CLUB DE CAMPEONES».
+  3. Sala VIP de lujo:
+     - Muros de nogal con lambrín, pilastras y molduras doradas, techo de casetones y piso de duela oscura.
+     - Alfombra roja con postes y cordón desde la puerta hasta el ring.
+     - Vitrina de campeones con 2 cinturones y 8 trofeos, letrero grande «SALA VIP» y barra con botellas y bancos.
+     - Cofre diario grande sobre pedestal con aro de luz, chispas y letrero «COFRE DIARIO».
+     - Espejo grande con filo de luz y letrero «PRUÉBATE COSMÉTICOS».
+     - Siguen 2 luces reales (tope de 120). EstiloClaroPass ya no la repinta.
+  4. Portal del modo torneo al fondo del pasillo de la zona de box:
+     - Arco dorado con cinturón, energía en pausa, cadenas con candado y el letrero «MODO TORNEO · PRÓXIMAMENTE».
+     - Al acercarse o al usarlo sale «Los torneos llegan pronto», y el botón TORNEOS da el mismo aviso.
+     - Para conectarlo después basta Config/Torneo.Activo = true (TorneoPortal.lua).
+  5. Cámara fija en pelea (PC y celular):
+     - Va detrás y arriba del jugador mirando al rival, y el personaje voltea solo.
+     - Junto a las cuerdas no sale del ring: sube un poco.
+     - Al terminar vuelve a la normal.
+     - Opción «Cámara fija en pelea» Sí/No en Ajustes: se guarda con el audio y es Sí por defecto. El panel ahora se llama AJUSTES.
+  6. Memoria: cerré el lugar y lo volví a abrir. Medí main y la rama con el mismo recorrido (A/B/A).
+- Archivos tocados:
+  - Configuración: Config/Camera, Monetizacion y Torneo (nuevo).
+  - Servidor: Services/TorneoPortal (nuevo), MonetizationService, GymService, EstiloClaroPass, PlayerDataSchema, PlayerDataService y Main.
+  - Cliente: FightCamera, Ambience, Ofertas y Clasificacion.
+  - Herramientas: tools/guantes/pintar_guantes.py e iconos_guantes.py.
+  - Capturas: docs/propuestas-claude/vip-torneo-camara/.
+- Cómo probarlo:
+  - Datos en copia: pelea contra Beto con la cámara fija.
+    - De lado: la cámara se movió como máximo 0,72 studs y giró 3,5° por cuadro, sin saltos.
+    - El jugador siempre mira al rival (0,97–0,98 de 1).
+    - En la esquina la cámara se queda dentro del ring.
+  - En el emulador de celular también sigue detrás. El portal y el botón TORNEOS dan «Los torneos llegan pronto».
+  - revisar_ui.sh pelea: 0 hallazgos en PC, tableta y celular. Volví al modo real (DatosPrueba nil).
+- Memoria y rendimiento (Studio recién reabierto, cliente, mismo recorrido):
+
+  | Medida | Main | Rama |
+  |---|---|---|
+  | Memoria total | 3165 y 2451 MB | 3210 y 2474 MB |
+  | Memoria por tipo | | Internal +22 a +35, LuaHeap +30 a +40, BaseParts +3 MB |
+  | FPS | 60 | 60 |
+  | 5% peores | 55,4–56,0 | 55,6–55,9 |
+  | Piezas en servidor | 4126 | 5512 |
+  | Luces | 121 | 120 |
+
+  - El total de Studio salta ±700 MB entre corridas porque incluye el editor. Comparando corridas cercanas, la rama suma unos 40–60 MB.
+- Qué quedó mal o pendiente:
+  - El guante Corona VIP espera el OK para subir 4 imágenes.
+  - Cerca de las cuerdas la cámara fija queda más alta y mira más hacia abajo. Hay que probarla en un celular real.
+  - Al cerrar el lugar sin guardar, Studio lo volvió a abrir con los scripts sincronizados adentro. Parece que el lugar conserva los cambios al cerrarse, como en Team Create. No le di guardar.
+- Siguiente paso recomendado: Carlos prueba la cámara fija en su celular y da OK (o cambios) al guante Corona VIP para subirlo y activarlo.
+
 ## 2026-12-21 16:12 · [carlos-claude] · Zonas, paisaje y sala VIP
 - Qué hice: cuatro cosas, en la rama carlos/zonas-paisaje-vip.
   1. Letrero de zona: «Zona de box», «Gym de entrenamiento» y «Ring VIP» salen arriba al centro, más chicos. Duran 1,5 s y se desvanecen.

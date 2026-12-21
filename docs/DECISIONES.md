@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-21 · Cámara fija en pelea y portal de torneo · [carlos-claude]
+- La cámara de pelea mira siempre al rival y voltea al personaje. Es lo que pidió Carlos para celular, como Untitled Boxing Game.
+- Junto a las cuerdas la cámara no sale del ring y sube en lugar de alejarse. Así ni cuerdas ni postes tapan la vista.
+- Se puede apagar en Ajustes. La opción se guarda en el campo Audio (CamaraFija), es opcional y los datos viejos siguen siendo válidos.
+- Mientras no haya torneos, el portal y el botón TORNEOS solo avisan. La ventana «PRÓXIMAMENTE» queda para cuando Config/Torneo.Activo sea true.
+
 ## 2026-12-21 · Sala VIP y paisaje · [carlos-claude]
 - Carlos eligió:
   - Cofre VIP de 150 monedas al día, sin x2 y fuera del tope por hora.

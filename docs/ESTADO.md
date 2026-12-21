@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Cámara fija, portal de torneo y sala VIP de lujo · 2026-12-21 · [carlos-claude]
+- [x] Cámara fija en pelea (PC y celular) con opción en Ajustes (Sí por defecto).
+- [x] Portal del modo torneo apagado al fondo de la zona de box. TORNEOS da el aviso «Los torneos llegan pronto».
+- [x] Sala VIP de lujo con alfombra al ring, vitrina, cofre grande y espejo con letreros. Ventanal y letrero sobre la entrada del lobby.
+- [ ] Guante Corona VIP: hoja lista, falta el OK para subir 4 imágenes y activar su diseño propio.
+- [ ] Falta que Carlos pruebe la cámara fija en un celular real.
+
 ## Zonas, paisaje y sala VIP · 2026-12-21 · [carlos-claude]
 - [x] Letreros de zona arriba al centro, 1,5 s con desvanecido (box, gym y VIP).
 - [x] Sin huecos detrás de paredes: pared alta box/plaza, vidrio esmerilado en las alas, zoom máximo 28.
