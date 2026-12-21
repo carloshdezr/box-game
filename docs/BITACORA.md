@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-21 06:40 · [claude] · Rangos
+- Qué hice: Carlos pidió al menos 5 rangos y aprobó 6, los que ya estaban en DISENO_JUEGO: Novato, Amateur, Semi-pro, Profesional, Campeón nacional y Campeón mundial. Topes de stats 100/250/500/1000/2000/4000, RankMaxLevel 6/8/10/12/14/16 y colores verde, azul, naranja, morado, rojo y dorado. La etiqueta sobre la cabeza usa BotonMorado, BotonRojo y BotonOro para los nuevos y Kit.Upper para que la ó salga en mayúscula.
+- Archivos tocados: Config/Stats, Config/Training, Config/Theme, NameTags, comentario de StudioDebug, DISENO_JUEGO, DECISIONES, ESTADO y BITACORA.
+- Cómo probarlo: en 111090309292395 usar StudioDebug SetRank con "Profesional", "Campeón nacional" y "Campeón mundial" y revisar la etiqueta, el panel de stats y la clasificación. Los datos guardados no cambian: los rangos viejos siguen siendo válidos.
+- Qué quedó mal o pendiente: no se probó en Studio (sesión sin Studio). Falta revisar que «CAMPEÓN MUNDIAL» quepa en la etiqueta y en la tarjeta del VS. Sigue sin existir la lógica que sube de rango con PuntosRango.
+- Siguiente paso recomendado: programar el ascenso por puntos de rango y dar una insignia de Roblox por rango, para que Bloxlink entregue el rol en el Discord de Jab Legends.
+
 ## 2026-12-20 22:42 · [codex] · Diseño
 - Qué hice: capturé en Studio cuatro festejos de cuerpo completo para productos, con el vestuario de Patada. Elegí fotogramas del juego y ajusté la pose para mostrar el apoyo de Breakdance y el aplauso de Ovación. Solo la figura temporal llevó los retoques en las articulaciones.
 - Archivos tocados: festejo_mortal.png, festejo_breakdance.png, festejo_giro.png y festejo_ovacion.png en docs/referencias/arte/temporada, además de BITACORA y ESTADO.

@@ -1,5 +1,8 @@
 # Decisiones
 
+## 2026-12-21 · Seis rangos · [claude]
+Carlos pidió al menos 5 rangos. Se usan los 6 que ya tenía el diseño, en el mismo orden, con el tope de stats doblándose desde Semi-pro (500, 1,000, 2,000, 4,000). Los colores siguen la escala de botones que ya existía en UISprites. Más adelante cada rango tendrá una insignia de Roblox para que Bloxlink dé el rol con el mismo nombre en Discord.
+
 ## 2026-12-20 · Cajas y recibos de Box V1 · [codex]
 La tienda y el pase esperan la autorización de Roblox incluso para la Básica, porque ahora las monedas también se obtienen con Robux. El servidor sigue decidiendo el permiso. La región del emulador por sí sola no activó la restricción. La prueba de recibos usa los IDs configurados de productos y cajas, sin alterar la configuración durante la prueba.
 

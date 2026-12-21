@@ -162,9 +162,9 @@ Además de la animación, cada golpe que conecta lleva: sonido de impacto, peque
 | Campeón mundial | Puntos de rango |
 
 - Ganar da puntos de rango; perder quita unos pocos (nunca te baja del rango por debajo de cierto punto, para que no frustre).
-- Cada rango tiene un tope de stats (Novato 100, Amateur 250, Semi-pro 500).
-- Todas las estaciones están disponibles desde Novato. Cuerda y pera tienen niveles 1–5; el límite efectivo es el menor entre su máximo y RankMaxLevel (6/8/10). No quedan pesos ni resistencia de bicicletas.
-- En la v1 solo se construyen los primeros 3 rangos (Novato, Amateur, Semi-pro). Los demás se agregan después con el mismo sistema.
+- Cada rango tiene un tope de stats (Novato 100, Amateur 250, Semi-pro 500, Profesional 1,000, Campeón nacional 2,000, Campeón mundial 4,000).
+- Todas las estaciones están disponibles desde Novato. Cuerda y pera tienen niveles 1–5; el límite efectivo es el menor entre su máximo y RankMaxLevel (6/8/10/12/14/16). No quedan pesos ni resistencia de bicicletas.
+- Desde 2026-12-21 los 6 rangos están en la configuración (Carlos pidió al menos 5). Todavía falta la lógica que sube de rango al juntar puntos.
 
 ## 9. NPC y PvP
 - **Durante el desarrollo:** se pelea contra boxeadores NPC en el ring, para que la persona dueña pueda practicar y probar solo. Cada rango tiene un rival NPC con estilo propio (uno pega duro, otro es muy rápido, otro se defiende mucho).
@@ -199,13 +199,12 @@ Entra:
 - Un gym jugable con las 4 estaciones, energía y animaciones.
 - Los 4 stats guardados.
 - Ring con combate (5 movimientos, vida, stamina, rounds).
-- 3 rangos con tope de stats.
+- 6 rangos con tope de stats.
 - Peleas contra NPC para probar; PvP 1 contra 1 en el ring.
 - Al publicar: rango solo por PvP y un ring de práctica contra NPC sin puntos.
 
 No entra en la v1 (ideas para después, aquí para no perderlas):
 - Modo torneo (eliminatoria de 4 u 8 jugadores cada cierto tiempo).
-- Rangos Profesional, Campeón nacional y Campeón mundial.
 - Cinturones de campeón y cosméticos (guantes, shorts, entradas al ring).
 - Monedas del juego y tienda.
 - Monetización con Robux (solo cosméticos, nada que dé ventaja en la pelea).

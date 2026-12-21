@@ -61,7 +61,8 @@ return {
 		-- Letra corta del stat (pisos del gym).
 		StatLetters = { Fuerza = "F", Velocidad = "V", Stamina = "S", Defensa = "D" },
 		-- Color de la insignia de rango (sobre la cabeza, tablero y panel).
-		RankColors = { Novato = Color3.fromRGB(120, 196, 140), Amateur = Color3.fromRGB(88, 158, 255), ["Semi-pro"] = Color3.fromRGB(240, 168, 40) },
+		RankColors = { Novato = Color3.fromRGB(120, 196, 140), Amateur = Color3.fromRGB(88, 158, 255), ["Semi-pro"] = Color3.fromRGB(240, 168, 40),
+			Profesional = Color3.fromRGB(170, 110, 255), ["Campeón nacional"] = Color3.fromRGB(235, 70, 70), ["Campeón mundial"] = Color3.fromRGB(255, 205, 60) },
 	},
 	Boxer = {
 		Hair = Color3.fromRGB(39, 29, 31),

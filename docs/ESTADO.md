@@ -1,5 +1,9 @@
 # Estado actual del proyecto
 
+## Seis rangos · 2026-12-21 · [claude]
+- Hay 6 rangos en la configuración: Novato, Amateur, Semi-pro, Profesional, Campeón nacional y Campeón mundial.
+- Pendiente: prueba en Studio de la etiqueta con los nombres largos y la lógica que sube de rango con puntos.
+
 ## Imágenes de festejos · 2026-12-20 · [codex]
 - [x] Mortal atrás, Breakdance, Giro de cabeza y Ovación en [arte de temporada](referencias/arte/temporada/). Cuatro PNG transparentes de 512 × 512 revisados sobre dos fondos. Carlos hará la carga en Roblox.
 

@@ -125,7 +125,7 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			-- name: "Estado", "VidaRival", "VidaJugador", "FinRound", "IA" (value false = NPC quieto), "Rival".
 			return fight.Debug(name, value)
 		elseif action == "SetRank" then
-			-- Cambia tu rango para probar los candados: "Novato", "Amateur" o "Semi-pro" (se guarda).
+			-- Cambia tu rango para probar los candados: cualquiera de Config/Stats.lua → RankOrder (se guarda).
 			return playerData.SetRank(player, name)
 		elseif action == "Snapshot" then
 			return playerData.GetSnapshot(player)

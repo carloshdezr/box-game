@@ -11,8 +11,12 @@ local TagDistance = 90
 
 local tags = {}
 
+-- Botón de cada rango (mismos tonos que Theme.UI.RankColors).
+local RankSkins = { Novato = "BotonVerde", Amateur = "BotonAzul", ["Semi-pro"] = "BotonNaranja",
+	Profesional = "BotonMorado", ["Campeón nacional"] = "BotonRojo", ["Campeón mundial"] = "BotonOro" }
+
 local function rankText(rank)
-	return rank and string.upper(rank) or "NOVATO"
+	return rank and Kit.Upper(rank) or "NOVATO"
 end
 
 local function build(other, character)
@@ -60,7 +64,7 @@ local function build(other, character)
 	local function refresh()
 		local rank = other:GetAttribute("Rango")
 		badge.Text = rankText(rank)
-		Kit.SetSkin(badge, rank == "Semi-pro" and "BotonNaranja" or rank == "Amateur" and "BotonAzul" or "BotonVerde")
+		Kit.SetSkin(badge, RankSkins[rank] or "BotonVerde")
 	end
 	refresh()
 	local connection = other:GetAttributeChangedSignal("Rango"):Connect(function()

@@ -17,7 +17,7 @@ return {
  StationIcons = { Saco="StatFuerza", Pera="StatVelocidad", CuerdaSaltar="StatStamina", SacoDoble="StatDefensa", CuerdaEsquive="Esquiva" },
  DisplayNames = { Saco="Costal pesado · Fuerza", Pera="Pera · Velocidad",
   CuerdaSaltar="Cuerda · Stamina", SacoDoble="Saco doble · Defensa", CuerdaEsquive="Esquives · Defensa" },
- RankMaxLevel = { Novato=6, Amateur=8, ["Semi-pro"]=10 },
+ RankMaxLevel = { Novato=6, Amateur=8, ["Semi-pro"]=10, Profesional=12, ["Campeón nacional"]=14, ["Campeón mundial"]=16 },
  PromptDistance=9, PromptHoldSeconds=0.25, NoticeSeconds=4,
 	Bag = {
 		Rewards = {
