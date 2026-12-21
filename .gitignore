@@ -2,6 +2,7 @@
 *.rbxl
 *.rbxlx
 *.rbxm
+/tools/cuerpo/rbxm/
 *.rbxmx.bak
 
 # Herramientas y sistema

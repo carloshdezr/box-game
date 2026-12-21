@@ -107,14 +107,15 @@ local function meshGap(m, cf, center, radius)
 end
 
 -- Mide una animación en un modelo. fix=false: sin la corrección de cuerpo (la de cara sí). Devuelve el peor cuadro.
-function check.measure(m, clip, fix, from, to)
+function check.measure(m, clip, fix, from, to, source)
+	source = source or m
 	local saved = MotionConfig.BodyClearance
 	if fix == false then MotionConfig.BodyClearance = -math.huge end
-	local ok, seq = pcall(Sequences.Build, clip, m)
+	local ok, seq = pcall(Sequences.Build, clip, source)
 	MotionConfig.BodyClearance = saved
 	if not ok then return { clip = clip, error = tostring(seq) } end
 	-- Pose de Parado: en el juego suena debajo y se mezcla al cambiar de animación (como en BodyClearance.Fix).
-	local partner = Clearance.BlendsWithIdle(clip) and Sequences.IdlePose(m) or nil
+	local partner = Clearance.BlendsWithIdle(clip) and Sequences.IdlePose(source) or nil
 	local keys = seq:GetKeyframes()
 	table.sort(keys, function(a, b) return a.Time < b.Time end)
 	-- Cuadros clave, puntos medios y una muestra cada 1/60 s (lo que se ve en pantalla).
@@ -164,11 +165,11 @@ function check.measure(m, clip, fix, from, to)
 	return result
 end
 
-function check.run(level, clips, fix, from, to)
+function check.run(level, clips, fix, from, to, sourceLevel)
 	local m = check.model(level)
 	local out = {}
 	for _, clip in ipairs(clips or check.Clips) do
-		local r = check.measure(m, clip, fix, from, to)
+		local r = check.measure(m, clip, fix, from, to, sourceLevel and check.model(sourceLevel))
 		out[#out + 1] = r.error and (clip .. " ERROR " .. r.error)
 			or string.format("%-14s malla %+.3f (%s)  molde %+.3f  cuadros con cruce %d/%d", clip, r.mesh, r.meshAt or "-", r.mold, r.crossings, r.frames)
 		task.wait()

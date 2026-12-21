@@ -44,7 +44,10 @@ rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}, "clientI
 rpc("notifications/initialized", notify=True)
 try:
     cmd = sys.argv[1]
-    if cmd == "luau":
+    if cmd == "export-animations":
+        from export_animations import export
+        export(studio(), call, sys.argv[2:])
+    elif cmd == "luau":
         code = open(sys.argv[3], encoding="utf-8").read()
         for c in call("execute_luau", {"studio_id": studio(), "datamodel_type": sys.argv[2], "code": code}):
             print(c.get("text", c))

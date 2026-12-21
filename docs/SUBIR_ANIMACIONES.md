@@ -1,95 +1,85 @@
-# Subir las cincuenta y uno animaciones del boxeador
+# Animaciones para publicar · Box V1
 
-Corrección (2026-12-08 14:58): Guardia y CaminarPelea son postura normal sin cobertura; Bloqueo y el nuevo CaminarBloqueo cubren con F. CaminarBloqueo dura0.8 s en bucle, prioridad Movement, ID pendiente igual que el resto. Exportar las54 secuencias actuales desde BoxerKeyframes; la galería anterior mostraba la postura que provocó el bug y ya no representa Guardia sin F.
+## Lote del 21 de diciembre de 2026 · pendiente de aprobación
 
-Nota histórica (2026-12-08): Guardia, Bloqueo y CaminarPelea ahora se generan con BoxingMotion para el modelo B. Guardia/Bloqueo duran 1.25 s; CaminarPelea 0.8 s, las tres en bucle con prioridad Movement. En Studio se ajustan a cada físico. Antes de publicar, exportar sobre el físico elegido y revisar los demás niveles: un ID publicado es una pista fija y no conserva el ajuste por tamaño de Studio. No reutilizar el ID viejo de Guardia. Pendiente aprobación visual del dueño.
+**48 movimientos, 240 archivos locales y 196 subidas propuestas** a zToT1x (usuario 5033842342, experiencia 10779249165). No se ha enviado ninguna solicitud de creación. [Lista exacta de archivos, destinos y sumas de comprobación](LOTE_ANIMACIONES.csv).
 
-Nota histórica (2026-11-29): Guardia, Jab, Recto, Gancho, Uppercut (de derecha), los cuatro esquives, GolpeLigero, GolpeFuerte y KO ahora se arman con capturas de Mixamo convertidas a R15 (`src/ReplicatedStorage/CapturedAnimations`). Se suben igual que las demás.
+Cada clave de la tabla corresponde a `src/ReplicatedStorage/Config/Boxer.lua` → `AnimationIds.Clave[nivel]`. Es el destino previsto al integrar los IDs. Hoy el lector espera un número y Studio usa IDs temporales. Los niveles 1 a 5 son Flaco, Atlético, Marcado, Musculoso y Bestia. El nombre para Roblox es el del archivo sin la extensión, por ejemplo `Box_Jab_Flaco`.
 
-Para **placeId 111090309292395**, universeId 10779249165. No hace falta subir nada para probar en Studio. La persona dueña realiza la publicación de animaciones; la IA no publicó assets ni guardó/publicó el lugar.
+| Clave | Uso | Subidas | Prioridad | Bucle | Duración en s |
+|---|---|---:|---|---|---:|
+| `Parado` | Reposo del boxeador | 5 | Movement | Sí | 2.400 |
+| `Caminar` | Trote fuera del ring (Jogging) | 5 | Movement | Sí | 2.567 |
+| `Correr` | Carrera de respaldo | 5 | Movement | Sí | 0.650 |
+| `PasoBox` | Desplazamiento lateral en pelea | 5 | Movement | Sí | 1.033 |
+| `PasoBoxAdelante` | Avance y retroceso en pelea | 5 | Movement | Sí | 0.933 |
+| `CaminarPelea` | Paso de pelea alternativo registrado | 5 | Movement | Sí | 0.800 |
+| `Guardia` | Postura de pelea relajada | 5 | Movement | Sí | 1.250 |
+| `SubirGuardia` | Transición al levantar los brazos | 4 | Action | No | 0.450 |
+| `BajarGuardia` | Transición al bajarlos | 4 | Action | No | 0.400 |
+| `Bloqueo` | Cobertura con F | 5 | Movement | Sí | 1.250 |
+| `CaminarBloqueo` | Pasos mientras se cubre | 5 | Movement | Sí | 0.800 |
+| `Jab` | Golpe directo adelantado | 5 | Action | No | 0.400 |
+| `Recto` | Directo de la combinación | 5 | Action | No | 0.480 |
+| `Gancho` | Golpe lateral | 5 | Action | No | 0.520 |
+| `Uppercut` | Golpe ascendente | 5 | Action | No | 0.620 |
+| `Pesado` | Golpe fuerte | 5 | Action | No | 0.850 |
+| `ContraIzq` | Contragolpe izquierdo | 5 | Action | No | 0.340 |
+| `ContraDer` | Contragolpe derecho | 5 | Action | No | 0.340 |
+| `EsquiveIzq` | Esquiva a la izquierda | 5 | Action2 | No | 0.320 |
+| `EsquiveDer` | Esquiva a la derecha | 5 | Action2 | No | 0.320 |
+| `EsquiveAtras` | Retrocede el torso | 5 | Action2 | No | 0.300 |
+| `EsquiveAbajo` | Se agacha | 5 | Action2 | No | 0.300 |
+| `GolpeLigero` | Reacción al impacto ligero | 5 | Action | No | 0.450 |
+| `GolpeFuerte` | Reacción al impacto fuerte | 5 | Action | No | 0.900 |
+| `Tambaleo` | Guardia rota o descubierto | 1 | Movement | Sí | 0.750 |
+| `Tropiezo` | Pérdida de equilibrio registrada | 1 | Action | No | 1.300 |
+| `Mareo` | Sin aire en pelea | 3 | Movement | Sí | 4.270 |
+| `KO` | Caída a la lona | 5 | Movement | No | 1.870 |
+| `Celebrar` | Celebración básica del ganador | 1 | Movement | Sí | 0.800 |
+| `Cansado` | Recuperar aire en el gym | 1 | Movement | Sí | 2.000 |
+| `CuerdaPose` | Postura de cuerda | 1 | Movement | Sí | 1.600 |
+| `Salto` | Salto con cuerda | 1 | Action | No | 0.320 |
+| `TropiezoCuerda` | Fallo al saltar | 1 | Action | No | 1.000 |
+| `PeraPose` | Preparación para la pera | 1 | Movement | Sí | 1.200 |
+| `PeraIzq` | Golpe izquierdo a la pera | 1 | Action | No | 0.260 |
+| `PeraDer` | Golpe derecho a la pera | 1 | Action | No | 0.260 |
+| `FestejoVictoria` | Victoria | 5 | Movement | Sí | 3.000 |
+| `FestejoPuno` | Puño arriba y pose Saludo del boxeador | 5 | Movement | Sí | 2.500 |
+| `FestejoMusculo` | Músculo y pose El retador | 5 | Movement | Sí | 3.000 |
+| `FestejoOvacion` | Ovación y pose La estrella | 5 | Movement | Sí | 2.900 |
+| `FestejoProvocacion` | Provocación y pose El campeón | 5 | Movement | Sí | 3.000 |
+| `FestejoBaile` | Baile hip hop | 5 | Movement | Sí | 4.000 |
+| `FestejoShuffle` | Shuffle | 5 | Movement | Sí | 4.000 |
+| `FestejoMortal` | Mortal atrás | 5 | Movement | No | 2.167 |
+| `FestejoPatada` | Patada giratoria | 5 | Movement | No | 1.467 |
+| `FestejoSuperheroe` | Aterrizaje de superhéroe | 5 | Movement | No | 1.867 |
+| `FestejoBreakdance` | Breakdance | 5 | Movement | Sí | 4.000 |
+| `FestejoGiroCabeza` | Giro de cabeza | 5 | Movement | Sí | 2.567 |
 
-## Qué está preparado
+## Qué se comparte
 
-La fuente está en `src/ReplicatedStorage/BoxerKeyframes.lua`: construye KeyframeSequence reales con jerarquía R15, poses, tiempos, easing y marcadores. `BoxerAnimations.lua` usa Animator/AnimationTrack; ya no escribe Transform de articulaciones en cada frame.
+- 35 movimientos tienen cinco versiones. En SubirGuardia y BajarGuardia, Musculoso y Bestia comparten una. En Mareo, los tres primeros comparten una. Los diez movimientos de una sola subida sirven para todos. El CSV indica cada asignación.
+- Las cuatro poses de entrada usan los festejos indicados arriba. Los efectos de entrada, auras y remates no registran secuencias nuevas. Las tarjetas de remate leen poses locales de Pesado, Uppercut, GanchoDer, Gancho, GolpeFuerte y UppercutDer. Las dos variantes Der de esas vistas se dibujan localmente sin requerir ID. Costal y práctica de esquives reutilizan el combate.
+- El inventario incluye los respaldos que carga `BoxerKeyframes.Names`, aunque no se disparen en cada partida. Omite las 23 claves antiguas de banca, mancuernas, sentadilla, peso muerto, dominadas, abdominales, llanta y bicicleta retiradas del juego. Hay que añadir 15 claves al integrar los IDs (Caminar, los dos PasoBox y los doce festejos).
 
-En Studio, cada cliente registra las secuencias con KeyframeSequenceProvider:RegisterKeyframeSequence. Esos IDs temporales **solo sirven en Studio**. En juego publicado se necesitan los cincuenta y uno IDs de `Config/Boxer.lua → AnimationIds`; actualmente son 0. No publicar el juego con esos ceros.
+## Por qué se separan los físicos
 
-| Nombre sugerido | Clave de Config | Duración | Loop | Prioridad | Contenido |
-|---|---|---:|---|---|---|
-| Box_Guardia | Guardia | 1.20 s | Sí | Movement | Rebote, flexión y cambio de peso |
-| Box_Parado | Parado | 2.40 s | Sí | Movement | De pie relajado fuera de la zona de box (zonas, 2026-11-28) |
-| Box_SubirGuardia | SubirGuardia | 0.45 s | No | Action | Sube los guantes a la guardia al entrar a la zona de box; solo torso y brazos (2026-11-28) |
-| Box_BajarGuardia | BajarGuardia | 0.40 s | No | Action | Baja los guantes al salir de la zona de box; solo torso y brazos (2026-11-28) |
-| Box_Jab | Jab | 0.40 s | No | Action | Preparación, extensión izquierda, retorno |
-| Box_Recto | Recto | 0.48 s | No | Action | Recto de derecha (captura de Mixamo, 2026-11-29) |
-| Box_Gancho | Gancho | 0.52 s | No | Action | Carga derecha, giro de cadera/torso y arco |
-| Box_Uppercut | Uppercut | 0.62 s | No | Action | Baja el peso, empuje ascendente y recuperación |
-| Box_Correr | Correr | 0.65 s | Sí | Movement | Apoyos alternos, brazos, cadera y rebote |
-| Box_Cansado | Cansado | 2.00 s | Sí | Movement | Torso inclinado y respiración |
-| Box_Bloqueo | Bloqueo | 1.40 s | Sí | Movement | Guantes cubriendo la cara, cabeza metida (Fase 3) |
-| Box_Tambaleo | Tambaleo | 0.75 s | Sí | Movement | Guardia rota: brazos abiertos, balanceo de lado a lado (Fase 3) |
-| Box_Tropiezo | Tropiezo | 1.30 s | No | Movement | Caída de la caminadora: brazos al aire, cae de espaldas y queda sentado (Fase 3) |
-| Box_BancaPose | BancaPose | 1.60 s | Sí | Movement | Acostado con la barra al pecho (Fase 3C) |
-| Box_Banca | Banca | 1.00 s | No | Action | Repetición de press de banca (Fase 3C) |
-| Box_BancaFallo | BancaFallo | 1.10 s | No | Action | Esfuerzo fallido en la banca (Fase 3C) |
-| Box_MancuernasPose | MancuernasPose | 1.60 s | Sí | Movement | De pie con las mancuernas (Fase 3C) |
-| Box_Mancuernas | Mancuernas | 1.00 s | No | Action | Curl con las dos manos (Fase 3C) |
-| Box_MancuernasFallo | MancuernasFallo | 1.00 s | No | Action | Esfuerzo fallido con mancuernas (Fase 3C) |
-| Box_CuerdaPose | CuerdaPose | 1.60 s | Sí | Movement | De pie con las manijas de la cuerda (Fase 3C) |
-| Box_Salto | Salto | 0.32 s | No | Action | Salto de cuerda (Fase 3C) |
-| Box_TropiezoCuerda | TropiezoCuerda | 1.00 s | No | Action | Se enreda con la cuerda (Fase 3C) |
-| Box_SentadillaPose | SentadillaPose | 1.60 s | Sí | Movement | De pie con la barra en los hombros (2ª tanda) |
-| Box_Sentadilla | Sentadilla | 1.00 s | No | Action | Sentadilla hasta los muslos horizontales (2ª tanda) |
-| Box_SentadillaFallo | SentadillaFallo | 1.30 s | No | Action | Se atora abajo y tiembla (2ª tanda) |
-| Box_PesoMuertoPose | PesoMuertoPose | 1.60 s | Sí | Movement | De pie con la barra en los muslos (2ª tanda) |
-| Box_PesoMuerto | PesoMuerto | 1.00 s | No | Action | Baja la barra al piso con la espalda recta y sube (2ª tanda) |
-| Box_PesoMuertoFallo | PesoMuertoFallo | 1.30 s | No | Action | No logra levantar la barra (2ª tanda) |
-| Box_DominadasPose | DominadasPose | 1.60 s | Sí | Movement | Colgado de la barra con los brazos estirados (2ª tanda) |
-| Box_Dominada | Dominada | 1.00 s | No | Action | Sube la barbilla a la barra (2ª tanda) |
-| Box_DominadaFallo | DominadaFallo | 1.20 s | No | Action | Se queda a medio camino y baja (2ª tanda) |
-| Box_AbdominalesPose | AbdominalesPose | 1.60 s | Sí | Movement | Acostado, rodillas dobladas, brazos cruzados (2ª tanda) |
-| Box_Abdominal | Abdominal | 1.00 s | No | Action | Encogimiento (2ª tanda) |
-| Box_AbdominalFallo | AbdominalFallo | 1.00 s | No | Action | Encogimiento a medias que tiembla (2ª tanda) |
-| Box_LlantaPose | LlantaPose | 1.60 s | Sí | Movement | De pie con el mazo en las manos (2ª tanda) |
-| Box_Mazazo | Mazazo | 1.00 s | No | Action | Sube el mazo y lo baja contra la llanta (2ª tanda) |
-| Box_MazazoFallo | MazazoFallo | 1.20 s | No | Action | Sube el mazo y pierde el equilibrio (2ª tanda) |
-| Box_PeraPose | PeraPose | 1.20 s | Sí | Movement | Guantes arriba frente a la pera (2ª tanda) |
-| Box_PeraIzq | PeraIzq | 0.26 s | No | Action | Golpe circular corto con la izquierda (2ª tanda) |
-| Box_PeraDer | PeraDer | 0.26 s | No | Action | Golpe circular corto con la derecha (2ª tanda) |
-| Box_BiciPose | BiciPose | 1.60 s | Sí | Movement | Sentado en la bicicleta, manos en el manubrio (2ª tanda) |
-| Box_Pedalear | Pedalear | 0.80 s | Sí | Movement | Pedaleo (2ª tanda) |
-| Box_KO | KO | 2.00 s | Sí | Movement | Tendido de espaldas en la lona tras un KO (Fase 4) |
-| Box_Celebrar | Celebrar | 0.80 s | Sí | Movement | Brazos arriba del ganador (Fase 4) |
-| Box_GolpeLigero | GolpeLigero | 0.60 s | No | Action | Reacción a un golpe normal (Mixamo, 2026-11-29) |
-| Box_GolpeFuerte | GolpeFuerte | 1.20 s | No | Action | Reacción al contragolpe tras esquive (Mixamo, 2026-11-29) |
-| Box_Mareo | Mareo | 4.27 s | Sí | Movement | Aturdido «¡SIN AIRE!» (Dizzy Idle de Mixamo, 2026-11-30) |
-| Box_EsquiveIzq | EsquiveIzq | 0.30 s | No | Action2 | «Slip» a la izquierda con guantes en guardia (Fase 3) |
-| Box_EsquiveDer | EsquiveDer | 0.30 s | No | Action2 | «Slip» a la derecha con guantes en guardia (Fase 3) |
-| Box_EsquiveAtras | EsquiveAtras | 0.30 s | No | Action2 | «Pull back»: torso y cabeza atrás (Fase 3) |
-| Box_EsquiveAbajo | EsquiveAbajo | 0.30 s | No | Action2 | «Duck»: agachada profunda hacia adelante (Fase 3) |
+En Studio, `tools/cuerpo/medir.sh true comparar` midió Guardia, Bloqueo, Jab, Pesado y EsquiveIzq. Se probaron los cinco físicos al inicio de cada nivel (1, 25, 75, 150 y 300 en cada stat). Se revisaron poses clave, puntos intermedios, pasos de 1/60 s y mezclas con Parado contra los vértices del personaje.
 
-Los golpes incluyen marcadores Anticipacion, Impacto y Guardia. Desde la Fase 3 gastan energía y dan stats en el saco; el juego acelera su reproducción según Velocidad, así que se suben con la duración base de esta tabla.
+| Versión aplicada | Muestras con cruce / total | Jab de Flaco | Distancia mínima en ese jab |
+|---|---:|---:|---:|
+| Misma de Marcado en todos | 2 / 2550 | 2 / 90 | −0,017 studs, guante izquierdo en la cabeza |
+| Propia del nivel | 0 / 2570 | 0 / 108 | +0,035 studs |
 
-## Pasos en Studio, sin terminal
+La corrección agrega cuadros cuando hace falta. La medición cubre esas cinco acciones. Falta probar el resto en movimiento y la variación de anchura por Fuerza dentro de cada nivel, incluido 500 o más. No se garantiza ausencia de cruces en todas las mezclas.
 
-1. Detén Play. La IA dejó `ServerStorage → BoxerAnimationExport` con el rig `BoxerAnimationPreview` y `BoxerAnimationSequences`. El rig contiene un ObjectValue `AnimSaves` que apunta a las secuencias. Si cerraste Studio sin guardar y ya no está, pide a la IA que ejecute **tools/prepare-animation-editor.lua** por MCP; se reconstruye desde el repo, sin subir nada.
-2. Arrastra **solo BoxerAnimationPreview** desde esa carpeta a Workspace. Selecciónalo y abre **Avatar → Animation Editor**. No lo conviertas en StarterCharacter.
-3. Abre el menú **⋯** del editor y carga una de las animaciones guardadas del rig (Guardia, Jab, etc.). Comprueba que aparecen los keyframes. Si el editor no reconoce AnimSaves en tu versión de Studio, detente y pide a la IA adaptar el enlace; no recrees la animación a mano ni subas una vacía.
-4. Reproduce y revisa el movimiento. Conserva Loop y prioridad de la tabla. El dueño debe aprobar el aspecto antes de dar la fase por cerrada.
-5. En **⋯ → Publish to Roblox**, usa el nombre sugerido. En **Creator** elige al propietario de la experiencia; si la experiencia es de un grupo, elige ese grupo. Publica la animación y copia su asset ID.
-6. Repite para las cincuenta y uno y pásame los IDs con sus nombres. La IA los escribe en `Config/Boxer.lua`, sincroniza con Rojo y comprueba la carga. No necesitas editar archivos ni ejecutar comandos.
-7. Retira el rig de exportación de Workspace al terminar. La carpeta de ServerStorage es material de edición generado, no contenido del juego. La IA también puede limpiar/regenerar esos objetos.
+## Procedimiento para la IA
 
-Subir una animación no publica el lugar. No cambies el propietario ni permisos del juego para este paso. Las secuencias deben estar disponibles para esta experiencia bajo su propietario/permisos de Roblox.
+1. En el único Studio autorizado (111090309292395), Edit, verificar sincronización. Cargar `python tools/studio_mcp.py luau Edit tools/review_body.luau`, medir con Git Bash y ejecutar `python tools/studio_mcp.py export-animations`. Al terminar, ejecutar `_G.BodyCheck.clean()` en Edit. El antiguo prepare-animation-editor.lua exporta sin un físico y no sirve para este lote.
+2. Studio crea cada KeyframeSequence con el cuerpo elegido y la serializa en binario. La vuelve a abrir y compara los tiempos, las poses, la interpolación, los marcadores, el bucle y la prioridad. Los .rbxm y lote.json quedan solo en tools/cuerpo/rbxm/ (ignorados por Git). Si se regeneran, revisar el nuevo CSV antes de subir.
+3. **Esperar OK de Carlos**. Comprobar usuario y permisos asset:write y asset:read en Studio. No se necesita llave mientras funcione esta conexión. Verificar el hash de cada archivo. Usar open_cloud_invoke, POST /assets/v1/assets, campo request con el JSON de cada trabajo, fileContent de tipo model/x-rbxm, assetType Animation. Empezar con una sola animación del lote. Anotar el identificador de operación antes de seguir, consultar su resultado y registrar el ID definitivo. Ante una respuesta incierta, comprobar la operación antes de reintentar para evitar duplicados.
+4. Con los IDs confirmados, adaptar BoxerAnimations para cargar el nivel de Fisico y cambiar todas las pistas que correspondan al crecer. Ajustar la precarga de FightIntro y validar que ninguna clave activa se quede en cero. Mantener la vista local de cosméticos.
+5. El dueño publica la versión privada de prueba. En el cliente de Roblox comprobar el movimiento, bloqueo, golpes, esquives, gym, KO, festejos, entradas, rival y cambios de físico. Guardar capturas y anotar resultados. No se ha hecho esta prueba.
 
-## Estado de esta entrega
-
-- Las seis secuencias se crearon y reprodujeron en Studio; estructura de 16 poses R15 por keyframe comprobada.
-- Exportación preparada en ServerStorage con seis secuencias y enlace AnimSaves.
-- **No se han subido animaciones ni validado el flujo final del editor hasta publicar.** Los IDs permanentes y la prueba en juego publicado siguen pendientes.
-- Creador y rig son provisionales. El modelo definitivo de Fase 7 deberá conservar un rig compatible o requerirá adaptar las animaciones.
-
-Referencias oficiales consultadas: [KeyframeSequenceProvider y IDs temporales](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequenceProvider), [guardar/exportar desde Animation Editor](https://create.roblox.com/docs/animation/editor#export-an-animation).
-
-## Actualización Jogging · 2026-12-12
-El slot Caminar ahora usa Jogging de Mixamo (78 cuadros a 30 fps), con corrección de apoyo al construir la secuencia para el físico. Al publicar, exportar de nuevo Caminar siguiendo esta guía; no reutilizar la exportación anterior de Male Standard Walk. Esta sesión solo prueba secuencias locales en Studio; no sube ni publica animaciones.
+Referencias de Roblox: [Assets API y formato Animation](https://create.roblox.com/docs/cloud/guides/usage-assets) y [registro temporal](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequenceProvider).

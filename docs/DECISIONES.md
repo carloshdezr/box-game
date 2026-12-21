@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-21 · Animaciones por físico · [codex]
+
+Usar cinco destinos por movimiento y compartir el ID cuando las secuencias de dos o más físicos sean idénticas. El jab de Marcado atravesó la cabeza de Flaco en 2 de 90 muestras. El ajustado a Flaco no tuvo cruces en 108. El lote propuesto baja de 240 a 196 subidas conservando las poses de cada nivel. [Detalle y límites de la medición](SUBIR_ANIMACIONES.md).
+
 ## 2026-12-21 · Seis rangos · [claude]
 Carlos pidió al menos 5 rangos. Se usan los 6 que ya tenía el diseño, en el mismo orden, con el tope de stats doblándose desde Semi-pro (500, 1,000, 2,000, 4,000). Los colores siguen la escala de botones que ya existía en UISprites. Más adelante cada rango tendrá una insignia de Roblox para que Bloxlink dé el rol con el mismo nombre en Discord.
 

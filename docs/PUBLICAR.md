@@ -1,4 +1,11 @@
-# Al publicar: monetización y servidores privados
+# Al publicar: animaciones, monetización y servidores privados
+
+## Animaciones antes de la prueba publicada
+
+- [x] Preparar y revisar en Studio las 240 secuencias. [Inventario y medición](SUBIR_ANIMACIONES.md) · [196 subidas previstas](LOTE_ANIMACIONES.csv).
+- [ ] Obtener el OK de Carlos antes de crear assets. Registrar las operaciones y los IDs de zToT1x. No guardar llaves en el repositorio.
+- [ ] Completar los 48 movimientos para los cinco físicos, verificar carga y precarga con IDs permanentes.
+- [ ] Tras los controles de prueba privada de abajo, Carlos publica la versión de prueba. Validar desde Roblox fuera de Studio, con capturas de guardia, desplazamiento, golpes, esquives, gym, KO, festejos y entradas. Revisar también el cambio de físico.
 
 ## Obligatorio antes de publicar · prueba privada
 

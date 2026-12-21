@@ -8,6 +8,14 @@ QUE=${2:-todo}
 T=$(mktemp -d)
 for L in 1 2 3 4 5; do
   echo "== nivel $L"
+  if [ "$QUE" = "comparar" ]; then
+    for BASE in 3 "$L"; do
+      echo "base $BASE"
+      echo "return _G.BodyCheck.run($L,{\"Guardia\",\"Bloqueo\",\"Jab\",\"Pesado\",\"EsquiveIzq\"},true,nil,nil,$BASE)" > "$T/r.lua"
+      PYTHONIOENCODING=utf-8 python tools/studio_mcp.py luau Edit "$T/r.lua"
+    done
+    continue
+  fi
   if [ "$QUE" != "mixamo" ]; then
   for G in '"Parado","SubirGuardia","BajarGuardia","Guardia","Bloqueo"' '"CaminarPelea","CaminarBloqueo","Correr","Jab","Recto"' \
            '"Gancho","Uppercut","Pesado","ContraIzq","ContraDer"' '"EsquiveIzq","EsquiveDer","EsquiveAtras","EsquiveAbajo"' \

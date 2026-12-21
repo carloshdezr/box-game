@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-21 14:30 · [codex] · Preparación de publicación
+- Qué hice: inventarié 48 movimientos, comprobé propietario y sesión de zToT1x en Studio 111090309292395. Comparé cinco acciones con cuerpo fijo y ajustado. Generé y volví a abrir 240 RBXM en Studio. Compartiendo versiones idénticas quedan 196 solicitudes locales sin enviar.
+- Archivos tocados: tools/studio_mcp.py, export_animations.py, export_animation.luau, review_body.luau, cuerpo/medir.sh, .gitignore, SUBIR_ANIMACIONES, LOTE_ANIMACIONES.csv, PUBLICAR, DECISIONES, ESTADO y BITACORA.
+- Cómo probarlo: seguir SUBIR_ANIMACIONES.md. En medir.sh true comparar hubo 2 cruces en 2550 muestras con la versión fija y 0 en 2570 ajustadas. Se comprobó cada secuencia al deserializar y cada archivo local por su huella. Se limpiaron las figuras temporales.
+- Qué quedó mal o pendiente: falta aprobación del dueño. Sin subidas, cambios de IDs ni prueba en servidor publicado. Los binarios locales de tools/cuerpo/rbxm no se versionan.
+- Siguiente paso recomendado: tras el OK, comprobar una primera subida de Animation antes de enviar el resto, integrar los IDs y coordinar la publicación privada con Carlos.
+
 ## 2026-12-21 06:40 · [claude] · Rangos
 - Qué hice: Carlos pidió al menos 5 rangos y aprobó 6, los que ya estaban en DISENO_JUEGO: Novato, Amateur, Semi-pro, Profesional, Campeón nacional y Campeón mundial. Topes de stats 100/250/500/1000/2000/4000, RankMaxLevel 6/8/10/12/14/16 y colores verde, azul, naranja, morado, rojo y dorado. La etiqueta sobre la cabeza usa BotonMorado, BotonRojo y BotonOro para los nuevos y Kit.Upper para que la ó salga en mayúscula.
 - Archivos tocados: Config/Stats, Config/Training, Config/Theme, NameTags, comentario de StudioDebug, DISENO_JUEGO, DECISIONES, ESTADO y BITACORA.
