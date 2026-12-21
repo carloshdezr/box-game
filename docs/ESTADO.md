@@ -1,5 +1,8 @@
 # Estado actual del proyecto
 
+## Imágenes de festejos · 2026-12-20 · [codex]
+- [x] Mortal atrás, Breakdance, Giro de cabeza y Ovación en [arte de temporada](referencias/arte/temporada/). Cuatro PNG transparentes de 512 × 512 revisados sobre dos fondos. Carlos hará la carga en Roblox.
+
 ## Compras con Robux · 2026-12-20 · [codex]
 - [x] [15 IDs de Box V1](IDS_ROBUX.md) configurados y verificados contra Roblox. Siete compras de prueba entregadas una vez al repetir recibos. Acceso VIP y multiplicador x2 comprobados con pases existentes.
 - [x] Player Emulator con región NL y restricción activada manualmente. Las tres cajas desaparecen y el servidor rechaza su apertura.

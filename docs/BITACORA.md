@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-20 22:42 · [codex] · Diseño
+- Qué hice: capturé en Studio cuatro festejos de cuerpo completo para productos, con el vestuario de Patada. Elegí fotogramas del juego y ajusté la pose para mostrar el apoyo de Breakdance y el aplauso de Ovación. Solo la figura temporal llevó los retoques en las articulaciones.
+- Archivos tocados: festejo_mortal.png, festejo_breakdance.png, festejo_giro.png y festejo_ovacion.png en docs/referencias/arte/temporada, además de BITACORA y ESTADO.
+- Cómo probarlo: revisé las cuatro imágenes sobre blanco y azul oscuro. Cada PNG mide 512 × 512, con transparencia y margen alrededor del personaje. Retiré el visor temporal de Studio.
+- Qué quedó mal o pendiente: sin pendientes en los archivos. No se modificó el juego ni se subieron imágenes a Roblox.
+- Siguiente paso recomendado: Carlos asigna cada PNG a su producto en Creator Hub.
+
 ## 2026-12-20 21:12 · [codex] · Monetización
 - Qué hice: conecté los 13 productos y los dos pases de Box V1 sin cambiar precios. Roblox informó que los 15 están a la venta con el precio esperado. Revisé las cuatro pestañas en Play. «Próximamente» solo apareció en Torneos, fuera de la tienda.
 - Archivos tocados: Config/Monetizacion, Config/Cosmetics, MonetizationService, EconomyService, Crates, TiendaUI, IDS_ROBUX, PUBLICAR, DECISIONES, ESTADO y BITACORA.
