@@ -185,15 +185,37 @@ function Economy.GrantCrateReceipt(player, crate, receipt)
 end
 
 ---------------------------------------------------------------- equipar y aspecto
+-- Prueba del espejo VIP (2026-12-21): { Guante = id, Aura = id } solo en el personaje; lo guardado no cambia.
+local preview = {}
+-- Lo exclusivo del VIP solo se ve con el pase (si se pierde el pase, vuelve el de siempre).
+local function allowed(player, kind, id)
+	local item = id and Cosmetics.Item(kind, id)
+	if item and item.VIP and player:GetAttribute("PaseVIP") ~= true then return nil end
+	return id
+end
 local function applyGloves(player)
 	local character = player.Character
 	if not character then return end
-	character:SetAttribute("GuanteEstilo", player:GetAttribute("GuanteEquipado"))
+	local p = preview[player] or {}
+	character:SetAttribute("GuanteEstilo", p.Guante or allowed(player, "Guante", player:GetAttribute("GuanteEquipado")))
 	character:SetAttribute("RemateEstilo", player:GetAttribute("RemateEquipado"))
-	character:SetAttribute("AuraEstilo", player:GetAttribute("AuraEquipada"))
+	character:SetAttribute("AuraEstilo", p.Aura or allowed(player, "Aura", player:GetAttribute("AuraEquipada")))
 	character:SetAttribute("EntradaEstilo", player:GetAttribute("EntradaEquipada"))
 	Rig.StyleGloves(character)
 end
+
+-- Espejo VIP: kind = "Guante" o "Aura" con un id para probarlo; kind = nil quita todas las pruebas.
+function Economy.Preview(player, kind, id)
+	if kind == nil then
+		preview[player] = nil
+	elseif kind == "Guante" or kind == "Aura" then
+		if id ~= nil and not Cosmetics.Item(kind, id) then return end
+		preview[player] = preview[player] or {}
+		preview[player][kind] = id
+	end
+	applyGloves(player)
+end
+function Economy.Previewing(player) return preview[player] ~= nil and next(preview[player]) ~= nil end
 
 local function onEquip(player, kind, id)
 	local info = Cosmetics.KindInfo[kind]
@@ -248,6 +270,7 @@ local function track(player)
 	player:GetAttributeChangedSignal("RemateEquipado"):Connect(function() applyGloves(player) end)
 	player:GetAttributeChangedSignal("AuraEquipada"):Connect(function() applyGloves(player) end)
 	player:GetAttributeChangedSignal("EntradaEquipada"):Connect(function() applyGloves(player) end)
+	player:GetAttributeChangedSignal("PaseVIP"):Connect(function() applyGloves(player) end)
 	-- Monedas por entrenar: por cada punto entero de stat que sube (el entrenamiento suma en decimales).
 	for _, stat in ipairs(Stats.Names) do
 		local last = player:GetAttribute(stat)
@@ -273,7 +296,7 @@ function Economy.Start(dataService)
 	-- MarketplaceService.ProcessReceipt lo pone MonetizationService (un solo receptor para todos los productos).
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
-	Players.PlayerRemoving:Connect(function(player) earned[player], lastOpen[player], lastEmote[player] = nil, nil, nil end)
+	Players.PlayerRemoving:Connect(function(player) earned[player], lastOpen[player], lastEmote[player], preview[player] = nil, nil, nil, nil end)
 end
 
 return Economy

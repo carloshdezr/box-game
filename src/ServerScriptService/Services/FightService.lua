@@ -40,7 +40,7 @@ local function buildRing(info, index)
 	local model = Instance.new("Model")
 	model.Name = info.Name
 	local ring = { index = index, queue = {} }
-	local center = Building.Origin + Vector3.new(info.X, 0.5, info.Z) -- 0.5 = encima del piso
+	local center = Building.Origin + Vector3.new(info.X, info.Y or 0.5, info.Z) -- 0.5 = encima del piso
 	local half = info.Size / 2 - 3 -- media lona (11)
 	local height = 3 -- altura de la lona sobre el piso
 	local palette = Theme.Gym
@@ -189,10 +189,13 @@ local function buildRing(info, index)
 		lamp.CanCollide = false
 		local glow = part(model, "Foco", Vector3.new(1.1, 1.1, 0.1), aim * CFrame.new(0, 0, -0.92), Color3.fromRGB(255, 246, 222), Enum.Material.Neon)
 		glow.CanCollide = false
-		local light = Instance.new("SpotLight")
-		light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, Spots.Angle, Spots.Range, Spots.Brightness
-		light.Color, light.Shadows = Spots.Color, Spots.Shadows
-		light.Parent = lamp
+		-- Ring VIP: solo el foco cenital da luz (el mapa está en el tope de 120 luces); las lámparas quedan de adorno.
+		if not info.VIP then
+			local light = Instance.new("SpotLight")
+			light.Face, light.Angle, light.Range, light.Brightness = Enum.NormalId.Front, Spots.Angle, Spots.Range, Spots.Brightness
+			light.Color, light.Shadows = Spots.Color, Spots.Shadows
+			light.Parent = lamp
+		end
 	end
 	local overhead = part(model, "FocoCenital", Vector3.new(2.4, 0.3, 2.4), CFrame.new(center.X, trussY + 1, center.Z), Color3.fromRGB(255, 246, 222), Enum.Material.Neon)
 	overhead.CanCollide = false
@@ -212,7 +215,7 @@ local function buildRing(info, index)
 	local holder = Instance.new("Frame")
 	holder.Name, holder.BackgroundTransparency, holder.Size = "Nombre", 1, UDim2.fromScale(1, 0.62)
 	holder.Parent = gui
-	SignKit.Plate(holder, { Color = Color3.fromRGB(255, 190, 60), Icon = "StatFuerza", Title = index == Config.PracticeRing and ("RING " .. index .. " · PRÁCTICA") or ("RING " .. index .. " · JUGADORES"), Height = 3.4 * 0.62 * PPS })
+	SignKit.Plate(holder, { Color = Color3.fromRGB(255, 190, 60), Icon = "StatFuerza", Title = info.VIP and "RING VIP · PRIVADO" or index == Config.PracticeRing and ("RING " .. index .. " · PRÁCTICA") or ("RING " .. index .. " · JUGADORES"), Height = 3.4 * 0.62 * PPS })
 	local pill = Instance.new("TextLabel")
 	pill.Name, pill.AnchorPoint, pill.Position = "Estado", Vector2.new(0.5, 0), UDim2.fromScale(0.55, 0.66)
 	pill.Size, pill.BorderSizePixel = UDim2.fromScale(0.62, 0.3), 0
@@ -251,10 +254,14 @@ local function buildRing(info, index)
 	end
 	ring.turn = ring.turn or CFrame.identity
 	-- Ring de práctica (contra el NPC) o de jugadores (tapetes de emparejamiento enfrente).
-	ring.practice = index == Config.PracticeRing
-	if not ring.practice then
-		prompt.Enabled = false
-		local mm = Config.Matchmaking
+	-- Ring VIP (2026-12-21, sala VIP): contra Beto con el aviso «Pelear» y con amigos en sus tapetes, sin fila.
+	ring.vip = info.VIP == true
+	model:SetAttribute("VIP", ring.vip or nil)
+	ring.practice = index == Config.PracticeRing or ring.vip
+	if not ring.practice or ring.vip then
+		if not ring.vip then prompt.Enabled = false end
+		local mm = table.clone(Config.Matchmaking)
+		mm.Forward = info.Forward or mm.Forward
 		ring.pads = {}
 		for i, sideName in ipairs({ "Rojo", "Azul" }) do
 			local color = i == 1 and mm.Red or mm.Blue
@@ -277,7 +284,7 @@ local function buildRing(info, index)
 			l.Text, l.TextScaled, l.Font, l.TextColor3 = i == 1 and "ROJO" or "AZUL", true, Enum.Font.MontserratBlack, Color3.fromRGB(255, 245, 225)
 			l.Parent = holder
 			local sub = l:Clone()
-			sub.Text, sub.Size, sub.Position = "RING " .. index, UDim2.fromScale(0.8, 0.26), UDim2.fromScale(0.1, 0.64)
+			sub.Text, sub.Size, sub.Position = ring.vip and "RING VIP" or "RING " .. index, UDim2.fromScale(0.8, 0.26), UDim2.fromScale(0.1, 0.64)
 			sub.Parent = holder
 			for _, t in ipairs({ l, sub }) do
 				local stroke = Instance.new("UIStroke")
@@ -327,13 +334,21 @@ local function updateSign(r)
 	SignKit.Skin(r.statusPill, busy and "BotonRojo" or held and "BotonNaranja" or "BotonVerde", 14)
 	r.statusLamp.Color = busy and BusyColor or held and HeldColor or FreeColor
 	r.model:SetAttribute("Fila", #r.queue)
-	r.prompt.ActionText = busy and "Formarse en la fila" or "Pelear contra NPC"
-	r.prompt.ObjectText = r.practice and ("Ring " .. r.index .. " · Práctica") or ("Ring " .. r.index)
+	r.prompt.ActionText = r.vip and "Pelear contra Beto" or busy and "Formarse en la fila" or "Pelear contra NPC"
+	r.prompt.ObjectText = r.vip and "Ring VIP" or r.practice and ("Ring " .. r.index .. " · Práctica") or ("Ring " .. r.index)
 end
 
 function Fight.BuildRing()
 	for index, info in ipairs(Building.Rings) do
 		rings[index] = buildRing(info, index)
+		updateSign(rings[index])
+	end
+	-- Ring privado de la sala VIP (Config/Monetizacion → VIPRoom.Ring). Se llama Ring<n> como los demás (Finisher).
+	local room = require(ReplicatedStorage.Config.Monetizacion).VIPRoom
+	if room and room.Ring then
+		local index = #rings + 1
+		local at = room.Origin + Vector3.new(room.Ring.X, 0, room.Ring.Z) - Building.Origin
+		rings[index] = buildRing({ Name = "Ring" .. index, X = at.X, Y = at.Y, Z = at.Z, Size = 28, VIP = true, Forward = room.Ring.Forward }, index)
 		updateSign(rings[index])
 	end
 	return rings
@@ -510,7 +525,7 @@ local function finish(f, winner, method)
 				local reward = Fight.OnEnd and Fight.OnEnd(p, summary) or {}
 				local otherCharacter = combat.CharacterOf(other)
 				Fight.Report(p, {
-					Resultado = outcome, Metodo = method, Modo = f.pvp and "PvP" or "Sparring", Ring = ring.index,
+					Resultado = outcome, Metodo = method, Modo = f.pvp and "PvP" or "Sparring", Ring = ring.index, VIP = ring.vip or nil,
 					Rival = other:IsA("Player") and other.DisplayName or ring.model:GetAttribute("Rival") or "Rival",
 					Ganador = winner and (winner:IsA("Player") and winner.DisplayName or ring.model:GetAttribute("Rival")) or nil,
 					GanadorModelo = winner and combat.CharacterOf(winner) or nil,
@@ -753,6 +768,9 @@ function Fight.Begin(player, r, rivalPlayer)
 		if rivalPlayer == player or r.fight then return false end
 		rivalCharacter, why = ready(rivalPlayer)
 		if not rivalCharacter then if why then notice(rivalPlayer, why) end return false end
+	elseif not available(r, player) and r.vip then
+		notice(player, "El ring VIP está ocupado: espera a que termine la pelea") -- sin fila
+		return false
 	elseif not available(r, player) then
 		-- Ocupado o apartado: a la fila de este ring (una sola fila por jugador).
 		for _, other in ipairs(rings) do
@@ -1016,7 +1034,7 @@ function Fight.Start(combatService)
 	-- «¡PELEAR!» del aviso: te lleva al tapete libre del ring donde alguien espera.
 	goPad.OnServerEvent:Connect(function(player, index)
 		local r = type(index) == "number" and rings[index]
-		if not r or not r.pads or r.fight then return end
+		if not r or not r.pads or r.fight or r.vip then return end -- el ring VIP no invita a todos
 		if not ready(player) then return end
 		local free = (r.mm.Rojo == nil and r.mm.Azul ~= nil and "Rojo") or (r.mm.Azul == nil and r.mm.Rojo ~= nil and "Azul")
 		if not free or r.mm.Rojo == player or r.mm.Azul == player then return end
@@ -1104,7 +1122,7 @@ function Fight.Start(combatService)
 				-- Aviso para los demás: uno solo en un tapete desde hace un rato.
 				local alone = not r.fight and ((red and not blue and red) or (blue and not red and blue)) or nil
 				local side = alone == red and "Rojo" or "Azul"
-				setWaiting(r, alone and clock - (r.mm[side .. "Desde"] or clock) >= mm.WaitBeforeInvite and alone or nil)
+				setWaiting(r, not r.vip and alone and clock - (r.mm[side .. "Desde"] or clock) >= mm.WaitBeforeInvite and alone or nil)
 				local after = (r.mm.Rojo and 1 or 0) + (r.mm.Azul and 1 or 0)
 				if after ~= before then updateSign(r) end
 			end
@@ -1143,7 +1161,7 @@ function Fight.Start(combatService)
 									rounds = f.round, outcome = "Abandono", pvp = true }
 								task.spawn(function()
 									local reward = Fight.OnEnd and Fight.OnEnd(stayer, summary) or {}
-									Fight.Report(stayer, { Resultado = "Victoria", Metodo = "Abandono", Modo = "PvP", Ring = r.index,
+									Fight.Report(stayer, { Resultado = "Victoria", Metodo = "Abandono", Modo = "PvP", Ring = r.index, VIP = r.vip or nil,
 										Rival = leaver.DisplayName, Ganador = stayer.DisplayName, GanadorModelo = character,
 										DanoHecho = math.floor(f.damage[stayer] + 0.5), DanoRecibido = math.floor(f.damage[leaver] + 0.5),
 										Golpes = summary.hits, Esquives = summary.dodges, Bloqueos = summary.blocks, Rounds = f.round,

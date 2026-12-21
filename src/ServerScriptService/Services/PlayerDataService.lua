@@ -343,6 +343,9 @@ end
 
 local LISTS = { Guante = "Guantes", Remate = "Remates", Festejo = "Festejos", Aura = "Auras", Entrada = "Entradas", Pose = "Poses" }
 function Service.Owns(player, kind, id)
+	-- Exclusivos VIP (Config/Cosmetics → VIP): son de quien tenga el pase, mientras lo tenga.
+	local item = require(game.ReplicatedStorage.Config.Cosmetics).Item(kind, id)
+	if item and item.VIP then return player:GetAttribute("PaseVIP") == true end
 	local session = ready(player)
 	local c = session and session.data.Cosmeticos
 	return c ~= nil and LISTS[kind] ~= nil and table.find(c[LISTS[kind]] or {}, id) ~= nil

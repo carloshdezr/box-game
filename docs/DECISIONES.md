@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2026-12-21 · Sala VIP y paisaje · [carlos-claude]
+- Carlos eligió:
+  - Cofre VIP de 150 monedas al día, sin x2 y fuera del tope por hora.
+  - Guantes exclusivos con el nombre «Corona VIP».
+- El VIP no da ventaja en pelea. El ring privado da los mismos premios y solo quita la espera.
+- La cámara normal se aleja como máximo 28: la cámara de Roblox atraviesa el vidrio y dejaba ver el vacío.
+- El paisaje usa piezas simples sin luces propias, para seguir en 120 luces.
+
 ## 2026-12-21 · Reproducción con IDs permanentes · [codex]
 El cliente usa el nivel de Fisico en la precarga y la reproducción. Conserva las pistas cuyo ID no cambia al crecer, y mantiene las reglas de bucle y prioridad cuando sustituye las demás. El KO espera una duración válida antes de congelar su último cuadro. Cada operación e ID se conservan en el CSV para evitar duplicados al reanudar.
 

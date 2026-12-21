@@ -309,9 +309,54 @@ local function sofa(parent, cf)
 		part(parent, "Brazo", Vector3.new(0.9, 2.2, 3.4), cf * CFrame.new(x, 1.9, 0), leather, Enum.Material.Leather)
 	end
 end
+local chestPrompt, mirrorPrompt
+-- Cofre diario VIP: caja de madera oscura con herrajes dorados y su letrero flotante.
+local function vipChest(parent, at)
+	local wood, gold = Color3.fromRGB(58, 34, 24), Color3.fromRGB(214, 170, 74)
+	local base = CFrame.new(at) * CFrame.Angles(0, 0, 0)
+	part(parent, "CofreCuerpo", Vector3.new(4.4, 2.4, 2.8), base * CFrame.new(0, 1.2, 0), wood, Enum.Material.WoodPlanks)
+	local lid = part(parent, "CofreTapa", Vector3.new(4.5, 0.9, 2.9), base * CFrame.new(0, 2.85, 0), wood:Lerp(Color3.new(0, 0, 0), 0.15), Enum.Material.WoodPlanks)
+	for _, x in ipairs({ -1.7, 0, 1.7 }) do
+		part(parent, "CofreHerraje", Vector3.new(0.35, 3.4, 3), base * CFrame.new(x, 1.7, 0), gold, Enum.Material.Metal)
+	end
+	part(parent, "CofreBroche", Vector3.new(0.8, 0.9, 0.2), base * CFrame.new(0, 2.3, 1.5), gold, Enum.Material.Metal)
+	part(parent, "CofreBase", Vector3.new(5.2, 0.3, 3.6), base * CFrame.new(0, 0.15, 0), Color3.fromRGB(30, 26, 24), Enum.Material.Marble)
+	local board = Instance.new("BillboardGui")
+	board.Name, board.Size, board.StudsOffset, board.MaxDistance, board.LightInfluence = "LetreroCofre", UDim2.fromScale(7, 1.7), Vector3.new(0, 2.6, 0), 45, 0
+	board.Parent = lid
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency, label.Size, label.TextScaled, label.Font = 1, UDim2.fromScale(1, 1), true, Enum.Font.MontserratBlack
+	label.Text, label.TextColor3 = "COFRE DIARIO VIP · " .. M.VIPChest.Coins, M.VIPColor
+	label.Parent = board
+	local stroke = Instance.new("UIStroke")
+	stroke.Color, stroke.Thickness, stroke.Parent = Color3.fromRGB(20, 16, 24), 3, label
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name, prompt.ActionText, prompt.ObjectText = "AbrirCofreVIP", "Abrir cofre", "Cofre diario VIP"
+	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight, prompt.HoldDuration = Enum.KeyCode.E, 9, false, 0.4
+	prompt.Parent = lid
+	return prompt
+end
+-- Espejo de prueba: marco dorado en el muro con vidrio que refleja; mira hacia +x (dentro de la sala).
+local function vipMirror(parent, at)
+	local gold = Color3.fromRGB(214, 170, 74)
+	local face = CFrame.lookAt(at, at + Vector3.new(1, 0, 0))
+	part(parent, "MarcoEspejo", Vector3.new(7.4, 11.4, 0.4), face * CFrame.new(0, 6.4, -0.2), gold, Enum.Material.Metal)
+	local glass = part(parent, "Espejo", Vector3.new(6.6, 10.6, 0.2), face * CFrame.new(0, 6.4, -0.45), Color3.fromRGB(58, 72, 84), Enum.Material.SmoothPlastic)
+	glass.Reflectance, glass.Transparency = 0.35, 0 -- pieza chica: liso y oscuro con reflejo (el vidrio claro se veía blanco)
+	local plate = part(parent, "PlacaEspejo", Vector3.new(7, 1.6, 0.25), face * CFrame.new(0, 12.9, -0.3), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
+	Sign.Board(plate, { Title = "ESPEJO DE PRUEBA", Icon = "Corona", Color = M.VIPColor }, "Back", 40)
+	local spot = part(parent, "PuntoEspejo", Vector3.new(2, 2, 2), face * CFrame.new(0, 2, -3), gold, Enum.Material.Metal)
+	spot.Transparency, spot.CanCollide, spot.CanQuery = 1, false, false
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name, prompt.ActionText, prompt.ObjectText = "ProbarCosmeticos", "Probar cosméticos", "Espejo VIP"
+	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 9, false
+	prompt.Parent = spot
+	return prompt
+end
 local function buildVIPRoom()
 	local R = M.VIPRoom
 	local o, w, d, h = R.Origin, R.Width, R.Depth, R.Height
+	local L = o + Vector3.new(R.Lounge or 0, 0, 0) -- centro del lounge (sillones, barra y vitrina)
 	local model = Instance.new("Model")
 	model.Name = "SalaVIP"
 	local wood, brick, gold = Color3.fromRGB(78, 52, 36), Color3.fromRGB(66, 44, 40), Color3.fromRGB(196, 156, 74)
@@ -327,21 +372,21 @@ local function buildVIPRoom()
 		part(model, "Cornisa", trim, CFrame.new(o + Vector3.new(side[1].X, h - 0.6, side[1].Z) + inward), gold, Enum.Material.Metal)
 	end
 	-- Alfombra roja con borde dorado
-	part(model, "AlfombraBorde", Vector3.new(30, 0.12, 22), CFrame.new(o + Vector3.new(0, 0.06, 2)), gold, Enum.Material.Fabric)
-	part(model, "Alfombra", Vector3.new(29, 0.16, 21), CFrame.new(o + Vector3.new(0, 0.08, 2)), Color3.fromRGB(104, 22, 30), Enum.Material.Fabric)
+	part(model, "AlfombraBorde", Vector3.new(30, 0.12, 22), CFrame.new(L + Vector3.new(0, 0.06, 2)), gold, Enum.Material.Fabric)
+	part(model, "Alfombra", Vector3.new(29, 0.16, 21), CFrame.new(L + Vector3.new(0, 0.08, 2)), Color3.fromRGB(104, 22, 30), Enum.Material.Fabric)
 	-- Sillones frente a frente
-	sofa(model, CFrame.new(o + Vector3.new(0, 0, 12)) * CFrame.Angles(0, 0, 0))
-	sofa(model, CFrame.new(o + Vector3.new(-11, 0, 2)) * CFrame.Angles(0, math.rad(-90), 0))
-	sofa(model, CFrame.new(o + Vector3.new(11, 0, 2)) * CFrame.Angles(0, math.rad(90), 0))
-	part(model, "Mesa", Vector3.new(7, 0.5, 4), CFrame.new(o + Vector3.new(0, 1.9, 2)), Color3.fromRGB(26, 26, 30), Enum.Material.Marble)
-	part(model, "PataMesa", Vector3.new(1.2, 1.7, 1.2), CFrame.new(o + Vector3.new(0, 0.85, 2)), gold, Enum.Material.Metal)
+	sofa(model, CFrame.new(L + Vector3.new(0, 0, 12)) * CFrame.Angles(0, 0, 0))
+	sofa(model, CFrame.new(L + Vector3.new(-11, 0, 2)) * CFrame.Angles(0, math.rad(-90), 0))
+	sofa(model, CFrame.new(L + Vector3.new(11, 0, 2)) * CFrame.Angles(0, math.rad(90), 0))
+	part(model, "Mesa", Vector3.new(7, 0.5, 4), CFrame.new(L + Vector3.new(0, 1.9, 2)), Color3.fromRGB(26, 26, 30), Enum.Material.Marble)
+	part(model, "PataMesa", Vector3.new(1.2, 1.7, 1.2), CFrame.new(L + Vector3.new(0, 0.85, 2)), gold, Enum.Material.Metal)
 	-- Barra al fondo
-	local bar = o + Vector3.new(0, 0, -d / 2 + 4)
+	local bar = L + Vector3.new(0, 0, -d / 2 + 4)
 	part(model, "Barra", Vector3.new(24, 3.6, 3), CFrame.new(bar + Vector3.new(0, 1.8, 0)), Color3.fromRGB(58, 38, 26), Enum.Material.WoodPlanks)
 	part(model, "Cubierta", Vector3.new(24.6, 0.4, 3.6), CFrame.new(bar + Vector3.new(0, 3.8, 0)), Color3.fromRGB(30, 30, 34), Enum.Material.Marble)
 	part(model, "Tubo", Vector3.new(24, 0.3, 0.3), CFrame.new(bar + Vector3.new(0, 0.6, 1.7)), gold, Enum.Material.Metal)
 	-- Vitrina con cinturón de campeón (en el muro del fondo)
-	local belt = o + Vector3.new(0, 8.5, -d / 2 + 0.6)
+	local belt = L + Vector3.new(0, 8.5, -d / 2 + 0.6)
 	part(model, "Vitrina", Vector3.new(10, 5, 0.6), CFrame.new(belt), Color3.fromRGB(20, 20, 26), Enum.Material.Wood)
 	part(model, "Cinturon", Vector3.new(7, 1.4, 0.3), CFrame.new(belt + Vector3.new(0, 0, 0.4)), Color3.fromRGB(40, 30, 24), Enum.Material.Leather)
 	part(model, "Placa", Vector3.new(2.6, 2.4, 0.4), CFrame.new(belt + Vector3.new(0, 0, 0.55)), gold, Enum.Material.Metal)
@@ -352,25 +397,28 @@ local function buildVIPRoom()
 		part(model, "Trofeo", Vector3.new(1.4 + i % 2 * 0.4, 0.7, 0.7), CFrame.new(base + Vector3.new(0, 1.2, 0)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder, CFrame = CFrame.new(base + Vector3.new(0, 1.2, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
 	end
 	-- Letrero
-	local signPart = part(model, "Letrero", Vector3.new(14, 3, 0.3), CFrame.new(o + Vector3.new(0, h - 3.5, -d / 2 + 0.3)), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
+	local signPart = part(model, "Letrero", Vector3.new(14, 3, 0.3), CFrame.new(L + Vector3.new(0, h - 3.5, -d / 2 + 0.3)), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
 	Sign.Board(signPart, { Title = "SALA VIP", Icon = "Corona", Color = M.VIPColor }, "Back", 60)
-	-- Lámparas colgantes (pocas luces: 4)
-	for _, spot in ipairs({ Vector3.new(-12, 0, 2), Vector3.new(0, 0, 4), Vector3.new(12, 0, 2), Vector3.new(0, 0, -d / 2 + 6) }) do
-		local at = o + spot + Vector3.new(0, h - 6, 0)
+	-- Lámparas colgantes: 2 luces (con el foco del ring VIP el mapa queda en el tope de 120).
+	for _, spot in ipairs({ Vector3.new(0, 0, 4), Vector3.new(0, 0, -d / 2 + 6) }) do
+		local at = L + spot + Vector3.new(0, h - 6, 0)
 		part(model, "Cable", Vector3.new(0.12, 5.6, 0.12), CFrame.new(at + Vector3.new(0, 3.2, 0)), Color3.fromRGB(20, 20, 22), Enum.Material.Metal)
 		part(model, "Pantalla", Vector3.new(1, 2.6, 2.6), CFrame.new(at + Vector3.new(0, 0.5, 0)), gold, Enum.Material.Metal, { Shape = Enum.PartType.Cylinder, CFrame = CFrame.new(at + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
 		local lamp = part(model, "Lampara", Vector3.new(1.6, 0.3, 1.6), CFrame.new(at), Color3.fromRGB(255, 226, 170), Enum.Material.Neon)
 		local light = Instance.new("PointLight")
-		light.Range, light.Brightness, light.Color, light.Shadows = 30, 2.2, Color3.fromRGB(255, 210, 150), false
+		light.Range, light.Brightness, light.Color, light.Shadows = 34, 2.4, Color3.fromRGB(255, 210, 150), false
 		light.Parent = lamp
 	end
+	-- Cofre diario y espejo de prueba (2026-12-21).
+	chestPrompt = vipChest(model, o + (R.Chest or Vector3.new(-6, 0, -d / 2 + 5)))
+	mirrorPrompt = vipMirror(model, o + (R.Mirror or Vector3.new(-w / 2 + 0.6, 0, 0)))
 	-- Puerta de salida
-	local door = part(model, "Salida", Vector3.new(7, 9, 0.4), CFrame.new(o + Vector3.new(0, 4.5, d / 2 - 0.1)), Color3.fromRGB(36, 56, 67), Enum.Material.DiamondPlate)
+	local door = part(model, "Salida", Vector3.new(7, 9, 0.4), CFrame.new(L + Vector3.new(0, 4.5, d / 2 - 0.1)), Color3.fromRGB(36, 56, 67), Enum.Material.DiamondPlate)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "SalirVIP", "Volver al lobby", "Sala VIP"
 	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 12, false
 	prompt.Parent = door
-	vipSpawn = o + Vector3.new(0, 4, d / 2 - 7)
+	vipSpawn = L + Vector3.new(0, 4, d / 2 - 7)
 	model.Parent = workspace
 	return prompt
 end
@@ -411,12 +459,78 @@ local function teleport(player, target)
 	root.AssemblyLinearVelocity = Vector3.zero
 	return true
 end
+-- Amigos (2026-12-21): un amigo de Roblox de alguien con VIP puede entrar mientras ese VIP esté en la sala (para pelear
+-- en el ring privado). IsFriendsWith consulta la web: se guarda el resultado.
+local friends = {}
+local function areFriends(a, b)
+	local key = math.min(a.UserId, b.UserId) .. ":" .. math.max(a.UserId, b.UserId)
+	if friends[key] == nil then
+		local ok, result = pcall(function() return a:IsFriendsWith(b.UserId) end)
+		if not ok then return false end
+		friends[key] = result == true
+	end
+	return friends[key]
+end
+local function inside(player)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil and inRoom(root.Position)
+end
+local function allowedInRoom(player)
+	if hasVIP(player) then return true end
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other ~= player and hasVIP(other) and inside(other) and areFriends(other, player) then return true end
+	end
+	return false
+end
 local function enterVIP(player)
-	if not hasVIP(player) then
+	if not allowedInRoom(player) then
 		OpenShopEvent:FireClient(player, "Pases")
-		return false, "La sala VIP es del pase VIP"
+		return false, "La sala VIP es del pase VIP (o entra con un amigo VIP que esté adentro)"
 	end
 	return teleport(player, vipSpawn)
+end
+
+---------------------------------------------------------------- cofre diario y espejo VIP (2026-12-21)
+local function openChest(player)
+	if not ready(player) then return end
+	if not hasVIP(player) then notice(player, "El cofre diario es del pase VIP") return end
+	local perfil = playerData.GetField(player, "Perfil") or {}
+	local day = today()
+	if perfil.CofreVIP == day then
+		local left = (day + 1) * 86400 - os.time()
+		notice(player, string.format("Ya abriste el cofre de hoy. Vuelve en %dh %02dm", left // 3600, left % 3600 // 60))
+		return
+	end
+	perfil.CofreVIP = day
+	if not playerData.SetField(player, "Perfil", perfil) then notice(player, "No se pudo, intenta otra vez") return end
+	playerData.AddCoins(player, M.VIPChest.Coins) -- sin x2 y fuera del tope por hora (docs/ECONOMIA.md)
+	player:SetAttribute("CofreVIPDia", day)
+	CoinsEvent:FireClient(player, M.VIPChest.Coins, "Cofre VIP") -- el aviso de monedas de siempre
+end
+
+local MirrorEvent
+local mirrorUntil, lastTry = {}, {}
+local function stopMirror(player, tell)
+	if not mirrorUntil[player] then return end
+	mirrorUntil[player] = nil
+	economy.Preview(player, nil)
+	if tell and player.Parent then MirrorEvent:FireClient(player, "Cerrar") end
+end
+local function onMirror(player, action, kind, id)
+	if action == "Quitar" or action == "Cerrar" then stopMirror(player, action == "Quitar") return end
+	if action ~= "Probar" or not mirrorUntil[player] or not inside(player) or not allowedInRoom(player) then return end
+	if type(kind) ~= "string" or type(id) ~= "string" or not table.find(M.VIPMirror.Kinds, kind) then return end
+	local item = Cosmetics.Item(kind, id)
+	if not item then return end
+	if os.clock() - (lastTry[player] or -math.huge) < 0.4 then return end
+	lastTry[player] = os.clock()
+	mirrorUntil[player] = os.clock() + M.VIPMirror.Seconds
+	if kind == "Festejo" then
+		local character = player.Character
+		if character and not character:GetAttribute("EnPelea") then economy.PlayEmote(character, id, false) end
+	else
+		economy.Preview(player, kind, id)
+	end
 end
 -- Punto de regreso al lobby: frente a la puerta VIP. LobbyPlaza lo pone en M.VIPRoom.Return al mover la puerta.
 local function lobbyPoint() return M.VIPRoom.Return or (M.VIPRoom.Portal + Vector3.new(0, 3.5, -8)) end
@@ -488,7 +602,15 @@ function Service.Start(dataService, economyService, fightService)
 	end)
 	local exitPrompt = buildVIPRoom()
 	buildVIPPortal().Triggered:Connect(function(player) enterVIP(player) end)
-	exitPrompt.Triggered:Connect(function(player) teleport(player, lobbyPoint()) end)
+	exitPrompt.Triggered:Connect(function(player) stopMirror(player, true) teleport(player, lobbyPoint()) end)
+	MirrorEvent = remote("EspejoVIP", "RemoteEvent")
+	MirrorEvent.OnServerEvent:Connect(onMirror)
+	chestPrompt.Triggered:Connect(openChest)
+	mirrorPrompt.Triggered:Connect(function(player)
+		if not allowedInRoom(player) then return end
+		mirrorUntil[player] = os.clock() + M.VIPMirror.Seconds
+		MirrorEvent:FireClient(player, "Abrir")
+	end)
 
 	local function track(player)
 		task.spawn(checkPasses, player)
@@ -515,7 +637,7 @@ function Service.Start(dataService, economyService, fightService)
 	end
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
-	Players.PlayerRemoving:Connect(function(player) lastTitle[player], lastPorra[player] = nil, nil end)
+	Players.PlayerRemoving:Connect(function(player) lastTitle[player], lastPorra[player], mirrorUntil[player], lastTry[player] = nil, nil, nil, nil end)
 
 	-- Guardia de la sala VIP, cambio de día de las misiones y fin de los boosts (cada 2 s).
 	task.spawn(function()
@@ -525,7 +647,9 @@ function Service.Start(dataService, economyService, fightService)
 			for _, player in ipairs(Players:GetPlayers()) do
 				local character = player.Character
 				local root = character and character:FindFirstChild("HumanoidRootPart")
-				if root and not hasVIP(player) and inRoom(root.Position) then teleport(player, lobbyPoint()) end
+				if root and inRoom(root.Position) and not allowedInRoom(player) then stopMirror(player, true) teleport(player, lobbyPoint()) end
+				-- El espejo se quita solo al salir de la sala o al pasar el tiempo.
+				if mirrorUntil[player] and (not root or not inRoom(root.Position) or os.clock() > mirrorUntil[player]) then stopMirror(player, true) end
 			end
 			if today() ~= day then
 				day = today()

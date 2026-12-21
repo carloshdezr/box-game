@@ -388,4 +388,13 @@ E.Gloves.jade_t1 = retint(E.Gloves.escarcha_2026, JADE)
 E.Auras.Jade = retint(E.Auras.Lightning, JADE)
 E.Entrances.trueno_jade = retint(E.Entrances.superestrella, JADE)
 E.Flat.trueno_jade = retint(E.Flat.superestrella, JADE)
+-- 2026-12-21: exclusivos del pase VIP (Config/Cosmetics → VIP = true). El guante usa la energía de la corona; el aura
+-- es dorada y suave (como Luz divina, más lenta y con menos chispas).
+E.Gloves.corona_vip = E.Gloves.corona
+E.Auras.VIP = { Color = C(255, 196, 70), Ring = { "anillo", 2, 10, 0.2 }, Crown = { 0.6, 3.4 },
+	Ribbon = { Count = 2, Width = 0.8, Radius = 1.85, Rise = 2, Alpha = 0.3, Tall = 0.5, Color = C(255, 208, 96) },
+	Layers = {
+		{ "pluma", At = "lados", Rate = 1, Size = { 0.36, 0.3 }, Life = { 1.8, 2.4 }, Speed = 0.3, Spread = 180, Rise = -0.6, Spin = 30, Tilt = { -60, 60 }, Alpha = 0.15 },
+		{ "esquirla", At = "suelo", Rate = 3.5, Size = { 0.1, 0.01 }, Life = { 0.9, 1.4 }, Speed = 1, Spread = 15, Rise = 1.8 },
+	} }
 return E

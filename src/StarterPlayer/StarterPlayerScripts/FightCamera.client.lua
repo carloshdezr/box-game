@@ -13,6 +13,10 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 
+-- 2026-12-21: la cámara normal (PC y celular) no se aleja más de ExploreMaxZoom. Con 128 salía por el tragaluz y las
+-- ventanas (el vidrio no frena la cámara) y se veía el edificio por fuera.
+player.CameraMaxZoomDistance = Config.ExploreMaxZoom or 128
+
 -- Solo con mouse; en táctil puro se conserva la cámara estándar.
 if Input.TouchEnabled and not Input.MouseEnabled then return end
 
@@ -47,7 +51,9 @@ dot.Parent = hint
 local tip = Instance.new("Frame")
 tip.Name, tip.Size, tip.Parent = "Cursor", UDim2.fromOffset(220, 44), hint
 Kit.Skin(tip, "VidrioAcero", { Cut = 10 })
-Kit.Adapt(tip, function(_, unit) tip.Position = UDim2.fromOffset(40 * unit, 432 * unit) end)
+-- 2026-12-21: abajo a la izquierda (libre en PC); antes chocaba con el botón GYM / DESTINOS según el tamaño de pantalla.
+tip.AnchorPoint = Vector2.new(0, 1)
+Kit.Adapt(tip, function(_, unit) tip.Position = UDim2.new(0, 24 * unit, 1, -24 * unit) end)
 local tipKey = Kit.Text(tip, "Ctrl", 15, Kit.Tone.Oro, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 44, 1, 0) })
 local label = Kit.Text(tip, "", 14, nil, { Position = UDim2.fromOffset(60, 0), Size = UDim2.new(1, -68, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
 tipKey.Name = "Tecla"

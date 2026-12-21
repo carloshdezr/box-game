@@ -24,6 +24,14 @@ function Annex.Build(root,stations)
   for z=-60,40,20 do
    part("Columna",Vector3.new(1.6,12,1.8),Vector3.new(x,14,z),rgb(44,48,52),Enum.Material.Metal)
    local glass=part("Ventana",Vector3.new(.15,11,18),Vector3.new(x,14,z+10),rgb(192,211,218),Enum.Material.Glass) glass.Transparency=.85 glass.CastShadow=false
+   -- 2026-12-21: marco, dos parteluces y un crucero (ventana de tres hojas) y vidrio con algo de reflejo.
+   glass.Transparency,glass.Reflectance,glass.Color=.78,.12,rgb(186,208,222)
+   local frame=rgb(44,48,52)
+   local function trim(name,size,pos) local t=part(name,size,pos,frame,Enum.Material.Metal) t.CastShadow=false t.CanCollide=false return t end
+   trim("AlfeizarVentana",Vector3.new(2,.5,18),Vector3.new(x,8.25,z+10))
+   trim("CabezalVentana",Vector3.new(1.5,.45,18),Vector3.new(x,19.75,z+10))
+   for _,dz in {-3,3} do trim("ParteluzVentana",Vector3.new(.9,11,.3),Vector3.new(x,14,z+10+dz)) end
+   trim("CruceroVentana",Vector3.new(.9,.3,18),Vector3.new(x,16.2,z+10))
   end
  end
  for _,x in {-1,1} do part("Techo",Vector3.new((C.Width-24)/2,1,C.Depth),Vector3.new(x*(C.Width+24)/4,25,0),rgb(54,57,61),Enum.Material.Metal) end

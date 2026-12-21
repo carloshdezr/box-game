@@ -125,12 +125,29 @@ function Gym.Build()
   part(shell,"ParedBox",Vector3.new(W-half,brick,1),Vector3.new(x,.5+brick/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
   local glassHeight=Building.BoxWallHeight-brick
   if glassHeight>0 then
-   local glass=part(shell,"VidrioBox",Vector3.new(W-half,glassHeight,0.4),Vector3.new(x,.5+brick+glassHeight/2,box.MaxZ),Color3.fromRGB(190,225,255),Enum.Material.Glass)
-   glass.Transparency,glass.CastShadow=0.75,false
+   -- 2026-12-21: junto al arco el vidrio sigue claro (se ven los rings desde la plaza); más allá de los muros de la
+   -- plaza (BoxGlassClearTo) es esmerilado: detrás solo hay bodega. Opaco a la cámara (Transparency < 0.25).
+   local clearTo=math.clamp(Building.BoxGlassClearTo or W,half,W)
+   for _,seg in ipairs({{half,clearTo,true},{clearTo,W,false}}) do
+    local a0,a1,clear=seg[1],seg[2],seg[3]
+    if a1-a0>0.05 then
+     local glass=part(shell,clear and "VidrioBox" or "VidrioBoxEsmerilado",Vector3.new(a1-a0,glassHeight,0.4),Vector3.new(side*(a0+a1)/2,.5+brick+glassHeight/2,box.MaxZ),clear and Color3.fromRGB(190,225,255) or Color3.fromRGB(214,222,226),Enum.Material.Glass)
+     glass.Transparency,glass.CastShadow=clear and 0.75 or 0.12,false
+    end
+   end
    part(shell,"MarcoVidrio",Vector3.new(W-half,0.5,1.2),Vector3.new(x,.5+Building.BoxWallHeight-0.25,box.MaxZ),palette.Gold,Enum.Material.Metal)
    for i=0,math.floor((W-half)/10) do
     part(shell,"MarcoVidrio",Vector3.new(0.5,glassHeight,1.1),Vector3.new(side*(half+i*10),.5+brick+glassHeight/2,box.MaxZ),palette.Steel,Enum.Material.Metal)
    end
+  end
+ end
+ -- 2026-12-21: el muro entre plaza y rings sube hasta el techo. Antes medía 12 y por encima la cámara veía la
+ -- espalda de los muros de la plaza, sus columnas sueltas y las bodegas vacías de los lados.
+ local wallTop=.5+Building.BoxWallHeight
+ if H>wallTop then
+  part(shell,"ParedBoxAlta",Vector3.new(W*2,H-wallTop,1),Vector3.new(0,(wallTop+H)/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
+  for _,face in ipairs({-1,1}) do -- moldura en la junta con el vidrio, por los dos lados
+   part(shell,"MolduraBoxAlta",Vector3.new(W*2,0.6,0.5),Vector3.new(0,wallTop+0.3,box.MaxZ+face*0.7),palette.Steel,Enum.Material.Metal)
   end
  end
  part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)

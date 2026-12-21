@@ -9,5 +9,6 @@ return {
 	StartPitch = 12, -- grados mirando hacia abajo al empezar
 	MinPitch = -30,
 	MaxPitch = 55,
+	ExploreMaxZoom = 28, -- cámara normal fuera de pelea: lo más lejos que se aleja (el edificio mide 25 de alto)
 	DegreesPerPixel = 0.3, -- se multiplica por la sensibilidad del menú de Roblox
 }

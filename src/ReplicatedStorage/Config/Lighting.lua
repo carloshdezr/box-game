@@ -33,6 +33,8 @@ return {
 	-- 2026-12-19: un poco más de color y tinte neutro (antes saturación 0 y tinte cálido).
 	Color = { Brightness = 0.02, Contrast = 0.1, Saturation = 0.1, TintColor = Color3.fromRGB(252, 253, 255) },
 	SunRays = { Intensity = 0, Spread = 0.5 },
+	-- 2026-12-21: nubes de Roblox (Terrain.Clouds, sin imágenes): cielo de día con nubes en vez del degradado liso.
+	Clouds = { Cover = 0.52, Density = 0.62, Color = Color3.fromRGB(255, 255, 255) },
 	Atmosphere = { Density = 0.04, Offset = 0, Color = Color3.fromRGB(211, 225, 239), Decay = Color3.fromRGB(113, 135, 157), Glare = 0, Haze = 0 },
 	-- Estructura de focos del ring (FightService.BuildRing).
 	RingSpots = {

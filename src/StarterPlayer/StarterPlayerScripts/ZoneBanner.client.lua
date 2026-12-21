@@ -18,17 +18,17 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local banner = Instance.new("Frame")
 banner.Name, banner.AnchorPoint = "Zona", Vector2.new(0.5, 0)
-banner.Position, banner.Size = UDim2.new(0.5, 0, 0, Theme.Margin), UDim2.fromOffset(280, 50)
+banner.Position, banner.Size = UDim2.new(0.5, 0, 0, Theme.Margin), UDim2.fromOffset(240, 44) -- 2026-12-21: más chico
 banner.Visible = false
 banner.Parent = gui
 Kit.Skin(banner, "VidrioOro", { Cut = 14 })
 Kit.AutoScale(banner, 1.2)
-local icon = Kit.Sprite(banner, "StatFuerza", 46, { Name = "Icono", Position = UDim2.fromOffset(10, 2) })
+local icon = Kit.Sprite(banner, "StatFuerza", 40, { Name = "Icono", Position = UDim2.fromOffset(8, 2) })
 local title = Instance.new("TextLabel")
 title.Name, title.BackgroundTransparency = "Nombre", 1
-title.Position, title.Size = UDim2.fromOffset(60, 0), UDim2.new(1, -76, 1, 0)
+title.Position, title.Size = UDim2.fromOffset(52, 0), UDim2.new(1, -64, 1, 0)
 title.Parent = banner
-Kit.Title(title, 28, Color3.new(1, 1, 1))
+Kit.Title(title, 24, Color3.new(1, 1, 1))
 
 local Travel=require(game.ReplicatedStorage.Config.Travel)
 local function zoneAt(position)
@@ -37,13 +37,13 @@ local function zoneAt(position)
  return nil
 end
 
--- Aparece al entrar a la zona y se va solo a los 3 s (así no tapa el botón de usar, sobre todo en celular).
+-- Aparece al entrar a la zona y se desvanece solo a los Gym.EnterMessageSeconds (~1.5 s; antes 3 s).
 local current, shownAt, showing = nil, 0, false
 local function show(zone)
 	if zone == current then
-		if showing and os.clock() - shownAt > 3 then
+		if showing and os.clock() - shownAt > (Building.EnterMessageSeconds or 1.5) then
 			showing = false
-			Kit.Hide(banner, 0.4)
+			Kit.Hide(banner, Building.MessageFadeSeconds or 0.35)
 		end
 		return
 	end
@@ -55,6 +55,10 @@ local function show(zone)
 		title.Text = string.upper(zone.Stat)
 		title.TextColor3 = color
 		showing = true
+		-- Mismo lugar que el letrero de entrada (Boxer.client → AvisoZona): el nuevo reemplaza al anterior.
+		local controls = player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("BoxerControls")
+		local notice = controls and controls:FindFirstChild("AvisoZona")
+		if notice then notice.TextTransparency = 1 end
 		Kit.Show(banner, 0.2)
 		Kit.Pop(banner, 0.8)
 	elseif showing then

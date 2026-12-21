@@ -1,5 +1,46 @@
 # Bitácora
 
+## 2026-12-21 16:12 · [carlos-claude] · Zonas, paisaje y sala VIP
+- Qué hice: cuatro cosas, en la rama carlos/zonas-paisaje-vip.
+  1. Letrero de zona: «Zona de box», «Gym de entrenamiento» y «Ring VIP» salen arriba al centro, más chicos. Duran 1,5 s y se desvanecen.
+  2. Huecos: la pared entre la plaza y la zona de box ya llega hasta el techo, y el vidrio de las alas es esmerilado. La cámara normal se aleja como máximo 28. Ningún ángulo deja ver el vacío.
+  3. Paisaje: alrededor del box y del gym hay terreno, banquetas, calle con líneas y cebra, árboles, postes, edificios bajos con ventanas y toldos, un horizonte de rascacielos y nubes. Las ventanas del gym tienen marco, parteluces, alféizar y reflejo.
+  4. Sala VIP:
+     - Cofre diario de 150 monedas.
+     - Ring privado: pelea contra Beto, o tapetes para retar a amigos, sin fila.
+     - Espejo de prueba: guantes, auras y festejos durante 60 s sin comprarlos.
+     - Guantes «Corona VIP» y «Aura dorada VIP», exclusivos del pase.
+     - La tarjeta de PASES lista 5 ventajas.
+     - Los amigos de un VIP pueden entrar mientras él esté dentro.
+- Archivos tocados:
+  - Configuración: Config/Paisaje (nuevo), Gym, Camera, Lighting, Monetizacion, Cosmetics, Energia.
+  - Servidor: Services/Paisaje (nuevo), Main, GymService, GymAnnex, LightingService, FightService, ZoneService, MonetizationService, EconomyService, PlayerDataService, PlayerDataSchema.
+  - Cliente: EspejoVIP (nuevo), Boxer, ZoneBanner, FightCamera, Crates, MatchPads, FightIntro, ResultadoPelea.
+  - Herramientas: tools/ui/revision/capturas_vistas.sh, rendimiento_paisaje.lua.
+  - Capturas: docs/propuestas-claude/zonas-paisaje-vip/.
+- Cómo probarlo: en 111090309292395, en modo copia.
+  - Cofre: +150 la primera vez (196 → 346) y nada la segunda, con el aviso de horas restantes.
+  - Espejo: abre el panel, viste corona_vip y dorada_vip sin cambiar el guante guardado (dragon).
+  - Ring VIP: pelea contra Beto terminada por KO; el resultado dice «RING VIP · SPARRING».
+  - revisar_ui.sh pelea: 0 hallazgos en PC, tableta y celular.
+  - Volví al modo real (DatosPrueba nil).
+- Rendimiento (Studio, cliente):
+
+  | Medida | Antes | Después |
+  |---|---|---|
+  | FPS en lobby, rings y gym | 60,2 | 59,8 a 60,2 |
+  | 5% peores | 55,5 a 56,0 | 55,2 a 56,3 |
+  | Piezas en servidor | 4154 | 5154 |
+  | Sombras | 1135 | 1314 |
+  | Luces | 121 | 120 |
+
+  La memoria marcó 2,5 GB contra 1,1 GB antes, pero al borrar el paisaje en vivo solo bajó 15 MB. La subida viene de la sesión larga de Studio, no del paisaje.
+- Qué quedó mal o pendiente:
+  - El guante Corona VIP no tiene render de Blender: usa la figura 3D. Un ícono nuevo necesita hoja y OK antes de subirlo.
+  - La memoria hay que medirla otra vez con Studio recién abierto.
+  - Falta probar con un amigo real dentro de la sala VIP y medir en un celular de verdad.
+- Siguiente paso recomendado: Carlos revisa el PR y las capturas, prueba la sala VIP con un amigo y decide si quiere render del guante Corona VIP.
+
 ## 2026-12-21 14:56 · [codex] · Animaciones
 - Qué hice: con el OK de Carlos subí primero Box_Jab_Flaco y comprobé el jab de 0,40 s en Play. Después subí 195 más a zToT1x. Las 196 quedaron aprobadas con su nombre original y sin fallos. Guardé cada operación e ID en el CSV e integré los 240 destinos. Apagué OwnerTestEnabled según PUBLICAR y confirmé BoxPlayerData_v1. No publiqué el lugar.
 - Archivos tocados: Config/Boxer, Config/Persistence, BoxerAnimations, FightIntro, tools/animation_receipts.py, studio_mcp.py, export_animations.py, LOTE_ANIMACIONES.csv, SUBIR_ANIMACIONES, PUBLICAR, ESTADO, DECISIONES y BITACORA.

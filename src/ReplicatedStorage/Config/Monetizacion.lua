@@ -38,7 +38,8 @@ M.Festejos = { "FestejoPatada", "FestejoMortal", "FestejoBreakdance", "FestejoGi
 ---------------------------------------------------------------- pases (Game Passes, para siempre)
 M.Passes = {
 	VIP = { GamePassId = 2132747018, Robux = 199, Name = "VIP", Color = "Oro",
-		Perks = { "Título VIP dorado", "Nombre dorado especial", "Sala VIP privada", "Elige título y color gratis" } },
+		-- 2026-12-21: la sala VIP vale la pena (nada da ventaja en las peleas). Máximo 5 renglones en la tarjeta.
+		Perks = { "Cofre diario: 150 monedas", "Ring privado: Beto o amigos", "Espejo de prueba de cosméticos", "Guantes y aura VIP dorados", "Título y nombre dorados" } },
 	MonedasX2 = { GamePassId = 2132057441, Robux = 249, Name = "x2 MONEDAS PARA SIEMPRE", Color = "Verde",
 		Perks = { "Monedas dobles en peleas", "Monedas dobles al entrenar", "Para siempre" } },
 }
@@ -76,8 +77,17 @@ M.TitleCooldownSeconds = 3
 
 ---------------------------------------------------------------- sala VIP
 -- Cuarto aparte (como el gym, lejos del mapa principal). Solo entra quien tiene el pase VIP (lo revisa el servidor).
-M.VIPRoom = { Origin = Vector3.new(-1600, 20, 0), Width = 64, Depth = 52, Height = 18,
+-- Sala VIP (2026-12-21: más grande). Lounge = x del centro de sillones y barra; Ring = ring privado (relativo a Origin,
+-- Forward = de su centro a los tapetes de amigos). Entran los del pase VIP y sus amigos de Roblox si un VIP está adentro.
+M.VIPRoom = { Origin = Vector3.new(-1600, 20, 0), Width = 104, Depth = 60, Height = 22, Lounge = -24,
+	Ring = { X = 26, Z = -6, Forward = 21 },
+	Chest = Vector3.new(-6, 0, -25), -- cofre diario, junto al muro del fondo
+	Mirror = Vector3.new(-51.4, 0, -6), -- espejo de prueba, en el muro oeste
 	Portal = Vector3.new(-35, 20.5, 78) } -- portal en el lobby (espejo del portal al gym)
+-- Cofre diario VIP (docs/ECONOMIA.md): una vez por día UTC. El x2 NO lo duplica y no cuenta en el tope por hora.
+M.VIPChest = { Coins = 150 }
+-- Espejo VIP: pruebas guantes, auras y festejos de la tienda en tu personaje; se quita solo al salir o a los Seconds.
+M.VIPMirror = { Seconds = 60, Kinds = { "Guante", "Aura", "Festejo" } }
 
 ---------------------------------------------------------------- pase de temporada
 -- 30 niveles; XP por pelear, ganar, entrenar y misiones diarias. Camino gratis para todos y premium con el pase.

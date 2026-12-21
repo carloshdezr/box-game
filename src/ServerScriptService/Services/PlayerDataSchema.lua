@@ -99,6 +99,8 @@ function Schema.ValidField(field, value)
 				if type(v) ~= "boolean" then return false end
 			elseif key == "Titulo" or key == "Color" then
 				if type(v) ~= "string" or #v > 30 then return false end
+			elseif key == "CofreVIP" then -- día UTC del último cofre diario VIP (2026-12-21)
+				if not int(v, 0) then return false end
 			else
 				return false
 			end

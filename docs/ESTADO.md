@@ -1,5 +1,12 @@
 # Estado actual del proyecto
 
+## Zonas, paisaje y sala VIP · 2026-12-21 · [carlos-claude]
+- [x] Letreros de zona arriba al centro, 1,5 s con desvanecido (box, gym y VIP).
+- [x] Sin huecos detrás de paredes: pared alta box/plaza, vidrio esmerilado en las alas, zoom máximo 28.
+- [x] Paisaje de ciudad alrededor del box y del gym, nubes y ventanas del gym con marcos. 60 FPS, 120 luces.
+- [x] Sala VIP: cofre diario de 150, ring privado (Beto o amigos), espejo de prueba, guantes «Corona VIP» y aura dorada VIP, entrada de amigos.
+- [ ] En PR (rama carlos/zonas-paisaje-vip). Faltan: prueba con un amigo real, medir memoria con Studio recién abierto y render del guante Corona VIP (necesita OK para subir).
+
 ## Animaciones integradas · 2026-12-21 · [codex]
 - [x] [196 IDs aprobados](LOTE_ANIMACIONES.csv) en zToT1x. [48 movimientos con cinco físicos](SUBIR_ANIMACIONES.md). Precarga y reproducción verificadas en Studio. Modo de premios de prueba desactivado.
 - [ ] Carlos publica en privado el lugar 111090309292395. Falta probar y capturar desde el cliente de Roblox. La fase permanece abierta.

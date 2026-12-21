@@ -82,7 +82,10 @@ local function owned()
 	for _, info in ipairs(Cosmetics.Kinds) do
 		set[info.Kind] = set[info.Kind] or {}
 		set[info.Kind][info.Default] = true
-		for _, item in Cosmetics[info.Items] do if item.Free then set[info.Kind][item.Id] = true end end
+		for _, item in Cosmetics[info.Items] do
+			-- Exclusivos VIP (2026-12-21): los tiene quien tenga el pase, mientras lo tenga.
+			if item.Free or (item.VIP and player:GetAttribute("PaseVIP") == true) then set[info.Kind][item.Id] = true end
+		end
 	end
 	return set
 end
@@ -110,7 +113,8 @@ local function itemIcon(parent, kind, item, x, y, w, h, options)
 	-- 2026-12-20: todos los guantes con su render de Blender (el par en diagonal) y el aura de su rareza detrás, igual
 	-- que en la tienda: equipo, contenido de cajas, recompensas del pase y ruleta. El aura mide lo mismo que el
 	-- cuadro del ícono para no salirse de la tarjeta.
-	if kind == "Guante" then
+	-- Guante sin render de Blender (p. ej. Corona VIP, 2026-12-21): su figura 3D, como los demás tipos.
+	if kind == "Guante" and GloveIcons[item.Id] then
 		-- Una sola capa de arte, incluso con caché fría. Nunca montar un visor detrás.
 		if not dark then energy(holder,item.Rarity,UDim2.fromScale(1,1),UDim2.fromScale(.5,.5)) end
 		local sprite = new("ImageLabel", {Name="Icono",AnchorPoint=Center,Position=UDim2.fromScale(.5,.5),
@@ -1009,15 +1013,15 @@ inventory = Kit.Window(screen("Equipo", 34), "Equipo", "EQUIPO", function(canvas
 		local has, on = owned()[tab][item.Id], item.Id == equippedId(tab)
 		if not has then
 			local crate = item.OnlyCrate and Cosmetics.CrateById[item.OnlyCrate]
-			text(side, item.Pase and "Del pase de temporada (premium)" or crate and "Solo en la " .. crate.Name or "Sale en las cajas", k * 0.46, UI.Muted, 0, sh * 0.795, sw, k * 0.6)
+			text(side, item.VIP and "Exclusivo del pase VIP" or item.Pase and "Del pase de temporada (premium)" or crate and "Solo en la " .. crate.Name or "Sale en las cajas", k * 0.46, UI.Muted, 0, sh * 0.795, sw, k * 0.6)
 		end
-		local b = new("TextButton", { Name = "Accion", Text = on and "EQUIPADO" or has and "EQUIPAR" or item.Pase and "VER PASE" or "VER CAJAS", TextSize = k * 0.8, Position = UDim2.fromOffset(sw * 0.12, sh * 0.85),
+		local b = new("TextButton", { Name = "Accion", Text = on and "EQUIPADO" or has and "EQUIPAR" or item.VIP and "VER PASE VIP" or item.Pase and "VER PASE" or "VER CAJAS", TextSize = k * 0.8, Position = UDim2.fromOffset(sw * 0.12, sh * 0.85),
 			Size = UDim2.fromOffset(sw * 0.76, sh * 0.11) }, side)
 		Kit.Button(b, (on or has) and "Verde" or "Azul", { Cut = k * 0.45, Glow = 0.6 })
 		b.Activated:Connect(function()
 			if not has then
 				returnTo = "tienda"
-				local wanted = item.Pase and "Temporada" or "Cajas"
+				local wanted = item.VIP and "Pases" or item.Pase and "Temporada" or "Cajas"
 				shopTab = wanted
 				inventory.Close()
 			elseif not on then
