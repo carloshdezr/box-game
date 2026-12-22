@@ -1,5 +1,14 @@
 # Decisiones
 
+## 2026-12-21 · El juego se llama «Jab Legends» · [carlos-claude]
+- Decisión de Carlos: el nombre del juego es «JAB LEGENDS». Reemplaza el logo provisional «CLUB DE BOXEO» (2026-12-08) en:
+  - la lona y el faldón del ring;
+  - el letrero de la entrada;
+  - las puertas de vidrio;
+  - el póster «GRAN PELEA».
+- «Club de campeones» se queda como nombre del gimnasio.
+- Pantalla de carga propia en ReplicatedFirst (`PantallaCarga.client.lua`). Usará el ícono `docs/referencias/icono_jab_legends.png` en cuanto Carlos dé el OK para subirlo. Mientras tanto muestra el logo en texto.
+
 ## 2026-12-21 · Cámara fija en pelea y portal de torneo · [carlos-claude]
 - La cámara de pelea mira siempre al rival y voltea al personaje. Es lo que pidió Carlos para celular, como Untitled Boxing Game.
 - Junto a las cuerdas la cámara no sale del ring y sube en lugar de alejarse. Así ni cuerdas ni postes tapan la vista.

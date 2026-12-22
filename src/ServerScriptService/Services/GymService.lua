@@ -115,7 +115,7 @@ function Gym.Build()
   if side<0 then windowWall("ParedEntrada","x",S,-W,-door,xs) else windowWall("ParedEntrada","x",S,door,W,xs) end
  end
  part(shell,"Dintel",Vector3.new(Building.DoorWidth,H-12,1),Vector3.new(0,12+(H-12)/2,S),palette.Brick,Enum.Material.Brick)
- sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",Theme.UI.Red,24,4.4,"Both","StatFuerza")
+ sign(shell,"Entrada",Vector3.new(0,15,S+.6),"JAB LEGENDS",Theme.UI.Red,24,4.4,"Both","StatFuerza")
  local arch=Building.BoxArches[1]
  local half=arch.Width/2
  -- Ladrillo abajo y vidrio arriba: desde la entrada se ve la fila de rings del fondo.

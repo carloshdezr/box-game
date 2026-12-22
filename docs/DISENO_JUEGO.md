@@ -1,4 +1,6 @@
-# Diseño del juego: box-game
+# Diseño del juego: Jab Legends
+
+> Nombre del juego desde 2026-12-21: **Jab Legends** (logo «JAB LEGENDS»). El gimnasio sigue siendo el «Club de campeones».
 
 > Documento vivo. Lo que no esté claro se marca como **(pendiente)** en lugar de inventarlo. Los números reales viven en `src/ReplicatedStorage/Config/`; aquí solo se explica el porqué.
 

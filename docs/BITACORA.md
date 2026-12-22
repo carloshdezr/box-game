@@ -1,5 +1,27 @@
 # Bitácora
 
+## 2026-12-21 20:15 · [carlos-claude] · El juego se llama Jab Legends
+- Qué hice:
+  - Busqué el nombre viejo en todo el juego. Era el logo provisional «CLUB DE BOXEO», que aparecía en:
+    - la lona y el faldón de los rings (FightService);
+    - el letrero de la entrada (GymService);
+    - el póster «GRAN PELEA» y las puertas de vidrio «CLUB/BOXEO» (GymDecor).
+  - Todo quedó como «JAB LEGENDS» / «JAB» y «LEGENDS». El letrero «CLUB DE CAMPEONES» sobre la entrada al box no cambia: es el nombre del gimnasio.
+  - Docs: README, DISENO_JUEGO, DECISIONES y ESTADO. `default.project.json` pasa a llamarse «jab-legends».
+  - No había pantalla de carga propia: creé `src/ReplicatedFirst/PantallaCarga.client.lua`.
+    - Fondo azul marino, logo, barra dorada y «CARGANDO EL CLUB DE CAMPEONES…».
+    - Se va cuando el juego cargó, tu personaje existe y la cola de recursos bajó. Dura mínimo 2,5 s y máximo 14 s.
+    - Agregué ReplicatedFirst al proyecto y a `tools/mcp_sync.py`.
+  - El ícono (docs/referencias/icono_jab_legends.png) NO se subió: espera el OK de Carlos. La versión de 512 px está lista en docs/propuestas-claude/jab-legends/icono_carga_512.png. Mientras tanto la pantalla muestra «JAB LEGENDS» en texto dorado.
+- Cómo probarlo:
+  - Al darle Play se ve la pantalla de carga (capturas carga_1 a carga_4) y luego se desvanece.
+  - En el servidor: 11 textos «JAB LEGENDS», «JAB» y «LEGENDS» en el mapa, y 0 «CLUB DE BOXEO».
+- Qué quedó mal o pendiente:
+  - Studio no estaba dibujando el mundo 3D en las capturas: gris también con la pantalla de carga apagada, así que no es por el cambio. Por eso no hay capturas de los letreros.
+  - Falta subir el ícono.
+  - El nombre de la experiencia en la página de Roblox no se tocó.
+- Siguiente paso recomendado: con el OK, subir el ícono y poner su ID en `ICONO` de PantallaCarga.
+
 ## 2026-12-21 19:30 · [carlos-claude] · Volumen: curva, canciones igualadas y valores por defecto
 - Qué hice (Carlos: «la música se oye muy alta aunque esté en 10 %»):
   - Revisé todos los sonidos en Play:

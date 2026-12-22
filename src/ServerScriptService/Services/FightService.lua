@@ -76,13 +76,13 @@ local function buildRing(info, index)
 	local ringStroke = Instance.new("UIStroke")
 	ringStroke.Color, ringStroke.Thickness, ringStroke.Parent = palette.Gold, 10, circle
 	SignKit.Sprite(circle, "StatFuerza", UDim2.fromScale(0.5, 0.42), UDim2.fromScale(0.5, 0.29))
-	label(circle, "CLUB DE BOXEO", UDim2.fromScale(0.84, 0.24), UDim2.fromScale(0.08, 0.5), Color3.new(1, 1, 1))
+	label(circle, "JAB LEGENDS", UDim2.fromScale(0.84, 0.24), UDim2.fromScale(0.08, 0.5), Color3.new(1, 1, 1))
 	for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right }) do
 		local apron = gui(platform, face, 20)
 		local bar = Instance.new("Frame")
 		bar.BorderSizePixel, bar.BackgroundColor3, bar.Size = 0, palette.AccentRed, UDim2.new(1, 0, 0.14, 0)
 		bar.Parent = apron
-		label(apron, "CLUB DE BOXEO", UDim2.fromScale(0.7, 0.6), UDim2.fromScale(0.15, 0.25), palette.Gold)
+		label(apron, "JAB LEGENDS", UDim2.fromScale(0.7, 0.6), UDim2.fromScale(0.15, 0.25), palette.Gold)
 	end
 	-- Tapete azul alrededor del ring (en el piso).
 	part(model, "TapeteRing", Vector3.new(half * 2 + 6, 0.08, half * 2 + 6), CFrame.new(center.X, center.Y + 0.04, center.Z), palette.AccentBlue, Enum.Material.Rubber).CanCollide = false

@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Nombre: Jab Legends · 2026-12-21 · [carlos-claude]
+- [x] «CLUB DE BOXEO» → «JAB LEGENDS» en ring, entrada, puertas y póster. «Club de campeones» se queda para el gimnasio.
+- [x] Pantalla de carga propia (logo en texto por ahora).
+- [ ] Subir el ícono de la pantalla de carga (falta el OK de Carlos) y poner su ID en `ICONO`.
+- [ ] Nombre e ícono de la experiencia en la página de Roblox (Creator Dashboard): siguen siendo los de antes. No se tocan sin el OK de Carlos.
+
 ## Cámara fija, portal de torneo y sala VIP de lujo · 2026-12-21 · [carlos-claude]
 - [x] Cámara fija en pelea (PC y celular) como opción en Ajustes: APAGADA por defecto por decisión de Carlos.
 - [x] Portal del modo torneo apagado al fondo de la zona de box. TORNEOS da el aviso «Los torneos llegan pronto».
