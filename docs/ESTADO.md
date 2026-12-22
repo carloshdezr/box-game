@@ -3,6 +3,8 @@
 ## Cámara fija, portal de torneo y sala VIP de lujo · 2026-12-21 · [carlos-claude]
 - [x] Cámara fija en pelea (PC y celular) como opción en Ajustes: APAGADA por defecto por decisión de Carlos.
 - [x] Portal del modo torneo apagado al fondo de la zona de box. TORNEOS da el aviso «Los torneos llegan pronto».
+- [x] Puerta al lobby de la sala VIP despejada (sin pilastras delante) y con portal de nogal y oro.
+- [ ] Música del lobby: 3 opciones con más energía en Ajustes («MÚSICA LOBBY»), falta que Carlos elija.
 - [x] Sala VIP de lujo con alfombra al ring, vitrina, cofre grande y espejo con letreros. Ventanal y letrero sobre la entrada del lobby.
 - [x] Guante Corona VIP subido y activo con su diseño propio. Hay que comprobar que se vea una vez que Roblox apruebe las imágenes.
 

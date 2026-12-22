@@ -434,6 +434,14 @@ local function buildVIPRoom()
 	-- Muros: panel de nogal, lambrín más oscuro abajo, moldura y cornisa doradas, pilastras doradas cada 13 studs.
 	local walls = { { Vector3.new(0, 0, -d / 2 - 0.5), Vector3.new(w + 2, 0, 1), Vector3.new(1, 0, 0) }, { Vector3.new(0, 0, d / 2 + 0.5), Vector3.new(w + 2, 0, 1), Vector3.new(1, 0, 0) },
 		{ Vector3.new(-w / 2 - 0.5, 0, 0), Vector3.new(1, 0, d), Vector3.new(0, 0, 1) }, { Vector3.new(w / 2 + 0.5, 0, 0), Vector3.new(1, 0, d), Vector3.new(0, 0, 1) } }
+	-- Tramos de muro que deben quedar libres: {muro, centro a lo largo del muro, medio ancho}.
+	local doorSpot = R.Door or Vector3.new(4, 0, d / 2)
+	local mirrorSpot = R.Mirror or Vector3.new(-w / 2 + 0.6, 0, 0)
+	local clearZones = {
+		{ walls[2][1], doorSpot.X, 7.5 }, -- puerta al lobby (sur)
+		{ walls[1][1], R.Vitrina or 4, 12 }, -- vitrina y letrero SALA VIP (norte)
+		{ walls[3][1], mirrorSpot.Z, 8.5 }, -- espejo (oeste)
+	}
 	for _, side in ipairs(walls) do
 		local at, size, along = side[1], side[2], side[3]
 		local inward = -Vector3.new(at.X, 0, at.Z).Unit
@@ -445,6 +453,12 @@ local function buildVIPRoom()
 		part(model, "Zocalo", thin + Vector3.new(0, 0.6, 0) + (Vector3.one - along - Vector3.yAxis) * 0.1, CFrame.new(o + at + inward * 0.7 + Vector3.new(0, 0.3, 0)), Color3.fromRGB(24, 16, 12), Enum.Material.Wood)
 		part(model, "Cornisa", thin + Vector3.new(0, 0.7, 0) + (Vector3.one - along - Vector3.yAxis) * 0.4, CFrame.new(o + at + inward * 0.8 + Vector3.new(0, h - 1.4, 0)), gold, Enum.Material.Metal)
 		for s = -length / 2 + 6.5, length / 2 - 6.5, 13 do
+			-- 2026-12-21: sin pilastras delante de la puerta, la vitrina ni el espejo (tapaban la salida al lobby).
+			local blocked = false
+			for _, zone in ipairs(clearZones) do
+				if (zone[1] - at).Magnitude < 1 and math.abs(s - zone[2]) < zone[3] then blocked = true end
+			end
+			if blocked then continue end
 			local p = o + at + along * s + inward * 0.75
 			part(model, "Pilastra", Vector3.new(1.2, h - 2, 0.9), CFrame.new(p + Vector3.new(0, h / 2 - 0.6, 0)), panel, Enum.Material.Wood)
 			part(model, "CapitelPilastra", Vector3.new(1.6, 0.5, 1.1), CFrame.new(p + Vector3.new(0, h - 2.4, 0)), gold, Enum.Material.Metal)
@@ -519,17 +533,29 @@ local function buildVIPRoom()
 	end
 	chestPrompt = vipChest(model, o + (R.Chest or Vector3.new(-6, 0, -d / 2 + 5)))
 	mirrorPrompt = vipMirror(model, o + (R.Mirror or Vector3.new(-w / 2 + 0.6, 0, 0)))
-	-- Puerta de salida (sur) con marco dorado y letrero.
-	local doorAt = o + Vector3.new(door.X, 0, d / 2 - 0.1)
-	for _, x in ipairs({ -4.4, 4.4 }) do part(model, "MarcoPuerta", Vector3.new(0.8, 10.5, 0.6), CFrame.new(doorAt + Vector3.new(x, 5.25, -0.2)), gold, Enum.Material.Metal) end
-	part(model, "DintelPuerta", Vector3.new(9.6, 0.8, 0.6), CFrame.new(doorAt + Vector3.new(0, 10.4, -0.2)), gold, Enum.Material.Metal)
-	local exit = part(model, "Salida", Vector3.new(8, 10, 0.4), CFrame.new(doorAt + Vector3.new(0, 5, 0)), Color3.fromRGB(46, 24, 30), Enum.Material.DiamondPlate)
-	local exitSign = part(model, "LetreroSalida", Vector3.new(8, 1.6, 0.3), CFrame.new(doorAt + Vector3.new(0, 12, -0.4)), gold, Enum.Material.Metal)
+	-- Puerta de salida (sur): portal con marco dorado, doble hoja de nogal con tableros y jaladeras doradas, y el
+	-- letrero LOBBY centrado arriba (2026-12-21: antes era una placa gris lisa).
+	local doorAt = o + Vector3.new(door.X, 0, d / 2 - 0.7) -- delante de lambrín y molduras
+	local face = CFrame.lookAt(doorAt, doorAt - Vector3.new(0, 0, 1)) -- mira hacia dentro de la sala
+	local leaf = Color3.fromRGB(44, 27, 19)
+	for _, x in ipairs({ -4.6, 4.6 }) do
+		part(model, "MarcoPuerta", Vector3.new(1, 11.2, 0.9), face * CFrame.new(x, 5.6, -0.25), gold, Enum.Material.Metal)
+		part(model, "BaseMarcoPuerta", Vector3.new(1.4, 0.8, 1.2), face * CFrame.new(x, 0.4, -0.3), panel, Enum.Material.Wood)
+	end
+	part(model, "DintelPuerta", Vector3.new(10.6, 1, 0.9), face * CFrame.new(0, 11.2, -0.25), gold, Enum.Material.Metal)
+	local exit = part(model, "Salida", Vector3.new(8.2, 10.7, 0.4), face * CFrame.new(0, 5.35, 0), leaf, Enum.Material.Wood)
+	part(model, "JuntaPuerta", Vector3.new(0.12, 10.5, 0.1), face * CFrame.new(0, 5.35, -0.25), Color3.fromRGB(20, 12, 8), Enum.Material.Wood, { CastShadow = false })
+	for _, x in ipairs({ -2.05, 2.05 }) do
+		for _, y in ipairs({ 2.6, 7.6 }) do
+			part(model, "TableroPuerta", Vector3.new(3, y < 5 and 3.4 or 4.6, 0.12), face * CFrame.new(x, y + (y < 5 and 0 or 0.4), -0.26), Color3.fromRGB(58, 36, 25), Enum.Material.WoodPlanks, { CastShadow = false })
+		end
+		part(model, "Jaladera", Vector3.new(0.18, 2.2, 0.18), face * CFrame.new(x > 0 and 0.5 or -0.5, 5.4, -0.42), gold, Enum.Material.Metal, { CastShadow = false })
+	end
+	local exitSign = part(model, "LetreroSalida", Vector3.new(9, 1.9, 0.3), face * CFrame.new(0, 12.9, -0.3), Color3.fromRGB(30, 22, 18), Enum.Material.Wood)
 	Sign.Board(exitSign, { Title = "LOBBY", Icon = "Flecha", Color = M.VIPColor }, "Front", 40)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name, prompt.ActionText, prompt.ObjectText = "SalirVIP", "Volver al lobby", "Sala VIP"
 	prompt.KeyboardKeyCode, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = Enum.KeyCode.E, 12, false
-	prompt.Parent = exit
 	prompt.Parent = exit
 	vipSpawn = o + Vector3.new(door.X, 4, d / 2 - 7)
 	model.Parent = workspace

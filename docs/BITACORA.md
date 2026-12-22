@@ -1,5 +1,28 @@
 # Bitácora
 
+## 2026-12-21 18:40 · [carlos-claude] · Puerta de la sala VIP y opciones de música del lobby
+- Qué hice:
+  1. Sala VIP:
+     - Las pilastras (columnas con su lamparita) ya no se ponen delante de la puerta al lobby, de la vitrina ni del espejo. Las tres estaban tapadas a medias.
+     - La puerta gris lisa ahora es un portal: marco dorado con base, doble hoja de nogal con tableros y jaladeras doradas, y el letrero LOBBY centrado arriba.
+     - La puerta quedó delante del lambrín para que las molduras no la crucen.
+  2. Música del lobby:
+     - Nuevo `Config/Musica.lua` con la pista actual (Lo-fi Chill A) y 3 opciones con más energía de la biblioteca con licencia de Roblox (gratis):
+       - 1 · Hip Hop Fight Pulse (DistroKid, 101288173080645, 2:29)
+       - 2 · Earned Respect, Old School Hip Hop Workout (DistroKid, 98878391511218, 4:46)
+       - 3 · Rise To The Challenge (A) (APM, instrumental 110 bpm, 1846690933, 2:28)
+     - En Ajustes hay una fila «MÚSICA LOBBY» que cambia de pista al momento. No se guarda: es para que Carlos escuche y elija.
+     - El volumen del lobby bajó de 0,52 a 0,45. El de pelea sigue en 0,6.
+- Archivos tocados: MonetizationService.lua, Config/Musica.lua (nuevo), Ambience.client.lua, capturas en docs/propuestas-claude/vip-puerta-musica/.
+- Cómo probarlo:
+  - En Play, una revisión automática no encontró ninguna pilastra chocando con otra pieza de la sala (20 pilastras).
+  - Las 4 pistas cargan. Al tocar el botón cambia la pista y sigue sonando a 0,45.
+  - revisar_ui.sh: 0 hallazgos en PC, tableta y celular. Studio quedó en datos reales.
+- Qué quedó mal o pendiente:
+  - No puedo escuchar el audio, así que elegí por nombre y descripción. Las de DistroKid podrían traer voz.
+  - En los datos de Carlos la música está en 0%: hay que subirla en Ajustes para oírla.
+- Siguiente paso recomendado: Carlos elige una pista y se pone su número en `LobbyElegida` (se puede quitar la fila de prueba de Ajustes).
+
 ## 2026-12-21 17:55 · [carlos-claude] · Guante Corona VIP activo y cámara fija apagada por defecto
 - Qué hice:
   - Con el OK de Carlos subí las 4 imágenes del guante «Corona VIP» (color, brillo, metal e ícono). Lo activé con su propio diseño: plantilla `AparienciaGuantes.corona_vip`, `Design="corona_vip"` en Cosmetics y su ícono en GloveIcons.

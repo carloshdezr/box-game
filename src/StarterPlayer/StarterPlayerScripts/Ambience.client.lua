@@ -5,6 +5,7 @@ local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Gym = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Gym"))
 local Config = Gym.Ambience
+local Musica = require(ReplicatedStorage.Config:WaitForChild("Musica"))
 local player = Players.LocalPlayer
 
 -- Luz cálida (ColorCorrection propio de este cliente).
@@ -69,8 +70,9 @@ local function track(name,id,group,looped)
 	s.Volume, s.Looped, s.Parent = 0, looped == true, soundService
 	return s
 end
-local lobby = track("Lobby",9043887091,music,true)
-local fight = track("Pelea",9043899316,music,true)
+local lobbyPick = Musica.LobbyElegida
+local lobby = track("Lobby",Musica.Lobby[lobbyPick].Id,music,true)
+local fight = track("Pelea",Musica.Pelea,music,true)
 local crowd = track("Gradas",9114012248,effects,true)
 local bag = track("Costales",9117969420,effects)
 local metal = track("Pesas",9116541944,effects)
@@ -124,7 +126,7 @@ local modal = Instance.new("ScreenGui")
 modal.Name, modal.ResetOnSpawn, modal.DisplayOrder, modal.Parent = "Mezclador",false,30,pg
 local panel = Instance.new("Frame")
 panel.Name, panel.AnchorPoint, panel.Position = "Volumen",Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
-panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,272),false,modal
+panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,332),false,modal
 Kit.WatchWindow(panel)
 Kit.Skin(panel,"VidrioOro",{Cut=16})
 Kit.Caption(Kit.Text(panel,"AJUSTES",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)}),UDim2.fromScale(.59,1))
@@ -133,7 +135,7 @@ button(panel,"Cerrar",276,10,"×").Activated:Connect(function() panel.Visible=fa
 local scale = Instance.new("UIScale",panel)
 local function fit()
 	local size = modal.AbsoluteSize
-	scale.Scale = math.min(1,size.X/356,size.Y/288)
+	scale.Scale = math.min(1,size.X/356,size.Y/348)
 end
 modal:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 fit()
@@ -187,6 +189,23 @@ do
 		sendSettings()
 	end)
 end
+-- 2026-12-21 · Música del lobby a prueba: cambia de pista al momento (solo en esta sesión) para elegir una.
+do
+	local y = 253
+	Kit.Text(panel,"MÚSICA\nLOBBY",15,nil,{Position=UDim2.fromOffset(10,y-4),Size=UDim2.fromOffset(100,52),TextXAlignment=Enum.TextXAlignment.Left})
+	local pick = Instance.new("TextButton")
+	pick.Name, pick.Size, pick.Position, pick.Text, pick.Parent = "MusicaLobby",UDim2.fromOffset(206,44),UDim2.fromOffset(108,y),"",panel
+	pick.TextSize, pick.TextScaled = 14, true
+	Kit.Button(pick,"Azul",{Cut=9})
+	local function paint() pick.Text = Musica.Lobby[lobbyPick].Nombre.."  ▶" end
+	paint()
+	pick.Activated:Connect(function()
+		lobbyPick = lobbyPick % #Musica.Lobby + 1
+		lobby.SoundId, lobby.TimePosition = "rbxassetid://"..Musica.Lobby[lobbyPick].Id, 0
+		if targets[lobby] and targets[lobby] > 0 then lobby:Play() end
+		paint()
+	end)
+end
 local nextGym, wasKO = 0,false
 while gui.Parent do
 	local char = player.Character
@@ -196,8 +215,8 @@ while gui.Parent do
 	gear.Visible = not panel.Visible and char ~= nil and not fighting and not player:GetAttribute("Aparato")
 	if fighting or player:GetAttribute("Aparato") then panel.Visible=false end
 	gear.Text = icon.IsLoaded and "" or "♫"
-	mix(lobby,fighting and 0 or .52)
-	mix(fight,fighting and .6 or 0)
+	mix(lobby,fighting and 0 or Musica.LobbyVolumen)
+	mix(fight,fighting and Musica.PeleaVolumen or 0)
 	mix(crowd,rings and .19 or 0)
 	if gym and os.clock() >= nextGym then
 		burst(math.random()<.7 and bag or metal,.19,1.55)
