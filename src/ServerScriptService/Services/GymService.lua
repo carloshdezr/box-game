@@ -377,7 +377,7 @@ function Gym.Build()
 			local prompt = Instance.new("ProximityPrompt")
 			-- «SALTAR CUERDA» en grande y «+ Stamina» debajo, en el color del stat (Prompts.client).
 			prompt.Name, prompt.ActionText = "Entrenar", Config.ActionNames and Config.ActionNames[kind] or "Entrenar"
-			prompt.ObjectText = stat and ("+ " .. stat) or display
+			prompt.ObjectText = "Práctica" -- «solo pelea» (2026-12-21): ya no da stats
 			if stat then prompt:SetAttribute("Color", statColor) end
 			prompt.KeyboardKeyCode = Enum.KeyCode.E
 			prompt.HoldDuration, prompt.MaxActivationDistance = Config.PromptHoldSeconds, Config.PromptDistance

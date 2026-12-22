@@ -357,7 +357,7 @@ local Jade = Color3.fromRGB(52, 230, 120)
 local function has(id) return type(id) == "string" and id ~= "" end
 -- La precarga de estas imágenes la hace ReplicatedStorage.PrecargaUI al entrar (2026-12-19).
 
-local MissionArt = { pelea = "Pesado", gana = "Trofeo", golpes = "Pesado", entreno = "Pesado", esquiva = "Esquiva" }
+local MissionArt = { pelea = "Pesado", gana = "Trofeo", golpes = "Pesado", racha = "Estrella", esquiva = "Esquiva" }
 local function coinArt(amount) return SArt.Monedas and SArt.Monedas[amount <= 100 and 1 or amount <= 200 and 2 or 3] end
 
 -- Imagen de Blender si ya tiene id; si no, el ícono de siempre de la hoja.
@@ -649,7 +649,7 @@ function T.Temporada(ctx, canvas, phone)
 					shownMission[i] = key
 					Kit.Skin(r.frame, finished and "MarcoOro" or "MarcoAcero", { Cut = phone and 8 or 14, Glow = finished and 0.6 or 0 })
 					r.icon:ClearAllChildren()
-					art(ctx, r.icon, SArt.Misiones and SArt.Misiones[mission.Id], MissionArt[mission.Id] or "Pesado",
+					art(ctx, r.icon, SArt.Misiones and SArt.Misiones[mission.Id == "racha" and "gana" or mission.Id], MissionArt[mission.Id] or "Pesado",
 						{ Size = UDim2.fromScale(1, 1), ZIndex = 6 })
 					Kit.SetBarColor(r.bar, finished and Tone.Oro or Tone.Verde)
 				end

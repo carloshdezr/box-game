@@ -82,16 +82,14 @@ step("TorneoPortal", function() require(Services.TorneoPortal).Start() end)
 -- Fin de pelea: monedas, XP del pase y stats por pelear (FightRewards). Devuelve lo que ve la pantalla de resultado.
 local FightRewards = service("FightRewards")
 if Fight and FightRewards then Fight.OnEnd = function(player, stats)
-	if not stats.won then PlayerData.EndStreak(player) end -- perder corta la racha (clasificación)
+	if stats.pvp and not stats.won then PlayerData.EndStreak(player) end -- perder en PvP corta la racha (contra Beto no)
 	local xp = Monetization and Monetization.FightEnded(player, stats) or 0 -- XP y misiones del pase de temporada
 	local coins = Economy and Economy.FightEnded(player, stats) or 0
-	local list, points, note, today = FightRewards.Grant(PlayerData, player, stats, stats.outcome, stats.pvp)
-	-- Cada punto de stat también da monedas y XP de entrenamiento (EconomyService y MonetizationService lo cuentan solos).
-	local Cosmetics = require(game:GetService("ReplicatedStorage").Config.Cosmetics)
-	local Season = require(game:GetService("ReplicatedStorage").Config.Monetizacion).Season
-	coins += points * Cosmetics.Coins.TrainingPerPoint * (Economy and Economy.CoinMultiplier(player) or 1)
-	if xp > 0 then xp += points * Season.XP.PuntoEntreno end -- solo con temporada activa
-	return { Monedas = coins, XP = xp, Stats = list, Nota = note, Hoy = today }
+	-- «Solo pelea» (2026-12-21): las peleas ya no dan stats; solo monedas y XP del pase.
+	local note = FightRewards.Note(player, stats)
+	local rankUp = player:GetAttribute("RangoNuevo")
+	player:SetAttribute("RangoNuevo", nil)
+	return { Monedas = coins, XP = xp, Stats = {}, Nota = note, SubioRango = rankUp }
 end
 game:GetService("Players").PlayerRemoving:Connect(FightRewards.Forget) end
 step("StudioDebug", function() require(Services.StudioDebug).Start(PlayerData, Combat, Apparatus, Fight) end)

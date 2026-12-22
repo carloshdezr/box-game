@@ -30,7 +30,7 @@ return {
 	Boards = {
 		{ Id = "Victorias", Title = "VICTORIAS", Icon = "Trofeo", Color = rgb(34, 140, 70), Neon = rgb(70, 255, 120), Position = Vector3.new(-16.13, 20.5, 40.26), Facing = Vector3.new(0.977, 0, -0.213) },
 		{ Id = "Rango", Title = "RANGO", Icon = "Corona", Color = rgb(190, 144, 26), Neon = rgb(255, 214, 60), Position = Vector3.new(-15.11, 20.5, 44.96), Facing = Vector3.new(0.977, 0, -0.213) },
-		{ Id = "Fuerza", Title = "FUERZA", Icon = "StatFuerza", Color = rgb(184, 40, 54), Neon = rgb(255, 64, 84), Position = Vector3.new(-14.09, 20.5, 49.67), Facing = Vector3.new(0.977, 0, -0.213) },
+		{ Id = "Racha", Title = "MEJOR RACHA", Icon = "Estrella", Color = rgb(184, 40, 54), Neon = rgb(255, 64, 84), Position = Vector3.new(-14.09, 20.5, 49.67), Facing = Vector3.new(0.977, 0, -0.213) }, -- antes Fuerza (2026-12-21)
 	},
 
 	-- Puesto de la tienda (lado este): mostrador mirando a la plaza, cajas a la vista y tendero.

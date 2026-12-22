@@ -1,5 +1,14 @@
 # Estado actual del proyecto
 
+## Solo pelea (sin entrenamiento ni stats) · 2026-12-21 · [carlos-claude]
+- [x] Stats fijas para todos (500, el máximo de Semi-Pro), también Beto. Físico fijo «Bestia» (solo estético, `Physique.Fijo`).
+- [x] Rango por puntos de victorias PvP: 5/15/40/100/250 y bono de racha +1/+2/+5 a las 3/5/10. Beto y abandonos no cuentan. Nadie baja de rango.
+- [x] HUD del lobby: rango, puntos al siguiente, racha y mejor racha. Resultado: bloque «TU RANGO» sin stats ganadas. Clasificación por victorias con mejor racha; tablero «MEJOR RACHA» en lugar de Fuerza.
+- [x] Gym = práctica: contador de golpes, combo y esquives; cuerda de saltar y máquinas como decoración.
+- [x] x2 Entrenamiento → x2 XP del pase (mismo ID). Misión de stats → racha de 3.
+- [x] Ctrl solo actúa en la zona de box y gana al Shift Lock mientras el cursor está suelto. Fondos de rareza precargados.
+- [ ] En PR (rama carlos/solo-pelea). Falta: probar Ctrl con teclado real con y sin Shift Lock; renombrar el producto en Roblox (la ventana de compra aún dice «x2 Entrenamiento»); publicar.
+
 ## Juego publicado cargando para siempre · 2026-12-21 · [carlos-claude]
 - Workspace.StreamingIntegrityMode = Disabled (antes PauseOutsideLoadedArea congelaba al jugador en el juego publicado). Hay que volver a publicar.
 - Arranque protegido por servicio, tope de carga de datos (50 s), personaje de respaldo y panel de errores solo para el dueño (ErroresDueno).

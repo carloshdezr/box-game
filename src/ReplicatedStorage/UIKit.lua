@@ -153,8 +153,11 @@ local function baseSkin(folder,image,name,cut,z,alpha)
  base.BorderSizePixel,base.Parent=0,folder
  Kit.Corner(base,edge)
  Kit.Stroke(base,bright and tone:Lerp(White,.38) or tone,1.4,.13)
- local color=bright and tone or rgb(26,34,52)
- Kit.Gradient(base,color:Lerp(White,bright and .22 or .015),color:Lerp(rgb(6,8,18),bright and .48 or .7),90)
+ -- 2026-12-21: las tarjetas de rareza (MarcoRaro, MarcoEpico…) esperan con su color y no casi negras.
+ local rarity=name:find("^Marco") and name~="MarcoAcero" and name~="MarcoComun"
+ local color=(bright or rarity) and tone or rgb(26,34,52)
+ local lit=bright or rarity
+ Kit.Gradient(base,color:Lerp(White,lit and .22 or .015),color:Lerp(rgb(6,8,18),lit and .48 or .7),90)
  Kit.UntilLoaded(image,base)
 end
 -- Se declara antes de Skin para que los cambios de pestaña usen la misma imagen.

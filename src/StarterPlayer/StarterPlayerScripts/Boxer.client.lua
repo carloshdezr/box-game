@@ -1116,7 +1116,7 @@ RunService.PreSimulation:Connect(function(dt)
 	local apparatusConfig = kind and Training.Apparatus.Stations[kind]
 	local hintText = (apparatusConfig and (apparatusConfig.Hint or Training.Apparatus.Hint))
 		or (boxing and "Mantén clic derecho para cargar el pesado · Mantén F para cubrirte")
-		or "Clic derecho: girar la cámara · Entra a la zona de box para entrenar"
+		or "Clic derecho: girar la cámara · Entra a la zona de box para practicar"
 	-- La ayuda de teclado solo en PC, y solo unos segundos cada vez que cambia (menos texto en pantalla).
 	if intro then hint.Visible, hint.Text = false, "" end
 	if not intro and (hintText ~= hint.Text or Input.TouchEnabled ~= hintTouch) then

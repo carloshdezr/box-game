@@ -1,5 +1,11 @@
 # Decisiones
 
+## 2026-12-21 · Solo pelea: sin entrenamiento ni stats · [carlos-claude]
+- Decisión de Carlos: el juego deja de tener entrenamiento y stats, como Untitled Boxing Game: gana el que juega mejor.
+- Todos pelean con las stats fijas de Semi-Pro al máximo (500), también contra Beto. El físico queda en «Bestia» para todos (solo estético; se puede cambiar en `Config/Physique.lua` → `Fijo`). Las animaciones por físico siguen funcionando (usan el nivel 5).
+- El rango sube por puntos de victorias PvP (números en `Config/Stats.lua` y docs/ECONOMIA.md). Beto y las victorias por abandono no cuentan. A los jugadores con datos se les respeta el rango que tengan.
+- El gym es zona de práctica (cuenta golpes y combos, no da nada). El producto x2 Entrenamiento (3749080078) ahora es x2 XP del pase.
+
 ## 2026-12-21 · El juego se llama «Jab Legends» · [carlos-claude]
 - Decisión de Carlos: el nombre del juego es «JAB LEGENDS». Reemplaza el logo provisional «CLUB DE BOXEO» (2026-12-08) en:
   - la lona y el faldón del ring;

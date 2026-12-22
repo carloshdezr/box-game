@@ -44,20 +44,20 @@ local TABS = {
 local function myValue(id)
 	if id == "Victorias" then return player:GetAttribute("Victorias") end
 	if id == "Racha" then return player:GetAttribute("MejorRacha") end
+	-- «Solo pelea» (2026-12-21): rango y, para desempatar, los puntos de rango (ya no la suma de stats).
 	local rank = table.find(Stats.RankOrder, player:GetAttribute("Rango"))
 	if not rank then return nil end
-	local power = 0
-	for _, name in ipairs(Stats.Names) do power += player:GetAttribute(name) or 0 end
-	return rank * 100000 + math.floor(power)
+	return rank * 100000 + math.floor(player:GetAttribute("PuntosRango") or 0)
 end
-local function show(id, value)
+local function show(id, value, best)
 	if value == nil then return "—" end
 	if id == "Rango" then
-		return Kit.Upper(Stats.RankOrder[math.floor(value / 100000)] or "—") .. " · " .. (value % 100000) .. " de poder"
+		return Kit.Upper(Stats.RankOrder[math.floor(value / 100000)] or "—") .. " · " .. (value % 100000) .. " pts"
 	elseif id == "Racha" then
 		return value .. (value == 1 and " seguida" or " seguidas")
 	end
-	return Kit.Number(value) .. (value == 1 and " victoria" or " victorias")
+	-- Victorias con su mejor racha al lado (si está en la tabla de rachas).
+	return Kit.Number(value) .. (value == 1 and " victoria" or " victorias") .. (best and best > 0 and (" · racha " .. best) or "")
 end
 
 local data, asked = nil, 0
@@ -122,11 +122,14 @@ local board = Kit.Window(screen("Clasificacion", 36), "Clasificacion", "CLASIFIC
 		for _, child in ipairs(mine:GetChildren()) do if child.Name ~= "Piel" then child:Destroy() end end
 		local result = fetch()
 		local rows = result and result.Rows and result.Rows[current] or {}
+		local bestOf = {}
+		for _, entry in ipairs(result and result.Rows and result.Rows.Racha or {}) do bestOf[entry.UserId] = entry.Value end
+		bestOf[player.UserId] = player:GetAttribute("MejorRacha")
 		local place
 		for i, entry in ipairs(rows) do
 			local me = entry.UserId == player.UserId
 			if me then place = i end
-			row(list, i, entry.Name or "—", show(current, entry.Value), me, rowW, rowH).LayoutOrder = i
+			row(list, i, entry.Name or "—", show(current, entry.Value, bestOf[entry.UserId]), me, rowW, rowH).LayoutOrder = i
 		end
 		if #rows == 0 then
 			text(list, result and "Todavía no hay nadie aquí. ¡Gana peleas para ser el primero!" or "Sin conexión a la clasificación",
@@ -140,7 +143,7 @@ local board = Kit.Window(screen("Clasificacion", 36), "Clasificacion", "CLASIFIC
 		local where = place and ("#" .. place) or (last and value and value <= last.Value and "Fuera del top " .. (result.Size or 50)) or (value and value > 0 and "Entrando al top…" or "Sin puesto todavía")
 		text(mine, where, h * 0.42, White, h * 0.3, h * 0.44, h * 4.6, h * 0.46, Enum.TextXAlignment.Left)
 		text(mine, player.DisplayName, h * 0.42, White, lw * 0.32, h * 0.27, lw * 0.3, h * 0.46)
-		text(mine, show(current, value), h * 0.4, Tone.Oro, lw * 0.6, h * 0.27, lw * 0.37, h * 0.46, Enum.TextXAlignment.Right)
+		text(mine, show(current, value, bestOf[player.UserId]), h * 0.4, Tone.Oro, lw * 0.6, h * 0.27, lw * 0.37, h * 0.46, Enum.TextXAlignment.Right)
 		local minutes = result and math.floor((result.Refresh or 180) / 60) or 3
 		foot.Text = "Top " .. (result and result.Size or 50) .. " global · se actualiza cada " .. minutes .. " min"
 	end

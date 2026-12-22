@@ -97,40 +97,9 @@ local function finish(player, message)
 end
 
 -- Recompensa con tope por minuto (compartido entre estos aparatos) y tope del rango.
+-- «Solo pelea» (2026-12-21): la pera ya no da stats; cuenta golpes y combo para practicar.
 local function reward(player, stats, multiplier, tired)
-	local data = playerData.GetSnapshot(player)
-	if not data or player:GetAttribute("EstadoDatos") ~= "Listo" then return end
-	local now = workspace:GetServerTimeNow()
-	local window = windows[player]
-	if not window or now - window.start >= 60 then
-		window = { start = now, gained = {}, fraction = window and window.fraction or {}, nextNotice = window and window.nextNotice or 0 }
-		windows[player] = window
-	end
-	local cap = Stats.RankCaps[data.Rango]
-	local gains, progressLeft = {}, {}
-	local capped, limited, count = 0, false, 0
-	for stat, perLevel in pairs(stats) do
-		count += 1
-		if data[stat] >= cap then
-			capped += 1
-		else
-			local amount = perLevel * multiplier * (tired and Config.TiredRewardMultiplier or 1) * playerData.TrainingBoost(player)
-			local room = Config.MaxPerMinute * playerData.TrainingBoost(player) - (window.gained[stat] or 0)
-			if amount > room then amount, limited = math.max(room, 0), true end
-			window.gained[stat] = (window.gained[stat] or 0) + amount
-			local total = (window.fraction[stat] or 0) + amount
-			local whole = math.floor(total + 1e-6)
-			window.fraction[stat] = math.max(0, total - whole)
-			if whole >= 1 then playerData.SetStat(player, stat, math.min(data[stat] + whole, cap)) end
-			if amount > 0 then gains[stat], progressLeft[stat] = amount, window.fraction[stat] end
-		end
-	end
-	-- Número flotante «+0.5 Fuerza» y reacción del panel: lo que de verdad sumó esta acción.
-	if next(gains) and player.Parent then ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Gain", gains, progressLeft) end
-	if (capped == count or limited) and now >= window.nextNotice then
-		window.nextNotice = now + Config.NoticeSeconds
-		notify(player, capped == count and Training.MaxMessage or Training.Bag.LimitMessage)
-	end
+	require(script.Parent.Practica).Hit(player, "Golpe")
 end
 
 local function spendOrStop(player, amount)
@@ -285,7 +254,13 @@ function Apparatus.Start(dataService, combatService, stations)
 	playerData, combat = dataService, combatService
 	for id, station in pairs(stations) do
 		local definition = Config.Stations[station.Kind]
-		if definition then
+		if definition and definition.Decorativa then
+			-- Solo decoración (2026-12-21): sin botón de «usar» ni letrero.
+			station.Prompt:Destroy()
+			for _, piece in ipairs(station.Model:GetDescendants()) do
+				if piece:IsA("BasePart") and (piece.Name == "Letrero" or piece.Name == "PataLetrero") then piece:Destroy() end
+			end
+		elseif definition then
 			-- Un solo letrero por aparato (pulido final): el letrero de la estación muestra el nombre cuando
 			-- está libre y el nivel y la velocidad mientras alguien lo usa. Los avisos LIBRE/OCUPADA van a una
 			-- etiqueta suelta para no pisar ese texto.

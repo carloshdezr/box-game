@@ -63,10 +63,12 @@ local label = Kit.Text(tip, "", 14, nil, { Position = UDim2.fromOffset(60, 0), S
 tipKey.Name = "Tecla"
 hint.Parent = player:WaitForChild("PlayerGui")
 
+-- 2026-12-21 (bug de un amigo en el juego publicado): Ctrl solo cuenta con esta cámara activa (zona de box o cámara
+-- fija). Antes cambiaba en cualquier lado y al llegar a la zona la cámara ya venía «suelta».
 Input.InputBegan:Connect(function(input, processed)
 	if Input:GetFocusedTextBox() then return end
 	if input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.RightControl then
-		freed = not freed
+		if mode == "fight" or mode == "entering" or mode == "lock" then freed = not freed end
 	end
 end)
 Input.InputChanged:Connect(function(input, processed)
@@ -298,5 +300,19 @@ local function step()
 	end
 end
 
+-- Después de la cámara de Roblox (2026-12-21): con Shift Lock activado, su cámara vuelve a fijar el mouse en cada
+-- cuadro y Ctrl no lograba soltarlo (la cámara «brincaba»). Mientras esta cámara manda, el cursor lo decide Ctrl;
+-- en la cámara normal no se toca nada (el Shift Lock funciona igual que siempre) y Ctrl se reinicia.
+local function mouseAfterRoblox()
+	if mode == "normal" or player:GetAttribute("IntroCamera") then
+		freed = false
+		return
+	end
+	if freed then
+		Input.MouseBehavior, Input.MouseIconEnabled = Enum.MouseBehavior.Default, true
+	end
+end
+
 -- Antes del temblor de impacto (Boxer.client lo aplica en Camera + 1).
 RunService:BindToRenderStep("FightCamera", Enum.RenderPriority.Camera.Value - 1, step)
+RunService:BindToRenderStep("FightCameraCursor", Enum.RenderPriority.Camera.Value + 2, mouseAfterRoblox)

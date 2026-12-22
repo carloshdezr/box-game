@@ -62,7 +62,9 @@ list.Name, list.Size, list.Visible, list.Parent = "Destinos", UDim2.fromOffset(4
 Kit.Skin(list, "VidrioAzul", { Cut = 20 })
 for index, spec in ipairs({ { "Lobby", "Pin" }, { "Rings", "Corona" }, { "Fuerza" }, { "Velocidad" }, { "Stamina" }, { "Defensa" } }) do
 	local name = spec[1]
-	local b = iconButton(list, name, "Acero", spec[2] or "Stat" .. name, string.upper(name))
+	local island
+	for _, zone in ipairs(require(RS.Config.Travel).Islands) do if zone.Stat == name then island = zone end end
+	local b = iconButton(list, name, "Acero", spec[2] or "Stat" .. name, island and (island.Short or island.Title) or string.upper(name))
 	b.Position = UDim2.fromOffset(12 + ((index - 1) % 2) * 230, 12 + math.floor((index - 1) / 2) * 80)
 	b.Activated:Connect(function()
 		list.Visible = false

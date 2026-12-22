@@ -27,7 +27,7 @@ end
 local function publish(player, data)
 	publishVolume(player, data.Audio)
 	for _, name in ipairs(Stats.Names) do
-		player:SetAttribute(name, data[name])
+		player:SetAttribute(name, Stats.Fixed) -- «solo pelea» (2026-12-21): todos pelean con los mismos stats
 	end
 	player:SetAttribute("Rango", data.Rango)
 	player:SetAttribute("PuntosRango", data.PuntosRango)
@@ -238,6 +238,11 @@ local function load(player)
 		session.data = table.clone(record)
 		session.data.Session = nil
 		session.loaded = true
+		-- «Solo pelea» (2026-12-21): el rango sale de los puntos de rango (victorias PvP + bonos por racha).
+		-- A quien ya tenía datos se le respeta su rango o se le sube; nunca se le baja.
+		local data = session.data
+		data.PuntosRango = math.max(data.PuntosRango or 0, data.Victorias or 0)
+		data.Rango = Stats.HigherRank(data.Rango, Stats.RankFor(data.PuntosRango))
 	end
 	session.loading = false
 	publish(player, session.data)
@@ -254,6 +259,7 @@ function Service.GetSnapshot(player)
 		return nil
 	end
 	local snapshot = table.clone(session.data)
+	for _, name in ipairs(Stats.Names) do snapshot[name] = Stats.Fixed end -- stats fijos para pelear y para el físico
 	if snapshot.Appearance then snapshot.Appearance = table.clone(snapshot.Appearance) end
 	return snapshot
 end
@@ -270,7 +276,10 @@ function Service.SetAppearance(player, choice)
 	return true
 end
 
+-- «Solo pelea» (2026-12-21): los stats ya no cambian (todos pelean con Stats.Fixed). Se deja la función para que
+-- nada truene si alguien la llama, pero no guarda nada.
 function Service.SetStat(player, name, value)
+	if true then return false end
 	local session = sessions[player]
 	if not session or not session.loaded or session.finishing or closing
 		or player:GetAttribute("EstadoDatos") ~= "Listo" then
@@ -285,19 +294,25 @@ function Service.SetStat(player, name, value)
 	return true
 end
 
--- Suma una victoria (peleas ganadas en el ring). Solo agrega el campo Victorias; no toca stats ni rango.
+-- Suma una victoria PvP (2026-12-21, «solo pelea»): victoria, racha, puntos de rango (+ bono por racha) y rango.
+-- Contra Beto no se llama. Devuelve las victorias, los puntos ganados y el rango nuevo si subió.
 function Service.AddWin(player)
 	local session = sessions[player]
 	if not session or not session.loaded or session.finishing or closing
 		or player:GetAttribute("EstadoDatos") ~= "Listo" then
 		return nil
 	end
-	session.data.Victorias = (session.data.Victorias or 0) + 1
+	local data = session.data
+	data.Victorias = (data.Victorias or 0) + 1
 	-- Racha de victorias seguidas (2026-12-17, clasificación): campos opcionales Racha y MejorRacha.
-	session.data.Racha = (session.data.Racha or 0) + 1
-	session.data.MejorRacha = math.max(session.data.MejorRacha or 0, session.data.Racha)
-	publish(player, session.data)
-	return session.data.Victorias
+	data.Racha = (data.Racha or 0) + 1
+	data.MejorRacha = math.max(data.MejorRacha or 0, data.Racha)
+	local gained = Stats.PointsPerWin + (Stats.StreakBonus[data.Racha] or 0)
+	data.PuntosRango = (data.PuntosRango or 0) + gained
+	local before = data.Rango
+	data.Rango = Stats.HigherRank(data.Rango, Stats.RankFor(data.PuntosRango))
+	publish(player, data)
+	return data.Victorias, gained, data.Rango ~= before and data.Rango or nil
 end
 
 -- Una pelea perdida corta la racha de victorias (la mejor racha se queda).

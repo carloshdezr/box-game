@@ -209,7 +209,7 @@ Kit.Skin(tip, "VidrioAcero", { Cut = 13 })
 local tipTitle = text(tip, "CÓMO SUBIR DE RANGO", 14, UI.Gold, Kit.TitleFont, UDim2.fromOffset(12, 6), UDim2.new(1, -24, 0, 18))
 tipTitle.TextXAlignment = Enum.TextXAlignment.Left
 Kit.TextStroke(tipTitle, UI.Ink, 2)
--- Íconos grandes en vez de un párrafo: aparato → stat.
+-- Íconos grandes en vez de un párrafo (2026-12-21, «solo pelea»): ganar en PvP, rachas, rango y practicar.
 local tipRow = Instance.new("Frame")
 tipRow.Name, tipRow.BackgroundTransparency = "Iconos", 1
 tipRow.Position, tipRow.Size = UDim2.fromOffset(8, 26), UDim2.new(1, -16, 0, 62)
@@ -217,17 +217,17 @@ tipRow.Parent = tip
 local tipLayout = Instance.new("UIListLayout")
 tipLayout.FillDirection, tipLayout.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
 tipLayout.Padding, tipLayout.Parent = UDim.new(0, 6), tipRow
-for _, item in ipairs({ { "Fuerza", "Costal" }, { "Velocidad", "Pera" }, { "Stamina", "Cuerda" }, { "Defensa", "Esquives" } }) do
+for _, item in ipairs({ { "Medalla1", "Gana PvP" }, { "Estrella", "Rachas" }, { "Corona", "Sube" }, { "StatFuerza", "Practica" } }) do
 	local cell = Instance.new("Frame")
 	cell.BackgroundTransparency, cell.Size, cell.Parent = 1, UDim2.new(0.25, -6, 1, 0), tipRow
-	local bubble = Kit.Sprite(cell, "Stat" .. item[1], 38)
+	local bubble = Kit.Sprite(cell, item[1], 38)
 	bubble.AnchorPoint, bubble.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
 	local word = text(cell, item[2], 13, Color3.new(1, 1, 1), Kit.TitleFont, UDim2.fromOffset(0, 40), UDim2.new(1, 0, 0, 18))
 	Kit.TextStroke(word, UI.Ink, 2)
 end
 
 local save = Instance.new("TextButton")
-save.Name, save.Text, save.TextSize = "Confirmar", "¡LISTO, A ENTRENAR!", 24
+save.Name, save.Text, save.TextSize = "Confirmar", "¡LISTO, A PELEAR!", 24
 save.Position, save.Size = UDim2.fromOffset(284, HEIGHT - 120), UDim2.fromOffset(WIDTH - 300, 56)
 save.Parent = panel
 Kit.Button(save, "Verde", { Cut = 13, Glow = 0.5 })
@@ -258,7 +258,7 @@ save.Activated:Connect(function()
 	Choose:FireServer(choice)
 	task.delay(Settings.AppearanceRetrySeconds, function()
 		pending = false
-		save.Text = "¡LISTO, A ENTRENAR!"
+		save.Text = "¡LISTO, A PELEAR!"
 	end)
 end)
 Choose.OnClientEvent:Connect(function(ok)
