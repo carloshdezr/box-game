@@ -75,6 +75,8 @@ function Pass.Apply()
 	if not K or not K.Enabled then return end
 	for _, d in ipairs(workspace:GetDescendants()) do
 		if not d:IsA("BasePart") or isCharacter(d) then continue end
+		-- La sala VIP (2026-12-21) lleva su propio estilo de lujo: nogal, mármol negro y oro.
+		if d:FindFirstAncestor("SalaVIP") then continue end
 		local name, size = d.Name, d.Size
 		if d.Material == Enum.Material.Brick then
 			d.Material, d.Color, d.MaterialVariant = K.WallMaterial, K.Wall, ""

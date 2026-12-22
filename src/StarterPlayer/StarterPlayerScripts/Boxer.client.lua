@@ -72,7 +72,7 @@ local function playAt(name, position, pitch, volume)
 	local holder = Instance.new("Attachment")
 	holder.WorldPosition, holder.Parent = position, workspace.Terrain
 	local sound = base:Clone()
-	sound.Volume = base.Volume * (volume or 1)
+	sound.Volume = math.min(1, base.Volume * (volume or 1)) -- nunca arriba de 1
 	sound.PlaybackSpeed = (pitch or 1) * (1 + (math.random()*2-1)*Combat.AudioSync.PitchVariation)
 	sound.Parent = holder
 	if RunService:IsStudio() then sound:SetAttribute("OrdenAudioEn",workspace:GetServerTimeNow()) end
@@ -698,8 +698,10 @@ end
 -- Aviso de zona ("Zona de box") arriba al centro.
 local zoneNotice = Instance.new("TextLabel")
 zoneNotice.Name, zoneNotice.AnchorPoint = "AvisoZona", Vector2.new(0.5, 0)
-zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(520, 60), UDim2.new(0.5, 0, 0, 150) -- debajo del nombre de la zona (ZoneBanner)
-zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Kit.TitleFont, 44
+-- 2026-12-21: arriba al centro, justo debajo de la barra de Roblox (la gui no ignora el inset), más chico; ya no tapa
+-- al personaje. Dura Gym.EnterMessageSeconds y se desvanece.
+zoneNotice.Size, zoneNotice.Position = UDim2.fromOffset(340, 46), UDim2.new(0.5, 0, 0, Theme.Margin or 12)
+zoneNotice.BackgroundTransparency, zoneNotice.Font, zoneNotice.TextSize = 1, Kit.TitleFont, 30
 zoneNotice.TextColor3 = Theme.Accent
 zoneNotice.TextTransparency = 1
 zoneNotice.Visible, zoneNotice.Text, zoneNotice.Parent = false, "", gui
@@ -1092,7 +1094,10 @@ RunService.PreSimulation:Connect(function(dt)
 		local fade = TweenInfo.new(Gym.MessageFadeSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		-- 2026-12-20: al entrar por una pelea no sale «Zona de box»: ahí va «ROUND 1».
 		if boxing and not player:GetAttribute("EnPelea") then
-			zoneNotice.Text, zoneNotice.Visible = Gym.EnterMessage, true
+			-- 2026-12-21: el mismo letrero dice dónde entraste (gym de entrenamiento, ring VIP o zona de box).
+			local area = player:GetAttribute("Area")
+			zoneNotice.Text = area == "Gym" and (Gym.EnterMessageGym or Gym.EnterMessage) or area == "VIP" and (Gym.EnterMessageVIP or Gym.EnterMessage) or Gym.EnterMessage
+			zoneNotice.Visible = true
 			TweenService:Create(zoneNotice, fade, { TextTransparency = 0 }):Play()
 			Kit.Pop(zoneNotice, 0.7)
 			task.delay(Gym.MessageFadeSeconds + Gym.EnterMessageSeconds, function()

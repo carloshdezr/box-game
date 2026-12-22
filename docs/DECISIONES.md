@@ -1,5 +1,28 @@
 # Decisiones
 
+## 2026-12-21 · El juego se llama «Jab Legends» · [carlos-claude]
+- Decisión de Carlos: el nombre del juego es «JAB LEGENDS». Reemplaza el logo provisional «CLUB DE BOXEO» (2026-12-08) en:
+  - la lona y el faldón del ring;
+  - el letrero de la entrada;
+  - las puertas de vidrio;
+  - el póster «GRAN PELEA».
+- «Club de campeones» se queda como nombre del gimnasio.
+- Pantalla de carga propia en ReplicatedFirst (`PantallaCarga.client.lua`). Usa el ícono `docs/referencias/icono_jab_legends.png`, subido con el OK de Carlos.
+
+## 2026-12-21 · Cámara fija en pelea y portal de torneo · [carlos-claude]
+- La cámara de pelea mira siempre al rival y voltea al personaje. Es lo que pidió Carlos para celular, como Untitled Boxing Game.
+- Junto a las cuerdas la cámara no sale del ring y sube en lugar de alejarse. Así ni cuerdas ni postes tapan la vista.
+- Cambio de Carlos (mismo día): queda APAGADA por defecto y la pelea usa la cámara de antes. Quien la quiera la activa en Ajustes. La opción se guarda en el campo Audio (CamaraFija), es opcional y los datos viejos siguen siendo válidos.
+- Mientras no haya torneos, el portal y el botón TORNEOS solo avisan. La ventana «PRÓXIMAMENTE» queda para cuando Config/Torneo.Activo sea true.
+
+## 2026-12-21 · Sala VIP y paisaje · [carlos-claude]
+- Carlos eligió:
+  - Cofre VIP de 150 monedas al día, sin x2 y fuera del tope por hora.
+  - Guantes exclusivos con el nombre «Corona VIP».
+- El VIP no da ventaja en pelea. El ring privado da los mismos premios y solo quita la espera.
+- La cámara normal se aleja como máximo 28: la cámara de Roblox atraviesa el vidrio y dejaba ver el vacío.
+- El paisaje usa piezas simples sin luces propias, para seguir en 120 luces.
+
 ## 2026-12-21 · Reproducción con IDs permanentes · [codex]
 El cliente usa el nivel de Fisico en la precarga y la reproducción. Conserva las pistas cuyo ID no cambia al crecer, y mantiene las reglas de bucle y prioridad cuando sustituye las demás. El KO espera una duración válida antes de congelar su último cuadro. Cada operación e ID se conservan en el CSV para evitar duplicados al reanudar.
 

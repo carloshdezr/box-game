@@ -38,6 +38,7 @@ return {
 	-- La pared es de ladrillo hasta BoxWallBrick y vidrio arriba, para ver los rings desde la entrada.
 	BoxWallHeight = 12,
 	BoxWallBrick = 4.5,
+	BoxGlassClearTo = 18, -- vidrio claro solo frente a la plaza (|x| < 18); más allá, esmerilado (detrás hay bodega)
  BoxArches = { {Wall="Sur",At=0,Width=20} }, -- el pasillo central entra por aquí
 	ArchHeight = 10,
 	-- Zona de transición: entras al pasar el arco (EnterMargin studs adentro) y sales solo al
@@ -47,7 +48,9 @@ return {
 	-- Solo aquí hay modo pelea: combo, esquive con Espacio, bloqueo y cámara fija.
 	CombatZone = "Box",
 	EnterMessage = "Zona de box",
-	EnterMessageSeconds = 1.6,
+	EnterMessageGym = "Gym de entrenamiento", -- el mismo letrero al llegar al gym
+	EnterMessageVIP = "Ring VIP", -- y al acercarte al ring privado de la sala VIP
+	EnterMessageSeconds = 1.5, -- letreros de entrada a zonas (Zona de box y zonas del gym): ~1.5 s y se desvanecen
 	MessageFadeSeconds = 0.35,
 	-- Transiciones al entrar/salir (cámara, guantes y ambiente).
 	CameraBlendSeconds = 0.5,

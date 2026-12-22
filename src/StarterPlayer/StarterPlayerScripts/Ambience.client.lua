@@ -5,6 +5,7 @@ local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Gym = require(ReplicatedStorage:WaitForChild("Config"):WaitForChild("Gym"))
 local Config = Gym.Ambience
+local Musica = require(ReplicatedStorage.Config:WaitForChild("Musica"))
 local player = Players.LocalPlayer
 
 -- Luz cálida (ColorCorrection propio de este cliente).
@@ -55,11 +56,12 @@ local function channel(name, volume)
 	group.Name, group.Volume, group.Parent = name, volume, soundService
 	return group
 end
-local music, effects = channel("Musica",.4), channel("Efectos",1)
+local music, effects = channel("Musica",(Musica.MusicaPorDefecto/100)^Musica.Curva), channel("Efectos",(Musica.EfectosPorDefecto/100)^Musica.Curva)
+-- Todo sonido sin canal va a Efectos (golpes, campana, cajas, aparatos, público): así ninguno se salta el ajuste.
 local function route(obj)
 	if obj:IsA("Sound") and not obj.SoundGroup then obj.SoundGroup = effects end
 end
-for _, root in {workspace, pg, soundService} do
+for _, root in {workspace, pg, soundService, game:GetService("ReplicatedStorage")} do
 	root.DescendantAdded:Connect(route)
 	for _, obj in root:GetDescendants() do route(obj) end
 end
@@ -69,8 +71,9 @@ local function track(name,id,group,looped)
 	s.Volume, s.Looped, s.Parent = 0, looped == true, soundService
 	return s
 end
-local lobby = track("Lobby",9043887091,music,true)
-local fight = track("Pelea",9043899316,music,true)
+local lobbyPick = Musica.LobbyElegida
+local lobby = track("Lobby",Musica.Lobby[lobbyPick].Id,music,true)
+local fight = track("Pelea",Musica.Pelea.Id,music,true)
 local crowd = track("Gradas",9114012248,effects,true)
 local bag = track("Costales",9117969420,effects)
 local metal = track("Pesas",9116541944,effects)
@@ -124,44 +127,89 @@ local modal = Instance.new("ScreenGui")
 modal.Name, modal.ResetOnSpawn, modal.DisplayOrder, modal.Parent = "Mezclador",false,30,pg
 local panel = Instance.new("Frame")
 panel.Name, panel.AnchorPoint, panel.Position = "Volumen",Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
-panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,206),false,modal
+panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,332),false,modal
 Kit.WatchWindow(panel)
 Kit.Skin(panel,"VidrioOro",{Cut=16})
-Kit.Caption(Kit.Text(panel,"AUDIO",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)}),UDim2.fromScale(.59,1))
+Kit.Caption(Kit.Text(panel,"AJUSTES",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)}),UDim2.fromScale(.59,1))
 gear.Activated:Connect(function() panel.Visible = not panel.Visible end)
 button(panel,"Cerrar",276,10,"×").Activated:Connect(function() panel.Visible=false end)
 local scale = Instance.new("UIScale",panel)
 local function fit()
 	local size = modal.AbsoluteSize
-	scale.Scale = math.min(1,size.X/356,size.Y/222)
+	scale.Scale = math.min(1,size.X/356,size.Y/348)
 end
 modal:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 fit()
 local revision = 0
+-- El porcentaje que ve el jugador (la ganancia real del canal va en curva).
+local function percentOf(group) return math.round(100*group.Volume^(1/Musica.Curva)) end
 for i, group in {music,effects} do
 	local y = 63+(i-1)*65
 	local attr = "Vol"..group.Name
 	Kit.Text(panel,i==1 and "MÚSICA" or "EFECTOS",19,nil,{Position=UDim2.fromOffset(10,y),Size=UDim2.fromOffset(109,44)})
 	local number = Kit.Text(panel,"",20,nil,{Position=UDim2.fromOffset(181,y),Size=UDim2.fromOffset(84,44)})
 	local function set(value)
-		group.Volume = value/100
+		group.Volume = (value/100)^Musica.Curva -- curva: 10 % se oye bajito de verdad, 0 % es silencio
 		number.Text = value.."%"
-		if group == effects then player:SetAttribute("MezclaFX",value) end
+		if group == effects then player:SetAttribute("MezclaFX",value) end -- en %; PresentationAudio aplica la misma curva
 	end
-	local function read() set(player:GetAttribute(attr) or math.round(group.Volume*100)) end
+	local function percent() return percentOf(group) end
+	local function read() set(player:GetAttribute(attr) or (group == music and Musica.MusicaPorDefecto or Musica.EfectosPorDefecto)) end
 	read()
 	player:GetAttributeChangedSignal(attr):Connect(read)
 	for _, sign in {-1,1} do
 		local b = button(panel,group.Name..sign,sign<0 and 132 or 270,y,sign<0 and "−" or "+")
 		b.Activated:Connect(function()
-			set(math.clamp(math.round(group.Volume*100)+sign*10,0,100))
+			set(math.clamp(percent()+sign*10,0,100))
 			revision += 1
 			local rev = revision
 			task.delay(.18,function()
-				if revision==rev then remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100)) end
+				if revision==rev then remote:FireServer(percentOf(music),percentOf(effects),player:GetAttribute("CamaraFija") == true) end
 			end)
 		end)
 	end
+end
+-- 2026-12-21 · Cámara fija en pelea: Sí/No (se guarda con el audio; No por defecto).
+local function sendSettings()
+	remote:FireServer(percentOf(music),percentOf(effects),player:GetAttribute("CamaraFija") == true)
+end
+do
+	local y = 193
+	Kit.Text(panel,"CÁMARA FIJA\nEN PELEA",15,nil,{Position=UDim2.fromOffset(10,y-4),Size=UDim2.fromOffset(160,52),TextXAlignment=Enum.TextXAlignment.Left})
+	local toggle = Instance.new("TextButton")
+	toggle.Name, toggle.Size, toggle.Position, toggle.Text, toggle.Parent = "CamaraFija",UDim2.fromOffset(120,44),UDim2.fromOffset(194,y),"",panel
+	toggle.TextSize = 20
+	Kit.Button(toggle,"Verde",{Cut=9})
+	local function paint()
+		local on = player:GetAttribute("CamaraFija") == true
+		toggle.Text = on and "SÍ" or "NO"
+		Kit.Skin(toggle,on and "BotonVerde" or "BotonRojo",{Cut=9})
+	end
+	paint()
+	player:GetAttributeChangedSignal("CamaraFija"):Connect(paint)
+	toggle.Activated:Connect(function()
+		player:SetAttribute("CamaraFija", player:GetAttribute("CamaraFija") ~= true)
+		paint()
+		sendSettings()
+	end)
+end
+-- 2026-12-21 · Música del lobby a prueba: cambia de pista al momento (solo en esta sesión) para elegir una.
+do
+	local y = 253
+	Kit.Text(panel,"MÚSICA\nLOBBY",15,nil,{Position=UDim2.fromOffset(10,y-4),Size=UDim2.fromOffset(100,52),TextXAlignment=Enum.TextXAlignment.Left})
+	local pick = Instance.new("TextButton")
+	pick.Name, pick.Size, pick.Position, pick.Text, pick.Parent = "MusicaLobby",UDim2.fromOffset(206,44),UDim2.fromOffset(108,y),"",panel
+	pick.TextSize, pick.TextScaled = 14, true
+	Kit.Button(pick,"Azul",{Cut=9})
+	local function paint() pick.Text = Musica.Lobby[lobbyPick].Nombre.."  ▶" end
+	paint()
+	pick.Activated:Connect(function()
+		lobbyPick = lobbyPick % #Musica.Lobby + 1
+		lobby.SoundId, lobby.TimePosition = "rbxassetid://"..Musica.Lobby[lobbyPick].Id, 0
+		targets[lobby] = nil -- que el mezclador tome el volumen propio de la nueva pista
+		if targets[lobby] and targets[lobby] > 0 then lobby:Play() end
+		paint()
+	end)
 end
 local nextGym, wasKO = 0,false
 while gui.Parent do
@@ -172,8 +220,8 @@ while gui.Parent do
 	gear.Visible = not panel.Visible and char ~= nil and not fighting and not player:GetAttribute("Aparato")
 	if fighting or player:GetAttribute("Aparato") then panel.Visible=false end
 	gear.Text = icon.IsLoaded and "" or "♫"
-	mix(lobby,fighting and 0 or .52)
-	mix(fight,fighting and .6 or 0)
+	mix(lobby,fighting and 0 or Musica.Lobby[lobbyPick].Volumen)
+	mix(fight,fighting and Musica.Pelea.Volumen or 0)
 	mix(crowd,rings and .19 or 0)
 	if gym and os.clock() >= nextGym then
 		burst(math.random()<.7 and bag or metal,.19,1.55)

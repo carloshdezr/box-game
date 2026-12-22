@@ -144,9 +144,13 @@ Cosmetics.Entrances = {
 }
 -- 2026-12-19: diseño propio «jade» (verde esmeralda con vetas que brillan) y rayo verde; antes usaba «cristal» y salía casi blanco, como escarcha.
 table.insert(Cosmetics.Gloves,{Id="jade_t1",Name="Puños de jade",Rarity="Mitico",Design="jade",Color=C(20,170,90),Glow=C(90,255,150),GlowStrength=3,Effect="Lightning",FxColor=C(60,255,130),Pase="T1"})
+-- 2026-12-21: exclusivos del pase VIP (VIP = true): nunca salen en cajas ni en el pase; los tiene quien tenga el pase VIP
+-- mientras lo tenga (PlayerDataService.Owns). Solo cosméticos.
+table.insert(Cosmetics.Gloves,{Id="corona_vip",Name="Corona VIP",Rarity="Legendario",Design="corona_vip",Color=C(26,24,22),Glow=C(255,200,80),GlowStrength=1.6,VIP=true})
+table.insert(Cosmetics.Auras,{Id="dorada_vip",Name="Aura dorada VIP",Rarity="Legendario",Color=C(255,200,80),Effect="VIP",VIP=true})
 table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rarity="Mitico",Design="cristal",Color=C(142,207,235),Glow=C(190,235,255),GlowStrength=2,Effect="Ice",OnlyCrate="leyenda",Season=true})
 -- Efecto por guante: el suyo, o el de su rareza (Cosmetics.GloveFx). Shape queda solo para el sonido especial.
-local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"},jade_t1={"Crystal","Lightning"}}
+local special={oro={"Crown","Stars"},diamante={"Crystal","Ice"},corona={"Crown","Lightning"},corona_vip={"Crown","Stars"},dragon={"Dragon","Fire"},galaxia={"Orbit","Stars"},escarcha_2026={"Crystal","Ice"},jade_t1={"Crystal","Lightning"}}
 for _,g in Cosmetics.Gloves do
  if g.Rarity=="Raro" and not g.Design then g.Design="base_neon" g.Glow=g.Glow or g.Color g.GlowStrength=g.GlowStrength or Cosmetics.RareGlow end
  local spec=special[g.Id] if spec then g.Shape=spec[1] g.Effect=g.Effect or spec[2] end
@@ -238,7 +242,7 @@ function Cosmetics.Pool(crate, rarity)
 	for _, info in ipairs(Cosmetics.Kinds) do
 		local kind = info.Kind
 		for _, item in ipairs(Cosmetics[info.Items]) do
-			if item.Rarity == rarity and not item.Default and not item.Free and not item.Pase and (crate.Premium or not item.Exclusive)
+			if item.Rarity == rarity and not item.Default and not item.Free and not item.Pase and not item.VIP and (crate.Premium or not item.Exclusive)
 				and (not item.OnlyCrate or item.OnlyCrate==crate.Id)
 				and (not item.Season or (os.time()>=Cosmetics.Season.Starts and os.time()<Cosmetics.Season.Ends)) then
 				table.insert(list, { Kind = kind, Id = item.Id })

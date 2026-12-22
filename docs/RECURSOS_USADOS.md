@@ -1,5 +1,22 @@
 # Recursos usados de la Creator Store
 
+## 2026-12-21 · Ícono de Jab Legends (OK de Carlos)
+
+`docs/propuestas-claude/jab-legends/icono_carga_512.png` (de `docs/referencias/icono_jab_legends.png`, reducido a 512 px) · `rbxassetid://70498266951458`. Se usa en la pantalla de carga (`src/ReplicatedFirst/PantallaCarga.client.lua`).
+
+## 2026-12-21 · Guante «Corona VIP» (OK de Carlos)
+
+Las texturas están pintadas por código en Blender y Pillow (`tools/guantes/pintar_guantes.py`, diseño `corona_vip`), sin IA. Los archivos están en `tools/lowpoly/exportar/guantes/`.
+
+| Imagen | Archivo | ID |
+|---|---|---|
+| Color | corona_vip_color.png | 71539825013840 |
+| Brillo | corona_vip_brillo.png | 75253341438492 |
+| Metal | metal_corona_vip.png | 88162453112169 |
+| Ícono de tienda | iconos/corona_vip.png | 134699199656486 |
+
+La rugosidad es la compartida de siempre (114697644664857). Se usan en `AparienciaGuantes.corona_vip`, `Config/GloveIcons.lua` y `tools/guantes/ids.json`. La hoja aprobada es `propuestas-claude/vip-torneo-camara/hoja_guante_corona_vip.jpg`.
+
 ## 2026-12-20 · Acabados y medallas del Club
 
 - [Club.png](propuestas-codex/hud-nuevo/Club.png) · `rbxassetid://86192474578953`. Atlas transparente de cuero, tornillos, oro, medalla, moneda, placas y botones. 1024 × 1024.

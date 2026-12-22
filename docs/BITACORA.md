@@ -1,5 +1,203 @@
 # Bitácora
 
+## 2026-12-21 20:45 · [carlos-claude] · Ícono en la pantalla de carga
+- Qué hice: con el OK de Carlos subí el ícono de 512 px (rbxassetid://70498266951458) y lo puse en `ICONO` de PantallaCarga. Tomé las capturas que faltaban: pantalla de carga con el ícono (carga_icono_1 a carga_icono_6) y los letreros nuevos (despues_entrada_fuera, despues_entrada_puertas, despues_ring_lona y despues_ring_vip).
+- Archivos tocados: src/ReplicatedFirst/PantallaCarga.client.lua, docs/RECURSOS_USADOS.md y capturas en docs/propuestas-claude/jab-legends/.
+- Cómo probarlo: al darle Play se ve el ícono con la barra dorada. Luego se desvanece y aparece el lobby.
+- Qué quedó mal o pendiente: nada de este cambio. El nombre y el ícono de la página de Roblox ya los cambió Carlos; no se tocaron.
+- Siguiente paso recomendado: abrir y juntar el PR de carlos/zonas-paisaje-vip.
+
+## 2026-12-21 20:15 · [carlos-claude] · El juego se llama Jab Legends
+- Qué hice:
+  - Busqué el nombre viejo en todo el juego. Era el logo provisional «CLUB DE BOXEO», que aparecía en:
+    - la lona y el faldón de los rings (FightService);
+    - el letrero de la entrada (GymService);
+    - el póster «GRAN PELEA» y las puertas de vidrio «CLUB/BOXEO» (GymDecor).
+  - Todo quedó como «JAB LEGENDS» / «JAB» y «LEGENDS». El letrero «CLUB DE CAMPEONES» sobre la entrada al box no cambia: es el nombre del gimnasio.
+  - Docs: README, DISENO_JUEGO, DECISIONES y ESTADO. `default.project.json` pasa a llamarse «jab-legends».
+  - No había pantalla de carga propia: creé `src/ReplicatedFirst/PantallaCarga.client.lua`.
+    - Fondo azul marino, logo, barra dorada y «CARGANDO EL CLUB DE CAMPEONES…».
+    - Se va cuando el juego cargó, tu personaje existe y la cola de recursos bajó. Dura mínimo 2,5 s y máximo 14 s.
+    - Agregué ReplicatedFirst al proyecto y a `tools/mcp_sync.py`.
+  - El ícono (docs/referencias/icono_jab_legends.png) NO se subió: espera el OK de Carlos. La versión de 512 px está lista en docs/propuestas-claude/jab-legends/icono_carga_512.png. Mientras tanto la pantalla muestra «JAB LEGENDS» en texto dorado.
+- Cómo probarlo:
+  - Al darle Play se ve la pantalla de carga (capturas carga_1 a carga_4) y luego se desvanece.
+  - En el servidor: 11 textos «JAB LEGENDS», «JAB» y «LEGENDS» en el mapa, y 0 «CLUB DE BOXEO».
+- Qué quedó mal o pendiente:
+  - Studio no estaba dibujando el mundo 3D en las capturas: gris también con la pantalla de carga apagada, así que no es por el cambio. Por eso no hay capturas de los letreros.
+  - Falta subir el ícono.
+  - El nombre de la experiencia en la página de Roblox no se tocó.
+- Siguiente paso recomendado: con el OK, subir el ícono y poner su ID en `ICONO` de PantallaCarga.
+
+## 2026-12-21 19:30 · [carlos-claude] · Volumen: curva, canciones igualadas y valores por defecto
+- Qué hice (Carlos: «la música se oye muy alta aunque esté en 10 %»):
+  - Revisé todos los sonidos en Play:
+    - Todos los `Sound` pasan por el canal MÚSICA o EFECTOS. También se cubren los que aparecen en ReplicatedStorage.
+    - Los `AudioPlayer` de PresentationAudio no pasan por canales y ya aplicaban el % de EFECTOS; ahora usan la misma curva.
+    - Sonidos con volumen arriba de 1: impactos de golpe 1,05–1,4, con productos de hasta 1,5; OrbitHit 1,9; la sala de sonidos de prueba hasta 2.
+  - Curva: ganancia = (%/100)^2 (`Config/Musica.Curva`). Así 10 % equivale a 1 % de antes y 0 % es silencio.
+  - Canciones igualadas por PlaybackLoudness medio (medido en Studio con el canal en silencio), cada una con su propio volumen:
+
+    | Canción | Medido | Volumen antes | Volumen ahora |
+    |---|---|---|---|
+    | Lo-fi | 254 | 0,52 | 0,43 |
+    | Fight Pulse | 148 | 0,52 | 0,74 |
+    | Old School | 174 | 0,52 | 0,63 |
+    | Rise Up | 221 | 0,52 | 0,50 |
+    | Pelea | 418 | 0,60 | 0,31 |
+
+    - Antes la pelea sonaba 2,3 veces más fuerte que el lobby. Ahora el lobby queda en ≈ 110 y la pelea en ≈ 130.
+    - Público y gym (≤ 8 de media, golpes de costal con pico ≈ 230 × 0,19) ya estaban bajos: sin cambio.
+  - Ningún sonido pasa de 1:
+    - Los volúmenes de Combat.Sounds van ÷1,5, así que la mezcla entre golpes es la misma.
+    - `math.min(1, …)` en Boxer y PresentationAudio.
+    - OrbitHit queda en 1 y la sala de sonidos en tope 1.
+  - Por defecto, para jugadores nuevos: música 30 % y efectos 60 % (antes 40 % y 100 %).
+- Archivos tocados: Config/Musica, Config/Combat, Config/Presentation, PresentationAudio, Ambience, Boxer, SalaSonidos y PlayerDataService.
+- Cómo probarlo (Play con datos reales de Carlos, música en 10 %):
+  - El canal MÚSICA queda en 0,010 (antes 0,100) y la pista del lobby suena a 0,43 × 0,01.
+  - Revisión en Play: 0 sonidos arriba de 1, 0 sonidos sin canal.
+  - revisar_ui.sh: 0 hallazgos.
+- Qué quedó mal o pendiente:
+  - Los golpes suenan unos 3,5 dB más bajos que antes con EFECTOS al 100 %.
+  - Los jugadores que ya tenían un % guardado lo conservan, pero ahora suena más bajo por la curva.
+- Siguiente paso recomendado: Carlos escucha con música en 30 % y efectos en 60 % y elige la pista del lobby.
+
+## 2026-12-21 18:40 · [carlos-claude] · Puerta de la sala VIP y opciones de música del lobby
+- Qué hice:
+  1. Sala VIP:
+     - Las pilastras (columnas con su lamparita) ya no se ponen delante de la puerta al lobby, de la vitrina ni del espejo. Las tres estaban tapadas a medias.
+     - La puerta gris lisa ahora es un portal: marco dorado con base, doble hoja de nogal con tableros y jaladeras doradas, y el letrero LOBBY centrado arriba.
+     - La puerta quedó delante del lambrín para que las molduras no la crucen.
+  2. Música del lobby:
+     - Nuevo `Config/Musica.lua` con la pista actual (Lo-fi Chill A) y 3 opciones con más energía de la biblioteca con licencia de Roblox (gratis):
+       - 1 · Hip Hop Fight Pulse (DistroKid, 101288173080645, 2:29)
+       - 2 · Earned Respect, Old School Hip Hop Workout (DistroKid, 98878391511218, 4:46)
+       - 3 · Rise To The Challenge (A) (APM, instrumental 110 bpm, 1846690933, 2:28)
+     - En Ajustes hay una fila «MÚSICA LOBBY» que cambia de pista al momento. No se guarda: es para que Carlos escuche y elija.
+     - El volumen del lobby bajó de 0,52 a 0,45. El de pelea sigue en 0,6.
+- Archivos tocados: MonetizationService.lua, Config/Musica.lua (nuevo), Ambience.client.lua, capturas en docs/propuestas-claude/vip-puerta-musica/.
+- Cómo probarlo:
+  - En Play, una revisión automática no encontró ninguna pilastra chocando con otra pieza de la sala (20 pilastras).
+  - Las 4 pistas cargan. Al tocar el botón cambia la pista y sigue sonando a 0,45.
+  - revisar_ui.sh: 0 hallazgos en PC, tableta y celular. Studio quedó en datos reales.
+- Qué quedó mal o pendiente:
+  - No puedo escuchar el audio, así que elegí por nombre y descripción. Las de DistroKid podrían traer voz.
+  - En los datos de Carlos la música está en 0%: hay que subirla en Ajustes para oírla.
+- Siguiente paso recomendado: Carlos elige una pista y se pone su número en `LobbyElegida` (se puede quitar la fila de prueba de Ajustes).
+
+## 2026-12-21 17:55 · [carlos-claude] · Guante Corona VIP activo y cámara fija apagada por defecto
+- Qué hice:
+  - Con el OK de Carlos subí las 4 imágenes del guante «Corona VIP» (color, brillo, metal e ícono). Lo activé con su propio diseño: plantilla `AparienciaGuantes.corona_vip`, `Design="corona_vip"` en Cosmetics y su ícono en GloveIcons.
+  - Cambio de plan de Carlos: la cámara fija en pelea queda APAGADA por defecto, y la pelea vuelve a usar la cámara de antes.
+    - El código y el interruptor «Cámara fija en pelea» siguen en Ajustes, con No de inicio.
+    - Solo se activa si el jugador elige Sí (`Audio.CamaraFija == true`).
+    - No seguí ajustando la parte de las cuerdas.
+- Archivos tocados:
+  - Guante: AparienciaGuantes.model.json, Config/Cosmetics.lua, Config/GloveIcons.lua, tools/guantes/ids.json y el ícono en tools/lowpoly/exportar/guantes/iconos/.
+  - Cámara: FightCamera.client.lua, Ambience.client.lua, MonetizationService.lua, PlayerDataService.lua y Config/Camera.lua.
+  - Docs: RECURSOS_USADOS.md.
+- Cómo probarlo:
+  - Datos en copia, CamaraFija=false de inicio. En una pelea contra Beto se ve la cámara de siempre (despues_camara_normal_pc.jpg) y el personaje no voltea solo.
+  - Al ganar, la cámara regresa a la de la zona de box igual que en main.
+  - En el espejo VIP el guante usa la plantilla corona_vip. Volví a modo real.
+- Qué quedó mal o pendiente:
+  - Justo después de subir, el guante se veía blanco en la prueba: Roblox suele tardar unos minutos en aprobar imágenes nuevas. No pude confirmarlo con PreloadAsync, que también falla con imágenes viejas que sí funcionan. Hay que revisarlo a ojo en el espejo VIP.
+- Siguiente paso recomendado: revisar el guante en el espejo VIP cuando Roblox apruebe las imágenes y abrir el PR.
+
+## 2026-12-21 16:57 · [carlos-claude] · Cámara fija, portal de torneo y sala VIP de lujo
+- Qué hice (rama carlos/zonas-paisaje-vip):
+  1. Guante «Corona VIP»: pinté sus texturas (cuero negro, ribetes dorados, corona dorada en el dorso y corona negra en la muñequera dorada) y su ícono de tienda en Blender. Hoja en docs/propuestas-claude/vip-torneo-camara/hoja_guante_corona_vip.jpg. NO subí nada: espera el OK de Carlos (serían 4 imágenes). Mientras tanto el juego sigue usando el diseño «corona».
+  2. Arriba de la entrada del lobby (lado de los rings): ventanal alto esmerilado con parteluces de acero, viga con cartelas y letrero «CLUB DE CAMPEONES».
+  3. Sala VIP de lujo:
+     - Muros de nogal con lambrín, pilastras y molduras doradas, techo de casetones y piso de duela oscura.
+     - Alfombra roja con postes y cordón desde la puerta hasta el ring.
+     - Vitrina de campeones con 2 cinturones y 8 trofeos, letrero grande «SALA VIP» y barra con botellas y bancos.
+     - Cofre diario grande sobre pedestal con aro de luz, chispas y letrero «COFRE DIARIO».
+     - Espejo grande con filo de luz y letrero «PRUÉBATE COSMÉTICOS».
+     - Siguen 2 luces reales (tope de 120). EstiloClaroPass ya no la repinta.
+  4. Portal del modo torneo al fondo del pasillo de la zona de box:
+     - Arco dorado con cinturón, energía en pausa, cadenas con candado y el letrero «MODO TORNEO · PRÓXIMAMENTE».
+     - Al acercarse o al usarlo sale «Los torneos llegan pronto», y el botón TORNEOS da el mismo aviso.
+     - Para conectarlo después basta Config/Torneo.Activo = true (TorneoPortal.lua).
+  5. Cámara fija en pelea (PC y celular):
+     - Va detrás y arriba del jugador mirando al rival, y el personaje voltea solo.
+     - Junto a las cuerdas no sale del ring: sube un poco.
+     - Al terminar vuelve a la normal.
+     - Opción «Cámara fija en pelea» Sí/No en Ajustes: se guarda con el audio y es Sí por defecto. El panel ahora se llama AJUSTES.
+  6. Memoria: cerré el lugar y lo volví a abrir. Medí main y la rama con el mismo recorrido (A/B/A).
+- Archivos tocados:
+  - Configuración: Config/Camera, Monetizacion y Torneo (nuevo).
+  - Servidor: Services/TorneoPortal (nuevo), MonetizationService, GymService, EstiloClaroPass, PlayerDataSchema, PlayerDataService y Main.
+  - Cliente: FightCamera, Ambience, Ofertas y Clasificacion.
+  - Herramientas: tools/guantes/pintar_guantes.py e iconos_guantes.py.
+  - Capturas: docs/propuestas-claude/vip-torneo-camara/.
+- Cómo probarlo:
+  - Datos en copia: pelea contra Beto con la cámara fija.
+    - De lado: la cámara se movió como máximo 0,72 studs y giró 3,5° por cuadro, sin saltos.
+    - El jugador siempre mira al rival (0,97–0,98 de 1).
+    - En la esquina la cámara se queda dentro del ring.
+  - En el emulador de celular también sigue detrás. El portal y el botón TORNEOS dan «Los torneos llegan pronto».
+  - revisar_ui.sh pelea: 0 hallazgos en PC, tableta y celular. Volví al modo real (DatosPrueba nil).
+- Memoria y rendimiento (Studio recién reabierto, cliente, mismo recorrido):
+
+  | Medida | Main | Rama |
+  |---|---|---|
+  | Memoria total | 3165 y 2451 MB | 3210 y 2474 MB |
+  | Memoria por tipo | | Internal +22 a +35, LuaHeap +30 a +40, BaseParts +3 MB |
+  | FPS | 60 | 60 |
+  | 5% peores | 55,4–56,0 | 55,6–55,9 |
+  | Piezas en servidor | 4126 | 5512 |
+  | Luces | 121 | 120 |
+
+  - El total de Studio salta ±700 MB entre corridas porque incluye el editor. Comparando corridas cercanas, la rama suma unos 40–60 MB.
+- Qué quedó mal o pendiente:
+  - El guante Corona VIP espera el OK para subir 4 imágenes.
+  - Cerca de las cuerdas la cámara fija queda más alta y mira más hacia abajo. Hay que probarla en un celular real.
+  - Al cerrar el lugar sin guardar, Studio lo volvió a abrir con los scripts sincronizados adentro. Parece que el lugar conserva los cambios al cerrarse, como en Team Create. No le di guardar.
+- Siguiente paso recomendado: Carlos prueba la cámara fija en su celular y da OK (o cambios) al guante Corona VIP para subirlo y activarlo.
+
+## 2026-12-21 16:12 · [carlos-claude] · Zonas, paisaje y sala VIP
+- Qué hice: cuatro cosas, en la rama carlos/zonas-paisaje-vip.
+  1. Letrero de zona: «Zona de box», «Gym de entrenamiento» y «Ring VIP» salen arriba al centro, más chicos. Duran 1,5 s y se desvanecen.
+  2. Huecos: la pared entre la plaza y la zona de box ya llega hasta el techo, y el vidrio de las alas es esmerilado. La cámara normal se aleja como máximo 28. Ningún ángulo deja ver el vacío.
+  3. Paisaje: alrededor del box y del gym hay terreno, banquetas, calle con líneas y cebra, árboles, postes, edificios bajos con ventanas y toldos, un horizonte de rascacielos y nubes. Las ventanas del gym tienen marco, parteluces, alféizar y reflejo.
+  4. Sala VIP:
+     - Cofre diario de 150 monedas.
+     - Ring privado: pelea contra Beto, o tapetes para retar a amigos, sin fila.
+     - Espejo de prueba: guantes, auras y festejos durante 60 s sin comprarlos.
+     - Guantes «Corona VIP» y «Aura dorada VIP», exclusivos del pase.
+     - La tarjeta de PASES lista 5 ventajas.
+     - Los amigos de un VIP pueden entrar mientras él esté dentro.
+- Archivos tocados:
+  - Configuración: Config/Paisaje (nuevo), Gym, Camera, Lighting, Monetizacion, Cosmetics, Energia.
+  - Servidor: Services/Paisaje (nuevo), Main, GymService, GymAnnex, LightingService, FightService, ZoneService, MonetizationService, EconomyService, PlayerDataService, PlayerDataSchema.
+  - Cliente: EspejoVIP (nuevo), Boxer, ZoneBanner, FightCamera, Crates, MatchPads, FightIntro, ResultadoPelea.
+  - Herramientas: tools/ui/revision/capturas_vistas.sh, rendimiento_paisaje.lua.
+  - Capturas: docs/propuestas-claude/zonas-paisaje-vip/.
+- Cómo probarlo: en 111090309292395, en modo copia.
+  - Cofre: +150 la primera vez (196 → 346) y nada la segunda, con el aviso de horas restantes.
+  - Espejo: abre el panel, viste corona_vip y dorada_vip sin cambiar el guante guardado (dragon).
+  - Ring VIP: pelea contra Beto terminada por KO; el resultado dice «RING VIP · SPARRING».
+  - revisar_ui.sh pelea: 0 hallazgos en PC, tableta y celular.
+  - Volví al modo real (DatosPrueba nil).
+- Rendimiento (Studio, cliente):
+
+  | Medida | Antes | Después |
+  |---|---|---|
+  | FPS en lobby, rings y gym | 60,2 | 59,8 a 60,2 |
+  | 5% peores | 55,5 a 56,0 | 55,2 a 56,3 |
+  | Piezas en servidor | 4154 | 5154 |
+  | Sombras | 1135 | 1314 |
+  | Luces | 121 | 120 |
+
+  La memoria marcó 2,5 GB contra 1,1 GB antes, pero al borrar el paisaje en vivo solo bajó 15 MB. La subida viene de la sesión larga de Studio, no del paisaje.
+- Qué quedó mal o pendiente:
+  - El guante Corona VIP no tiene render de Blender: usa la figura 3D. Un ícono nuevo necesita hoja y OK antes de subirlo.
+  - La memoria hay que medirla otra vez con Studio recién abierto.
+  - Falta probar con un amigo real dentro de la sala VIP y medir en un celular de verdad.
+- Siguiente paso recomendado: Carlos revisa el PR y las capturas, prueba la sala VIP con un amigo y decide si quiere render del guante Corona VIP.
+
 ## 2026-12-21 14:56 · [codex] · Animaciones
 - Qué hice: con el OK de Carlos subí primero Box_Jab_Flaco y comprobé el jab de 0,40 s en Play. Después subí 195 más a zToT1x. Las 196 quedaron aprobadas con su nombre original y sin fallos. Guardé cada operación e ID en el CSV e integré los 240 destinos. Apagué OwnerTestEnabled según PUBLICAR y confirmé BoxPlayerData_v1. No publiqué el lugar.
 - Archivos tocados: Config/Boxer, Config/Persistence, BoxerAnimations, FightIntro, tools/animation_receipts.py, studio_mcp.py, export_animations.py, LOTE_ANIMACIONES.csv, SUBIR_ANIMACIONES, PUBLICAR, ESTADO, DECISIONES y BITACORA.

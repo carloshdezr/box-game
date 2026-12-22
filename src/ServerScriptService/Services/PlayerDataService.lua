@@ -5,6 +5,7 @@ local Config = require(game:GetService("ReplicatedStorage").Config.Persistence)
 local Stats = require(game:GetService("ReplicatedStorage").Config.Stats)
 local Appearance = require(game:GetService("ReplicatedStorage").Config.Appearance)
 local Schema = require(script.Parent.PlayerDataSchema)
+local Musica = require(game:GetService("ReplicatedStorage").Config.Musica)
 
 local Service = {}
 local sessions = {}
@@ -17,8 +18,10 @@ local function status(player, value)
 end
 
 local function publishVolume(player, audio)
-	player:SetAttribute("VolMusica", audio and audio.Musica or 40)
-	player:SetAttribute("VolEfectos", audio and audio.Efectos or 100)
+	-- Jugadores nuevos: 30 % música y 60 % efectos (Config/Musica).
+	player:SetAttribute("VolMusica", audio and audio.Musica or Musica.MusicaPorDefecto)
+	player:SetAttribute("VolEfectos", audio and audio.Efectos or Musica.EfectosPorDefecto)
+	player:SetAttribute("CamaraFija", audio ~= nil and audio.CamaraFija == true) -- No por defecto
 end
 
 local function publish(player, data)
@@ -343,6 +346,9 @@ end
 
 local LISTS = { Guante = "Guantes", Remate = "Remates", Festejo = "Festejos", Aura = "Auras", Entrada = "Entradas", Pose = "Poses" }
 function Service.Owns(player, kind, id)
+	-- Exclusivos VIP (Config/Cosmetics → VIP): son de quien tenga el pase, mientras lo tenga.
+	local item = require(game.ReplicatedStorage.Config.Cosmetics).Item(kind, id)
+	if item and item.VIP then return player:GetAttribute("PaseVIP") == true end
 	local session = ready(player)
 	local c = session and session.data.Cosmeticos
 	return c ~= nil and LISTS[kind] ~= nil and table.find(c[LISTS[kind]] or {}, id) ~= nil

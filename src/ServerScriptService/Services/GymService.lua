@@ -115,7 +115,7 @@ function Gym.Build()
   if side<0 then windowWall("ParedEntrada","x",S,-W,-door,xs) else windowWall("ParedEntrada","x",S,door,W,xs) end
  end
  part(shell,"Dintel",Vector3.new(Building.DoorWidth,H-12,1),Vector3.new(0,12+(H-12)/2,S),palette.Brick,Enum.Material.Brick)
- sign(shell,"Entrada",Vector3.new(0,15,S+.6),"CLUB DE BOXEO",Theme.UI.Red,24,4.4,"Both","StatFuerza")
+ sign(shell,"Entrada",Vector3.new(0,15,S+.6),"JAB LEGENDS",Theme.UI.Red,24,4.4,"Both","StatFuerza")
  local arch=Building.BoxArches[1]
  local half=arch.Width/2
  -- Ladrillo abajo y vidrio arriba: desde la entrada se ve la fila de rings del fondo.
@@ -125,13 +125,49 @@ function Gym.Build()
   part(shell,"ParedBox",Vector3.new(W-half,brick,1),Vector3.new(x,.5+brick/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
   local glassHeight=Building.BoxWallHeight-brick
   if glassHeight>0 then
-   local glass=part(shell,"VidrioBox",Vector3.new(W-half,glassHeight,0.4),Vector3.new(x,.5+brick+glassHeight/2,box.MaxZ),Color3.fromRGB(190,225,255),Enum.Material.Glass)
-   glass.Transparency,glass.CastShadow=0.75,false
+   -- 2026-12-21: junto al arco el vidrio sigue claro (se ven los rings desde la plaza); más allá de los muros de la
+   -- plaza (BoxGlassClearTo) es esmerilado: detrás solo hay bodega. Opaco a la cámara (Transparency < 0.25).
+   local clearTo=math.clamp(Building.BoxGlassClearTo or W,half,W)
+   for _,seg in ipairs({{half,clearTo,true},{clearTo,W,false}}) do
+    local a0,a1,clear=seg[1],seg[2],seg[3]
+    if a1-a0>0.05 then
+     local glass=part(shell,clear and "VidrioBox" or "VidrioBoxEsmerilado",Vector3.new(a1-a0,glassHeight,0.4),Vector3.new(side*(a0+a1)/2,.5+brick+glassHeight/2,box.MaxZ),clear and Color3.fromRGB(190,225,255) or Color3.fromRGB(214,222,226),Enum.Material.Glass)
+     glass.Transparency,glass.CastShadow=clear and 0.75 or 0.12,false
+    end
+   end
    part(shell,"MarcoVidrio",Vector3.new(W-half,0.5,1.2),Vector3.new(x,.5+Building.BoxWallHeight-0.25,box.MaxZ),palette.Gold,Enum.Material.Metal)
    for i=0,math.floor((W-half)/10) do
     part(shell,"MarcoVidrio",Vector3.new(0.5,glassHeight,1.1),Vector3.new(side*(half+i*10),.5+brick+glassHeight/2,box.MaxZ),palette.Steel,Enum.Material.Metal)
    end
   end
+ end
+ -- 2026-12-21: el muro entre plaza y rings sube hasta el techo. Antes medía 12 y por encima la cámara veía la
+ -- espalda de los muros de la plaza, sus columnas sueltas y las bodegas vacías de los lados.
+ local wallTop=.5+Building.BoxWallHeight
+ if H>wallTop then
+  part(shell,"ParedBoxAlta",Vector3.new(W*2,H-wallTop,1),Vector3.new(0,(wallTop+H)/2,box.MaxZ),palette.Brick,Enum.Material.Brick)
+  for _,face in ipairs({-1,1}) do -- moldura en la junta con el vidrio, por los dos lados
+   part(shell,"MolduraBoxAlta",Vector3.new(W*2,0.6,0.5),Vector3.new(0,wallTop+0.3,box.MaxZ+face*0.7),palette.Steel,Enum.Material.Metal)
+  end
+  -- 2026-12-21: del lado de los rings ya no es un muro blanco liso: ventanal alto esmerilado con parteluces de acero,
+  -- viga de remate y el letrero del club al centro (Carlos: «se ve quemado y vacío»).
+  local inner=box.MaxZ-0.65
+  local glassBottom,glassTop=wallTop+1.4,H-1.6
+  local glassMid=(glassBottom+glassTop)/2
+  local glass=part(shell,"VentanalBoxAlto",Vector3.new(W*2-8,glassTop-glassBottom,0.2),Vector3.new(0,glassMid,inner),Color3.fromRGB(78,96,112),Enum.Material.Glass)
+  glass.Reflectance,glass.CastShadow=0.1,false
+  local frame=Color3.fromRGB(38,42,50)
+  for x=-(W-4),W-4,7 do
+   part(shell,"ParteluzBoxAlto",Vector3.new(0.5,glassTop-glassBottom+0.4,0.45),Vector3.new(x,glassMid,inner-0.2),frame,Enum.Material.Metal).CastShadow=false
+  end
+  for _,y in ipairs({glassBottom,glassMid,glassTop}) do
+   part(shell,"TravesanoBoxAlto",Vector3.new(W*2-8,0.4,0.45),Vector3.new(0,y,inner-0.2),frame,Enum.Material.Metal).CastShadow=false
+  end
+  part(shell,"VigaBoxAlta",Vector3.new(W*2,1.2,1.1),Vector3.new(0,H-0.7,inner-0.4),palette.Steel,Enum.Material.Metal)
+  for _,x in ipairs({-W+2,-W/2,0,W/2,W-2}) do -- cartelas de la viga
+   part(shell,"CartelaBoxAlta",Vector3.new(1,2.2,1),Vector3.new(x,H-2.2,inner-0.45),palette.Steel,Enum.Material.Metal).CastShadow=false
+  end
+  sign(shell,"LetreroClub",Vector3.new(0,glassMid,inner-0.75),"CLUB DE CAMPEONES",Theme.UI.Gold or palette.Gold,30,4.6,"Front","Trofeo")
  end
  part(shell,"DintelBox",Vector3.new(arch.Width,Building.BoxWallHeight-Building.ArchHeight,1),Vector3.new(0,.5+(Building.BoxWallHeight+Building.ArchHeight)/2,box.MaxZ),palette.AccentRed)
  sign(shell,"ZonaBox",Vector3.new(0,11.55,box.MaxZ+.65),"RINGS  1 – 8",Theme.UI.Red,16,2.4,"Back","StatFuerza")

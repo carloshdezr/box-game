@@ -1,0 +1,4 @@
+vip_puerta -1596 26 14 -1596 25 31
+vip_puerta_lado -1585 27 18 -1598 24 29
+vip_muro_norte -1596 27 -14 -1596 26 -31
+vip_espejo -1640 27 -6 -1652 24 -6

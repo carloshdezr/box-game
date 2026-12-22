@@ -1,5 +1,26 @@
 # Estado actual del proyecto
 
+## Nombre: Jab Legends · 2026-12-21 · [carlos-claude]
+- [x] «CLUB DE BOXEO» → «JAB LEGENDS» en ring, entrada, puertas y póster. «Club de campeones» se queda para el gimnasio.
+- [x] Pantalla de carga propia con el ícono de Jab Legends (rbxassetid://70498266951458).
+- [x] El nombre y el ícono de la página de Roblox los cambió Carlos a «Jab Legends».
+
+## Cámara fija, portal de torneo y sala VIP de lujo · 2026-12-21 · [carlos-claude]
+- [x] Cámara fija en pelea (PC y celular) como opción en Ajustes: APAGADA por defecto por decisión de Carlos.
+- [x] Portal del modo torneo apagado al fondo de la zona de box. TORNEOS da el aviso «Los torneos llegan pronto».
+- [x] Puerta al lobby de la sala VIP despejada (sin pilastras delante) y con portal de nogal y oro.
+- [x] Volumen en curva (10 % ya suena bajo), canciones igualadas, nada arriba de 1; por defecto música 30 % y efectos 60 %.
+- [ ] Música del lobby: 3 opciones con más energía en Ajustes («MÚSICA LOBBY»), falta que Carlos elija.
+- [x] Sala VIP de lujo con alfombra al ring, vitrina, cofre grande y espejo con letreros. Ventanal y letrero sobre la entrada del lobby.
+- [x] Guante Corona VIP subido y activo con su diseño propio. Hay que comprobar que se vea una vez que Roblox apruebe las imágenes.
+
+## Zonas, paisaje y sala VIP · 2026-12-21 · [carlos-claude]
+- [x] Letreros de zona arriba al centro, 1,5 s con desvanecido (box, gym y VIP).
+- [x] Sin huecos detrás de paredes: pared alta box/plaza, vidrio esmerilado en las alas, zoom máximo 28.
+- [x] Paisaje de ciudad alrededor del box y del gym, nubes y ventanas del gym con marcos. 60 FPS, 120 luces.
+- [x] Sala VIP: cofre diario de 150, ring privado (Beto o amigos), espejo de prueba, guantes «Corona VIP» y aura dorada VIP, entrada de amigos.
+- [ ] En PR (rama carlos/zonas-paisaje-vip). Faltan: prueba con un amigo real, medir memoria con Studio recién abierto y render del guante Corona VIP (necesita OK para subir).
+
 ## Animaciones integradas · 2026-12-21 · [codex]
 - [x] [196 IDs aprobados](LOTE_ANIMACIONES.csv) en zToT1x. [48 movimientos con cinco físicos](SUBIR_ANIMACIONES.md). Precarga y reproducción verificadas en Studio. Modo de premios de prueba desactivado.
 - [ ] Carlos publica en privado el lugar 111090309292395. Falta probar y capturar desde el cliente de Roblox. La fase permanece abierta.

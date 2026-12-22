@@ -1,4 +1,6 @@
-# Juego nuevo de Roblox
+# Jab Legends
+
+Juego de boxeo de Roblox. El gimnasio se llama «Club de campeones».
 
 Proyecto de un juego de Roblox construido con Rojo: el código vive en este repo y se sincroniza a Roblox Studio.
 

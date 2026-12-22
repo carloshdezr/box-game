@@ -97,7 +97,11 @@ Reglas de los productos:
   - Es un cuarto aparte con sillones de cuero, barra, trofeos y vitrina del cinturón.
   - Se entra por un portal dorado en el lobby, junto al del gym.
   - Sin el pase, el portal abre la tienda en PASES.
-  - El servidor saca de la sala a quien entre sin el pase.
+  - El servidor saca de la sala a quien entre sin el pase. Excepción: los amigos de un VIP que está dentro.
+  - **Cofre diario VIP (2026-12-21):** 150 monedas una vez por día UTC. El x2 no lo duplica y no cuenta para el tope por hora. Se guarda el día en Perfil.CofreVIP.
+  - **Ring VIP privado:** contra Beto o contra amigos, sin fila. Da los mismos premios que cualquier ring (sin ventaja).
+  - **Espejo de prueba:** cualquier guante, aura o festejo por 60 s. No cambia lo equipado ni lo guardado.
+  - **Exclusivos del pase:** guantes «Corona VIP» y «Aura dorada VIP» (solo cosméticos). No salen en cajas.
 
 ### Pase de temporada
 - **Temporada 1 «Furia esmeralda»:** del 18 dic 2026 00:00 UTC al 22 ene 2027 00:00 UTC (5 semanas). Tiene cuenta regresiva y una pantalla propia en TIENDA → TEMPORADA.

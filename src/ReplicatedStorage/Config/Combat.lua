@@ -230,18 +230,20 @@ return {
 		Heavy = "rbxassetid://82235785832022", -- Heavy punch impact
 		Whoosh = "rbxassetid://9120708843", -- Pro Sound Effects: short dull whoosh
 		-- Impacto contra un peleador (NPC o jugador), uno por tipo: { ID, volumen }.
-		ImpactoLigero = { "rbxassetid://100895476775645", 1.05 }, -- Light Punch 1
-		ImpactoPesado = { "rbxassetid://106378230738539", 1.3 }, -- heavy Punch (antes 1.2)
-		ImpactoContra = { "rbxassetid://82262046887455", 1.4 }, -- mixkit-impact-of-a-strong-punch (antes 1.25)
+		ImpactoLigero = { "rbxassetid://100895476775645", 0.7 }, -- Light Punch 1
+		ImpactoPesado = { "rbxassetid://106378230738539", 0.87 }, -- heavy Punch (antes 1.2)
+		ImpactoContra = { "rbxassetid://82262046887455", 0.93 }, -- mixkit-impact-of-a-strong-punch (antes 1.25)
 		-- Golpe conectado (2026-12-13): «Heavy_punch_impact_#3» (MegaBloxxy, Creator Store, gratis).
 		-- Alternativas anotadas en docs/RECURSOS_USADOS.md: JunHit3 105305174628865 y s3 114583651368122.
-		GolpeConectado = { "rbxassetid://82235785832022", 1.25 },
+		GolpeConectado = { "rbxassetid://82235785832022", 0.83 },
 		-- Capa grave propia (tools/sonido/golpe_grave.py, subida el 2026-12-13).
-		GolpeGrave = { "rbxassetid://115960182632216", 1.0 },
-		ImpactoBloqueado = { "rbxassetid://76331731390583", 1.0 }, -- Punch Block
+		GolpeGrave = { "rbxassetid://115960182632216", 0.74 },
+		ImpactoBloqueado = { "rbxassetid://76331731390583", 0.67 }, -- Punch Block
 		Fallback = "rbxasset://sounds/action_jump_land.mp3",
-		HitVolume = 0.9,
-		HeavyVolume = 0.55,
-		WhooshVolume = 0.24,
+		-- 2026-12-21: todos ÷1,5 (antes 1,05–1,4 y productos hasta 1,5) para que ningún golpe pase de volumen 1;
+		-- la mezcla entre ellos es la misma. El volumen general lo da EFECTOS en Ajustes.
+		HitVolume = 0.6,
+		HeavyVolume = 0.37,
+		WhooshVolume = 0.16,
 	},
 }

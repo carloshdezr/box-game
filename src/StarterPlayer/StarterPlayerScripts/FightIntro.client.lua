@@ -187,7 +187,7 @@ Run:BindToRenderStep("IntroPelea",Enum.RenderPriority.Camera.Value+30,function()
    end end
   if ring then
    cards[1].name.Text=player.DisplayName cards[1].rank.Text=Kit.Upper(player:GetAttribute("Rango") or "Novato")
-   heading.Text=string.format("RING %d  ·  %d ROUNDS",ring:GetAttribute("Numero") or 1,ring:GetAttribute("Rounds") or require(RS.Config.Fight).Rounds)
+   heading.Text=string.format("RING %s  ·  %d ROUNDS",ring:GetAttribute("VIP") and "VIP" or tostring(ring:GetAttribute("Numero") or 1),ring:GetAttribute("Rounds") or require(RS.Config.Fight).Rounds)
    cards[1].stats.Text=stats(player)
    cards[2].name.Text=(select(2,rivalOf(ring))):gsub(" «.*»","") rivalPortrait(ring)
    for i,c in cards do c.frame.Position=UDim2.fromScale(i==1 and -.25 or 1.25,.5) Tween:Create(c.frame,TweenInfo.new(Settings.SlideSeconds,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromScale(i==1 and .212 or .788,.5)}):Play() end

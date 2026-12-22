@@ -29,6 +29,11 @@ function Service.Start()
 	effect("ColorCorrectionEffect", "ColorClub", Config.Color)
 	effect("SunRaysEffect", "SunRays", Config.SunRays)
 	effect("Atmosphere", "Atmosphere", Config.Atmosphere)
+	if Config.Clouds then
+		local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+		for key, value in pairs(Config.Clouds) do clouds[key] = value end
+		clouds.Parent = workspace.Terrain
+	end
 end
 
 return Service

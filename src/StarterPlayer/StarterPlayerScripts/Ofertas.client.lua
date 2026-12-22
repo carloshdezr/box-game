@@ -89,6 +89,10 @@ local function toast(text, color)
 	end)
 end
 Remotes:WaitForChild("AvisoCompra").OnClientEvent:Connect(function(text) if type(text) == "string" then toast(text) end end)
+-- Avisos del propio cliente (2026-12-21: botón TORNEOS y portal del torneo): OfertasHUD.AvisoLocal:Fire(texto).
+local localNotice = Instance.new("BindableEvent")
+localNotice.Name, localNotice.Parent = "AvisoLocal", gui
+localNotice.Event:Connect(function(text) if type(text) == "string" then toast(text) end end)
 
 ---------------------------------------------------------------- porras: confeti, fuegos y aplausos sobre el ring
 local CONFETTI = "rbxasset://textures/particles/sparkles_main.dds"

@@ -1,5 +1,5 @@
 {
-  "name": "juego-nuevo",
+  "name": "jab-legends",
   "tree": {
     "$className": "DataModel",
     "ServerScriptService": {
@@ -9,6 +9,10 @@
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "$path": "src/ReplicatedStorage"
+    },
+    "ReplicatedFirst": {
+      "$className": "ReplicatedFirst",
+      "$path": "src/ReplicatedFirst"
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",

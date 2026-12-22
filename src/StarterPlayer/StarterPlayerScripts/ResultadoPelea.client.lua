@@ -243,7 +243,7 @@ local function show(data)
 	halves[1].BackgroundColor3 = BLUE
 	halves[2].BackgroundColor3 = RED
 	nameBar.BackgroundColor3 = winnerLeft and BLUE:Lerp(WHITE, 0.25) or RED:Lerp(WHITE, 0.25)
-	headerText.Text = string.format("RING %d  ·  %s", data.Ring or 1, data.Modo == "PvP" and "PVP" or "SPARRING")
+	headerText.Text = string.format("RING %s  ·  %s", data.VIP and "VIP" or tostring(data.Ring or 1), data.Modo == "PvP" and "PVP" or "SPARRING")
 	title.Text = won and "¡GANASTE!" or tie and "EMPATE" or "PERDISTE"
 	title.TextColor3 = won and GOLD or tie and WHITE or C(255, 96, 104)
 	local how = data.Metodo == "KO" and "KO" or data.Metodo == "Abandono" and "ABANDONO" or "PUNTOS"

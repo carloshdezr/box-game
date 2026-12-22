@@ -83,7 +83,7 @@ local function makeCard(ring)
 	card.Name, card.Size = "Aviso" .. (ring:GetAttribute("Numero") or 0), UDim2.fromOffset(390, 104)
 	card.LayoutOrder = ring:GetAttribute("Numero") or 0
 	Kit.Skin(card, "VidrioOro", { Cut = 20, Glow = 0.5 })
-	Kit.Text(card, "RING " .. (ring:GetAttribute("Numero") or 0), 24, Kit.Tone.Oro, { Name = "Ring", Position = UDim2.fromOffset(22, 20), Size = UDim2.fromOffset(180, 28), TextXAlignment = Enum.TextXAlignment.Left })
+	Kit.Text(card, ring:GetAttribute("VIP") and "RING VIP" or "RING " .. (ring:GetAttribute("Numero") or 0), 24, Kit.Tone.Oro, { Name = "Ring", Position = UDim2.fromOffset(22, 20), Size = UDim2.fromOffset(180, 28), TextXAlignment = Enum.TextXAlignment.Left })
 	local text = Kit.Text(card, "", 14, nil, { Position = UDim2.fromOffset(22, 50), Size = UDim2.fromOffset(182, 38), TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true })
 	local button = Instance.new("TextButton")
@@ -135,7 +135,7 @@ RunService.Heartbeat:Connect(function(dt)
 		local ring = mineCount.ring
 		local other = ring:GetAttribute("CuentaRojo") == player.UserId and ring:GetAttribute("CuentaAzul") or ring:GetAttribute("CuentaRojo")
 		local rival = Players:GetPlayerByUserId(other or 0)
-		countVs.Text = rival and ("vs " .. rival.DisplayName .. " · Ring " .. (ring:GetAttribute("Numero") or 0)) or ""
+		countVs.Text = rival and ("vs " .. rival.DisplayName .. " · Ring " .. (ring:GetAttribute("VIP") and "VIP" or ring:GetAttribute("Numero") or 0)) or ""
 		if countNumber.Text ~= tostring(left) then
 			countNumber.Text = tostring(left)
 			Kit.Pop(countNumber, 1.5)

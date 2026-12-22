@@ -1,0 +1,19 @@
+# nombre cx cy cz lx ly lz  (edificio de box en el origen: x ±76, z -168..84, piso y≈20.5, techo y=45; gym en x=1600)
+lobby_entrada 0 27 50 0 30 90
+lobby_esq_este 30 28 45 80 32 88
+lobby_esq_oeste -30 28 45 -80 32 88
+lobby_techo 0 26 55 0 48 84
+box_fondo 0 27 -110 0 30 -175
+box_este 0 27 -60 80 30 -60
+box_oeste 0 27 -60 -80 30 -60
+box_esq_fondo 40 28 -130 80 32 -175
+gym_ventana_norte 1600 27 -20 1600 32 -80
+gym_ventana_este 1600 27 0 1680 30 0
+gym_ventana_oeste 1600 27 0 1520 30 0
+gym_entrada 1600 27 30 1600 30 80
+vip -1600 28 20 -1600 24 -20
+box_atras 0 30 20 0 32 40
+box_atras_lado -45 30 20 -45 32 40
+box_ventana -60 26 -40 -90 38 -40
+gym_ventana_cerca 1640 25 -20 1672 33 -30
+ciudad_aire -200 140 200 0 20 0

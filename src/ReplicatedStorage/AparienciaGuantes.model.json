@@ -140,6 +140,17 @@
         "AlphaMode": "Opaque",
         "EmissiveMaskContent": "rbxassetid://82930689737257"
       }
+    },
+    {
+      "Name": "corona_vip",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://71539825013840",
+        "RoughnessMap": "rbxassetid://114697644664857",
+        "AlphaMode": "Opaque",
+        "MetalnessMap": "rbxassetid://88162453112169",
+        "EmissiveMaskContent": "rbxassetid://75253341438492"
+      }
     }
   ]
 }

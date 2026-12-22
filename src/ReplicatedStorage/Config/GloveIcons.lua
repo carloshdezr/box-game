@@ -23,6 +23,7 @@ return {
 	basicos = "rbxassetid://94447133403208",
 	diamante = "rbxassetid://95088393411963",
 	corona = "rbxassetid://88038399551179",
+	corona_vip = "rbxassetid://134699199656486", -- 2026-12-21: exclusivo del pase VIP (OK de Carlos)
 	lava = "rbxassetid://77207841623208",
 	blanco = "rbxassetid://93308010443694",
 	cromo = "rbxassetid://86448277133348",

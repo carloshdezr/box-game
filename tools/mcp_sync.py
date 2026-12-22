@@ -11,6 +11,7 @@ import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = [("src/ServerScriptService", ["ServerScriptService"]),
        ("src/ReplicatedStorage", ["ReplicatedStorage"]),
+       ("src/ReplicatedFirst", ["ReplicatedFirst"]),
        ("src/StarterPlayer/StarterPlayerScripts", ["StarterPlayer", "StarterPlayerScripts"])]
 
 def entries(only):

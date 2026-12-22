@@ -264,7 +264,7 @@ local posters = {
 	{ "TÍTULO MUNDIAL", "KID FUEGO", "LA ROCA", "12 ROUNDS", Color3.fromRGB(40, 60, 170), Color3.fromRGB(110, 200, 255) },
 	{ "GUANTES DE ORO", "LA PANTERA", "EL HALCÓN", "TORNEO AMATEUR", Color3.fromRGB(180, 120, 20), Color3.fromRGB(255, 220, 90) },
 	{ "REVANCHA", "TORNADO", "MARTILLO", "DOMINGO 8 PM", Color3.fromRGB(120, 30, 160), Color3.fromRGB(255, 90, 170) },
-	{ "GRAN PELEA", "EL TIGRE", "EL COBRA", "CLUB DE BOXEO", Color3.fromRGB(20, 120, 90), Color3.fromRGB(120, 255, 190) },
+	{ "GRAN PELEA", "EL TIGRE", "EL COBRA", "JAB LEGENDS", Color3.fromRGB(20, 120, 90), Color3.fromRGB(120, 255, 190) },
 	{ "CAMPEONATO", "BALA", "TITÁN", "PESO PESADO", Color3.fromRGB(160, 30, 40), Color3.fromRGB(255, 200, 60) },
 }
 local function poster(parent, cframe, data, width)
@@ -440,7 +440,7 @@ local function lobby(root)
 		panel.Reflectance = 0.15
 		part(folder, "Jaladera", Vector3.new(0.25, 3, 0.25), at(-side * 0.9, 5.5, S - 0.45), C.Gold, Enum.Material.Metal)
 		surface(panel, Enum.NormalId.Back, 40, function(gui)
-			local label = text(gui, side < 0 and "CLUB" or "BOXEO", { Size = UDim2.fromScale(0.8, 0.12), Position = UDim2.fromScale(0.1, 0.32), TextColor3 = C.Navy })
+			local label = text(gui, side < 0 and "JAB" or "LEGENDS", { Size = UDim2.fromScale(0.8, 0.12), Position = UDim2.fromScale(0.1, 0.32), TextColor3 = C.Navy })
 		end)
 	end
 	-- Tapete de bienvenida y alfombra con el logo.
