@@ -60,6 +60,24 @@ function Precarga.Iniciar()
 		image.Parent = gui
 		table.insert(list, image)
 	end
+	-- 2026-12-21 (bug de un amigo: en Equipo y la tienda los fondos de rareza salían negros al principio): además de la
+	-- hoja completa, dibujar una vez cada RECORTE que usan las tarjetas (marcos y energías de cada rareza, halo), igual
+	-- de chico y casi transparente. Así Roblox ya tiene esas texturas listas antes de abrir cualquier ventana.
+	local okKit, Kit = pcall(require, ReplicatedStorage:WaitForChild("UIKit"))
+	if okKit then
+		local warm = Instance.new("Frame")
+		warm.Name, warm.Size, warm.BackgroundTransparency, warm.Parent = "Recortes", UDim2.fromOffset(2, 2), 1, gui
+		for _, rarity in ipairs({ "Comun", "Raro", "Epico", "Legendario", "Mitico" }) do
+			for _, name in ipairs(rarity == "Comun" and { "MarcoComun" } or { "Marco" .. rarity, "Energia" .. rarity }) do
+				local okSprite, sprite = pcall(Kit.Sprite, warm, name, 2, { ImageTransparency = 0.99 })
+				if okSprite and sprite then table.insert(list, 1, sprite) end
+			end
+		end
+		for _, name in ipairs({ "Halo", "MarcoOro", "MarcoAcero", "VidrioOro", "VidrioAzul", "VidrioAcero" }) do
+			local okSprite, sprite = pcall(Kit.Sprite, warm, name, 2, { ImageTransparency = 0.99 })
+			if okSprite and sprite then table.insert(list, 1, sprite) end
+		end
+	end
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	Precarga.Total = #list
 	local function finish()

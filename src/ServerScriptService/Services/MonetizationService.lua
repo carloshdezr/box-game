@@ -65,28 +65,9 @@ local function publish(player)
 end
 
 ---------------------------------------------------------------- temporada
-local function allCapped(player)
-	local snapshot = playerData.GetSnapshot(player)
-	if not snapshot then return false end
-	local cap = Stats.RankCaps[snapshot.Rango]
-	for _, name in ipairs(Stats.Names) do
-		if (snapshot[name] or 0) < cap then return false end
-	end
-	return true
-end
--- Misiones del día: las mismas para todos; quien ya tiene todos sus stats al tope cambia «entrenar» por otra.
+-- Misiones del día: las mismas para todos (2026-12-21: ya no hay misión de entrenar).
 local function missionsFor(player, day)
-	local ids = M.MissionsOf(day)
-	if allCapped(player) then
-		for i, id in ipairs(ids) do
-			if M.Missions[id].Key == "Entreno" then
-				for other = 1, #M.Missions do
-					if M.Missions[other].Key ~= "Entreno" and not table.find(ids, other) then ids[i] = other break end
-				end
-			end
-		end
-	end
-	return ids
+	return M.MissionsOf(day)
 end
 -- Registro de la temporada actual (se reinicia si es de otra temporada; las misiones, si cambió el día).
 local function seasonOf(player)
@@ -162,21 +143,32 @@ end
 local function addXP(t, amount)
 	t.XP = math.min((t.XP or 0) + math.floor(amount), M.Season.Levels * M.Season.XPPerLevel)
 end
--- Progreso de temporada: XP y misiones (Key = Pelea, Victoria, Golpe, Esquive, Entreno).
+-- x2 XP del pase (producto EntrenoX2, boost interno "Entreno"): multiplica toda la XP mientras dura.
+local function xpMultiplier(player)
+	return playerData.BoostActive(player, "Entreno") and (M.Season.BoostMultiplier or 2) or 1
+end
+Service.XPMultiplier = xpMultiplier
+-- Progreso de temporada: XP y misiones (Key = Pelea, Victoria, Golpe, Esquive, Racha).
+-- Misiones con Max = true (la racha) guardan el mejor valor del día en vez de sumar.
 function Service.Progress(player, xp, counts)
 	if not ready(player) or not M.SeasonActive() then return end
 	local t = seasonOf(player)
 	local before = M.LevelOf(t.XP)
-	addXP(t, xp or 0)
+	local boost = xpMultiplier(player)
+	addXP(t, (xp or 0) * boost)
 	for i, id in ipairs(t.Ids) do
 		local mission = M.Missions[id]
 		local n = mission and counts and counts[mission.Key]
 		if n and n > 0 and (t.Hechas[i] or 0) == 0 then
-			t.Mis[i] = math.min(mission.Goal, (t.Mis[i] or 0) + math.floor(n))
+			if mission.Max then
+				t.Mis[i] = math.min(mission.Goal, math.max(t.Mis[i] or 0, math.floor(n)))
+			else
+				t.Mis[i] = math.min(mission.Goal, (t.Mis[i] or 0) + math.floor(n))
+			end
 			if t.Mis[i] >= mission.Goal then
 				t.Hechas[i] = 1
-				addXP(t, mission.XP)
-				notice(player, "¡Misión cumplida! +" .. mission.XP .. " XP")
+				addXP(t, mission.XP * boost)
+				notice(player, "¡Misión cumplida! +" .. mission.XP * boost .. " XP")
 			end
 		end
 	end
@@ -185,11 +177,15 @@ function Service.Progress(player, xp, counts)
 	store(player, t)
 end
 
+-- Racha para la misión diaria (2026-12-21): victorias seguidas contra quien sea (Beto o jugadores), en esta sesión.
+local fightStreak = {}
 function Service.FightEnded(player, stats)
 	if stats.abandoned or (stats.seconds or 0) < Cosmetics.Coins.MinFightSeconds then return 0 end
+	fightStreak[player] = stats.won and (fightStreak[player] or 0) + 1 or 0
 	local xp = M.Season.XP.Pelea + (stats.won and M.Season.XP.Victoria or 0)
-	Service.Progress(player, xp, { Pelea = 1, Victoria = stats.won and 1 or 0, Golpe = stats.hits or 0, Esquive = stats.dodges or 0 })
-	return M.SeasonActive() and xp or 0
+	Service.Progress(player, xp, { Pelea = 1, Victoria = stats.won and 1 or 0, Golpe = stats.hits or 0, Esquive = stats.dodges or 0,
+		Racha = fightStreak[player] })
+	return M.SeasonActive() and xp * xpMultiplier(player) or 0
 end
 
 ---------------------------------------------------------------- compras
@@ -762,22 +758,10 @@ function Service.Start(dataService, economyService, fightService)
 		end
 		player:GetAttributeChangedSignal("EstadoDatos"):Connect(loaded)
 		loaded()
-		-- XP por entrenar: cada punto entero de stat que sube.
-		for _, stat in ipairs(Stats.Names) do
-			local last = player:GetAttribute(stat)
-			player:GetAttributeChangedSignal(stat):Connect(function()
-				local value = player:GetAttribute(stat)
-				if type(value) == "number" and type(last) == "number" and value > last then
-					local points = value - last
-					Service.Progress(player, points * M.Season.XP.PuntoEntreno, { Entreno = points })
-				end
-				last = value
-			end)
-		end
 	end
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
-	Players.PlayerRemoving:Connect(function(player) lastTitle[player], lastPorra[player], mirrorUntil[player], lastTry[player] = nil, nil, nil, nil end)
+	Players.PlayerRemoving:Connect(function(player) lastTitle[player], lastPorra[player], mirrorUntil[player], lastTry[player], fightStreak[player] = nil, nil, nil, nil, nil end)
 
 	-- Guardia de la sala VIP, cambio de día de las misiones y fin de los boosts (cada 2 s).
 	task.spawn(function()

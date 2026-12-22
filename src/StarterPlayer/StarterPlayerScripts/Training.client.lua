@@ -99,3 +99,38 @@ player:GetAttributeChangedSignal("TransicionRing"):Connect(function()
 		if fade.BackgroundTransparency >= 0.99 then fade.Visible = false end
 	end)
 end)
+
+-- Contador de práctica (2026-12-21, «solo pelea»): el costal, la pera, el saco doble y la cuerda de esquive ya no dan
+-- stats. Abajo al centro se ven los golpes (o esquives), el combo actual y el mejor combo. Se esconde solo.
+local counter = Instance.new("Frame")
+counter.Name, counter.AnchorPoint, counter.Position = "Practica", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -96)
+counter.Size, counter.BackgroundTransparency, counter.Visible, counter.Parent = UDim2.fromOffset(360, 74), 1, false, gui
+Kit.Skin(counter, "VidrioOro", { Cut = 14 })
+Kit.AutoScale(counter, 1.1)
+local function label(name, x, w, size, color, align)
+	local l = Instance.new("TextLabel")
+	l.Name, l.BackgroundTransparency, l.Position, l.Size = name, 1, UDim2.fromOffset(x, 8), UDim2.fromOffset(w, 58)
+	l.TextXAlignment, l.Parent = align or Enum.TextXAlignment.Center, counter
+	Kit.Title(l, size, color)
+	return l
+end
+local countText = label("Golpes", 14, 150, 22, Theme.Text, Enum.TextXAlignment.Left)
+local comboText = label("Combo", 160, 110, 34, UI.Gold or Theme.Accent)
+local bestText = label("Mejor", 266, 84, 16, Theme.Text, Enum.TextXAlignment.Right)
+local lastPractice = 0
+State.OnClientEvent:Connect(function(kind, info)
+	if kind ~= "Practica" or type(info) ~= "table" then return end
+	local dodge = info.Tipo == "Esquive"
+	countText.Text = (dodge and "ESQUIVES\n" or "GOLPES\n") .. tostring(dodge and info.Esquives or info.Golpes)
+	comboText.Text = "x" .. tostring(info.Combo)
+	bestText.Text = "MEJOR\nx" .. tostring(info.Mejor)
+	if not counter.Visible then Kit.Show(counter, 0.15) end
+	if info.Combo >= 2 then Kit.Pop(comboText, info.Combo >= 10 and 1.3 or 1.12) end
+	lastPractice = os.clock()
+	local mine = lastPractice
+	task.delay(4, function()
+		if mine ~= lastPractice then return end
+		Kit.Hide(counter, 0.3)
+		task.delay(0.32, function() if mine == lastPractice then counter.Visible = false end end)
+	end)
+end)

@@ -40,7 +40,7 @@ local function pill(name, icon, attr)
 	pills[attr] = { frame = p, label = t }
 end
 pill("Monedas", "Moneda", "BoostMonedasHasta")
-pill("Entreno", "StatFuerza", "BoostEntrenoHasta")
+pill("Entreno", "CoronaRoja", "BoostEntrenoHasta") -- x2 XP del pase (2026-12-21)
 local acc = 0
 RunService.Heartbeat:Connect(function(dt)
 	acc += dt

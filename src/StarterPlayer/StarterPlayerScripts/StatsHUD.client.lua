@@ -7,6 +7,7 @@ local Theme = require(Config:WaitForChild("Theme"))
 local Stats = require(Config:WaitForChild("Stats"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 local player = Players.LocalPlayer
+local startedAt = os.clock()
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn = "StatsHUD", false
@@ -76,19 +77,25 @@ rank.Name="Nombre"
 Kit.Sprite(panel,"Corona",UDim2.fromOffset(70,51),{Position=UDim2.fromOffset(92,80),ZIndex=3})
 local wins=Kit.ClubText(panel,"0",46,UDim2.fromOffset(173,78),UDim2.fromOffset(119,54),Kit.Tone.Oro,Enum.TextXAlignment.Left)
 wins.Name="Victorias"
-local BarTone={Fuerza=Color3.fromRGB(244,47,53),Velocidad=Color3.fromRGB(255,200,17),
-	Stamina=Color3.fromRGB(94,220,42),Defensa=Color3.fromRGB(38,157,255)}
+-- «Solo pelea» (2026-12-21): ya no hay stats. Debajo del rango y las victorias: avance al siguiente rango,
+-- racha actual (hacia el próximo bono) y mejor racha.
+local ROWS={
+	{Key="Proximo",Title="SIGUIENTE RANGO",Icon="Flecha",Tone=Color3.fromRGB(255,200,17)},
+	{Key="Racha",Title="RACHA",Icon="Estrella",Tone=Color3.fromRGB(244,47,53)},
+	{Key="Mejor",Title="MEJOR RACHA",Icon="Medalla1",Tone=Color3.fromRGB(38,157,255)},
+}
 local rows={}
-for index,name in ipairs(Stats.Names) do
+for index,info in ipairs(ROWS) do
 	local row=Instance.new("Frame")
-	row.Name,row.BackgroundTransparency=name,1
+	row.Name,row.BackgroundTransparency=info.Key,1
 	row.Position,row.Size,row.Parent=UDim2.fromOffset(32,134+(index-1)*80),UDim2.fromOffset(290,84),panel
 	local seam=Instance.new("Frame")
 	seam.Name,seam.Size,seam.BorderSizePixel="Linea",UDim2.new(1,0,0,1),0
 	seam.BackgroundColor3,seam.BackgroundTransparency,seam.Parent=Kit.Tone.Oro,index==1 and .23 or .72,row
-	Kit.Sprite(row,name=="Fuerza" and "Toca" or "Stat"..name,63,{Position=UDim2.fromOffset(0,8),ZIndex=4})
-	local title=Kit.ClubText(row,string.upper(name),19,UDim2.fromOffset(65,8),UDim2.fromOffset(116,34),nil,Enum.TextXAlignment.Left)
+	Kit.Sprite(row,info.Icon,52,{Position=UDim2.fromOffset(4,14),ZIndex=4})
+	local title=Kit.ClubText(row,info.Title,19,UDim2.fromOffset(65,8),UDim2.fromOffset(150,34),nil,Enum.TextXAlignment.Left)
 	title.TextScaled=false
+	title.Name="Titulo"
 	local value=Kit.ClubText(row,"—",21,UDim2.fromOffset(191,8),UDim2.fromOffset(98,34),nil,Enum.TextXAlignment.Right)
 	value.Name="Valor"
 	local back=Instance.new("Frame")
@@ -97,27 +104,20 @@ for index,name in ipairs(Stats.Names) do
 	Kit.Corner(back,UDim.new(.5,0))
 	Kit.Stroke(back,Color3.fromRGB(221,218,196),1.3,.15)
 	local fill=Instance.new("Frame")
-	fill.BackgroundColor3,fill.BorderSizePixel,fill.Parent=BarTone[name],0,back
+	fill.BackgroundColor3,fill.BorderSizePixel,fill.Parent=info.Tone,0,back
 	Kit.Corner(fill,UDim.new(.5,0))
-	Kit.Gradient(fill,BarTone[name]:Lerp(Color3.new(1,1,1),.23),BarTone[name]:Lerp(Color3.new(),.19),90)
-	rows[name]={frame=row,value=value,fill=fill}
+	Kit.Gradient(fill,info.Tone:Lerp(Color3.new(1,1,1),.23),info.Tone:Lerp(Color3.new(),.19),90)
+	rows[info.Key]={frame=row,value=value,fill=fill,title=title}
 end
 local notice=Kit.Text(panel,"",18,Theme.Warning,{Name="EstadoDatos",Position=UDim2.new(0,0,1,1),Size=UDim2.new(1,0,0,22)})
 
 Kit.Caption(notice,UDim2.fromScale(1.12,1.28))
 
--- Cada acción de entrenamiento: la fila del stat rebota.
-ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TrainingState").OnClientEvent:Connect(function(kind, gains)
-	if kind ~= "Gain" or type(gains) ~= "table" then return end
-	for stat in pairs(gains) do
-		if rows[stat] then Kit.Pop(rows[stat].frame, 1.06) end
-	end
-end)
 local open = true
 local function resize(phone)
-	panel.Size = UDim2.fromOffset(354,open and (phone and 455 or 510) or 139)
-	for i,name in ipairs(Stats.Names) do
-		rows[name].frame.Position=UDim2.fromOffset(32,134+(i-1)*(phone and 68 or 80))
+	panel.Size = UDim2.fromOffset(354,open and (phone and 387 or 430) or 139)
+	for i,info in ipairs(ROWS) do
+		rows[info.Key].frame.Position=UDim2.fromOffset(32,134+(i-1)*(phone and 68 or 80))
 	end
 end
 Kit.Adapt(panel,function(phone,unit)
@@ -135,20 +135,36 @@ local function refresh()
 	local rankName = player:GetAttribute("Rango") or Stats.InitialRank
 	rank.Text = string.upper(rankName)
 	wins.Text = Kit.Number(player:GetAttribute("Victorias") or 0)
-	local cap = Stats.RankCaps[rankName] or 100
-	for name, row in pairs(rows) do
-		local value = player:GetAttribute(name)
-		row.value.Text = (value and tostring(value) or "—") .. " / " .. tostring(cap)
-		row.fill.Size = UDim2.fromScale(math.clamp((value or 0)/cap,0,1),1)
-		if type(value) == "number" and type(row.last) == "number" and value > row.last then Kit.Pop(row.value, 1.04) end
-		row.last = value
+	local points = player:GetAttribute("PuntosRango") or 0
+	local streak = player:GetAttribute("RachaVictorias") or 0
+	local best = player:GetAttribute("MejorRacha") or 0
+	local nextRank, need = Stats.NextRank(rankName)
+	local base = Stats.RankPoints[rankName] or 0
+	local nextBonus
+	for _, at in ipairs({ 3, 5, 10 }) do if streak < at then nextBonus = at break end end
+	local function set(key, text, fraction, title)
+		local row = rows[key]
+		if row.value.Text ~= text and row.value.Text ~= "—" then Kit.Pop(row.value, 1.04) end
+		row.value.Text = text
+		row.fill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
+		if title then row.title.Text = title end
 	end
+	set("Proximo", nextRank and string.format("%d / %d", points, need) or tostring(points),
+		nextRank and (points - base) / math.max(need - base, 1) or 1, nextRank and string.upper(nextRank) or "RANGO MÁXIMO")
+	set("Racha", nextBonus and string.format("%d / %d", streak, nextBonus) or tostring(streak), nextBonus and streak / nextBonus or 1)
+	set("Mejor", tostring(best), best / 10)
 	local state = player:GetAttribute("EstadoDatos")
 	notice.Visible = state ~= "Listo"
-	notice.Text = state == "Error" and "Tu progreso no se está guardando" or "Cargando progreso…"
+	if state == "Error" then
+		notice.Text = "No se pudo cargar tu progreso · juegas sin guardar"
+	elseif os.clock() - startedAt > 60 then
+		notice.Text = "El servidor no responde · sal y vuelve a entrar" -- nunca «cargando» para siempre
+	else
+		notice.Text = "Cargando progreso…"
+	end
 end
-for _, name in ipairs(Stats.Names) do player:GetAttributeChangedSignal(name):Connect(refresh) end
-for _, name in ipairs({ "Victorias", "EstadoDatos" }) do player:GetAttributeChangedSignal(name):Connect(refresh) end
+task.delay(61, function() refresh() end)
+for _, name in ipairs({ "Victorias", "EstadoDatos", "PuntosRango", "RachaVictorias", "MejorRacha" }) do player:GetAttributeChangedSignal(name):Connect(refresh) end
 player:GetAttributeChangedSignal("Rango"):Connect(function()
 	refresh()
 	Kit.Pop(badge, 0.7)

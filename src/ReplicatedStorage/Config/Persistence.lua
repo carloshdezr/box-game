@@ -10,6 +10,7 @@ return {
 	RetrySeconds = 2,
 	LockRetrySeconds = 2,
 	LockWaitSeconds = 30,
+	LoadGiveUpExtraSeconds = 20, -- tope total de carga: LockWaitSeconds + esto; luego «Error» (se juega sin guardar)
 	CloseWaitSeconds = 25,
 	PollSeconds = 0.1,
 }

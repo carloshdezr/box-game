@@ -515,7 +515,7 @@ local function lobby(root)
 		local bg = frame(gui, C.Navy)
 		frame(bg, C.Gold, { Size = UDim2.new(1, 0, 0.06, 0) })
 		SignKit.Sprite(bg, "StatFuerza", UDim2.fromScale(0.5, 0.25), UDim2.fromScale(0.5, 0.23))
-		stroke(text(bg, "¡ENTRENA HOY!", { Size = UDim2.fromScale(0.9, 0.18), Position = UDim2.fromScale(0.05, 0.4), TextColor3 = C.Gold }), Color3.new(0, 0, 0), 2)
+		stroke(text(bg, "¡PRACTICA HOY!", { Size = UDim2.fromScale(0.9, 0.18), Position = UDim2.fromScale(0.05, 0.4), TextColor3 = C.Gold }), Color3.new(0, 0, 0), 2)
 		text(bg, "Costal · Pera · Cuerda · Esquives · Ring", { Size = UDim2.fromScale(0.86, 0.26), Position = UDim2.fromScale(0.07, 0.62), TextColor3 = C.Cream, TextWrapped = true })
 	end)
 	-- Plantas en macetas.
@@ -739,7 +739,7 @@ local function mural(folder, zone, railZ)
 	local letters = part(folder, "LetrasZona", Vector3.new(12, 3.4, 0.6), at(cx + 4.4, FLOOR + 8.3, z + 0.5), C.Gold)
 	letters.Transparency = 1
 	surface(letters, Enum.NormalId.Back, 40, function(gui)
-		local name = string.upper(zone.Stat)
+		local name = zone.Title or string.upper(zone.Stat)
 		for i = 4, 1, -1 do
 			text(gui, name, { TextColor3 = Color3.fromRGB(150 - i * 15, 96 - i * 10, 26), Position = UDim2.fromOffset(i * 3, i * 3), Size = UDim2.new(1, -12, 1, -12) })
 		end

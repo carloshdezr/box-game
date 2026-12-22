@@ -1,34 +1,51 @@
 -- Punto de entrada del servidor. Aquí solo se arrancan los servicios.
+-- 2026-12-21: cada paso va protegido. Si uno falla en el servidor real, se anota (ReplicatedStorage.ErroresServidor,
+-- que el dueño ve en pantalla) y el resto del juego sigue arrancando: nadie se queda trabado cargando.
 local Services = script.Parent.Services
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local errors = {}
+local function report(step, err)
+	local line = step .. ": " .. tostring(err)
+	warn("[Arranque] " .. line)
+	table.insert(errors, line)
+	while #errors > 6 do table.remove(errors, 1) end
+	ReplicatedStorage:SetAttribute("ErroresServidor", table.concat(errors, "\n"))
+end
+local function step(name, fn, ...)
+	local results = table.pack(xpcall(fn, function(err) return tostring(err) .. "\n" .. debug.traceback("", 2) end, ...))
+	if not results[1] then report(name, results[2]) return nil end
+	return table.unpack(results, 2, results.n)
+end
+local function service(name) return step("require " .. name, require, Services:WaitForChild(name)) end
 game:GetService("Players").CharacterAutoLoads = false
-local PlayerData = require(Services.PlayerDataService)
-PlayerData.Start()
-local Boxer = require(Services.BoxerService)
-Boxer.Preload() -- solicitar mallas en paralelo al armado del escenario
-require(Services.LightingService).Start()
-require(Services.MaterialPass).Apply() -- texturas PBR (Config/Art.Variants)
-local stations, spawnCFrame = require(Services.GymService).Build()
-local Training = require(Services.TrainingService)
-Training.Start(PlayerData, stations, spawnCFrame)
-Boxer.Start(PlayerData, spawnCFrame)
-local Combat = require(Services.CombatService)
-Combat.Start()
-require(Services.ZoneService).Start(Combat)
-require(Services.TravelService).Start()
-require(Services.BagService).Start(PlayerData, Combat, stations)
-local Apparatus = require(Services.ApparatusService)
-Apparatus.Start(PlayerData, Combat, stations)
-require(Services.BoxDrillsService).Start(PlayerData, Combat, stations)
-local Fight = require(Services.FightService)
-Fight.Start(Combat)
-require(Services.GymArt).ApplyRings() -- pase de arte de los rings (Config/Art)
--- Paleta de 3 colores, fondo oscuro y menos letreros (Config/Art.Scene). Solo visual: si falla, el juego sigue.
-local sceneOk, sceneError = pcall(require(Services.ScenePass).Apply)
-if not sceneOk then warn("[ScenePass] " .. tostring(sceneError)) end
-local warmOk, warmError = pcall(require(Services.AmbientePass).Apply) -- luz cálida, hule, neón y plantas (Config/Art.Ambiente)
-if not warmOk then warn("[AmbientePass] " .. tostring(warmError)) end
-local detailOk, detailError = pcall(require(Services.DetallePass).Apply) -- público y esquinas del ring (Config/Art.Detalle)
-if not detailOk then warn("[DetallePass] " .. tostring(detailError)) end
+-- 2026-12-21: Workspace.StreamingIntegrityMode debe quedar en Disabled (se cambia en Studio, los scripts no pueden
+-- leerlo). Con «PauseOutsideLoadedArea» el juego publicado congelaba al jugador mientras bajaba el mapa.
+local PlayerData = service("PlayerDataService")
+if PlayerData then step("PlayerDataService.Start", PlayerData.Start) end
+local Boxer = service("BoxerService")
+if Boxer then step("BoxerService.Preload", Boxer.Preload) end -- solicitar mallas en paralelo al armado del escenario
+step("LightingService", function() require(Services.LightingService).Start() end)
+step("MaterialPass", function() require(Services.MaterialPass).Apply() end) -- texturas PBR (Config/Art.Variants)
+local stations, spawnCFrame = step("GymService.Build", function() return require(Services.GymService).Build() end)
+stations = stations or {}
+spawnCFrame = spawnCFrame or CFrame.new(0, 25, 61) -- si el gimnasio no se armó, igual aparecen en el lobby
+step("TrainingService", function() require(Services.TrainingService).Start(PlayerData, stations, spawnCFrame) end)
+if Boxer then step("BoxerService.Start", Boxer.Start, PlayerData, spawnCFrame) end
+local Combat = service("CombatService")
+if Combat then step("CombatService.Start", Combat.Start) end
+step("ZoneService", function() require(Services.ZoneService).Start(Combat) end)
+step("TravelService", function() require(Services.TravelService).Start() end)
+step("BagService", function() require(Services.BagService).Start(PlayerData, Combat, stations) end)
+local Apparatus = service("ApparatusService")
+if Apparatus then step("ApparatusService.Start", Apparatus.Start, PlayerData, Combat, stations) end
+step("BoxDrillsService", function() require(Services.BoxDrillsService).Start(PlayerData, Combat, stations) end)
+local Fight = service("FightService")
+if Fight then step("FightService.Start", Fight.Start, Combat) end
+step("GymArt", function() require(Services.GymArt).ApplyRings() end) -- pase de arte de los rings (Config/Art)
+-- Paleta, luz cálida y público: solo visual.
+step("ScenePass", function() require(Services.ScenePass).Apply() end)
+step("AmbientePass", function() require(Services.AmbientePass).Apply() end)
+step("DetallePass", function() require(Services.DetallePass).Apply() end)
 -- Solo escenario fijo. Las cuerdas y postes del ring se consultan desde RingView.
 local building = workspace:FindFirstChild("GymFromRepo")
 if building then
@@ -48,37 +65,31 @@ if building then
 		end
 	end
 end
-require(Services.LeaderboardService).Start(PlayerData, Fight)
-local Economy = require(Services.EconomyService)
-Economy.Start(PlayerData)
+step("LeaderboardService", function() require(Services.LeaderboardService).Start(PlayerData, Fight) end)
+local Economy = service("EconomyService")
+if Economy then step("EconomyService.Start", Economy.Start, PlayerData) end
 -- Monetización (2026-12-18): compras, pases, pase de temporada y sala VIP. Solo cosmético o comodidad.
-local Monetization = require(Services.MonetizationService)
-Monetization.Start(PlayerData, Economy, Fight)
+local Monetization = service("MonetizationService")
+if Monetization then step("MonetizationService.Start", Monetization.Start, PlayerData, Economy, Fight) end
 -- Lobby con el plano M2 (Config/Plaza.lua): va al final porque mueve la tienda, el tablero y las puertas.
-local plazaOk, plazaError = pcall(require(Services.LobbyPlaza).Apply)
-if not plazaOk then warn("[LobbyPlaza] " .. tostring(plazaError)) end
+step("LobbyPlaza", function() require(Services.LobbyPlaza).Apply() end)
 -- Estilo claro (Config/Art.Claro): paredes blancas, pisos oscuros y rings de neón. Va después de todo lo demás.
-local claroOk, claroError = pcall(require(Services.EstiloClaroPass).Apply)
-if not claroOk then warn("[EstiloClaroPass] " .. tostring(claroError)) end
+step("EstiloClaroPass", function() require(Services.EstiloClaroPass).Apply() end)
 -- Paisaje de afuera (Config/Paisaje.lua): calle, árboles, edificios y silueta de ciudad. Solo escena.
-local paisajeOk, paisajeError = pcall(require(Services.Paisaje).Apply)
-if not paisajeOk then warn("[Paisaje] " .. tostring(paisajeError)) end
+step("Paisaje", function() require(Services.Paisaje).Apply() end)
 -- Portal del modo torneo (apagado, Config/Torneo.lua): al fondo de la zona de box.
-local torneoOk, torneoError = pcall(require(Services.TorneoPortal).Start)
-if not torneoOk then warn("[TorneoPortal] " .. tostring(torneoError)) end
+step("TorneoPortal", function() require(Services.TorneoPortal).Start() end)
 -- Fin de pelea: monedas, XP del pase y stats por pelear (FightRewards). Devuelve lo que ve la pantalla de resultado.
-local FightRewards = require(Services.FightRewards)
-Fight.OnEnd = function(player, stats)
-	if not stats.won then PlayerData.EndStreak(player) end -- perder corta la racha (clasificación)
-	local xp = Monetization.FightEnded(player, stats) or 0 -- XP y misiones del pase de temporada
-	local coins = Economy.FightEnded(player, stats) or 0
-	local list, points, note, today = FightRewards.Grant(PlayerData, player, stats, stats.outcome, stats.pvp)
-	-- Cada punto de stat también da monedas y XP de entrenamiento (EconomyService y MonetizationService lo cuentan solos).
-	local Cosmetics = require(game:GetService("ReplicatedStorage").Config.Cosmetics)
-	local Season = require(game:GetService("ReplicatedStorage").Config.Monetizacion).Season
-	coins += points * Cosmetics.Coins.TrainingPerPoint * Economy.CoinMultiplier(player)
-	if xp > 0 then xp += points * Season.XP.PuntoEntreno end -- solo con temporada activa
-	return { Monedas = coins, XP = xp, Stats = list, Nota = note, Hoy = today }
+local FightRewards = service("FightRewards")
+if Fight and FightRewards then Fight.OnEnd = function(player, stats)
+	if stats.pvp and not stats.won then PlayerData.EndStreak(player) end -- perder en PvP corta la racha (contra Beto no)
+	local xp = Monetization and Monetization.FightEnded(player, stats) or 0 -- XP y misiones del pase de temporada
+	local coins = Economy and Economy.FightEnded(player, stats) or 0
+	-- «Solo pelea» (2026-12-21): las peleas ya no dan stats; solo monedas y XP del pase.
+	local note = FightRewards.Note(player, stats)
+	local rankUp = player:GetAttribute("RangoNuevo")
+	player:SetAttribute("RangoNuevo", nil)
+	return { Monedas = coins, XP = xp, Stats = {}, Nota = note, SubioRango = rankUp }
 end
-game:GetService("Players").PlayerRemoving:Connect(FightRewards.Forget)
-require(Services.StudioDebug).Start(PlayerData, Combat, Apparatus, Fight)
+game:GetService("Players").PlayerRemoving:Connect(FightRewards.Forget) end
+step("StudioDebug", function() require(Services.StudioDebug).Start(PlayerData, Combat, Apparatus, Fight) end)

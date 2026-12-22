@@ -57,45 +57,9 @@ local function notify(player, message)
 	ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Notice", message)
 end
 
+-- «Solo pelea» (2026-12-21): el costal ya no da stats; cuenta golpes y combo para practicar.
 local function reward(player, punch, tired)
-	local data = playerData.GetSnapshot(player)
-	if not data or player:GetAttribute("EstadoDatos") ~= "Listo" then
-		notify(player, "Tu progreso no se está guardando")
-		return
-	end
-	local now = workspace:GetServerTimeNow()
-	local state = progress[player]
-	if not state then
-		state = { fraction = {}, windowStart = now, gained = {} }
-		progress[player] = state
-	end
-	if now - state.windowStart >= 60 then state.windowStart, state.gained = now, {} end
-	local cap = Stats.RankCaps[data.Rango]
-	local gains, progressLeft = {}, {}
-	local capped, limited = 0, false
-	local rewards = Config.Rewards[punch]
-	for stat, amount in pairs(rewards) do
-		if data[stat] >= cap then
-			capped += 1
-		else
-			amount *= tired and Combat.TiredRewardMultiplier or 1
-			amount *= playerData.TrainingBoost(player) -- boost x2 de entrenamiento (Config/Monetizacion)
-			local room = Config.MaxPerMinute * playerData.TrainingBoost(player) - (state.gained[stat] or 0)
-			if amount > room then amount, limited = math.max(room, 0), true end
-			state.gained[stat] = (state.gained[stat] or 0) + amount
-			local total = (state.fraction[stat] or 0) + amount
-			local whole = math.floor(total + 1e-6)
-			state.fraction[stat] = math.max(0, total - whole)
-			if whole >= 1 then playerData.SetStat(player, stat, math.min(data[stat] + whole, cap)) end
-			if amount > 0 then gains[stat], progressLeft[stat] = amount, state.fraction[stat] end
-		end
-	end
-	-- Número flotante «+0.5 Fuerza» y reacción del panel: lo que de verdad sumó esta acción.
-	if next(gains) and player.Parent then ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Gain", gains, progressLeft) end
-	local count = 0
-	for _ in pairs(rewards) do count += 1 end
-	if capped == count then notify(player, Training.MaxMessage)
-	elseif limited then notify(player, Config.LimitMessage) end
+	require(script.Parent.Practica).Hit(player, "Golpe")
 end
 
 local function impact(player, character, punch, tired)

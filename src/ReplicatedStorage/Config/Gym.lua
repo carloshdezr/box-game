@@ -48,7 +48,7 @@ return {
 	-- Solo aquí hay modo pelea: combo, esquive con Espacio, bloqueo y cámara fija.
 	CombatZone = "Box",
 	EnterMessage = "Zona de box",
-	EnterMessageGym = "Gym de entrenamiento", -- el mismo letrero al llegar al gym
+	EnterMessageGym = "Gym de práctica", -- el mismo letrero al llegar al gym
 	EnterMessageVIP = "Ring VIP", -- y al acercarte al ring privado de la sala VIP
 	EnterMessageSeconds = 1.5, -- letreros de entrada a zonas (Zona de box y zonas del gym): ~1.5 s y se desvanecen
 	MessageFadeSeconds = 0.35,
@@ -105,10 +105,10 @@ return {
 	-- Cada zona tiene su mural en el barandal del fondo (silueta del ejercicio hecha con piezas, letras 3D
 	-- con el nombre y un subtítulo) y su nombre aparece arriba en la pantalla al entrar (ZoneBanner.client).
 	StatZones = {
-		{ Stat = "Fuerza", X = -79.5, Width = 45, Subtitle = "GOLPEA · CARGA · ROMPE", Pose = "Costal" },
-		{ Stat = "Velocidad", X = -34.5, Width = 45, Subtitle = "RÁPIDO · PRECISO · SIN PARAR", Pose = "Pera" },
-		{ Stat = "Stamina", X = 34.5, Width = 45, Subtitle = "SALTA · ENTRENA · MEJORA", Pose = "Cuerda" },
-		{ Stat = "Defensa", X = 85.75, Width = 59.5, Subtitle = "ESQUIVA · BLOQUEA · RESISTE", Pose = "Esquive" },
+		{ Stat = "Fuerza", Title = "COSTALES", X = -79.5, Width = 45, Subtitle = "GOLPEA · COMBINA · REMATA", Pose = "Costal" },
+		{ Stat = "Velocidad", Title = "PERAS", X = -34.5, Width = 45, Subtitle = "RÁPIDO · PRECISO · SIN PARAR", Pose = "Pera" },
+		{ Stat = "Stamina", Title = "CALENTAMIENTO", X = 34.5, Width = 45, Subtitle = "CALIENTA · ESTIRA · RESPIRA", Pose = "Cuerda" },
+		{ Stat = "Defensa", Title = "ESQUIVES", X = 85.75, Width = 59.5, Subtitle = "ESQUIVA · BLOQUEA · RESISTE", Pose = "Esquive" },
 	},
 	ZoneDepth = { MinZ = -3, MaxZ = 27 }, -- franja de las zonas (para el nombre en pantalla)
 	RailZ = -3, -- barandal entre el gym y los rings (con un hueco para el pasillo)

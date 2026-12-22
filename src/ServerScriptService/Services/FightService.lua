@@ -509,8 +509,8 @@ local function finish(f, winner, method)
 	model:SetAttribute("DanoRival", math.floor(f.damage[npc] + 0.5))
 	setState(r, "Resultado", workspace:GetServerTimeNow() + Config.ResultSeconds)
 	bell(r)
-	-- Victoria para el tablero (solo cuenta; no cambia la pelea). En PvP gana cualquiera de los dos jugadores.
-	if winner and winner:IsA("Player") and Fight.OnWin then task.spawn(Fight.OnWin, winner) end
+	-- Victoria para el tablero y el rango (2026-12-21): solo en PvP. Contra Beto no cuenta.
+	if f.pvp and winner and winner:IsA("Player") and Fight.OnWin then task.spawn(Fight.OnWin, winner) end
 	-- Monedas, XP del pase y stats por pelear (Main → Fight.OnEnd) y la pantalla de resultado de cada jugador.
 	local ring = r
 	local fought = f.fought + (f.roundStart and os.clock() - f.roundStart or 0)
@@ -532,7 +532,7 @@ local function finish(f, winner, method)
 					DanoHecho = math.floor(f.damage[p] + 0.5), DanoRecibido = math.floor(f.damage[other] + 0.5),
 					Golpes = summary.hits, Esquives = summary.dodges, Bloqueos = summary.blocks, Rounds = f.round,
 					Stats = reward.Stats or {}, Monedas = reward.Monedas or 0, XP = reward.XP or 0, Nota = reward.Nota,
-					Hoy = reward.Hoy, GanadorId = winner and winner:IsA("Player") and winner.UserId or nil,
+					Hoy = reward.Hoy, SubioRango = reward.SubioRango, GanadorId = winner and winner:IsA("Player") and winner.UserId or nil,
 					Revancha = otherCharacter ~= nil,
 				})
 			end)
@@ -719,11 +719,14 @@ end
 
 local function makeNpc(level)
 	local definition = Config.NPCs[level] or Config.NPCs[1]
-	local data = table.clone(definition.Stats)
+	-- «Solo pelea» (2026-12-21): Beto pelea con los mismos stats que todos; lo difícil es su IA, no sus números.
+	local StatsConfig = require(game:GetService("ReplicatedStorage").Config.Stats)
+	local data = {}
+	for _, stat in ipairs(StatsConfig.Names) do data[stat] = StatsConfig.Fixed end
 	data.Appearance = definition.Appearance
 	local npc = Rig.Create(data)
 	npc.Name = "Rival"
-	for stat, value in pairs(definition.Stats) do npc:SetAttribute(stat, value) end
+	for stat, value in pairs(data) do if stat ~= "Appearance" then npc:SetAttribute(stat, value) end end
 	npc:SetAttribute("Nombre", definition.Name)
 	npc:SetAttribute("NPC", true)
 	npc:SetAttribute("ModoPelea", true)

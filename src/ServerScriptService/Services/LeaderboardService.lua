@@ -4,8 +4,8 @@
 --    Victorias, Rango (rango y, para desempatar, la suma de stats) y Racha (mejor racha de victorias seguidas).
 --    Los datos de verdad viven en PlayerDataService; estas tablas son copias para ordenar.
 -- 3) Remote «Clasificacion»: el cliente pide el top 50 de las tres (servido desde la memoria del servidor).
--- 4) Tres tableros altos en la pared del lobby (2026-12-18, Config/Plaza.lua → Boards): Victorias, Rango y Fuerza,
---    cada uno fijo en su tabla, con el top 3 en oro, plata y bronce. Fuerza solo se ve en el tablero, no en el HUD.
+-- 4) Tres tableros altos en la pared del lobby (Config/Plaza.lua → Boards): Victorias, Rango y Mejor racha
+--    (2026-12-21: Fuerza salió con «solo pelea»), cada uno con el top 3 en oro, plata y bronce.
 -- Límites del DataStore: lecturas = 3 GetSortedAsync cada RefreshSeconds (1 por minuto con 180 s);
 -- escrituras = máximo 1 por tabla y jugador cada WriteSeconds, y solo si el valor cambió.
 local Players = game:GetService("Players")
@@ -28,21 +28,15 @@ Service.Settings = Settings
 local Boards = {
 	{ Id = "Victorias", Store = "BoxVictorias_v1", Title = "VICTORIAS",
 		Value = function(player) return player:GetAttribute("Victorias") end },
-	{ Id = "Rango", Store = "BoxRango_v1", Title = "RANGO",
+	{ Id = "Rango", Store = "BoxRango_v2", Title = "RANGO", -- v2 (2026-12-21): desempate por puntos de rango
 		Value = function(player)
 			local rank = table.find(Stats.RankOrder, player:GetAttribute("Rango"))
 			if not rank then return nil end
-			local power = 0
-			for _, name in ipairs(Stats.Names) do power += player:GetAttribute(name) or 0 end
-			return rank * 100000 + math.floor(power)
+			-- «Solo pelea» (2026-12-21): desempate por puntos de rango (antes la suma de stats).
+			return rank * 100000 + math.floor(player:GetAttribute("PuntosRango") or 0)
 		end },
 	{ Id = "Racha", Store = "BoxRacha_v1", Title = "RACHA DE VICTORIAS",
 		Value = function(player) return player:GetAttribute("MejorRacha") end },
-	{ Id = "Fuerza", Store = "BoxFuerza_v1", Title = "FUERZA",
-		Value = function(player)
-			local value = player:GetAttribute("Fuerza")
-			return type(value) == "number" and math.floor(value) or nil
-		end },
 }
 local BoardById = {}
 for _, board in ipairs(Boards) do BoardById[board.Id] = board end
@@ -296,7 +290,9 @@ function Service.Start(playerData, fight)
 	Players.PlayerRemoving:Connect(function(player) written[player] = nil pending[player] = nil end)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(leaderstats, player) end
 	fight.OnWin = function(player)
-		if playerData.AddWin(player) then
+		local wins, _, rankUp = playerData.AddWin(player)
+		if rankUp then player:SetAttribute("RangoNuevo", rankUp) end -- la pantalla de resultado lo anuncia
+		if wins then
 			-- La victoria se escribe ya (no espera el tope) y la tabla del servidor se rehace con el valor en vivo.
 			written[player] = written[player] or {}
 			for _, board in ipairs(Boards) do writeBoard(player, board) end

@@ -1,53 +1,25 @@
 # Economía: monedas, cajas y cosméticos
 
-## Stats por pelear · 2026-12-18 · [claude]
-Al terminar cada pelea, en sparring contra Beto o en PvP, el servidor da stats según lo que hiciste. Código en `Services/FightRewards.lua`; números en `Config/Fight.lua` → `StatRewards`.
+## Solo pelea: stats fijas, rango por victorias · 2026-12-21 · [carlos-claude]
+El juego ya no tiene entrenamiento de stats: **gana el que juega mejor**. (Antes, en esta sección: «Stats por pelear», ya retirada.)
 
-**Qué da cada cosa** (antes de multiplicar; máximo 3 por stat en una pelea):
+- **Stats fijas:** todos pelean con 500 en Fuerza, Velocidad, Stamina y Defensa (el máximo de Semi-Pro), también Beto. Número en `Config/Stats.lua` → `Fixed`. No se ganan stats ni entrenando ni peleando.
+- **Físico:** todos se ven «Bestia» (lo que da 500). Es solo estético y se cambia en `Config/Physique.lua` → `Fijo` (`nil` vuelve al cálculo por stats).
+- **Rango por puntos de rango** (`Config/Stats.lua` → `RankPoints`): solo cuentan las victorias **PvP**; contra Beto y por abandono no cuentan.
 
-| Lo que hiciste | Stat | Por cada uno |
-|---|---|---|
-| Golpe limpio conectado | Fuerza | 0.08 |
-| Esquive | Velocidad | 0.25 |
-| Golpe bloqueado | Defensa | 0.15 |
-| Minuto peleando (solo rounds) | Stamina | 0.8 |
-| Round aguantado | Stamina | 0.4 |
+  | Rango | Puntos |
+  |---|---|
+  | Novato | 0 |
+  | Amateur | 5 |
+  | Semi-pro | 15 |
+  | Profesional | 40 |
+  | Campeón nacional | 100 |
+  | Campeón mundial | 250 |
 
-**Multiplicadores:**
-- Resultado: ganar ×1.25, empate ×0.9, perder ×0.6. Si el rival se va, ganas por abandono y recibes los stats, pero sin monedas, XP ni victoria.
-- Modo: PvP ×1 y sparring ×0.45.
-- **Primeras 3 peleas del día contra Beto (2026-12-19):** dan un total fijo de **3 a 5 puntos** (`StatRewards.SparringFirst`). El total sale de lo que hiciste × resultado × 0.45 y se ajusta a ese rango: ganar da al menos 3, perder al menos 2 (×0.67), y nunca más de 5. Se reparte entre los 4 stats según lo que hiciste (golpes → Fuerza, esquives → Velocidad, minutos y rounds → Stamina, bloqueos → Defensa), redondeando por el mayor residuo.
-- Desde la 4.ª pelea contra Beto del día vuelve el cálculo normal y cada pelea vale ×0.8 de la anterior (la 4.ª ×1, la 5.ª ×0.8, la 6.ª ×0.64…), hasta el tope de 12 del día. Con 3 peleas buenas ya llevas 9–15, así que la 4.ª suele llenar el día.
-
-**Topes:**
-- Por día (UTC): 12 puntos contra Beto y 60 en PvP. El de PvP evita que dos cuentas se regalen stats.
-- Nunca pasa del tope del rango (Novato 100, Amateur 250 y Semi-pro 500), igual que el gym.
-- Peleas de menos de 25 s no dan nada.
-- Una pelea terminada siempre da al menos 1 punto mientras quede espacio en el día y en el rango.
-- Los decimales se acumulan para la siguiente pelea de la misma sesión.
-
-**Ejemplos** (puntos totales):
-
-| Pelea | Puntos |
-|---|---|
-| PvP de 3 rounds, ganada (40 golpes, 8 esquives, 10 bloqueos) | ≈ 12 |
-| La misma pelea, perdida | ≈ 4–5 |
-| Contra Beto, ganada, 1.ª del día | ≈ 5 |
-| Contra Beto, ganada, 4.ª del día | ≈ 3 |
-| KO rápido a Beto (≈ 1 min) | 1–2 |
-
-**Por qué el gym sigue siendo lo principal:**
-- El gym da hasta 4 puntos por minuto en un stat (`Training.MaxPerMinute`), unos 12 en 3 minutos.
-- Una pelea de PvP de 3 minutos da unos 12 repartidos en 4 stats.
-- Contra Beto, como mucho 12 al día.
-
-Pelear complementa el entrenamiento y premia jugar bien, pero no lo reemplaza.
-
-**Monedas y XP:**
-- Cada punto de stat ganado peleando da lo mismo que en el gym: 6 monedas (`Cosmetics.TrainingPerPoint`, con el multiplicador de monedas) y 4 XP del pase (`PuntoEntreno`, solo si la pelea dio XP).
-- Se suman a las monedas y XP normales de la pelea, y la pantalla de resultado muestra el total.
-
-**Dato guardado nuevo:** el campo opcional `Peleas = { Dia, Sparring, PvP, N }` lleva los puntos ganados hoy en cada modo y cuántas peleas contra Beto llevas. Se reinicia solo al cambiar el día. Los datos que ya existen no cambian.
+- **Puntos por victoria PvP:** 1, más un bono de racha al llegar a 3 seguidas (+1), 5 (+2) y 10 (+5) (`PointsPerWin`, `StreakBonus`). Perder en PvP corta la racha.
+- **Datos viejos:** al cargar, los puntos de rango quedan en al menos el número de victorias, y el rango nunca baja (si ya tenías Profesional, lo conservas).
+- **Monedas y XP por pelea:** igual que antes (ver «1. Monedas por jugar» y el pase). Ya no hay monedas ni XP por puntos de stat.
+- **Gym = zona de práctica:** costales, peras, saco doble y cuerda de esquives cuentan golpes, combos y esquives, pero no dan stats, monedas ni XP. Las máquinas sin sentido (pesas, bici, dominadas, cuerda de saltar) son decoración.
 
 ## Monetización · 2026-12-18 · [claude]
 **Regla:** todo lo que se vende con Robux es **cosmético o de comodidad**. Nada cambia daño, defensa, velocidad, energía ni el tope de stats de cada rango. Precios e IDs en `src/ReplicatedStorage/Config/Monetizacion.lua`.
@@ -62,7 +34,7 @@ El dueño los crea al publicar (ver `docs/PUBLICAR.md`).
 | Producto | R$ | Qué da |
 |---|---|---|
 | x2 Monedas | 25 | 15 min de monedas dobles. Otra compra suma 15 min más. |
-| x2 Entrenamiento | 29 | 15 min: cada golpe de entrenamiento sube el doble, y también el tope por minuto. El tope del rango no cambia. |
+| x2 XP del pase (antes «x2 Entrenamiento», mismo ID 3749080078) | 29 | 15 min de XP doble en el pase de temporada (peleas y misiones). Otra compra suma 15 min más. |
 | Porra · Aplausos | 5 | Ovación del público sobre el ring con pelea más cercano. |
 | Porra · Confeti | 10 | Confeti de colores y ovación. |
 | Porra · Lluvia de oro | 15 | Confeti dorado, 3 fuegos y ovación. |
@@ -91,7 +63,7 @@ Reglas de los productos:
 | Pase | R$ | Qué da |
 |---|---|---|
 | VIP | 199 | Título «VIP» dorado, nombre dorado con brillo, entrada a la **Sala VIP** y título y color gratis. |
-| x2 Monedas permanente | 249 | Monedas dobles en peleas y entrenamiento, para siempre. |
+| x2 Monedas permanente | 249 | Monedas dobles en peleas, para siempre. |
 
 - **Sala VIP:**
   - Es un cuarto aparte con sillones de cuero, barra, trofeos y vitrina del cinturón.
@@ -112,14 +84,13 @@ Reglas de los productos:
   |---|---|
   | Pelea terminada (de al menos 25 s) | 20 |
   | Victoria | +15 |
-  | Cada punto entero de stat entrenando | 4 |
   | Cada misión diaria | 60–80 |
+  | Con x2 XP del pase activo | todo lo anterior ×2 |
 
 - **Misiones diarias:**
   - Hay 3 al día, las mismas para todos, y se renuevan a las 00:00 UTC.
-  - Salen de: terminar 3 peleas, ganar 2, conectar 50 golpes, subir 3 puntos de stat y esquivar 10 golpes.
-  - Quien ya tiene todos sus stats al tope de su rango recibe otra misión en lugar de la de entrenar.
-- **Ritmo estimado:** ~13 días jugando a diario (misiones más unas 10 peleas) y unas 3–4 semanas para quien juega 3 días por semana.
+  - Salen de: terminar 3 peleas, ganar 2, conectar 50 golpes, hacer una racha de 3 victorias (cuenta la mejor racha del día, contra quien sea) y esquivar 10 golpes. Ya no hay misión de subir stats.
+- **Ritmo estimado (2026-12-21):** sin XP de entrenamiento, un día con 3 misiones (~200 XP) y unas 10 peleas con 5 victorias (~275 XP) da ~475 XP: el pase se completa en **~12–13 días** jugando a diario (igual que antes) y unas 3–4 semanas jugando 3 días por semana.
 - **Camino gratis** (para todos):
 
   | Nivel | Recompensa |
@@ -194,7 +165,6 @@ Propuesta del 2026-12-09. Todos los números se ajustan en `src/ReplicatedStorag
 | Extra por ganar | +35 | |
 | Golpe limpio conectado en el ring | +1 c/u | Máximo 30 por pelea |
 | Esquive que evita un golpe en el ring | +2 c/u | Máximo 15 por pelea |
-| Entrenar (costal, pera, cuerda, esquives…) | +6 por cada punto entero de stat | El entrenamiento suma en decimales; las monedas llegan al completar cada punto |
 
 - Una pelea normal deja de **~60 monedas (perdiendo)** a **~135 (ganando con muchos golpes)**.
 - **Anti-farmeo:**

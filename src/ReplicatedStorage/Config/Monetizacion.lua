@@ -14,8 +14,10 @@ local M = {}
 M.Products = {
 	MonedasX2 = { Kind = "Boost", Boost = "Monedas", Minutes = 15, Robux = 25, ProductId = 3749079879,
 		Name = "x2 MONEDAS", Desc = "15 min de monedas dobles", Icon = "Moneda", Color = "Oro" },
+	-- 2026-12-21 («solo pelea»): antes «x2 Entrenamiento». Mismo producto (ID y precio); el boost interno sigue
+	-- llamándose "Entreno" para respetar el tiempo que ya compró cada jugador. Ahora duplica la XP del pase.
 	EntrenoX2 = { Kind = "Boost", Boost = "Entreno", Minutes = 15, Robux = 29, ProductId = 3749080078,
-		Name = "x2 ENTRENAMIENTO", Desc = "15 min: sube stats el doble de rápido (mismo tope de tu rango)", Icon = "StatFuerza", Color = "Naranja" },
+		Name = "x2 XP DEL PASE", Desc = "15 min de XP doble en el pase de temporada", Icon = "CoronaRoja", Color = "Naranja" },
 	PorraAplausos = { Kind = "Porra", Porra = "Aplausos", Robux = 5, ProductId = 3749080196,
 		Name = "APLAUSOS", Desc = "El público aplaude sobre el ring", Icon = "Toca", Color = "Azul" },
 	PorraConfeti = { Kind = "Porra", Porra = "Confeti", Robux = 10, ProductId = 3749080493,
@@ -41,7 +43,7 @@ M.Passes = {
 		-- 2026-12-21: la sala VIP vale la pena (nada da ventaja en las peleas). Máximo 5 renglones en la tarjeta.
 		Perks = { "Cofre diario: 150 monedas", "Ring privado: Beto o amigos", "Espejo de prueba de cosméticos", "Guantes y aura VIP dorados", "Título y nombre dorados" } },
 	MonedasX2 = { GamePassId = 2132057441, Robux = 249, Name = "x2 MONEDAS PARA SIEMPRE", Color = "Verde",
-		Perks = { "Monedas dobles en peleas", "Monedas dobles al entrenar", "Para siempre" } },
+		Perks = { "Monedas dobles en cada pelea", "Para siempre" } },
 }
 M.PassOrder = { "VIP", "MonedasX2" }
 
@@ -98,7 +100,8 @@ M.Season = {
 	Id = "T1", Name = "TEMPORADA 1", Theme = "FURIA ESMERALDA",
 	Starts = 1797552000, Ends = 1800576000,
 	Levels = 30, XPPerLevel = 200,
-	XP = { Pelea = 20, Victoria = 15, PuntoEntreno = 4 }, -- peleas de al menos Coins.MinFightSeconds
+	XP = { Pelea = 20, Victoria = 15 }, -- peleas de al menos Coins.MinFightSeconds (2026-12-21: ya no hay XP por entrenar)
+	BoostMultiplier = 2, -- x2 XP del pase (producto EntrenoX2): toda la XP mientras dura, misiones incluidas
 	-- Recompensas por nivel. Monedas = n; Caja = "basica"; Item = { Kind, Id }.
 	Free = {
 		[2] = { Monedas = 100 }, [4] = { Monedas = 150 }, [6] = { Monedas = 200 }, [8] = { Caja = "basica" },
@@ -135,7 +138,9 @@ M.Missions = {
 	{ Id = "pelea", Text = "Termina %d peleas", Goal = 3, XP = 60, Key = "Pelea" },
 	{ Id = "gana", Text = "Gana %d peleas", Goal = 2, XP = 80, Key = "Victoria" },
 	{ Id = "golpes", Text = "Conecta %d golpes en el ring", Goal = 50, XP = 60, Key = "Golpe" },
-	{ Id = "entreno", Text = "Sube %d puntos de stats entrenando", Goal = 3, XP = 60, Key = "Entreno" },
+	-- 2026-12-21: «Sube 3 puntos de stats» se cambió por una racha (victorias seguidas, contra quien sea; Max = cuenta
+	-- la mejor racha del día, no se suma).
+	{ Id = "racha", Text = "Haz una racha de %d victorias", Goal = 3, XP = 80, Key = "Racha", Max = true },
 	{ Id = "esquiva", Text = "Esquiva %d golpes en el ring", Goal = 10, XP = 60, Key = "Esquive" },
 }
 M.MissionsPerDay = 3

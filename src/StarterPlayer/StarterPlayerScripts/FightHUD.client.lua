@@ -353,7 +353,7 @@ RunService.RenderStepped:Connect(function()
 		resultMethod.Text = "por " .. (ring:GetAttribute("Metodo") == "KO" and "KO" or "decisión")
 		resultDamage.Text = string.format("Daño que hiciste: %d · daño que recibiste: %d%s",
 			ring:GetAttribute(flipped and "DanoRival" or "DanoJugador") or 0, ring:GetAttribute(flipped and "DanoJugador" or "DanoRival") or 0,
-			winner == "Rival" and "\nPerder no quita stats: ¡entrena y vuelve!" or "")
+			winner == "Rival" and "\nPerder no quita nada: ¡practica y vuelve!" or "")
 	end
 	bannerPop()
 	-- Contraataque (esquive a tiempo + golpe que conecta).

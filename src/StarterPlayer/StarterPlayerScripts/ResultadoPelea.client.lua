@@ -118,22 +118,24 @@ for i, key in ipairs({ "DAÑO HECHO", "DAÑO RECIBIDO", "GOLPES", "ESQUIVES", "B
 	chips[i] = value
 end
 
--- Stats ganados.
-local statsTitle = text(panel, "STATS GANADOS", 4, 258, 300, 30, GOLD, Enum.TextXAlignment.Left, 6)
+-- Tu rango (2026-12-21, «solo pelea»): ya no hay stats ganados. Rango, victorias, racha y mejor racha.
+local ROW_ICON = { "Corona", "Medalla1", "Estrella", "Medalla2" }
+local ROW_COLOR = { GOLD, C(255, 196, 46), C(242, 74, 66), C(64, 140, 255) }
+local statsTitle = text(panel, "TU RANGO", 4, 258, 300, 30, GOLD, Enum.TextXAlignment.Left, 6)
 local rows = {}
 for i = 1, 4 do
 	local row = box(panel, 0, 294 + (i - 1) * 50, 612, 44, INK, 0.18, 5)
 	edge(row, C(120, 132, 160))
 	-- Cada renglón nace con el ícono de su stat, el mismo del panel del lobby (StatsHUD): guante, rayo, cuerda y
 	-- escudo. Antes todos nacían como Fuerza y el ícono de reserva (guante) se quedaba encima al cambiarlo.
-	local icon = Kit.Sprite(row, "Stat" .. STAT_ORDER[i], 40, { Position = O(6, 2), ZIndex = 7 })
+	local icon = Kit.Sprite(row, ROW_ICON[i], 40, { Position = O(6, 2), ZIndex = 7 })
 	local gain = text(row, "", 52, 6, 190, 32, WHITE, Enum.TextXAlignment.Left, 7)
 	local barBack = box(row, 250, 10, 250, 24, INK, 1, 6)
 	local barFill = Instance.new("Frame")
 	local bar = Kit.Bar(barBack, barFill, STAT_COLOR.Fuerza, { Segments = 8 })
 	local value = text(row, "", 508, 8, 98, 28, C(220, 228, 240), Enum.TextXAlignment.Right, 7)
 	value.FontFace = Font.new(Font.fromEnum(Enum.Font.GothamBold).Family, Enum.FontWeight.Bold)
-	rows[i] = { row = row, icon = icon, gain = gain, bar = bar, value = value }
+	rows[i] = { row = row, icon = icon, gain = gain, bar = bar, value = value, barBack = barBack }
 end
 local note = text(panel, "", 4, 494, 612, 22, C(220, 228, 240), Enum.TextXAlignment.Left, 6)
 note.FontFace = Font.new(Font.fromEnum(Enum.Font.GothamBold).Family, Enum.FontWeight.Bold)
@@ -263,26 +265,35 @@ local function show(data)
 	if daily ~= "" then table.insert(parts, daily) end
 	note.Text = table.concat(parts, "   ·   ")
 	note.TextColor3 = (type(today) == "table" and (today.Usado or 0) >= (today.Tope or math.huge)) and C(255, 170, 70) or C(220, 228, 240)
-	statsTitle.Text = "STATS GANADOS"
-	-- Las 4 filas siempre: lo ganado se anima; lo demás queda en +0 gris con su valor actual.
-	local gained = {}
-	for _, entry in ipairs(data.Stats or {}) do gained[entry.Stat] = entry end
-	local cap = StatsConfig.RankCaps[player:GetAttribute("Rango") or "Novato"] or 100
-	for i, stat in ipairs(STAT_ORDER) do
+	statsTitle.Text = "TU RANGO"
+	-- 4 renglones: rango (barra hacia el siguiente), victorias PvP, racha actual (barra hacia el próximo bono) y mejor racha.
+	local rank = player:GetAttribute("Rango") or StatsConfig.InitialRank
+	local points = player:GetAttribute("PuntosRango") or 0
+	local nextRank, need = StatsConfig.NextRank(rank)
+	local base = StatsConfig.RankPoints[rank] or 0
+	local streak = player:GetAttribute("RachaVictorias") or 0
+	local nextBonus
+	for _, at in ipairs({ 3, 5, 10 }) do if streak < at then nextBonus = at break end end
+	local lines = {
+		{ string.upper(rank), nextRank and (points - base) / math.max(need - base, 1) or 1,
+			nextRank and string.format("%d / %d PTS", points, need) or string.format("%d PTS", points) },
+		{ "VICTORIAS PVP", nil, tostring(player:GetAttribute("Victorias") or 0) },
+		{ "RACHA", nextBonus and streak / nextBonus or 1, nextBonus and string.format("%d · BONO A %d", streak, nextBonus) or tostring(streak) },
+		{ "MEJOR RACHA", nil, tostring(player:GetAttribute("MejorRacha") or 0) },
+	}
+	for i, line in ipairs(lines) do
 		local r = rows[i]
-		local entry = gained[stat]
-		local current = entry and entry.From or (player:GetAttribute(stat) or 0)
-		local top = entry and entry.Cap or cap
 		r.row.Visible = true
-		r.stat = stat
-		r.icon.ImageTransparency = entry and 0 or 0.45
-		Kit.SetBarColor(r.bar, entry and (STAT_COLOR[stat] or GOLD) or GRAY)
+		r.icon.ImageTransparency = 0
+		r.gain.Text = line[1]
+		r.gain.TextColor3 = ROW_COLOR[i]
 		r.bar.value = -1
-		Kit.SetBar(r.bar, current / math.max(top, 1))
-		r.value.Text = string.format("%d / %d", math.floor(current), top)
-		r.gain.Text = "+0 " .. STAT_NAME[stat]
-		r.gain.TextColor3 = GRAY
+		r.barBack.Visible = line[2] ~= nil
+		Kit.SetBarColor(r.bar, ROW_COLOR[i])
+		Kit.SetBar(r.bar, line[2] or 0)
+		r.value.Text = line[3]
 	end
+	if data.SubioRango then statsTitle.Text = "¡SUBISTE A " .. string.upper(data.SubioRango) .. "!" end
 	rematch.Text = "REVANCHA"
 	Kit.Disable(rematch, not data.Revancha)
 	-- Figura del ganador en su festejo (copia del personaje; el NPC si ganó Beto).
@@ -328,21 +339,11 @@ local function show(data)
 		task.wait(0.07)
 	end
 	task.wait(0.4)
-	-- Stats uno por uno: la fila rebota, cuenta el +N y sube la barra.
+	-- Renglones del rango uno por uno.
 	for _, r in ipairs(rows) do
-		local entry = gained[r.stat]
-		if entry then
-			if token ~= mine then break end
-			r.icon.ImageTransparency = 0
-			r.gain.Text = "+" .. entry.Gain .. " " .. (STAT_NAME[entry.Stat] or entry.Stat)
-			r.gain.TextColor3 = STAT_COLOR[entry.Stat] or GOLD
-			Kit.Pop(r.row, 0.7)
-			Audio.Play("UI", nil, 2.5)
-			task.wait(0.25)
-			Kit.SetBar(r.bar, entry.To / math.max(entry.Cap, 1))
-			r.value.Text = string.format("%d / %d", math.floor(entry.To), entry.Cap)
-			task.wait(0.35)
-		end
+		if token ~= mine then break end
+		Kit.Pop(r.row, 0.5)
+		task.wait(0.12)
 	end
 	if token ~= mine then return end
 	-- Monedas y XP.

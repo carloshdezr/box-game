@@ -271,17 +271,7 @@ local function track(player)
 	player:GetAttributeChangedSignal("AuraEquipada"):Connect(function() applyGloves(player) end)
 	player:GetAttributeChangedSignal("EntradaEquipada"):Connect(function() applyGloves(player) end)
 	player:GetAttributeChangedSignal("PaseVIP"):Connect(function() applyGloves(player) end)
-	-- Monedas por entrenar: por cada punto entero de stat que sube (el entrenamiento suma en decimales).
-	for _, stat in ipairs(Stats.Names) do
-		local last = player:GetAttribute(stat)
-		player:GetAttributeChangedSignal(stat):Connect(function()
-			local value = player:GetAttribute(stat)
-			if type(value) == "number" and type(last) == "number" and value > last then
-				Economy.Award(player, (value - last) * Cosmetics.Coins.TrainingPerPoint, "Entrenamiento")
-			end
-			last = value
-		end)
-	end
+	-- (2026-12-21, «solo pelea»: ya no hay monedas por entrenar; los stats no cambian.)
 end
 
 function Economy.Start(dataService)

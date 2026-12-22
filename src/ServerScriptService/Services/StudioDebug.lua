@@ -124,6 +124,11 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 		elseif action == "Fight" and fight then
 			-- name: "Estado", "VidaRival", "VidaJugador", "FinRound", "IA" (value false = NPC quieto), "Rival".
 			return fight.Debug(name, value)
+		elseif action == "GanarPvP" then
+			-- 2026-12-21: simula una victoria PvP (puntos de rango, racha y bono) sin pelear.
+			return playerData.AddWin(player)
+		elseif action == "PerderPvP" then
+			return playerData.EndStreak(player)
 		elseif action == "SetRank" then
 			-- Cambia tu rango para probar los candados: cualquiera de Config/Stats.lua → RankOrder (se guarda).
 			return playerData.SetRank(player, name)

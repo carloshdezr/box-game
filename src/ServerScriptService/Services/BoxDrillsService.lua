@@ -53,36 +53,9 @@ local function bonus(streak)
 end
 
 -- Recompensa con tope por minuto (compartido entre el saco doble y la cuerda) y tope del rango.
+-- «Solo pelea» (2026-12-21): el saco doble y la cuerda ya no dan stats; cuentan esquives y combo.
 local function reward(player, stats, multiplier, tired)
-	local data = playerData.GetSnapshot(player)
-	if not data or player:GetAttribute("EstadoDatos") ~= "Listo" then return end
-	local state = stateFor(player)
-	local now = workspace:GetServerTimeNow()
-	if now - state.windowStart >= 60 then state.windowStart, state.gained = now, {} end
-	local cap = Stats.RankCaps[data.Rango]
-	local gains, progressLeft = {}, {}
-	local capped, limited, count = 0, false, 0
-	for stat, amount in pairs(stats) do
-		count += 1
-		if data[stat] >= cap then
-			capped += 1
-		else
-			amount *= multiplier * (tired and Config.TiredRewardMultiplier or 1)
-			amount *= playerData.TrainingBoost(player) -- boost x2 de entrenamiento (Config/Monetizacion)
-			local room = Config.MaxPerMinute * playerData.TrainingBoost(player) - (state.gained[stat] or 0)
-			if amount > room then amount, limited = math.max(room, 0), true end
-			state.gained[stat] = (state.gained[stat] or 0) + amount
-			local total = (state.fraction[stat] or 0) + amount
-			local whole = math.floor(total + 1e-6)
-			state.fraction[stat] = math.max(0, total - whole)
-			if whole >= 1 then playerData.SetStat(player, stat, math.min(data[stat] + whole, cap)) end
-			if amount > 0 then gains[stat], progressLeft[stat] = amount, state.fraction[stat] end
-		end
-	end
-	-- Número flotante «+0.5 Fuerza» y reacción del panel: lo que de verdad sumó esta acción.
-	if next(gains) and player.Parent then ReplicatedStorage.Remotes.TrainingState:FireClient(player, "Gain", gains, progressLeft) end
-	if capped == count then notify(player, Training.MaxMessage)
-	elseif limited then notify(player, Training.Bag.LimitMessage) end
+	require(script.Parent.Practica).Hit(player, "Esquive")
 end
 
 -- Efecto de "te pegó" sin quitar vida (lo muestra Boxer.client).

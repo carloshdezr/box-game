@@ -52,7 +52,7 @@ local function show(zone)
 	if zone then
 		local color = UI.StatColors[zone.Stat] or UI.Gold
 		Kit.SetSprite(icon, "Stat" .. zone.Stat)
-		title.Text = string.upper(zone.Stat)
+		title.Text = zone.Title or string.upper(zone.Stat)
 		title.TextColor3 = color
 		showing = true
 		-- Mismo lugar que el letrero de entrada (Boxer.client → AvisoZona): el nuevo reemplaza al anterior.

@@ -15,8 +15,9 @@ return {
   SacoDoble="Saco doble", CuerdaEsquive="Esquivar cuerda" },
  -- Ícono que flota sobre el tapete libre.
  StationIcons = { Saco="StatFuerza", Pera="StatVelocidad", CuerdaSaltar="StatStamina", SacoDoble="StatDefensa", CuerdaEsquive="Esquiva" },
- DisplayNames = { Saco="Costal pesado · Fuerza", Pera="Pera · Velocidad",
-  CuerdaSaltar="Cuerda · Stamina", SacoDoble="Saco doble · Defensa", CuerdaEsquive="Esquives · Defensa" },
+ -- «Solo pelea» (2026-12-21): las estaciones son de práctica (golpes, esquives y combo), ya no dan stats.
+ DisplayNames = { Saco="Costal · Práctica", Pera="Pera · Práctica",
+  CuerdaSaltar="Cuerda para saltar", SacoDoble="Saco doble · Esquives", CuerdaEsquive="Cuerda · Esquives" },
  RankMaxLevel = { Novato=6, Amateur=8, ["Semi-pro"]=10, Profesional=12, ["Campeón nacional"]=14, ["Campeón mundial"]=16 },
  PromptDistance=9, PromptHoldSeconds=0.25, NoticeSeconds=4,
 	Bag = {
@@ -42,6 +43,7 @@ return {
   LevelRewardStep=0.1, -- +10% por nivel: ritmo más difícil, sin multiplicar por frecuencia
   Stations = {
 			CuerdaSaltar = {
+				Decorativa = true, -- 2026-12-21: solo daba Stamina; ahora es decoración (sin botón ni letrero)
 				Type = "Rhythm", -- clic cuando la cuerda pasa por los pies
 				Pose = "CuerdaPose", Rep = "Salto", Fail = "TropiezoCuerda", Prop = "Cuerda",
 				Stats = { Stamina = 0.05 }, -- por segundo de ritmo validado

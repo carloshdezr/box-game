@@ -39,10 +39,26 @@ function Boxer.Start(service, spawnCFrame)
 			state.spawning = false
 			if not ok then
 				warn("BoxerService: creación fallida", character)
+				state.failures = (state.failures or 0) + 1
+				local log = ReplicatedStorage:GetAttribute("ErroresServidor")
+				ReplicatedStorage:SetAttribute("ErroresServidor", ((log and log .. "\n") or "") .. "Boxeador: " .. tostring(character))
+				if state.failures >= 3 and not player.Character then
+					-- 2026-12-21: tras 3 intentos, personaje normal de Roblox para que nadie se quede sin poder moverse.
+					local fallbackOk, fallbackErr = pcall(function() player:LoadCharacter() end)
+					if fallbackOk and player.Character then player.Character:PivotTo(spawnCFrame) return end
+					warn("BoxerService: personaje de respaldo falló", fallbackErr)
+				end
 				task.delay(Config.RespawnSeconds, spawn)
 				return
 			end
 			if player.Parent ~= Players then character:Destroy() return end
+			if not state.streamed then
+				-- 2026-12-21: en el servidor real el mapa llega por partes (streaming). Pedir la zona de aparición antes
+				-- de poner al personaje, para que no caiga ni se quede esperando el piso.
+				state.streamed = true
+				pcall(function() player:RequestStreamAroundAsync(spawnCFrame.Position, 8) end)
+				if player.Parent ~= Players then character:Destroy() return end
+			end
 			character.Name = player.Name
 			character:PivotTo(spawnCFrame)
 			character.Parent = workspace
