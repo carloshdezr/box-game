@@ -159,6 +159,13 @@ local function load(player)
 		loading = true, loaded = false, data = Schema.New() }
 	sessions[player] = session
 	status(player, "Cargando")
+	-- Red de seguridad (2026-12-21): si el DataStore no contesta, no dejar al jugador en «Cargando» para siempre.
+	task.delay(Config.LockWaitSeconds + Config.LoadGiveUpExtraSeconds, function()
+		if sessions[player] == session and session.loading then
+			warn("[PlayerData] La carga no terminó a tiempo para " .. player.Name .. "; se juega sin guardar")
+			status(player, "Error")
+		end
+	end)
 	local test = Service.IsOwnerTest(player)
 	local seed, catalog, season
 	if test then
