@@ -722,7 +722,7 @@ local function makeNpc(level)
 	-- «Solo pelea» (2026-12-21): Beto pelea con los mismos stats que todos; lo difícil es su IA, no sus números.
 	local StatsConfig = require(game:GetService("ReplicatedStorage").Config.Stats)
 	local data = {}
-	for _, stat in ipairs(StatsConfig.Names) do data[stat] = StatsConfig.Fixed end
+	for _, stat in ipairs(StatsConfig.Names) do data[stat] = StatsConfig.FixedOf(stat) end
 	data.Appearance = definition.Appearance
 	local npc = Rig.Create(data)
 	npc.Name = "Rival"

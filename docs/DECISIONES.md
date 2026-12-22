@@ -1,5 +1,9 @@
 # Decisiones
 
+## 2026-12-22 · Físico normal y Stamina 100 · [carlos-claude]
+- Decisión de Carlos: «Bestia» se veía muy gordo. Todos usan el físico normal. Un jugador nuevo de antes salía «Flaco» y Carlos pidió que no fuera Flaco, así que se usa «Marcado» (el de escala 1, sin estirar ni encoger). `Config/Physique.lua` → `Fijo`.
+- La Stamina es 100 para todos, también Beto (`Config/Stats.lua` → `FixedByStat`). Las demás stats siguen en 500. No se tocaron los costos de los golpes: con 150 de energía se pelea en ráfagas de 5–6 combos y hay que cubrirse para recuperar, que es la idea.
+
 ## 2026-12-21 · Solo pelea: sin entrenamiento ni stats · [carlos-claude]
 - Decisión de Carlos: el juego deja de tener entrenamiento y stats, como Untitled Boxing Game: gana el que juega mejor.
 - Todos pelean con las stats fijas de Semi-Pro al máximo (500), también contra Beto. El físico queda en «Bestia» para todos (solo estético; se puede cambiar en `Config/Physique.lua` → `Fijo`). Las animaciones por físico siguen funcionando (usan el nivel 5).

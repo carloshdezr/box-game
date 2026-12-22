@@ -9,6 +9,7 @@ local states = {}
 
 function Practica.Hit(player, kind)
 	if not player or player.Parent ~= Players then return end
+	if player:GetAttribute("Area") ~= "Gym" then return end -- solo los aparatos del gym (2026-12-22)
 	local now = os.clock()
 	local state = states[player]
 	if not state then

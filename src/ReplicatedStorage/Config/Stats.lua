@@ -5,6 +5,8 @@ local Stats = {
 	Names = { "Fuerza", "Velocidad", "Stamina", "Defensa" },
 	-- Valor con el que pelean todos (jugadores y Beto): el máximo de Semi-pro de antes.
 	Fixed = 500,
+	-- 2026-12-22 (Carlos): la Stamina es 100 para todos (barra de energía de 150 en vez de 350). Las demás, Fixed.
+	FixedByStat = { Stamina = 100 },
 	InitialStat = 1,
 	InitialRank = "Novato",
 	InitialRankPoints = 0,
@@ -38,6 +40,11 @@ function Stats.NextRank(rank)
 	local i = table.find(Stats.RankOrder, rank) or 1
 	local nextRank = Stats.RankOrder[i + 1]
 	return nextRank, nextRank and Stats.RankPoints[nextRank]
+end
+
+-- Valor fijo de un stat (jugadores y Beto).
+function Stats.FixedOf(name)
+	return Stats.FixedByStat[name] or Stats.Fixed
 end
 
 return Stats

@@ -1,12 +1,12 @@
 #!/bin/sh
 # Mide cruces brazo/cuerpo en todas las animaciones y físicos (Studio en Edit, lugar de pruebas). Uso:
 #   sh tools/cuerpo/medir.sh [true|false] [todo|mixamo]   (true = con la corrección del juego; false = sin ella, el «antes»;
-#   mixamo = solo caminado y festejos de Mixamo, 2026-12-10)
+#   mixamo = solo caminado y festejos de Mixamo, 2026-12-10). NIVELES="3" mide solo ese físico (2026-12-22).
 # Requiere haber cargado tools/review_body.luau (python tools/studio_mcp.py luau Edit tools/review_body.luau).
 FIX=${1:-true}
 QUE=${2:-todo}
 T=$(mktemp -d)
-for L in 1 2 3 4 5; do
+for L in ${NIVELES:-1 2 3 4 5}; do
   echo "== nivel $L"
   if [ "$QUE" = "comparar" ]; then
     for BASE in 3 "$L"; do
