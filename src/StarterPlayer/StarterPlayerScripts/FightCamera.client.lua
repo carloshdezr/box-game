@@ -2,8 +2,9 @@
 -- solo con moverlo. El personaje mira hacia donde apunta la cámara. Ctrl suelta el cursor
 -- para usar menús (y Ctrl otra vez lo vuelve a fijar). En celular se deja la cámara normal.
 -- Fuera de la zona de box vuelve la cámara normal de Roblox (girar con clic derecho).
--- 2026-12-21 · Cámara fija en pelea (PC y celular, opción en Ajustes, Sí por defecto): durante una pelea la cámara
--- va detrás y un poco arriba del jugador mirando siempre al rival, y el personaje voltea solo hacia él.
+-- 2026-12-21 · Cámara fija en pelea (PC y celular, opción en Ajustes, APAGADA por defecto por decisión de Carlos):
+-- con ella, durante una pelea la cámara va detrás y un poco arriba del jugador mirando al rival y el personaje voltea
+-- solo hacia él. Apagada, la pelea usa la cámara de siempre.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
@@ -99,7 +100,7 @@ local lockParams = RaycastParams.new()
 lockParams.FilterType = Enum.RaycastFilterType.Exclude
 lockParams.RespectCanCollide = true
 local function lockTarget(character)
-	if player:GetAttribute("CamaraFija") == false or not player:GetAttribute("EnPelea") then return nil end
+	if player:GetAttribute("CamaraFija") ~= true or not player:GetAttribute("EnPelea") then return nil end
 	if not character:GetAttribute("EnPelea") then return nil end
 	local ring = myRing()
 	if not ring or ring:GetAttribute("Estado") == "Resultado" then return nil end

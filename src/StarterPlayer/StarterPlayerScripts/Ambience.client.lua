@@ -158,14 +158,14 @@ for i, group in {music,effects} do
 			revision += 1
 			local rev = revision
 			task.delay(.18,function()
-				if revision==rev then remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") ~= false) end
+				if revision==rev then remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") == true) end
 			end)
 		end)
 	end
 end
--- 2026-12-21 · Cámara fija en pelea: Sí/No (se guarda con el audio; Sí por defecto).
+-- 2026-12-21 · Cámara fija en pelea: Sí/No (se guarda con el audio; No por defecto).
 local function sendSettings()
-	remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") ~= false)
+	remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") == true)
 end
 do
 	local y = 193
@@ -175,14 +175,14 @@ do
 	toggle.TextSize = 20
 	Kit.Button(toggle,"Verde",{Cut=9})
 	local function paint()
-		local on = player:GetAttribute("CamaraFija") ~= false
+		local on = player:GetAttribute("CamaraFija") == true
 		toggle.Text = on and "SÍ" or "NO"
 		Kit.Skin(toggle,on and "BotonVerde" or "BotonRojo",{Cut=9})
 	end
 	paint()
 	player:GetAttributeChangedSignal("CamaraFija"):Connect(paint)
 	toggle.Activated:Connect(function()
-		player:SetAttribute("CamaraFija", player:GetAttribute("CamaraFija") == false)
+		player:SetAttribute("CamaraFija", player:GetAttribute("CamaraFija") ~= true)
 		paint()
 		sendSettings()
 	end)

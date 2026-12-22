@@ -146,7 +146,7 @@ Cosmetics.Entrances = {
 table.insert(Cosmetics.Gloves,{Id="jade_t1",Name="Puños de jade",Rarity="Mitico",Design="jade",Color=C(20,170,90),Glow=C(90,255,150),GlowStrength=3,Effect="Lightning",FxColor=C(60,255,130),Pase="T1"})
 -- 2026-12-21: exclusivos del pase VIP (VIP = true): nunca salen en cajas ni en el pase; los tiene quien tenga el pase VIP
 -- mientras lo tenga (PlayerDataService.Owns). Solo cosméticos.
-table.insert(Cosmetics.Gloves,{Id="corona_vip",Name="Corona VIP",Rarity="Legendario",Design="corona",Color=C(26,24,22),Glow=C(255,200,80),GlowStrength=1.6,VIP=true})
+table.insert(Cosmetics.Gloves,{Id="corona_vip",Name="Corona VIP",Rarity="Legendario",Design="corona_vip",Color=C(26,24,22),Glow=C(255,200,80),GlowStrength=1.6,VIP=true})
 table.insert(Cosmetics.Auras,{Id="dorada_vip",Name="Aura dorada VIP",Rarity="Legendario",Color=C(255,200,80),Effect="VIP",VIP=true})
 table.insert(Cosmetics.Gloves,{Id="escarcha_2026",Name="Puños de escarcha",Rarity="Mitico",Design="cristal",Color=C(142,207,235),Glow=C(190,235,255),GlowStrength=2,Effect="Ice",OnlyCrate="leyenda",Season=true})
 -- Efecto por guante: el suyo, o el de su rareza (Cosmetics.GloveFx). Shape queda solo para el sonido especial.

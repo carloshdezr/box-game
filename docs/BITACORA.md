@@ -1,5 +1,24 @@
 # Bitácora
 
+## 2026-12-21 17:55 · [carlos-claude] · Guante Corona VIP activo y cámara fija apagada por defecto
+- Qué hice:
+  - Con el OK de Carlos subí las 4 imágenes del guante «Corona VIP» (color, brillo, metal e ícono). Lo activé con su propio diseño: plantilla `AparienciaGuantes.corona_vip`, `Design="corona_vip"` en Cosmetics y su ícono en GloveIcons.
+  - Cambio de plan de Carlos: la cámara fija en pelea queda APAGADA por defecto, y la pelea vuelve a usar la cámara de antes.
+    - El código y el interruptor «Cámara fija en pelea» siguen en Ajustes, con No de inicio.
+    - Solo se activa si el jugador elige Sí (`Audio.CamaraFija == true`).
+    - No seguí ajustando la parte de las cuerdas.
+- Archivos tocados:
+  - Guante: AparienciaGuantes.model.json, Config/Cosmetics.lua, Config/GloveIcons.lua, tools/guantes/ids.json y el ícono en tools/lowpoly/exportar/guantes/iconos/.
+  - Cámara: FightCamera.client.lua, Ambience.client.lua, MonetizationService.lua, PlayerDataService.lua y Config/Camera.lua.
+  - Docs: RECURSOS_USADOS.md.
+- Cómo probarlo:
+  - Datos en copia, CamaraFija=false de inicio. En una pelea contra Beto se ve la cámara de siempre (despues_camara_normal_pc.jpg) y el personaje no voltea solo.
+  - Al ganar, la cámara regresa a la de la zona de box igual que en main.
+  - En el espejo VIP el guante usa la plantilla corona_vip. Volví a modo real.
+- Qué quedó mal o pendiente:
+  - Justo después de subir, el guante se veía blanco en la prueba: Roblox suele tardar unos minutos en aprobar imágenes nuevas. No pude confirmarlo con PreloadAsync, que también falla con imágenes viejas que sí funcionan. Hay que revisarlo a ojo en el espejo VIP.
+- Siguiente paso recomendado: revisar el guante en el espejo VIP cuando Roblox apruebe las imágenes y abrir el PR.
+
 ## 2026-12-21 16:57 · [carlos-claude] · Cámara fija, portal de torneo y sala VIP de lujo
 - Qué hice (rama carlos/zonas-paisaje-vip):
   1. Guante «Corona VIP»: pinté sus texturas (cuero negro, ribetes dorados, corona dorada en el dorso y corona negra en la muñequera dorada) y su ícono de tienda en Blender. Hoja en docs/propuestas-claude/vip-torneo-camara/hoja_guante_corona_vip.jpg. NO subí nada: espera el OK de Carlos (serían 4 imágenes). Mientras tanto el juego sigue usando el diseño «corona».

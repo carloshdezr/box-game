@@ -10,7 +10,7 @@ return {
 	MinPitch = -30,
 	MaxPitch = 55,
 	ExploreMaxZoom = 28, -- cámara normal fuera de pelea: lo más lejos que se aleja (el edificio mide 25 de alto)
-	-- Cámara fija en pelea (2026-12-21, PC y celular; se apaga en Ajustes): detrás del jugador mirando al rival.
+	-- Cámara fija en pelea (2026-12-21, PC y celular; opcional en Ajustes, apagada por defecto): detrás del jugador mirando al rival.
 	LockDistance = 8.5, -- studs detrás del jugador
 	LockHeight = 3.2, -- cuánto más arriba que el foco
 	LockShoulder = 2, -- un poco a la derecha para que el jugador no tape al rival

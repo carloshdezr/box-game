@@ -699,8 +699,8 @@ function Service.Start(dataService, economyService, fightService)
 		if now - (lastChange[player] or -1) < .08 then return end
 		lastChange[player] = now
 		if type(music) == "number" and type(effects) == "number" then
-			-- 2026-12-21: también guarda la opción «Cámara fija en pelea» (Sí por defecto).
-			playerData.SetField(player,"Audio",{Musica=music,Efectos=effects,CamaraFija=fixedCamera ~= false})
+			-- 2026-12-21: también guarda la opción «Cámara fija en pelea» (No por defecto).
+			playerData.SetField(player,"Audio",{Musica=music,Efectos=effects,CamaraFija=fixedCamera == true})
 		end
 	end)
 	ShopFunction.OnServerInvoke = onShop
