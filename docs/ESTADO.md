@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Balance normal y físico Flaco · 2026-12-22 · [carlos-claude]
+- [x] Todos (jugadores y Beto) con físico «Flaco», sin ensanche extra. Animaciones de Flaco: 0 cruces con el cuerpo.
+- [x] Stats 250 / 250 / 100 / 250 (Fuerza, Velocidad, Stamina, Defensa). DamageScale 0.22, SpeedDivisor 1000 (golpes al 80 % de su animación).
+- [x] Un golpe limpio quita ~1.4–4 de 100 de vida; KO ≈ 10 combos limpios; pelea pareja de 2 a 3 rounds.
+- [ ] En PR (rama carlos/balance-normal). Falta que Carlos juegue contra alguien y diga si se siente parejo.
+
 ## Físico normal y Stamina 100 · 2026-12-22 · [carlos-claude]
 - [x] Todos (jugadores y Beto) con el físico «Marcado» (escala 1, sin ensanche por Fuerza). Animaciones del nivel 3, 0 cruces con el cuerpo.
 - [x] Stamina 100 para todos (Fuerza, Velocidad y Defensa siguen en 500): barra de energía de 150 (antes 350). Costos de golpes sin cambio.

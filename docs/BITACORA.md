@@ -1,5 +1,13 @@
 # Bitácora
 
+## 2026-12-22 03:00 · [carlos-claude] · Balance normal y físico Flaco
+- Qué hice: físico fijo «Flaco» para todos y Beto (sin ensanche extra). Stats fijas 250/250/100/250. Daño del ring `DamageScale` 0.22 (antes 0.35) y velocidad de golpes `SpeedDivisor` 1000 (antes 250). Resultado por golpe limpio (de 100 de vida): jab 1.4, recto 1.9, gancho 2.3, uppercut 4.0, pesado 3.8 (5 cargado), contragolpe ×1.6, bloqueado 20 %. Duración: jab 0.32 s, combo completo ~1.8 s (antes 0.24 s y 1.4 s).
+- Archivos tocados: src/ReplicatedStorage/Config/Physique.lua, Config/Stats.lua, Config/Fight.lua, Config/Combat.lua, docs/ECONOMIA.md.
+- Cómo probarlo: Play en Studio y pelea contra Beto (o con 2 jugadores): el personaje se ve delgado, la barra dice 150/150 y hacen falta muchos golpes limpios para tumbar.
+- Pruebas: revisar_ui (PC, tablet y celular, con pelea) 0 hallazgos. medir.sh en Flaco, 0 cuadros con cruce en 55 mediciones. En modo copia, jugador quieto y sin cubrirse contra Beto 40 s: antes perdía 87 de vida con 26 golpes (KO en menos de un round); ahora pierde 51 con 26 golpes (~2 por golpe). Beto no bajó de 130 de energía. Capturas en docs/propuestas-claude/balance-normal/.
+- Qué quedó mal o pendiente: el «2 a 3 rounds» es una estimación con números y con Beto, no con dos personas reales; falta que Carlos lo juegue.
+- Siguiente paso recomendado: Carlos pelea contra un amigo; si dura poco, bajar DamageScale (0.18); si dura mucho, subirlo (0.26).
+
 ## 2026-12-22 01:30 · [carlos-claude] · Físico normal, Stamina 100 y contador solo en el gym
 - Qué hice: físico fijo «Marcado» (escala 1, sin el ensanche extra por Fuerza) para jugadores y Beto. Stamina fija en 100 (nuevo `Stats.FixedByStat` y `Stats.FixedOf`), las demás en 500: energía máxima 150, recuperación base 27/s (40/s cubierto, 11/s sin cubrirte). Contador de práctica: el servidor solo cuenta golpes dentro del gym y el cliente lo esconde al alejarte 10 studs del aparato, al salir del gym o a los 3 s sin pegar. Letrero del costal «COSTAL · PRÁCTICA». `tools/cuerpo/medir.sh` acepta `NIVELES="3"`.
 - Archivos tocados: src/ReplicatedStorage/Config/Physique.lua, Config/Stats.lua, src/ServerScriptService/Services/PlayerDataService.lua, FightService.lua, Practica.lua, BagService.lua, src/StarterPlayer/StarterPlayerScripts/Training.client.lua, tools/cuerpo/medir.sh, docs/ECONOMIA.md.

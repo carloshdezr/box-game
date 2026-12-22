@@ -16,7 +16,10 @@ return {
 	MaxHealth = 100,
 
 	-- Daño: golpe limpio = PunchDamage (Config/Combat) × DamageScale × (1 + Fuerza / FuerzaDivisor) ÷ (1 + Defensa / DefensaDivisor).
-	DamageScale = 0.35, -- para que un round de 60 s no se acabe en segundos (vida 100)
+	-- 2026-12-22: 0.35 → 0.22 con todos en Fuerza y Defensa 250. Un golpe limpio quita ~29 % de su PunchDamage
+	-- (jab 1.4, recto 1.9, gancho 2.3, uppercut 4 de 100 de vida): un combo limpio completo ≈ 10, KO ≈ 10 combos
+	-- limpios. Entre dos jugadores parejos la pelea dura unos 2 a 3 rounds (la vida no se recupera entre rounds).
+	DamageScale = 0.22,
 	-- La Velocidad ya acelera los golpes y la Stamina sube la energía (el mismo sistema del gym).
 	FuerzaDivisor = 100, -- Fuerza 50 -> +50 % de daño
 	DefensaDivisor = 150, -- Defensa 75 -> recibes 2/3 del daño

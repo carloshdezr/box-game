@@ -3,8 +3,8 @@
 ## Solo pelea: stats fijas, rango por victorias · 2026-12-21 · [carlos-claude]
 El juego ya no tiene entrenamiento de stats: **gana el que juega mejor**. (Antes, en esta sección: «Stats por pelear», ya retirada.)
 
-- **Stats fijas:** todos pelean con 500 en Fuerza, Velocidad y Defensa y **100 en Stamina** (2026-12-22), también Beto. Números en `Config/Stats.lua` → `Fixed` y `FixedByStat`. Energía máxima 150. No se ganan stats ni entrenando ni peleando.
-- **Físico:** todos se ven «Marcado», el normal (2026-12-22; antes «Bestia»). Es solo estético y se cambia en `Config/Physique.lua` → `Fijo` (`nil` vuelve al cálculo por stats).
+- **Stats fijas:** todos pelean con **250** en Fuerza, Velocidad y Defensa (2026-12-22, antes 500) y **100 en Stamina**, también Beto. Números en `Config/Stats.lua` → `Fixed` y `FixedByStat`. Energía máxima 150. No se ganan stats ni entrenando ni peleando.
+- **Físico:** todos se ven «Flaco», el de un jugador nuevo (2026-12-22; antes «Bestia» y luego «Marcado»). Es solo estético y se cambia en `Config/Physique.lua` → `Fijo` (`nil` vuelve al cálculo por stats).
 - **Rango por puntos de rango** (`Config/Stats.lua` → `RankPoints`): solo cuentan las victorias **PvP**; contra Beto y por abandono no cuentan.
 
   | Rango | Puntos |

@@ -54,7 +54,9 @@ return {
 	ServerToleranceSeconds = 0.08, -- margen de red al validar el siguiente golpe
 
 	-- Velocidad: duración = base * max(MinSpeedFactor, 1 / (1 + Velocidad / SpeedDivisor))
-	SpeedDivisor = 250,
+	-- 2026-12-22: 250 → 1000. Con Velocidad 250 los golpes duran el 80 % de su animación (jab 0.32 s); antes
+	-- llegaban al tope de 60 % y se veían acelerados.
+	SpeedDivisor = 1000,
 	MinSpeedFactor = 0.6,
 
 	-- Energía
