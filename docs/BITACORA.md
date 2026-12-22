@@ -1,5 +1,39 @@
 # Bitácora
 
+## 2026-12-21 19:30 · [carlos-claude] · Volumen: curva, canciones igualadas y valores por defecto
+- Qué hice (Carlos: «la música se oye muy alta aunque esté en 10 %»):
+  - Revisé todos los sonidos en Play:
+    - Todos los `Sound` pasan por el canal MÚSICA o EFECTOS. También se cubren los que aparecen en ReplicatedStorage.
+    - Los `AudioPlayer` de PresentationAudio no pasan por canales y ya aplicaban el % de EFECTOS; ahora usan la misma curva.
+    - Sonidos con volumen arriba de 1: impactos de golpe 1,05–1,4, con productos de hasta 1,5; OrbitHit 1,9; la sala de sonidos de prueba hasta 2.
+  - Curva: ganancia = (%/100)^2 (`Config/Musica.Curva`). Así 10 % equivale a 1 % de antes y 0 % es silencio.
+  - Canciones igualadas por PlaybackLoudness medio (medido en Studio con el canal en silencio), cada una con su propio volumen:
+
+    | Canción | Medido | Volumen antes | Volumen ahora |
+    |---|---|---|---|
+    | Lo-fi | 254 | 0,52 | 0,43 |
+    | Fight Pulse | 148 | 0,52 | 0,74 |
+    | Old School | 174 | 0,52 | 0,63 |
+    | Rise Up | 221 | 0,52 | 0,50 |
+    | Pelea | 418 | 0,60 | 0,31 |
+
+    - Antes la pelea sonaba 2,3 veces más fuerte que el lobby. Ahora el lobby queda en ≈ 110 y la pelea en ≈ 130.
+    - Público y gym (≤ 8 de media, golpes de costal con pico ≈ 230 × 0,19) ya estaban bajos: sin cambio.
+  - Ningún sonido pasa de 1:
+    - Los volúmenes de Combat.Sounds van ÷1,5, así que la mezcla entre golpes es la misma.
+    - `math.min(1, …)` en Boxer y PresentationAudio.
+    - OrbitHit queda en 1 y la sala de sonidos en tope 1.
+  - Por defecto, para jugadores nuevos: música 30 % y efectos 60 % (antes 40 % y 100 %).
+- Archivos tocados: Config/Musica, Config/Combat, Config/Presentation, PresentationAudio, Ambience, Boxer, SalaSonidos y PlayerDataService.
+- Cómo probarlo (Play con datos reales de Carlos, música en 10 %):
+  - El canal MÚSICA queda en 0,010 (antes 0,100) y la pista del lobby suena a 0,43 × 0,01.
+  - Revisión en Play: 0 sonidos arriba de 1, 0 sonidos sin canal.
+  - revisar_ui.sh: 0 hallazgos.
+- Qué quedó mal o pendiente:
+  - Los golpes suenan unos 3,5 dB más bajos que antes con EFECTOS al 100 %.
+  - Los jugadores que ya tenían un % guardado lo conservan, pero ahora suena más bajo por la curva.
+- Siguiente paso recomendado: Carlos escucha con música en 30 % y efectos en 60 % y elige la pista del lobby.
+
 ## 2026-12-21 18:40 · [carlos-claude] · Puerta de la sala VIP y opciones de música del lobby
 - Qué hice:
   1. Sala VIP:

@@ -56,11 +56,12 @@ local function channel(name, volume)
 	group.Name, group.Volume, group.Parent = name, volume, soundService
 	return group
 end
-local music, effects = channel("Musica",.4), channel("Efectos",1)
+local music, effects = channel("Musica",(Musica.MusicaPorDefecto/100)^Musica.Curva), channel("Efectos",(Musica.EfectosPorDefecto/100)^Musica.Curva)
+-- Todo sonido sin canal va a Efectos (golpes, campana, cajas, aparatos, público): así ninguno se salta el ajuste.
 local function route(obj)
 	if obj:IsA("Sound") and not obj.SoundGroup then obj.SoundGroup = effects end
 end
-for _, root in {workspace, pg, soundService} do
+for _, root in {workspace, pg, soundService, game:GetService("ReplicatedStorage")} do
 	root.DescendantAdded:Connect(route)
 	for _, obj in root:GetDescendants() do route(obj) end
 end
@@ -72,7 +73,7 @@ local function track(name,id,group,looped)
 end
 local lobbyPick = Musica.LobbyElegida
 local lobby = track("Lobby",Musica.Lobby[lobbyPick].Id,music,true)
-local fight = track("Pelea",Musica.Pelea,music,true)
+local fight = track("Pelea",Musica.Pelea.Id,music,true)
 local crowd = track("Gradas",9114012248,effects,true)
 local bag = track("Costales",9117969420,effects)
 local metal = track("Pesas",9116541944,effects)
@@ -140,34 +141,37 @@ end
 modal:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 fit()
 local revision = 0
+-- El porcentaje que ve el jugador (la ganancia real del canal va en curva).
+local function percentOf(group) return math.round(100*group.Volume^(1/Musica.Curva)) end
 for i, group in {music,effects} do
 	local y = 63+(i-1)*65
 	local attr = "Vol"..group.Name
 	Kit.Text(panel,i==1 and "MÚSICA" or "EFECTOS",19,nil,{Position=UDim2.fromOffset(10,y),Size=UDim2.fromOffset(109,44)})
 	local number = Kit.Text(panel,"",20,nil,{Position=UDim2.fromOffset(181,y),Size=UDim2.fromOffset(84,44)})
 	local function set(value)
-		group.Volume = value/100
+		group.Volume = (value/100)^Musica.Curva -- curva: 10 % se oye bajito de verdad, 0 % es silencio
 		number.Text = value.."%"
-		if group == effects then player:SetAttribute("MezclaFX",value) end
+		if group == effects then player:SetAttribute("MezclaFX",value) end -- en %; PresentationAudio aplica la misma curva
 	end
-	local function read() set(player:GetAttribute(attr) or math.round(group.Volume*100)) end
+	local function percent() return percentOf(group) end
+	local function read() set(player:GetAttribute(attr) or (group == music and Musica.MusicaPorDefecto or Musica.EfectosPorDefecto)) end
 	read()
 	player:GetAttributeChangedSignal(attr):Connect(read)
 	for _, sign in {-1,1} do
 		local b = button(panel,group.Name..sign,sign<0 and 132 or 270,y,sign<0 and "−" or "+")
 		b.Activated:Connect(function()
-			set(math.clamp(math.round(group.Volume*100)+sign*10,0,100))
+			set(math.clamp(percent()+sign*10,0,100))
 			revision += 1
 			local rev = revision
 			task.delay(.18,function()
-				if revision==rev then remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") == true) end
+				if revision==rev then remote:FireServer(percentOf(music),percentOf(effects),player:GetAttribute("CamaraFija") == true) end
 			end)
 		end)
 	end
 end
 -- 2026-12-21 · Cámara fija en pelea: Sí/No (se guarda con el audio; No por defecto).
 local function sendSettings()
-	remote:FireServer(math.round(music.Volume*100),math.round(effects.Volume*100),player:GetAttribute("CamaraFija") == true)
+	remote:FireServer(percentOf(music),percentOf(effects),player:GetAttribute("CamaraFija") == true)
 end
 do
 	local y = 193
@@ -202,6 +206,7 @@ do
 	pick.Activated:Connect(function()
 		lobbyPick = lobbyPick % #Musica.Lobby + 1
 		lobby.SoundId, lobby.TimePosition = "rbxassetid://"..Musica.Lobby[lobbyPick].Id, 0
+		targets[lobby] = nil -- que el mezclador tome el volumen propio de la nueva pista
 		if targets[lobby] and targets[lobby] > 0 then lobby:Play() end
 		paint()
 	end)
@@ -215,8 +220,8 @@ while gui.Parent do
 	gear.Visible = not panel.Visible and char ~= nil and not fighting and not player:GetAttribute("Aparato")
 	if fighting or player:GetAttribute("Aparato") then panel.Visible=false end
 	gear.Text = icon.IsLoaded and "" or "♫"
-	mix(lobby,fighting and 0 or Musica.LobbyVolumen)
-	mix(fight,fighting and Musica.PeleaVolumen or 0)
+	mix(lobby,fighting and 0 or Musica.Lobby[lobbyPick].Volumen)
+	mix(fight,fighting and Musica.Pelea.Volumen or 0)
 	mix(crowd,rings and .19 or 0)
 	if gym and os.clock() >= nextGym then
 		burst(math.random()<.7 and bag or metal,.19,1.55)

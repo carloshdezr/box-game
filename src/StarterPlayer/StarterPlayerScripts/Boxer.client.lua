@@ -72,7 +72,7 @@ local function playAt(name, position, pitch, volume)
 	local holder = Instance.new("Attachment")
 	holder.WorldPosition, holder.Parent = position, workspace.Terrain
 	local sound = base:Clone()
-	sound.Volume = base.Volume * (volume or 1)
+	sound.Volume = math.min(1, base.Volume * (volume or 1)) -- nunca arriba de 1
 	sound.PlaybackSpeed = (pitch or 1) * (1 + (math.random()*2-1)*Combat.AudioSync.PitchVariation)
 	sound.Parent = holder
 	if RunService:IsStudio() then sound:SetAttribute("OrdenAudioEn",workspace:GetServerTimeNow()) end

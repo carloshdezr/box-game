@@ -42,7 +42,7 @@ local function sound(entry)
 		s = Instance.new("Sound")
 		s.Name = "Prueba_" .. entry[1]
 		s.SoundId = "rbxassetid://" .. entry[1]
-		s.Volume = math.min(2, 0.9 / math.max(entry[3], 0.05)) -- mismo pico para todos
+		s.Volume = math.min(1, 0.9 / math.max(entry[3], 0.05)) -- mismo pico para todos
 		s.Parent = SoundService
 		sounds[entry[1]] = s
 	end
