@@ -1,17 +1,17 @@
 # Graph Report - box-game  (2026-12-21)
 
 ## Corpus Check
-- 313 files · ~15,688,660 words
+- 313 files · ~15,796,238 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 61 file(s) not represented in the graph (top: .obj 26, .fbx 23, .glb 4)
 
 ## Summary
-- 2496 nodes · 4267 edges · 210 communities (101 shown, 50 thin omitted)
+- 2498 nodes · 4269 edges · 214 communities (103 shown, 52 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 287 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fc6bf17a`
+- Built from commit: `82b4c6f1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,7 +37,7 @@
 - Kit.Sprite
 - flipbooks.py
 - Prueba manual — Fase 3: gym jugable (cerrada el 2026-11-28 por el dueño)
-- Kit.IsPhone
+- LeaderboardService.lua
 - Prueba manual — Fase 2 provisional y KeyframeSequence
 - Prueba de Fase 1 — cerrada el 2026-11-26
 - Guía histórica — gym anterior (2026-11-26)
@@ -48,12 +48,12 @@
 - Propuesta: solo boxeo — aprobada el 2026-12-08
 - armar_chatgpt.py
 - COMPARACION_GUANTES.md
-- math
+- sys
 - convertir_r15.py
 - Parte A — Personaje
 - Recursos subidos a la cuenta de Carlos (avatares generados)
 - studio_mcp.py
-- Stations.client.lua
+- Kit.Skin
 - Apparatus.client.lua
 - energia.py
 - LobbyPlaza.lua
@@ -65,7 +65,7 @@
 - EconomyService.lua
 - os
 - Clasificacion.client.lua
-- json
+- iconos_guantes.py
 - face.py
 - ResultadoPelea.client.lua
 - detector.lua
@@ -81,15 +81,15 @@
 - medir.sh
 - sync_files.sh
 - profile_quick.lua
-- StudioDebug.lua
-- Main.server.lua
-- AnimeFX.lua
+- ZoneBanner.client.lua
+- BoxDrillsService.lua
+- Services/Paisaje.lua
 - Avance de Fase 3
 - convertir_lote.py
 - Economía: monedas, cajas y cosméticos
 - Config/Energia.lua
-- Festejo.client.lua
-- Stats.lua
+- ScenePass.lua
+- Main.server.lua
 - kit.js
 - capturas_guantes.sh
 - script_parent_config_waitforchild
@@ -141,15 +141,17 @@
 - c_users_carlos_documents_box_box_game_src_serverscriptservice_services_trainingservice_lua
 - barras/render.cjs
 - maquetas-ui-b/render.cjs
-- Boxer.lua
+- BoxerAnimations.lua
 - Candidatos de sonido · SFXMint · 2026-12-15
 - GuanteDetalle.lua
 - Al publicar: animaciones, monetización y servidores privados
+- fill
 - hud_blender.py
 - Imagegen integrado
-- toast
-- BoxerFX.lua
+- Kit.Text
+- Guía de estilo del mapa (un solo edificio)
 - Rendimiento · 18 de diciembre de 2026
+- Boxer.lua
 - capturas_muebles.sh
 - maquetas-ui-codex/render.cjs
 - revisar_ui.sh
@@ -158,22 +160,24 @@
 - capturas.sh
 - BoxerKeyframes.lua
 - FightHUD.client.lua
+- TorneoPortal.lua
 - FlipFX.lua
 - Propuestas de lobby
-- Kit.TextStroke
+- BodyClearance.lua
+- Kit.Pop
 - IDs de Robux (creados el 2026-12-20 en el Creator Hub, experiencia Box V1 · universe 10779249165)
 - Animaciones para publicar · Box V1
-- Finisher.client.lua
+- mcp_sync.py
 - CosmeticFigure.lua
-- sys
+- tapar_uniones.py
 - capturas_vistas.sh
 
 ## God Nodes (most connected - your core abstractions)
-1. `Bitácora` - 170 edges
+1. `Bitácora` - 171 edges
 2. `Decisiones` - 142 edges
 3. `Estado actual del proyecto` - 109 edges
 4. `ss()` - 31 edges
-5. `Recursos usados de la Creator Store` - 26 edges
+5. `Recursos usados de la Creator Store` - 27 edges
 6. `Kit.Skin()` - 25 edges
 7. `Kit.Sprite()` - 24 edges
 8. `rgb()` - 21 edges
@@ -195,11 +199,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (210 total, 50 thin omitted)
+## Communities (214 total, 52 thin omitted)
 
 ### Community 0 - "PlayerDataService.lua"
-Cohesion: 0.08
-Nodes (45): script_parent_playerdataschema, Appearance.Validate(), int(), intList(), Schema.New(), Schema.Validate(), Schema.ValidField(), validNumber() (+37 more)
+Cohesion: 0.07
+Nodes (48): game_getservice, script_parent_playerdataschema, Appearance.Validate(), effect(), Service.Start(), int(), intList(), Schema.New() (+40 more)
 
 ### Community 1 - "check-data.cjs"
 Cohesion: 0.20
@@ -210,8 +214,8 @@ Cohesion: 0.28
 Nodes (10): box(), clear(), new(), openInventory(), owned(), play(), showButtons(), showItem() (+2 more)
 
 ### Community 3 - "CombatService.lua"
-Cohesion: 0.11
-Nodes (34): canBlock(), characterOf(), Combat.AddFighter(), Combat.Block(), Combat.Dodge(), Combat.Feint(), Combat.HasCounter(), Combat.IsTired() (+26 more)
+Cohesion: 0.13
+Nodes (36): Bag.Start(), impact(), notify(), reward(), setupPhysics(), canBlock(), characterOf(), Combat.AddFighter() (+28 more)
 
 ### Community 4 - "Estado actual del proyecto"
 Cohesion: 0.02
@@ -222,12 +226,12 @@ Cohesion: 0.10
 Nodes (31): blur3d(), body(), cap_patches(), cel(), classify(), collar(), fill(), gaussian_filter() (+23 more)
 
 ### Community 6 - "ReplicatedStorage/BoxingMotion.lua"
-Cohesion: 0.18
-Nodes (12): script_parent_bodyclearance, script_parent_config_bodyshape, script_parent_config_boxingmotion, script_parent_config_character, script_parent_config_physique, angles(), arm(), joint() (+4 more)
+Cohesion: 0.27
+Nodes (10): script_parent_bodyclearance, script_parent_config_character, script_parent_config_physique, angles(), arm(), joint(), Motion.Build(), Motion.ClearFace() (+2 more)
 
 ### Community 7 - "GymDecor.lua"
-Cohesion: 0.13
-Nodes (43): at(), ball(), banners(), ceiling(), corridor(), crateShop(), cylinderY(), Decor.AnnexMural() (+35 more)
+Cohesion: 0.25
+Nodes (28): at(), ball(), banners(), ceiling(), corridor(), crateShop(), cylinderY(), Decor.AnnexMural() (+20 more)
 
 ### Community 8 - "materiales.py"
 Cohesion: 0.43
@@ -242,8 +246,8 @@ Cohesion: 0.12
 Nodes (25): back_clumps(), box(), clumps(), face(), feat(), hair_alto(), hair_atras(), hair_base() (+17 more)
 
 ### Community 13 - "BoxerRig.lua"
-Cohesion: 0.18
-Nodes (14): activeSpec(), asset(), build(), flatPart(), key(), playerColor(), Rig.Create(), Rig.Dress() (+6 more)
+Cohesion: 0.13
+Nodes (18): activeSpec(), asset(), build(), flatPart(), key(), playerColor(), Rig.Create(), Rig.Dress() (+10 more)
 
 ### Community 14 - "Revisión del personaje B · 2026-12-08"
 Cohesion: 0.29
@@ -255,7 +259,7 @@ Nodes (36): 10. Estilo visual, 11. Alcance de la v1, 12. Monetización, 13. Preg
 
 ### Community 17 - "Bitácora"
 Cohesion: 0.01
-Nodes (170): 2026-11-26 16:10 · [claude] · Estructura inicial, 2026-11-26 16:30 · [claude] · Diseño, 2026-11-26 16:36 · [claude] · Diseño, 2026-11-26 16:43 · [codex] · Fase 1, 2026-11-26 16:53 · [codex] · Fase 1, 2026-11-26 17:00 · [codex] · Fase 1, 2026-11-26 17:05 · [codex] · Fase 1, 2026-11-26 17:12 · [codex] · Fase 1 (+162 more)
+Nodes (171): 2026-11-26 16:10 · [claude] · Estructura inicial, 2026-11-26 16:30 · [claude] · Diseño, 2026-11-26 16:36 · [claude] · Diseño, 2026-11-26 16:43 · [codex] · Fase 1, 2026-11-26 16:53 · [codex] · Fase 1, 2026-11-26 17:00 · [codex] · Fase 1, 2026-11-26 17:05 · [codex] · Fase 1, 2026-11-26 17:12 · [codex] · Fase 1 (+163 more)
 
 ### Community 18 - "Boxeador: comparación del estilo definitivo"
 Cohesion: 0.10
@@ -266,8 +270,8 @@ Cohesion: 0.01
 Nodes (142): 2026-11-26 · [claude] · Commits directos a main, 2026-11-26 · [claude] · Diseño del juego, 2026-11-26 · [claude] · Estructura del repo, 2026-11-26 · [claude] · Fase 1: HUD y pruebas desde MCP, 2026-11-26 · [claude] · Modo práctica y ForgeGUI, 2026-11-26 · [codex] · Datos y stats de Fase 1, 2026-11-26 · [codex] · Espera por candado de otra sesión, 2026-11-26 · [codex] · Fase 1 cerrada y gym de Fase 2 (+134 more)
 
 ### Community 20 - "Kit.Sprite"
-Cohesion: 0.16
-Nodes (24): art(), ask(), card(), clock(), clockIcon(), has(), italic(), now() (+16 more)
+Cohesion: 0.15
+Nodes (25): art(), ask(), card(), clock(), clockIcon(), has(), italic(), now() (+17 more)
 
 ### Community 21 - "flipbooks.py"
 Cohesion: 0.11
@@ -277,9 +281,9 @@ Nodes (43): aguja_img(), aura3_shape(), aura_shape(), blob(), chispas(), compose
 Cohesion: 0.07
 Nodes (29): Ajustes del dueño antes de cerrar la Fase 3 (2026-11-28), Comandos de prueba para la IA (caminadora), Comandos de prueba para la IA (MCP, contexto Server), Comandos de prueba para la IA (parte C), Comandos de prueba para la IA (segunda tanda), Comandos de prueba para la IA (zonas), Historial: primera versión con tramos automáticos (reemplazada), Parte A — Controles (+21 more)
 
-### Community 23 - "Kit.IsPhone"
-Cohesion: 0.24
-Nodes (12): Kit.Adapt(), Kit.AutoScale(), Kit.CurrentScale(), Kit.IsPhone(), Kit.Unit(), refresh(), register(), scaleOf() (+4 more)
+### Community 23 - "LeaderboardService.lua"
+Cohesion: 0.22
+Nodes (15): buildBoards(), buildWallBoard(), leaderstats(), merge(), nameOf(), part(), rebuild(), refresh() (+7 more)
 
 ### Community 24 - "Prueba manual — Fase 2 provisional y KeyframeSequence"
 Cohesion: 0.50
@@ -295,7 +299,7 @@ Nodes (30): applyLobby(), applyZone(), basePlate(), deco(), dodgeRope(), doubleE
 
 ### Community 47 - "FightIntro.client.lua"
 Cohesion: 0.06
-Nodes (38): rs_bodyclearance, rs_boxerkeyframes, rs_boxerrig, rs_config_boxer, rs_config_character, rs_config_fight, rs_config_presentation, rs_config_theme (+30 more)
+Nodes (39): rs_bodyclearance, rs_boxerkeyframes, rs_boxerrig, rs_config_boxer, rs_config_character, rs_config_fight, rs_config_presentation, rs_config_theme (+31 more)
 
 ### Community 48 - "Propuesta: solo boxeo — aprobada el 2026-12-08"
 Cohesion: 0.33
@@ -305,9 +309,9 @@ Nodes (5): Dependencias y riesgos, Entrenamiento propuesto, Inventario y destino
 Cohesion: 0.14
 Nodes (10): bounds(), color(), geometry(), join(), make(), material(), obj_bounds(), obj_center() (+2 more)
 
-### Community 51 - "math"
-Cohesion: 0.15
-Nodes (13): bmesh, bpy, math, mathutils, mathutils_bvhtree, build(), cap_normals(), Normales de las tapas = las de la piel en la orilla (2026-12-12). Con sombreado… (+5 more)
+### Community 51 - "sys"
+Cohesion: 0.11
+Nodes (12): bmesh, bpy, json, math, mathutils, mathutils_bvhtree, numpy, sys (+4 more)
 
 ### Community 52 - "convertir_r15.py"
 Cohesion: 0.24
@@ -325,6 +329,10 @@ Nodes (12): Candidato A — «Boxeador Candidato A» (2026-11-30) — EN USO (ma
 Cohesion: 0.11
 Nodes (20): glob, pathlib, queue, struct, threading, integrate(), Anota las operaciones e IDs de Open Cloud sin volver a crear assets al reanudar., No modifica Boxer.lua si falta alguna operación o se repitió un destino. (+12 more)
 
+### Community 56 - "Kit.Skin"
+Cohesion: 0.19
+Nodes (17): titleSelector(), baseSkin(), ensure(), Kit.Bar(), Kit.Caption(), Kit.Corner(), Kit.Fog(), Kit.Gradient() (+9 more)
+
 ### Community 57 - "Apparatus.client.lua"
 Cohesion: 0.25
 Nodes (6): build(), newPart(), onSpeedBag(), playAt(), stationKind(), watchHits()
@@ -338,48 +346,48 @@ Cohesion: 0.13
 Nodes (37): rgb(), Sign.Plate(), Sign.Skin(), Sign.Sprite(), Sign.Surface(), Sign.Text(), Sign.Use(), toneName() (+29 more)
 
 ### Community 60 - "UIKit.lua"
-Cohesion: 0.12
-Nodes (31): titleSelector(), baseSkin(), ensure(), Kit.Asset(), Kit.Bar(), Kit.Caption(), Kit.ClubButton(), Kit.ClubSkin() (+23 more)
+Cohesion: 0.14
+Nodes (24): Kit.Adapt(), Kit.Asset(), Kit.AutoScale(), Kit.ClubButton(), Kit.ClubSkin(), Kit.ClubText(), Kit.CurrentScale(), Kit.IconBubble() (+16 more)
 
 ### Community 61 - "pintar_guantes.py"
 Cohesion: 0.17
 Nodes (38): C(), common(), corona_img(), cracks(), path(), cuff_paint(), cuff_star4(), d_base() (+30 more)
 
 ### Community 62 - "Boxer.client.lua"
-Cohesion: 0.13
-Nodes (21): addShake(), canAct(), canPunch(), getControls(), impact(), impactSound(), inBox(), inWindup() (+13 more)
+Cohesion: 0.05
+Nodes (51): AnimeFX.Glove(), AnimeFX.GlovePoint(), AnimeFX.Hit(), AnimeFX.KO(), AnimeFX.LastContact(), AnimeFX.Lines(), AnimeFX.Remember(), AnimeFX.Screen() (+43 more)
 
 ### Community 63 - "BoxerCombat.lua"
-Cohesion: 0.09
-Nodes (24): Combat.Dodge(), Combat.DodgeSpec(), Combat.KeepInRing(), Combat.PunchDuration(), Combat.RingBounds(), Combat.RingRoom(), Combat.Shove(), Combat.SpeedFactor() (+16 more)
+Cohesion: 0.15
+Nodes (8): Combat.Dodge(), Combat.DodgeSpec(), Combat.KeepInRing(), Combat.PunchDuration(), Combat.RingBounds(), Combat.RingRoom(), Combat.Shove(), Combat.SpeedFactor()
 
 ### Community 64 - "FightService.lua"
-Cohesion: 0.13
-Nodes (35): script_parent_economyservice, script_parent_npcbrain, available(), bell(), buildRing(), callNext(), cleanDamage(), cleanup() (+27 more)
+Cohesion: 0.09
+Nodes (38): script_parent_economyservice, script_parent_npcbrain, available(), bell(), buildRing(), callNext(), cleanDamage(), cleanup() (+30 more)
 
 ### Community 65 - "EconomyService.lua"
-Cohesion: 0.11
-Nodes (24): Cosmetics.EmoteOf(), Cosmetics.Item(), Cosmetics.Pool(), allowed(), allowedPaid(), applyGloves(), Economy.Award(), Economy.BasicAllowed() (+16 more)
+Cohesion: 0.12
+Nodes (23): Cosmetics.EmoteOf(), Cosmetics.Item(), Cosmetics.Pool(), allowed(), allowedPaid(), applyGloves(), Economy.Award(), Economy.BasicAllowed() (+15 more)
 
 ### Community 66 - "os"
-Cohesion: 0.18
-Nodes (11): os, pil, bolt(), layer(), draw(), main(), Marcos de 9 partes (2026-12-19) para la hoja de estilos de recuadros. Dibuja…, Polígono (en px finales) con las esquinas indicadas cortadas: cuts = (arriba-… (+3 more)
+Cohesion: 0.13
+Nodes (15): os, pil, bolt(), layer(), card(), fbm(), noise(), Energía de fondo de las tarjetas (una por rareza): hebras de ruido deformado… (+7 more)
 
 ### Community 67 - "Clasificacion.client.lua"
-Cohesion: 0.15
-Nodes (11): Kit.Upper(), box(), show(), text(), fill(), hide(), items(), open() (+3 more)
+Cohesion: 0.14
+Nodes (7): Kit.Number(), Kit.Upper(), box(), show(), text(), rankText(), refresh()
 
-### Community 68 - "json"
-Cohesion: 0.10
-Nodes (6): json, re, SimpleHTTPRequestHandler, lua_value(), H, Exporta las piezas de docs/maquetas-ui/piezas.html a PNG. Uso: python…
+### Community 68 - "iconos_guantes.py"
+Cohesion: 0.14
+Nodes (8): re, SimpleHTTPRequestHandler, color(), img(), lin(), material(), H, Exporta las piezas de docs/maquetas-ui/piezas.html a PNG. Uso: python…
 
 ### Community 69 - "face.py"
 Cohesion: 0.43
 Nodes (5): box(), cover(), paint(), Distancia a un segmento (a-b) menos medio grosor: <0 adentro., seg()
 
 ### Community 70 - "ResultadoPelea.client.lua"
-Cohesion: 0.23
-Nodes (14): Kit.Disable(), Kit.SetBar(), fill(), box(), close(), count(), coverOthers(), edge() (+6 more)
+Cohesion: 0.28
+Nodes (12): Kit.Disable(), box(), close(), count(), coverOthers(), edge(), fit(), italic() (+4 more)
 
 ### Community 71 - "detector.lua"
 Cohesion: 0.06
@@ -390,8 +398,8 @@ Cohesion: 0.07
 Nodes (28): 1. Qué necesito, 1. What I need, 2. Rig: R15 de Roblox, exactamente 15 partes, 2. Rig: Roblox R15, exactly 15 body parts, 3. Límite de polígonos (celular), 3. Polygon budget (mobile), 4. Texturas por zonas para cambiar colores, 4. Textures: color zones we can recolor (+20 more)
 
 ### Community 73 - "Recursos usados de la Creator Store"
-Cohesion: 0.08
-Nodes (26): 2026-12-12 · Capas de combate (Creator Store, gratuitos), 2026-12-13 · [claude] · Audio y guantes propios (subidos a la cuenta de Carlos con su OK), 2026-12-13 · Golpes secos (Creator Store, gratis), 2026-12-13 · Sonido de golpe conectado (Creator Store, gratis), 2026-12-13 · Íconos de guantes (render propio, sin IA), 2026-12-14 · Efectos de anime propios (flipbook, subidos con OK de Carlos) · [claude], 2026-12-14 · Efectos de anime v2, filosos (flipbook, subidos con OK de Carlos) · [claude], 2026-12-14 · Efectos v3 de anime de pelea (flipbook e imágenes, subidos con OK de Carlos) · [claude] (+18 more)
+Cohesion: 0.07
+Nodes (27): 2026-12-12 · Capas de combate (Creator Store, gratuitos), 2026-12-13 · [claude] · Audio y guantes propios (subidos a la cuenta de Carlos con su OK), 2026-12-13 · Golpes secos (Creator Store, gratis), 2026-12-13 · Sonido de golpe conectado (Creator Store, gratis), 2026-12-13 · Íconos de guantes (render propio, sin IA), 2026-12-14 · Efectos de anime propios (flipbook, subidos con OK de Carlos) · [claude], 2026-12-14 · Efectos de anime v2, filosos (flipbook, subidos con OK de Carlos) · [claude], 2026-12-14 · Efectos v3 de anime de pelea (flipbook e imágenes, subidos con OK de Carlos) · [claude] (+19 more)
 
 ### Community 75 - "review_body.luau"
 Cohesion: 0.14
@@ -402,24 +410,24 @@ Cohesion: 0.12
 Nodes (14): Al EMPEZAR cualquier sesión (en este orden), Al TERMINAR (obligatorio, aunque la sesión sea corta), Arte, Commits, Criterio de "terminado" por fase, Durante el trabajo, Estructura de carpetas, Lugar de pruebas en Studio (regla obligatoria) (+6 more)
 
 ### Community 78 - "replicatedstorage_waitforchild"
-Cohesion: 0.09
-Nodes (15): config_waitforchild, game_replicatedstorage_config_travel, replicatedstorage_waitforchild, Kit.Title(), scan(), track(), float(), build() (+7 more)
+Cohesion: 0.10
+Nodes (13): replicatedstorage_config_waitforchild, replicatedstorage_waitforchild, scan(), track(), canEmote(), fighters(), request(), winnerOf() (+5 more)
 
 ### Community 79 - "Análisis de Untitled Boxing Game (UBG) cuadro a cuadro"
 Cohesion: 0.18
 Nodes (11): Análisis de Untitled Boxing Game (UBG) cuadro a cuadro, Comparación por movimiento: UBG contra nuestro, Contragolpe, Efectos de pantalla, Esquive perfecto, Gancho, uppercut, bloqueo, esquive lateral (est.), KO / derribo, Ligero (m1 / jab) (+3 more)
 
-### Community 100 - "StudioDebug.lua"
+### Community 100 - "ZoneBanner.client.lua"
+Cohesion: 0.28
+Nodes (7): game_replicatedstorage_config_travel, fadeAll(), Kit.Hide(), Kit.Show(), show(), track(), watchGym()
+
+### Community 101 - "BoxDrillsService.lua"
+Cohesion: 0.08
+Nodes (35): Rig.AssemblePreview(), Ambiente.Apply(), cool(), deco(), dressLobby(), isWall(), mesh(), outline() (+27 more)
+
+### Community 105 - "Services/Paisaje.lua"
 Cohesion: 0.53
-Nodes (4): attachmentSpec(), height(), StudioDebug.CandidateSpec(), StudioDebug.Start()
-
-### Community 101 - "Main.server.lua"
-Cohesion: 0.05
-Nodes (50): game_getservice, Rig.AssemblePreview(), Ambiente.Apply(), cool(), deco(), dressLobby(), isWall(), mesh() (+42 more)
-
-### Community 105 - "AnimeFX.lua"
-Cohesion: 0.20
-Nodes (17): AnimeFX.Glove(), AnimeFX.GlovePoint(), AnimeFX.Hit(), AnimeFX.KO(), AnimeFX.LastContact(), AnimeFX.Lines(), AnimeFX.Remember(), AnimeFX.Screen() (+9 more)
+Nodes (8): building(), buildSite(), lamp(), Paisaje.Apply(), part(), ring(), sides(), tree()
 
 ### Community 106 - "Avance de Fase 3"
 Cohesion: 0.40
@@ -437,13 +445,13 @@ Nodes (18): 1. Monedas por jugar, 2. Cajas, 3. Guantes (18), 4. Remates (6), 5. 
 Cohesion: 0.36
 Nodes (4): retint(), smallhit(), sparks(), whips()
 
-### Community 113 - "Festejo.client.lua"
-Cohesion: 0.38
-Nodes (4): canEmote(), fighters(), request(), winnerOf()
+### Community 113 - "ScenePass.lua"
+Cohesion: 0.44
+Nodes (8): hueDistance(), paint(), prepare(), remap(), ScenePass.Apply(), skip(), tone(), trimSigns()
 
-### Community 114 - "Stats.lua"
-Cohesion: 0.24
-Nodes (4): Boxer.Start(), Rewards.Grant(), Rewards.Raw(), today()
+### Community 114 - "Main.server.lua"
+Cohesion: 0.19
+Nodes (5): Boxer.Start(), Rewards.Grant(), Rewards.Raw(), today(), Training.Start()
 
 ### Community 115 - "kit.js"
 Cohesion: 0.31
@@ -502,8 +510,8 @@ Cohesion: 0.50
 Nodes (3): Jogging fuera del ring · 2026-12-13 00:09, Medido, Revisión manual corta
 
 ### Community 133 - "ESTADO.md"
-Cohesion: 0.11
-Nodes (11): 1. Paleta (la única), 2. Luz (la misma en todo el edificio), 3. Formas y detalles, 4. Objetos por zona, 5. Rendimiento, Guía de estilo del mapa (un solo edificio), Interfaz B · Box, Qué cambia respecto de A (+3 more)
+Cohesion: 0.15
+Nodes (5): Interfaz B · Box, Qué cambia respecto de A, Qué validar antes de elegir, Inventario de arte · 20 de diciembre, Sustituciones y usos
 
 ### Community 137 - "Revisión de UX como jugador nuevo · 2026-12-18 · [claude]"
 Cohesion: 0.25
@@ -517,9 +525,9 @@ Nodes (3): {chromium}, path, {pathToFileURL}
 Cohesion: 0.40
 Nodes (3): {chromium}, path, {pathToFileURL}
 
-### Community 171 - "Boxer.lua"
-Cohesion: 0.17
-Nodes (9): script_parent_boxerkeyframes, script_parent_boxingmotion, script_parent_combat, script_parent_config_boxer, script_parent_config_combat, script_parent_config_feel, Animations.Bind(), asset() (+1 more)
+### Community 171 - "BoxerAnimations.lua"
+Cohesion: 0.25
+Nodes (8): script_parent_boxerkeyframes, script_parent_config_boxer, script_parent_config_combat, script_parent_config_feel, Animations.Bind(), asset(), Motion.Key(), trackNpc()
 
 ### Community 172 - "Candidatos de sonido · SFXMint · 2026-12-15"
 Cohesion: 0.40
@@ -529,6 +537,10 @@ Nodes (4): Candidatos de sonido · SFXMint · 2026-12-15, Cómo llegan al juego,
 Cohesion: 0.25
 Nodes (8): 1. Developer Products (compras que se pueden repetir), 2. Game Passes (para siempre), 3. Antes de abrir la venta, 4. Servidores privados, 5. Temporadas siguientes, Al publicar: animaciones, monetización y servidores privados, Animaciones antes de la prueba publicada, Obligatorio antes de publicar · prueba privada
 
+### Community 176 - "fill"
+Cohesion: 0.52
+Nodes (6): fill(), hide(), items(), open(), refreshRows(), side()
+
 ### Community 177 - "hud_blender.py"
 Cohesion: 0.24
 Nodes (22): cinturon(), lights(), lin(), mat(), pesa(), pin(), put(), render() (+14 more)
@@ -537,13 +549,13 @@ Nodes (22): cinturon(), lights(), lin(), mat(), pesa(), pin(), put(), render() (
 Cohesion: 0.20
 Nodes (9): Imagegen integrado, mapa1, mapa2, mapa3, plano1, plano2, plano3, ui1 (+1 more)
 
-### Community 179 - "toast"
-Cohesion: 0.22
-Nodes (11): script_parent_config_presentation, Audio.Impact(), Audio.Play(), fadeAll(), Kit.Hide(), Kit.Show(), emitter(), pill() (+3 more)
+### Community 179 - "Kit.Text"
+Cohesion: 0.27
+Nodes (9): script_parent_config_presentation, Audio.Impact(), Audio.Play(), Kit.Text(), touchButton(), emitter(), pill(), porra() (+1 more)
 
-### Community 180 - "BoxerFX.lua"
-Cohesion: 0.20
-Nodes (5): dropSmear(), ensureScreen(), FX.Body(), FX.Screen(), trackNpc()
+### Community 180 - "Guía de estilo del mapa (un solo edificio)"
+Cohesion: 0.33
+Nodes (6): 1. Paleta (la única), 2. Luz (la misma en todo el edificio), 3. Formas y detalles, 4. Objetos por zona, 5. Rendimiento, Guía de estilo del mapa (un solo edificio)
 
 ### Community 181 - "Rendimiento · 18 de diciembre de 2026"
 Cohesion: 0.25
@@ -566,8 +578,12 @@ Cohesion: 0.32
 Nodes (9): buildCaptured(), buildRaw(), captured(), liftAboveFloor(), plantJogging(), Sequences.Build(), Sequences.Export(), Sequences.IdlePose() (+1 more)
 
 ### Community 198 - "FightHUD.client.lua"
-Cohesion: 0.13
-Nodes (11): replicatedstorage_config_waitforchild, Kit.Pop(), Kit.Text(), meter(), bannerPop(), bar(), fitBanner(), panel() (+3 more)
+Cohesion: 0.18
+Nodes (5): Kit.SetBar(), bar(), fill(), fitBanner(), panel()
+
+### Community 199 - "TorneoPortal.lua"
+Cohesion: 0.60
+Nodes (3): part(), Portal.Build(), Portal.Start()
 
 ### Community 200 - "FlipFX.lua"
 Cohesion: 0.36
@@ -577,9 +593,9 @@ Nodes (6): aim(), emitter(), FlipFX.Emit(), FlipFX.Emit2(), FlipFX.Locked(), new
 Cohesion: 0.25
 Nodes (8): [Acabados del Club](Club.png), Generación original, Limpieza de Club.png, Medallas de Equipo y Torneos, [Opción 1](hud-1.png), [Opción 2](hud-2.png), [Opción 3](hud-3.png), Propuestas de lobby
 
-### Community 203 - "Kit.TextStroke"
-Cohesion: 0.60
-Nodes (5): Kit.TextStroke(), combatSignals(), modeProfile(), popup(), showCues()
+### Community 203 - "Kit.Pop"
+Cohesion: 0.19
+Nodes (11): config_waitforchild, Kit.Pop(), Kit.TextStroke(), Kit.Title(), popup(), float(), bannerPop(), showFlash() (+3 more)
 
 ### Community 204 - "IDs de Robux (creados el 2026-12-20 en el Creator Hub, experiencia Box V1 · universe 10779249165)"
 Cohesion: 0.40
@@ -589,22 +605,18 @@ Nodes (5): Cajas → `src/ReplicatedStorage/Config/Cosmetics.lua` (Crates.<id>.P
 Cohesion: 0.40
 Nodes (5): Animaciones para publicar · Box V1, Lote publicado en la cuenta de zToT1x · 21 de diciembre de 2026, Por qué se separan los físicos, Qué se comparte, Verificación y recuperación
 
-### Community 206 - "Finisher.client.lua"
-Cohesion: 0.48
-Nodes (6): Rig.Launch(), fighters(), nearest(), play(), sound(), watch()
-
 ### Community 207 - "CosmeticFigure.lua"
-Cohesion: 0.13
-Nodes (28): roundedBelt(), bounds(), build(), clipData(), clipFor(), corners(), Figure.Corner(), Figure.Create() (+20 more)
+Cohesion: 0.11
+Nodes (32): roundedBelt(), bounds(), build(), clipData(), clipFor(), corners(), Figure.Corner(), Figure.Create() (+24 more)
 
-### Community 209 - "sys"
-Cohesion: 0.13
-Nodes (10): collections, numpy, sys, cap(), loops_of(), patch_uv: una UV por borde (parche de color liso de paint.py); sin ella, la…, card(), fbm() (+2 more)
+### Community 209 - "tapar_uniones.py"
+Cohesion: 0.33
+Nodes (4): collections, cap(), loops_of(), patch_uv: una UV por borde (parche de color liso de paint.py); sin ella, la…
 
 ## Knowledge Gaps
-- **706 isolated node(s):** `{chromium}`, `path`, `{pathToFileURL}`, `{chromium}`, `path` (+701 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1140 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **50 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **708 isolated node(s):** `{chromium}`, `path`, `{pathToFileURL}`, `{chromium}`, `path` (+703 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1142 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **52 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -616,10 +628,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Estado actual del proyecto` connect `Estado actual del proyecto` to `Avance de Fase 3`, `ESTADO.md`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **What connects `{chromium}`, `path`, `{pathToFileURL}` to the rest of the system?**
-  _706 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _708 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PlayerDataService.lua` be split into smaller, more focused modules?**
-  _Cohesion score 0.08235294117647059 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07080200501253132 - nodes in this community are weakly interconnected._
 - **Should `CombatService.lua` be split into smaller, more focused modules?**
-  _Cohesion score 0.1147086031452359 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13002114164904863 - nodes in this community are weakly interconnected._
 - **Should `Estado actual del proyecto` be split into smaller, more focused modules?**
   _Cohesion score 0.018518518518518517 - nodes in this community are weakly interconnected._

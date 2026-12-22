@@ -7,7 +7,7 @@
   - las puertas de vidrio;
   - el póster «GRAN PELEA».
 - «Club de campeones» se queda como nombre del gimnasio.
-- Pantalla de carga propia en ReplicatedFirst (`PantallaCarga.client.lua`). Usará el ícono `docs/referencias/icono_jab_legends.png` en cuanto Carlos dé el OK para subirlo. Mientras tanto muestra el logo en texto.
+- Pantalla de carga propia en ReplicatedFirst (`PantallaCarga.client.lua`). Usa el ícono `docs/referencias/icono_jab_legends.png`, subido con el OK de Carlos.
 
 ## 2026-12-21 · Cámara fija en pelea y portal de torneo · [carlos-claude]
 - La cámara de pelea mira siempre al rival y voltea al personaje. Es lo que pidió Carlos para celular, como Untitled Boxing Game.

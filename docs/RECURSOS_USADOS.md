@@ -1,5 +1,9 @@
 # Recursos usados de la Creator Store
 
+## 2026-12-21 · Ícono de Jab Legends (OK de Carlos)
+
+`docs/propuestas-claude/jab-legends/icono_carga_512.png` (de `docs/referencias/icono_jab_legends.png`, reducido a 512 px) · `rbxassetid://70498266951458`. Se usa en la pantalla de carga (`src/ReplicatedFirst/PantallaCarga.client.lua`).
+
 ## 2026-12-21 · Guante «Corona VIP» (OK de Carlos)
 
 Las texturas están pintadas por código en Blender y Pillow (`tools/guantes/pintar_guantes.py`, diseño `corona_vip`), sin IA. Los archivos están en `tools/lowpoly/exportar/guantes/`.

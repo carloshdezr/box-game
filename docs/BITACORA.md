@@ -1,5 +1,12 @@
 # Bitácora
 
+## 2026-12-21 20:45 · [carlos-claude] · Ícono en la pantalla de carga
+- Qué hice: con el OK de Carlos subí el ícono de 512 px (rbxassetid://70498266951458) y lo puse en `ICONO` de PantallaCarga. Tomé las capturas que faltaban: pantalla de carga con el ícono (carga_icono_1 a carga_icono_6) y los letreros nuevos (despues_entrada_fuera, despues_entrada_puertas, despues_ring_lona y despues_ring_vip).
+- Archivos tocados: src/ReplicatedFirst/PantallaCarga.client.lua, docs/RECURSOS_USADOS.md y capturas en docs/propuestas-claude/jab-legends/.
+- Cómo probarlo: al darle Play se ve el ícono con la barra dorada. Luego se desvanece y aparece el lobby.
+- Qué quedó mal o pendiente: nada de este cambio. El nombre y el ícono de la página de Roblox ya los cambió Carlos; no se tocaron.
+- Siguiente paso recomendado: abrir y juntar el PR de carlos/zonas-paisaje-vip.
+
 ## 2026-12-21 20:15 · [carlos-claude] · El juego se llama Jab Legends
 - Qué hice:
   - Busqué el nombre viejo en todo el juego. Era el logo provisional «CLUB DE BOXEO», que aparecía en:

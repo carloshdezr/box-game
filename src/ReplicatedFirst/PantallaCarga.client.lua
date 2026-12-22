@@ -7,7 +7,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local TweenService = game:GetService("TweenService")
 
 -- Ícono del juego (docs/referencias/icono_jab_legends.png). Mientras no esté subido a Roblox (0), se ve el logo en texto.
-local ICONO = 0
+local ICONO = 70498266951458 -- subido 2026-12-21 con OK de Carlos (docs/propuestas-claude/jab-legends/icono_carga_512.png)
 local MIN_SEGUNDOS, MAX_SEGUNDOS = 2.5, 14
 local NAVY, GOLD = Color3.fromRGB(10, 20, 58), Color3.fromRGB(232, 182, 60)
 
