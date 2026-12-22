@@ -118,8 +118,27 @@ local countText = label("Golpes", 14, 150, 22, Theme.Text, Enum.TextXAlignment.L
 local comboText = label("Combo", 160, 110, 34, UI.Gold or Theme.Accent)
 local bestText = label("Mejor", 266, 84, 16, Theme.Text, Enum.TextXAlignment.Right)
 local lastPractice = 0
+-- 2026-12-22 (Carlos): el contador solo se ve mientras usas el costal, la pera, el saco doble o la cuerda de
+-- esquives. Se esconde en cuanto te alejas del aparato (más de AWAY studs de donde pegaste), sales del gym o pasan
+-- unos segundos sin pegar.
+local AWAY, IDLE = 10, 3
+local spot
+local function hideCounter()
+	if not counter.Visible then return end
+	lastPractice = 0
+	spot = nil
+	Kit.Hide(counter, 0.2)
+	task.delay(0.22, function() if lastPractice == 0 then counter.Visible = false end end)
+end
+local function myRoot()
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart")
+end
 State.OnClientEvent:Connect(function(kind, info)
 	if kind ~= "Practica" or type(info) ~= "table" then return end
+	local root = myRoot()
+	if not root or player:GetAttribute("Area") ~= "Gym" then return end
+	spot = root.Position
 	local dodge = info.Tipo == "Esquive"
 	countText.Text = (dodge and "ESQUIVES\n" or "GOLPES\n") .. tostring(dodge and info.Esquives or info.Golpes)
 	comboText.Text = "x" .. tostring(info.Combo)
@@ -127,10 +146,17 @@ State.OnClientEvent:Connect(function(kind, info)
 	if not counter.Visible then Kit.Show(counter, 0.15) end
 	if info.Combo >= 2 then Kit.Pop(comboText, info.Combo >= 10 and 1.3 or 1.12) end
 	lastPractice = os.clock()
-	local mine = lastPractice
-	task.delay(4, function()
-		if mine ~= lastPractice then return end
-		Kit.Hide(counter, 0.3)
-		task.delay(0.32, function() if mine == lastPractice then counter.Visible = false end end)
-	end)
+end)
+task.spawn(function()
+	while true do
+		task.wait(0.25)
+		if counter.Visible and lastPractice > 0 then
+			local root = myRoot()
+			local moved = root and spot and ((root.Position - spot) * Vector3.new(1, 0, 1)).Magnitude > AWAY
+			-- La cuerda de esquives avanza por el carril: ahí cuenta el último esquive, no el punto de inicio.
+			if not root or moved or player:GetAttribute("Area") ~= "Gym" or os.clock() - lastPractice > IDLE then
+				hideCounter()
+			end
+		end
+	end
 end)

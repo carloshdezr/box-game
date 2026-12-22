@@ -45,7 +45,7 @@ local function setupPhysics(station)
 	bag:SetAttribute("Golpes", 0)
 	CollectionService:AddTag(bag, Shared.TargetTag)
 	-- Letrero: ya no se reserva; quien quiera puede golpear.
-	station.Label.Text = "COSTAL · FUERZA\nClic para golpear"
+	station.Label.Text = "COSTAL · PRÁCTICA\nClic para golpear"
 	if station.Prompt then station.Prompt:Destroy() station.Prompt = nil end
 end
 

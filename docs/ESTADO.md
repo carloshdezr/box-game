@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Físico normal y Stamina 100 · 2026-12-22 · [carlos-claude]
+- [x] Todos (jugadores y Beto) con el físico «Marcado» (escala 1, sin ensanche por Fuerza). Animaciones del nivel 3, 0 cruces con el cuerpo.
+- [x] Stamina 100 para todos (Fuerza, Velocidad y Defensa siguen en 500): barra de energía de 150 (antes 350). Costos de golpes sin cambio.
+- [x] Contador de práctica solo junto al costal, la pera, el saco doble o la cuerda de esquives (se esconde al alejarte o a los 3 s sin pegar).
+- [ ] En PR (rama carlos/fisico-stamina). Falta que Carlos juegue una pelea de 3 rounds y diga si la energía se siente bien.
+
 ## Solo pelea (sin entrenamiento ni stats) · 2026-12-21 · [carlos-claude]
 - [x] Stats fijas para todos (500, el máximo de Semi-Pro), también Beto. Físico fijo «Bestia» (solo estético, `Physique.Fijo`).
 - [x] Rango por puntos de victorias PvP: 5/15/40/100/250 y bono de racha +1/+2/+5 a las 3/5/10. Beto y abandonos no cuentan. Nadie baja de rango.

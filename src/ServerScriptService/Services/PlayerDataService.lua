@@ -27,7 +27,7 @@ end
 local function publish(player, data)
 	publishVolume(player, data.Audio)
 	for _, name in ipairs(Stats.Names) do
-		player:SetAttribute(name, Stats.Fixed) -- «solo pelea» (2026-12-21): todos pelean con los mismos stats
+		player:SetAttribute(name, Stats.FixedOf(name)) -- «solo pelea» (2026-12-21): todos pelean con los mismos stats
 	end
 	player:SetAttribute("Rango", data.Rango)
 	player:SetAttribute("PuntosRango", data.PuntosRango)
@@ -259,7 +259,7 @@ function Service.GetSnapshot(player)
 		return nil
 	end
 	local snapshot = table.clone(session.data)
-	for _, name in ipairs(Stats.Names) do snapshot[name] = Stats.Fixed end -- stats fijos para pelear y para el físico
+	for _, name in ipairs(Stats.Names) do snapshot[name] = Stats.FixedOf(name) end -- stats fijos para pelear y para el físico
 	if snapshot.Appearance then snapshot.Appearance = table.clone(snapshot.Appearance) end
 	return snapshot
 end
