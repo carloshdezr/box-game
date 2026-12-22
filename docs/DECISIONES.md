@@ -1,5 +1,10 @@
 # Decisiones
 
+## 2026-12-22 · Balance normal (no «chetado») y físico Flaco · [carlos-claude]
+- Decisión de Carlos: Marcado todavía se veía ancho; todos usan «Flaco», el físico de un jugador nuevo, sin ensanche.
+- Con 500 los golpes pegaban demasiado y se veían acelerados. Valores finales: Fuerza, Velocidad y Defensa 250 (nivel Amateur), Stamina 100 (energía 150).
+- Bajar Fuerza y Defensa juntas casi no cambia el daño (se compensan), así que el daño se ajusta con `Config/Fight.lua` → `DamageScale` 0.35 → 0.22: cada golpe limpio quita el 29 % de su daño base. La velocidad se ajusta con `Config/Combat.lua` → `SpeedDivisor` 250 → 1000: con Velocidad 250 los golpes duran el 80 % de su animación (antes llegaban al tope de 60 %). Los esquives no dependen de la Velocidad y no cambian.
+
 ## 2026-12-22 · Físico normal y Stamina 100 · [carlos-claude]
 - Decisión de Carlos: «Bestia» se veía muy gordo. Todos usan el físico normal. Un jugador nuevo de antes salía «Flaco» y Carlos pidió que no fuera Flaco, así que se usa «Marcado» (el de escala 1, sin estirar ni encoger). `Config/Physique.lua` → `Fijo`.
 - La Stamina es 100 para todos, también Beto (`Config/Stats.lua` → `FixedByStat`). Las demás stats siguen en 500. No se tocaron los costos de los golpes: con 150 de energía se pelea en ráfagas de 5–6 combos y hay que cubrirse para recuperar, que es la idea.

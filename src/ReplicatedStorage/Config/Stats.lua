@@ -3,8 +3,10 @@
 -- solo con victorias en PvP (contra Beto no cuenta) y con bonos por racha.
 local Stats = {
 	Names = { "Fuerza", "Velocidad", "Stamina", "Defensa" },
-	-- Valor con el que pelean todos (jugadores y Beto): el máximo de Semi-pro de antes.
-	Fixed = 500,
+	-- Valor con el que pelean todos (jugadores y Beto). 2026-12-22 (Carlos): 250, nivel medio (Amateur); con 500
+	-- todo se sentía «chetado». El daño y la velocidad finales se ajustan en Config/Fight (DamageScale) y
+	-- Config/Combat (SpeedDivisor).
+	Fixed = 250,
 	-- 2026-12-22 (Carlos): la Stamina es 100 para todos (barra de energía de 150 en vez de 350). Las demás, Fixed.
 	FixedByStat = { Stamina = 100 },
 	InitialStat = 1,

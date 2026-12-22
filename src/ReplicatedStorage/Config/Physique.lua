@@ -1,10 +1,11 @@
 local Physique = {
  Stats={"Fuerza","Velocidad","Stamina","Defensa"},
  -- «Solo pelea» (2026-12-21): el físico ya no sale de los stats. Fijo lo deja igual para todos (jugadores y Beto).
- -- 2026-12-22 (Carlos): «Bestia» se veía muy gordo; ahora «Marcado», el normal (escala 1, sin ensanche por Fuerza).
+ -- 2026-12-22 (Carlos): «Bestia» y luego «Marcado» se veían muy anchos; ahora «Flaco», el de un jugador nuevo
+ -- (sin ningún ensanche extra).
  -- Para otro físico, pon su nombre aquí (Flaco, Atlético, Marcado, Musculoso o Bestia); nil vuelve a calcularlo
  -- con los stats.
- Fijo="Marcado",
+ Fijo="Flaco",
  StrengthMaximum=500, StrengthWidthBonus=0.05, -- 2026-12-13: antes 0.08 (Bestia se veía como caja)
  Levels={
   {Name="Flaco",Minimum=1,Width=0.82,Depth=0.85,Height=0.85},
