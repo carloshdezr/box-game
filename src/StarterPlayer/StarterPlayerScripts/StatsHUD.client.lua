@@ -7,6 +7,7 @@ local Theme = require(Config:WaitForChild("Theme"))
 local Stats = require(Config:WaitForChild("Stats"))
 local Kit = require(ReplicatedStorage:WaitForChild("UIKit"))
 local player = Players.LocalPlayer
+local startedAt = os.clock()
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn = "StatsHUD", false
@@ -145,8 +146,15 @@ local function refresh()
 	end
 	local state = player:GetAttribute("EstadoDatos")
 	notice.Visible = state ~= "Listo"
-	notice.Text = state == "Error" and "Tu progreso no se está guardando" or "Cargando progreso…"
+	if state == "Error" then
+		notice.Text = "No se pudo cargar tu progreso · juegas sin guardar"
+	elseif os.clock() - startedAt > 60 then
+		notice.Text = "El servidor no responde · sal y vuelve a entrar" -- nunca «cargando» para siempre
+	else
+		notice.Text = "Cargando progreso…"
+	end
 end
+task.delay(61, function() refresh() end)
 for _, name in ipairs(Stats.Names) do player:GetAttributeChangedSignal(name):Connect(refresh) end
 for _, name in ipairs({ "Victorias", "EstadoDatos" }) do player:GetAttributeChangedSignal(name):Connect(refresh) end
 player:GetAttributeChangedSignal("Rango"):Connect(function()

@@ -1,5 +1,9 @@
 # Estado actual del proyecto
 
+## Juego publicado cargando para siempre · 2026-12-21 · [carlos-claude]
+- Workspace.StreamingIntegrityMode = Disabled (antes PauseOutsideLoadedArea congelaba al jugador en el juego publicado). Hay que volver a publicar.
+- Arranque protegido por servicio, tope de carga de datos (50 s), personaje de respaldo y panel de errores solo para el dueño (ErroresDueno).
+
 ## Nombre: Jab Legends · 2026-12-21 · [carlos-claude]
 - [x] «CLUB DE BOXEO» → «JAB LEGENDS» en ring, entrada, puertas y póster. «Club de campeones» se queda para el gimnasio.
 - [x] Pantalla de carga propia con el ícono de Jab Legends (rbxassetid://70498266951458).
