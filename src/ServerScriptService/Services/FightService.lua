@@ -920,6 +920,19 @@ function Fight.CheerRing(position)
 	return best and { Position = best.center, Name = best.name } or nil
 end
 
+-- Zona de espectadores (2026-12-28): el ring que mira el espectador, si tiene pelea. Contra Beto el jugador es
+-- Azul (así sale en su HUD) y Beto Rojo; entre jugadores, el del tapete rojo (f.player) es Rojo y el otro Azul.
+-- nil si ese ring no tiene pelea.
+function Fight.RingStatus(index)
+	local r = rings[index]
+	if not r or not r.fight or r.fight.fake or not r.center then return nil end
+	local f = r.fight
+	local blue = f.player and f.player.DisplayName or r.model:GetAttribute("NombreJugador")
+	local red = r.model:GetAttribute("Rival") or (f.npc and f.npc:IsA("Player") and f.npc.DisplayName) or "Rival"
+	if f.pvp then blue, red = red, blue end
+	return { Position = r.center, Name = r.name, Display = "Ring " .. index, Index = index, Azul = blue, Rojo = red }
+end
+
 function Fight.Stop()
 	for _, r in ipairs(rings) do
 		if r.fight and r.fight.fake then

@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-28 · Zona de espectadores con porras al ring que miras · [claude]
+- Se usan las bancas que ya había entre el pasillo y cada ring (no se agregan gradas nuevas): 3 asientos por banca, 48 en total.
+- La zona de espectadores es zona segura: ahí no hay modo pelea (Espacio salta y te levanta, nadie te pega, cámara normal), aunque esté dentro de la zona de box.
+- La porra va al ring que el servidor ve que estás mirando (atributo `Espectador`), no al «más cercano». Desde la tienda normal sigue yendo al ring con pelea más cercano.
+- Colores del apoyo: contra Beto el jugador es AZUL (como en su pantalla de pelea) y Beto ROJO; entre jugadores, el del tapete rojo es ROJO y el del azul AZUL.
+- El puesto solo vende lo que ya existía (4 festejos, x2 Monedas 15 min y pase VIP). No se creó ningún producto.
+
 ## 2026-12-22 · Balance normal (no «chetado») y físico Flaco · [carlos-claude]
 - Decisión de Carlos: Marcado todavía se veía ancho; todos usan «Flaco», el físico de un jugador nuevo, sin ensanche.
 - Con 500 los golpes pegaban demasiado y se veían acelerados. Valores finales: Fuerza, Velocidad y Defensa 250 (nivel Amateur), Stamina 100 (energía 150).

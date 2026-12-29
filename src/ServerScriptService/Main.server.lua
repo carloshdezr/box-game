@@ -65,6 +65,8 @@ if building then
 		end
 	end
 end
+-- Zona de espectadores (2026-12-28, Config/Espectadores.lua): asientos, letrero y puesto junto a cada ring.
+step("EspectadorService", function() require(Services.EspectadorService).Start() end)
 step("LeaderboardService", function() require(Services.LeaderboardService).Start(PlayerData, Fight) end)
 local Economy = service("EconomyService")
 if Economy then step("EconomyService.Start", Economy.Start, PlayerData) end

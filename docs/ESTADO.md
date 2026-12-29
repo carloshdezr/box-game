@@ -1,5 +1,11 @@
 # Estado actual del proyecto
 
+## Zona de espectadores con porras · 2026-12-28 · [claude]
+- [x] Las bancas junto a los 8 rings son zona de espectadores: 48 asientos con aviso «Sentarse», letrero «ESPECTADORES» y «PUESTO DEL RING».
+- [x] Panel de apoyo solo en la zona y sin pelear: porras de 5/10/15 R$ al ring que miras, con apoyo a rojo o azul. «Esperando la próxima pelea» si no hay pelea.
+- [x] Puesto con los 4 festejos, x2 Monedas y pase VIP (productos existentes). En la zona no hay modo pelea.
+- [ ] Falta que Carlos lo pruebe con 2 jugadores y una compra de prueba real.
+
 ## Balance normal y físico Flaco · 2026-12-22 · [carlos-claude]
 - [x] Todos (jugadores y Beto) con físico «Flaco», sin ensanche extra. Animaciones de Flaco: 0 cruces con el cuerpo.
 - [x] Stats 250 / 250 / 100 / 250 (Fuerza, Velocidad, Stamina, Defensa). DamageScale 0.22, SpeedDivisor 1000 (golpes al 80 % de su animación).

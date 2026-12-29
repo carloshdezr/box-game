@@ -26,6 +26,14 @@ for dev in ${UI_DEVICE:-default ipad_air_5th_generation iphone_17_pro}; do
 	if ! grep -q "^== Ruleta premio " "$TMP/actual.txt"; then
 		echo "FALTA  recorrido incompleto en $name" | tee -a "$REPORT"
 	fi
+	# Zona de espectadores (2026-12-28): panel de apoyo con pelea y ventana del puesto.
+	L Server $R/espectador_entrar.lua >/dev/null
+	sed 's/PUESTO/false/' $R/espectador_ui.lua > "$TMP/e1.lua"; L Client "$TMP/e1.lua" >/dev/null
+	scanonly "Espectadores ($name)" | tee -a "$REPORT"
+	sed 's/PUESTO/true/' $R/espectador_ui.lua > "$TMP/e2.lua"; L Client "$TMP/e2.lua" >/dev/null
+	scanonly "Puesto del ring ($name)" | tee -a "$REPORT"
+	sed 's/PUESTO/false/' $R/espectador_ui.lua > "$TMP/e3.lua"; L Client "$TMP/e3.lua" >/dev/null
+	L Server $R/espectador_salir.lua >/dev/null
 	if [ "$1" = pelea ]; then
 		echo "return tostring(game.ServerStorage:GetAttribute('DatosPrueba'))" > "$TMP/m.lua"
 		mode=$(L Edit "$TMP/m.lua" | head -1)

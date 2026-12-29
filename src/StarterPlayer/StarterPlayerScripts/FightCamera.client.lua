@@ -120,7 +120,8 @@ local function step()
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- CamaraLibreDebug: solo para capturas de prueba en Studio.
 	local alive = root and humanoid and humanoid.Health > 0 and not player:GetAttribute("CamaraLibreDebug")
-	local wantFight = alive and not touchOnly and player:GetAttribute("Zona") == Gym.CombatZone
+	-- 2026-12-28: en la zona de espectadores la cámara es la normal (para ver la pelea sin cámara de pelea).
+	local wantFight = alive and not touchOnly and player:GetAttribute("Zona") == Gym.CombatZone and not player:GetAttribute("Espectador")
 	local now = os.clock()
 	local rivalRoot, lockRing = nil, nil
 	if alive then rivalRoot, lockRing = lockTarget(character) end

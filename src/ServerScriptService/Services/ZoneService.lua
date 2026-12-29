@@ -61,7 +61,8 @@ local function update(player)
 	elseif zone == Building.CombatZone then
 		zone = "Pasillo" -- en la orilla, todavía sin pasar el arco
 	end
-	local fighting = zone == Building.CombatZone
+	-- En la zona de espectadores (EspectadorService) no hay modo pelea: se camina normal.
+	local fighting = zone == Building.CombatZone and not player:GetAttribute("Espectador")
 	if zone ~= before then
 		player:SetAttribute("Zona", zone)
 		-- Al salir de la zona de box se suelta la guardia.

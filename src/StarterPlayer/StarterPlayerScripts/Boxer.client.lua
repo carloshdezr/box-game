@@ -435,7 +435,8 @@ local function minigameOpen()
 end
 -- Modo pelea: solo dentro de la zona de box (lo decide el servidor con el atributo Zona).
 local function inBox()
-	return player:GetAttribute("Zona") == Gym.CombatZone
+	-- 2026-12-28: en la zona de espectadores no hay modo pelea (Espacio salta y te levanta del asiento).
+	return player:GetAttribute("Zona") == Gym.CombatZone and not player:GetAttribute("Espectador")
 end
 local function canAct()
 	local character = player.Character
@@ -1066,7 +1067,8 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	-- Presentación, conteo de KO y resultado: la pantalla queda libre (ahí no se puede golpear).
 	local intro = player:GetAttribute("IntroCamera") or fightPaused()
-	energyPanel.Visible = not minigameOpen() and not intro
+	-- 2026-12-28: en la zona de espectadores abajo va el panel de apoyo (Espectadores.client), no la energía.
+	energyPanel.Visible = not minigameOpen() and not intro and not player:GetAttribute("Espectador")
 	local boxing = inBox() and not intro
 	local station = player:GetAttribute("Aparato")
 	guardBar.Visible = boxing and not station
@@ -1118,8 +1120,10 @@ RunService.PreSimulation:Connect(function(dt)
 		or (boxing and "Mantén clic derecho para cargar el pesado · Mantén F para cubrirte")
 		or "Clic derecho: girar la cámara · Entra a la zona de box para practicar"
 	-- La ayuda de teclado solo en PC, y solo unos segundos cada vez que cambia (menos texto en pantalla).
-	if intro then hint.Visible, hint.Text = false, "" end
-	if not intro and (hintText ~= hint.Text or Input.TouchEnabled ~= hintTouch) then
+	-- 2026-12-28: en la zona de espectadores abajo va el panel de apoyo: sin ayuda de teclas.
+	local watching = player:GetAttribute("Espectador") ~= nil
+	if intro or watching then hint.Visible, hint.Text = false, "" end
+	if not intro and not watching and (hintText ~= hint.Text or Input.TouchEnabled ~= hintTouch) then
 		hint.Text, hintTouch = hintText, Input.TouchEnabled
 		Kit.FitText(hint, 900, 20, 9)
 		hintVersion += 1

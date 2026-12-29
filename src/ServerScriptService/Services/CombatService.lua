@@ -53,6 +53,8 @@ local function ready(player)
 			and not player:GetAttribute("TrainingStation")
 			-- Modo pelea solo en la zona de box (ZoneService publica la zona).
 			and player:GetAttribute("Zona") == Building.CombatZone
+			-- Zona de espectadores (EspectadorService): ahí no se pelea.
+			and not player:GetAttribute("Espectador")
 	end
 	return ok, character
 end

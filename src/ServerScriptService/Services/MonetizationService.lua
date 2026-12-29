@@ -15,6 +15,9 @@ local Service = {}
 local playerData, economy, fight
 local ShopFunction, PorraEvent, NoticeEvent, OpenShopEvent, CoinsEvent
 local lastTitle, lastPorra = {}, {}
+-- Zona de espectadores (2026-12-28): a qué ring y a qué peleador va la porra que se está comprando.
+local pendingPorra = {} -- [player] = { Ring = n, Lado = "Rojo"|"Azul"|nil, At = os.clock() }
+local PENDING_SECONDS = 300
 local Granted, NotYet = Enum.ProductPurchaseDecision.PurchaseGranted, Enum.ProductPurchaseDecision.NotProcessedYet
 
 local function remote(name, class)
@@ -203,9 +206,20 @@ end
 local function playPorra(player, product)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local ring = fight.CheerRing(root and root.Position)
+	-- Desde la zona de espectadores la porra va al ring que estás viendo (y al peleador que apoyas);
+	-- si no (tienda normal) o esa pelea ya terminó, al ring con pelea más cercano, como antes.
+	local pending = pendingPorra[player]
+	pendingPorra[player] = nil
+	local watched = pending and os.clock() - pending.At < PENDING_SECONDS and fight.RingStatus and fight.RingStatus(pending.Ring)
+	local ring = watched or fight.CheerRing(root and root.Position)
 	local position = ring and ring.Position or (root and root.Position + Vector3.new(0, 6, 0))
-	if position then PorraEvent:FireAllClients(product.Porra, position, player.DisplayName, ring and ring.Name) end
+	if not position then return end
+	local name = string.upper(product.Name or product.Porra) -- nombres sin acentos: Aplausos, Confeti, Lluvia de oro
+	local where = ring and (ring.Display or ring.Name)
+	local text = "¡" .. player.DisplayName .. " mandó " .. name .. (where and (" al " .. where) or "")
+	local fighter = watched and pending.Lado and watched[pending.Lado]
+	if fighter then text = text .. " para " .. fighter end
+	PorraEvent:FireAllClients(product.Porra, position, player.DisplayName, where, text .. "!")
 end
 
 -- Entrega un Developer Product (sin el recibo; eso lo hace processReceipt). Devuelve true si quedó entregado.
@@ -266,7 +280,10 @@ local function canBuy(player, key, product)
 		if not M.SeasonActive() then return false, "La temporada no está activa" end
 		if seasonOf(player).Premium then return false, "Ya tienes el pase premium" end
 	elseif product.Kind == "Porra" then
-		if not fight.CheerRing(nil) then return false, "No hay peleas ahora: vuelve cuando alguien esté peleando" end
+		local pending = pendingPorra[player]
+		if pending and os.clock() - pending.At < 1 then
+			if not fight.RingStatus(pending.Ring) then return false, "Esperando la próxima pelea en el Ring " .. pending.Ring end
+		elseif not fight.CheerRing(nil) then return false, "No hay peleas ahora: vuelve cuando alguien esté peleando" end
 		if os.clock() - (lastPorra[player] or -math.huge) < M.PorraCooldownSeconds then return false, "Espera un momento" end
 		lastPorra[player] = os.clock()
 	end
@@ -676,6 +693,17 @@ local function onShop(player, action, key, extra)
 	if action == "Producto" then
 		local product = type(key) == "string" and M.Products[key]
 		if not product then return { Error = "No válido" } end
+		-- Porra desde la zona de espectadores: extra = { Ring = n, Lado = "Rojo"/"Azul" }. Solo vale el ring que
+		-- el servidor ve que estás mirando (atributo Espectador de EspectadorService) y nunca si estás peleando.
+		if product.Kind == "Porra" then
+			local ring = type(extra) == "table" and tonumber(extra.Ring)
+			if ring and ring == player:GetAttribute("Espectador") and not player:GetAttribute("EnPelea") then
+				local side = (extra.Lado == "Rojo" or extra.Lado == "Azul") and extra.Lado or nil
+				pendingPorra[player] = { Ring = ring, Lado = side, At = os.clock() }
+			else
+				pendingPorra[player] = nil
+			end
+		end
 		local ok, why = canBuy(player, key, product)
 		if not ok then return { Error = why } end
 		MarketplaceService:PromptProductPurchase(player, product.ProductId)
@@ -761,7 +789,8 @@ function Service.Start(dataService, economyService, fightService)
 	end
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do task.spawn(track, player) end
-	Players.PlayerRemoving:Connect(function(player) lastTitle[player], lastPorra[player], mirrorUntil[player], lastTry[player], fightStreak[player] = nil, nil, nil, nil, nil end)
+	Players.PlayerRemoving:Connect(function(player) pendingPorra[player] = nil
+		lastTitle[player], lastPorra[player], mirrorUntil[player], lastTry[player], fightStreak[player] = nil, nil, nil, nil, nil end)
 
 	-- Guardia de la sala VIP, cambio de día de las misiones y fin de los boosts (cada 2 s).
 	task.spawn(function()
@@ -794,6 +823,16 @@ function Service.DebugGrant(player, key)
 	if not grantProduct(player, key, product) then return "no se entregó" end
 	playerData.AddReceipt(player, receipt)
 	return playerData.SaveNow(player) and "entregado" or "entregado sin guardar"
+end
+-- Zona de espectadores: lanza la porra como si la hubieras comprado mirando ese ring (sin cobrar ni guardar nada).
+-- Devuelve el ring al que fue y el aviso. Solo para pruebas en Studio (StudioDebug → Monetizacion).
+function Service.DebugPorra(player, key, ring, side)
+	local product = M.Products[key]
+	if not product or product.Kind ~= "Porra" then return "porra?" end
+	pendingPorra[player] = { Ring = ring, Lado = side, At = os.clock() }
+	local watched = fight.RingStatus(ring)
+	playPorra(player, product)
+	return watched and watched.Display or "cercano"
 end
 function Service.DebugReceipt(player, key, purchaseId)
 	-- Simula el mismo recibo dos veces para comprobar que solo se entrega una vez.

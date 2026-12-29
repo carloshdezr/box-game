@@ -1,5 +1,25 @@
 # Bitácora
 
+## 2026-12-28 21:21 · [claude] · Zona de espectadores con porras y puesto junto a cada ring
+- Qué hice: junto a cada uno de los 8 rings, las bancas que ya existían ahora son una zona de espectadores. Cada banca tiene 3 asientos y un aviso «Sentarse» (E en PC, tocar en celular). Hay un letrero «ESPECTADORES» en alto detrás de las bancas y un «PUESTO DEL RING» (mostrador bajo con pantalla) al final de las bancas, junto al pasillo. Al sentarte, la cámara voltea una vez hacia el ring. Mientras estás en la zona (sentado o de pie) y no peleas, abajo sale el panel de apoyo:
+  - «RING N · ESPECTADORES», con PUESTO y LEVANTARSE;
+  - con pelea: a quién apoyas (azul o rojo, opcional) y APLAUSOS 5, CONFETI 10 y LLUVIA DE ORO 15 Robux;
+  - sin pelea: «Esperando la próxima pelea».
+  La porra va al ring que miras y el aviso dice «¡X mandó CONFETI al Ring 3 para Y!». El puesto abre una ventana con los 4 festejos, x2 Monedas (15 min) y el pase VIP, con compra directa (los productos que ya había). En la zona no hay modo pelea, y quien pelea no ve el panel ni los avisos de las bancas.
+- Archivos tocados: src/ReplicatedStorage/Config/Espectadores.lua (nuevo), src/ServerScriptService/Services/EspectadorService.lua (nuevo), src/StarterPlayer/StarterPlayerScripts/Espectadores.client.lua (nuevo), UIKit.lua (nuevo `Kit.FitScale`: el panel cabe en celular vertical), Main.server.lua, Services/MonetizationService.lua, FightService.lua, ZoneService.lua, CombatService.lua, StarterPlayerScripts/Ofertas.client.lua, Boxer.client.lua, FightCamera.client.lua, tools/revisar_ui.sh y tools/ui/revision/espectador_*.lua (nuevos), docs/ECONOMIA.md, docs/DECISIONES.md.
+- Cómo probarlo: Play en Studio, camina por el pasillo hasta las bancas de cualquier ring y pulsa E en «Sentarse». Sale el panel abajo. Con dos jugadores (Prueba → 2 jugadores): uno pelea contra Beto en el Ring 1 y el otro se sienta en las bancas del Ring 1 y compra una porra.
+- Pruebas: FPS 60 antes y 60 después (Studio, cliente); +144 piezas en todo el mapa. En modo copia:
+  - de pie junto a las bancas del Ring 2: Espectador=2, panel visible, «Esperando la próxima pelea», sin modo pelea;
+  - sentado: aparece LEVANTARSE, y al levantarse sigue el panel;
+  - pedir CONFETI para el Ring 2 sin pelea: «Esperando la próxima pelea en el Ring 2»; pedir un ring que no miras: se ignora;
+  - pelea real contra Beto en el Ring 1: el que pelea no ve el panel y los 24 avisos de bancas y puestos quedan apagados para él;
+  - porras con esa pelea: CONFETI para Rojo → «¡zToT1x mandó CONFETI al Ring 1 para Beto «El Sparring»!» en el centro del Ring 1; LLUVIA DE ORO para Azul → «… para zToT1x!»; APLAUSOS pidiendo el Ring 3 (sin pelea) → va al ring con pelea («al Ring 1»).
+  - revisar_ui (nuevo paso «Espectadores» y «Puesto del ring»): 0 hallazgos en PC, tablet y celular, en horizontal y en vertical. Arreglos que salieron de ahí: nombres largos se achican, la ayuda de teclas ya no se encima con el panel, el panel se esconde mientras está abierta la ventana del puesto y en celular vertical todo se encoge al ancho de la pantalla (`Kit.FitScale`).
+  - El simulador de Studio estaba en vertical: ahí revisar_ui marca 7 hallazgos que ya existían (Destinos y Temporada en celular vertical), no de este cambio. Lo dejé en vertical como estaba.
+  Capturas en docs/propuestas-claude/espectadores/.
+- Qué quedó mal o pendiente: la prueba con 2 jugadores reales no se pudo hacer desde scripts (Studio solo abre un jugador sin tocar la pantalla). La porra al ring se probó con la función de prueba `DebugPorra` (el mismo camino de entrega, sin cobrar), y la validación del panel con la tienda real. La captura del panel «con pelea» se hizo simulando la pelea solo en esa pantalla. Falta que Carlos lo pruebe con 2 jugadores y una compra de prueba real.
+- Siguiente paso recomendado: Carlos prueba con Prueba → 2 jugadores; si el puesto o el letrero estorban en algún ring, se mueven en Config/Espectadores.lua (Stand, Sign).
+
 ## 2026-12-22 03:00 · [carlos-claude] · Balance normal y físico Flaco
 - Qué hice: físico fijo «Flaco» para todos y Beto (sin ensanche extra). Stats fijas 250/250/100/250. Daño del ring `DamageScale` 0.22 (antes 0.35) y velocidad de golpes `SpeedDivisor` 1000 (antes 250). Resultado por golpe limpio (de 100 de vida): jab 1.4, recto 1.9, gancho 2.3, uppercut 4.0, pesado 3.8 (5 cargado), contragolpe ×1.6, bloqueado 20 %. Duración: jab 0.32 s, combo completo ~1.8 s (antes 0.24 s y 1.4 s).
 - Archivos tocados: src/ReplicatedStorage/Config/Physique.lua, Config/Stats.lua, Config/Fight.lua, Config/Combat.lua, docs/ECONOMIA.md.

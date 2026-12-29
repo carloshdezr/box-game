@@ -54,6 +54,8 @@ Reglas de los productos:
 - **Porras:**
   - Solo se venden si hay alguna pelea en curso.
   - Todos los jugadores ven el aviso «¡X mandó CONFETI al Ring 3!».
+  - Desde la zona de espectadores (2026-12-28) van al ring que estás mirando y, si eliges a quién apoyas, el aviso termina «… para Y». Si ese ring no tiene pelea no se venden («Esperando la próxima pelea»).
+- **Zona de espectadores (2026-12-28):** junto a cada ring, un puesto vende los mismos productos de siempre (4 festejos, x2 Monedas 15 min y pase VIP). No hay productos nuevos ni precios nuevos, y nada da ventaja en la pelea.
 - **Festejos sueltos:** no se venden si ya lo tienes.
 - **Título y color:**
   - Los títulos son texto fijo del juego, así que no hace falta filtrarlos.

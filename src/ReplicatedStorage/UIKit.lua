@@ -549,6 +549,16 @@ function Kit.AutoScale(object, boost)
 		return base < 0.8 and base * (boost or 1) or base
 	end)
 end
+-- Igual que AutoScale, pero sin pasarse de la pantalla: el objeto (w × h de maqueta) cabe con margen libre
+-- alrededor (celular en vertical). 2026-12-28, zona de espectadores.
+function Kit.FitScale(object, w, h, boost, marginX, marginY)
+	register(object, function()
+		local base = Kit.CurrentScale()
+		base = base < 0.8 and base * (boost or 1) or base
+		local v = viewport()
+		return math.min(base, (v.X - (marginX or 24)) / w, (v.Y - (marginY or 24)) / h)
+	end)
+end
 -- El objeto mide lo de la maqueta; fn(celular, unidad) pone su posición y tamaño al empezar y cuando cambia la pantalla.
 -- phoneFactor: en celular, cuánto mide respecto a la maqueta de PC. Las posiciones sueltas van multiplicadas por la unidad; los tamaños no (los escala el kit).
 function Kit.Adapt(object, fn, phoneFactor, desktopFactor)

@@ -109,7 +109,7 @@ local function emitter(parent, color, rate, props)
 	e.Parent = parent
 	return e
 end
-local function porra(kind, position, from, ringName)
+local function porra(kind, position, from, ringName, text)
 	local spec = M.Porra[kind]
 	if typeof(position) ~= "Vector3" or not spec then return end
 	local anchor = Instance.new("Part")
@@ -146,6 +146,7 @@ local function porra(kind, position, from, ringName)
 	end
 	local who = type(from) == "string" and from or "Alguien"
 	local name = M.Products["Porra" .. kind] and M.Products["Porra" .. kind].Name or kind
-	toast("¡" .. who .. " mandó " .. name .. (type(ringName) == "string" and (" al " .. ringName) or "") .. "!", Tone.Oro)
+	-- 2026-12-28: el servidor arma el aviso («¡X mandó CONFETI al Ring 3 para Y!»); si no viene, el de antes.
+	toast(type(text) == "string" and text or ("¡" .. who .. " mandó " .. name .. (type(ringName) == "string" and (" al " .. ringName) or "") .. "!"), Tone.Oro)
 end
 Remotes:WaitForChild("Porra").OnClientEvent:Connect(porra)
