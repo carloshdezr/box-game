@@ -38,12 +38,18 @@ local function button(parent, name, tone, x, y, w, h, glow)
 	Kit.Button(b, tone, { Cut = math.floor(h * 0.24), Glow = glow or 0 })
 	return b
 end
--- Botón con nombre arriba y medalla de Robux + precio abajo.
-local function priceRow(b, robux, w, h)
-	local icon = math.floor(h * 0.4)
-	Kit.Medal(b, "Robux", icon, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -w * 0.2, 0, h * 0.7), ZIndex = 5 })
-	text(b, tostring(robux), math.floor(h * 0.32), White, w * 0.5 - w * 0.2 + icon + 4, h * 0.5, w * 0.4, h * 0.4,
-		{ Name = "Precio", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
+-- Imagen de producto (Config/Espectadores → Icons). Sin ID, el dibujo genérico de antes.
+local function productImage(parent, key, size, position, fallback, z)
+	local id = E.Icons and E.Icons[key]
+	if not id then
+		return Kit.Sprite(parent, fallback or "Trofeo", UDim2.fromOffset(size * 0.6, size * 0.6), { AnchorPoint = Vector2.new(0.5, 0.5), Position = position, ZIndex = z or 5 })
+	end
+	local image = Instance.new("ImageLabel")
+	image.Name, image.BackgroundTransparency, image.ScaleType = "Imagen", 1, Enum.ScaleType.Fit
+	image.AnchorPoint, image.Position, image.Size, image.ZIndex = Vector2.new(0.5, 0.5), position, UDim2.fromOffset(size, size), z or 5
+	image.Image = "rbxassetid://" .. id
+	image.Parent = parent
+	return image
 end
 
 ---------------------------------------------------------------- aviso dentro del panel
@@ -61,6 +67,7 @@ local function ask(action, key, extra)
 	local ok, result = pcall(function() return Shop:InvokeServer(action, key, extra) end)
 	if not ok or not result then say("No se pudo, intenta otra vez") return end
 	if result.Error then say(result.Error) end
+	return result
 end
 
 ---------------------------------------------------------------- panel de apoyo
@@ -82,9 +89,9 @@ live.Name, live.BackgroundTransparency, live.Position, live.Size, live.Parent = 
 text(live, E.Texts.Support, 16, Color3.fromRGB(226, 232, 245), 20, 2, 150, 34, { Name = "Pregunta", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true })
 local sides = {}
 for i, side in ipairs({ "Azul", "Rojo" }) do
-	local b = button(live, side, side, 176 + (i - 1) * 218, 2, 208, 34)
+	local b = button(live, side, side, 176 + (i - 1) * 204, 2, 196, 34)
 	-- El color del botón dice el lado; el nombre se achica si es largo (nombres de hasta 20 letras).
-	local label = text(b, side, 16, White, 8, 3, 192, 28, { Name = "Nombre", ZIndex = 5, TextScaled = true })
+	local label = text(b, side, 16, White, 8, 3, 180, 28, { Name = "Nombre", ZIndex = 5, TextScaled = true })
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize, limit.MinTextSize, limit.Parent = 16, 8, label
 	sides[side] = { Button = b, Label = label }
@@ -94,13 +101,49 @@ for i, key in ipairs(M.Porras or { "PorraAplausos", "PorraConfeti", "PorraOro" }
 	local product = M.Products[key]
 	local tone = ({ "Azul", "Morado", "Oro" })[i] or "Verde"
 	local b = button(live, key, tone, 20 + (i - 1) * 196, 46, 184, 70, 0.4)
-	text(b, product.Name, 18, White, 0, 6, 184, 26, { Name = "Nombre", ZIndex = 5 })
-	priceRow(b, product.Robux, 184, 70)
+	-- Imagen del producto a la izquierda; nombre y precio a la derecha.
+	productImage(b, key, 62, UDim2.fromOffset(36, 35), "Robux", 5)
+	local name = text(b, product.Name, 16, White, 66, 6, 112, 30, { Name = "Nombre", ZIndex = 5, TextScaled = true })
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize, limit.MinTextSize, limit.Parent = 17, 9, name
+	Kit.Medal(b, "Robux", 24, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(84, 50), ZIndex = 5 })
+	text(b, tostring(product.Robux), 22, White, 112, 36, 60, 28, { Name = "Precio", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
 	porras[key] = b
 end
 local waiting = text(panel, E.Texts.Waiting, 24, White, 20, 66, W - 40, 40, { Name = "Esperando" })
 local waitingNote = text(panel, "Cuando empiece una pelea en este ring podrás mandar porras", 15, Color3.fromRGB(190, 198, 214), 20, 108, W - 40, 24, { Name = "Nota" })
-note = text(panel, "", 16, Tone.Oro, 20, -34, W - 40, 28, { Name = "Aviso", Visible = false })
+-- Aviso corto (errores de compra, «Esperando…»): va suelto en la pantalla, justo encima de lo que se ve abajo.
+note = text(gui, "", 16, Tone.Oro, 0, 0, 420, 28, { Name = "Aviso", Visible = false, AnchorPoint = Vector2.new(0.5, 1) })
+
+---------------------------------------------------------------- celular: botón APOYAR compacto
+-- En celular el panel grande tapaba la parte de abajo. Queda un botón chico «APOYAR» (y PUESTO); al tocarlo se
+-- abre la ventanita con rojo/azul y las 3 porras, que se cierra sola después de comprar o a los 5 s.
+-- Para levantarse en celular está el botón de saltar de Roblox.
+local CW2, CH2 = 304, 62
+local compact = Instance.new("Frame")
+compact.Name, compact.AnchorPoint, compact.Size, compact.Visible = "ApoyoCompacto", Vector2.new(0.5, 1), UDim2.fromOffset(CW2, CH2), false
+compact.BackgroundTransparency, compact.Position, compact.Parent = 1, UDim2.new(0.5, 0, 1, -8), gui
+Kit.FitScale(compact, CW2, CH2, 1.3, 40, 200)
+local cheer = button(compact, "Apoyar", "Oro", 0, 2, 188, 58, 0.5)
+productImage(cheer, "PorraAplausos", 52, UDim2.fromOffset(34, 29), "Robux", 5)
+local cheerText = text(cheer, "APOYAR", 22, White, 64, 12, 116, 34, { Name = "Texto", ZIndex = 5, TextScaled = true })
+local cheerLimit = Instance.new("UITextSizeConstraint")
+cheerLimit.MaxTextSize, cheerLimit.Parent = 22, cheerText
+local compactStand = button(compact, "Puesto", "Naranja", 198, 10, 106, 44)
+text(compactStand, "PUESTO", 17, White, 0, 0, 106, 44, { ZIndex = 5 })
+local popup = Instance.new("Frame")
+popup.Name, popup.AnchorPoint, popup.Size, popup.Visible = "ApoyoAbierto", Vector2.new(0.5, 1), UDim2.fromOffset(W, 132), false
+-- Abierta va pegada abajo, en el lugar del botón (más arriba tapaba al personaje).
+popup.Position, popup.Parent = UDim2.new(0.5, 0, 1, -6), gui
+Kit.Skin(popup, "VidrioOro", { Cut = 16, Glow = 0.45 })
+Kit.FitScale(popup, W, 132, 1.3, 40, 200)
+local popupUntil = 0
+local function closePopup() popup.Visible = false end
+local popupClose = button(popup, "Cerrar", "Rojo", W - 42, 10, 30, 30)
+popupClose.ZIndex = 6
+Kit.Sprite(popupClose, "Equis", UDim2.fromScale(0.58, 0.58), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 7 })
+popupClose.Activated:Connect(closePopup)
+local function touchPopup() popupUntil = os.clock() + (E.PhoneAutoCloseSeconds or 5) end
 
 ---------------------------------------------------------------- estado
 local watching, chosen = nil, nil -- ring que miras; peleador que apoyas
@@ -136,12 +179,15 @@ for side, s in pairs(sides) do
 	s.Button.Activated:Connect(function()
 		chosen = chosen ~= side and side or nil
 		paintSides()
+		touchPopup()
 	end)
 end
 for key, b in pairs(porras) do
 	b.Activated:Connect(function()
 		if not watching then return end
-		ask("Producto", key, { Ring = watching, Lado = chosen })
+		local result = ask("Producto", key, { Ring = watching, Lado = chosen })
+		-- En celular la ventanita se cierra sola al comprar.
+		if result and result.Prompted then closePopup() end
 	end)
 end
 local function humanoidOf()
@@ -175,7 +221,7 @@ standBack.Name, standBack.Size, standBack.Visible, standBack.Active = "Puesto", 
 standBack.BackgroundColor3, standBack.BackgroundTransparency, standBack.BorderSizePixel, standBack.ZIndex = Color3.fromRGB(3, 5, 10), 0.4, 0, 10
 standBack.Parent = gui
 Kit.WatchWindow(standBack)
-local SW, SH = 660, 404
+local SW, SH = 660, 482
 local stand = Instance.new("Frame")
 stand.Name, stand.AnchorPoint, stand.Position, stand.Size, stand.ZIndex = "Ventana", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(SW, SH), 11
 stand.Parent = standBack
@@ -203,7 +249,7 @@ local cards = {}
 local items = {}
 for _, key in ipairs(E.StandProducts) do table.insert(items, { Product = key }) end
 for _, key in ipairs(E.StandPasses) do table.insert(items, { Pass = key }) end
-local CW, CH = 196, 150
+local CW, CH = 196, 176
 for i, item in ipairs(items) do
 	local col, row = (i - 1) % 3, math.floor((i - 1) / 3)
 	local card = Instance.new("Frame")
@@ -223,9 +269,10 @@ for i, item in ipairs(items) do
 	end
 	robux = (product or pass).Robux
 	Kit.Skin(card, "Marco" .. (rarity == "Oro" and "Oro" or rarity), { Cut = 14, Glow = 0.35 })
-	Kit.Sprite(card, icon, UDim2.fromOffset(42, 42), { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(CW / 2, 10), ZIndex = 13 })
-	text(card, name, 17, White, 6, 56, CW - 12, 22, { Name = "Nombre", ZIndex = 13, TextTruncate = Enum.TextTruncate.AtEnd })
-	text(card, detail, 13, Tone[rarity] or Tone.Oro, 6, 78, CW - 12, 18, { Name = "Detalle", ZIndex = 13 })
+	-- 2026-12-28: la imagen del producto (la misma de la tienda de Roblox), grande arriba.
+	productImage(card, item.Product or item.Pass, 84, UDim2.fromOffset(CW / 2, 48), icon, 13)
+	text(card, name, 17, White, 6, 90, CW - 12, 22, { Name = "Nombre", ZIndex = 13, TextTruncate = Enum.TextTruncate.AtEnd })
+	text(card, detail, 13, Tone[rarity] or Tone.Oro, 6, 111, CW - 12, 18, { Name = "Detalle", ZIndex = 13 })
 	local buy = button(card, "Comprar", "Verde", 14, CH - 48, CW - 28, 38, 0.4)
 	buy.ZIndex = 13
 	local icon2 = 22
@@ -262,10 +309,26 @@ local function openStand()
 	local character = player.Character
 	if player:GetAttribute("EnPelea") or (character and character:GetAttribute("EnPelea")) then return end
 	refreshStand()
-	standBack.Visible, panel.Visible = true, false
+	standBack.Visible, panel.Visible, compact.Visible, popup.Visible = true, false, false, false
 	Kit.Pop(stand, 0.9)
 end
 standButton.Activated:Connect(openStand)
+compactStand.Activated:Connect(openStand)
+local function openPopup()
+	if not Kit.IsPhone() then return end -- en PC y tablet las porras ya están en el panel
+	if popup.Visible then closePopup() return end
+	if not watching or not fightIn(watching) then say(E.Texts.Waiting) return end
+	touchPopup()
+	popup.Visible = true
+	Kit.Pop(popup, 0.85)
+end
+cheer.Activated:Connect(openPopup)
+-- Pruebas en Studio (revisar_ui y capturas): abre la ventanita de APOYAR como si la tocaras.
+if RunService:IsStudio() then
+	local probe = Instance.new("BindableEvent")
+	probe.Name, probe.Parent = "AbrirApoyoPrueba", gui
+	probe.Event:Connect(function(seconds) openPopup() popupUntil = os.clock() + (seconds or 5) end)
+end
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
 	if prompt:GetAttribute("PuestoRing") then openStand() end
 end)
@@ -302,7 +365,18 @@ local function update()
 		if not ring then standBack.Visible = false end
 	end
 	-- Con la ventana del puesto abierta el panel se esconde (en celular se enciman).
-	panel.Visible = ring ~= nil and not standBack.Visible
+	-- En celular: botón chico APOYAR (y la ventanita de porras) en vez del panel grande.
+	local phone = Kit.IsPhone()
+	local shown = ring ~= nil and not standBack.Visible
+	panel.Visible = shown and not phone
+	compact.Visible = shown and phone and not popup.Visible
+	if not (shown and phone) or os.clock() > popupUntil then popup.Visible = false end
+	-- Las porras viven en el panel (PC/tablet) o en la ventanita (celular); el aviso, encima de lo que se ve.
+	local home = phone and popup or panel
+	if live.Parent ~= home then live.Parent = home end
+	live.Position = UDim2.fromOffset(0, phone and 6 or 50)
+	local above = phone and (popup.Visible and popup or compact) or panel
+	note.Position = UDim2.fromOffset(above.AbsolutePosition.X + above.AbsoluteSize.X / 2, above.AbsolutePosition.Y - 6)
 	-- Al sentarte, la cámara mira al ring una vez.
 	local seat = humanoid and humanoid.SeatPart
 	if seat ~= lastSeat then
@@ -316,6 +390,9 @@ local function update()
 	standButton.Position = UDim2.fromOffset(seated and 360 or 486, 10)
 	local f = fightIn(ring)
 	live.Visible = f ~= nil
+	if not f then popup.Visible = false end
+	cheerText.Text = f and "APOYAR" or "ESPERANDO"
+	cheerText.TextColor3 = f and White or Color3.fromRGB(200, 204, 214)
 	waiting.Visible, waitingNote.Visible = f == nil, f == nil
 	if f then
 		sides.Azul.Label.Text = f.Azul

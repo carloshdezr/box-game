@@ -1,5 +1,15 @@
 # Bitácora
 
+## 2026-12-28 22:28 · [claude] · Espectadores: botón APOYAR en celular e imágenes de producto
+- Qué hice:
+  - Celular: el panel grande ya no sale. Queda un botón chico «APOYAR» (con la imagen de aplausos) y «PUESTO» abajo al centro. Al tocar APOYAR se abre una ventanita pegada abajo con rojo/azul y las 3 porras; se cierra sola a los 5 s, al comprar o con su X. Sin pelea el botón dice «ESPERANDO». Para levantarse en celular está el botón de saltar. En PC y tablet el panel queda igual, ahora con imágenes.
+  - Imágenes de producto: las porras (panel) y las 6 tarjetas del puesto usan las imágenes de docs/referencias/arte/productos/. No hubo que subir nada: ya estaban en Roblox como íconos de cada producto; tomé sus IDs con `MarketplaceService:GetProductInfo` (IconImageAssetId) y quedaron en Config/Espectadores.lua → `Icons`. Tarjetas del puesto más altas para que la imagen se vea grande.
+- Archivos tocados: src/ReplicatedStorage/Config/Espectadores.lua, src/StarterPlayer/StarterPlayerScripts/Espectadores.client.lua, tools/revisar_ui.sh, docs/ESTADO.md.
+- Cómo probarlo: Play en Studio con el simulador de celular en horizontal; siéntate en las bancas de un ring con pelea y toca APOYAR. En PC, el panel y el puesto muestran las imágenes.
+- Pruebas: en modo copia con el simulador de celular en horizontal: la ventanita se abre con APOYAR, se cierra sola a los 5 s y vuelve el botón; abierta va pegada abajo y deja ver al personaje y el ring. Las 9 imágenes cargan en el juego. revisar_ui (con un paso nuevo «Apoyar abierto»): 0 hallazgos en PC, tablet y celular. En una pasada anterior salió cortado el letrero «CALENTAMIENTO» porque el personaje caminó solo a esa zona; no volvió a salir. Studio quedó en datos reales, con el simulador apagado y en vertical como estaba. Capturas antes/después en docs/propuestas-claude/espectadores/mejora/.
+- Qué quedó mal o pendiente: el cierre al comprar se basa en la respuesta del servidor («compra abierta»); no se pudo tocar el botón de compra desde scripts. Con el simulador de celular el personaje a veces camina solo (la entrada del simulador mueve el joystick); no viene de este cambio.
+- Siguiente paso recomendado: Carlos lo prueba en su celular con 2 jugadores.
+
 ## 2026-12-28 21:21 · [claude] · Zona de espectadores con porras y puesto junto a cada ring
 - Qué hice: junto a cada uno de los 8 rings, las bancas que ya existían ahora son una zona de espectadores. Cada banca tiene 3 asientos y un aviso «Sentarse» (E en PC, tocar en celular). Hay un letrero «ESPECTADORES» en alto detrás de las bancas y un «PUESTO DEL RING» (mostrador bajo con pantalla) al final de las bancas, junto al pasillo. Al sentarte, la cámara voltea una vez hacia el ring. Mientras estás en la zona (sentado o de pie) y no peleas, abajo sale el panel de apoyo:
   - «RING N · ESPECTADORES», con PUESTO y LEVANTARSE;

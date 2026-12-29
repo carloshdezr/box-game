@@ -24,6 +24,15 @@ return {
 	-- Lo que vende el puesto (los mismos productos y pases de Config/Monetizacion, sin crear nuevos).
 	StandProducts = { "FestejoPatada", "FestejoMortal", "FestejoBreakdance", "FestejoGiro", "MonedasX2" },
 	StandPasses = { "VIP" },
+	-- Imágenes de producto (las de docs/referencias/arte/productos/, ya subidas como ícono de cada producto en el
+	-- Creator Hub; los IDs salen de MarketplaceService:GetProductInfo → IconImageAssetId). 2026-12-28.
+	Icons = {
+		PorraAplausos = 82905590710686, PorraConfeti = 95333458351191, PorraOro = 88090476280455,
+		FestejoPatada = 132539486674000, FestejoMortal = 119909138751260, FestejoBreakdance = 80965416712019,
+		FestejoGiro = 121164245667390, MonedasX2 = 98484739774174, VIP = 131590776138227,
+	},
+	-- Celular: en vez del panel grande, un botón chico «APOYAR» que abre las porras y se cierra solo.
+	PhoneAutoCloseSeconds = 5,
 	-- Cámara al sentarse: se voltea una sola vez hacia el ring (sin moverla después: no marea).
 	CameraOnSit = true,
 	Texts = {

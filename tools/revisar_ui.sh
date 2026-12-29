@@ -30,6 +30,9 @@ for dev in ${UI_DEVICE:-default ipad_air_5th_generation iphone_17_pro}; do
 	L Server $R/espectador_entrar.lua >/dev/null
 	sed 's/PUESTO/false/' $R/espectador_ui.lua > "$TMP/e1.lua"; L Client "$TMP/e1.lua" >/dev/null
 	scanonly "Espectadores ($name)" | tee -a "$REPORT"
+	# En celular: ventanita de APOYAR abierta (botón compacto).
+	echo "game.Players.LocalPlayer.PlayerGui.EspectadoresHUD.AbrirApoyoPrueba:Fire(20) task.wait(0.8) return 1" > "$TMP/ea.lua"; L Client "$TMP/ea.lua" >/dev/null
+	scanonly "Apoyar abierto ($name)" | tee -a "$REPORT"
 	sed 's/PUESTO/true/' $R/espectador_ui.lua > "$TMP/e2.lua"; L Client "$TMP/e2.lua" >/dev/null
 	scanonly "Puesto del ring ($name)" | tee -a "$REPORT"
 	sed 's/PUESTO/false/' $R/espectador_ui.lua > "$TMP/e3.lua"; L Client "$TMP/e3.lua" >/dev/null

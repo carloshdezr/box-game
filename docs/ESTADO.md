@@ -4,6 +4,7 @@
 - [x] Las bancas junto a los 8 rings son zona de espectadores: 48 asientos con aviso «Sentarse», letrero «ESPECTADORES» y «PUESTO DEL RING».
 - [x] Panel de apoyo solo en la zona y sin pelear: porras de 5/10/15 R$ al ring que miras, con apoyo a rojo o azul. «Esperando la próxima pelea» si no hay pelea.
 - [x] Puesto con los 4 festejos, x2 Monedas y pase VIP (productos existentes). En la zona no hay modo pelea.
+- [x] Celular: botón chico «APOYAR» que abre las porras y se cierra solo (5 s o al comprar). Imágenes de producto en las porras y en el puesto (íconos ya subidos de cada producto).
 - [ ] Falta que Carlos lo pruebe con 2 jugadores y una compra de prueba real.
 
 ## Balance normal y físico Flaco · 2026-12-22 · [carlos-claude]
