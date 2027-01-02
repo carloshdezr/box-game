@@ -204,7 +204,8 @@ local lastSeat
 local function faceRing(seat)
 	local camera = workspace.CurrentCamera
 	local center = seat:GetAttribute("RingCentro")
-	if not E.CameraOnSit or not camera or typeof(center) ~= "Vector3" then return end
+	-- Con la cámara de transmisión (Transmision.client) la cámara ya es la de la tele.
+	if not E.CameraOnSit or (E.TV and E.TV.Enabled) or not camera or typeof(center) ~= "Vector3" then return end
 	task.defer(function()
 		local focus = camera.Focus.Position
 		local distance = math.clamp((camera.CFrame.Position - focus).Magnitude, 8, 18)
@@ -367,7 +368,8 @@ local function update()
 	-- Con la ventana del puesto abierta el panel se esconde (en celular se enciman).
 	-- En celular: botón chico APOYAR (y la ventanita de porras) en vez del panel grande.
 	local phone = Kit.IsPhone()
-	local shown = ring ~= nil and not standBack.Visible
+	-- En la cámara lenta del KO de la transmisión (TransmisionCine) el panel se esconde un momento.
+	local shown = ring ~= nil and not standBack.Visible and not player:GetAttribute("TransmisionCine")
 	panel.Visible = shown and not phone
 	compact.Visible = shown and phone and not popup.Visible
 	if not (shown and phone) or os.clock() > popupUntil then popup.Visible = false end
@@ -385,7 +387,8 @@ local function update()
 	end
 	if not ring then return end
 	title.Text = "RING " .. ring .. " · ESPECTADORES"
-	local seated = seat ~= nil and seat:GetAttribute("RingEspectador") ~= nil
+	-- Viendo la transmisión, LEVANTARSE está arriba junto a CÁMARA (Transmision.client).
+	local seated = seat ~= nil and seat:GetAttribute("RingEspectador") ~= nil and not player:GetAttribute("TransmisionTV")
 	upButton.Visible = seated
 	standButton.Position = UDim2.fromOffset(seated and 360 or 486, 10)
 	local f = fightIn(ring)

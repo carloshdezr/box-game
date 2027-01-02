@@ -34,7 +34,36 @@ return {
 	-- Celular: en vez del panel grande, un botón chico «APOYAR» que abre las porras y se cierra solo.
 	PhoneAutoCloseSeconds = 5,
 	-- Cámara al sentarse: se voltea una sola vez hacia el ring (sin moverla después: no marea).
+	-- Con la transmisión (TV) encendida no se usa: la cámara pasa a ser la de la tele.
 	CameraOnSit = true,
+	-- Cámara de transmisión (2027-01-01): sentado en las bancas, tu personaje se queda ahí y TU cámara pasa a ser
+	-- la de la tele del ring (Transmision.client.lua). Quien pelea nunca la ve. Segundos y studs.
+	TV = {
+		Enabled = true,
+		ShotSeconds = { 5, 7.5 }, -- cada toma del modo Auto dura entre estos segundos
+		BlendSeconds = 0.8, -- paso suave de una toma a otra (los cortes rápidos son al instante)
+		Follow = 3.2, -- qué tan rápido sigue la cámara a los peleadores dentro de una toma (más = más pegada)
+		Fov = 60,
+		-- Tomas del modo Auto, en este orden (con pesos): abierta, lateral, detrás de cada peleador y la que gira.
+		AutoShots = { "Abierta", "Lateral", "HombroAzul", "Orbita", "Lateral", "HombroRojo" },
+		OpenHeight = 8.5, OpenBack = 4, -- toma abierta: altura sobre la lona y studs fuera de la orilla del ring
+		SideHeight = 2.9, SideDistance = 9.5, -- lateral: a la altura de los peleadores
+		ShoulderBack = 4.6, ShoulderUp = 2.6, ShoulderSide = 1.7, -- por encima del hombro
+		OrbitHeight = 7.5, OrbitDegreesPerSecond = 9, EmptyOrbitDegreesPerSecond = 5,
+		RingInset = 1.3, -- las tomas bajas no salen del ring (así no cruzan cuerdas ni postes)
+		HighAbove = 6.5, -- arriba de esta altura sobre la lona ya se puede salir del ring (por encima de las cuerdas)
+		-- Golpe fuerte (pesado, uppercut o contragolpe): corte a un acercamiento corto.
+		HitZoomSeconds = 1, HitCooldownSeconds = 3.5, HitDistance = 5, HitFov = 50,
+		-- KO: cámara lenta con acercamiento al que cae, luego el ganador festejando.
+		KOSeconds = 2.2, KOSlowSpeed = 0.25, KOFrom = 10, KOTo = 5.5, KOFov = 46,
+		WinnerDistance = 8.5, WinnerHeight = 2.6, WinnerDegreesPerSecond = 14,
+		-- Porra de alguien: corte corto para que se vea el efecto.
+		PorraSeconds = 2,
+		Modes = { "Auto", "Abierta", "Lateral", "Rojo", "Azul" },
+		ModeNames = { Auto = "AUTO", Abierta = "ABIERTA", Lateral = "LATERAL", Rojo = "PELEADOR ROJO", Azul = "PELEADOR AZUL" },
+		Texts = { Live = "EN VIVO", Waiting = "Esperando la próxima pelea", Rest = "DESCANSO", Intro = "PRESENTACIÓN",
+			Camera = "CÁMARA", Stand = "LEVANTARSE" },
+	},
 	Texts = {
 		Waiting = "Esperando la próxima pelea",
 		Support = "¿A quién apoyas?",

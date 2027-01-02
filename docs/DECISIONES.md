@@ -1,5 +1,13 @@
 # Decisiones
 
+## 2027-01-01 · Cámara de transmisión para los espectadores · [claude]
+- Solo al estar SENTADO en una banca de espectadores (de pie junto a las bancas sigue la cámara normal, para caminar al puesto o a los tapetes).
+- Sin pelea en ese ring, la tele hace una vuelta lenta alrededor del ring vacío con «Esperando la próxima pelea», en vez de volver al personaje: se ve mejor, avisa que esa banca es para ver peleas y al empezar una pelea la tele ya está lista. LEVANTARSE regresa la cámara al personaje.
+- Las tomas bajas (lateral, hombro, acercamientos, KO, ganador) nunca salen del cuadro del ring: así no cruzan cuerdas ni postes. La abierta y la que gira van arriba de las cuerdas y del lado contrario al letrero del ring. Si una pared se cruza, la cámara se acerca.
+- La tele filma siempre del lado del público (la lateral no brinca de un lado a otro).
+- Mientras miras la tele se esconden los menús del juego (rango, monedas, botones de la derecha); se quedan el panel de porras, los avisos de porras y los controles de Roblox. En la cámara lenta del KO también se esconde el panel de porras (2 s).
+- Los cortes por golpe fuerte y por porra solo pasan en modo AUTO; el KO y el ganador salen en todos los modos.
+
 ## 2026-12-28 · Zona de espectadores con porras al ring que miras · [claude]
 - Se usan las bancas que ya había entre el pasillo y cada ring (no se agregan gradas nuevas): 3 asientos por banca, 48 en total.
 - La zona de espectadores es zona segura: ahí no hay modo pelea (Espacio salta y te levanta, nadie te pega, cámara normal), aunque esté dentro de la zona de box.

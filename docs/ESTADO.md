@@ -5,6 +5,8 @@
 - [x] Panel de apoyo solo en la zona y sin pelear: porras de 5/10/15 R$ al ring que miras, con apoyo a rojo o azul. «Esperando la próxima pelea» si no hay pelea.
 - [x] Puesto con los 4 festejos, x2 Monedas y pase VIP (productos existentes). En la zona no hay modo pelea.
 - [x] Celular: botón chico «APOYAR» que abre las porras y se cierra solo (5 s o al comprar). Imágenes de producto en las porras y en el puesto (íconos ya subidos de cada producto).
+- [x] Cámara de transmisión (2027-01-01): sentado en las bancas tu personaje se queda ahí y tu cámara es la tele del ring (tomas automáticas, acercamiento en golpes fuertes, KO en cámara lenta, ganador, letrero de round, corte en porras), marcador de tele arriba y botones CÁMARA / LEVANTARSE. 60 FPS.
+- [ ] Probar la transmisión con 2 jugadores reales (Studio «Clientes y servidores» o el juego publicado): falta una pelea real vista desde la banca.
 - [ ] Falta que Carlos lo pruebe con 2 jugadores y una compra de prueba real.
 
 ## Balance normal y físico Flaco · 2026-12-22 · [carlos-claude]
