@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")
 local M = require(ReplicatedStorage.Config.Monetizacion)
 local Cosmetics = require(ReplicatedStorage.Config.Cosmetics)
+local Comunidad = require(ReplicatedStorage.Config.Comunidad)
 local Stats = require(ReplicatedStorage.Config.Stats)
 local Sign = require(ReplicatedStorage.SignKit)
 
@@ -47,7 +48,9 @@ local function publish(player)
 	player:SetAttribute("BoostEntrenoHasta", boosts.Entreno)
 	local perfil = playerData.GetField(player, "Perfil") or {}
 	player:SetAttribute("TituloDesbloqueado", perfil.Desbloqueado == true)
-	player:SetAttribute("Titulo", perfil.Titulo)
+	-- El título «Miembro del Club» (Config/Comunidad) solo se ve mientras sigue en el grupo.
+	local groupTitle = Comunidad.Group and Comunidad.Group.Title
+	player:SetAttribute("Titulo", (perfil.Titulo ~= groupTitle or player:GetAttribute("MiembroGrupo") == true) and perfil.Titulo or nil)
 	player:SetAttribute("ColorNombre", perfil.Color)
 	local t = playerData.GetField(player, "Temporada")
 	if t and t.Id == M.Season.Id then
@@ -124,6 +127,9 @@ local function giveReward(player, reward, reason, premium)
 		giveItem(player, reward.Item[1], reward.Item[2], reason)
 	end
 end
+-- Premios de comunidad (ComunidadService, 2027-01-02): el mismo reparto que el pase de temporada.
+Service.GiveReward = giveReward
+Service.Publish = function(player) if ready(player) then publish(player) end end
 -- Entrega lo que ya alcanzaste y aún no recibiste (gratis siempre; premium si tienes el pase).
 local function claim(player, t)
 	local level = M.LevelOf(t.XP)

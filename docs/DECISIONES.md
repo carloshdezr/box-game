@@ -1,5 +1,15 @@
 # Decisiones
 
+## 2027-01-02 · Premios de comunidad y ajustes a la tele · [claude]
+- Nada de premios por like ni favorito (Roblox lo prohíbe): solo un aviso sin premio, después de ganar, una vez por visita y desde la 3.ª pelea. Ningún texto del juego ni comentario del código nombra redes sociales.
+- El grupo se revisa con `IsInGroup` en el servidor al entrar y al tocar «YA ME UNÍ» (con 8 s de espera entre toques). Si Roblox no contesta, no se entrega nada y en esa visita no se activan el título ni el +10 % (se intenta otra vez con «YA ME UNÍ»).
+- La caja del grupo se guarda como entregada ANTES de darla, para que nunca salga dos veces. Si sale del grupo conserva lo que ya recibió, pero pierde el título (se esconde) y el +10 %.
+- El +10 % se multiplica y se corta en x2: con pase x2 o potenciador no da más.
+- El botón GRUPO va arriba junto al engrane de Ajustes (no en la columna de la derecha, que ya tiene 5 botones). CÓDIGOS va como fila dentro de Ajustes.
+- Los códigos se comparan en mayúsculas y sin espacios; vencen al final del día indicado. Tope: 5 intentos por minuto y 15 códigos malos por visita.
+- Tele: en PC y tablet el panel grande de porras se cambió por una barra chica abajo que se encoge a APOYAR a los 4 s sin tocarla; «¿A quién apoyas?» sale solo después de elegir la porra. En celular queda el botón APOYAR como estaba.
+- «K.O.» va arriba del todo, sobre la franja negra de cine, para no tapar a los peleadores.
+
 ## 2027-01-01 · Cámara de transmisión para los espectadores · [claude]
 - Solo al estar SENTADO en una banca de espectadores (de pie junto a las bancas sigue la cámara normal, para caminar al puesto o a los tapetes).
 - Sin pelea en ese ring, la tele hace una vuelta lenta alrededor del ring vacío con «Esperando la próxima pelea», en vez de volver al personaje: se ve mejor, avisa que esa banca es para ver peleas y al empezar una pelea la tele ya está lista. LEVANTARSE regresa la cámara al personaje.

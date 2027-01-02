@@ -92,6 +92,9 @@ function StudioDebug.Start(playerData, combat, apparatus, fight)
 			-- Llama una función de MonetizationService (DebugGrant, DebugReceipt, DebugXP, DebugPass). Sin cobrar nada.
 			local service = require(script.Parent.MonetizationService)
 			return service[name](player, table.unpack(value or {}))
+		elseif action == "Comunidad" then
+			-- Premios de comunidad (2027-01-02): name = "Codigo" | "Grupo" | "Olvidar".
+			return require(script.Parent.ComunidadService).Debug(player, name, value)
 		elseif action == "SetCoins" and type(value) == "number" then
 			-- Deja las monedas en un valor exacto (para deshacer lo que sumaron las pruebas).
 			local current = playerData.GetCoins(player) or 0

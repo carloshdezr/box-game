@@ -36,10 +36,23 @@ for dev in ${UI_DEVICE:-default ipad_air_5th_generation iphone_17_pro}; do
 	# Cámara de transmisión (2027-01-01): sentado, con la lista de tomas de CÁMARA abierta.
 	echo "local t=game.Players.LocalPlayer.PlayerGui:FindFirstChild('TransmisionTV') if t then t.TransmisionPrueba:Invoke('Menu',20) end task.wait(0.6) return 1" > "$TMP/tv.lua"; L Client "$TMP/tv.lua" >/dev/null
 	scanonly "Transmision camara ($name)" | tee -a "$REPORT"
+	# Barra chica de porras de la tele con el paso «¿A quién apoyas?» (2027-01-02; en celular sigue APOYAR).
+	echo "game.Players.LocalPlayer.PlayerGui.EspectadoresHUD.AbrirApoyoPrueba:Fire(20,'PorraConfeti') task.wait(0.8) return 1" > "$TMP/ep.lua"; L Client "$TMP/ep.lua" >/dev/null
+	scanonly "Porras en la tele ($name)" | tee -a "$REPORT"
 	sed 's/PUESTO/true/' $R/espectador_ui.lua > "$TMP/e2.lua"; L Client "$TMP/e2.lua" >/dev/null
 	scanonly "Puesto del ring ($name)" | tee -a "$REPORT"
 	sed 's/PUESTO/false/' $R/espectador_ui.lua > "$TMP/e3.lua"; L Client "$TMP/e3.lua" >/dev/null
 	L Server $R/espectador_salir.lua >/dev/null
+	# Premios de comunidad (2027-01-02): botón GRUPO (encendido solo para la prueba), ventanas y aviso de like.
+	echo "local h=game.Players.LocalPlayer.PlayerGui:WaitForChild('ComunidadHUD') task.wait(1.5) h.ComunidadPrueba:Fire('BotonGrupo') h.ComunidadPrueba:Fire('Like') task.wait(0.8) return 1" > "$TMP/c1.lua"; L Client "$TMP/c1.lua" >/dev/null
+	scanonly "Lobby con GRUPO y aviso de like ($name)" | tee -a "$REPORT"
+	echo "local h=game.Players.LocalPlayer.PlayerGui.ComunidadHUD h.RecordatorioLike.Visible=false h.ComunidadPrueba:Fire('Grupo') task.wait(0.6) return 1" > "$TMP/c2.lua"; L Client "$TMP/c2.lua" >/dev/null
+	scanonly "Ventana del grupo ($name)" | tee -a "$REPORT"
+	echo "local h=game.Players.LocalPlayer.PlayerGui.ComunidadHUD h.Grupo.Visible=false h.ComunidadPrueba:Fire('Codigos') task.wait(0.6) return 1" > "$TMP/c3.lua"; L Client "$TMP/c3.lua" >/dev/null
+	scanonly "Ventana de codigos ($name)" | tee -a "$REPORT"
+	echo "local h=game.Players.LocalPlayer.PlayerGui.ComunidadHUD h.Codigos.Visible=false local m=game.Players.LocalPlayer.PlayerGui.Mezclador:FindFirstChild('Volumen',true) m.Visible=true task.wait(0.4) return 1" > "$TMP/c4.lua"; L Client "$TMP/c4.lua" >/dev/null
+	scanonly "Ajustes con CODIGOS ($name)" | tee -a "$REPORT"
+	echo "game.Players.LocalPlayer.PlayerGui.Mezclador:FindFirstChild('Volumen',true).Visible=false return 1" > "$TMP/c5.lua"; L Client "$TMP/c5.lua" >/dev/null
 	if [ "$1" = pelea ]; then
 		echo "return tostring(game.ServerStorage:GetAttribute('DatosPrueba'))" > "$TMP/m.lua"
 		mode=$(L Edit "$TMP/m.lua" | head -1)

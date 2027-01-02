@@ -48,7 +48,7 @@ return {
 		AutoShots = { "Abierta", "Lateral", "HombroAzul", "Orbita", "Lateral", "HombroRojo" },
 		OpenHeight = 8.5, OpenBack = 4, -- toma abierta: altura sobre la lona y studs fuera de la orilla del ring
 		SideHeight = 2.9, SideDistance = 9.5, -- lateral: a la altura de los peleadores
-		ShoulderBack = 4.6, ShoulderUp = 2.6, ShoulderSide = 1.7, -- por encima del hombro
+		ShoulderBack = 7, ShoulderUp = 3.1, ShoulderSide = 3.2, -- por encima del hombro (2027-01-02: más atrás y de lado; la cabeza tapaba medio cuadro)
 		OrbitHeight = 7.5, OrbitDegreesPerSecond = 9, EmptyOrbitDegreesPerSecond = 5,
 		RingInset = 1.3, -- las tomas bajas no salen del ring (así no cruzan cuerdas ni postes)
 		HighAbove = 6.5, -- arriba de esta altura sobre la lona ya se puede salir del ring (por encima de las cuerdas)

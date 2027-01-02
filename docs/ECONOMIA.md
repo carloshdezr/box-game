@@ -1,5 +1,15 @@
 # Economía: monedas, cajas y cosméticos
 
+## Premios de comunidad · 2027-01-02 · [claude]
+Config/Comunidad.lua y Config/Codigos.lua; el servidor (ComunidadService) valida y entrega todo.
+- **Grupo de Roblox** (`GroupId`, una línea; con 0 no hay botón GRUPO). Al tocar «YA ME UNÍ» y estar en el grupo:
+  - 1 Caja Campeón, UNA sola vez (queda guardado en `Comunidad.Grupo`). Donde las cajas pagadas están prohibidas (PolicyService) se dan **600 monedas** en su lugar (`Season.CrateCoins`), igual que en el pase.
+  - Título «Miembro del Club» y **+10 % de monedas** mientras siga en el grupo (se revisa al entrar al juego). Con x2 (pase o potenciador) no se suma: el tope sigue siendo x2. Ejemplo: premio de 25 → 28 (se redondea).
+- **Códigos** (Ajustes → CÓDIGOS): cada jugador canjea cada código una vez (`Comunidad.Codigos`). Máximo 5 intentos por minuto y 15 códigos malos por visita.
+  - «LANZAMIENTO» = **500 monedas**, vence el 2027-01-16 (2 semanas; mover la fecha si el lanzamiento es otro día).
+  - Los códigos pueden dar monedas, una caja (con la misma regla de país) o un cosmético.
+- **Like / favorito: sin premio** (reglas de Roblox). Solo un aviso amable tras ganar (1 vez por visita, desde la 3.ª pelea).
+
 ## Solo pelea: stats fijas, rango por victorias · 2026-12-21 · [carlos-claude]
 El juego ya no tiene entrenamiento de stats: **gana el que juega mejor**. (Antes, en esta sección: «Stats por pelear», ya retirada.)
 

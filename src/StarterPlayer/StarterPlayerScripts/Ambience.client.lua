@@ -127,7 +127,7 @@ local modal = Instance.new("ScreenGui")
 modal.Name, modal.ResetOnSpawn, modal.DisplayOrder, modal.Parent = "Mezclador",false,30,pg
 local panel = Instance.new("Frame")
 panel.Name, panel.AnchorPoint, panel.Position = "Volumen",Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
-panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,332),false,modal
+panel.Size, panel.Visible, panel.Parent = UDim2.fromOffset(336,392),false,modal
 Kit.WatchWindow(panel)
 Kit.Skin(panel,"VidrioOro",{Cut=16})
 Kit.Caption(Kit.Text(panel,"AJUSTES",23,Kit.Tone.Oro,{Position=UDim2.fromOffset(20,12),Size=UDim2.fromOffset(290,38)}),UDim2.fromScale(.59,1))
@@ -136,7 +136,7 @@ button(panel,"Cerrar",276,10,"×").Activated:Connect(function() panel.Visible=fa
 local scale = Instance.new("UIScale",panel)
 local function fit()
 	local size = modal.AbsoluteSize
-	scale.Scale = math.min(1,size.X/356,size.Y/348)
+	scale.Scale = math.min(1,size.X/356,size.Y/408)
 end
 modal:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 fit()
@@ -209,6 +209,20 @@ do
 		targets[lobby] = nil -- que el mezclador tome el volumen propio de la nueva pista
 		if targets[lobby] and targets[lobby] > 0 then lobby:Play() end
 		paint()
+	end)
+end
+-- 2027-01-02 · CÓDIGOS: abre el cuadro para canjear códigos (Comunidad.client).
+do
+	local y = 313
+	Kit.Text(panel,"CÓDIGOS",19,nil,{Position=UDim2.fromOffset(10,y),Size=UDim2.fromOffset(120,44),TextXAlignment=Enum.TextXAlignment.Left})
+	local codes = Instance.new("TextButton")
+	codes.Name, codes.Size, codes.Position, codes.Text, codes.Parent = "Codigos",UDim2.fromOffset(176,44),UDim2.fromOffset(138,y),"CANJEAR",panel
+	codes.TextSize = 18
+	Kit.Button(codes,"Morado",{Cut=9})
+	codes.Activated:Connect(function()
+		local hud = pg:FindFirstChild("ComunidadHUD")
+		local open = hud and hud:FindFirstChild("AbrirCodigos")
+		if open then panel.Visible = false open:Fire() end
 	end)
 end
 local nextGym, wasKO = 0,false

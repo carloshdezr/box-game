@@ -63,7 +63,7 @@ function Schema.Validate(data)
 	end
 	if data.Recibos ~= nil and not stringList(data.Recibos, 200) then return false end
 	-- Monetización (2026-12-18): campos opcionales Boosts, Perfil y Temporada.
-	for _, field in ipairs({ "Boosts", "Perfil", "Temporada", "Peleas", "Audio" }) do
+	for _, field in ipairs({ "Boosts", "Perfil", "Temporada", "Peleas", "Audio", "Comunidad" }) do
 		if data[field] ~= nil and not Schema.ValidField(field, data[field]) then return false end
 	end
 	return true
@@ -102,6 +102,21 @@ function Schema.ValidField(field, value)
 				if type(v) ~= "string" or #v > 30 then return false end
 			elseif key == "CofreVIP" then -- día UTC del último cofre diario VIP (2026-12-21)
 				if not int(v, 0) then return false end
+			else
+				return false
+			end
+		end
+		return true
+	elseif field == "Comunidad" then
+		-- Premios de comunidad (2027-01-02): { Grupo = true (caja del grupo ya entregada), Codigos = {"LANZAMIENTO", ...} }
+		for key, v in pairs(value) do
+			if key == "Grupo" then
+				if type(v) ~= "boolean" then return false end
+			elseif key == "Codigos" then
+				if type(v) ~= "table" or #v > 200 then return false end
+				for k, code in pairs(v) do
+					if type(k) ~= "number" or type(code) ~= "string" or #code > 24 then return false end
+				end
 			else
 				return false
 			end

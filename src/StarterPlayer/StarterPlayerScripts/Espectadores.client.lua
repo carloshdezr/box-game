@@ -145,6 +145,61 @@ Kit.Sprite(popupClose, "Equis", UDim2.fromScale(0.58, 0.58), { AnchorPoint = Vec
 popupClose.Activated:Connect(closePopup)
 local function touchPopup() popupUntil = os.clock() + (E.PhoneAutoCloseSeconds or 5) end
 
+---------------------------------------------------------------- transmisión (PC y tablet): barra chica de porras
+-- 2027-01-02: viendo la tele (atributo TransmisionTV, lo pone Transmision.client) el panel grande tapaba a los
+-- peleadores. Queda una barra chica pegada abajo con las 3 porras y su precio; a los 4 s sin tocarla se encoge al
+-- botón APOYAR (+ PUESTO) y se abre otra vez al tocarlo o al pasar el mouse. «¿A quién apoyas?» sale al tocar una
+-- porra, como paso antes de mandarla. En celular sigue el botón APOYAR con su ventanita.
+local BW, BH = 590, 82
+local tvBar = Instance.new("Frame")
+tvBar.Name, tvBar.AnchorPoint, tvBar.Size, tvBar.Visible = "BarraTV", Vector2.new(0.5, 1), UDim2.fromOffset(BW, BH), false
+tvBar.Position, tvBar.Parent = UDim2.new(0.5, 0, 1, -8), gui
+Kit.Skin(tvBar, "VidrioOro", { Cut = 14, Glow = 0.35 })
+Kit.FitScale(tvBar, BW, BH, 1.3, 40, 200)
+local tvPorras = {}
+for i, key in ipairs(M.Porras or { "PorraAplausos", "PorraConfeti", "PorraOro" }) do
+	local product = M.Products[key]
+	local b = button(tvBar, key, ({ "Azul", "Morado", "Oro" })[i] or "Verde", 14 + (i - 1) * 190, 8, 180, 66, 0.4)
+	productImage(b, key, 58, UDim2.fromOffset(34, 33), "Robux", 5)
+	local name = text(b, product.Name, 16, White, 64, 5, 110, 30, { Name = "Nombre", ZIndex = 5, TextScaled = true })
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize, limit.MinTextSize, limit.Parent = 17, 9, name
+	Kit.Medal(b, "Robux", 24, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(80, 48), ZIndex = 5 })
+	text(b, tostring(product.Robux), 22, White, 108, 34, 60, 28, { Name = "Precio", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5 })
+	tvPorras[key] = b
+end
+-- Paso «¿A quién apoyas?» (encima de la barra).
+local AW, AH = 590, 96
+local tvAsk = Instance.new("Frame")
+tvAsk.Name, tvAsk.AnchorPoint, tvAsk.Size, tvAsk.Visible = "ElegirLado", Vector2.new(0.5, 1), UDim2.fromOffset(AW, AH), false
+tvAsk.Position, tvAsk.Parent = UDim2.new(0.5, 0, 1, -8 - BH - 8), gui
+Kit.Skin(tvAsk, "VidrioOro", { Cut = 14, Glow = 0.45 })
+Kit.FitScale(tvAsk, AW, AH, 1.3, 40, 200)
+local askTitle = text(tvAsk, E.Texts.Support, 17, Tone.Oro, 16, 6, AW - 32, 24, { Name = "Pregunta" })
+local askSides = {}
+for i, side in ipairs({ "Azul", "Rojo", "Ring" }) do
+	local b = button(tvAsk, side, side == "Ring" and "Naranja" or side, 16 + (i - 1) * 190, 36, 178, 48)
+	local label = text(b, side == "Ring" and E.Texts.Anyone or side, 17, White, 8, 4, 162, 40, { Name = "Nombre", ZIndex = 5, TextScaled = true })
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize, limit.MinTextSize, limit.Parent = 17, 8, label
+	askSides[side] = { Button = b, Label = label }
+end
+local tvUntil, tvPending = 0, nil
+local function tvTouch(seconds) tvUntil = math.max(tvUntil, os.clock() + (seconds or 4)) end
+local function tvWatching() return player:GetAttribute("TransmisionTV") == true and not Kit.IsPhone() end
+local function tvChoose(key, seconds)
+	tvPending = key
+	askTitle.Text = E.Texts.Support .. " · " .. Kit.Upper(M.Products[key].Name)
+	tvAsk.Visible = true
+	Kit.Pop(tvAsk, 0.85)
+	tvTouch(seconds or 8)
+end
+for key, b in pairs(tvPorras) do
+	b.Activated:Connect(function() tvChoose(key) end)
+end
+tvBar.MouseEnter:Connect(function() tvTouch(4) end)
+tvAsk.MouseEnter:Connect(function() tvTouch(6) end)
+
 ---------------------------------------------------------------- estado
 local watching, chosen = nil, nil -- ring que miras; peleador que apoyas
 local ringModels = {}
@@ -188,6 +243,15 @@ for key, b in pairs(porras) do
 		local result = ask("Producto", key, { Ring = watching, Lado = chosen })
 		-- En celular la ventanita se cierra sola al comprar.
 		if result and result.Prompted then closePopup() end
+	end)
+end
+for side, s2 in pairs(askSides) do
+	s2.Button.Activated:Connect(function()
+		local key = tvPending
+		if not watching or not key then return end
+		tvPending, tvAsk.Visible = nil, false
+		local result = ask("Producto", key, { Ring = watching, Lado = side ~= "Ring" and side or nil })
+		if result and result.Prompted then tvUntil = 0 end -- comprado (o en la ventana de Roblox): la barra se encoge
 	end)
 end
 local function humanoidOf()
@@ -316,7 +380,11 @@ end
 standButton.Activated:Connect(openStand)
 compactStand.Activated:Connect(openStand)
 local function openPopup()
-	if not Kit.IsPhone() then return end -- en PC y tablet las porras ya están en el panel
+	if not Kit.IsPhone() then
+		-- En PC y tablet las porras están en el panel; viendo la tele, APOYAR abre la barra chica.
+		if tvWatching() then tvTouch(4) end
+		return
+	end
 	if popup.Visible then closePopup() return end
 	if not watching or not fightIn(watching) then say(E.Texts.Waiting) return end
 	touchPopup()
@@ -324,11 +392,20 @@ local function openPopup()
 	Kit.Pop(popup, 0.85)
 end
 cheer.Activated:Connect(openPopup)
+cheer.MouseEnter:Connect(function() if tvWatching() then tvTouch(4) end end)
 -- Pruebas en Studio (revisar_ui y capturas): abre la ventanita de APOYAR como si la tocaras.
 if RunService:IsStudio() then
 	local probe = Instance.new("BindableEvent")
 	probe.Name, probe.Parent = "AbrirApoyoPrueba", gui
-	probe.Event:Connect(function(seconds) openPopup() popupUntil = os.clock() + (seconds or 5) end)
+	-- En la tele (PC y tablet) abre la barra chica; con porra (p. ej. "PorraGrito") también el paso «¿A quién apoyas?».
+	probe.Event:Connect(function(seconds, porra)
+		openPopup()
+		popupUntil = os.clock() + (seconds or 5)
+		if tvWatching() then
+			tvTouch(seconds or 5)
+			if porra and M.Products[porra] then tvChoose(porra, seconds) end
+		end
+	end)
 end
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
 	if prompt:GetAttribute("PuestoRing") then openStand() end
@@ -349,6 +426,7 @@ end)
 
 ---------------------------------------------------------------- ciclo
 local fightingBefore
+local tvWasOn = false
 local function update()
 	local character = player.Character
 	local humanoid = humanoidOf()
@@ -359,6 +437,9 @@ local function update()
 		if fighting then standBack.Visible = false end
 	end
 	local ring = not fighting and player:GetAttribute("Espectador") or nil
+	local tvNow = player:GetAttribute("TransmisionTV") == true
+	if tvNow and not tvWasOn then tvTouch(4) end -- al sentarte se ve abierta 4 s y luego se encoge
+	tvWasOn = tvNow
 	if ring ~= watching then
 		watching = ring
 		chosen = nil
@@ -370,14 +451,20 @@ local function update()
 	local phone = Kit.IsPhone()
 	-- En la cámara lenta del KO de la transmisión (TransmisionCine) el panel se esconde un momento.
 	local shown = ring ~= nil and not standBack.Visible and not player:GetAttribute("TransmisionCine")
-	panel.Visible = shown and not phone
-	compact.Visible = shown and phone and not popup.Visible
+	local tv = shown and tvWatching()
+	local fightNow = ring ~= nil and fightIn(ring) ~= nil
+	local barOpen = tv and fightNow and os.clock() < tvUntil
+	if not barOpen then tvPending = nil end
+	panel.Visible = shown and not phone and not tv
+	tvBar.Visible = barOpen
+	tvAsk.Visible = barOpen and tvPending ~= nil
+	compact.Visible = shown and ((phone and not popup.Visible) or (tv and not barOpen))
 	if not (shown and phone) or os.clock() > popupUntil then popup.Visible = false end
 	-- Las porras viven en el panel (PC/tablet) o en la ventanita (celular); el aviso, encima de lo que se ve.
 	local home = phone and popup or panel
 	if live.Parent ~= home then live.Parent = home end
 	live.Position = UDim2.fromOffset(0, phone and 6 or 50)
-	local above = phone and (popup.Visible and popup or compact) or panel
+	local above = phone and (popup.Visible and popup or compact) or tv and (tvAsk.Visible and tvAsk or barOpen and tvBar or compact) or panel
 	note.Position = UDim2.fromOffset(above.AbsolutePosition.X + above.AbsoluteSize.X / 2, above.AbsolutePosition.Y - 6)
 	-- Al sentarte, la cámara mira al ring una vez.
 	local seat = humanoid and humanoid.SeatPart
@@ -400,6 +487,8 @@ local function update()
 	if f then
 		sides.Azul.Label.Text = f.Azul
 		sides.Rojo.Label.Text = f.Rojo
+		askSides.Azul.Label.Text = f.Azul
+		askSides.Rojo.Label.Text = f.Rojo
 	end
 end
 local acc = 0

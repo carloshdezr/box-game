@@ -9,6 +9,7 @@ local PolicyService = game:GetService("PolicyService")
 local Cosmetics = require(ReplicatedStorage.Config.Cosmetics)
 local Stats = require(ReplicatedStorage.Config.Stats)
 local Rig = require(ReplicatedStorage.BoxerRig)
+local Comunidad = require(ReplicatedStorage.Config.Comunidad)
 local Monetizacion = require(ReplicatedStorage.Config.Monetizacion)
 
 local Economy = {}
@@ -30,11 +31,16 @@ local CoinsEvent, CrateFunction, EquipEvent, CrateShown
 
 ---------------------------------------------------------------- monedas
 -- x2 con el boost de 15 min o el pase x2 permanente (no se suman entre sí). Config/Monetizacion.
+-- 2027-01-02: +10 % si es miembro del grupo (Config/Comunidad, atributo MiembroGrupo); nunca pasa del tope x2.
 function Economy.CoinMultiplier(player)
+	local base = 1
 	if player:GetAttribute("PaseMonedasX2") == true or playerData.BoostActive(player, "Monedas") then
-		return Monetizacion.CoinMultiplier
+		base = Monetizacion.CoinMultiplier
 	end
-	return 1
+	if player:GetAttribute("MiembroGrupo") == true then
+		base = math.min(base * (1 + (Comunidad.Group.CoinBonus or 0)), Monetizacion.CoinMultiplier)
+	end
+	return base
 end
 
 -- ¿Se pueden conseguir monedas con Robux? (boost x2, pase x2 o el pase de temporada, que da monedas). En cuanto
@@ -61,10 +67,12 @@ function Economy.Award(player, amount, reason)
 	amount = math.floor(math.min(amount, room))
 	if amount <= 0 then return 0 end
 	local multiplier = Economy.CoinMultiplier(player)
-	if not playerData.AddCoins(player, amount * multiplier) then return 0 end
+	local given = math.floor(amount * multiplier + 0.5)
+	if not playerData.AddCoins(player, given) then return 0 end
 	table.insert(list, { now, amount })
-	CoinsEvent:FireClient(player, amount * multiplier, multiplier > 1 and ((reason or "") .. " · x2") or reason)
-	return amount * multiplier
+	local tag = multiplier >= 2 and " · x2" or multiplier > 1 and " · +10 % grupo" or ""
+	CoinsEvent:FireClient(player, given, tag ~= "" and ((reason or "") .. tag) or reason)
+	return given
 end
 
 -- Pelea terminada (la llama FightService). stats = { seconds, won, hits, dodges, abandoned }.

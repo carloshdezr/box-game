@@ -1,5 +1,26 @@
 # Bitácora
 
+## 2027-01-02 13:30 · [claude] · Tele de espectadores (ajustes) y premios de comunidad
+- Qué hice:
+  - Tele, barra de porras (PC y tablet): ya no sale el panel grande. Queda una barra chica abajo solo con las 3 porras y su precio. A los 4 s sin tocarla se encoge a APOYAR (con PUESTO), y vuelve al tocar APOYAR o al pasar el mouse. «¿A quién apoyas?» (azul, rojo o AL RING) sale solo después de elegir una porra. En celular APOYAR queda igual.
+  - Tele, marcador: las barras de vida son lisas, azul y roja, con brillo suave (ya no la barra de rayitas que parecía «X»).
+  - Tele, KO: «K.O.» grande y arriba del todo (sobre la franja negra), sin tapar a nadie; gris mucho más fuerte y destello blanco rápido en el golpe. En la cámara lenta se esconden el marcador y los botones.
+  - Tele, tomas por el hombro: más atrás (7) y más de lado (3,2).
+  - Grupo: `GroupId` en Config/Comunidad.lua (una línea; con 0 no sale el botón). Botón GRUPO arriba junto al engrane, con ventana «Únete al grupo de Jab Legends y recibe: 1 Caja Campeón, título "Miembro del Club" y +10 % de monedas» y «YA ME UNÍ». El servidor revisa `IsInGroup`: la caja una sola vez (guardada; 600 monedas donde las cajas pagadas están prohibidas), título y +10 % mientras siga en el grupo (revisado al entrar). El +10 % no pasa del tope x2.
+  - Códigos: fila CÓDIGOS en Ajustes que abre el cuadro para canjear. Lista en Config/Codigos.lua (monedas, caja o cosmético, con vencimiento opcional). Uno por jugador, 5 intentos por minuto y 15 malos por visita. «LANZAMIENTO» = 500 monedas, vence el 2027-01-16.
+  - Recordatorio de like SIN premio: tras ganar, una vez por visita y desde la 3.ª pelea, aviso abajo al centro que se quita solo a los 6 s. Ningún texto ni comentario nombra redes sociales.
+- Archivos tocados: src/ReplicatedStorage/Config/Comunidad.lua y Codigos.lua (nuevos), Config/Espectadores.lua, src/ServerScriptService/Services/ComunidadService.lua (nuevo), PlayerDataSchema.lua y PlayerDataService.lua (campo nuevo «Comunidad»), EconomyService.lua (+10 %), MonetizationService.lua (GiveReward/Publish y título del grupo), StudioDebug.lua, Main.server.lua, src/StarterPlayer/StarterPlayerScripts/Comunidad.client.lua (nuevo), Ambience.client.lua (fila CÓDIGOS), Espectadores.client.lua, Transmision.client.lua, tools/revisar_ui.sh, docs/ECONOMIA.md, docs/DECISIONES.md, docs/ESTADO.md, capturas en docs/propuestas-claude/espectador-tv/ (ajuste_*) y docs/propuestas-claude/comunidad/.
+- Cómo probarlo: Play, Ajustes (engrane) → CÓDIGOS → escribe LANZAMIENTO → +500; otra vez dice «Ya usaste ese código». Para el grupo: pon el ID en Config/Comunidad.lua y toca GRUPO → YA ME UNÍ. Tele: siéntate en una banca de un ring con pelea.
+- Pruebas (modo copia):
+  - códigos: LANZAMIENTO (escrito en minúsculas y con espacio) dio +500 una vez; repetido → «Ya usaste ese código»; inventados → «Ese código no existe»; el 6.º intento en un minuto → «Espera un momento». Primero falló la fecha de vencimiento (error de Luau) y se arregló.
+  - monedas: normal ×1, miembro ×1,1, miembro con x2 → ×2; premio de 25 con grupo → 28.
+  - grupo: con GroupId 0 el botón no sale; la ventana y el botón se vieron encendiéndolos solo para la prueba. La entrega de la caja a un miembro real no se pudo probar: no hay ID de grupo todavía.
+  - tele, en un ensayo en el Ring 2: barra abierta, se encoge a APOYAR, paso «¿A quién apoyas?», barras lisas, hombro y KO. El primer K.O. salió chico (Roblox no deja letra de más de 100) y se agrandó con escala propia.
+  - revisar_ui con 5 pasos nuevos (porras en la tele, lobby con GRUPO y aviso, ventana del grupo, ventana de códigos, Ajustes): 0 hallazgos en PC, tablet y celular. 60 FPS.
+  - Studio quedó en datos reales, vertical y sin Play.
+- Qué quedó mal o pendiente: falta el ID del grupo (Carlos) y probar «YA ME UNÍ» con una cuenta que sí esté en el grupo. La fecha de LANZAMIENTO se debe mover si el lanzamiento no es esta semana. El recordatorio de like se vio con la prueba de Studio, no después de 3 peleas reales.
+- Siguiente paso recomendado: Carlos crea el grupo, pone el ID en Config/Comunidad.lua y prueba con su cuenta.
+
 ## 2027-01-01 23:59 · [claude] · Espectadores: cámara de transmisión (como pelea en la tele)
 - Qué hice:
   - Al sentarte en una banca de espectadores tu personaje se queda sentado (los demás lo ven ahí) y TU cámara pasa a ser la «tele» del ring (script nuevo Transmision.client.lua). Solo en tu pantalla; quien pelea no ve nada de esto.

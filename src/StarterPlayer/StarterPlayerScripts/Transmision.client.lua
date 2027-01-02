@@ -139,10 +139,31 @@ local function sidePanel(left)
 		TextXAlignment = left and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right, TextScaled = true, ZIndex = 3 })
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize, limit.MinTextSize, limit.Parent = 21, 10, name
-	local back, fill = Instance.new("Frame"), Instance.new("Frame")
+	-- 2027-01-02: barra lisa (la del kit, con rayas, se veía como «X» repetidas en chico): fondo oscuro, relleno del
+	-- color del lado con un brillo suave arriba y una estela clara que baja despacio al recibir daño.
+	local color = left and Tone.Azul or Tone.Rojo
+	local back = Instance.new("Frame")
 	back.Name, back.Position, back.Size, back.ZIndex, back.Parent = "Vida", UDim2.fromOffset(18, 42), UDim2.fromOffset(294, 22), 3, frame
-	local bar = Kit.Bar(back, fill, left and Tone.Azul or Tone.Rojo, { Flip = left, Trail = true })
-	return { frame = frame, name = name, bar = bar }
+	back.BackgroundColor3, back.BorderSizePixel, back.ClipsDescendants = Color3.fromRGB(10, 13, 22), 0, true
+	Kit.Corner(back, UDim.new(0, 6))
+	Kit.Stroke(back, Color3.fromRGB(200, 170, 100), 1, 0.35)
+	local function lane(name, tint, z)
+		local f = Instance.new("Frame")
+		f.Name, f.BorderSizePixel, f.BackgroundColor3, f.ZIndex = name, 0, tint, z
+		f.AnchorPoint, f.Position, f.Size = Vector2.new(left and 1 or 0, 0), UDim2.fromScale(left and 1 or 0, 0), UDim2.fromScale(1, 1)
+		f.Parent = back
+		Kit.Corner(f, UDim.new(0, 6))
+		return f
+	end
+	local trail = lane("Estela", color:Lerp(White, 0.55), 4)
+	trail.BackgroundTransparency = 0.35
+	local fill = lane("Relleno", color, 5)
+	Kit.Gradient(fill, color:Lerp(White, 0.32), color:Lerp(Color3.new(0, 0, 0), 0.25), 90)
+	local shine = Instance.new("Frame")
+	shine.Name, shine.BorderSizePixel, shine.BackgroundColor3, shine.BackgroundTransparency = "Brillo", 0, White, 0.78
+	shine.Position, shine.Size, shine.ZIndex, shine.Parent = UDim2.new(0, 3, 0, 2), UDim2.new(1, -6, 0.32, 0), 6, fill
+	Kit.Corner(shine, UDim.new(0, 4))
+	return { frame = frame, name = name, bar = { fill = fill, trail = trail, value = -1 } }
 end
 local blue, red = sidePanel(true), sidePanel(false)
 local clockBox = Instance.new("Frame")
@@ -174,9 +195,28 @@ Kit.Skin(banner, "VidrioOro", { Cut = 18, Glow = 0.7 })
 Kit.FitScale(banner, 420, 120, 1, 60, 200)
 local bannerTitle = Kit.Text(banner, "ROUND 2", 56, Tone.Oro, { Name = "Titulo", Position = UDim2.fromOffset(0, 10), Size = UDim2.new(1, 0, 0, 64), ZIndex = 3 })
 local bannerSub = Kit.Text(banner, "", 18, White, { Name = "Sub", Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 0, 26), ZIndex = 3 })
-local koText = Kit.Text(gui, "K.O.", 110, Tone.Oro, { Name = "KO", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3),
-	Size = UDim2.fromOffset(500, 130), Visible = false, ZIndex = 5 })
-Kit.FitScale(koText, 500, 130, 1, 40, 200)
+-- «K.O.» grande arriba (en la cámara lenta se esconde el marcador): no tapa a los peleadores, que van al centro.
+-- «K.O.» grande y arriba del todo (sobre la franja negra de cine), para no tapar a nadie. Roblox no deja letra de
+-- más de 100, así que se agranda con una escala según el alto de la pantalla (≈ 21 % del alto).
+local koText = Kit.Text(gui, "K.O.", 100, Tone.Oro, { Name = "KO", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.015, 0),
+	Size = UDim2.fromOffset(420, 110), Visible = false, ZIndex = 5 })
+Kit.TextStroke(koText, Color3.fromRGB(60, 24, 6), 5)
+local koRest = 1
+do
+	local scale = Instance.new("UIScale")
+	scale.Name, scale.Parent = "EscalaKO", koText
+	local function fit()
+		local v = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize) or Vector2.new(1280, 720)
+		koRest = math.clamp(math.min(v.Y * 0.0021, (v.X - 40) / 420), 0.6, 3)
+		scale.Scale = koRest
+	end
+	fit()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+end
+-- Destello blanco rápido en el momento del golpe.
+local flash = Instance.new("Frame")
+flash.Name, flash.Size, flash.BackgroundColor3, flash.BackgroundTransparency, flash.BorderSizePixel, flash.ZIndex = "Destello", UDim2.fromScale(1, 1), White, 1, 0, 8
+flash.Parent = gui
 local bannerVersion = 0
 local function showBanner(title, sub, seconds)
 	bannerVersion += 1
@@ -402,7 +442,7 @@ local function slowMotion(f)
 	end)
 end
 local grade = Instance.new("ColorCorrectionEffect")
-grade.Name, grade.Enabled, grade.Saturation, grade.Contrast = "TransmisionKO", false, -0.35, 0.12
+grade.Name, grade.Enabled, grade.Saturation, grade.Contrast, grade.Brightness = "TransmisionKO", false, -0.85, 0.25, -0.04
 
 -- Golpes fuertes, KO y rounds: se leen de los atributos que ya pone el servidor.
 local function watchEvents(model, f, now)
@@ -433,7 +473,13 @@ local function watchEvents(model, f, now)
 			letterbox(true)
 			grade.Parent, grade.Enabled = camera, true
 			koText.Visible = true
-			Kit.Pop(koText, 0.5)
+			do -- entrada con rebote sobre su propia escala (Kit.Pop usaría la escala del kit)
+				local scale = koText.EscalaKO
+				scale.Scale = koRest * 0.5
+				TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = koRest }):Play()
+			end
+			flash.BackgroundTransparency = 0.05
+			TweenService:Create(flash, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 }):Play()
 			player:SetAttribute("TransmisionCine", true) -- el panel de porras se esconde en la cámara lenta
 			task.delay(TV.KOSeconds, function()
 				player:SetAttribute("TransmisionCine", nil)
@@ -507,6 +553,16 @@ local function clockOf(seconds)
 	seconds = math.max(0, math.ceil(seconds or 0))
 	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
 end
+local function setLife(bar, fraction)
+	fraction = math.clamp(fraction, 0, 1)
+	if math.abs(fraction - bar.value) < 0.001 then return end
+	local first = bar.value < 0
+	bar.value = fraction
+	local size = UDim2.fromScale(fraction, 1)
+	if first then bar.fill.Size, bar.trail.Size = size, size return end
+	TweenService:Create(bar.fill, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = size }):Play()
+	TweenService:Create(bar.trail, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.3), { Size = size }):Play()
+end
 local function paintBoard()
 	local model, f = view.model, view.f
 	waitPlate.Visible = f == nil
@@ -521,7 +577,7 @@ local function paintBoard()
 	for side, entry in pairs({ Azul = blue, Rojo = red }) do
 		local c = f[side]
 		local life, max = c and c:GetAttribute("Vida"), c and c:GetAttribute("VidaMax")
-		Kit.SetBar(entry.bar, (life and max and max > 0) and life / max or 1)
+		setLife(entry.bar, (life and max and max > 0) and life / max or 1)
 	end
 	local rounds = model:GetAttribute("Rounds") or FightConfig.Rounds
 	local round = model:GetAttribute("Round") or 1
@@ -676,7 +732,8 @@ RunService.Heartbeat:Connect(function(dt)
 	-- Con la ventana del puesto abierta el marcador y los controles de la tele se esconden (en celular se enciman).
 	local hud = player.PlayerGui:FindFirstChild("EspectadoresHUD")
 	local standOpen = hud and hud:FindFirstChild("Puesto") and hud.Puesto.Visible
-	controls.Visible, board.Visible = not standOpen, not standOpen
+	local cine = player:GetAttribute("TransmisionCine") == true -- cámara lenta del KO: pantalla limpia
+	controls.Visible, board.Visible = not standOpen and not cine, not standOpen and not cine
 	if standOpen then menu.Visible = false end
 	if hideAcc > 0.5 then hideAcc = 0 hideOthers() end
 end)

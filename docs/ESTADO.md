@@ -1,11 +1,17 @@
 # Estado actual del proyecto
 
+## Premios de comunidad · 2027-01-02 · [claude]
+- [x] Códigos en Ajustes → CÓDIGOS (Config/Codigos.lua). «LANZAMIENTO» = 500 monedas hasta el 2027-01-16.
+- [x] Premio del grupo listo (caja una vez, título «Miembro del Club», +10 % con tope x2), aviso de like sin premio.
+- [ ] Falta el ID del grupo en Config/Comunidad.lua (con 0 el botón GRUPO no sale) y probarlo con una cuenta del grupo.
+
 ## Zona de espectadores con porras · 2026-12-28 · [claude]
 - [x] Las bancas junto a los 8 rings son zona de espectadores: 48 asientos con aviso «Sentarse», letrero «ESPECTADORES» y «PUESTO DEL RING».
 - [x] Panel de apoyo solo en la zona y sin pelear: porras de 5/10/15 R$ al ring que miras, con apoyo a rojo o azul. «Esperando la próxima pelea» si no hay pelea.
 - [x] Puesto con los 4 festejos, x2 Monedas y pase VIP (productos existentes). En la zona no hay modo pelea.
 - [x] Celular: botón chico «APOYAR» que abre las porras y se cierra solo (5 s o al comprar). Imágenes de producto en las porras y en el puesto (íconos ya subidos de cada producto).
 - [x] Cámara de transmisión (2027-01-01): sentado en las bancas tu personaje se queda ahí y tu cámara es la tele del ring (tomas automáticas, acercamiento en golpes fuertes, KO en cámara lenta, ganador, letrero de round, corte en porras), marcador de tele arriba y botones CÁMARA / LEVANTARSE. 60 FPS.
+- [x] Ajustes a la tele (2027-01-02): barra chica de porras en PC/tablet, barras de vida lisas, K.O. grande arriba con destello, tomas de hombro más abiertas.
 - [ ] Probar la transmisión con 2 jugadores reales (Studio «Clientes y servidores» o el juego publicado): falta una pelea real vista desde la banca.
 - [ ] Falta que Carlos lo pruebe con 2 jugadores y una compra de prueba real.
 

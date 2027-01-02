@@ -73,6 +73,8 @@ if Economy then step("EconomyService.Start", Economy.Start, PlayerData) end
 -- Monetización (2026-12-18): compras, pases, pase de temporada y sala VIP. Solo cosmético o comodidad.
 local Monetization = service("MonetizationService")
 if Monetization then step("MonetizationService.Start", Monetization.Start, PlayerData, Economy, Fight) end
+-- Premios de comunidad (2027-01-02, Config/Comunidad y Config/Codigos): grupo, códigos. Sin premios por like.
+if Monetization then step("ComunidadService", function() require(Services.ComunidadService).Start(PlayerData, Monetization) end) end
 -- Lobby con el plano M2 (Config/Plaza.lua): va al final porque mueve la tienda, el tablero y las puertas.
 step("LobbyPlaza", function() require(Services.LobbyPlaza).Apply() end)
 -- Estilo claro (Config/Art.Claro): paredes blancas, pisos oscuros y rings de neón. Va después de todo lo demás.
